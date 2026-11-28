@@ -70,12 +70,13 @@ function Test-BylawIfNotExistsEffect {
     $relatedType = if ($Effect.ResolvedType) { $Effect.ResolvedType } else { $Effect.Type }
 
     # Learn: when the related type is the evaluated type, name is required and must be the
-    # resource's own name.
+    # resource's own name. Azure accepts other names, and published policies such as the Azure
+    # Landing Zones library use them, so this is a warning.
     if ([string]::Equals($relatedType, $resourceType, [System.StringComparison]::OrdinalIgnoreCase)) {
         $name = $Effect.Name
         $isOwnName = $name -is [BylawExpr] -and @($script:BylawSameResourceNames | Where-Object { [string]::Equals($_, $name.Text.Trim(), [System.StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
         if (-not $isOwnName) {
-            & $Add 'BYL3090' "$keyword -Type is the Resource type, so -Name must be the resource's own name: -Name (Arm `"[field('name')]`"), or (Arm `"[field('fullName')]`") for a child resource." $Effect.Location
+            & $Add 'BYL3090' "$keyword -Type is the Resource type, so Learn requires -Name to be the resource's own name: -Name (Arm `"[field('name')]`"), or (Arm `"[field('fullName')]`") for a child resource. Otherwise the existence check may find a different resource of the same type." $Effect.Location ([BylawSeverity]::Warning)
         }
         elseif ($keyword -eq 'AuditIfNotExists') {
             & $Add 'BYL3091' "AuditIfNotExists checks the resource itself. Learn suggests the Audit effect for this: Effect Audit, with the existence condition as a Require block." $Effect.Location ([BylawSeverity]::Warning)

@@ -806,10 +806,10 @@ Policy 'storage-deny-public-network-access' {
 
 The test suite converts a pinned copy of the [Azure Landing Zones Library](https://github.com/Azure/Azure-Landing-Zones-Library), at `3ac1ed6` (2026-11-21), and fails if any definition converts worse than its recorded baseline ([ADR-0042](docs/adr/0042-alz-coverage.md)). Every conversion is proven:
 
-- 140 of 149 policy definitions converted (19 with `Condition`), 9 not converted
+- 145 of 149 policy definitions converted (19 with `Condition`), 4 not converted
 - 42 of 44 initiatives converted, 2 not converted
 
-The ones not converted use things the language doesn't write yet: `Modify` on array elements, a Key Vault reference as a deployment parameter, an evaluation delay from a parameter, Azure's preview top-level `version`, and a `DeployIfNotExists` that looks for its own resource type under another name, which Learn doesn't allow. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+The ones not converted use things the language doesn't write yet: `Modify` on array elements, a Key Vault reference as a deployment parameter, an evaluation delay from a parameter, and Azure's preview top-level `version`. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
 ## Building
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]

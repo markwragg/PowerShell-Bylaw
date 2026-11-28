@@ -270,9 +270,10 @@ Describe 'DeployIfNotExists and Deployment (ADR-0030, ADR-0031)' {
             Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DeployIfNotExists policy allows 'Audit'. Allowed values: DeployIfNotExists, AuditIfNotExists, Disabled."
         }
 
-        It 'reports BYL3090 when -Type is the Resource type without the resource''s own name' {
+        It 'warns (BYL3090) when -Type is the Resource type without the resource''s own name' {
             $result = Invoke-DineCompile -Effect "DeployIfNotExists -Type 'Microsoft.Compute/virtualMachines' -Role 'Reader' { Deployment -Template @{ resources = @() } }"
-            $result.Errors | Should -Contain 'BYL3090'
+            $result.Errors | Should -Not -Contain 'BYL3090'
+            $result.Codes | Should -Contain 'BYL3090'
             $result.Codes | Should -Not -Contain 'BYL3091'
         }
 

@@ -641,15 +641,6 @@ function Get-BylawEffectSource {
             # condition, as compliant statements with the related type's aliases (ADR-0030).
             $type = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'type')
             $related = [pscustomobject]@{ Snapshot = $Context.Snapshot; Type = $type; TypeKnown = [bool] $Context.Snapshot.GetTypeName($type); ParameterMap = $Context.ParameterMap; EscapeHatch = 0 }
-            # Learn: when the related type is the evaluated type, the name must be the resource's own
-            # (BYL3090), which the compiler enforces.
-            if ($Context.Type -and [string]::Equals($related.Type, $Context.Type, [System.StringComparison]::OrdinalIgnoreCase)) {
-                $ownName = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'name')
-                if (-not ($script:BylawSameResourceNames | Where-Object { [string]::Equals($_, $ownName.Trim(), [System.StringComparison]::OrdinalIgnoreCase) })) {
-                    $result.Problem = "Its $keyword looks for a $($related.Type) named '$ownName' beside the resource itself. Learn requires the resource's own name, [field('name')] or [field('fullName')], when the related type is the evaluated type, and Bylaw enforces it (BYL3090)."
-                    return $result
-                }
-            }
             # The related type is the first positional parameter, like Resource's (ADR-0030).
             $header = "$keyword $(ConvertTo-BylawSourceString -Text $related.Type)"
             if ($keyword -eq 'DeployIfNotExists') {

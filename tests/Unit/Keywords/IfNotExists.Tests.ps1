@@ -273,13 +273,15 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             Get-Message $result 'BYL2003' | Should -BeLike "Related resource type 'Microsoft.Compute/virtualMachines/widgets' is not in the alias snapshot*"
         }
 
-        It 'reports BYL3090 when -Type is the Resource type and -Name is <Case>' -ForEach @(
+        It 'warns (BYL3090) when -Type is the Resource type and -Name is <Case>' -ForEach @(
             @{ Case = 'missing'; Parameters = '' }
             @{ Case = 'a literal'; Parameters = "-Name 'vm1'" }
             @{ Case = 'another expression'; Parameters = "-Name (Arm `"[field('id')]`")" }
         ) {
             $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines' $Parameters"
-            Get-Message $result 'BYL3090' | Should -BeLike "*-Name must be the resource's own name*"
+            $result.Errors | Should -BeNullOrEmpty
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL3090').Severity.ToString() | Should -Be 'Warning'
+            Get-Message $result 'BYL3090' | Should -BeLike "*Learn requires -Name to be the resource's own name*"
         }
 
         It 'accepts -Name <Name> for the Resource type, warning (BYL3091) that Audit fits better' -ForEach @(

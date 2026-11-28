@@ -479,9 +479,9 @@ Append {
         }
         @{
             Code        = 'BYL3090'
-            Severity    = 'Error'
+            Severity    = 'Warning'
             Title       = 'IfNotExists on the resource itself needs its name'
-            Explanation = 'When -Type is the Resource type, the effect checks the resource being evaluated, so -Name must be that resource''s own name.'
+            Explanation = 'When -Type is the Resource type, Learn requires -Name to be the evaluated resource''s own name. Azure accepts other names, or none, but then the existence check may find a different resource of the same type.'
             Fix         = 'Use -Name (Arm "[field(''name'')]"), or (Arm "[field(''fullName'')]") for a child resource.'
             Adr         = '0030'
         }

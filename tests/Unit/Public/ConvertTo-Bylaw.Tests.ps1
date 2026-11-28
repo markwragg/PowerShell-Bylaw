@@ -177,6 +177,12 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLikeExactly "*Field 'microsoft.insights/diagnosticSettings/workspaceId' | Must -Exist*"
         }
 
+        It 'converts an IfNotExists effect on the evaluated type with another name, which compiles with a warning (BYL3090)' {
+            $result = $Results['same-type-name']
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*DeployIfNotExists 'Microsoft.Storage/storageAccounts' -Role * -Name *current*"
+        }
+
         It 'writes Resource * when there is no type condition' {
             $Results['any-type'].Script | Should -BeLike '*Resource `* {*'
         }
@@ -208,7 +214,6 @@ Describe 'ConvertTo-Bylaw' {
     Context 'what it reports' {
         It 'reports <Case> as BYL6002' -ForEach @(
             @{ Case = 'top-level-version'; Message = 'It has a top-level version*' }
-            @{ Case = 'same-type-name'; Message = "Its DeployIfNotExists looks for a Microsoft.Storage/storageAccounts named 'current'*(BYL3090)*" }
             @{ Case = 'deployment-reference'; Message = '*template parameter password as something other than { value }, such as a Key Vault reference*' }
             @{ Case = 'initiative-name-plain'; Message = 'Its member x uses policyDefinitionName, which only EPAC output writes*' }
             @{ Case = 'initiative-raw-value'; Message = 'Its member x passes parameter tagName as something other than { value }*' }

@@ -2,6 +2,11 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* Resource types, and the type part of aliases, are emitted as the author writes them. Azure's alias data mixes spellings such as `Microsoft.Insights` and `microsoft.insights` within one type, and copying it mixed them in the output. `ConvertTo-Bylaw` keeps the input's spelling in the same way.
+* BYL3090 is a warning instead of an error: an `AuditIfNotExists` or `DeployIfNotExists` whose `-Type` is the `Resource` type, without the resource's own name. Learn requires the name, but Azure accepts others, and the Azure Landing Zones Library uses them. Five more of its policy definitions now convert.
+
 ## [0.2.0-alpha] - 2026-11-28
 
 * `ConvertTo-Bylaw` converts policy definitions and initiatives, as EPAC or plain JSON, into `.bylaw.ps1` files. Every file is compiled back and compared with its input by meaning before it is written, so each conversion is proven equivalent or reported with a `BYL6xxx` code. It converts every effect with its details, writes DeployIfNotExists templates beside the file, and names a definition without a name after its file.
