@@ -29,7 +29,7 @@ Describe 'Resource' {
         $result.Diagnostics | Should -BeNullOrEmpty
     }
 
-    Context 'without a block (ADR-0043)' {
+    Context 'without a block (ADR-0002)' {
         BeforeAll {
             $bare = "Policy 'p' { Properties @{ DisplayName = 'x'; Mode = 'Indexed' }; Resource 'Microsoft.KeyVault/vaults'; AuditIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' }"
             $empty = $bare.Replace("Resource 'Microsoft.KeyVault/vaults';", "Resource 'Microsoft.KeyVault/vaults' { };")

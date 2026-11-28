@@ -76,7 +76,7 @@ function Policy {
     }
     if (-not ($script:BylawEffectKeywordNames | Where-Object { $frame.Singletons.ContainsKey($_) })) {
         Add-BylawDiagnostic -Severity Error -Code 'BYL1006' -Location $location -Message (
-            "Policy '$Name' has no Effect. Add for example: Effect Deny, Effect (Param Effect), a Modify or Append block, DenyAction Delete, Manual, or AuditIfNotExists or DeployIfNotExists -Type ... { }."
+            "Policy '$Name' has no Effect. Add for example: Effect Deny, Effect (Param Effect), a Modify or Append block, DenyAction Delete, Manual, or AuditIfNotExists or DeployIfNotExists ... { }."
         )
     }
 

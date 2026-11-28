@@ -24,7 +24,7 @@ Policy 'key-vault-deploy-diagnostics' {
     # have them. Update-BylawRoleCache adds every built-in role, so names would work too.
     $roles = '92aaf0da-9dab-42b6-94a3-d43ce8d16293', '749f88d5-cbae-40b8-bcfc-e573ddc772fa'
 
-    DeployIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' -Role $roles -Effect (Param Effect) {
+    DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role $roles -Effect (Param Effect) {
         Require 'A diagnostic setting sends logs to the workspace' {
             Field workspaceId | Must -Be (Param WorkspaceId)
             Field logs.enabled | Must -Be $true

@@ -9,7 +9,7 @@ function Resource {
         [Parameter(Mandatory, Position = 0)]
         [string] $Type,
 
-        # Optional: without it, every resource of the type is selected (ADR-0043).
+        # Optional: without it, every resource of the type is selected (ADR-0002).
         [Parameter(Position = 1)]
         [scriptblock] $Body
     )

@@ -27,7 +27,7 @@ Chosen option: "`Audit`, `Deny` and `Disabled` with `Effect`, and each effect th
 | `DenyAction` | `DenyAction Delete` | [ADR-0028](0028-denyaction-and-manual.md) |
 | `Manual` | `Manual` | [ADR-0028](0028-denyaction-and-manual.md) |
 | `Append` | `Append { Add operations }` | [ADR-0029](0029-append-effect.md) |
-| `AuditIfNotExists`, `DeployIfNotExists` | `AuditIfNotExists -Type ... { }`, `DeployIfNotExists -Type ... { }` | [ADR-0030](0030-if-not-exists-effects.md), [ADR-0031](0031-deployment-templates.md) |
+| `AuditIfNotExists`, `DeployIfNotExists` | `AuditIfNotExists ... { }`, `DeployIfNotExists ... { }` | [ADR-0030](0030-if-not-exists-effects.md), [ADR-0031](0031-deployment-templates.md) |
 
 * `Effect Deny` emits a literal effect. `Effect (Param Effect)` emits `[parameters('effect')]`.
 * Effect names are case-insensitive in the DSL and emitted in canonical casing (`Audit`, `Deny`, `Disabled`).

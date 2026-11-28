@@ -273,8 +273,8 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | `Append { }` | The `append` effect: values to add to a create or update request. See [Append, DenyAction and Manual](#append-denyaction-and-manual). |
 | `DenyAction Delete` | The `denyAction` effect: blocks deleting matching resources. |
 | `Manual` | The `manual` effect: owners attest compliance. |
-| `AuditIfNotExists -Type ... { }` | The `auditIfNotExists` effect: audits a resource with no related resource in the compliant state. See [Related resources](#related-resources-auditifnotexists-and-deployifnotexists). |
-| `DeployIfNotExists -Type ... -Role ... { }` | The `deployIfNotExists` effect: the same, and deploys a template to fix it. |
+| `AuditIfNotExists ... { }` | The `auditIfNotExists` effect: audits a resource with no related resource in the compliant state. See [Related resources](#related-resources-auditifnotexists-and-deployifnotexists). |
+| `DeployIfNotExists ... -Role ... { }` | The `deployIfNotExists` effect: the same, and deploys a template to fix it. |
 | `Deployment` | Inside `DeployIfNotExists`: the template to deploy, and the values passed to it. |
 | `Initiative 'name' { }` | An initiative (policy set definition), alongside `Policy`. It takes `Properties`, `Parameter`, `PolicyDefinition` and `DefinitionGroup`. See [Initiatives](#initiatives). |
 | `PolicyDefinition 'name'`, `PolicyDefinition -Id ...` | Inside `Initiative`: a policy it includes, from this build by name, or any definition by ID. |
@@ -537,7 +537,7 @@ Manual -DefaultState NonCompliant
 
 ## Related resources: AuditIfNotExists and DeployIfNotExists
 
-These effects check a *related* resource: a virtual machine's extensions, or a key vault's diagnostic settings. `-Type` is the related resource's type, and the `Require` blocks inside describe it: what a related resource must look like for the evaluated resource to be compliant. Their field names resolve against `-Type`.
+These effects check a *related* resource: a virtual machine's extensions, or a key vault's diagnostic settings. The first argument, `-Type`, is the related resource's type (the name can be left out, as with `Resource`), and the `Require` blocks inside describe it: what a related resource must look like for the evaluated resource to be compliant. Their field names resolve against `-Type`.
 
 ```powershell
 Resource 'Microsoft.Compute/virtualMachines' {
@@ -546,7 +546,7 @@ Resource 'Microsoft.Compute/virtualMachines' {
     }
 }
 
-AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' {
+AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
     Require 'The antimalware extension is installed' {
         Field publisher | Must -Be 'Microsoft.Azure.Security'
         Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'
@@ -566,7 +566,7 @@ AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' {
 ```powershell
 Resource 'Microsoft.KeyVault/vaults'
 
-DeployIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' -Role 'Contributor' -Effect (Param Effect) {
+DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Contributor' -Effect (Param Effect) {
     Require 'A diagnostic setting sends logs to the workspace' {
         Field workspaceId | Must -Be (Param WorkspaceId)
     }

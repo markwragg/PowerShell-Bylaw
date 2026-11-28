@@ -27,7 +27,7 @@ decision-makers: Bylaw maintainers
 Chosen option: "A `Deployment` keyword inside the `DeployIfNotExists` block, taking a JSON file or a hashtable".
 
 ```powershell
-DeployIfNotExists -Type 'Microsoft.Sql/servers/databases/transparentDataEncryption' -Name current -Role 'SQL DB Contributor' {
+DeployIfNotExists 'Microsoft.Sql/servers/databases/transparentDataEncryption' -Name current -Role 'SQL DB Contributor' {
 
     Require 'Transparent data encryption is enabled' {
         Field status | Must -Be 'Enabled'

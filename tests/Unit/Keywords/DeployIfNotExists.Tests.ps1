@@ -108,6 +108,13 @@ Describe 'DeployIfNotExists and Deployment (ADR-0030, ADR-0031)' {
             $details['deployment']['properties']['mode'] | Should -BeExactly 'incremental'
         }
 
+        It 'takes the type as the first positional parameter' {
+            $named = Invoke-DineCompile
+            $positional = Invoke-DineCompile -Effect (Format-DineBlock).Replace("DeployIfNotExists -Type '", "DeployIfNotExists '")
+            $positional.Errors | Should -BeNullOrEmpty
+            $positional.RuleJson | Should -BeExactly $named.RuleJson
+        }
+
         It 'emits the template file in its own key order' {
             $template = (Get-Deployment (Invoke-DineCompile))['properties']['template']
             $template.Keys | Should -Be @('$schema', 'contentVersion', 'parameters', 'resources')
