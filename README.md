@@ -9,15 +9,29 @@
 
 Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. You describe what a *compliant* resource looks like, and Bylaw compiles that into Azure Policy definition JSON, in the [Enterprise Policy as Code (EPAC)](https://github.com/Azure/enterprise-azure-policy-as-code) format or as plain definitions for other tools.
 
+A simple example:
+
 ```powershell
-Resource 'Microsoft.Storage/storageAccounts' {
-    Require 'TLS 1.2 or later' {
-        Field minimumTlsVersion | Must -Be 'TLS1_2'
+Policy 'storage-require-tls12' {
+
+    Properties @{
+        DisplayName = 'Storage accounts should require TLS 1.2'
+        Category    = 'Storage'
+        Version     = '1.0.0'
+        Mode        = 'Indexed'
     }
+
+    Resource 'Microsoft.Storage/storageAccounts' {
+        Require 'TLS 1.2 or later' {
+            Field minimumTlsVersion | Must -Be 'TLS1_2'
+        }
+    }
+
+    Effect Deny
 }
 ```
 
-What it gives you over writing the JSON by hand:
+What it gives you over writing Azure Policy JSON by hand:
 
 - **Desired state, not violation logic.** You write what must be true. Bylaw works out the `if` condition that finds resources breaking it, including the negations and the handling of missing properties.
 - **Short field names, checked at compile time.** `minimumTlsVersion` becomes `Microsoft.Storage/storageAccounts/minimumTlsVersion`. A misspelled alias fails the build, rather than producing a policy that silently never matches.
