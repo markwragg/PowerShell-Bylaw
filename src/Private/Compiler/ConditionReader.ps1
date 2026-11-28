@@ -1,5 +1,5 @@
 # Reads a policy condition, as a hashtable or JSON text, into the policy-layer IR (ADR-0040). The
-# Condition keyword uses it, and the decompiler will read whole rules with it (ADR-0039).
+# Condition keyword uses it.
 #
 # A condition is exactly one of: allOf, anyOf or not; a field condition { field, <operator> }; a
 # value condition { value, <operator> }; or a count { count = { field | value, name?, where? },
