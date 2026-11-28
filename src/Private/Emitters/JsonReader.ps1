@@ -7,11 +7,18 @@ function ConvertFrom-BylawJson {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
-        [string] $Json
+        [string] $Json,
+
+        # Allow // and /* */ comments and trailing commas, as in EPAC's .jsonc files.
+        [switch] $AllowComments
     )
 
     $options = [System.Text.Json.JsonDocumentOptions]::new()
     $options.MaxDepth = 128
+    if ($AllowComments) {
+        $options.CommentHandling = [System.Text.Json.JsonCommentHandling]::Skip
+        $options.AllowTrailingCommas = $true
+    }
     $document = [System.Text.Json.JsonDocument]::Parse($Json, $options)
     try {
         ConvertFrom-BylawJsonElement -Element $document.RootElement

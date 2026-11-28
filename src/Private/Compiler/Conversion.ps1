@@ -1,0 +1,159 @@
+# ConvertTo-Bylaw's steps (ADR-0039): read each input, convert it, and prove the result by
+# compiling it and comparing it with the input (ADR-0041).
+
+function ConvertTo-BylawConversion {
+    # One input converted: Name, Source, Relative, Format, Status, Script, Diagnostics, and the
+    # parsed Definition for the proof.
+    param([Parameter(Mandatory)] [object] $Entry, [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot)
+
+    $result = [pscustomobject]@{
+        Name        = $null
+        Source      = $Entry.Source
+        Relative    = $Entry.Relative
+        Format      = $null
+        Status      = 'Failed'
+        Script      = $null
+        OutputFile  = $null
+        Diagnostics = [System.Collections.Generic.List[object]]::new()
+        Definition  = $null
+        EscapeHatch = 0
+        UnknownType = $false
+        # Files the script refers to, such as DeployIfNotExists templates: path relative to the
+        # script's folder -> text.
+        Templates   = [ordered]@{}
+    }
+    $location = [BylawSourceLocation]::new($Entry.Source, 0, 0, 'ConvertTo-Bylaw')
+
+    try {
+        $definition = if ($null -ne $Entry.Data) {
+            if ($Entry.Data -is [string]) { ConvertFrom-BylawJson -Json $Entry.Data -AllowComments } else { $Entry.Data }
+        }
+        else {
+            ConvertFrom-BylawJson -Json ([System.IO.File]::ReadAllText($Entry.Source)) -AllowComments
+        }
+    }
+    catch {
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', "The input isn't valid JSON: $($_.Exception.Message)", $location))
+        return $result
+    }
+    if ($definition -isnot [System.Collections.IDictionary]) {
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', 'The input isn''t a policy definition: it must be a JSON object.', $location))
+        return $result
+    }
+    $result.Definition = $definition
+    # EPAC files name their schema; the proof compiles in the same format.
+    $result.Format = if ($null -ne (Get-BylawDictionaryValue -Dictionary $definition -Key '$schema')) { 'Epac' } else { 'PlainJson' }
+
+    # A definition without a name is named after its file: the part before the first dot, since a
+    # name can't contain one (ADR-0010), so x.json and x.alz_policy_definition.json are both x.
+    $fromFile = $Entry.Source -ne 'input'
+    $fileName = if ($fromFile) { [System.IO.Path]::GetFileName($Entry.Source) } else { 'pipeline input' }
+    $fallback = if ($fromFile) { $fileName.Split('.')[0] } else { '' }
+    try {
+        $converted = ConvertTo-BylawPolicySource -Definition $definition -Snapshot $Snapshot -Format $result.Format -Source $fileName -FallbackName $fallback
+    }
+    catch {
+        # A bug, not a problem with the input: reported, so the other definitions still convert.
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6003', "ConvertTo-Bylaw failed while converting it, which is a ConvertTo-Bylaw bug: $($_.Exception.Message)", $location))
+        return $result
+    }
+    $result.Name = $converted.Name
+    if ($converted.NameFromFile) {
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6008', "The definition has no name, so it is named '$($converted.Name)' after its file. Check the name: it is the definition's identity in Azure (ADR-0010).", $location))
+    }
+    if ($converted.Problem) {
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6002', "$($converted.Problem)", $location))
+        return $result
+    }
+    $result.Script = $converted.Script
+    $result.EscapeHatch = $converted.EscapeHatch
+    $result.UnknownType = $converted.UnknownType
+    $result.Templates = $converted.Templates
+    $result.Status = 'Pending'
+    $result
+}
+
+function Confirm-BylawConversion {
+    # Compiles every pending result in its input's format and compares the output with the input.
+    # A result that proves equivalent becomes Converted or EscapeHatch; any other is Failed.
+    param([Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Result, [Parameter(Mandatory)] [string] $SnapshotPath)
+
+    $pending = @($Result | Where-Object Status -EQ 'Pending')
+    if ($pending.Count -eq 0) {
+        return
+    }
+    $folder = Join-Path ([System.IO.Path]::GetTempPath()) "bylaw-convert-$([guid]::NewGuid().ToString('n'))"
+    # The proof's own files, so not subject to -WhatIf.
+    $null = New-Item -ItemType Directory -Path $folder -Force -WhatIf:$false
+    try {
+        $snapshotData = Read-BylawAliasSnapshotData -Path $SnapshotPath
+        $roleData = Read-BylawRoleMapData -Path (Resolve-BylawRoleMapPath -RoleCachePath $null -SettingsRoleCache $null)
+        $throttle = Get-BylawDefaultThrottleLimit
+        # One compile per format and alias setting, so each batch runs in parallel.
+        $groups = $pending | Group-Object -Property Format, UnknownType
+        foreach ($group in $groups) {
+            $files = for ($index = 0; $index -lt $group.Group.Count; $index++) {
+                $item = $group.Group[$index]
+                # A folder each, so each script finds its own templates beside it.
+                $scriptFolder = Join-Path $folder "$($group.Name.Replace(', ', '-'))-$index"
+                $null = New-Item -ItemType Directory -Path $scriptFolder -Force -WhatIf:$false
+                $file = Join-Path $scriptFolder "$($item.Name).bylaw.ps1"
+                [System.IO.File]::WriteAllText($file, $item.Script, [System.Text.UTF8Encoding]::new($false))
+                Write-BylawConversionTemplate -Result $item -Folder $scriptFolder
+                $file
+            }
+            $first = $group.Group[0]
+            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle)
+            for ($index = 0; $index -lt $group.Group.Count; $index++) {
+                Complete-BylawConversionProof -Result $group.Group[$index] -Compiled $compiled[$index]
+            }
+        }
+    }
+    finally {
+        Remove-Item -LiteralPath $folder -Recurse -Force -ErrorAction SilentlyContinue -WhatIf:$false
+    }
+}
+
+function Write-BylawConversionTemplate {
+    # Writes a result's templates into the folder its script is in.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'The caller decides whether to write; the proof writes to its own temporary folder.')]
+    param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [string] $Folder)
+
+    foreach ($relative in $Result.Templates.Keys) {
+        $path = Join-Path $Folder $relative
+        $null = New-Item -ItemType Directory -Path ([System.IO.Path]::GetDirectoryName($path)) -Force -WhatIf:$false
+        [System.IO.File]::WriteAllText($path, $Result.Templates[$relative], [System.Text.UTF8Encoding]::new($false))
+    }
+}
+
+function Complete-BylawConversionProof {
+    # The status of one result from its compiled output.
+    param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [object] $Compiled)
+
+    $location = [BylawSourceLocation]::new($Result.Source, 0, 0, 'ConvertTo-Bylaw')
+    $errors = @(@($Compiled.Diagnostics) + @(@($Compiled.Policies) + @($Compiled.Initiatives) | Where-Object { $null -ne $_ } | ForEach-Object { $_.Diagnostics }) | Where-Object { $null -ne $_ -and $_.Severity -eq [BylawSeverity]::Error })
+    $policy = @(@($Compiled.Policies) + @($Compiled.Initiatives) | Where-Object { $null -ne $_ }) | Select-Object -First 1
+    if ($errors.Count -gt 0 -or $null -eq $policy -or -not $policy.Text) {
+        $first = @($errors | Select-Object -First 3 | ForEach-Object { "$($_.Code): $($_.Message)" }) -join ' '
+        $Result.Status = 'Failed'
+        $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6003', "The converted file doesn't compile, which is a ConvertTo-Bylaw bug: $first", $location))
+        return
+    }
+    $comparison = Compare-BylawDefinition -Reference $Result.Definition -Difference $policy.Text
+    if ($comparison.Result -ne 'Equivalent') {
+        $first = @($comparison.Differences | Select-Object -First 3 | ForEach-Object { "$($_.Path): $($_.Message)" }) -join ' '
+        $Result.Status = 'Failed'
+        $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6004', "The converted file doesn't compile to the same definition ($($comparison.Result)), so it wasn't kept. $first", $location))
+        return
+    }
+    if ($Result.EscapeHatch -gt 0) {
+        $Result.Status = 'EscapeHatch'
+        $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6005', "$($Result.EscapeHatch) condition(s) are written as raw JSON with Condition, because the language can't express them. Check them, and replace them as the language grows (ADR-0040).", $location))
+    }
+    else {
+        $Result.Status = 'Converted'
+    }
+    if ($Result.UnknownType) {
+        $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6007', 'It uses a resource type or alias that isn''t in the alias snapshot, so the converted file builds only with -AllowUnknownAlias, or after Update-BylawAliasCache.', $location))
+    }
+}

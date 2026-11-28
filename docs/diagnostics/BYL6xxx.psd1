@@ -1,0 +1,73 @@
+# Diagnostics catalogue (ADR-0037): BYL6xxx, reported by ConvertTo-Bylaw while it converts policy
+# JSON to .bylaw.ps1 files and proves each one (ADR-0039).
+@{
+    Range       = 'BYL6xxx'
+    Title       = 'Conversion'
+    Description = 'Reported by ConvertTo-Bylaw while it converts policy definition JSON into .bylaw.ps1 files. Every converted file is compiled and compared with its input before it is written, so a definition that can''t be converted exactly is reported, not written.'
+    Diagnostics = @(
+        @{
+            Code        = 'BYL6001'
+            Severity    = 'Error'
+            Title       = 'Input isn''t a policy definition'
+            Explanation = 'The input isn''t valid JSON, or isn''t a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline.'
+            Fix         = 'Check the file is a single policy definition. Comments and trailing commas are allowed, as in EPAC''s .jsonc files.'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6002'
+            Severity    = 'Error'
+            Title       = 'Definition can''t be converted'
+            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that the language can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version (ADR-0016), a deployment parameter passed as a Key Vault reference, an evaluation delay given as an expression, and an IfNotExists effect whose related type is the evaluated type but whose name isn''t the resource''s own (BYL3090). The message says which.'
+            Fix         = 'Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more.'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6003'
+            Severity    = 'Error'
+            Title       = 'Conversion failed'
+            Explanation = 'ConvertTo-Bylaw failed while converting the definition, or the file it wrote for it doesn''t compile. That''s a bug in ConvertTo-Bylaw, not in your definition, so nothing was written.'
+            Fix         = 'Report it with the definition, if you can share it. The message has the error, or the first compile errors.'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6004'
+            Severity    = 'Error'
+            Title       = 'Converted file isn''t equivalent'
+            Explanation = 'The converted file compiles, but its output couldn''t be proven to mean the same as the input, so it wasn''t written. The comparison never reports equivalence wrongly, but it can fail to prove it, for example when two conditions are related in a way it treats as independent (ADR-0041). The message gives the first differences.'
+            Fix         = 'Check the differences in the message. If they are real, report them as a ConvertTo-Bylaw bug; if not, write the policy by hand.'
+            Adr         = '0041'
+        }
+        @{
+            Code        = 'BYL6005'
+            Severity    = 'Warning'
+            Title       = 'Converted with raw conditions'
+            Explanation = 'Some conditions have no form in the language, so they are written as raw JSON with Condition (ADR-0040). The file is still proven equivalent to its input.'
+            Fix         = 'Check the Condition statements. Replace them with the language''s own statements where it can express them, which gives you its missing-field handling and checks.'
+            Adr         = '0040'
+        }
+        @{
+            Code        = 'BYL6006'
+            Severity    = 'Warning'
+            Title       = 'Output file already exists'
+            Explanation = 'A .bylaw.ps1 file with the definition''s name is already in the output folder, so it was left as it is, in case it has been edited.'
+            Fix         = 'Use -Force to replace it, or convert into another folder.'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6007'
+            Severity    = 'Warning'
+            Title       = 'Type or alias not in the alias snapshot'
+            Explanation = 'The definition uses a resource type or alias that isn''t in the alias snapshot: its own type, a related type, or a field, including one in a Condition. Those fields are written as full aliases, with -AllowUnknownAlias where Field takes it, and the file builds only with Build-Bylaw -AllowUnknownAlias. The bundled snapshot has a few types; Update-BylawAliasCache gets every one.'
+            Fix         = 'Refresh the snapshot with Update-BylawAliasCache, then convert again to get short field names.'
+            Adr         = '0008'
+        }
+        @{
+            Code        = 'BYL6008'
+            Severity    = 'Warning'
+            Title       = 'Definition named after its file'
+            Explanation = 'The definition has no name, as when a file holds only the properties object, so it is named after its file: the part of the file name before the first dot. The name is the definition''s identity in Azure and its output file name, so renaming it later creates a new definition.'
+            Fix         = 'Check the name in the converted file''s Policy line, and change it there if it isn''t the one you deploy the definition with.'
+            Adr         = '0010'
+        }
+    )
+}

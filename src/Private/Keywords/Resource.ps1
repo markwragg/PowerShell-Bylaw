@@ -3,6 +3,30 @@ function Resource {
     .SYNOPSIS
         Scopes the policy to a resource type and sets the alias resolution context.
         Resource * means no type condition. The block is optional.
+
+    .DESCRIPTION
+        Resource emits a type condition, and short field names inside it are resolved against
+        that type's aliases. With Resource *, the policy applies to every resource type, and fields
+        are reserved fields such as location or tags, or full aliases. Without a block, every
+        resource of the type is selected, as with AuditIfNotExists and DeployIfNotExists, whose
+        conditions are in their own block.
+
+    .EXAMPLE
+        Resource 'Microsoft.Storage/storageAccounts' {
+            Require 'TLS 1.2 or later' {
+                Field minimumTlsVersion | Must -Be 'TLS1_2'
+            }
+        }
+
+    .EXAMPLE
+        Resource * {
+            Require 'An allowed location' {
+                Field location | Must -BeIn (Param AllowedLocations)
+            }
+        }
+
+    .EXAMPLE
+        Resource 'Microsoft.KeyVault/vaults'
     #>
     [CmdletBinding()]
     param(

@@ -25,9 +25,15 @@ Policy 'key-vault-deploy-diagnostics' {
     $roles = '92aaf0da-9dab-42b6-94a3-d43ce8d16293', '749f88d5-cbae-40b8-bcfc-e573ddc772fa'
 
     DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role $roles -Effect (Param Effect) {
-        Require 'A diagnostic setting sends logs to the workspace' {
+        # logs has an entry per category or category group, so count the entries that send audit
+        # logs: the audit group the template deploys, or allLogs, which includes it. At least one
+        # is enough; Each would need every entry to match.
+        Require 'A diagnostic setting sends audit logs to the workspace' {
             Field workspaceId | Must -Be (Param WorkspaceId)
-            Field logs.enabled | Must -Be $true
+            Count 'logs[*]' -Where {
+                Field enabled | Must -Be $true
+                Field categoryGroup | Must -BeIn 'audit', 'allLogs'
+            } | Must -BeGreaterOrEqual 1
         }
 
         Deployment -TemplateFile ./templates/diagnostic-settings.json -Parameters ([ordered]@{

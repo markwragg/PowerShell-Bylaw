@@ -47,8 +47,25 @@
                 "equals": "[parameters('workspaceId')]"
               },
               {
-                "field": "Microsoft.Insights/diagnosticSettings/logs.enabled",
-                "equals": true
+                "count": {
+                  "field": "Microsoft.Insights/diagnosticSettings/logs[*]",
+                  "where": {
+                    "allOf": [
+                      {
+                        "field": "Microsoft.Insights/diagnosticSettings/logs[*].enabled",
+                        "equals": true
+                      },
+                      {
+                        "field": "microsoft.insights/diagnosticSettings/logs[*].categoryGroup",
+                        "in": [
+                          "audit",
+                          "allLogs"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "greaterOrEquals": 1
               }
             ]
           },

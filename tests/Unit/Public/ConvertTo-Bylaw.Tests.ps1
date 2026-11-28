@@ -1,0 +1,320 @@
+# ConvertTo-Bylaw (ADR-0039): each pattern the decompiler recognises, and what it reports.
+
+BeforeAll {
+    Import-Module -Name (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -Force
+
+    function Format-TestDefinition {
+        # A plain JSON definition with the given if condition, parameters and effect.
+        param(
+            [Parameter(Mandatory)] [string] $Name,
+            [Parameter(Mandatory)] [string] $If,
+            [string] $Parameters = '',
+            [string] $Effect = '"Deny"',
+            [string] $Type = 'Microsoft.Storage/storageAccounts'
+        )
+        $condition = if ($Type) { "{ ""allOf"": [ { ""field"": ""type"", ""equals"": ""$Type"" }, $If ] }" } else { $If }
+        $parameterJson = if ($Parameters) { """parameters"": { $Parameters }," } else { '' }
+        "{ ""name"": ""$Name"", ""properties"": { ""displayName"": ""$Name"", ""policyType"": ""Custom"", ""mode"": ""Indexed"", $parameterJson ""policyRule"": { ""if"": $condition, ""then"": { ""effect"": $Effect } } } }"
+    }
+
+    $storage = 'Microsoft.Storage/storageAccounts'
+    $nsg = 'Microsoft.Network/networkSecurityGroups'
+    $script:Cases = [ordered]@{
+        'strict-not-be'          = Format-TestDefinition -Name 'strict-not-be' -If "{ ""anyOf"": [ { ""field"": ""$storage/allowSharedKeyAccess"", ""exists"": false }, { ""field"": ""$storage/allowSharedKeyAccess"", ""equals"": true } ] }"
+        'if-present-be'          = Format-TestDefinition -Name 'if-present-be' -If "{ ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true }, { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" } ] }"
+        'if-present-not-be'      = Format-TestDefinition -Name 'if-present-not-be' -If "{ ""field"": ""$storage/allowBlobPublicAccess"", ""equals"": true }"
+        'each-strict'            = Format-TestDefinition -Name 'each-strict' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""anyOf"": [ { ""field"": ""$nsg/securityRules[*].description"", ""exists"": false }, { ""field"": ""$nsg/securityRules[*].description"", ""equals"": """" } ] } }, ""greater"": 0 }"
+        'count-where'            = Format-TestDefinition -Name 'count-where' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } }, ""greater"": 5 }"
+        'value-condition'        = Format-TestDefinition -Name 'value-condition' -Parameters '"mode": { "type": "String", "defaultValue": "strict" }' -If "{ ""allOf"": [ { ""value"": ""[parameters('mode')]"", ""equals"": ""strict"" }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""notEquals"": true } ] }"
+        'tag'                    = Format-TestDefinition -Name 'tag' -If "{ ""field"": ""tags['CostCenter']"", ""exists"": false }"
+        'resource-group-tag'     = Format-TestDefinition -Name 'resource-group-tag' -If "{ ""field"": ""tags['CostCenter']"", ""notEquals"": ""[resourceGroup().tags['CostCenter']]"" }"
+        'json-name'              = Format-TestDefinition -Name 'json-name' -Parameters '"VMSku": { "type": "String", "defaultValue": "Standard_D2s_v5" }' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""[parameters('VMSku')]"" }"
+        'effect-parameter'       = Format-TestDefinition -Name 'effect-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Audit", "Disabled" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" }"
+        'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""like"": ""TLS1_*"" } }"
+        'any-type'               = Format-TestDefinition -Name 'any-type' -Type '' -If '{ "field": "location", "notIn": [ "westeurope", "northeurope" ] }'
+        'when'                   = Format-TestDefinition -Name 'when' -If "{ ""allOf"": [ { ""field"": ""kind"", ""equals"": ""StorageV2"" }, { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" } ] }"
+        'initiative'             = '{ "name": "initiative", "properties": { "displayName": "I", "parameters": { "tagName": { "type": "String", "defaultValue": "CostCenter" } }, "policyDefinitions": [ { "policyDefinitionReferenceId": "inherit", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": { "value": "[parameters(''tagName'')]" } }, "groupNames": [ "Tags" ] }, { "policyDefinitionReferenceId": "custom", "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name", "definitionVersion": "1.*.*" } ], "policyDefinitionGroups": [ { "name": "Tags", "displayName": "Tagging" } ] } }'
+        'initiative-name-plain'  = '{ "name": "initiative-name-plain", "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "x", "policyDefinitionName": "x" } ] } }'
+        'initiative-raw-value'   = '{ "name": "initiative-raw-value", "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "x", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": "CostCenter" } } ] } }'
+        'exists-string'          = Format-TestDefinition -Name 'exists-string' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""exists"": ""false"" }"
+        'type-parameter'         = Format-TestDefinition -Name 'type-parameter' -Type '' -Parameters '"resourceType": { "type": "String", "defaultValue": "Microsoft.Storage/storageAccounts" }' -If '{ "allOf": [ { "field": "type", "equals": "[parameters(''resourceType'')]" }, { "field": "location", "notEquals": "global" } ] }'
+        'parameter-casing'       = Format-TestDefinition -Name 'parameter-casing' -Parameters '"tlsVersion": { "type": "String", "defaultValue": "TLS1_2" }' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""[parameters('TLSVersion')]"" }"
+        'unknown-in-condition'   = Format-TestDefinition -Name 'unknown-in-condition' -Type '' -If '{ "not": { "field": "Microsoft.Network/virtualNetworks/subnets[*].name", "like": "snet-*" } }'
+        'top-level-version'      = (Format-TestDefinition -Name 'top-level-version' -If '{ "field": "location", "notEquals": "global" }').Replace('"mode": "Indexed",', '"mode": "Indexed", "version": "1.0.0",')
+        'same-type-name'         = Format-TestDefinition -Name 'same-type-name' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Storage/storageAccounts", "name": "current", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] } } } }' -If '{ "field": "location", "notEquals": "global" }'
+        'deployment-reference'   = Format-TestDefinition -Name 'deployment-reference' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] }, "parameters": { "password": { "reference": { "keyVault": { "id": "x" }, "secretName": "s" } } } } } }' -If '{ "field": "location", "notEquals": "global" }'
+        'deny-action-write'      = Format-TestDefinition -Name 'deny-action-write' -Effect '"DenyAction", "details": { "actionNames": [ "write" ] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'modify-no-role'         = Format-TestDefinition -Name 'modify-no-role' -Effect '"Modify", "details": { "roleDefinitionIds": [], "operations": [] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'unknown-details'        = Format-TestDefinition -Name 'unknown-details' -Effect '"Audit", "details": { "something": true }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'modify'                 = Format-TestDefinition -Name 'modify' -Effect '"Modify", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f" ], "conflictEffect": "audit", "operations": [ { "operation": "addOrReplace", "field": "tags[''Environment'']", "value": "Production" }, { "operation": "Remove", "field": "tags[''Temp'']" } ] }' -If "{ ""field"": ""tags['Environment']"", ""notEquals"": ""Production"" }"
+        'append'                 = Format-TestDefinition -Name 'append' -Effect '"Append", "details": [ { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "value": { "value": "40.40.40.0/24", "action": "Allow" } } ]' -If "{ ""field"": ""$storage/networkAcls.defaultAction"", ""notEquals"": ""Deny"" }"
+        'deny-action'            = Format-TestDefinition -Name 'deny-action' -Effect '"DenyAction", "details": { "actionNames": [ "delete" ], "cascadeBehaviors": { "resourceGroup": "allow" } }' -If "{ ""field"": ""tags['Protected']"", ""equals"": ""true"" }"
+        'manual'                 = Format-TestDefinition -Name 'manual' -Effect '"Manual", "details": { "defaultState": "Non-compliant" }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'manual-parameter'       = Format-TestDefinition -Name 'manual-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Manual", "Disabled" ], "defaultValue": "Manual" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'audit-if-not-exists'    = Format-TestDefinition -Name 'audit-if-not-exists' -Type 'Microsoft.Compute/virtualMachines' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "existenceScope": "subscription", "evaluationDelay": "AfterProvisioning", "existenceCondition": { "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, { "field": "Microsoft.Compute/virtualMachines/extensions/type", "equals": "IaaSAntimalware" } ] } }' -If '{ "field": "location", "notEquals": "global" }'
+        'deploy-if-not-exists'   = Format-TestDefinition -Name 'deploy-if-not-exists' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, "deployment": { "properties": { "mode": "incremental", "template": { "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "parameters": { "vmName": { "type": "string" } }, "resources": [] }, "parameters": { "vmName": { "value": "[field(''name'')]" } } } } }' -If '{ "field": "location", "notEquals": "global" }'
+        'not-json'               = '{ "name": '
+    }
+    $script:Results = @{}
+    # Some cases fail on purpose, and are reported as errors.
+    foreach ($result in @($Cases.Values | ConvertTo-Bylaw -WarningAction SilentlyContinue -ErrorAction SilentlyContinue)) {
+        if ($result.Name) {
+            $script:Results[$result.Name] = $result
+        }
+        else {
+            $script:Results['not-json'] = $result
+        }
+    }
+
+    # An EPAC definition with the effect parameter Bylaw generates for a literal effect.
+    $epacJson = @"
+{ "`$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json",
+  "name": "epac-literal", "properties": { "displayName": "E", "policyType": "Custom", "mode": "All", "metadata": { "version": "1.0.0", "category": "Storage" },
+  "parameters": { "effect": { "type": "String", "metadata": { "displayName": "Effect", "description": "Enable or disable the execution of the policy" }, "allowedValues": [ "Audit", "Deny", "Disabled" ], "defaultValue": "Deny" } },
+  "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "$storage" }, { "field": "$storage/minimumTlsVersion", "notEquals": "TLS1_2" } ] }, "then": { "effect": "[parameters('effect')]" } } } }
+"@
+    $script:Epac = $epacJson | ConvertTo-Bylaw -WarningAction SilentlyContinue
+}
+
+AfterAll {
+    Remove-Module -Name Bylaw -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'ConvertTo-Bylaw' {
+    Context 'statements' {
+        It 'converts <Case>, proven equivalent' -ForEach @(
+            @{ Case = 'strict-not-be'; Expected = 'Field allowSharedKeyAccess | Must -Not -Be $true' }
+            @{ Case = 'if-present-be'; Expected = "Field minimumTlsVersion | Must -Be 'TLS1_2' -IfPresent" }
+            @{ Case = 'if-present-not-be'; Expected = 'Field allowBlobPublicAccess | Must -Not -Be $true -IfPresent' }
+            @{ Case = 'each-strict'; Expected = "Field description | Must -Not -Be '' -Strict" }
+            @{ Case = 'count-where'; Expected = "Field direction | Must -Be 'Inbound'" }
+            @{ Case = 'value-condition'; Expected = "Param Mode | Must -Be 'strict'" }
+            @{ Case = 'tag'; Expected = 'Tag CostCenter | Must -Exist' }
+            @{ Case = 'resource-group-tag'; Expected = 'Tag CostCenter | Must -Be (ResourceGroupTag CostCenter)' }
+            @{ Case = 'json-name'; Expected = "JsonName = 'VMSku'" }
+            @{ Case = 'effect-parameter'; Expected = 'Effect (Param Effect)' }
+            @{ Case = 'any-type'; Expected = "Field location | Must -BeIn @('westeurope', 'northeurope')" }
+            @{ Case = 'when'; Expected = "Field kind | Must -Be 'StorageV2'" }
+            @{ Case = 'modify'; Expected = "Modify -Role 'Tag Contributor' -ConflictEffect Audit {*Tag Environment | AddOrReplace 'Production'*Tag Temp | Remove*}" }
+            @{ Case = 'append'; Expected = "Append {*Field 'networkAcls.ipRules[*]' | Add ([ordered]@{ value = '40.40.40.0/24'; action = 'Allow' })*}" }
+            @{ Case = 'deny-action'; Expected = 'DenyAction Delete -CascadeBehavior Allow' }
+            @{ Case = 'manual'; Expected = 'Manual -DefaultState NonCompliant' }
+            @{ Case = 'manual-parameter'; Expected = 'Manual -Effect (Param Effect)' }
+            @{ Case = 'audit-if-not-exists'; Expected = "AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -ExistenceScope Subscription -EvaluationDelay AfterProvisioning {*Field publisher | Must -Be 'Microsoft.Azure.Security'*Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'*}" }
+            @{ Case = 'exists-string'; Expected = 'Field minimumTlsVersion | Must -Exist' }
+            @{ Case = 'type-parameter'; Expected = "Resource * {*When {*Field type | Must -Be (Param ResourceType)*}*" }
+            @{ Case = 'parameter-casing'; Expected = "Field minimumTlsVersion | Must -Be (Arm '[parameters(''TLSVersion'')]')" }
+            @{ Case = 'initiative'; Expected = "PolicyDefinition -Id 'cd3aa116-8754-49c9-a813-ad46512ece54' -ReferenceId 'inherit' -Group 'Tags' -Parameters @{*tagName = (Param TagName)*}" }
+            @{ Case = 'initiative'; Expected = "DefinitionGroup 'Tags' -DisplayName 'Tagging'" }
+            @{ Case = 'initiative'; Expected = "`$custom = @{*Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name'*ReferenceId = 'custom'*Version     = '1.*.*'*}*PolicyDefinition @custom" }
+            @{ Case = 'deploy-if-not-exists'; Expected = "DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*Deployment -TemplateFile './templates/deploy-if-not-exists.json' -Parameters ([ordered]@{*vmName = (Arm '[field(''name'')]')*})*}" }
+        ) {
+            $result = $Results[$Case]
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            # Expected uses * for "anything between", so escape only the brackets.
+            $result.Script | Should -BeLike "*$($Expected.Replace('[', '`[').Replace(']', '`]'))*"
+        }
+
+        It 'returns a DeployIfNotExists template, to be written beside the file' {
+            $templates = $Results['deploy-if-not-exists'].Templates
+            @($templates.Keys) | Should -Be @('templates/deploy-if-not-exists.json')
+            $templates['templates/deploy-if-not-exists.json'] | Should -BeLike '*"contentVersion": "1.0.0.0"*'
+        }
+
+        It 'writes an EPAC member from the build by name, and reports a group the EPAC schema doesn''t allow' {
+            $schema = '"$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-set-definition-schema.json", '
+            $members = '"policyDefinitions": [ { "policyDefinitionReferenceId": "require-tag", "policyDefinitionName": "require-tag" }, { "policyDefinitionReferenceId": "require-owner", "policyDefinitionName": "require-tag" } ]'
+            $result = "{ $schema""name"": ""epac-initiative"", ""properties"": { ""displayName"": ""I"", ""metadata"": { ""version"": ""1.0.0"", ""category"": ""Tags"" }, $members } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Initiative 'epac-initiative' {*PolicyDefinition 'require-tag'`n*PolicyDefinition 'require-tag' -ReferenceId 'require-owner'*"
+
+            $groups = '"policyDefinitionGroups": [ { "name": "Tags", "category": "General" } ]'
+            $failed = "{ $schema""name"": ""epac-groups"", ""properties"": { ""displayName"": ""I"", ""metadata"": { ""version"": ""1.0.0"", ""category"": ""Tags"" }, $members, $groups } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
+            $failed.Status | Should -Be 'Failed'
+            "$($failed.Diagnostics)" | Should -BeLike "*definition group 'Tags' has category, which the EPAC schema doesn't allow*"
+        }
+
+        It 'turns the effect parameter EPAC output generates for a keyword back into the keyword alone' {
+            $json = (Format-TestDefinition -Name 'epac-modify' -Parameters '"effect": { "type": "String", "metadata": { "displayName": "Effect", "description": "Enable or disable the execution of the policy" }, "allowedValues": [ "Modify", "Disabled" ], "defaultValue": "Modify" }' -Effect '"[parameters(''effect'')]", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f" ], "operations": [ { "operation": "addOrReplace", "field": "tags[''Environment'']", "value": "Production" } ] }' -If "{ ""field"": ""tags['Environment']"", ""notEquals"": ""Production"" }").Replace('{ "name"', '{ "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json", "name"').Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "version": "1.0.0", "category": "Tags" },')
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Modify -Role 'Tag Contributor' {*"
+            $result.Script | Should -Not -BeLike '*Parameter Effect*'
+        }
+
+        It 'writes a count with -Where as written, and its comparison inverted' {
+            $Results['count-where'].Script | Should -BeLike "*Count 'securityRules``[``*``]' -Where {*} | Must -BeLessOrEqual 5*"
+        }
+
+        It 'writes When for the conditions before the violation' {
+            $Results['when'].Script | Should -BeLike '*When {*Field kind*}*Require*'
+        }
+
+        It 'writes Resource without a block when the rule has no other conditions' {
+            $json = Format-TestDefinition -Name 'resource-only' -Type '' -If '{ "field": "type", "equals": "Microsoft.Compute/virtualMachines" }' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions" }'
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*    Resource 'Microsoft.Compute/virtualMachines'`n`n    AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions'`n}*"
+        }
+
+        It 'leaves out the effect parameter''s display name and description when EPAC output gives it them' {
+            $result = ConvertTo-Bylaw -Path (Join-Path $PSScriptRoot '../../../examples/key-vault/key-vault-deploy-diagnostics.json') -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Parameter Effect @{`n        AllowedValues = @('DeployIfNotExists', 'AuditIfNotExists', 'Disabled')`n        Default       = 'DeployIfNotExists'`n    }*"
+        }
+
+        It 'writes Resource * when there is no type condition' {
+            $Results['any-type'].Script | Should -BeLike '*Resource `* {*'
+        }
+
+        It 'names a Require from its statement' {
+            $Results['if-present-be'].Script | Should -BeLike "*Require 'minimumTlsVersion is TLS1_2' {*"
+        }
+
+        It 'proves a Condition with an alias the snapshot lacks, and warns that it needs -AllowUnknownAlias (BYL6007)' {
+            $result = $Results['unknown-in-condition']
+            $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Diagnostics.Code | Should -Contain 'BYL6007'
+        }
+
+        It 'writes what the language can''t express with Condition, and says so' {
+            $result = $Results['raw']
+            $result.Status | Should -Be 'EscapeHatch'
+            $result.Script | Should -BeLike '*Condition -Violation ''{ "not": *'
+            $result.Diagnostics.Code | Should -Contain 'BYL6005'
+        }
+
+        It 'turns the effect parameter EPAC output generates back into a literal effect' {
+            $Epac.Status | Should -Be 'Converted' -Because (($Epac.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $Epac.Script | Should -BeLike '*Effect Deny*'
+            $Epac.Script | Should -Not -BeLike '*Parameter Effect*'
+        }
+    }
+
+    Context 'what it reports' {
+        It 'reports <Case> as BYL6002' -ForEach @(
+            @{ Case = 'top-level-version'; Message = 'It has a top-level version*' }
+            @{ Case = 'same-type-name'; Message = "Its DeployIfNotExists looks for a Microsoft.Storage/storageAccounts named 'current'*(BYL3090)*" }
+            @{ Case = 'deployment-reference'; Message = '*template parameter password as something other than { value }, such as a Key Vault reference*' }
+            @{ Case = 'initiative-name-plain'; Message = 'Its member x uses policyDefinitionName, which only EPAC output writes*' }
+            @{ Case = 'initiative-raw-value'; Message = 'Its member x passes parameter tagName as something other than { value }*' }
+            @{ Case = 'deny-action-write'; Message = 'Its DenyAction blocks write*' }
+            @{ Case = 'modify-no-role'; Message = 'Its Modify details have no roleDefinitionIds*' }
+            @{ Case = 'unknown-details'; Message = '*details aren''t a shape*' }
+        ) {
+            $result = $Results[$Case]
+            $result.Status | Should -Be 'Failed'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6002').Message | Should -BeLike $Message
+            $result.Script | Should -BeNullOrEmpty
+        }
+
+        It 'reports JSON it can''t read as BYL6001' {
+            $Results['not-json'].Status | Should -Be 'Failed'
+            $Results['not-json'].Diagnostics.Code | Should -Contain 'BYL6001'
+        }
+    }
+
+    Context 'files' {
+        BeforeAll {
+            $script:In = Join-Path $TestDrive 'in'
+            $null = New-Item -ItemType Directory -Path (Join-Path $In 'storage') -Force
+            $definition = Format-TestDefinition -Name 'file-policy' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }'
+            Set-Content -Path (Join-Path $In 'storage/file-policy.jsonc') -Value "// A comment, as EPAC allows`n$definition" -Encoding utf8NoBOM
+            $script:Out = Join-Path $TestDrive 'out'
+        }
+
+        It 'reads .jsonc files and writes the converted file, mirroring the folders' {
+            $results = @(ConvertTo-Bylaw -Path $In -OutputPath $Out -PassThru -WarningAction SilentlyContinue)
+            $results.Status | Should -Be 'Converted'
+            $file = Join-Path $Out 'storage/file-policy.bylaw.ps1'
+            $results.OutputFile | Should -Be $file
+            Get-Content -Raw $file | Should -BeLike "*Policy 'file-policy' {*"
+        }
+
+        It 'leaves an existing file unless -Force is given (BYL6006)' {
+            $file = Join-Path $Out 'storage/file-policy.bylaw.ps1'
+            Set-Content -Path $file -Value 'edited' -Encoding utf8NoBOM
+            $warnings = $null
+            $null = ConvertTo-Bylaw -Path $In -OutputPath $Out -WarningVariable warnings -WarningAction SilentlyContinue
+            (Get-Content -Raw $file).Trim() | Should -Be 'edited'
+            @($warnings | Where-Object { "$_" -like '*BYL6006*' }) | Should -Not -BeNullOrEmpty
+            $null = ConvertTo-Bylaw -Path $In -OutputPath $Out -Force -WarningAction SilentlyContinue
+            Get-Content -Raw $file | Should -BeLike "*Policy 'file-policy' {*"
+        }
+
+        It 'names a definition without a name after its file, with a warning (BYL6008)' {
+            $folder = Join-Path $TestDrive 'nameless'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $properties = '{ "displayName": "Nameless", "mode": "Indexed", "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" } ] }, "then": { "effect": "Deny" } } }'
+            Set-Content -Path (Join-Path $folder 'storage-tls.alz_policy_definition.json') -Value $properties -Encoding utf8NoBOM
+            $warnings = $null
+            $result = ConvertTo-Bylaw -Path $folder -WarningVariable warnings -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted'
+            $result.Name | Should -Be 'storage-tls'
+            $result.Script | Should -BeLike "*Policy 'storage-tls' {*"
+            @($warnings | Where-Object { "$_" -like '*BYL6008*named ''storage-tls'' after its file*' }) | Should -Not -BeNullOrEmpty
+        }
+
+        It 'reports a file name that isn''t a valid definition name, when it would be the name' {
+            $folder = Join-Path $TestDrive 'badname'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $properties = '{ "displayName": "N", "mode": "Indexed", "policyRule": { "if": { "field": "location", "notIn": [ "westeurope" ] }, "then": { "effect": "Deny" } } }'
+            Set-Content -LiteralPath (Join-Path $folder 'storage&tls.json') -Value $properties -Encoding utf8NoBOM
+            $errors = $null
+            $result = ConvertTo-Bylaw -Path $folder -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            "$($errors[0])" | Should -BeLike "*BYL6002: It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
+        }
+
+        It 'reports a failed definition as an error, and still converts the others' {
+            $folder = Join-Path $TestDrive 'mixed'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'good.jsonc')
+            Set-Content -Path (Join-Path $folder 'bad.json') -Value (Format-TestDefinition -Name 'bad' -Effect '"DenyAction", "details": { "actionNames": [ "write" ] }' -If '{ "field": "tags[''x'']", "exists": false }') -Encoding utf8NoBOM
+            $errors = $null
+            $written = Join-Path $TestDrive 'mixed-out'
+            ConvertTo-Bylaw -Path $folder -OutputPath $written -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            @($errors).Count | Should -Be 1
+            "$($errors[0])" | Should -BeLike '*BYL6002: Its DenyAction blocks write*'
+            $errors[0].FullyQualifiedErrorId | Should -BeLike 'BylawBYL6002*'
+            Test-Path (Join-Path $written 'file-policy.bylaw.ps1') | Should -BeTrue
+        }
+
+        It 'stops at a failed definition with -ErrorAction Stop' {
+            $folder = Join-Path $TestDrive 'mixed'
+            { ConvertTo-Bylaw -Path $folder -ErrorAction Stop -WarningAction SilentlyContinue } | Should -Throw '*BYL6002*'
+        }
+
+        It 'writes a DeployIfNotExists template beside the file, and keeps both unless -Force is given' {
+            $folder = Join-Path $TestDrive 'dine'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            Set-Content -Path (Join-Path $folder 'dine.json') -Value $Cases['deploy-if-not-exists'] -Encoding utf8NoBOM
+            $written = Join-Path $TestDrive 'dine-out'
+            $null = ConvertTo-Bylaw -Path $folder -OutputPath $written -WarningAction SilentlyContinue
+            $template = Join-Path $written 'templates/deploy-if-not-exists.json'
+            Get-Content -Raw $template | Should -BeLike '*"resources": `[`]*'
+            # The written file builds, finding its template.
+            @(Build-Bylaw -Path $written -Format PlainJson -OutputPath (Join-Path $TestDrive 'dine-build') -PassThru -WarningAction SilentlyContinue).Count | Should -Be 1
+
+            Set-Content -Path $template -Value 'edited' -Encoding utf8NoBOM
+            $warnings = $null
+            $null = ConvertTo-Bylaw -Path $folder -OutputPath $written -WarningVariable warnings -WarningAction SilentlyContinue
+            (Get-Content -Raw $template).Trim() | Should -Be 'edited'
+            @($warnings | Where-Object { "$_" -like '*BYL6006*deploy-if-not-exists wasn''t written*' }) | Should -Not -BeNullOrEmpty
+            $null = ConvertTo-Bylaw -Path $folder -OutputPath $written -Force -WarningAction SilentlyContinue
+            Get-Content -Raw $template | Should -BeLike '*"contentVersion"*'
+        }
+
+        It 'lists the files it writes with -Verbose' {
+            $verbose = Join-Path $TestDrive 'verbose'
+            $messages = ConvertTo-Bylaw -Path $In -OutputPath $verbose -Verbose -WarningAction SilentlyContinue 4>&1
+            @($messages | Where-Object { "$_" -like 'Converted: *file-policy.bylaw.ps1' }) | Should -Not -BeNullOrEmpty
+        }
+
+        It 'writes nothing with -WhatIf' {
+            $other = Join-Path $TestDrive 'whatif'
+            $null = ConvertTo-Bylaw -Path $In -OutputPath $other -WhatIf -WarningAction SilentlyContinue
+            Test-Path $other | Should -BeFalse
+        }
+    }
+}
