@@ -9,9 +9,13 @@ BeforeAll {
         param(
             [string] $Name = 'storage-tier',
             [string] $Effect = '(Param Effect)',
-            [string] $Version = '1.2.0'
+            [string] $Version = '1.2.0',
+            [string] $PolicyVersion = ''
         )
         $versionText = if ($Version) { "; Version = '$Version'" } else { '' }
+        if ($PolicyVersion) {
+            $versionText += "; PolicyVersion = '$PolicyVersion'"
+        }
         $effectParameter = if ($Effect -eq '(Param Effect)') { 'Parameter Effect -AllowedValues Audit, Disabled -Default Audit' } else { '' }
         @"
 Policy '$Name' {
@@ -175,7 +179,22 @@ Describe 'Initiative member checks (ADR-0034)' {
     It 'warns (BYL3129) that Azure matches -Version against a version Bylaw does not emit' {
         $result = Invoke-MemberBuild -Body "PolicyDefinition 'storage-tier' -Version '1.*.*' -Parameters @{ tier = 'Hot' }"
         $result.Errors | Should -BeNullOrEmpty
-        ($result.Warnings -join "`n") | Should -BeLike "*BYL3129: PolicyDefinition 'storage-tier' pins version 1.*.*, but Azure matches definitionVersion against a definition's top-level version property*"
+        ($result.Warnings -join "`n") | Should -BeLike "*BYL3129: PolicyDefinition 'storage-tier' pins version 1.*.*, but Azure matches definitionVersion against a definition's top-level version, which policy 'storage-tier' doesn't have*"
+    }
+
+    It 'checks -Version <Version> against PolicyVersion 2.0.0, not Version, as <Expected>' -ForEach @(
+        @{ Version = '2.*.*'; Expected = 'a match' }
+        @{ Version = '1.2.*'; Expected = 'BYL3126' }
+    ) {
+        $result = Invoke-MemberBuild -Policy (Get-PolicyText -PolicyVersion '2.0.0') -Format PlainJson -Body "PolicyDefinition 'storage-tier' -Version '$Version' -Parameters @{ tier = 'Hot' }"
+        ($result.Warnings -join "`n") | Should -Not -BeLike '*BYL3129*'
+        if ($Expected -eq 'a match') {
+            $result.Errors | Should -BeNullOrEmpty
+        }
+        else {
+            $result.Codes | Should -Be @($Expected)
+            $result.Errors[0].Message | Should -BeLike '*has PolicyVersion 2.0.0*'
+        }
     }
 
     It 'does not warn about -Version on a member by -Id' {

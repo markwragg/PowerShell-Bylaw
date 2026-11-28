@@ -664,8 +664,8 @@ PolicyDefinition 'tags-inherit-from-resource-group' -ReferenceId 'inherit-owner'
             Code        = 'BYL3129'
             Severity    = 'Warning'
             Title       = '-Version on a member from the build'
-            Explanation = 'Azure matches definitionVersion against a definition''s top-level version property, which Bylaw doesn''t emit while custom versioning is in preview: Version goes to metadata.version. Azure gives such a definition version 1.0.0, so a pin such as 1.2.* may not select the version you expect.'
-            Fix         = 'Remove -Version from members in this build, unless the pin is 1.*.*.'
+            Explanation = 'Azure matches definitionVersion against a definition''s top-level version property, which Bylaw emits only from PolicyVersion, in plain JSON: Version goes to metadata.version. Azure gives a definition without one version 1.0.0, so a pin such as 1.2.* may not select the version you expect.'
+            Fix         = 'Remove -Version from members in this build, unless the pin is 1.*.*, or give the policy a PolicyVersion and build with -Format PlainJson.'
             Adr         = '0034'
         }
         @{

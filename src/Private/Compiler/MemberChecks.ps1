@@ -127,10 +127,17 @@ function Test-BylawInitiativeMemberSet {
                 }
             }
 
-            if ($member.Version) {
+            $policyVersion = if ($policy.PSObject.Properties['PolicyVersion']) { $policy.PolicyVersion } else { $null }
+            if ($member.Version -and $policyVersion) {
+                # Azure matches definitionVersion against the top-level version, PolicyVersion.
+                if (-not (Test-BylawDefinitionVersionMatch -Pattern $member.Version -Version $policyVersion)) {
+                    & $new 'BYL3126' "PolicyDefinition '$($member.ReferenceId)' asks for version $($member.Version), but policy '$($policy.Name)' has PolicyVersion $policyVersion, so the assignment would use a version this build doesn't produce."
+                }
+            }
+            elseif ($member.Version) {
                 # Azure matches definitionVersion against a definition's top-level version, which
-                # Bylaw doesn't emit while custom versioning is in preview (ADR-0016).
-                & $new 'BYL3129' "PolicyDefinition '$($member.ReferenceId)' pins version $($member.Version), but Azure matches definitionVersion against a definition's top-level version property, which Bylaw doesn't emit: Version goes to metadata.version (ADR-0016). The pin may not select the version you expect." ([BylawSeverity]::Warning)
+                # Bylaw emits only from PolicyVersion (ADR-0016).
+                & $new 'BYL3129' "PolicyDefinition '$($member.ReferenceId)' pins version $($member.Version), but Azure matches definitionVersion against a definition's top-level version, which policy '$($policy.Name)' doesn't have: Version goes to metadata.version, and PolicyVersion, for plain JSON, to the top-level version (ADR-0016). The pin may not select the version you expect." ([BylawSeverity]::Warning)
                 if (-not $policy.Version) {
                     & $new 'BYL3126' "PolicyDefinition '$($member.ReferenceId)' asks for version $($member.Version), but policy '$($policy.Name)' has no Version. Add Version to its Properties, or remove -Version."
                 }

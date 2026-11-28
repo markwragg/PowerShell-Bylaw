@@ -1,13 +1,17 @@
 function Properties {
     <#
     .SYNOPSIS
-        Policy metadata: DisplayName, Description, Category, Version, Mode, Preview, Deprecated, Metadata.
+        Policy metadata: DisplayName, Description, Category, Version, PolicyVersion, Mode, Preview, Deprecated, Metadata.
 
     .DESCRIPTION
-        DisplayName, Description, Category, Version and Mode are strings; Preview and Deprecated
-        are $true or $false; Metadata is a hashtable of any other metadata. EPAC output needs
-        Category and Version. Mode is All (the default) or Indexed. An initiative takes the same
-        keys except Mode. Unknown keys fail the build.
+        DisplayName, Description, Category, Version, PolicyVersion and Mode are strings; Preview
+        and Deprecated are $true or $false; Metadata is a hashtable of any other metadata. EPAC
+        output needs Category and Version. Mode is All (the default) or Indexed. An initiative
+        takes the same keys except Mode. Unknown keys fail the build.
+
+        Version is metadata.version. PolicyVersion is the top-level version of Azure's custom
+        policy versioning, which is in preview; EPAC's schemas don't have it, so only plain JSON
+        output writes it.
 
     .EXAMPLE
         Properties @{
@@ -16,6 +20,16 @@ function Properties {
             Version     = '1.0.0'
             Mode        = 'Indexed'
         }
+
+    .EXAMPLE
+        Properties @{
+            DisplayName   = 'Storage accounts require TLS 1.2'
+            Version       = '1.1.0'
+            PolicyVersion = '1.0.0'
+        }
+
+        For plain JSON output: metadata.version is 1.1.0, and the definition's top-level version,
+        which assignments and initiative members select with definitionVersion, is 1.0.0.
     #>
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'DSL keyword (ADR-0005).')]
     [CmdletBinding()]
@@ -32,7 +46,7 @@ function Properties {
     }
 
     # An initiative has no rule, so no Mode: Mode belongs to its member policies (ADR-0033).
-    $stringKeys = if ($frame.Keyword -eq 'Initiative') { @('DisplayName', 'Description', 'Category', 'Version') } else { @('DisplayName', 'Description', 'Category', 'Version', 'Mode') }
+    $stringKeys = if ($frame.Keyword -eq 'Initiative') { @('DisplayName', 'Description', 'Category', 'Version', 'PolicyVersion') } else { @('DisplayName', 'Description', 'Category', 'Version', 'PolicyVersion', 'Mode') }
     $booleanKeys = @('Preview', 'Deprecated')
     $validKeys = $stringKeys + $booleanKeys + 'Metadata'
 

@@ -177,6 +177,18 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLikeExactly "*Field 'microsoft.insights/diagnosticSettings/workspaceId' | Must -Exist*"
         }
 
+        It 'writes a plain JSON top-level version as PolicyVersion' {
+            $result = $Results['top-level-version']
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*PolicyVersion = '1.0.0'*"
+        }
+
+        It 'reports an EPAC top-level version as BYL6002, since EPAC''s schemas don''t have it' {
+            $result = $epacJson.Replace('"mode": "All",', '"mode": "All", "version": "1.0.0",') | ConvertTo-Bylaw -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6002').Message | Should -BeLike '*top-level version*EPAC*PolicyVersion*'
+        }
+
         It 'converts an IfNotExists effect on the evaluated type with another name, which compiles with a warning (BYL3090)' {
             $result = $Results['same-type-name']
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
@@ -213,7 +225,6 @@ Describe 'ConvertTo-Bylaw' {
 
     Context 'what it reports' {
         It 'reports <Case> as BYL6002' -ForEach @(
-            @{ Case = 'top-level-version'; Message = 'It has a top-level version*' }
             @{ Case = 'deployment-reference'; Message = '*template parameter password as something other than { value }, such as a Key Vault reference*' }
             @{ Case = 'initiative-name-plain'; Message = 'Its member x uses policyDefinitionName, which only EPAC output writes*' }
             @{ Case = 'initiative-raw-value'; Message = 'Its member x passes parameter tagName as something other than { value }*' }

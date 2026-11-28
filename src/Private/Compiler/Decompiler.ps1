@@ -81,8 +81,10 @@ function ConvertTo-BylawPolicySource {
         $result.Name = $name
         $result.NameFromFile = $true
     }
-    if ($null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'version')) {
-        return & $fail 'It has a top-level version, for Azure''s custom policy versioning, which language version 1.0 doesn''t write (ADR-0016). Properties Version is metadata.version.'
+    # The top-level version is PolicyVersion, which only plain JSON writes: EPAC's schemas don't
+    # have it (ADR-0016).
+    if ($Format -eq 'Epac' -and $null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'version')) {
+        return & $fail 'It has a top-level version, for Azure''s custom policy versioning, which EPAC''s schemas don''t have (ADR-0016). Convert it as plain JSON, where it is Properties PolicyVersion.'
     }
     $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')
     if ($mode -and $mode -notin 'All', 'Indexed') {
@@ -701,9 +703,6 @@ function Get-BylawDeploymentSource {
     $result = [pscustomobject]@{ Lines = @(); Templates = [ordered]@{}; Problem = $null }
     $deployment = Get-BylawDictionaryValue -Dictionary $Details -Key 'deployment'
     $properties = Get-BylawDictionaryValue -Dictionary $deployment -Key 'properties'
-    if ($null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'version')) {
-        return & $fail 'It has a top-level version, for Azure''s custom policy versioning, which language version 1.0 doesn''t write (ADR-0016). Properties Version is metadata.version.'
-    }
     $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')
     $template = Get-BylawDictionaryValue -Dictionary $properties -Key 'template'
     if ($template -isnot [System.Collections.IDictionary]) {
@@ -892,6 +891,10 @@ function Get-BylawPropertiesSource {
                 }
             }
         }
+    }
+    $policyVersion = Get-BylawDictionaryValue -Dictionary $Properties -Key 'version'
+    if ($null -ne $policyVersion) {
+        $entries['PolicyVersion'] = [string] $policyVersion
     }
     $mode = Get-BylawDictionaryValue -Dictionary $Properties -Key 'mode'
     if ($mode) {

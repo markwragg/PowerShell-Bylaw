@@ -26,6 +26,7 @@ Chosen option: "`Version` maps to `metadata.version` only, and `Mode` defaults t
 | `Description` | `properties.description` | no | at most 512 characters |
 | `Mode` | `properties.mode` | no, defaults to `All` | `All` or `Indexed`, ignoring case, emitted as `All` or `Indexed` |
 | `Version` | `metadata.version` | no | SemVer `major.minor.patch`, optionally with a `-preview` or `-deprecated` suffix |
+| `PolicyVersion` | `properties.version`, plain JSON only | no | `major.minor.patch`, optionally with `-preview`, as Learn gives it. EPAC output reports BYL4013. |
 | `Category` | `metadata.category` | no | string |
 | `Preview` | `metadata.preview` | no | boolean |
 | `Deprecated` | `metadata.deprecated` | no | boolean |
@@ -34,13 +35,14 @@ Chosen option: "`Version` maps to `metadata.version` only, and `Mode` defaults t
 * Unknown keys fail the build. The error lists the valid keys and suggests the closest match.
 * Resource provider modes (such as `Microsoft.Kubernetes.Data`) are not supported in language version 1.0. They have different rule and effect requirements and would need their own ADR.
 * `All` is the default because it is what Azure PowerShell uses. Policies on tags or location usually want `Indexed`, so the compiler warns when `Mode` is `All` and the rule references `tags` or `location`.
-* The top-level `properties.version` is not emitted in 1.0, because custom policy versioning is still in preview. Revisit this when it is generally available.
+* The top-level `properties.version` was at first not emitted, because custom policy versioning is still in preview. On 2026-11-28 `PolicyVersion` was added for it, as a key of its own rather than a second use of `Version`: the Azure Landing Zones Library has initiatives whose top-level version (1.0.0) differs from `metadata.version` (1.1.0), so one key can't express both (ADR-0042). Only plain JSON output writes it: EPAC's schemas don't have a top-level `version`, and its initiative schema forbids other properties. Initiative members that pin `-Version` are checked against `PolicyVersion` when the policy has one (BYL3126), and otherwise warned that the pin may not select the version expected (BYL3129).
 * `-deprecated` was added beside `-preview` on 2026-11-28 (Milestone 5): Azure's versioning convention marks retired definitions with it, as the built-in policies and 56 of the Azure Landing Zones Library's definitions do (ADR-0042).
 
 ### Consequences
 
 * Good, because the output follows established built-in policy conventions.
-* Bad, because authors can't use Azure's preview versioning feature yet.
+* Good, because `PolicyVersion` lets plain JSON output use Azure's preview versioning, without changing what `Version` means.
+* Bad, because EPAC output can't use it until EPAC's schemas do.
 
 ### Confirmation
 

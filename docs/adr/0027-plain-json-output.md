@@ -42,7 +42,7 @@ Chosen option: "`{ "name", "properties" }`", because it is the layout Azure itse
 ```
 
 * Selected with `Build-Bylaw -Format PlainJson`. Files are named `<policy name>.json`, as for EPAC.
-* There is no `$schema`, `id` or top-level `version`.
+* There is no `$schema` or `id`. There is a top-level `version` only when `Properties` has `PolicyVersion` (ADR-0016, added 2026-11-28).
 * **Emitted as written:**
   * A literal effect stays literal: `Effect Deny` emits `"effect": "Deny"`, with no generated parameter.
   * `Category` and `Version` are optional.

@@ -57,6 +57,9 @@ function Test-BylawEpacPolicy {
     if (-not $properties -or -not $properties.Version) {
         & $new 'BYL4002' "EPAC definitions need a version: add Version to Properties, e.g. Version = '1.0.0' (ADR-0023)." $propertiesLocation
     }
+    if ($properties -and $properties.PolicyVersion) {
+        & $new 'BYL4013' "PolicyVersion is Azure's top-level version, which EPAC's schemas don't have (ADR-0016). Remove it, or build with -Format PlainJson." $propertiesLocation
+    }
 
     foreach ($parameter in $Policy.Parameters) {
         if ($parameter.Type -eq 'DateTime') {

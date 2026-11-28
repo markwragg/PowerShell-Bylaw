@@ -153,13 +153,14 @@ function Complete-BylawFileJob {
             }
             $policies = @(foreach ($policy in $output.Policies) {
                     [pscustomobject]@{
-                        Name        = $policy.Name
-                        Line        = $policy.Line
-                        Text        = $policy.Text
-                        Inputs      = @($policy.Inputs)
-                        Version     = $policy.Version
-                        Parameters  = @($policy.Parameters)
-                        Diagnostics = @($policy.Diagnostics | ForEach-Object { ConvertFrom-BylawPlainDiagnostic -Plain $_ })
+                        Name          = $policy.Name
+                        Line          = $policy.Line
+                        Text          = $policy.Text
+                        Inputs        = @($policy.Inputs)
+                        Version       = $policy.Version
+                        PolicyVersion = $policy.PolicyVersion
+                        Parameters    = @($policy.Parameters)
+                        Diagnostics   = @($policy.Diagnostics | ForEach-Object { ConvertFrom-BylawPlainDiagnostic -Plain $_ })
                     }
                 })
             $initiatives = @(foreach ($initiative in $output.Initiatives) {
@@ -250,14 +251,15 @@ function Invoke-BylawFileCompile {
             }
         }
         $policies.Add([pscustomobject]@{
-                Name        = $policy.Name
-                Line        = if ($policy.Location) { $policy.Location.Line } else { 0 }
-                Text        = $text
+                Name          = $policy.Name
+                Line          = if ($policy.Location) { $policy.Location.Line } else { 0 }
+                Text          = $text
                 # Files the policy reads, such as a deployment template (ADR-0031). They are inputs, never stale output.
-                Inputs      = @(Get-BylawPolicyInputFile -Policy $policy)
-                Version     = if ($policy.Properties) { $policy.Properties.Version } else { $null }
-                Parameters  = $parameters
-                Diagnostics = @($diagnostics | ForEach-Object { ConvertTo-BylawPlainDiagnostic -Diagnostic $_ })
+                Inputs        = @(Get-BylawPolicyInputFile -Policy $policy)
+                Version       = if ($policy.Properties) { $policy.Properties.Version } else { $null }
+                PolicyVersion = if ($policy.Properties) { $policy.Properties.PolicyVersion } else { $null }
+                Parameters    = $parameters
+                Diagnostics   = @($diagnostics | ForEach-Object { ConvertTo-BylawPlainDiagnostic -Diagnostic $_ })
             })
     }
 

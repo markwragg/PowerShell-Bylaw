@@ -658,7 +658,10 @@ class BylawProperties : BylawNode {
     [string] $DisplayName
     [string] $Description
     [string] $Mode
+    # metadata.version.
     [string] $Version
+    # The top-level version of Azure's custom policy versioning (preview), plain JSON only (ADR-0016).
+    [string] $PolicyVersion
     [string] $Category
     [System.Nullable[bool]] $Preview
     [System.Nullable[bool]] $Deprecated

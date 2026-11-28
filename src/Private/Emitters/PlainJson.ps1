@@ -38,6 +38,9 @@ function ConvertTo-BylawPlainJsonDocument {
     if ($metadata.Count -gt 0) {
         $properties['metadata'] = $metadata
     }
+    if ($Policy.Properties.PolicyVersion) {
+        $properties['version'] = $Policy.Properties.PolicyVersion
+    }
     if ($Policy.Parameters.Count -gt 0) {
         $parameters = [ordered]@{}
         foreach ($parameter in $Policy.Parameters) {
