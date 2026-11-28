@@ -42,7 +42,7 @@
             Code        = 'BYL3005'
             Severity    = 'Error'
             Title       = 'Invalid Version'
-            Explanation = 'A definition''s version is major.minor.patch, optionally with -preview, so tools and initiative members can compare versions.'
+            Explanation = 'A definition''s version is major.minor.patch, optionally with -preview or -deprecated, so tools and initiative members can compare versions.'
             Fix         = 'Use a version such as ''1.0.0'' or ''2.1.0-preview''.'
             Adr         = '0016'
         }

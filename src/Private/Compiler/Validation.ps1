@@ -160,8 +160,8 @@ function Test-BylawPolicyProperty {
     if ($properties.Mode -and $properties.Mode -notin 'All', 'Indexed') {
         & $Add 'BYL3004' "Mode '$($properties.Mode)' is not supported in language version 1.0. Use 'All' or 'Indexed' (ADR-0016)." $location
     }
-    if ($properties.Version -and $properties.Version -notmatch '^\d+\.\d+\.\d+(-preview)?$') {
-        & $Add 'BYL3005' "Version '$($properties.Version)' must be major.minor.patch, optionally with -preview, e.g. '1.0.0'." $location
+    if ($properties.Version -and $properties.Version -notmatch '^\d+\.\d+\.\d+(-preview|-deprecated)?$') {
+        & $Add 'BYL3005' "Version '$($properties.Version)' must be major.minor.patch, optionally with -preview or -deprecated, e.g. '1.0.0'." $location
     }
     if ($properties.Metadata) {
         foreach ($key in $properties.Metadata.Keys) {

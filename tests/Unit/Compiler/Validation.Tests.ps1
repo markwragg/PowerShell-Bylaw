@@ -78,6 +78,12 @@ Describe 'Validation pass' {
         $result.Policy.Rule | Should -Not -BeNullOrEmpty
     }
 
+    It 'accepts a <Suffix> version' -ForEach @(@{ Suffix = '-preview' }, @{ Suffix = '-deprecated' }) {
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Version = '1.2.0$Suffix'")
+        $result.Errors | Should -BeNullOrEmpty
+        $result.Policy.Rule | Should -Not -BeNullOrEmpty
+    }
+
     It 'does not warn about Mode for tags when Mode is Indexed' {
         $script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field `"tags['env']`" | Must -Exist }").Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Mode = 'Indexed'")
         $result = Invoke-BylawTestCompile -Script $script
