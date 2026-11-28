@@ -29,6 +29,34 @@ Describe 'Resource' {
         $result.Diagnostics | Should -BeNullOrEmpty
     }
 
+    Context 'without a block (ADR-0002)' {
+        BeforeAll {
+            $bare = "Policy 'p' { Properties @{ DisplayName = 'x'; Mode = 'Indexed' }; Resource 'Microsoft.KeyVault/vaults'; AuditIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' }"
+            $empty = $bare.Replace("Resource 'Microsoft.KeyVault/vaults';", "Resource 'Microsoft.KeyVault/vaults' { };")
+        }
+
+        It 'records the type with no conditions' {
+            $result = Invoke-BylawTestScript -Script $bare
+            $result.Diagnostics | Should -BeNullOrEmpty
+            $result.Policies[0].Resource.Type | Should -Be 'Microsoft.KeyVault/vaults'
+            $result.Policies[0].Resource.When.Count | Should -Be 0
+            $result.Policies[0].Resource.Requirements.Count | Should -Be 0
+        }
+
+        It 'compiles the same rule as an empty block' {
+            $bareResult = Invoke-BylawTestCompile -Script $bare
+            $emptyResult = Invoke-BylawTestCompile -Script $empty
+            $bareResult.Errors | Should -BeNullOrEmpty
+            $bareResult.RuleJson | Should -Not -BeNullOrEmpty
+            $bareResult.RuleJson | Should -BeExactly $emptyResult.RuleJson
+        }
+
+        It 'still warns when an effect needs a Require' {
+            $result = Invoke-BylawTestCompile -Script "Policy 'p' { Properties @{ DisplayName = 'x' }; Resource 'Microsoft.KeyVault/vaults'; Effect Deny }"
+            $result.Codes | Should -Contain 'BYL3041'
+        }
+    }
+
     It 'rejects an invalid type' {
         $result = Invoke-BylawTestScript -Script (Format-BylawTestPolicy -Type 'storageAccounts')
         $result.Codes | Should -Contain 'BYL1021'

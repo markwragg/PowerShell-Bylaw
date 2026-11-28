@@ -14,8 +14,8 @@ $script:BylawModifyGeneratedEffects = @('Modify', 'Disabled')
 $script:BylawEffectKeywords = [ordered]@{
     Modify     = @{ Allowed = $script:BylawModifyEffects; Generated = $script:BylawModifyGeneratedEffects; Example = "Modify -Role 'Tag Contributor' { Tag Environment | AddOrReplace 'Production' }" }
     Append     = @{ Allowed = @('Append', 'Disabled'); Generated = @('Append', 'Disabled'); Example = 'Append { Field supportsHttpsTrafficOnly | Add $true }' }
-    AuditIfNotExists = @{ Allowed = @('AuditIfNotExists', 'Disabled'); Generated = @('AuditIfNotExists', 'Disabled'); Example = "AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' { Require ... }" }
-    DeployIfNotExists = @{ Allowed = @('DeployIfNotExists', 'AuditIfNotExists', 'Disabled'); Generated = @('DeployIfNotExists', 'Disabled'); Example = "DeployIfNotExists -Type '...' -Role 'Contributor' { Require ...; Deployment ... }" }
+    AuditIfNotExists = @{ Allowed = @('AuditIfNotExists', 'Disabled'); Generated = @('AuditIfNotExists', 'Disabled'); Example = "AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' { Require ... }" }
+    DeployIfNotExists = @{ Allowed = @('DeployIfNotExists', 'AuditIfNotExists', 'Disabled'); Generated = @('DeployIfNotExists', 'Disabled'); Example = "DeployIfNotExists '...' -Role 'Contributor' { Require ...; Deployment ... }" }
     DenyAction = @{ Allowed = @('DenyAction', 'Disabled'); Generated = @('DenyAction', 'Disabled'); Example = 'DenyAction Delete' }
     Manual     = @{ Allowed = @('Manual', 'Disabled'); Generated = @('Manual', 'Disabled'); Example = 'Manual -DefaultState Unknown' }
 }

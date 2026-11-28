@@ -129,7 +129,7 @@ Note: the parameter is declared as `Effect` in the DSL and emitted as `effect` i
 | `Policy 'name' { }` | One policy definition. The only top-level DSL command. |
 | `Properties @{ }` | Metadata hashtable. Validated keys: `DisplayName`, `Description`, `Category`, `Version`, `Mode`, `Preview`, `Deprecated`, `Metadata`. Unknown keys fail the build. `Category`, `Version`, `Preview`, `Deprecated` go into `metadata`. |
 | `Parameter Name ...` | Policy parameter. One-line form (`Parameter Name -Default x`), or the same options as a hashtable after the name (`Parameter Name @{ Default = 'x' }`) or with `Name` inside it (ADR-0021). |
-| `Resource 'type' { }` | Scopes to a resource type and sets the alias resolution context. `Resource *` means no type condition. |
+| `Resource 'type' { }` | Scopes to a resource type and sets the alias resolution context. `Resource *` means no type condition. The block is optional (ADR-0002). |
 | `When { }` | Applicability conditions. Not inverted. |
 | `Require 'description' { }` | A named compliance requirement. Inverted. |
 | `Each path[*] { }` | Array condition, compiles to `count` / `where`. |
@@ -142,7 +142,7 @@ Note: the parameter is declared as `Effect` in the DSL and emitted as `effect` i
 | `Effect value` | The `then` block for simple effects. |
 | `Modify -Role ... { }` | Modify effect, in place of `Effect`. Operations take their field from the pipeline: `Tag x \| AddOrReplace 'v'`, `Tag x \| Add 'v'`, `Tag x \| Remove` (ADR-0024). |
 | `DenyAction`, `Manual`, `Append { }` | Effects with a `details` block, in place of `Effect` (Milestone 3, ADR-0028, ADR-0029). |
-| `AuditIfNotExists -Type ... { }`, `DeployIfNotExists -Type ... { }` | Effects on a related resource, in place of `Effect`. The block describes the related resource's compliant state (Milestone 3, ADR-0030, ADR-0031). |
+| `AuditIfNotExists ... { }`, `DeployIfNotExists ... { }` | Effects on a related resource, in place of `Effect`. The block describes the related resource's compliant state (Milestone 3, ADR-0030, ADR-0031). |
 | `Count path[*]`, `Count -Value ...` | A field or value count, piped to `Must` (Milestone 3, ADR-0032). |
 | `Param Name` | Reference a parameter (emits `[parameters('name')]`). `Param Name -Length` emits `[length(parameters('name'))]` (ADR-0020). |
 | `Arm '[...]'` | Raw ARM template expression escape hatch. |

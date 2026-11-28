@@ -11,7 +11,7 @@ function AuditIfNotExists {
         compliant state. Use it instead of Effect.
 
     .EXAMPLE
-        AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' {
+        AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
             Require 'The antimalware extension is installed' {
                 Field publisher | Must -Be 'Microsoft.Azure.Security'
                 Field type | Must -Be 'IaaSAntimalware'
@@ -21,11 +21,13 @@ function AuditIfNotExists {
     [CmdletBinding()]
     param(
         # Require blocks that describe the related resource's compliant state.
-        [Parameter(Position = 0)]
+        [Parameter(Position = 1)]
         [scriptblock] $Body,
 
-        # The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'.
-        [string] $Type,
+        # The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'. An
+        # object, so a block written without a type can be told apart from the type (BYL1038).
+        [Parameter(Position = 0)]
+        [object] $Type,
 
         # The related resource's name: a literal, Param or Arm.
         [object] $Name,
@@ -50,6 +52,11 @@ function AuditIfNotExists {
         return
     }
 
+    if ($Type -is [scriptblock] -and $null -eq $Body) {
+        $Body = $Type
+        $null = $PSBoundParameters.Remove('Type')
+    }
+
     $effectValue = Get-BylawKeywordEffectValue -Keyword 'AuditIfNotExists' -Bound $PSBoundParameters -Location $location
     $node = [BylawAuditIfNotExists]::new($effectValue)
     $node.Location = $location
@@ -68,7 +75,7 @@ function DeployIfNotExists {
         in the compliant state. Use it instead of Effect.
 
     .EXAMPLE
-        DeployIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {
+        DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {
             Require 'The antimalware extension is installed' {
                 Field publisher | Must -Be 'Microsoft.Azure.Security'
             }
@@ -80,11 +87,13 @@ function DeployIfNotExists {
     [CmdletBinding()]
     param(
         # Require blocks that describe the related resource's compliant state, and the Deployment.
-        [Parameter(Position = 0)]
+        [Parameter(Position = 1)]
         [scriptblock] $Body,
 
-        # The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'.
-        [string] $Type,
+        # The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'. An
+        # object, so a block written without a type can be told apart from the type (BYL1038).
+        [Parameter(Position = 0)]
+        [object] $Type,
 
         # Roles the assignment's managed identity needs to deploy the template: built-in role
         # names, GUIDs or full role definition IDs (ADR-0022).
@@ -114,6 +123,11 @@ function DeployIfNotExists {
         return
     }
 
+    if ($Type -is [scriptblock] -and $null -eq $Body) {
+        $Body = $Type
+        $null = $PSBoundParameters.Remove('Type')
+    }
+
     $effectValue = Get-BylawKeywordEffectValue -Keyword 'DeployIfNotExists' -Bound $PSBoundParameters -Location $location
     $node = [BylawDeployIfNotExists]::new($effectValue)
     $node.Location = $location
@@ -130,7 +144,7 @@ function DeployIfNotExists {
 
     if ($null -eq $Body) {
         Add-BylawDiagnostic -Severity Error -Code 'BYL1043' -Location $location -Message (
-            "DeployIfNotExists needs a block with a Deployment, e.g. DeployIfNotExists -Type '...' -Role 'Contributor' { Deployment -TemplateFile ./template.json }."
+            "DeployIfNotExists needs a block with a Deployment, e.g. DeployIfNotExists '...' -Role 'Contributor' { Deployment -TemplateFile ./template.json }."
         )
         return
     }
@@ -360,7 +374,7 @@ function Set-BylawIfNotExistsDetail {
     if ([string]::IsNullOrWhiteSpace($type) -or -not $type.Contains('/')) {
         $written = if ([string]::IsNullOrWhiteSpace($type)) { "$Keyword needs -Type" } else { "-Type '$type' is not a resource type" }
         Add-BylawDiagnostic -Severity Error -Code 'BYL1038' -Location $Location -Message (
-            "$written`: the type of the related resource to check, e.g. $Keyword -Type 'Microsoft.Compute/virtualMachines/extensions' { ... }."
+            "$written`: the type of the related resource to check, e.g. $Keyword 'Microsoft.Compute/virtualMachines/extensions' { ... }."
         )
         $valid = $false
     }

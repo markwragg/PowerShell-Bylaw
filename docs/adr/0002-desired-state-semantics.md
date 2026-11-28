@@ -54,6 +54,7 @@ Every operator Bylaw supports in language version 1.0 has an inverse, so `not` i
 Edge cases:
 
 * **No `Require` blocks.** This is allowed. Every resource that matches the type and `When` conditions is non-compliant, which is how a "deny this resource type" policy is written. The compiler emits a warning so the omission is visible.
+* **No `Resource` block.** `Resource 'type'` with no scriptblock is the same as `Resource 'type' { }`: a type condition with no `When` and no `Require`. The same warnings apply. This is common with `AuditIfNotExists` and `DeployIfNotExists`, whose conditions are in the effect's own block ([ADR-0030](0030-if-not-exists-effects.md)). `Resource` itself is still required.
 * **Empty `Require` or `Each` block.** This is a compile error.
 * **Single-element groups** are unwrapped and nested same-kind groups are merged (flattening pass).
 

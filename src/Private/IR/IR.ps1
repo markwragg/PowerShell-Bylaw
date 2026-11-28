@@ -458,7 +458,7 @@ class BylawIfNotExists : BylawEffect {
 }
 
 class BylawAuditIfNotExists : BylawIfNotExists {
-    # AuditIfNotExists -Type ... { Require ... } (ADR-0030). Value is the literal
+    # AuditIfNotExists ... { Require ... } (ADR-0030). Value is the literal
     # 'AuditIfNotExists', or the -Effect parameter or expression.
 
     BylawAuditIfNotExists() {}
@@ -484,7 +484,7 @@ class BylawDeployment : BylawNode {
 }
 
 class BylawDeployIfNotExists : BylawIfNotExists {
-    # DeployIfNotExists -Type ... -Role ... { Require ...; Deployment ... } (ADR-0030, ADR-0031).
+    # DeployIfNotExists ... -Role ... { Require ...; Deployment ... } (ADR-0030, ADR-0031).
     # Value is the literal 'DeployIfNotExists', or the -Effect parameter or expression.
     # -Role values as written (ADR-0022).
     [string[]] $Roles = @()

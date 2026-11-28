@@ -94,6 +94,18 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             $details.Keys | Should -Be @('type')
         }
 
+        It 'takes the type as the first positional parameter' {
+            $named = Invoke-AineCompile
+            $positional = Invoke-AineCompile -Effect "AuditIfNotExists '$Extension' { Require 'Antimalware' { Field publisher | Must -Be 'Microsoft.Azure.Security' } }"
+            $positional.Errors | Should -BeNullOrEmpty
+            $positional.RuleJson | Should -BeExactly $named.RuleJson
+        }
+
+        It 'takes a positional type with no block' {
+            $details = Get-AineDetail (Invoke-AineCompile -Effect "AuditIfNotExists '$Extension'")
+            $details.Keys | Should -Be @('type')
+        }
+
         It 'emits the type in the alias snapshot''s casing' {
             $details = Get-AineDetail (Invoke-AineCompile -Effect "AuditIfNotExists -Type 'microsoft.compute/VIRTUALMACHINES/extensions'")
             $details['type'] | Should -BeExactly $Extension

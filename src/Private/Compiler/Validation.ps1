@@ -6,8 +6,8 @@
 $script:BylawLaterEffects = [ordered]@{
     Modify            = "Modify has its own block, which takes the place of Effect: Modify -Role 'Tag Contributor' { Tag Environment | AddOrReplace 'Production' } (ADR-0024)."
     Append            = 'Append has its own block, which takes the place of Effect: Append { Field supportsHttpsTrafficOnly | Add $true } (ADR-0029).'
-    AuditIfNotExists  = "AuditIfNotExists has its own block, which takes the place of Effect: AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' { Require ... } (ADR-0030)."
-    DeployIfNotExists = "DeployIfNotExists has its own block, which takes the place of Effect: DeployIfNotExists -Type '...' -Role 'Contributor' { Require ...; Deployment -TemplateFile ./template.json } (ADR-0030, ADR-0031)."
+    AuditIfNotExists  = "AuditIfNotExists has its own block, which takes the place of Effect: AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' { Require ... } (ADR-0030)."
+    DeployIfNotExists = "DeployIfNotExists has its own block, which takes the place of Effect: DeployIfNotExists '...' -Role 'Contributor' { Require ...; Deployment -TemplateFile ./template.json } (ADR-0030, ADR-0031)."
     DenyAction        = 'DenyAction has its own keyword, which takes the place of Effect: DenyAction Delete (ADR-0028).'
     Manual            = 'Manual has its own keyword, which takes the place of Effect: Manual -DefaultState Unknown (ADR-0028).'
 }
