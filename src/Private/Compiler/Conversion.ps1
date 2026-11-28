@@ -154,6 +154,6 @@ function Complete-BylawConversionProof {
         $Result.Status = 'Converted'
     }
     if ($Result.UnknownType) {
-        $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6007', 'The resource type isn''t in the alias snapshot, so the converted file builds only with -AllowUnknownAlias, or after Update-BylawAliasCache.', $location))
+        $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6007', 'It uses a resource type or alias that isn''t in the alias snapshot, so the converted file builds only with -AllowUnknownAlias, or after Update-BylawAliasCache.', $location))
     }
 }

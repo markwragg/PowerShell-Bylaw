@@ -36,6 +36,13 @@ BeforeAll {
         'initiative'             = '{ "name": "initiative", "properties": { "displayName": "I", "parameters": { "tagName": { "type": "String", "defaultValue": "CostCenter" } }, "policyDefinitions": [ { "policyDefinitionReferenceId": "inherit", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": { "value": "[parameters(''tagName'')]" } }, "groupNames": [ "Tags" ] }, { "policyDefinitionReferenceId": "custom", "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name", "definitionVersion": "1.*.*" } ], "policyDefinitionGroups": [ { "name": "Tags", "displayName": "Tagging" } ] } }'
         'initiative-name-plain'  = '{ "name": "initiative-name-plain", "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "x", "policyDefinitionName": "x" } ] } }'
         'initiative-raw-value'   = '{ "name": "initiative-raw-value", "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "x", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": "CostCenter" } } ] } }'
+        'exists-string'          = Format-TestDefinition -Name 'exists-string' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""exists"": ""false"" }"
+        'type-parameter'         = Format-TestDefinition -Name 'type-parameter' -Type '' -Parameters '"resourceType": { "type": "String", "defaultValue": "Microsoft.Storage/storageAccounts" }' -If '{ "allOf": [ { "field": "type", "equals": "[parameters(''resourceType'')]" }, { "field": "location", "notEquals": "global" } ] }'
+        'parameter-casing'       = Format-TestDefinition -Name 'parameter-casing' -Parameters '"tlsVersion": { "type": "String", "defaultValue": "TLS1_2" }' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""[parameters('TLSVersion')]"" }"
+        'unknown-in-condition'   = Format-TestDefinition -Name 'unknown-in-condition' -Type '' -If '{ "not": { "field": "Microsoft.Network/virtualNetworks/subnets[*].name", "like": "snet-*" } }'
+        'top-level-version'      = (Format-TestDefinition -Name 'top-level-version' -If '{ "field": "location", "notEquals": "global" }').Replace('"mode": "Indexed",', '"mode": "Indexed", "version": "1.0.0",')
+        'same-type-name'         = Format-TestDefinition -Name 'same-type-name' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Storage/storageAccounts", "name": "current", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] } } } }' -If '{ "field": "location", "notEquals": "global" }'
+        'deployment-reference'   = Format-TestDefinition -Name 'deployment-reference' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] }, "parameters": { "password": { "reference": { "keyVault": { "id": "x" }, "secretName": "s" } } } } } }' -If '{ "field": "location", "notEquals": "global" }'
         'deny-action-write'      = Format-TestDefinition -Name 'deny-action-write' -Effect '"DenyAction", "details": { "actionNames": [ "write" ] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'modify-no-role'         = Format-TestDefinition -Name 'modify-no-role' -Effect '"Modify", "details": { "roleDefinitionIds": [], "operations": [] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'unknown-details'        = Format-TestDefinition -Name 'unknown-details' -Effect '"Audit", "details": { "something": true }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
@@ -94,6 +101,9 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'manual'; Expected = 'Manual -DefaultState NonCompliant' }
             @{ Case = 'manual-parameter'; Expected = 'Manual -Effect (Param Effect)' }
             @{ Case = 'audit-if-not-exists'; Expected = "AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -ExistenceScope Subscription -EvaluationDelay AfterProvisioning {*Field publisher | Must -Be 'Microsoft.Azure.Security'*Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'*}" }
+            @{ Case = 'exists-string'; Expected = 'Field minimumTlsVersion | Must -Exist' }
+            @{ Case = 'type-parameter'; Expected = "Resource * {*When {*Field type | Must -Be (Param ResourceType)*}*" }
+            @{ Case = 'parameter-casing'; Expected = "Field minimumTlsVersion | Must -Be (Arm '[parameters(''TLSVersion'')]')" }
             @{ Case = 'initiative'; Expected = "PolicyDefinition -Id 'cd3aa116-8754-49c9-a813-ad46512ece54' -ReferenceId 'inherit' -Group 'Tags' -Parameters @{*tagName = (Param TagName)*}" }
             @{ Case = 'initiative'; Expected = "DefinitionGroup 'Tags' -DisplayName 'Tagging'" }
             @{ Case = 'initiative'; Expected = "`$custom = @{*Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name'*ReferenceId = 'custom'*Version     = '1.*.*'*}*PolicyDefinition @custom" }
@@ -161,6 +171,12 @@ Describe 'ConvertTo-Bylaw' {
             $Results['if-present-be'].Script | Should -BeLike "*Require 'minimumTlsVersion is TLS1_2' {*"
         }
 
+        It 'proves a Condition with an alias the snapshot lacks, and warns that it needs -AllowUnknownAlias (BYL6007)' {
+            $result = $Results['unknown-in-condition']
+            $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Diagnostics.Code | Should -Contain 'BYL6007'
+        }
+
         It 'writes what the language can''t express with Condition, and says so' {
             $result = $Results['raw']
             $result.Status | Should -Be 'EscapeHatch'
@@ -177,6 +193,9 @@ Describe 'ConvertTo-Bylaw' {
 
     Context 'what it reports' {
         It 'reports <Case> as BYL6002' -ForEach @(
+            @{ Case = 'top-level-version'; Message = 'It has a top-level version*' }
+            @{ Case = 'same-type-name'; Message = "Its DeployIfNotExists looks for a Microsoft.Storage/storageAccounts named 'current'*(BYL3090)*" }
+            @{ Case = 'deployment-reference'; Message = '*template parameter password as something other than { value }, such as a Key Vault reference*' }
             @{ Case = 'initiative-name-plain'; Message = 'Its member x uses policyDefinitionName, which only EPAC output writes*' }
             @{ Case = 'initiative-raw-value'; Message = 'Its member x passes parameter tagName as something other than { value }*' }
             @{ Case = 'deny-action-write'; Message = 'Its DenyAction blocks write*' }
