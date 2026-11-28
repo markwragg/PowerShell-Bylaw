@@ -46,7 +46,8 @@ function Compare-BylawDefinition {
     }
 
     # Everything but the rule and an initiative's members, exactly after normalising.
-    $special = @('policyrule', 'policydefinitions', 'policydefinitiongroups')
+    # policyType is BuiltIn or Custom, set by Azure, so it isn't part of a definition's meaning.
+    $special = @('policyrule', 'policydefinitions', 'policydefinitiongroups', 'policytype')
     $leftRest = ConvertTo-BylawComparableValue -Value $left.Properties -Exclude $special
     $rightRest = ConvertTo-BylawComparableValue -Value $right.Properties -Exclude $special
     foreach ($found in Find-BylawValueDifference -Left $leftRest -Right $rightRest -Path 'properties') {
@@ -288,7 +289,7 @@ function New-BylawFormNode {
         'atom' { if ($Negated) { "!$Key" } else { $Key } }
         'true' { 'true' }
         'false' { 'false' }
-        default { "$Kind($(@($Children | ForEach-Object Text) -join ','))" }
+        default { "$Kind($(@($Children | ForEach-Object { $_.Text }) -join ','))" }
     }
     [pscustomobject]@{ Kind = $Kind; Children = $Children; Key = $Key; Negated = $Negated; Text = $text }
 }
