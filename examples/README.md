@@ -34,6 +34,19 @@ The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tes
 
 Template files live in `templates` folders. They are inputs, not golden files.
 
+## Converting them back
+
+Every JSON file here also converts back to Bylaw with `ConvertTo-Bylaw`, proven equivalent, and `tests/RoundTrip/RoundTrip.Tests.ps1` checks that it does. Comparing a converted file with its source shows what the conversion gives you and what to tidy by hand:
+
+```powershell
+ConvertTo-Bylaw -Path ./examples -OutputPath ./out/converted
+```
+
+- `Require` blocks are named after their statement, or `Requirement <n>`, since the JSON has no descriptions.
+- EPAC's generated effect parameter comes back as the literal effect, such as `Effect Deny`, where the source declared `Parameter Effect` with the same values: the two build the same EPAC definition.
+- [key-vault/deploy-diagnostics](key-vault/deploy-diagnostics.bylaw.ps1) comes back with its template written to `templates/key-vault-deploy-diagnostics.json`, and its roles as GUIDs, as the source has them.
+- The initiatives come back with their members splatted where an ID makes the line too long.
+
 `tests/Golden/` has more cases, written to cover the compiler rather than as policies to use: every operator in its strict, negated and `-IfPresent` forms, `-Strict` inside `Each`, `AnyOf` and `AllOf` in `When` and `Require`, values from parameters and ARM expressions, tags and value conditions, every `Modify` operation and option, the other effects with their options (`effects/`), the count patterns of the Azure Landing Zones Library (`count/`), raw conditions with `Condition` (`conditions/`), and initiatives (`initiatives/`). `tests/GoldenPlainJson/` has the same kind of cases built with `-Format PlainJson`.
 
 After an intended change to the compiler's output, regenerate the golden files and review the diff:

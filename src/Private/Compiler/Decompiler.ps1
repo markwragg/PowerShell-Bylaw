@@ -58,6 +58,11 @@ function ConvertTo-BylawPolicySource {
 
     $isInitiative = $null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions')
     $rule = Get-BylawDictionaryValue -Dictionary $properties -Key 'policyRule'
+    if ($rule -is [System.Collections.IDictionary]) {
+        # A copy, with what Azure reads the same way written one way, so the input isn't changed.
+        $rule = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $rule)
+        Repair-BylawDecompileCondition -Value $rule
+    }
     $if = Get-BylawDictionaryValue -Dictionary $rule -Key 'if'
     $then = Get-BylawDictionaryValue -Dictionary $rule -Key 'then'
     if (-not $isInitiative -and ($null -eq $if -or $then -isnot [System.Collections.IDictionary])) {
@@ -76,6 +81,9 @@ function ConvertTo-BylawPolicySource {
         $result.Name = $name
         $result.NameFromFile = $true
     }
+    if ($null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'version')) {
+        return & $fail 'It has a top-level version, for Azure''s custom policy versioning, which language version 1.0 doesn''t write (ADR-0016). Properties Version is metadata.version.'
+    }
     $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')
     if ($mode -and $mode -notin 'All', 'Indexed') {
         return & $fail "Its mode, $mode, is a resource provider mode, which language version 1.0 doesn't support."
@@ -83,12 +91,14 @@ function ConvertTo-BylawPolicySource {
     # Parameters, with the DSL name each JSON name is written as.
     $parameterData = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
     $parameters = [System.Collections.Generic.List[object]]::new()
-    $names = @{}
+    # By JSON name exactly: a reference written in other casing stays as written, as Arm, since
+    # Param writes the declared name.
+    $names = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
     if ($parameterData -is [System.Collections.IDictionary]) {
         foreach ($jsonName in $parameterData.Keys) {
             $spec = ConvertTo-BylawParameterSpec -JsonName ([string] $jsonName) -Data $parameterData[$jsonName]
             $parameters.Add($spec)
-            $names[([string] $jsonName).ToLowerInvariant()] = $spec.DslName
+            $names[[string] $jsonName] = $spec.DslName
         }
     }
     $context = [pscustomobject]@{
@@ -154,8 +164,10 @@ function ConvertTo-BylawPolicySource {
         $known = $Snapshot.GetTypeName($type)
         $context.Type = if ($known) { $known } else { $type }
         $context.TypeKnown = [bool] $known
-        $result.UnknownType = -not $known
     }
+    # The file builds only with -AllowUnknownAlias when it uses a type or alias the snapshot
+    # doesn't have, anywhere: the type, a related type, or a field, including one in Condition.
+    $result.UnknownType = Test-BylawDecompileUnknownAlias -Rule $rule -Snapshot $Snapshot
     # The effect, with its details; see Get-BylawEffectSource. It needs the parameters, and for the
     # details the alias context of the rule's type and the related type.
     $effect = Get-BylawEffectSource -Then $then -Parameters $parameters -Context $context -Format $Format -Name $name
@@ -231,6 +243,65 @@ function ConvertTo-BylawPolicySource {
     $result.Script = ($lines -join "`n") + "`n"
     $result.EscapeHatch = $context.EscapeHatch
     $result
+}
+
+function Repair-BylawDecompileCondition {
+    # Writes exists: "true" and "false", which Azure reads as booleans, as booleans, so they convert
+    # to Must -Exist. In place.
+    param([AllowNull()] [object] $Value)
+
+    if ($Value -is [System.Collections.IDictionary]) {
+        foreach ($key in @($Value.Keys)) {
+            $item = $Value[$key]
+            if ([string] $key -eq 'exists' -and $item -is [string] -and $item -in 'true', 'false') {
+                $Value[$key] = [bool]::Parse($item)
+            }
+            else {
+                Repair-BylawDecompileCondition -Value $item
+            }
+        }
+    }
+    elseif ($Value -is [System.Collections.IList]) {
+        foreach ($item in $Value) {
+            Repair-BylawDecompileCondition -Value $item
+        }
+    }
+}
+
+function Test-BylawDecompileUnknownAlias {
+    # True when a rule uses a resource type or alias the snapshot doesn't have.
+    param([AllowNull()] [object] $Rule, [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot)
+
+    $pending = [System.Collections.Generic.Stack[object]]::new()
+    $pending.Push($Rule)
+    while ($pending.Count -gt 0) {
+        $value = $pending.Pop()
+        if ($value -is [System.Collections.IDictionary]) {
+            foreach ($key in @($value.Keys)) {
+                $item = $value[$key]
+                $name = [string] $key
+                if ($item -is [string] -and $name -eq 'field' -and $item.Contains('/') -and -not $item.StartsWith('[') -and -not $Snapshot.FindAlias($item)) {
+                    return $true
+                }
+                # The type condition's value, and a related type in an IfNotExists effect's details.
+                $typeName = if ($item -is [string] -and $name -eq 'equals' -and [string] (Get-BylawDictionaryValue -Dictionary $value -Key 'field') -eq 'type') { $item }
+                elseif ($name -eq 'details' -and $item -is [System.Collections.IDictionary]) { [string] (Get-BylawDictionaryValue -Dictionary $item -Key 'type') }
+                else { '' }
+                if ($typeName -and $typeName.Contains('/') -and -not $typeName.StartsWith('[') -and -not $Snapshot.GetTypeName($typeName)) {
+                    return $true
+                }
+                if ($item -is [System.Collections.IDictionary] -or $item -is [System.Collections.IList]) {
+                    $pending.Push($item)
+                }
+            }
+        }
+        elseif ($value -is [System.Collections.IList]) {
+            foreach ($item in $value) {
+                $pending.Push($item)
+            }
+        }
+    }
+    $false
 }
 
 function Get-BylawInitiativeBodySource {
@@ -571,6 +642,15 @@ function Get-BylawEffectSource {
             $type = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'type')
             $known = $Context.Snapshot.GetTypeName($type)
             $related = [pscustomobject]@{ Snapshot = $Context.Snapshot; Type = $(if ($known) { $known } else { $type }); TypeKnown = [bool] $known; ParameterMap = $Context.ParameterMap; EscapeHatch = 0 }
+            # Learn: when the related type is the evaluated type, the name must be the resource's own
+            # (BYL3090), which the compiler enforces.
+            if ($Context.Type -and [string]::Equals($related.Type, $Context.Type, [System.StringComparison]::OrdinalIgnoreCase)) {
+                $ownName = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'name')
+                if (-not ($script:BylawSameResourceNames | Where-Object { [string]::Equals($_, $ownName.Trim(), [System.StringComparison]::OrdinalIgnoreCase) })) {
+                    $result.Problem = "Its $keyword looks for a $($related.Type) named '$ownName' beside the resource itself. Learn requires the resource's own name, [field('name')] or [field('fullName')], when the related type is the evaluated type, and Bylaw enforces it (BYL3090)."
+                    return $result
+                }
+            }
             # The related type is the first positional parameter, like Resource's (ADR-0030).
             $header = "$keyword $(ConvertTo-BylawSourceString -Text $related.Type)"
             if ($keyword -eq 'DeployIfNotExists') {
@@ -587,6 +667,10 @@ function Get-BylawEffectSource {
                 $header += " -ExistenceScope $(ConvertTo-BylawScopeSource -Scope $scope)"
             }
             $delay = Get-BylawDictionaryValue -Dictionary $details -Key 'evaluationDelay'
+            if ($delay -is [string] -and $delay.StartsWith('[')) {
+                $result.Problem = "Its evaluationDelay is an expression, $delay; -EvaluationDelay takes a value such as AfterProvisioning or PT30M."
+                return $result
+            }
             if ($delay) {
                 $header += " -EvaluationDelay $delay"
             }
@@ -627,6 +711,9 @@ function Get-BylawDeploymentSource {
     $result = [pscustomobject]@{ Lines = @(); Templates = [ordered]@{}; Problem = $null }
     $deployment = Get-BylawDictionaryValue -Dictionary $Details -Key 'deployment'
     $properties = Get-BylawDictionaryValue -Dictionary $deployment -Key 'properties'
+    if ($null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'version')) {
+        return & $fail 'It has a top-level version, for Azure''s custom policy versioning, which language version 1.0 doesn''t write (ADR-0016). Properties Version is metadata.version.'
+    }
     $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')
     $template = Get-BylawDictionaryValue -Dictionary $properties -Key 'template'
     if ($template -isnot [System.Collections.IDictionary]) {
@@ -648,7 +735,12 @@ function Get-BylawDeploymentSource {
         $width = ($keys | Measure-Object -Property Length -Maximum).Maximum
         $index = 0
         foreach ($key in $parameters.Keys) {
-            $value = Get-BylawDictionaryValue -Dictionary $parameters[$key] -Key 'value'
+            $entry = $parameters[$key]
+            if ($entry -isnot [System.Collections.IDictionary] -or @($entry.Keys).Count -ne 1 -or -not $entry.Contains('value')) {
+                $result.Problem = "Its deployment passes template parameter $key as something other than { value }, such as a Key Vault reference, which Deployment -Parameters can't write."
+                return $result
+            }
+            $value = $entry['value']
             $pairs.Add("    $($keys[$index].PadRight($width)) = $(ConvertTo-BylawSourceValue -Value $value -Context $Context -InWhere $false)")
             $index++
         }
@@ -869,12 +961,14 @@ function ConvertTo-BylawSourceHashtable {
 }
 
 function Test-BylawTypeCondition {
-    # True for { field: type, equals: '<type>' }.
+    # True for { field: type, equals: '<type>' }, with a type, not an expression such as a
+    # parameter, which Resource can't take.
     param([AllowNull()] [object] $Condition)
 
+    $value = Get-BylawDictionaryValue -Dictionary $Condition -Key 'equals'
     $Condition -is [System.Collections.IDictionary] -and @($Condition.Keys).Count -eq 2 -and
     [string] (Get-BylawDictionaryValue -Dictionary $Condition -Key 'field') -eq 'type' -and
-    (Get-BylawDictionaryValue -Dictionary $Condition -Key 'equals') -is [string]
+    $value -is [string] -and $value.Contains('/') -and -not $value.StartsWith('[')
 }
 
 function Test-BylawGroupCondition {
@@ -1020,6 +1114,10 @@ function Get-BylawMustStatement {
         [switch] $Compliance
     )
 
+    # Inside Each, the language can't test a value yet (BYL1024), so it is written with Condition.
+    if ($Leaf.Subject -eq 'value' -and $ArrayAlias) {
+        return $null
+    }
     $subject = Get-BylawSubjectSource -Leaf $Leaf -Context $Context -ArrayAlias $ArrayAlias
     if ($null -eq $subject) {
         return $null
@@ -1116,7 +1214,7 @@ function ConvertTo-BylawFieldSource {
     }
     if ($Name.StartsWith('[') -or $Name.Contains('[*]')) {
         if ($Name -match "^\[concat\('tags\[', parameters\('([^']+)'\), '\]'\)\]$") {
-            $dsl = $Context.ParameterMap[$Matches[1].ToLowerInvariant()]
+            $dsl = $Context.ParameterMap[$Matches[1]]
             if ($dsl) {
                 return [pscustomobject]@{ Text = "Tag (Param $dsl)"; IsElement = $false }
             }
@@ -1301,12 +1399,13 @@ function Get-BylawSelectionStatement {
 }
 
 function Get-BylawRawConditionSource {
-    # Condition '<json>' for what the language can't write (ADR-0040).
-    param([Parameter(Mandatory)] [AllowNull()] [object] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [ValidateSet('Violation', 'AsWritten')] [string] $Form)
+    # Condition '<json>' for what the language can't write (ADR-0040). -Compliant is for an
+    # existence condition, where the JSON is the compliant state as written.
+    param([Parameter(Mandatory)] [AllowNull()] [object] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [ValidateSet('Violation', 'Compliant', 'AsWritten')] [string] $Form)
 
     $Context.EscapeHatch++
     $json = ((ConvertTo-BylawJson -InputObject $Condition) -replace '\s*\n\s*', ' ').Trim()
-    $switch = if ($Form -eq 'Violation') { '-Violation ' } else { '' }
+    $switch = switch ($Form) { 'Violation' { '-Violation ' } 'Compliant' { '-Compliant ' } default { '' } }
     "Condition $switch$(ConvertTo-BylawSourceString -Text $json)"
 }
 
@@ -1349,17 +1448,17 @@ function ConvertTo-BylawSourceValue {
     param([AllowNull()] [object] $Value, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [bool] $InWhere, [switch] $SubjectOnly)
 
     if ($Value -is [string] -and $Value.StartsWith('[') -and -not $Value.StartsWith('[[') -and $Value.EndsWith(']')) {
-        if ($Value -match "^\[parameters\('([^']+)'\)\]$" -and $Context.ParameterMap.ContainsKey($Matches[1].ToLowerInvariant())) {
-            return "(Param $($Context.ParameterMap[$Matches[1].ToLowerInvariant()]))"
+        if ($Value -match "^\[parameters\('([^']+)'\)\]$" -and $Context.ParameterMap.ContainsKey($Matches[1])) {
+            return "(Param $($Context.ParameterMap[$Matches[1]]))"
         }
-        if ($Value -match "^\[length\(parameters\('([^']+)'\)\)\]$" -and $Context.ParameterMap.ContainsKey($Matches[1].ToLowerInvariant())) {
-            return "(Param $($Context.ParameterMap[$Matches[1].ToLowerInvariant()]) -Length)"
+        if ($Value -match "^\[length\(parameters\('([^']+)'\)\)\]$" -and $Context.ParameterMap.ContainsKey($Matches[1])) {
+            return "(Param $($Context.ParameterMap[$Matches[1]]) -Length)"
         }
         if ($Value -match "^\[resourceGroup\(\)\.tags\['([^'\[\]]+)'\]\]$") {
             return "(ResourceGroupTag $(ConvertTo-BylawSourceWord -Text $Matches[1]))"
         }
-        if ($Value -match "^\[resourceGroup\(\)\.tags\[parameters\('([^']+)'\)\]\]$" -and $Context.ParameterMap.ContainsKey($Matches[1].ToLowerInvariant())) {
-            return "(ResourceGroupTag (Param $($Context.ParameterMap[$Matches[1].ToLowerInvariant()])))"
+        if ($Value -match "^\[resourceGroup\(\)\.tags\[parameters\('([^']+)'\)\]\]$" -and $Context.ParameterMap.ContainsKey($Matches[1])) {
+            return "(ResourceGroupTag (Param $($Context.ParameterMap[$Matches[1]])))"
         }
         if ($InWhere -and $Value -match "^\[current\('([A-Za-z0-9]+)'\)\]$") {
             return "(Current $($Matches[1]))"

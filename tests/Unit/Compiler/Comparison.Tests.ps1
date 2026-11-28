@@ -199,6 +199,12 @@ Describe 'Compare-BylawDefinition' {
             $left = '{ "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ] } }'
             (Compare-TestDefinition -Left $left -Right $left.Replace('"displayName": "I",', '"displayName": "I", "parameters": { },')).Result | Should -Be 'Equivalent'
         }
+
+        It 'treats a member''s empty groupNames and parameters as none, as ALZ writes them' {
+            $left = '{ "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ] } }'
+            $right = $left.Replace('"policyDefinitionName": "a"', '"policyDefinitionName": "a", "groupNames": [], "parameters": {}')
+            (Compare-TestDefinition -Left $left -Right $right).Result | Should -Be 'Equivalent'
+        }
     }
 
     Context 'golden files' {

@@ -17,7 +17,7 @@
             Code        = 'BYL6002'
             Severity    = 'Error'
             Title       = 'Definition can''t be converted'
-            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that the language can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. The message says which.'
+            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that the language can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version (ADR-0016), a deployment parameter passed as a Key Vault reference, an evaluation delay given as an expression, and an IfNotExists effect whose related type is the evaluated type but whose name isn''t the resource''s own (BYL3090). The message says which.'
             Fix         = 'Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more.'
             Adr         = '0039'
         }
@@ -56,8 +56,8 @@
         @{
             Code        = 'BYL6007'
             Severity    = 'Warning'
-            Title       = 'Resource type not in the alias snapshot'
-            Explanation = 'The definition''s resource type isn''t in the alias snapshot, so its fields are written as full aliases with -AllowUnknownAlias, and the file builds only with Build-Bylaw -AllowUnknownAlias.'
+            Title       = 'Type or alias not in the alias snapshot'
+            Explanation = 'The definition uses a resource type or alias that isn''t in the alias snapshot: its own type, a related type, or a field, including one in a Condition. Those fields are written as full aliases, with -AllowUnknownAlias where Field takes it, and the file builds only with Build-Bylaw -AllowUnknownAlias. The bundled snapshot has a few types; Update-BylawAliasCache gets every one.'
             Fix         = 'Refresh the snapshot with Update-BylawAliasCache, then convert again to get short field names.'
             Adr         = '0008'
         }

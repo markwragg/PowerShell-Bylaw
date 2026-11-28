@@ -25,7 +25,7 @@ Chosen option: "`Version` maps to `metadata.version` only, and `Mode` defaults t
 | `DisplayName` | `properties.displayName` | yes | 1 to 128 characters |
 | `Description` | `properties.description` | no | at most 512 characters |
 | `Mode` | `properties.mode` | no, defaults to `All` | `All` or `Indexed`, ignoring case, emitted as `All` or `Indexed` |
-| `Version` | `metadata.version` | no | SemVer `major.minor.patch`, optionally with a `-preview` suffix |
+| `Version` | `metadata.version` | no | SemVer `major.minor.patch`, optionally with a `-preview` or `-deprecated` suffix |
 | `Category` | `metadata.category` | no | string |
 | `Preview` | `metadata.preview` | no | boolean |
 | `Deprecated` | `metadata.deprecated` | no | boolean |
@@ -35,6 +35,7 @@ Chosen option: "`Version` maps to `metadata.version` only, and `Mode` defaults t
 * Resource provider modes (such as `Microsoft.Kubernetes.Data`) are not supported in language version 1.0. They have different rule and effect requirements and would need their own ADR.
 * `All` is the default because it is what Azure PowerShell uses. Policies on tags or location usually want `Indexed`, so the compiler warns when `Mode` is `All` and the rule references `tags` or `location`.
 * The top-level `properties.version` is not emitted in 1.0, because custom policy versioning is still in preview. Revisit this when it is generally available.
+* `-deprecated` was added beside `-preview` on 2026-11-28 (Milestone 5): Azure's versioning convention marks retired definitions with it, as the built-in policies and 56 of the Azure Landing Zones Library's definitions do (ADR-0042).
 
 ### Consequences
 

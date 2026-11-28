@@ -134,6 +134,12 @@ Describe 'Alias resolution (ADR-0008)' {
             $result = Invoke-ResolutionTest -Requirements "Require 'r' { Field 'Microsoft.Storage/storageAccounts/nope' | Must -Exist }"
             $result.Codes | Should -Be @('BYL2001')
         }
+
+        It 'reports an unknown full alias with Resource *, which has no names to suggest' {
+            $result = Invoke-ResolutionTest -Type '*' -Requirements "Require 'r' { Field 'Microsoft.Network/virtualNetworks/nope' | Must -Exist }"
+            $result.Codes | Should -Be @('BYL2001')
+            $result.Diagnostics[0].Message | Should -Not -BeLike '*Did you mean*'
+        }
     }
 
     Context 'Resource *' {

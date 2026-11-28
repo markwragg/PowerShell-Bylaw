@@ -383,7 +383,8 @@ function Resolve-BylawUnknownAlias {
     }
 
     $hint = ''
-    if ($Suggestions.Count -gt 0) {
+    # An empty list binds as $null.
+    if (@($Suggestions | Where-Object { $_ }).Count -gt 0) {
         $closest = Get-BylawClosestMatch -Value $Field.Name -Candidates $Suggestions
         if ($closest) {
             $hint = " Did you mean '$closest'?"
