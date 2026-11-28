@@ -267,6 +267,7 @@ To be scheduled. The design is proposed in ADR-0038, to be revisited and accepte
 
 - Resource provider modes, such as `Microsoft.Kubernetes.Data`
 - Bicep emitter
+- YAML: output if a consumer needs it, and possibly reading YAML definitions in `ConvertTo-Bylaw`
 - VS Code syntax support and argument completers for `Field` driven by the enclosing `Resource` type
 - To consider after Milestone 4: an optional file name suffix, as a `bylaw.json` setting, writing `<name>.policy.json` and `<name>.initiative.json`. It would tell policies and initiatives apart in a shared output folder, let editors match plain JSON files to a schema by name, and limit the stale-output check to Bylaw's own files. A project would choose it once, because switching renames every output file.
 
