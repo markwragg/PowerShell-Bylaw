@@ -6,6 +6,7 @@ function Resource {
     #>
     [CmdletBinding()]
     param(
+        # The resource type, e.g. Microsoft.Storage/storageAccounts, or * for every type.
         [Parameter(Mandatory, Position = 0)]
         [string] $Type,
 
