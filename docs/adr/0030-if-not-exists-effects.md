@@ -33,7 +33,7 @@ Resource 'Microsoft.Compute/virtualMachines' {
     }
 }
 
-AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' {
+AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
     Require 'The antimalware extension is installed' {
         Field publisher | Must -Be 'Microsoft.Azure.Security'
         Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'
@@ -43,12 +43,12 @@ AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' {
 
 ### The resource being evaluated
 
-* `Resource` and `When` select the resources whose related resources are checked, as for any policy.
+* `Resource` and `When` select the resources whose related resources are checked, as for any policy. `-Type` names the related resource, so it doesn't replace `Resource`. When every resource of the type is checked, the `Resource` block can be left out: `Resource 'Microsoft.KeyVault/vaults'` (ADR-0002).
 * `Require` blocks in `Resource` are still allowed and still inverted: a resource that meets them is compliant whatever its related resources are. A resource is non-compliant only if it matches `When`, breaks a `Require`, and has no related resource that meets the existence condition. Most of these policies have no `Require` in `Resource`, so for these two effects BYL3041 ("no Require block") isn't reported.
 
 ### The related resource
 
-* `-Type` is required and emitted as `details.type`. It's checked against the alias snapshot like a `Resource` type.
+* `-Type` is required and emitted as `details.type`. It's checked against the alias snapshot like a `Resource` type. Like `Resource`'s type, it's the first positional parameter, so the name can be left out: `AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' { ... }`. A block with no type is still BYL1038.
 * `-Name`, a literal or an `Arm` or `Param` expression, emits `details.name`. Learn: when `-Type` is the same as the `Resource` type, `name` is required and must be `[field('name')]`, or `[field('fullName')]` for a child resource. Anything else is a compile error. For `AuditIfNotExists`, Bylaw also warns that Learn suggests the `audit` effect instead.
 * `-ResourceGroupName` emits `details.resourceGroupName`.
 * `-ExistenceScope ResourceGroup` or `Subscription` emits `details.existenceScope`, omitted when not set (Azure's default is `ResourceGroup`). Learn: `resourceGroupName` and `existenceScope` don't apply when the related type is a child of the `Resource` type, so setting either then is a warning.
@@ -65,7 +65,7 @@ AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' {
 ### The effect
 
 * `AuditIfNotExists` emits the effect `AuditIfNotExists`. `-Effect (Param Effect)` may allow `AuditIfNotExists` and `Disabled`.
-* `DeployIfNotExists` emits the effect `DeployIfNotExists`, and also takes `-Role` (ADR-0022) and a deployment (ADR-0031). `-Effect (Param Effect)` may allow `DeployIfNotExists`, `AuditIfNotExists` and `Disabled`. Two ALZ policies allow all three.
+* `DeployIfNotExists` emits the effect `DeployIfNotExists`, and also takes `-Role` (ADR-0022) and a deployment (ADR-0031). `-Effect (Param Effect)` may allow `DeployIfNotExists`, `AuditIfNotExists` and `Disabled`. Two ALZ policies allow all three. The keyword sets the details and `-Effect` sets `then.effect`: under `AuditIfNotExists`, Azure ignores the roles and deployment and only reports.
 * A literal effect gets a generated EPAC parameter: `AuditIfNotExists` and `Disabled`, or `DeployIfNotExists` and `Disabled`. These are the values built-in and ALZ policies use: 70 of the 74 ALZ DeployIfNotExists policies allow exactly those two.
 
 ### Diagnostics
