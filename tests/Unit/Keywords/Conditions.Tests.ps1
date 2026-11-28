@@ -31,8 +31,8 @@ Describe 'Resource' {
 
     Context 'without a block (ADR-0002)' {
         BeforeAll {
-            $bare = "Policy 'p' { Properties @{ DisplayName = 'x'; Mode = 'Indexed' }; Resource 'Microsoft.KeyVault/vaults'; AuditIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' }"
-            $empty = $bare.Replace("Resource 'Microsoft.KeyVault/vaults';", "Resource 'Microsoft.KeyVault/vaults' { };")
+            $script:bare = "Policy 'p' { Properties @{ DisplayName = 'x'; Mode = 'Indexed' }; Resource 'Microsoft.KeyVault/vaults'; AuditIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' }"
+            $script:empty = $bare.Replace("Resource 'Microsoft.KeyVault/vaults';", "Resource 'Microsoft.KeyVault/vaults' { };")
         }
 
         It 'records the type with no conditions' {
