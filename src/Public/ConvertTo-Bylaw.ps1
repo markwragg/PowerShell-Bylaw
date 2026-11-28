@@ -19,8 +19,9 @@ function ConvertTo-Bylaw {
         code, so the others still convert; use -ErrorAction Stop to stop at the first. A definition
         without a name is named after its file, with a warning. Use -Verbose to list the files written.
 
-        This version converts policies whose effect is Audit, Deny, Disabled or a parameter for
-        them. Effects with details, and initiatives, are reported as Failed.
+        Every effect converts, with its details. A DeployIfNotExists template is written beside the
+        file, as templates/<name>.json, and returned in the result's Templates. Initiatives are
+        reported as Failed.
 
     .PARAMETER Path
         Files and folders of definitions. Folders are searched for *.json and *.jsonc files.
@@ -33,7 +34,8 @@ function ConvertTo-Bylaw {
         is written and the results are returned.
 
     .PARAMETER Force
-        Overwrite existing .bylaw.ps1 files. Without it, an existing file is left as it is.
+        Overwrite existing .bylaw.ps1 files and templates. Without it, a definition whose file or
+        template exists is left as it is.
 
     .PARAMETER PassThru
         Return the results when writing files too.
@@ -122,14 +124,20 @@ function ConvertTo-Bylaw {
             if ($OutputPath -and $result.Status -ne 'Failed') {
                 $folder = if ($result.Relative) { Join-Path $OutputPath $result.Relative } else { $OutputPath }
                 $file = Join-Path $folder "$($result.Name).bylaw.ps1"
-                if ((Test-Path -LiteralPath $file) -and -not $Force) {
-                    Write-Warning "$file BYL6006: The file already exists, so it wasn't overwritten. Use -Force to replace it."
+                # The script and its templates are written together, or not at all.
+                $existing = @(@($file) + @($result.Templates.Keys | ForEach-Object { Join-Path $folder $_ }) | Where-Object { Test-Path -LiteralPath $_ })
+                if ($existing.Count -gt 0 -and -not $Force) {
+                    Write-Warning "$($existing[0]) BYL6006: The file already exists, so $($result.Name) wasn't written. Use -Force to replace it."
                 }
                 elseif ($PSCmdlet.ShouldProcess($file, 'Write converted policy')) {
                     $null = New-Item -ItemType Directory -Path $folder -Force
                     [System.IO.File]::WriteAllText($file, $result.Script, [System.Text.UTF8Encoding]::new($false))
+                    Write-BylawConversionTemplate -Result $result -Folder $folder
                     $result.OutputFile = $file
                     Write-Verbose "$($result.Status): $file"
+                    foreach ($relative in $result.Templates.Keys) {
+                        Write-Verbose "Template: $(Join-Path $folder $relative)"
+                    }
                 }
             }
             if (-not $OutputPath -or $PassThru) {
@@ -138,6 +146,7 @@ function ConvertTo-Bylaw {
                     Source      = $result.Source
                     Status      = $result.Status
                     Script      = $result.Script
+                    Templates   = $result.Templates
                     OutputFile  = $result.OutputFile
                     Diagnostics = $result.Diagnostics.ToArray()
                 }

@@ -1,6 +1,6 @@
 # Round trips (ADR-0039, ADR-0041): every golden file and example converted back to Bylaw, with the
-# converted file compiled and proven equivalent to the original. Definitions ConvertTo-Bylaw can't
-# convert yet (BYL6002) are skipped until it can.
+# converted file compiled and proven equivalent to the original. Initiatives, which ConvertTo-Bylaw
+# can't convert yet (BYL6002), are skipped until it can.
 
 BeforeDiscovery {
     $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path

@@ -32,6 +32,8 @@ $script:BylawDecompileOperators = @{
 
 # Effects language version 1.0 writes with Effect. The others have keywords of their own.
 $script:BylawDecompileEffects = @('Audit', 'Deny', 'Disabled')
+# Role GUID -> built-in role name, from the bundled role map; read on first use.
+$script:BylawDecompileRoleNames = $null
 
 function ConvertTo-BylawPolicySource {
     # The .bylaw.ps1 text for one policy definition. Returns Name, Script, EscapeHatch (how many
@@ -51,7 +53,7 @@ function ConvertTo-BylawPolicySource {
     if ($properties -isnot [System.Collections.IDictionary]) {
         $properties = $Definition
     }
-    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false }
+    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; Templates = [ordered]@{} }
     $fail = { param($Message) $result.Problem = $Message; $result }
 
     if ($null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions')) {
@@ -80,12 +82,6 @@ function ConvertTo-BylawPolicySource {
     if ($mode -and $mode -notin 'All', 'Indexed') {
         return & $fail "Its mode, $mode, is a resource provider mode, which language version 1.0 doesn't support."
     }
-    if ($null -ne (Get-BylawDictionaryValue -Dictionary $then -Key 'details')) {
-        $effectName = Get-BylawEffectName -Then $then -Parameters (Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters')
-        $which = if ($effectName) { "Its effect is $effectName, with details" } else { 'Its effect has details' }
-        return & $fail "$which, which ConvertTo-Bylaw doesn't convert yet."
-    }
-
     # Parameters, with the DSL name each JSON name is written as.
     $parameterData = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
     $parameters = [System.Collections.Generic.List[object]]::new()
@@ -103,31 +99,6 @@ function ConvertTo-BylawPolicySource {
         TypeKnown    = $false
         ParameterMap = $names
         EscapeHatch  = 0
-    }
-
-    # The effect: a literal, a parameter, or (in EPAC output) the parameter Bylaw generates for a
-    # literal effect, which becomes the literal again.
-    $effectValue = Get-BylawDictionaryValue -Dictionary $then -Key 'effect'
-    $effectLine = $null
-    if ($effectValue -is [string] -and $effectValue -match "^\[parameters\('([^']+)'\)\]$") {
-        $jsonName = $Matches[1]
-        $spec = $parameters | Where-Object { $_.JsonName -eq $jsonName } | Select-Object -First 1
-        if ($null -eq $spec) {
-            return & $fail "Its effect uses parameter '$jsonName', which it doesn't declare."
-        }
-        if ($Format -eq 'Epac' -and (Test-BylawGeneratedEffectParameter -Spec $spec)) {
-            $effectLine = "Effect $($spec.Default)"
-            $null = $parameters.Remove($spec)
-        }
-        else {
-            $effectLine = "Effect (Param $($spec.DslName))"
-        }
-    }
-    elseif ($effectValue -is [string] -and ($canonical = $script:BylawDecompileEffects | Where-Object { $_ -eq $effectValue } | Select-Object -First 1)) {
-        $effectLine = "Effect $canonical"
-    }
-    else {
-        return & $fail "Its effect, $effectValue, isn't one ConvertTo-Bylaw converts yet."
     }
 
     # The rule: the type, the When conditions and the violation.
@@ -160,6 +131,13 @@ function ConvertTo-BylawPolicySource {
         $context.TypeKnown = [bool] $known
         $result.UnknownType = -not $known
     }
+    # The effect, with its details; see Get-BylawEffectSource. It needs the parameters, and for the
+    # details the alias context of the rule's type and the related type.
+    $effect = Get-BylawEffectSource -Then $then -Parameters $parameters -Context $context -Format $Format -Name $name
+    if ($effect.Problem) {
+        return & $fail $effect.Problem
+    }
+    $result.Templates = $effect.Templates
     $violation = $null
     if ($conjuncts.Count -gt 0) {
         $violation = $conjuncts[$conjuncts.Count - 1]
@@ -212,12 +190,301 @@ function ConvertTo-BylawPolicySource {
     }
     $lines.Add('    }')
     $lines.Add('')
-    $lines.Add("    $effectLine")
+    foreach ($line in $effect.Lines) {
+        $lines.Add("    $line")
+    }
     $lines.Add('}')
 
     $result.Script = ($lines -join "`n") + "`n"
     $result.EscapeHatch = $context.EscapeHatch
     $result
+}
+
+function Get-BylawEffectSource {
+    # The effect statement: Effect for Audit, Deny and Disabled, or the keyword whose details the
+    # rule has (ADR-0024, ADR-0028 to ADR-0031), with -Effect (Param X) when an effect parameter
+    # isn't the one EPAC output generates. Returns Lines, Templates (DeployIfNotExists templates,
+    # by path relative to the file) and Problem.
+    param(
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Then,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[object]] $Parameters,
+        [Parameter(Mandatory)] [pscustomobject] $Context,
+        [Parameter(Mandatory)] [string] $Format,
+        [Parameter(Mandatory)] [string] $Name
+    )
+
+    $result = [pscustomobject]@{ Lines = @(); Templates = [ordered]@{}; Problem = $null }
+    $effectValue = Get-BylawDictionaryValue -Dictionary $Then -Key 'effect'
+    $details = Get-BylawDictionaryValue -Dictionary $Then -Key 'details'
+
+    # The parameter behind [parameters('x')], if that is the effect.
+    $spec = $null
+    if ($effectValue -is [string] -and $effectValue -match "^\[parameters\('([^']+)'\)\]$") {
+        $jsonName = $Matches[1]
+        $spec = $Parameters | Where-Object { $_.JsonName -eq $jsonName } | Select-Object -First 1
+        if ($null -eq $spec) {
+            $result.Problem = "Its effect uses parameter '$jsonName', which it doesn't declare."
+            return $result
+        }
+    }
+    elseif ($effectValue -isnot [string]) {
+        $result.Problem = 'Its effect isn''t a name or a parameter.'
+        return $result
+    }
+
+    # Which keyword: from the details' shape, since the effect is often a parameter.
+    $keyword = if ($null -eq $details) {
+        $allowed = if ($spec) { @($spec.AllowedValues) + @($spec.Default) } else { @($effectValue) }
+        if ($allowed -contains 'Manual') { 'Manual' } else { 'Effect' }
+    }
+    elseif ($details -isnot [System.Collections.IDictionary]) {
+        'Append'
+    }
+    elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'operations')) { 'Modify' }
+    elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'actionNames')) { 'DenyAction' }
+    elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'defaultState')) { 'Manual' }
+    elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'deployment')) { 'DeployIfNotExists' }
+    elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'type')) { 'AuditIfNotExists' }
+    else { $null }
+    if ($null -eq $keyword) {
+        $result.Problem = 'Its effect''s details aren''t a shape ConvertTo-Bylaw recognises.'
+        return $result
+    }
+
+    # The effect option: nothing for the keyword's own literal effect, or for EPAC's generated
+    # parameter; otherwise the parameter.
+    $effectOption = ''
+    if ($keyword -eq 'Effect') {
+        if ($spec) {
+            if ($Format -eq 'Epac' -and (Test-BylawGeneratedEffectParameter -Spec $spec -Allowed $script:BylawDecompileEffects)) {
+                $result.Lines = @("Effect $($spec.Default)")
+                $null = $Parameters.Remove($spec)
+            }
+            else {
+                $result.Lines = @("Effect (Param $($spec.DslName))")
+            }
+        }
+        elseif ($canonical = $script:BylawDecompileEffects | Where-Object { $_ -eq $effectValue } | Select-Object -First 1) {
+            $result.Lines = @("Effect $canonical")
+        }
+        else {
+            $result.Problem = "Its effect, $effectValue, isn't one Bylaw can write."
+        }
+        return $result
+    }
+    if ($keyword -in 'Modify', 'DeployIfNotExists' -and @((Get-BylawDictionaryValue -Dictionary $details -Key 'roleDefinitionIds') | Where-Object { $_ }).Count -eq 0) {
+        $result.Problem = "Its $keyword details have no roleDefinitionIds, which Azure needs to remediate."
+        return $result
+    }
+    $generated = @($script:BylawEffectKeywords[$keyword].Generated)
+    if ($spec) {
+        if ($Format -eq 'Epac' -and $spec.Default -eq $keyword -and (Test-BylawGeneratedEffectParameter -Spec $spec -Allowed $generated)) {
+            $null = $Parameters.Remove($spec)
+        }
+        else {
+            $effectOption = " -Effect (Param $($spec.DslName))"
+        }
+    }
+    elseif ($effectValue -ne $keyword) {
+        $result.Problem = "Its effect, $effectValue, doesn't match its details, which are $keyword's."
+        return $result
+    }
+
+    switch ($keyword) {
+        'Manual' {
+            $state = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'defaultState')
+            $stateOption = if ($state) { " -DefaultState $($state -replace '-', '')" } else { '' }
+            $result.Lines = @("Manual$stateOption$effectOption")
+        }
+        'DenyAction' {
+            $actions = @((Get-BylawDictionaryValue -Dictionary $details -Key 'actionNames'))
+            if ($actions.Count -ne 1 -or $actions[0] -ne 'delete') {
+                $result.Problem = "Its DenyAction blocks $($actions -join ', '); Bylaw writes DenyAction Delete only."
+                return $result
+            }
+            $cascade = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $details -Key 'cascadeBehaviors') -Key 'resourceGroup'
+            $cascadeOption = if ($cascade) { " -CascadeBehavior $((Get-Culture).TextInfo.ToTitleCase(([string] $cascade).ToLowerInvariant()))" } else { '' }
+            $result.Lines = @("DenyAction Delete$cascadeOption$effectOption")
+        }
+        'Append' {
+            $body = foreach ($operation in @($details)) {
+                $field = ConvertTo-BylawOperationField -Name ([string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'field')) -Context $Context -AllowArray
+                if ($null -eq $field) {
+                    $result.Problem = "It appends to $(Get-BylawDictionaryValue -Dictionary $operation -Key 'field'), a field Bylaw can't write in Append."
+                    return $result
+                }
+                "$field | Add $(ConvertTo-BylawArgumentSource -Value (Get-BylawDictionaryValue -Dictionary $operation -Key 'value') -Context $Context)"
+            }
+            $result.Lines = @(Format-BylawBlock -Header "Append$effectOption" -Body @($body))
+        }
+        'Modify' {
+            $roles = ConvertTo-BylawRoleSource -Ids (Get-BylawDictionaryValue -Dictionary $details -Key 'roleDefinitionIds')
+            $conflict = Get-BylawDictionaryValue -Dictionary $details -Key 'conflictEffect'
+            $conflictOption = if ($conflict) { " -ConflictEffect $((Get-Culture).TextInfo.ToTitleCase(([string] $conflict).ToLowerInvariant()))" } else { '' }
+            $body = foreach ($operation in @((Get-BylawDictionaryValue -Dictionary $details -Key 'operations'))) {
+                $kind = [string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'operation')
+                $verb = @('AddOrReplace', 'Add', 'Remove') | Where-Object { $_ -eq $kind } | Select-Object -First 1
+                $field = ConvertTo-BylawOperationField -Name ([string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'field')) -Context $Context
+                if ($null -eq $verb -or $null -eq $field) {
+                    $result.Problem = "Its Modify operation '$kind' on $(Get-BylawDictionaryValue -Dictionary $operation -Key 'field') can't be written in Bylaw."
+                    return $result
+                }
+                $line = "$field | $verb"
+                $value = Get-BylawDictionaryValue -Dictionary $operation -Key 'value'
+                if ($verb -ne 'Remove') {
+                    $line += " $(ConvertTo-BylawArgumentSource -Value $value -Context $Context)"
+                }
+                $condition = Get-BylawDictionaryValue -Dictionary $operation -Key 'condition'
+                if ($condition) {
+                    $line += " -Condition (Arm $(ConvertTo-BylawSourceString -Text ([string] $condition)))"
+                }
+                $line
+            }
+            $result.Lines = @(Format-BylawBlock -Header "Modify -Role $roles$conflictOption$effectOption" -Body @($body))
+        }
+        default {
+            # AuditIfNotExists and DeployIfNotExists: the related resource and its existence
+            # condition, as compliant statements with the related type's aliases (ADR-0030).
+            $type = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'type')
+            $known = $Context.Snapshot.GetTypeName($type)
+            $related = [pscustomobject]@{ Snapshot = $Context.Snapshot; Type = $(if ($known) { $known } else { $type }); TypeKnown = [bool] $known; ParameterMap = $Context.ParameterMap; EscapeHatch = 0 }
+            $header = "$keyword -Type $(ConvertTo-BylawSourceString -Text $related.Type)"
+            if ($keyword -eq 'DeployIfNotExists') {
+                $header += " -Role $(ConvertTo-BylawRoleSource -Ids (Get-BylawDictionaryValue -Dictionary $details -Key 'roleDefinitionIds'))"
+            }
+            foreach ($option in @(@('name', 'Name'), @('resourceGroupName', 'ResourceGroupName'))) {
+                $value = Get-BylawDictionaryValue -Dictionary $details -Key $option[0]
+                if ($null -ne $value) {
+                    $header += " -$($option[1]) $(ConvertTo-BylawArgumentSource -Value $value -Context $Context)"
+                }
+            }
+            $scope = Get-BylawDictionaryValue -Dictionary $details -Key 'existenceScope'
+            if ($scope) {
+                $header += " -ExistenceScope $(ConvertTo-BylawScopeSource -Scope $scope)"
+            }
+            $delay = Get-BylawDictionaryValue -Dictionary $details -Key 'evaluationDelay'
+            if ($delay) {
+                $header += " -EvaluationDelay $delay"
+            }
+            $header += $effectOption
+            $body = [System.Collections.Generic.List[string]]::new()
+            $existence = Get-BylawDictionaryValue -Dictionary $details -Key 'existenceCondition'
+            if ($null -ne $existence) {
+                $statements = @(Get-BylawViolationStatement -Condition $existence -Context $related -ArrayAlias $null -InEach $false -Container 'And' -Compliance)
+                $Context.EscapeHatch += $related.EscapeHatch
+                $body.Add("Require $(ConvertTo-BylawSourceString -Text (Get-BylawRequirementDescription -Number 1 -Statements $statements)) {")
+                foreach ($line in $statements) {
+                    $body.Add("    $line")
+                }
+                $body.Add('}')
+            }
+            if ($keyword -eq 'DeployIfNotExists') {
+                $deployment = Get-BylawDeploymentSource -Details $details -Context $Context -Name $Name
+                if ($deployment.Problem) {
+                    $result.Problem = $deployment.Problem
+                    return $result
+                }
+                $result.Templates = $deployment.Templates
+                foreach ($line in $deployment.Lines) {
+                    $body.Add($line)
+                }
+            }
+            $result.Lines = if ($body.Count -gt 0) { @(Format-BylawBlock -Header $header -Body $body.ToArray()) } else { @($header) }
+        }
+    }
+    $result
+}
+
+function Get-BylawDeploymentSource {
+    # Deployment -TemplateFile ./templates/<name>.json, with -Parameters, -Scope and -Location
+    # (ADR-0031). The template is written beside the converted file.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Details, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [string] $Name)
+
+    $result = [pscustomobject]@{ Lines = @(); Templates = [ordered]@{}; Problem = $null }
+    $deployment = Get-BylawDictionaryValue -Dictionary $Details -Key 'deployment'
+    $properties = Get-BylawDictionaryValue -Dictionary $deployment -Key 'properties'
+    $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')
+    $template = Get-BylawDictionaryValue -Dictionary $properties -Key 'template'
+    if ($template -isnot [System.Collections.IDictionary]) {
+        $result.Problem = 'Its deployment has no template object; a template link can''t be converted.'
+        return $result
+    }
+    if ($mode -and $mode -ne 'incremental') {
+        $result.Problem = "Its deployment mode is $mode; Bylaw always deploys incrementally."
+        return $result
+    }
+    $path = "templates/$Name.json"
+    $result.Templates[$path] = ConvertTo-BylawJson -InputObject $template
+    $line = "Deployment -TemplateFile $(ConvertTo-BylawSourceString -Text "./$path")"
+    $parameters = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
+    $pairs = [System.Collections.Generic.List[string]]::new()
+    if ($parameters -is [System.Collections.IDictionary] -and @($parameters.Keys).Count -gt 0) {
+        # One per line, aligned, in the template's order.
+        $keys = @($parameters.Keys | ForEach-Object { ConvertTo-BylawSourceKey -Text ([string] $_) })
+        $width = ($keys | Measure-Object -Property Length -Maximum).Maximum
+        $index = 0
+        foreach ($key in $parameters.Keys) {
+            $value = Get-BylawDictionaryValue -Dictionary $parameters[$key] -Key 'value'
+            $pairs.Add("    $($keys[$index].PadRight($width)) = $(ConvertTo-BylawSourceValue -Value $value -Context $Context -InWhere $false)")
+            $index++
+        }
+    }
+    $scope = Get-BylawDictionaryValue -Dictionary $Details -Key 'deploymentScope'
+    if ($scope) {
+        $line += " -Scope $(ConvertTo-BylawScopeSource -Scope $scope)"
+    }
+    $location = Get-BylawDictionaryValue -Dictionary $deployment -Key 'location'
+    if ($null -ne $location) {
+        $line += " -Location $(ConvertTo-BylawArgumentSource -Value $location -Context $Context)"
+    }
+    $result.Lines = if ($pairs.Count -gt 0) { @("$line -Parameters ([ordered]@{") + $pairs + @('})') } else { @($line) }
+    $result
+}
+
+function ConvertTo-BylawScopeSource {
+    # An existence or deployment scope in the casing the keywords take: ResourceGroup or Subscription.
+    param([Parameter(Mandatory)] [object] $Scope)
+
+    $known = $script:BylawExistenceScopes | Where-Object { $_ -eq [string] $Scope } | Select-Object -First 1
+    if ($known) { $known } else { [string] $Scope }
+}
+
+function ConvertTo-BylawOperationField {
+    # The field of a Modify or Append operation: Field or Tag. With -AllowArray, a [*] at the end,
+    # which Append uses to add an array element (ADR-0029). $null when the language can't write it.
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [switch] $AllowArray)
+
+    if ($AllowArray -and $Name.EndsWith('[*]') -and -not $Name.Substring(0, $Name.Length - 3).Contains('[*]')) {
+        $known = $Context.Snapshot.FindAlias($Name)
+        $text = if ($known -and $Context.TypeKnown -and $known.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $known.Substring($Context.Type.Length + 1) } elseif ($known) { $known } else { $Name }
+        $allow = if ($known) { '' } else { ' -AllowUnknownAlias' }
+        return "Field $(ConvertTo-BylawSourceString -Text $text)$allow"
+    }
+    $field = ConvertTo-BylawFieldSource -Name $Name -Context $Context -ArrayAlias $null
+    if ($null -eq $field -or $field.IsElement) {
+        return $null
+    }
+    $field.Text
+}
+
+function ConvertTo-BylawRoleSource {
+    # Role definition IDs as -Role values: the role's name from the role map where it has one, the
+    # GUID otherwise (ADR-0022).
+    param([AllowNull()] [object] $Ids)
+
+    if ($null -eq $script:BylawDecompileRoleNames) {
+        $script:BylawDecompileRoleNames = @{}
+        $data = Read-BylawRoleMapData -Path (Get-BylawBundledRoleMapPath)
+        foreach ($entry in $data.Roles.GetEnumerator()) {
+            $script:BylawDecompileRoleNames[$entry.Value.ToLowerInvariant()] = $entry.Key
+        }
+    }
+    $roles = foreach ($id in @($Ids)) {
+        $guid = ([string] $id).Substring(([string] $id).LastIndexOf('/') + 1).ToLowerInvariant()
+        $name = $script:BylawDecompileRoleNames[$guid]
+        ConvertTo-BylawSourceString -Text $(if ($name) { $name } else { $guid })
+    }
+    $roles -join ', '
 }
 
 function Get-BylawEffectName {
@@ -280,14 +547,14 @@ function ConvertTo-BylawParameterSpec {
 
 function Test-BylawGeneratedEffectParameter {
     # True for the parameter EPAC output gets for a literal effect (ADR-0023): effect, a String
-    # allowing Audit, Deny and Disabled, defaulting to one of them, with Bylaw's display name and
+    # allowing exactly the given effects, defaulting to one of them, with Bylaw's display name and
     # description and nothing else.
-    param([Parameter(Mandatory)] [object] $Spec)
+    param([Parameter(Mandatory)] [object] $Spec, [Parameter(Mandatory)] [string[]] $Allowed)
 
-    $allowed = @($Spec.AllowedValues)
+    $values = @($Spec.AllowedValues)
     $Spec.JsonName -ceq 'effect' -and $Spec.Type -eq 'String' -and $Spec.HasDefault -and
-    $Spec.Default -in $script:BylawDecompileEffects -and
-    ($allowed -join '|') -ceq ($script:BylawDecompileEffects -join '|') -and
+    $Spec.Default -in $Allowed -and
+    ($values -join '|') -ceq ($Allowed -join '|') -and
     $Spec.DisplayName -ceq 'Effect' -and $Spec.Description -ceq $script:BylawEffectDescription -and $Spec.Metadata.Count -eq 0
 }
 
@@ -444,77 +711,86 @@ function Get-BylawGuardPattern {
 }
 
 function Get-BylawViolationStatement {
-    # The compliant statements whose violation is Condition. Container is And (Require, Each and
-    # AllOf bodies, whose statements must all hold) or Or (an AnyOf body).
+    # The statements of a Require: those whose violation is Condition, or with -Compliance (an
+    # existence condition, ADR-0030) those whose compliant form is Condition. Container is And
+    # (Require, Each and AllOf bodies, whose statements must all hold) or Or (an AnyOf body).
     param(
         [Parameter(Mandatory)] [AllowNull()] [object] $Condition,
         [Parameter(Mandatory)] [pscustomobject] $Context,
         [AllowNull()] [string] $ArrayAlias,
         [Parameter(Mandatory)] [bool] $InEach,
-        [Parameter(Mandatory)] [ValidateSet('And', 'Or')] [string] $Container
+        [Parameter(Mandatory)] [ValidateSet('And', 'Or')] [string] $Container,
+        [switch] $Compliance
     )
 
+    $form = if ($Compliance) { 'Compliant' } else { 'Violation' }
+    $recurse = @{ Context = $Context; ArrayAlias = $ArrayAlias; InEach = $InEach; Compliance = $Compliance }
     $guard = Get-BylawGuardPattern -Condition $Condition
     if ($null -ne $guard) {
-        $statement = Get-BylawMustStatement -Leaf $guard.Leaf -Context $Context -ArrayAlias $ArrayAlias -InEach $InEach -Guard $(if ($guard.Exists) { 'ExistsTrue' } else { 'ExistsFalse' })
+        $statement = Get-BylawMustStatement -Leaf $guard.Leaf -Context $Context -ArrayAlias $ArrayAlias -InEach $InEach -Guard $(if ($guard.Exists) { 'ExistsTrue' } else { 'ExistsFalse' }) -Compliance:$Compliance
         if ($statement) {
             return $statement
         }
-        return Get-BylawRawConditionSource -Condition $Condition -Context $Context -Form 'Violation'
+        return Get-BylawRawConditionSource -Condition $Condition -Context $Context -Form $form
     }
-    # In an And body, statements combine with AND, so their violations combine with OR.
-    if ($Container -eq 'And' -and (Test-BylawGroupCondition -Condition $Condition -Kind 'anyOf')) {
-        foreach ($child in (Get-BylawDictionaryValue -Dictionary $Condition -Key 'anyOf')) {
-            Get-BylawViolationStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InEach $InEach -Container 'And'
+    # Statements in an And body all hold: their violations combine with anyOf, their compliant
+    # forms with allOf. The other group is an AnyOf of alternatives; inside one, the first group
+    # is an AllOf.
+    $andGroup = if ($Compliance) { 'allOf' } else { 'anyOf' }
+    $orGroup = if ($Compliance) { 'anyOf' } else { 'allOf' }
+    if ($Container -eq 'And' -and (Test-BylawGroupCondition -Condition $Condition -Kind $andGroup)) {
+        foreach ($child in (Get-BylawDictionaryValue -Dictionary $Condition -Key $andGroup)) {
+            Get-BylawViolationStatement -Condition $child -Container 'And' @recurse
         }
         return
     }
-    # The violation of AnyOf is allOf of the violations; of AllOf (inside AnyOf), anyOf.
-    if (Test-BylawGroupCondition -Condition $Condition -Kind 'allOf') {
-        $body = foreach ($child in (Get-BylawDictionaryValue -Dictionary $Condition -Key 'allOf')) {
-            Get-BylawViolationStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InEach $InEach -Container 'Or'
+    if (Test-BylawGroupCondition -Condition $Condition -Kind $orGroup) {
+        $body = foreach ($child in (Get-BylawDictionaryValue -Dictionary $Condition -Key $orGroup)) {
+            Get-BylawViolationStatement -Condition $child -Container 'Or' @recurse
         }
         return Format-BylawBlock -Header 'AnyOf' -Body @($body)
     }
-    if ($Container -eq 'Or' -and (Test-BylawGroupCondition -Condition $Condition -Kind 'anyOf')) {
-        $body = foreach ($child in (Get-BylawDictionaryValue -Dictionary $Condition -Key 'anyOf')) {
-            Get-BylawViolationStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InEach $InEach -Container 'And'
+    if ($Container -eq 'Or' -and (Test-BylawGroupCondition -Condition $Condition -Kind $andGroup)) {
+        $body = foreach ($child in (Get-BylawDictionaryValue -Dictionary $Condition -Key $andGroup)) {
+            Get-BylawViolationStatement -Condition $child -Container 'And' @recurse
         }
         return Format-BylawBlock -Header 'AllOf' -Body @($body)
     }
 
     $count = Get-BylawDictionaryValue -Dictionary $Condition -Key 'count'
     if ($count -is [System.Collections.IDictionary] -and @($Condition.Keys).Count -eq 2) {
-        $each = Get-BylawEachStatement -Condition $Condition -Context $Context -ArrayAlias $ArrayAlias
+        $each = Get-BylawEachStatement -Condition $Condition -Context $Context -ArrayAlias $ArrayAlias -Compliance:$Compliance
         if ($each) {
             return $each
         }
-        $counted = Get-BylawCountStatement -Condition $Condition -Context $Context -ArrayAlias $ArrayAlias -Invert $true
+        $counted = Get-BylawCountStatement -Condition $Condition -Context $Context -ArrayAlias $ArrayAlias -Invert (-not $Compliance)
         if ($counted) {
             return $counted
         }
-        return Get-BylawRawConditionSource -Condition $Condition -Context $Context -Form 'Violation'
+        return Get-BylawRawConditionSource -Condition $Condition -Context $Context -Form $form
     }
 
     $leaf = Get-BylawLeafCondition -Condition $Condition
     if ($null -ne $leaf) {
-        $statement = Get-BylawMustStatement -Leaf $leaf -Context $Context -ArrayAlias $ArrayAlias -InEach $InEach -Guard 'None'
+        $statement = Get-BylawMustStatement -Leaf $leaf -Context $Context -ArrayAlias $ArrayAlias -InEach $InEach -Guard 'None' -Compliance:$Compliance
         if ($statement) {
             return $statement
         }
     }
-    Get-BylawRawConditionSource -Condition $Condition -Context $Context -Form 'Violation'
+    Get-BylawRawConditionSource -Condition $Condition -Context $Context -Form $form
 }
 
 function Get-BylawMustStatement {
-    # 'subject | Must ...' whose violation, with the guards Bylaw adds, is exactly the leaf with the
-    # given guard; or $null when no Must statement compiles to it.
+    # 'subject | Must ...' whose violation (or with -Compliance, compliant form), with the guards
+    # Bylaw adds, is exactly the leaf with the given guard; or $null when no Must statement compiles
+    # to it.
     param(
         [Parameter(Mandatory)] [object] $Leaf,
         [Parameter(Mandatory)] [pscustomobject] $Context,
         [AllowNull()] [string] $ArrayAlias,
         [Parameter(Mandatory)] [bool] $InEach,
-        [Parameter(Mandatory)] [ValidateSet('None', 'ExistsFalse', 'ExistsTrue')] [string] $Guard
+        [Parameter(Mandatory)] [ValidateSet('None', 'ExistsFalse', 'ExistsTrue')] [string] $Guard,
+        [switch] $Compliance
     )
 
     $subject = Get-BylawSubjectSource -Leaf $Leaf -Context $Context -ArrayAlias $ArrayAlias
@@ -522,26 +798,34 @@ function Get-BylawMustStatement {
         return $null
     }
     if ($Leaf.Operator -eq 'exists') {
-        if ($Guard -ne 'None') {
+        if ($Guard -ne 'None' -or $subject.Kind -ne 'Field') {
             return $null
         }
         $exists = if ($Leaf.Value -is [bool]) { $Leaf.Value } elseif ([string] $Leaf.Value -in 'true', 'false') { [bool]::Parse([string] $Leaf.Value) } else { return $null }
-        if ($subject.Kind -ne 'Field') {
-            return $null
-        }
-        # The violation exists:true is the compliant -Not -Exist, and the reverse.
-        $not = if ($exists) { '-Not ' } else { '' }
+        # A violation exists:true is the compliant -Not -Exist, and the reverse; a compliant form
+        # is as written.
+        $present = if ($Compliance) { $exists } else { -not $exists }
+        $not = if ($present) { '' } else { '-Not ' }
         return "$($subject.Text) | Must $not-Exist"
     }
 
-    $compliant = Get-BylawInverseOperator -Operator $Leaf.Operator
+    $compliant = if ($Compliance) { $Leaf.Operator } else { Get-BylawInverseOperator -Operator $Leaf.Operator }
     $falseOnMissing = Test-BylawFalseOnMissing -Operator $Leaf.Operator -Value $null
     # Expressions and Element are never guarded; fields are, by ADR-0004's rules. Find the mode
-    # whose guard is the one the JSON has.
+    # whose guard is the one the JSON has. Inside Each, statements are always violations.
     $mode = ''
     if ($subject.Kind -ne 'Field' -or $subject.IsElement) {
         if ($Guard -ne 'None') {
             return $null
+        }
+    }
+    elseif ($Compliance -and -not $InEach) {
+        # Strict: allOf[ exists:true, P ] when P is true on a missing field; -IfPresent:
+        # anyOf[ exists:false, P ] when P is false on one.
+        $mode = switch ($Guard) {
+            'ExistsTrue' { if (-not $falseOnMissing) { '' } else { $null } }
+            'ExistsFalse' { if ($falseOnMissing) { ' -IfPresent' } else { $null } }
+            'None' { if ($falseOnMissing) { '' } else { ' -IfPresent' } }
         }
     }
     else {
@@ -552,16 +836,15 @@ function Get-BylawMustStatement {
             'ExistsTrue' { if (-not $falseOnMissing) { $lenientWord } else { $null } }
             'None' { if ($falseOnMissing) { $lenientWord } else { $strictWord } }
         }
-        if ($null -eq $mode) {
-            return $null
-        }
+    }
+    if ($null -eq $mode) {
+        return $null
     }
     $operator, $negated = $script:BylawDecompileOperators[$compliant]
     $value = ConvertTo-BylawSourceValue -Value $Leaf.Value -Context $Context -InWhere $false
     $not = if ($negated) { '-Not ' } else { '' }
     "$($subject.Text) | Must $not-$operator $value$mode"
 }
-
 function Get-BylawSubjectSource {
     # What a Must statement tests: Field, Tag or Element for a field condition, or Param, Arm or
     # ResourceGroupTag for a value condition. Returns Kind, Text and IsElement, or $null when the
@@ -627,8 +910,10 @@ function ConvertTo-BylawFieldSource {
     if (-not $known) {
         return [pscustomobject]@{ Text = "Field $(ConvertTo-BylawSourceWord -Text $Name) -AllowUnknownAlias"; IsElement = $false }
     }
-    # Short when it resolves back to the same alias: Field tries <type>/<name> first.
-    if ($Context.TypeKnown -and $known.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) {
+    # Short when it resolves back to the same alias: Field tries <type>/<name> first, after the
+    # reserved fields, so extensions/type stays in full.
+    if ($Context.TypeKnown -and $known.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase) -and
+        -not (Get-BylawReservedField -Name $known.Substring($Context.Type.Length + 1))) {
         $short = $known.Substring($Context.Type.Length + 1)
         return [pscustomobject]@{ Text = "Field $(ConvertTo-BylawSourceWord -Text $short)"; IsElement = $false }
     }
@@ -638,10 +923,11 @@ function ConvertTo-BylawFieldSource {
 function Get-BylawEachStatement {
     # Each path[*] { ... } for count(field: path[*], where: W) greater 0, when W is the violation
     # of statements Bylaw can write for the element; $null otherwise.
-    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias)
+    # With -Compliance, the compliant form: count(...) equals 0 (ADR-0030).
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [switch] $Compliance)
 
     $count = Get-BylawDictionaryValue -Dictionary $Condition -Key 'count'
-    $greater = Get-BylawDictionaryValue -Dictionary $Condition -Key 'greater'
+    $greater = Get-BylawDictionaryValue -Dictionary $Condition -Key $(if ($Compliance) { 'equals' } else { 'greater' })
     $field = Get-BylawDictionaryValue -Dictionary $count -Key 'field'
     $where = Get-BylawDictionaryValue -Dictionary $count -Key 'where'
     $isZero = ($greater -is [long] -or $greater -is [int]) -and $greater -eq 0
@@ -857,6 +1143,15 @@ function ConvertTo-BylawSourceValue {
         return $null
     }
     ConvertTo-BylawSourceLiteral -Value $Value
+}
+
+function ConvertTo-BylawArgumentSource {
+    # A value as a command argument: as ConvertTo-BylawSourceValue, in parentheses when it starts
+    # with a type, as [ordered]@{ } does, which argument mode would read as a string.
+    param([AllowNull()] [object] $Value, [Parameter(Mandatory)] [pscustomobject] $Context)
+
+    $text = ConvertTo-BylawSourceValue -Value $Value -Context $Context -InWhere $false
+    if ($text.StartsWith('[')) { "($text)" } else { $text }
 }
 
 function ConvertTo-BylawSourceLiteral {

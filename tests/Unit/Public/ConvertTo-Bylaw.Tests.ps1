@@ -34,7 +34,16 @@ BeforeAll {
         'any-type'               = Format-TestDefinition -Name 'any-type' -Type '' -If '{ "field": "location", "notIn": [ "westeurope", "northeurope" ] }'
         'when'                   = Format-TestDefinition -Name 'when' -If "{ ""allOf"": [ { ""field"": ""kind"", ""equals"": ""StorageV2"" }, { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" } ] }"
         'initiative'             = '{ "name": "initiative", "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/x", "policyDefinitionReferenceId": "x" } ] } }'
-        'details'                = Format-TestDefinition -Name 'details' -Effect '"Modify", "details": { "roleDefinitionIds": [], "operations": [] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'deny-action-write'      = Format-TestDefinition -Name 'deny-action-write' -Effect '"DenyAction", "details": { "actionNames": [ "write" ] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'modify-no-role'         = Format-TestDefinition -Name 'modify-no-role' -Effect '"Modify", "details": { "roleDefinitionIds": [], "operations": [] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'unknown-details'        = Format-TestDefinition -Name 'unknown-details' -Effect '"Audit", "details": { "something": true }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'modify'                 = Format-TestDefinition -Name 'modify' -Effect '"Modify", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f" ], "conflictEffect": "audit", "operations": [ { "operation": "addOrReplace", "field": "tags[''Environment'']", "value": "Production" }, { "operation": "Remove", "field": "tags[''Temp'']" } ] }' -If "{ ""field"": ""tags['Environment']"", ""notEquals"": ""Production"" }"
+        'append'                 = Format-TestDefinition -Name 'append' -Effect '"Append", "details": [ { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "value": { "value": "40.40.40.0/24", "action": "Allow" } } ]' -If "{ ""field"": ""$storage/networkAcls.defaultAction"", ""notEquals"": ""Deny"" }"
+        'deny-action'            = Format-TestDefinition -Name 'deny-action' -Effect '"DenyAction", "details": { "actionNames": [ "delete" ], "cascadeBehaviors": { "resourceGroup": "allow" } }' -If "{ ""field"": ""tags['Protected']"", ""equals"": ""true"" }"
+        'manual'                 = Format-TestDefinition -Name 'manual' -Effect '"Manual", "details": { "defaultState": "Non-compliant" }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'manual-parameter'       = Format-TestDefinition -Name 'manual-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Manual", "Disabled" ], "defaultValue": "Manual" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'audit-if-not-exists'    = Format-TestDefinition -Name 'audit-if-not-exists' -Type 'Microsoft.Compute/virtualMachines' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "existenceScope": "subscription", "evaluationDelay": "AfterProvisioning", "existenceCondition": { "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, { "field": "Microsoft.Compute/virtualMachines/extensions/type", "equals": "IaaSAntimalware" } ] } }' -If '{ "field": "location", "notEquals": "global" }'
+        'deploy-if-not-exists'   = Format-TestDefinition -Name 'deploy-if-not-exists' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, "deployment": { "properties": { "mode": "incremental", "template": { "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "parameters": { "vmName": { "type": "string" } }, "resources": [] }, "parameters": { "vmName": { "value": "[field(''name'')]" } } } } }' -If '{ "field": "location", "notEquals": "global" }'
         'not-json'               = '{ "name": '
     }
     $script:Results = @{}
@@ -77,10 +86,32 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'effect-parameter'; Expected = 'Effect (Param Effect)' }
             @{ Case = 'any-type'; Expected = "Field location | Must -BeIn @('westeurope', 'northeurope')" }
             @{ Case = 'when'; Expected = "Field kind | Must -Be 'StorageV2'" }
+            @{ Case = 'modify'; Expected = "Modify -Role 'Tag Contributor' -ConflictEffect Audit {*Tag Environment | AddOrReplace 'Production'*Tag Temp | Remove*}" }
+            @{ Case = 'append'; Expected = "Append {*Field 'networkAcls.ipRules[*]' | Add ([ordered]@{ value = '40.40.40.0/24'; action = 'Allow' })*}" }
+            @{ Case = 'deny-action'; Expected = 'DenyAction Delete -CascadeBehavior Allow' }
+            @{ Case = 'manual'; Expected = 'Manual -DefaultState NonCompliant' }
+            @{ Case = 'manual-parameter'; Expected = 'Manual -Effect (Param Effect)' }
+            @{ Case = 'audit-if-not-exists'; Expected = "AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' -ExistenceScope Subscription -EvaluationDelay AfterProvisioning {*Field publisher | Must -Be 'Microsoft.Azure.Security'*Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'*}" }
+            @{ Case = 'deploy-if-not-exists'; Expected = "DeployIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*Deployment -TemplateFile './templates/deploy-if-not-exists.json' -Parameters ([ordered]@{*vmName = (Arm '[field(''name'')]')*})*}" }
         ) {
             $result = $Results[$Case]
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
-            $result.Script | Should -BeLike "*$([WildcardPattern]::Escape($Expected))*"
+            # Expected uses * for "anything between", so escape only the brackets.
+            $result.Script | Should -BeLike "*$($Expected.Replace('[', '`[').Replace(']', '`]'))*"
+        }
+
+        It 'returns a DeployIfNotExists template, to be written beside the file' {
+            $templates = $Results['deploy-if-not-exists'].Templates
+            @($templates.Keys) | Should -Be @('templates/deploy-if-not-exists.json')
+            $templates['templates/deploy-if-not-exists.json'] | Should -BeLike '*"contentVersion": "1.0.0.0"*'
+        }
+
+        It 'turns the effect parameter EPAC output generates for a keyword back into the keyword alone' {
+            $json = (Format-TestDefinition -Name 'epac-modify' -Parameters '"effect": { "type": "String", "metadata": { "displayName": "Effect", "description": "Enable or disable the execution of the policy" }, "allowedValues": [ "Modify", "Disabled" ], "defaultValue": "Modify" }' -Effect '"[parameters(''effect'')]", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f" ], "operations": [ { "operation": "addOrReplace", "field": "tags[''Environment'']", "value": "Production" } ] }' -If "{ ""field"": ""tags['Environment']"", ""notEquals"": ""Production"" }").Replace('{ "name"', '{ "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json", "name"').Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "version": "1.0.0", "category": "Tags" },')
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Modify -Role 'Tag Contributor' {*"
+            $result.Script | Should -Not -BeLike '*Parameter Effect*'
         }
 
         It 'writes a count with -Where as written, and its comparison inverted' {
@@ -116,7 +147,9 @@ Describe 'ConvertTo-Bylaw' {
     Context 'what it reports' {
         It 'reports <Case> as BYL6002' -ForEach @(
             @{ Case = 'initiative'; Message = '*initiative*' }
-            @{ Case = 'details'; Message = 'Its effect is Modify, with details*' }
+            @{ Case = 'deny-action-write'; Message = 'Its DenyAction blocks write*' }
+            @{ Case = 'modify-no-role'; Message = 'Its Modify details have no roleDefinitionIds*' }
+            @{ Case = 'unknown-details'; Message = '*details aren''t a shape*' }
         ) {
             $result = $Results[$Case]
             $result.Status | Should -Be 'Failed'
@@ -186,12 +219,12 @@ Describe 'ConvertTo-Bylaw' {
             $folder = Join-Path $TestDrive 'mixed'
             $null = New-Item -ItemType Directory -Path $folder -Force
             Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'good.jsonc')
-            Set-Content -Path (Join-Path $folder 'bad.json') -Value (Format-TestDefinition -Name 'bad' -Effect '"[parameters(''effect'')]", "details": { "roleDefinitionIds": [], "operations": [] }' -Parameters '"effect": { "type": "String", "defaultValue": "Modify" }' -If '{ "field": "tags[''x'']", "exists": false }') -Encoding utf8NoBOM
+            Set-Content -Path (Join-Path $folder 'bad.json') -Value (Format-TestDefinition -Name 'bad' -Effect '"DenyAction", "details": { "actionNames": [ "write" ] }' -If '{ "field": "tags[''x'']", "exists": false }') -Encoding utf8NoBOM
             $errors = $null
             $written = Join-Path $TestDrive 'mixed-out'
             ConvertTo-Bylaw -Path $folder -OutputPath $written -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             @($errors).Count | Should -Be 1
-            "$($errors[0])" | Should -BeLike '*BYL6002: Its effect is Modify, with details*'
+            "$($errors[0])" | Should -BeLike '*BYL6002: Its DenyAction blocks write*'
             $errors[0].FullyQualifiedErrorId | Should -BeLike 'BylawBYL6002*'
             Test-Path (Join-Path $written 'file-policy.bylaw.ps1') | Should -BeTrue
         }
@@ -199,6 +232,26 @@ Describe 'ConvertTo-Bylaw' {
         It 'stops at a failed definition with -ErrorAction Stop' {
             $folder = Join-Path $TestDrive 'mixed'
             { ConvertTo-Bylaw -Path $folder -ErrorAction Stop -WarningAction SilentlyContinue } | Should -Throw '*BYL6002*'
+        }
+
+        It 'writes a DeployIfNotExists template beside the file, and keeps both unless -Force is given' {
+            $folder = Join-Path $TestDrive 'dine'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            Set-Content -Path (Join-Path $folder 'dine.json') -Value $Cases['deploy-if-not-exists'] -Encoding utf8NoBOM
+            $written = Join-Path $TestDrive 'dine-out'
+            $null = ConvertTo-Bylaw -Path $folder -OutputPath $written -WarningAction SilentlyContinue
+            $template = Join-Path $written 'templates/deploy-if-not-exists.json'
+            Get-Content -Raw $template | Should -BeLike '*"resources": `[`]*'
+            # The written file builds, finding its template.
+            @(Build-Bylaw -Path $written -Format PlainJson -OutputPath (Join-Path $TestDrive 'dine-build') -PassThru -WarningAction SilentlyContinue).Count | Should -Be 1
+
+            Set-Content -Path $template -Value 'edited' -Encoding utf8NoBOM
+            $warnings = $null
+            $null = ConvertTo-Bylaw -Path $folder -OutputPath $written -WarningVariable warnings -WarningAction SilentlyContinue
+            (Get-Content -Raw $template).Trim() | Should -Be 'edited'
+            @($warnings | Where-Object { "$_" -like '*BYL6006*deploy-if-not-exists wasn''t written*' }) | Should -Not -BeNullOrEmpty
+            $null = ConvertTo-Bylaw -Path $folder -OutputPath $written -Force -WarningAction SilentlyContinue
+            Get-Content -Raw $template | Should -BeLike '*"contentVersion"*'
         }
 
         It 'lists the files it writes with -Verbose' {

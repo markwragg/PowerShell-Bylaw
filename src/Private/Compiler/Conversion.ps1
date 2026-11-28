@@ -18,6 +18,9 @@ function ConvertTo-BylawConversion {
         Definition  = $null
         EscapeHatch = 0
         UnknownType = $false
+        # Files the script refers to, such as DeployIfNotExists templates: path relative to the
+        # script's folder -> text.
+        Templates   = [ordered]@{}
     }
     $location = [BylawSourceLocation]::new($Entry.Source, 0, 0, 'ConvertTo-Bylaw')
 
@@ -46,7 +49,14 @@ function ConvertTo-BylawConversion {
     $fromFile = $Entry.Source -ne 'input'
     $fileName = if ($fromFile) { [System.IO.Path]::GetFileName($Entry.Source) } else { 'pipeline input' }
     $fallback = if ($fromFile) { $fileName.Split('.')[0] } else { '' }
-    $converted = ConvertTo-BylawPolicySource -Definition $definition -Snapshot $Snapshot -Format $result.Format -Source $fileName -FallbackName $fallback
+    try {
+        $converted = ConvertTo-BylawPolicySource -Definition $definition -Snapshot $Snapshot -Format $result.Format -Source $fileName -FallbackName $fallback
+    }
+    catch {
+        # A bug, not a problem with the input: reported, so the other definitions still convert.
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6003', "ConvertTo-Bylaw failed while converting it, which is a ConvertTo-Bylaw bug: $($_.Exception.Message)", $location))
+        return $result
+    }
     $result.Name = $converted.Name
     if ($converted.NameFromFile) {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6008', "The definition has no name, so it is named '$($converted.Name)' after its file. Check the name: it is the definition's identity in Azure (ADR-0010).", $location))
@@ -58,6 +68,7 @@ function ConvertTo-BylawConversion {
     $result.Script = $converted.Script
     $result.EscapeHatch = $converted.EscapeHatch
     $result.UnknownType = $converted.UnknownType
+    $result.Templates = $converted.Templates
     $result.Status = 'Pending'
     $result
 }
@@ -83,8 +94,12 @@ function Confirm-BylawConversion {
         foreach ($group in $groups) {
             $files = for ($index = 0; $index -lt $group.Group.Count; $index++) {
                 $item = $group.Group[$index]
-                $file = Join-Path $folder "$($group.Name.Replace(', ', '-'))-$index.bylaw.ps1"
+                # A folder each, so each script finds its own templates beside it.
+                $scriptFolder = Join-Path $folder "$($group.Name.Replace(', ', '-'))-$index"
+                $null = New-Item -ItemType Directory -Path $scriptFolder -Force -WhatIf:$false
+                $file = Join-Path $scriptFolder "$($item.Name).bylaw.ps1"
                 [System.IO.File]::WriteAllText($file, $item.Script, [System.Text.UTF8Encoding]::new($false))
+                Write-BylawConversionTemplate -Result $item -Folder $scriptFolder
                 $file
             }
             $first = $group.Group[0]
@@ -96,6 +111,18 @@ function Confirm-BylawConversion {
     }
     finally {
         Remove-Item -LiteralPath $folder -Recurse -Force -ErrorAction SilentlyContinue -WhatIf:$false
+    }
+}
+
+function Write-BylawConversionTemplate {
+    # Writes a result's templates into the folder its script is in.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'The caller decides whether to write; the proof writes to its own temporary folder.')]
+    param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [string] $Folder)
+
+    foreach ($relative in $Result.Templates.Keys) {
+        $path = Join-Path $Folder $relative
+        $null = New-Item -ItemType Directory -Path ([System.IO.Path]::GetDirectoryName($path)) -Force -WhatIf:$false
+        [System.IO.File]::WriteAllText($path, $Result.Templates[$relative], [System.Text.UTF8Encoding]::new($false))
     }
 }
 

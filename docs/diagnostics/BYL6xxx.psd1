@@ -17,16 +17,16 @@
             Code        = 'BYL6002'
             Severity    = 'Error'
             Title       = 'Definition can''t be converted yet'
-            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert: an initiative, an effect with details (Modify, Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists), a resource provider mode, or an effect parameter it doesn''t declare. The message says which.'
+            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that the language can''t write: an initiative, a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, or a deployment with a template link or a mode other than incremental. The message says which.'
             Fix         = 'Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more.'
             Adr         = '0039'
         }
         @{
             Code        = 'BYL6003'
             Severity    = 'Error'
-            Title       = 'Converted file doesn''t compile'
-            Explanation = 'The file ConvertTo-Bylaw wrote for the definition doesn''t compile. That''s a bug in ConvertTo-Bylaw, not in your definition, so nothing was written.'
-            Fix         = 'Report it with the definition, if you can share it. The message has the first compile errors.'
+            Title       = 'Conversion failed'
+            Explanation = 'ConvertTo-Bylaw failed while converting the definition, or the file it wrote for it doesn''t compile. That''s a bug in ConvertTo-Bylaw, not in your definition, so nothing was written.'
+            Fix         = 'Report it with the definition, if you can share it. The message has the error, or the first compile errors.'
             Adr         = '0039'
         }
         @{
