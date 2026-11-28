@@ -187,7 +187,13 @@ function ConvertTo-BylawPolicySource {
     }
     $lines.Add('')
     $resource = if ($type) { ConvertTo-BylawSourceString -Text $context.Type } else { '*' }
-    $lines.Add("    Resource $resource {")
+    # Without conditions, as with most IfNotExists policies, Resource needs no block (ADR-0002).
+    if ($conjuncts.Count -eq 0 -and $null -eq $violation) {
+        $lines.Add("    Resource $resource")
+    }
+    else {
+        $lines.Add("    Resource $resource {")
+    }
     if ($conjuncts.Count -gt 0) {
         $whenLines = foreach ($conjunct in $conjuncts) {
             Get-BylawSelectionStatement -Condition $conjunct -Context $context -ArrayAlias $null -InWhere $false
@@ -213,7 +219,9 @@ function ConvertTo-BylawPolicySource {
             $lines.Add('        }')
         }
     }
-    $lines.Add('    }')
+    if ($conjuncts.Count -gt 0 -or $null -ne $violation) {
+        $lines.Add('    }')
+    }
     $lines.Add('')
     foreach ($line in $effect.Lines) {
         $lines.Add("    $line")
@@ -439,6 +447,8 @@ function Get-BylawEffectSource {
             $result.Problem = "Its effect uses parameter '$jsonName', which it doesn't declare."
             return $result
         }
+        # EPAC output names the effect parameter Effect, and describes it, itself (ADR-0023).
+        $spec | Add-Member -NotePropertyName IsEffect -NotePropertyValue $true -Force
     }
     elseif ($effectValue -isnot [string]) {
         $result.Problem = 'Its effect isn''t a name or a parameter.'
@@ -561,7 +571,8 @@ function Get-BylawEffectSource {
             $type = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'type')
             $known = $Context.Snapshot.GetTypeName($type)
             $related = [pscustomobject]@{ Snapshot = $Context.Snapshot; Type = $(if ($known) { $known } else { $type }); TypeKnown = [bool] $known; ParameterMap = $Context.ParameterMap; EscapeHatch = 0 }
-            $header = "$keyword -Type $(ConvertTo-BylawSourceString -Text $related.Type)"
+            # The related type is the first positional parameter, like Resource's (ADR-0030).
+            $header = "$keyword $(ConvertTo-BylawSourceString -Text $related.Type)"
             if ($keyword -eq 'DeployIfNotExists') {
                 $header += " -Role $(ConvertTo-BylawRoleSource -Ids (Get-BylawDictionaryValue -Dictionary $details -Key 'roleDefinitionIds'))"
             }
@@ -826,10 +837,11 @@ function Get-BylawParameterSource {
     if ($Spec.HasDefault) {
         $entries['Default'] = $Spec.Default
     }
-    if ($null -ne $Spec.DisplayName -and -not ($Format -eq 'Epac' -and $Spec.DisplayName -ceq (Get-BylawGeneratedDisplayName -Name $Spec.DslName))) {
+    $isEffect = $Format -eq 'Epac' -and $Spec.PSObject.Properties['IsEffect'] -and $Spec.IsEffect
+    if ($null -ne $Spec.DisplayName -and -not ($Format -eq 'Epac' -and $Spec.DisplayName -ceq $(if ($isEffect) { 'Effect' } else { Get-BylawGeneratedDisplayName -Name $Spec.DslName }))) {
         $entries['DisplayName'] = $Spec.DisplayName
     }
-    if ($null -ne $Spec.Description) {
+    if ($null -ne $Spec.Description -and -not ($isEffect -and $Spec.Description -ceq $script:BylawEffectDescription)) {
         $entries['Description'] = $Spec.Description
     }
     if ($Spec.NeedsJsonName) {

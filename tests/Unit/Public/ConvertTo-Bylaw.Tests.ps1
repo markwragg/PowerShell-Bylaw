@@ -93,11 +93,11 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'deny-action'; Expected = 'DenyAction Delete -CascadeBehavior Allow' }
             @{ Case = 'manual'; Expected = 'Manual -DefaultState NonCompliant' }
             @{ Case = 'manual-parameter'; Expected = 'Manual -Effect (Param Effect)' }
-            @{ Case = 'audit-if-not-exists'; Expected = "AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' -ExistenceScope Subscription -EvaluationDelay AfterProvisioning {*Field publisher | Must -Be 'Microsoft.Azure.Security'*Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'*}" }
+            @{ Case = 'audit-if-not-exists'; Expected = "AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -ExistenceScope Subscription -EvaluationDelay AfterProvisioning {*Field publisher | Must -Be 'Microsoft.Azure.Security'*Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'*}" }
             @{ Case = 'initiative'; Expected = "PolicyDefinition -Id 'cd3aa116-8754-49c9-a813-ad46512ece54' -ReferenceId 'inherit' -Group 'Tags' -Parameters @{*tagName = (Param TagName)*}" }
             @{ Case = 'initiative'; Expected = "DefinitionGroup 'Tags' -DisplayName 'Tagging'" }
             @{ Case = 'initiative'; Expected = "`$custom = @{*Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name'*ReferenceId = 'custom'*Version     = '1.*.*'*}*PolicyDefinition @custom" }
-            @{ Case = 'deploy-if-not-exists'; Expected = "DeployIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*Deployment -TemplateFile './templates/deploy-if-not-exists.json' -Parameters ([ordered]@{*vmName = (Arm '[field(''name'')]')*})*}" }
+            @{ Case = 'deploy-if-not-exists'; Expected = "DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*Deployment -TemplateFile './templates/deploy-if-not-exists.json' -Parameters ([ordered]@{*vmName = (Arm '[field(''name'')]')*})*}" }
         ) {
             $result = $Results[$Case]
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
@@ -138,6 +138,19 @@ Describe 'ConvertTo-Bylaw' {
 
         It 'writes When for the conditions before the violation' {
             $Results['when'].Script | Should -BeLike '*When {*Field kind*}*Require*'
+        }
+
+        It 'writes Resource without a block when the rule has no other conditions' {
+            $json = Format-TestDefinition -Name 'resource-only' -Type '' -If '{ "field": "type", "equals": "Microsoft.Compute/virtualMachines" }' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions" }'
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*    Resource 'Microsoft.Compute/virtualMachines'`n`n    AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions'`n}*"
+        }
+
+        It 'leaves out the effect parameter''s display name and description when EPAC output gives it them' {
+            $result = ConvertTo-Bylaw -Path (Join-Path $PSScriptRoot '../../../examples/key-vault/key-vault-deploy-diagnostics.json') -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Parameter Effect @{`n        AllowedValues = @('DeployIfNotExists', 'AuditIfNotExists', 'Disabled')`n        Default       = 'DeployIfNotExists'`n    }*"
         }
 
         It 'writes Resource * when there is no type condition' {
