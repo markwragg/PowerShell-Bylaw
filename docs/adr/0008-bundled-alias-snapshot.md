@@ -65,11 +65,19 @@ Chosen option: "A bundled snapshot plus an optional refreshed cache, with lookup
 ### Resolution rules, in order
 
 1. **Reserved fields** pass through unchanged and are not aliases: `name`, `fullName`, `kind`, `type`, `location`, `id`, `identity.type`, `identity.userAssignedIdentities`, `extendedLocation`, `extendedLocation.name`, `extendedLocation.type`, `tags`, `tags['<name>']` and `tags.<name>`.
-2. **Full alias** (the name contains `/`): checked against the snapshot. The casing from the snapshot is emitted.
+2. **Full alias** (the name contains `/`): checked against the snapshot, ignoring case.
 3. **Short name under `Resource '<type>'`**: an exact match on `<type>/<name>`, ignoring case. Otherwise, a unique match among that type's aliases whose name ends in `/<name>`. Not every alias is prefixed with its full type path, for example `Microsoft.Compute/imagePublisher` under `Microsoft.Compute/virtualMachines`, so this is a lookup, not string concatenation. More than one match is an error that lists the candidates.
 4. **Inside `Each <array>[*]`**: `Field x` resolves to `<array alias>[*].x`, and `Element` refers to the element itself (`<array alias>[*]`), for arrays of plain values.
 5. **`Resource *`**: there is no type context, so only reserved fields and full aliases are allowed.
 6. **`[*]` outside `Each`** is a compile error. Azure evaluates a `[*]` field condition as "every element satisfies it", and as true for an empty array, so negating it by swapping the operator would be wrong. See ADR-0002.
+
+### Casing
+
+Azure ignores case in resource types and aliases, but its alias data doesn't spell them consistently. For example, the type `microsoft.insights/diagnosticSettings` has `Microsoft.Insights/diagnosticSettings/logs[*].enabled` next to `microsoft.insights/diagnosticSettings/logs[*].categoryGroup`. Copying the snapshot would mix spellings within one policy, so:
+
+* A resource type (`Resource`, or the `-Type` of `AuditIfNotExists` and `DeployIfNotExists`) is emitted as written.
+* The type segments of a resolved alias are spelled as the author wrote the type: the type in `Resource` or `-Type` for a short name, the array's alias inside `Each`, or the alias itself when it is written in full. This applies for as long as the segments match, so `Microsoft.Compute/imagePublisher` takes only the namespace from `Microsoft.Compute/virtualMachines`.
+* The property path after the type segments is emitted as the snapshot spells it.
 
 ### Unknown aliases
 

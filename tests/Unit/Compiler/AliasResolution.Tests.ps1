@@ -30,6 +30,14 @@ BeforeAll {
         "Microsoft.Network/networkSecurityGroups/securityRules[*].access": {},
         "Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]": {}
       }
+    },
+    "microsoft.insights/diagnosticSettings": {
+      "aliases": {
+        "Microsoft.Insights/diagnosticSettings/workspaceId": {},
+        "Microsoft.Insights/diagnosticSettings/logs[*]": {},
+        "Microsoft.Insights/diagnosticSettings/logs[*].enabled": {},
+        "microsoft.insights/diagnosticSettings/logs[*].categoryGroup": {}
+      }
     }
   }
 }
@@ -68,7 +76,7 @@ AfterAll {
 
 Describe 'Alias resolution (ADR-0008)' {
     Context 'short names under a resource type' {
-        It 'resolves an exact match to the snapshot casing' {
+        It 'resolves an exact match' {
             $result = Invoke-ResolutionTest -Requirements "Require 'r' { Field PublicNetworkAccess | Must -Be 'Disabled' }"
             $result.Diagnostics | Should -BeNullOrEmpty
             (Get-FirstNode $result).Field.Resolved | Should -BeExactly 'Microsoft.Storage/storageAccounts/publicNetworkAccess'
@@ -118,7 +126,8 @@ Describe 'Alias resolution (ADR-0008)' {
         It 'validates a full alias, including one of another type' {
             $result = Invoke-ResolutionTest -Requirements "Require 'r' { Field 'microsoft.compute/IMAGEPUBLISHER' | Must -Exist }"
             $result.Diagnostics | Should -BeNullOrEmpty
-            (Get-FirstNode $result).Field.Resolved | Should -BeExactly 'Microsoft.Compute/imagePublisher'
+            # The type part keeps the author's casing; the property path takes the snapshot's.
+            (Get-FirstNode $result).Field.Resolved | Should -BeExactly 'microsoft.compute/imagePublisher'
         }
 
         It 'reports an unknown full alias' {
@@ -212,6 +221,42 @@ Describe 'Alias resolution (ADR-0008)' {
             $result.Codes | Should -Be @('BYL2003')
             $result.Diagnostics[0].Severity.ToString() | Should -Be 'Warning'
             (Get-FirstNode $result).Field.Resolved | Should -BeExactly 'Microsoft.Nope/things/setting'
+        }
+    }
+
+    Context 'casing' {
+        It 'keeps the resource type as written' {
+            $result = Invoke-ResolutionTest -Type 'Microsoft.Insights/diagnosticSettings' -Requirements "Require 'r' { Field workspaceId | Must -Exist }"
+            $result.Diagnostics | Should -BeNullOrEmpty
+            $result.Policy.Resource.ResolvedType | Should -BeExactly 'Microsoft.Insights/diagnosticSettings'
+        }
+
+        It 'spells every alias of a type with the type as written, though the snapshot mixes them' {
+            $requirements = "Require 'r' { Each logs[*] { Field enabled | Must -Be `$true; Field categoryGroup | Must -Be 'audit' } }"
+            $result = Invoke-ResolutionTest -Type 'Microsoft.Insights/diagnosticSettings' -Requirements $requirements
+            $result.Diagnostics | Should -BeNullOrEmpty
+            $each = Get-FirstNode $result
+            $each.Field.Resolved | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/logs[*]'
+            $each.Children[0].Field.Resolved | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/logs[*].enabled'
+            $each.Children[1].Field.Resolved | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/logs[*].categoryGroup'
+        }
+
+        It 'keeps the property path in the snapshot casing' {
+            $result = Invoke-ResolutionTest -Type 'microsoft.storage/STORAGEACCOUNTS' -Requirements "Require 'r' { Field PUBLICNETWORKACCESS | Must -Be 'Disabled' }"
+            $result.Diagnostics | Should -BeNullOrEmpty
+            (Get-FirstNode $result).Field.Resolved | Should -BeExactly 'microsoft.storage/STORAGEACCOUNTS/publicNetworkAccess'
+        }
+
+        It 'takes the type of a full alias from the alias as written' {
+            $result = Invoke-ResolutionTest -Requirements "Require 'r' { Field 'MICROSOFT.STORAGE/storageAccounts/MinimumTlsVersion' | Must -Be 'TLS1_2' }"
+            $result.Diagnostics | Should -BeNullOrEmpty
+            (Get-FirstNode $result).Field.Resolved | Should -BeExactly 'MICROSOFT.STORAGE/storageAccounts/minimumTlsVersion'
+        }
+
+        It 'matches the namespace of an alias not prefixed with the full type path' {
+            $result = Invoke-ResolutionTest -Type 'microsoft.compute/virtualMachines' -Requirements "Require 'r' { Field imagePublisher | Must -Be 'x' }"
+            $result.Diagnostics | Should -BeNullOrEmpty
+            (Get-FirstNode $result).Field.Resolved | Should -BeExactly 'microsoft.compute/imagePublisher'
         }
     }
 }
