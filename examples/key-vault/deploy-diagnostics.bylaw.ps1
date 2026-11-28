@@ -1,6 +1,10 @@
 # Key vaults send their audit logs to a Log Analytics workspace. If a vault has no diagnostic
-# setting that does, a remediation task deploys one from the template next to this file. The
-# effect parameter also allows AuditIfNotExists, to report without deploying.
+# setting that does, a remediation task deploys one from the template next to this file.
+#
+# Resource is the resource evaluated: every key vault, so it needs no block. DeployIfNotExists
+# -Type is the related resource looked for alongside each vault. The keyword sets what to check
+# and deploy; -Effect lets the assignment choose AuditIfNotExists instead, to report without
+# deploying. Without -Effect, the generated parameter allows DeployIfNotExists and Disabled.
 
 Policy 'key-vault-deploy-diagnostics' {
 
@@ -14,7 +18,7 @@ Policy 'key-vault-deploy-diagnostics' {
     Parameter Effect -AllowedValues DeployIfNotExists, AuditIfNotExists, Disabled -Default DeployIfNotExists
     Parameter WorkspaceId -Type String -Description 'Resource ID of the Log Analytics workspace.'
 
-    Resource 'Microsoft.KeyVault/vaults' { }
+    Resource 'Microsoft.KeyVault/vaults'
 
     # Log Analytics Contributor and Monitoring Contributor, by ID: the bundled role map doesn't
     # have them. Update-BylawRoleCache adds every built-in role, so names would work too.

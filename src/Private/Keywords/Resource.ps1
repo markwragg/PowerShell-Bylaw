@@ -2,14 +2,15 @@ function Resource {
     <#
     .SYNOPSIS
         Scopes the policy to a resource type and sets the alias resolution context.
-        Resource * means no type condition.
+        Resource * means no type condition. The block is optional.
     #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string] $Type,
 
-        [Parameter(Mandatory, Position = 1)]
+        # Optional: without it, every resource of the type is selected (ADR-0043).
+        [Parameter(Position = 1)]
         [scriptblock] $Body
     )
 
@@ -28,6 +29,10 @@ function Resource {
     $scope = [BylawResourceScope]::new($Type)
     $scope.Location = $location
     $parent.Node.Resource = $scope
+
+    if ($null -eq $Body) {
+        return
+    }
 
     $frame = Enter-BylawFrame -Keyword 'Resource' -Node $scope
     try {
