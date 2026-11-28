@@ -56,14 +56,12 @@ function ConvertTo-BylawPolicySource {
     $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; Templates = [ordered]@{} }
     $fail = { param($Message) $result.Problem = $Message; $result }
 
-    if ($null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions')) {
-        return & $fail 'It is an initiative (policy set definition), which ConvertTo-Bylaw doesn''t convert yet.'
-    }
+    $isInitiative = $null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions')
     $rule = Get-BylawDictionaryValue -Dictionary $properties -Key 'policyRule'
     $if = Get-BylawDictionaryValue -Dictionary $rule -Key 'if'
     $then = Get-BylawDictionaryValue -Dictionary $rule -Key 'then'
-    if ($null -eq $if -or $then -isnot [System.Collections.IDictionary]) {
-        return & $fail 'It has no policyRule with if and then.'
+    if (-not $isInitiative -and ($null -eq $if -or $then -isnot [System.Collections.IDictionary])) {
+        return & $fail 'It has no policyRule with if and then, or policyDefinitions.'
     }
     if (-not $name) {
         if (-not $FallbackName) {
@@ -99,6 +97,33 @@ function ConvertTo-BylawPolicySource {
         TypeKnown    = $false
         ParameterMap = $names
         EscapeHatch  = 0
+    }
+    if ($isInitiative) {
+        $body = Get-BylawInitiativeBodySource -Properties $properties -Context $context -Format $Format
+        if ($body.Problem) {
+            return & $fail $body.Problem
+        }
+        $lines = [System.Collections.Generic.List[string]]::new()
+        $lines.Add("# Converted from $Source by ConvertTo-Bylaw.")
+        $lines.Add("Initiative $(ConvertTo-BylawSourceString -Text $name) {")
+        $lines.Add('')
+        foreach ($line in Get-BylawPropertiesSource -Properties $properties) {
+            $lines.Add("    $line")
+        }
+        if ($parameters.Count -gt 0) {
+            $lines.Add('')
+            foreach ($spec in $parameters) {
+                foreach ($line in Get-BylawParameterSource -Spec $spec -Format $Format) {
+                    $lines.Add("    $line")
+                }
+            }
+        }
+        foreach ($line in $body.Lines) {
+            $lines.Add($(if ($line) { "    $line" } else { '' }))
+        }
+        $lines.Add('}')
+        $result.Script = ($lines -join "`n") + "`n"
+        return $result
     }
 
     # The rule: the type, the When conditions and the violation.
@@ -155,7 +180,7 @@ function ConvertTo-BylawPolicySource {
     if ($parameters.Count -gt 0) {
         $lines.Add('')
         foreach ($spec in $parameters) {
-            foreach ($line in Get-BylawParameterSource -Spec $spec) {
+            foreach ($line in Get-BylawParameterSource -Spec $spec -Format $Format) {
                 $lines.Add("    $line")
             }
         }
@@ -198,6 +223,194 @@ function ConvertTo-BylawPolicySource {
     $result.Script = ($lines -join "`n") + "`n"
     $result.EscapeHatch = $context.EscapeHatch
     $result
+}
+
+function Get-BylawInitiativeBodySource {
+    # An initiative's DefinitionGroup and PolicyDefinition statements (ADR-0033, ADR-0035). EPAC
+    # members from the build are policyDefinitionName, written by name; any ID is written with -Id
+    # as it is, or as the GUID alone for a built-in policy. Returns Lines and Problem.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Properties, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [string] $Format)
+
+    $result = [pscustomobject]@{ Lines = [System.Collections.Generic.List[string]]::new(); Problem = $null }
+    $groups = Get-BylawDictionaryValue -Dictionary $Properties -Key 'policyDefinitionGroups'
+    if ($null -ne $groups) {
+        $result.Lines.Add('')
+    }
+    foreach ($group in @($groups | Where-Object { $null -ne $_ })) {
+        $groupName = [string] (Get-BylawDictionaryValue -Dictionary $group -Key 'name')
+        $line = "DefinitionGroup $(ConvertTo-BylawSourceString -Text $groupName)"
+        foreach ($key in @($group.Keys)) {
+            $option = @('displayName', 'category', 'description', 'additionalMetadataId') | Where-Object { $_ -eq [string] $key } | Select-Object -First 1
+            if ([string] $key -eq 'name') {
+                continue
+            }
+            if (-not $option) {
+                $result.Problem = "Its definition group '$groupName' has $key, which Bylaw can't write."
+                return $result
+            }
+            if ($Format -eq 'Epac' -and $option -ne 'additionalMetadataId') {
+                $result.Problem = "Its definition group '$groupName' has $option, which the EPAC schema doesn't allow. Convert it as plain JSON, without `$schema, to keep it."
+                return $result
+            }
+            $line += " -$($option.Substring(0, 1).ToUpperInvariant() + $option.Substring(1)) $(ConvertTo-BylawSourceString -Text ([string] $group[$key]))"
+        }
+        $result.Lines.Add($line)
+    }
+
+    $splatNames = @{}
+    foreach ($member in @((Get-BylawDictionaryValue -Dictionary $Properties -Key 'policyDefinitions') | Where-Object { $null -ne $_ })) {
+        if ($member -isnot [System.Collections.IDictionary]) {
+            $result.Problem = 'Its policyDefinitions has an entry that isn''t an object.'
+            return $result
+        }
+        $unknown = @($member.Keys | Where-Object { [string] $_ -notin 'policyDefinitionReferenceId', 'policyDefinitionName', 'policyDefinitionId', 'definitionVersion', 'parameters', 'groupNames' })
+        if ($unknown.Count -gt 0) {
+            $result.Problem = "Its member $(Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionReferenceId') has $($unknown -join ', '), which Bylaw can't write."
+            return $result
+        }
+        $referenceId = [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionReferenceId')
+        $policyName = [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionName')
+        $id = [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionId')
+        if (-not $referenceId) {
+            $result.Problem = 'It has a member without a policyDefinitionReferenceId, which Bylaw always writes.'
+            return $result
+        }
+        if ([bool] $policyName -eq [bool] $id) {
+            $result.Problem = "Its member $referenceId needs exactly one of policyDefinitionName and policyDefinitionId."
+            return $result
+        }
+        if ($policyName -and $Format -ne 'Epac') {
+            $result.Problem = "Its member $referenceId uses policyDefinitionName, which only EPAC output writes. Add the EPAC `$schema, or use policyDefinitionId."
+            return $result
+        }
+
+        # The options, in the order the keyword's help shows them.
+        $options = [ordered]@{}
+        if ($id) {
+            $builtIn = '/providers/Microsoft.Authorization/policyDefinitions/'
+            $guid = if ($id.StartsWith($builtIn, [System.StringComparison]::Ordinal)) { $id.Substring($builtIn.Length) } else { '' }
+            $options['Id'] = if ($guid -match '^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$') { $guid } else { $id }
+            $options['ReferenceId'] = $referenceId
+        }
+        elseif ($referenceId -cne $policyName) {
+            $options['ReferenceId'] = $referenceId
+        }
+        $version = Get-BylawDictionaryValue -Dictionary $member -Key 'definitionVersion'
+        if ($null -ne $version) {
+            $options['Version'] = [string] $version
+        }
+        $groupNames = @((Get-BylawDictionaryValue -Dictionary $member -Key 'groupNames') | Where-Object { $null -ne $_ })
+        if ($groupNames.Count -gt 0) {
+            $options['Group'] = $groupNames
+        }
+        $values = [System.Collections.Generic.List[string]]::new()
+        $memberParameters = Get-BylawDictionaryValue -Dictionary $member -Key 'parameters'
+        if ($memberParameters -is [System.Collections.IDictionary]) {
+            foreach ($key in $memberParameters.Keys) {
+                $entry = $memberParameters[$key]
+                if ($entry -isnot [System.Collections.IDictionary] -or @($entry.Keys).Count -ne 1 -or -not $entry.Contains('value')) {
+                    $result.Problem = "Its member $referenceId passes parameter $key as something other than { value }."
+                    return $result
+                }
+                $values.Add("$(ConvertTo-BylawSourceKey -Text ([string] $key)) = $(ConvertTo-BylawSourceValue -Value $entry['value'] -Context $Context -InWhere $false)")
+            }
+        }
+
+        $result.Lines.Add('')
+        $inline = 'PolicyDefinition'
+        if ($policyName) {
+            $inline += " $(ConvertTo-BylawSourceString -Text $policyName)"
+        }
+        foreach ($key in $options.Keys) {
+            $inline += " -$key $(ConvertTo-BylawMemberOptionSource -Value $options[$key])"
+        }
+        if ($inline.Length -le 120) {
+            # PolicyDefinition 'name' -Group G -Parameters @{ one per line }.
+            if ($values.Count -eq 0) {
+                $result.Lines.Add($inline)
+            }
+            else {
+                foreach ($line in Format-BylawMemberParameterBlock -Header "$inline -Parameters" -Values $values) {
+                    $result.Lines.Add($line)
+                }
+            }
+            continue
+        }
+        # Too long for one line, as IDs are: the options splatted from a hashtable.
+        $variable = ($referenceId -replace '[^A-Za-z0-9]+(.)?', { "$($_.Groups[1].Value)".ToUpperInvariant() })
+        if ($variable -notmatch '^[A-Za-z]') {
+            $variable = "member$variable"
+        }
+        $variable = $variable.Substring(0, 1).ToLowerInvariant() + $variable.Substring(1)
+        $base = $variable
+        $count = 1
+        while ($splatNames.ContainsKey($variable)) {
+            $count++
+            $variable = "$base$count"
+        }
+        $splatNames[$variable] = $true
+        $entries = [ordered]@{}
+        if ($policyName) {
+            $entries['Name'] = ConvertTo-BylawSourceString -Text $policyName
+        }
+        foreach ($key in $options.Keys) {
+            $entries[$key] = ConvertTo-BylawMemberOptionSource -Value $options[$key] -Expression
+        }
+        if ($values.Count -gt 0) {
+            $entries['Parameters'] = $null
+        }
+        $width = ($entries.Keys | ForEach-Object Length | Measure-Object -Maximum).Maximum
+        $result.Lines.Add("`$$variable = @{")
+        foreach ($key in $entries.Keys) {
+            if ($key -eq 'Parameters') {
+                foreach ($line in Format-BylawMemberParameterBlock -Header "    $($key.PadRight($width)) =" -Values $values -Expression) {
+                    $result.Lines.Add($(if ($line.StartsWith('    ')) { $line } else { "    $line" }))
+                }
+            }
+            else {
+                $result.Lines.Add("    $($key.PadRight($width)) = $($entries[$key])")
+            }
+        }
+        $result.Lines.Add('}')
+        $result.Lines.Add("PolicyDefinition @$variable")
+    }
+    $result
+}
+
+function Format-BylawMemberParameterBlock {
+    # 'Header @{', one value per line, '}': [ordered] for more than one, to keep the JSON's order.
+    param([Parameter(Mandatory)] [string] $Header, [Parameter(Mandatory)] [System.Collections.Generic.List[string]] $Values, [switch] $Expression)
+
+    $indent = ' ' * ($Header.Length - $Header.TrimStart().Length)
+    if ($Values.Count -eq 1) {
+        "$Header @{"
+        "$indent    $($Values[0])"
+        "$indent}"
+        return
+    }
+    $keys = @($Values | ForEach-Object { $_.Substring(0, $_.IndexOf(' = ')) })
+    $width = ($keys | Measure-Object -Property Length -Maximum).Maximum
+    # As an argument, [ordered] needs parentheses; as a hashtable value, it doesn't.
+    $open, $close = if ($Expression) { '[ordered]@{', '}' } else { '([ordered]@{', '})' }
+    "$Header $open"
+    foreach ($value in $Values) {
+        $key = $value.Substring(0, $value.IndexOf(' = '))
+        "$indent    $($key.PadRight($width))$($value.Substring($key.Length))"
+    }
+    "$indent$close"
+}
+
+function ConvertTo-BylawMemberOptionSource {
+    # A PolicyDefinition option as an argument, or with -Expression as a hashtable value: a string,
+    # or for -Group a list.
+    param([Parameter(Mandatory)] [object] $Value, [switch] $Expression)
+
+    $items = @($Value)
+    if ($items.Count -eq 1) {
+        return ConvertTo-BylawSourceString -Text ([string] $items[0])
+    }
+    $list = ($items | ForEach-Object { ConvertTo-BylawSourceString -Text ([string] $_) }) -join ', '
+    if ($Expression) { "@($list)" } else { $list }
 }
 
 function Get-BylawEffectSource {
@@ -599,10 +812,12 @@ function Get-BylawPropertiesSource {
 
 function Get-BylawParameterSource {
     # A Parameter declaration: one line when it is short, the hashtable form otherwise (ADR-0021).
-    param([Parameter(Mandatory)] [object] $Spec)
+    param([Parameter(Mandatory)] [object] $Spec, [string] $Format = 'PlainJson')
 
     $entries = [ordered]@{}
-    if ($Spec.Type) {
+    # The type is inferred from a string default, and EPAC output names a parameter after it when it
+    # has no display name, so neither is written when it is what the compiler would give.
+    if ($Spec.Type -and -not ($Spec.Type -ceq 'String' -and $Spec.HasDefault -and $Spec.Default -is [string])) {
         $entries['Type'] = $Spec.Type
     }
     if ($null -ne $Spec.AllowedValues) {
@@ -611,7 +826,7 @@ function Get-BylawParameterSource {
     if ($Spec.HasDefault) {
         $entries['Default'] = $Spec.Default
     }
-    if ($null -ne $Spec.DisplayName) {
+    if ($null -ne $Spec.DisplayName -and -not ($Format -eq 'Epac' -and $Spec.DisplayName -ceq (Get-BylawGeneratedDisplayName -Name $Spec.DslName))) {
         $entries['DisplayName'] = $Spec.DisplayName
     }
     if ($null -ne $Spec.Description) {

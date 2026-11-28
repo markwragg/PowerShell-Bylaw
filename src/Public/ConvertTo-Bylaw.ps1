@@ -1,8 +1,8 @@
 function ConvertTo-Bylaw {
     <#
     .SYNOPSIS
-        Converts Azure Policy definition JSON into .bylaw.ps1 files that compile back to the same
-        rule.
+        Converts Azure Policy definition and initiative JSON into .bylaw.ps1 files that compile back
+        to the same definition.
 
     .DESCRIPTION
         Reads policy definitions in the EPAC format or as plain JSON, writes a .bylaw.ps1 file for
@@ -20,8 +20,13 @@ function ConvertTo-Bylaw {
         without a name is named after its file, with a warning. Use -Verbose to list the files written.
 
         Every effect converts, with its details. A DeployIfNotExists template is written beside the
-        file, as templates/<name>.json, and returned in the result's Templates. Initiatives are
-        reported as Failed.
+        file, as templates/<name>.json, and returned in the result's Templates.
+
+        Initiatives convert too. In EPAC, a member referenced by policyDefinitionName becomes
+        PolicyDefinition 'name', a policy in the build; a member referenced by ID keeps its ID, as
+        the GUID alone for a built-in policy. A member too long for one line is splatted from a
+        hashtable. In plain JSON, members from your own build keep their full IDs: to name them
+        instead, set definitionScope (ADR-0035) and change them to PolicyDefinition 'name'.
 
     .PARAMETER Path
         Files and folders of definitions. Folders are searched for *.json and *.jsonc files.

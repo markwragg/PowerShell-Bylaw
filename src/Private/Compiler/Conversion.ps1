@@ -131,8 +131,8 @@ function Complete-BylawConversionProof {
     param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [object] $Compiled)
 
     $location = [BylawSourceLocation]::new($Result.Source, 0, 0, 'ConvertTo-Bylaw')
-    $errors = @(@($Compiled.Diagnostics) + @($Compiled.Policies | ForEach-Object { $_.Diagnostics }) | Where-Object { $null -ne $_ -and $_.Severity -eq [BylawSeverity]::Error })
-    $policy = @($Compiled.Policies) | Select-Object -First 1
+    $errors = @(@($Compiled.Diagnostics) + @(@($Compiled.Policies) + @($Compiled.Initiatives) | Where-Object { $null -ne $_ } | ForEach-Object { $_.Diagnostics }) | Where-Object { $null -ne $_ -and $_.Severity -eq [BylawSeverity]::Error })
+    $policy = @(@($Compiled.Policies) + @($Compiled.Initiatives) | Where-Object { $null -ne $_ }) | Select-Object -First 1
     if ($errors.Count -gt 0 -or $null -eq $policy -or -not $policy.Text) {
         $first = @($errors | Select-Object -First 3 | ForEach-Object { "$($_.Code): $($_.Message)" }) -join ' '
         $Result.Status = 'Failed'

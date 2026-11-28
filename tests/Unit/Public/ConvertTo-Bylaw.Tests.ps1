@@ -33,7 +33,9 @@ BeforeAll {
         'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""like"": ""TLS1_*"" } }"
         'any-type'               = Format-TestDefinition -Name 'any-type' -Type '' -If '{ "field": "location", "notIn": [ "westeurope", "northeurope" ] }'
         'when'                   = Format-TestDefinition -Name 'when' -If "{ ""allOf"": [ { ""field"": ""kind"", ""equals"": ""StorageV2"" }, { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" } ] }"
-        'initiative'             = '{ "name": "initiative", "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/x", "policyDefinitionReferenceId": "x" } ] } }'
+        'initiative'             = '{ "name": "initiative", "properties": { "displayName": "I", "parameters": { "tagName": { "type": "String", "defaultValue": "CostCenter" } }, "policyDefinitions": [ { "policyDefinitionReferenceId": "inherit", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": { "value": "[parameters(''tagName'')]" } }, "groupNames": [ "Tags" ] }, { "policyDefinitionReferenceId": "custom", "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name", "definitionVersion": "1.*.*" } ], "policyDefinitionGroups": [ { "name": "Tags", "displayName": "Tagging" } ] } }'
+        'initiative-name-plain'  = '{ "name": "initiative-name-plain", "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "x", "policyDefinitionName": "x" } ] } }'
+        'initiative-raw-value'   = '{ "name": "initiative-raw-value", "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "x", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": "CostCenter" } } ] } }'
         'deny-action-write'      = Format-TestDefinition -Name 'deny-action-write' -Effect '"DenyAction", "details": { "actionNames": [ "write" ] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'modify-no-role'         = Format-TestDefinition -Name 'modify-no-role' -Effect '"Modify", "details": { "roleDefinitionIds": [], "operations": [] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'unknown-details'        = Format-TestDefinition -Name 'unknown-details' -Effect '"Audit", "details": { "something": true }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
@@ -92,6 +94,9 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'manual'; Expected = 'Manual -DefaultState NonCompliant' }
             @{ Case = 'manual-parameter'; Expected = 'Manual -Effect (Param Effect)' }
             @{ Case = 'audit-if-not-exists'; Expected = "AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' -ExistenceScope Subscription -EvaluationDelay AfterProvisioning {*Field publisher | Must -Be 'Microsoft.Azure.Security'*Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'*}" }
+            @{ Case = 'initiative'; Expected = "PolicyDefinition -Id 'cd3aa116-8754-49c9-a813-ad46512ece54' -ReferenceId 'inherit' -Group 'Tags' -Parameters @{*tagName = (Param TagName)*}" }
+            @{ Case = 'initiative'; Expected = "DefinitionGroup 'Tags' -DisplayName 'Tagging'" }
+            @{ Case = 'initiative'; Expected = "`$custom = @{*Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name'*ReferenceId = 'custom'*Version     = '1.*.*'*}*PolicyDefinition @custom" }
             @{ Case = 'deploy-if-not-exists'; Expected = "DeployIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*Deployment -TemplateFile './templates/deploy-if-not-exists.json' -Parameters ([ordered]@{*vmName = (Arm '[field(''name'')]')*})*}" }
         ) {
             $result = $Results[$Case]
@@ -104,6 +109,19 @@ Describe 'ConvertTo-Bylaw' {
             $templates = $Results['deploy-if-not-exists'].Templates
             @($templates.Keys) | Should -Be @('templates/deploy-if-not-exists.json')
             $templates['templates/deploy-if-not-exists.json'] | Should -BeLike '*"contentVersion": "1.0.0.0"*'
+        }
+
+        It 'writes an EPAC member from the build by name, and reports a group the EPAC schema doesn''t allow' {
+            $schema = '"$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-set-definition-schema.json", '
+            $members = '"policyDefinitions": [ { "policyDefinitionReferenceId": "require-tag", "policyDefinitionName": "require-tag" }, { "policyDefinitionReferenceId": "require-owner", "policyDefinitionName": "require-tag" } ]'
+            $result = "{ $schema""name"": ""epac-initiative"", ""properties"": { ""displayName"": ""I"", ""metadata"": { ""version"": ""1.0.0"", ""category"": ""Tags"" }, $members } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Initiative 'epac-initiative' {*PolicyDefinition 'require-tag'`n*PolicyDefinition 'require-tag' -ReferenceId 'require-owner'*"
+
+            $groups = '"policyDefinitionGroups": [ { "name": "Tags", "category": "General" } ]'
+            $failed = "{ $schema""name"": ""epac-groups"", ""properties"": { ""displayName"": ""I"", ""metadata"": { ""version"": ""1.0.0"", ""category"": ""Tags"" }, $members, $groups } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
+            $failed.Status | Should -Be 'Failed'
+            "$($failed.Diagnostics)" | Should -BeLike "*definition group 'Tags' has category, which the EPAC schema doesn't allow*"
         }
 
         It 'turns the effect parameter EPAC output generates for a keyword back into the keyword alone' {
@@ -146,7 +164,8 @@ Describe 'ConvertTo-Bylaw' {
 
     Context 'what it reports' {
         It 'reports <Case> as BYL6002' -ForEach @(
-            @{ Case = 'initiative'; Message = '*initiative*' }
+            @{ Case = 'initiative-name-plain'; Message = 'Its member x uses policyDefinitionName, which only EPAC output writes*' }
+            @{ Case = 'initiative-raw-value'; Message = 'Its member x passes parameter tagName as something other than { value }*' }
             @{ Case = 'deny-action-write'; Message = 'Its DenyAction blocks write*' }
             @{ Case = 'modify-no-role'; Message = 'Its Modify details have no roleDefinitionIds*' }
             @{ Case = 'unknown-details'; Message = '*details aren''t a shape*' }
