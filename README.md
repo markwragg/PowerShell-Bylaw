@@ -1,11 +1,11 @@
 # Bylaw
 
+[<img src="bylaw-logo.png" align="right" width="100">](https://www.powershellgallery.com/packages/bylaw)
+
 [![CI](https://github.com/markwragg/PowerShell-Bylaw/actions/workflows/ci.yml/badge.svg)](https://github.com/markwragg/PowerShell-Bylaw/actions/workflows/ci.yml)
 ![coverage](https://img.shields.io/badge/coverage-92%25-brightgreen.svg)
 [![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/bylaw?label=PS%20Gallery)](https://www.powershellgallery.com/packages/bylaw)
 [![PowerShell Gallery Downloads](https://img.shields.io/powershellgallery/dt/bylaw?color=D3D3D3)](https://www.powershellgallery.com/packages/bylaw)
-
-[<img src="bylaw-logo.png" align="right" width="100">](https://www.powershellgallery.com/packages/bylaw)
 
 Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. You describe what a *compliant* resource looks like, and Bylaw compiles that into Azure Policy definition JSON, in the [Enterprise Policy as Code (EPAC)](https://github.com/Azure/enterprise-azure-policy-as-code) format or as plain definitions for other tools.
 
@@ -31,7 +31,7 @@ Policy 'storage-require-tls12' {
 }
 ```
 
-What it gives you over writing Azure Policy JSON by hand:
+What Bylaw gives you over writing Azure Policy JSON by hand:
 
 - **Desired state, not violation logic.** You write what must be true. Bylaw works out the `if` condition that finds resources breaking it, including the negations and the handling of missing properties.
 - **Short field names, checked at compile time.** `minimumTlsVersion` becomes `Microsoft.Storage/storageAccounts/minimumTlsVersion`. A misspelled alias fails the build, rather than producing a policy that silently never matches.
@@ -103,23 +103,52 @@ Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions
 This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule denies storage accounts whose `minimumTlsVersion` is anything other than `TLS1_2`, including accounts that don't set it:
 
 ```json
-"policyRule": {
-  "if": {
-    "allOf": [
-      {
-        "field": "type",
-        "equals": "Microsoft.Storage/storageAccounts"
-      },
-      {
-        "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
-        "notEquals": "TLS1_2"
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json",
+  "name": "storage-require-tls12",
+  "properties": {
+    "displayName": "Storage accounts should require TLS 1.2",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Enable or disable the execution of the policy"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Deny"
       }
-    ]
-  },
-  "then": {
-    "effect": "[parameters('effect')]"
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
+            "notEquals": "TLS1_2"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
   }
 }
+
 ```
 
 `Effect Deny` became a parameter: allowed values `Audit`, `Deny` and `Disabled`, with a default of `Deny`. The policy behaves as written unless an assignment overrides the effect.
@@ -134,6 +163,46 @@ If something is wrong, the build fails, writes nothing, and reports every error 
 
 ```text
 policies/storage-tls.bylaw.ps1:12 [Field] BYL2001: Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
+```
+
+EPAC is the default format, to return just name, properties use `-Format PlainJson`:
+
+```powershell
+Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -Format PlainJson
+```
+
+This outputs the same way Azure publishes built-in ones, for `New-AzPolicyDefinition`, the Azure CLI, Bicep or Terraform. The policy is emitted as written: a literal effect stays literal and nothing is generated.
+
+```json
+{
+  "name": "storage-require-tls12",
+  "properties": {
+    "displayName": "Storage accounts should require TLS 1.2",
+    "policyType": "Custom",
+    "mode": "Indexed",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage"
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
+            "notEquals": "TLS1_2"
+          }
+        ]
+      },
+      "then": {
+        "effect": "Deny"
+      }
+    }
+  }
+}
 ```
 
 ## Before and after
