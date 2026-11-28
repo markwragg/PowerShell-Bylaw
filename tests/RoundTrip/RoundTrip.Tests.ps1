@@ -16,7 +16,8 @@ BeforeAll {
             Where-Object { $_.Directory.Name -ne 'templates' } | ForEach-Object FullName)
     # One call, so every file is proven in one parallel batch.
     $script:Results = @{}
-    foreach ($result in @(ConvertTo-Bylaw -Path $paths -WarningAction SilentlyContinue)) {
+    # Definitions it can't convert yet are reported as errors (BYL6002), and skipped below.
+    foreach ($result in @(ConvertTo-Bylaw -Path $paths -WarningAction SilentlyContinue -ErrorAction SilentlyContinue)) {
         $script:Results[$result.Source] = $result
     }
     # Goldens that use Condition on purpose convert with it too.

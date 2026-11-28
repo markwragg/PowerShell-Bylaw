@@ -40,7 +40,10 @@ function ConvertTo-BylawPolicySource {
         [Parameter(Mandatory)] [System.Collections.IDictionary] $Definition,
         [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot,
         [Parameter(Mandatory)] [string] $Format,
-        [string] $Source = ''
+        [string] $Source = '',
+
+        # The name to use when the definition has none, such as its file's name.
+        [string] $FallbackName = ''
     )
 
     $name = [string] (Get-BylawDictionaryValue -Dictionary $Definition -Key 'name')
@@ -48,7 +51,7 @@ function ConvertTo-BylawPolicySource {
     if ($properties -isnot [System.Collections.IDictionary]) {
         $properties = $Definition
     }
-    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false }
+    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false }
     $fail = { param($Message) $result.Problem = $Message; $result }
 
     if ($null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions')) {
@@ -61,15 +64,26 @@ function ConvertTo-BylawPolicySource {
         return & $fail 'It has no policyRule with if and then.'
     }
     if (-not $name) {
-        return & $fail 'It has no name.'
+        if (-not $FallbackName) {
+            return & $fail 'It has no name. Add a name, or convert it from a file, which gives it the file''s name.'
+        }
+        # The file name must be a valid definition name too (ADR-0010), or the compile would fail.
+        $nameProblem = Get-BylawNameProblem -Name $FallbackName
+        if ($nameProblem) {
+            return & $fail "It has no name, and its file name, '$FallbackName', $nameProblem, so it can't be used as one. Add a name, or rename the file."
+        }
+        $name = $FallbackName
+        $result.Name = $name
+        $result.NameFromFile = $true
     }
     $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')
     if ($mode -and $mode -notin 'All', 'Indexed') {
         return & $fail "Its mode, $mode, is a resource provider mode, which language version 1.0 doesn't support."
     }
     if ($null -ne (Get-BylawDictionaryValue -Dictionary $then -Key 'details')) {
-        $effectText = [string] (Get-BylawDictionaryValue -Dictionary $then -Key 'effect')
-        return & $fail "Its effect has details ($effectText), which ConvertTo-Bylaw doesn't convert yet."
+        $effectName = Get-BylawEffectName -Then $then -Parameters (Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters')
+        $which = if ($effectName) { "Its effect is $effectName, with details" } else { 'Its effect has details' }
+        return & $fail "$which, which ConvertTo-Bylaw doesn't convert yet."
     }
 
     # Parameters, with the DSL name each JSON name is written as.
@@ -204,6 +218,28 @@ function ConvertTo-BylawPolicySource {
     $result.Script = ($lines -join "`n") + "`n"
     $result.EscapeHatch = $context.EscapeHatch
     $result
+}
+
+function Get-BylawEffectName {
+    # The effect a rule's then names: the literal, or for [parameters('x')] the parameter's
+    # default, else its allowed values. '' when it can't tell.
+    param([AllowNull()] [object] $Then, [AllowNull()] [object] $Parameters)
+
+    $effect = [string] (Get-BylawDictionaryValue -Dictionary $Then -Key 'effect')
+    if ($effect -notmatch "^\[parameters\('([^']+)'\)\]$") {
+        return $effect
+    }
+    $parameter = Get-BylawDictionaryValue -Dictionary $Parameters -Key $Matches[1]
+    # The default, unless it is Disabled, which every effect parameter allows: then the others.
+    $default = Get-BylawDictionaryValue -Dictionary $parameter -Key 'defaultValue'
+    if ($default -is [string] -and $default -and $default -ne 'Disabled') {
+        return $default
+    }
+    $allowed = @((Get-BylawDictionaryValue -Dictionary $parameter -Key 'allowedValues') | Where-Object { $_ -and $_ -ne 'Disabled' })
+    if ($allowed.Count -gt 0) {
+        return $allowed -join ' or '
+    }
+    ''
 }
 
 function ConvertTo-BylawParameterSpec {

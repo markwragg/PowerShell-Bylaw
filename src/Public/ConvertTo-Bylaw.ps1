@@ -15,6 +15,10 @@ function ConvertTo-Bylaw {
         diagnostics saying why. Require blocks are named from their condition, because the JSON
         has no descriptions: rename them to say what they require.
 
+        A definition that can't be converted is reported as a non-terminating error with its BYL6xxx
+        code, so the others still convert; use -ErrorAction Stop to stop at the first. A definition
+        without a name is named after its file, with a warning. Use -Verbose to list the files written.
+
         This version converts policies whose effect is Audit, Deny, Disabled or a parameter for
         them. Effects with details, and initiatives, are reported as Failed.
 
@@ -104,8 +108,16 @@ function ConvertTo-Bylaw {
         Confirm-BylawConversion -Result $results -SnapshotPath $snapshotPath
 
         foreach ($result in $results) {
+            # A failure is an error, so it shows, sets $?, and stops the run with -ErrorAction Stop;
+            # as a non-terminating error, the other definitions still convert.
             foreach ($diagnostic in $result.Diagnostics) {
-                Write-Warning ([string] $diagnostic)
+                if ($diagnostic.Severity -eq [BylawSeverity]::Error) {
+                    $record = [System.Management.Automation.ErrorRecord]::new([System.InvalidOperationException]::new([string] $diagnostic), "Bylaw$($diagnostic.Code)", [System.Management.Automation.ErrorCategory]::InvalidData, $result.Source)
+                    $PSCmdlet.WriteError($record)
+                }
+                else {
+                    Write-Warning ([string] $diagnostic)
+                }
             }
             if ($OutputPath -and $result.Status -ne 'Failed') {
                 $folder = if ($result.Relative) { Join-Path $OutputPath $result.Relative } else { $OutputPath }
@@ -117,6 +129,7 @@ function ConvertTo-Bylaw {
                     $null = New-Item -ItemType Directory -Path $folder -Force
                     [System.IO.File]::WriteAllText($file, $result.Script, [System.Text.UTF8Encoding]::new($false))
                     $result.OutputFile = $file
+                    Write-Verbose "$($result.Status): $file"
                 }
             }
             if (-not $OutputPath -or $PassThru) {

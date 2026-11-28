@@ -61,5 +61,13 @@
             Fix         = 'Refresh the snapshot with Update-BylawAliasCache, then convert again to get short field names.'
             Adr         = '0008'
         }
+        @{
+            Code        = 'BYL6008'
+            Severity    = 'Warning'
+            Title       = 'Definition named after its file'
+            Explanation = 'The definition has no name, as when a file holds only the properties object, so it is named after its file: the part of the file name before the first dot. The name is the definition''s identity in Azure and its output file name, so renaming it later creates a new definition.'
+            Fix         = 'Check the name in the converted file''s Policy line, and change it there if it isn''t the one you deploy the definition with.'
+            Adr         = '0010'
+        }
     )
 }

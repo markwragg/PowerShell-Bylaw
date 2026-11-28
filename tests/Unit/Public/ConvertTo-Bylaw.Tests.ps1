@@ -38,7 +38,8 @@ BeforeAll {
         'not-json'               = '{ "name": '
     }
     $script:Results = @{}
-    foreach ($result in @($Cases.Values | ConvertTo-Bylaw -WarningAction SilentlyContinue)) {
+    # Some cases fail on purpose, and are reported as errors.
+    foreach ($result in @($Cases.Values | ConvertTo-Bylaw -WarningAction SilentlyContinue -ErrorAction SilentlyContinue)) {
         if ($result.Name) {
             $script:Results[$result.Name] = $result
         }
@@ -115,7 +116,7 @@ Describe 'ConvertTo-Bylaw' {
     Context 'what it reports' {
         It 'reports <Case> as BYL6002' -ForEach @(
             @{ Case = 'initiative'; Message = '*initiative*' }
-            @{ Case = 'details'; Message = '*effect has details*' }
+            @{ Case = 'details'; Message = 'Its effect is Modify, with details*' }
         ) {
             $result = $Results[$Case]
             $result.Status | Should -Be 'Failed'
@@ -155,6 +156,55 @@ Describe 'ConvertTo-Bylaw' {
             @($warnings | Where-Object { "$_" -like '*BYL6006*' }) | Should -Not -BeNullOrEmpty
             $null = ConvertTo-Bylaw -Path $In -OutputPath $Out -Force -WarningAction SilentlyContinue
             Get-Content -Raw $file | Should -BeLike "*Policy 'file-policy' {*"
+        }
+
+        It 'names a definition without a name after its file, with a warning (BYL6008)' {
+            $folder = Join-Path $TestDrive 'nameless'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $properties = '{ "displayName": "Nameless", "mode": "Indexed", "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" } ] }, "then": { "effect": "Deny" } } }'
+            Set-Content -Path (Join-Path $folder 'storage-tls.alz_policy_definition.json') -Value $properties -Encoding utf8NoBOM
+            $warnings = $null
+            $result = ConvertTo-Bylaw -Path $folder -WarningVariable warnings -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted'
+            $result.Name | Should -Be 'storage-tls'
+            $result.Script | Should -BeLike "*Policy 'storage-tls' {*"
+            @($warnings | Where-Object { "$_" -like '*BYL6008*named ''storage-tls'' after its file*' }) | Should -Not -BeNullOrEmpty
+        }
+
+        It 'reports a file name that isn''t a valid definition name, when it would be the name' {
+        $folder = Join-Path $TestDrive 'badname'
+        $null = New-Item -ItemType Directory -Path $folder -Force
+        $properties = '{ "displayName": "N", "mode": "Indexed", "policyRule": { "if": { "field": "location", "notIn": [ "westeurope" ] }, "then": { "effect": "Deny" } } }'
+        Set-Content -LiteralPath (Join-Path $folder 'storage&tls.json') -Value $properties -Encoding utf8NoBOM
+        $errors = $null
+        $result = ConvertTo-Bylaw -Path $folder -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+        $result.Status | Should -Be 'Failed'
+        "$($errors[0])" | Should -BeLike "*BYL6002: It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
+    }
+
+    It 'reports a failed definition as an error, and still converts the others' {
+            $folder = Join-Path $TestDrive 'mixed'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'good.jsonc')
+            Set-Content -Path (Join-Path $folder 'bad.json') -Value (Format-TestDefinition -Name 'bad' -Effect '"[parameters(''effect'')]", "details": { "roleDefinitionIds": [], "operations": [] }' -Parameters '"effect": { "type": "String", "defaultValue": "Modify" }' -If '{ "field": "tags[''x'']", "exists": false }') -Encoding utf8NoBOM
+            $errors = $null
+            $written = Join-Path $TestDrive 'mixed-out'
+            ConvertTo-Bylaw -Path $folder -OutputPath $written -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            @($errors).Count | Should -Be 1
+            "$($errors[0])" | Should -BeLike '*BYL6002: Its effect is Modify, with details*'
+            $errors[0].FullyQualifiedErrorId | Should -BeLike 'BylawBYL6002*'
+            Test-Path (Join-Path $written 'file-policy.bylaw.ps1') | Should -BeTrue
+        }
+
+        It 'stops at a failed definition with -ErrorAction Stop' {
+            $folder = Join-Path $TestDrive 'mixed'
+            { ConvertTo-Bylaw -Path $folder -ErrorAction Stop -WarningAction SilentlyContinue } | Should -Throw '*BYL6002*'
+        }
+
+        It 'lists the files it writes with -Verbose' {
+            $verbose = Join-Path $TestDrive 'verbose'
+            $messages = ConvertTo-Bylaw -Path $In -OutputPath $verbose -Verbose -WarningAction SilentlyContinue 4>&1
+            @($messages | Where-Object { "$_" -like 'Converted: *file-policy.bylaw.ps1' }) | Should -Not -BeNullOrEmpty
         }
 
         It 'writes nothing with -WhatIf' {

@@ -41,8 +41,16 @@ function ConvertTo-BylawConversion {
     # EPAC files name their schema; the proof compiles in the same format.
     $result.Format = if ($null -ne (Get-BylawDictionaryValue -Dictionary $definition -Key '$schema')) { 'Epac' } else { 'PlainJson' }
 
-    $converted = ConvertTo-BylawPolicySource -Definition $definition -Snapshot $Snapshot -Format $result.Format -Source $(if ($Entry.Source -eq 'input') { 'pipeline input' } else { [System.IO.Path]::GetFileName($Entry.Source) })
+    # A definition without a name is named after its file: the part before the first dot, since a
+    # name can't contain one (ADR-0010), so x.json and x.alz_policy_definition.json are both x.
+    $fromFile = $Entry.Source -ne 'input'
+    $fileName = if ($fromFile) { [System.IO.Path]::GetFileName($Entry.Source) } else { 'pipeline input' }
+    $fallback = if ($fromFile) { $fileName.Split('.')[0] } else { '' }
+    $converted = ConvertTo-BylawPolicySource -Definition $definition -Snapshot $Snapshot -Format $result.Format -Source $fileName -FallbackName $fallback
     $result.Name = $converted.Name
+    if ($converted.NameFromFile) {
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6008', "The definition has no name, so it is named '$($converted.Name)' after its file. Check the name: it is the definition's identity in Azure (ADR-0010).", $location))
+    }
     if ($converted.Problem) {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6002', "$($converted.Problem)", $location))
         return $result
