@@ -463,7 +463,9 @@ class BylawIfNotExists : BylawEffect {
     # 'ResourceGroup' or 'Subscription' as emitted, or $null when not set.
     [string] $ExistenceScope
     # As written, e.g. 'AfterProvisioning' or 'PT30M', or $null when not set.
-    [string] $EvaluationDelay
+    # A keyword or ISO 8601 duration as emitted (a string), a BylawParamRef or a BylawExpr, or
+    # $null when not set.
+    [object] $EvaluationDelay
     # BylawRequirement nodes, in source order. Fields resolve against Type.
     [System.Collections.Generic.List[object]] $Requirements = [System.Collections.Generic.List[object]]::new()
     # The compliant existence condition, set by the inversion pass. $null without Require blocks.

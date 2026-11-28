@@ -619,7 +619,7 @@ function Get-BylawUsedParameterName {
         $values.Add($Policy.Effect.Value)
     }
     if ($Policy.Effect -is [BylawIfNotExists]) {
-        foreach ($value in $Policy.Effect.Name, $Policy.Effect.ResourceGroupName) {
+        foreach ($value in $Policy.Effect.Name, $Policy.Effect.ResourceGroupName, $Policy.Effect.EvaluationDelay) {
             if ($null -ne $value) {
                 $values.Add($value)
             }

@@ -39,8 +39,9 @@ function AuditIfNotExists {
         [string] $ExistenceScope,
 
         # When to evaluate after a change: AfterProvisioning, AfterProvisioningSuccess,
-        # AfterProvisioningFailure, or an ISO 8601 duration up to 360 minutes, e.g. PT30M.
-        [string] $EvaluationDelay,
+        # AfterProvisioningFailure, or an ISO 8601 duration up to 360 minutes, e.g. PT30M. Or a
+        # String parameter, (Param EvaluationDelay), or an Arm expression.
+        [object] $EvaluationDelay,
 
         # The effect as a parameter, (Param Effect). Without it, the effect is AuditIfNotExists.
         [object] $Effect
@@ -110,8 +111,9 @@ function DeployIfNotExists {
         [string] $ExistenceScope,
 
         # When to evaluate after a change: AfterProvisioning, AfterProvisioningSuccess,
-        # AfterProvisioningFailure, or an ISO 8601 duration up to 360 minutes, e.g. PT30M.
-        [string] $EvaluationDelay,
+        # AfterProvisioningFailure, or an ISO 8601 duration up to 360 minutes, e.g. PT30M. Or a
+        # String parameter, (Param EvaluationDelay), or an Arm expression.
+        [object] $EvaluationDelay,
 
         # The effect as a parameter, (Param Effect). Without it, the effect is DeployIfNotExists.
         [object] $Effect
@@ -414,13 +416,16 @@ function Set-BylawIfNotExistsDetail {
     }
 
     if ($Bound.ContainsKey('EvaluationDelay')) {
-        $delay = Get-BylawEvaluationDelay -Value ([string] $Bound['EvaluationDelay'])
+        # A parameter or expression is emitted as written; a parameter's values are checked by
+        # the validation pass (BYL3095).
+        $given = $Bound['EvaluationDelay']
+        $delay = if ($given -is [BylawParamRef] -or $given -is [BylawExpr]) { $given } elseif ($given -is [string]) { Get-BylawEvaluationDelay -Value $given } else { $null }
         if ($delay) {
             $Node.EvaluationDelay = $delay
         }
         else {
             Add-BylawDiagnostic -Severity Error -Code 'BYL1041' -Location $Location -Message (
-                "-EvaluationDelay '$($Bound['EvaluationDelay'])' is not valid. Use AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes, e.g. PT30M."
+                "-EvaluationDelay '$($Bound['EvaluationDelay'])' is not valid. Use AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes, e.g. PT30M, or a parameter, e.g. (Param EvaluationDelay)."
             )
             $valid = $false
         }

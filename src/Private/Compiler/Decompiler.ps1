@@ -660,10 +660,10 @@ function Get-BylawEffectSource {
             }
             $delay = Get-BylawDictionaryValue -Dictionary $details -Key 'evaluationDelay'
             if ($delay -is [string] -and $delay.StartsWith('[')) {
-                $result.Problem = "Its evaluationDelay is an expression, $delay; -EvaluationDelay takes a value such as AfterProvisioning or PT30M."
-                return $result
+                # A parameter or expression: (Param X) or (Arm '...').
+                $header += " -EvaluationDelay $(ConvertTo-BylawArgumentSource -Value $delay -Context $Context)"
             }
-            if ($delay) {
+            elseif ($delay) {
                 $header += " -EvaluationDelay $delay"
             }
             $header += $effectOption

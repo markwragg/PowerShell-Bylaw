@@ -52,7 +52,7 @@ AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
 * `-Name`, a literal or an `Arm` or `Param` expression, emits `details.name`. Learn: when `-Type` is the same as the `Resource` type, `name` is required and must be `[field('name')]`, or `[field('fullName')]` for a child resource. Anything else is a compile error. For `AuditIfNotExists`, Bylaw also warns that Learn suggests the `audit` effect instead.
 * `-ResourceGroupName` emits `details.resourceGroupName`.
 * `-ExistenceScope ResourceGroup` or `Subscription` emits `details.existenceScope`, omitted when not set (Azure's default is `ResourceGroup`). Learn: `resourceGroupName` and `existenceScope` don't apply when the related type is a child of the `Resource` type, so setting either then is a warning.
-* `-EvaluationDelay` takes `AfterProvisioning`, `AfterProvisioningSuccess`, `AfterProvisioningFailure`, or an ISO 8601 duration from 0 to 360 minutes, such as `PT30M`. Anything else is a compile error. It's omitted when not set (Azure's default is `PT10M`).
+* `-EvaluationDelay` takes `AfterProvisioning`, `AfterProvisioningSuccess`, `AfterProvisioningFailure`, or an ISO 8601 duration from 0 to 360 minutes, such as `PT30M`. Anything else is a compile error. It's omitted when not set (Azure's default is `PT10M`). Since 2026-11-28 it also takes a `Param` or an `Arm` expression, emitted as written, as the Azure Landing Zones Library's `Deploy-Private-DNS-Generic` uses (ADR-0042). A parameter must be a `String` whose default and allowed values are valid delays (BYL3095).
 
 ### The existence condition
 

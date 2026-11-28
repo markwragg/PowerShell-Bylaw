@@ -248,7 +248,10 @@ function ConvertTo-BylawIfNotExistsDetailsObject {
     if ($Effect.ExistenceScope) {
         $details['existenceScope'] = $Effect.ExistenceScope
     }
-    if ($Effect.EvaluationDelay) {
+    if ($Effect.EvaluationDelay -is [BylawValue]) {
+        $details['evaluationDelay'] = ConvertTo-BylawValueObject -Value $Effect.EvaluationDelay -Policy $Policy
+    }
+    elseif ($Effect.EvaluationDelay) {
         $details['evaluationDelay'] = $Effect.EvaluationDelay
     }
     if ($null -ne $Effect.ExistenceCondition) {

@@ -45,6 +45,35 @@ function Test-BylawDeployment {
     }
 }
 
+function Test-BylawEvaluationDelayParameter {
+    # A parameter passed to -EvaluationDelay is a String whose default and allowed values are
+    # evaluation delays, as a literal -EvaluationDelay must be (BYL3095).
+    param(
+        [AllowNull()] [BylawParameter] $Parameter,
+        [BylawSourceLocation] $Location,
+        [Parameter(Mandatory)] [scriptblock] $Add
+    )
+
+    if ($null -eq $Parameter) {
+        return
+    }
+    if ($Parameter.Type -ne 'String') {
+        & $Add 'BYL3095' "Parameter '$($Parameter.Name)' is used in -EvaluationDelay, so it must be a String, not $($Parameter.Type)." $Location
+        return
+    }
+    $values = [System.Collections.Generic.List[object]]::new()
+    foreach ($value in @($Parameter.AllowedValues)) {
+        $values.Add($value)
+    }
+    if ($Parameter.HasDefault) {
+        $values.Add($Parameter.DefaultValue)
+    }
+    $invalid = @($values | Where-Object { $_ -isnot [string] -or -not (Get-BylawEvaluationDelay -Value $_) } | Select-Object -Unique)
+    if ($invalid.Count -gt 0) {
+        & $Add 'BYL3095' "Parameter '$($Parameter.Name)' is used in -EvaluationDelay, but $(($invalid | ForEach-Object { "'$_'" }) -join ', ') isn't an evaluation delay. Use AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes, e.g. PT30M." $Location
+    }
+}
+
 function Test-BylawIfNotExistsEffect {
     param(
         [Parameter(Mandatory)] [BylawIfNotExists] $Effect,
@@ -53,11 +82,14 @@ function Test-BylawIfNotExistsEffect {
     )
 
     $keyword = Get-BylawEffectKeyword -Effect $Effect
-    foreach ($entry in @(@('Name', $Effect.Name), @('ResourceGroupName', $Effect.ResourceGroupName))) {
+    foreach ($entry in @(@('Name', $Effect.Name), @('ResourceGroupName', $Effect.ResourceGroupName), @('EvaluationDelay', $Effect.EvaluationDelay))) {
         $value = $entry[1]
         if ($value -is [BylawParamRef] -and $null -eq $Policy.FindParameter($value.Name)) {
             & $Add 'BYL3020' "Parameter '$($value.Name)' is used in -$($entry[0]) but not declared. Add: Parameter $($value.Name) -Type String." $value.Location
         }
+    }
+    if ($Effect.EvaluationDelay -is [BylawParamRef]) {
+        Test-BylawEvaluationDelayParameter -Parameter $Policy.FindParameter($Effect.EvaluationDelay.Name) -Location $Effect.EvaluationDelay.Location -Add $Add
     }
 
     if ($Effect -is [BylawDeployIfNotExists]) {

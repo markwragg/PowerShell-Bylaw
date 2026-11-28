@@ -371,8 +371,8 @@ AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines/extensions' {
             Code        = 'BYL1041'
             Severity    = 'Error'
             Title       = 'Invalid -EvaluationDelay'
-            Explanation = '-EvaluationDelay says when Azure checks for the related resource after a change. Azure accepts AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes.'
-            Fix         = 'Use one of the three names, or a duration such as PT30M.'
+            Explanation = '-EvaluationDelay says when Azure checks for the related resource after a change. Azure accepts AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes. A parameter or an Arm expression is emitted as written.'
+            Fix         = 'Use one of the three names, a duration such as PT30M, or a parameter such as (Param EvaluationDelay).'
             Adr         = '0030'
         }
         @{

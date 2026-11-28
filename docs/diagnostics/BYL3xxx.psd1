@@ -518,6 +518,18 @@ Append {
             Adr         = '0031'
         }
         @{
+            Code        = 'BYL3095'
+            Severity    = 'Error'
+            Title       = '-EvaluationDelay parameter with values Azure doesn''t accept'
+            Explanation = 'A parameter passed to -EvaluationDelay is emitted as [parameters(''...'')], so its value must be an evaluation delay: a String whose default and allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes.'
+            Fix         = 'Declare the parameter as a String, and fix its -Default and -AllowedValues.'
+            Example     = @'
+Parameter EvaluationDelay -Default PT10M
+DeployIfNotExists 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups' -Role 'Network Contributor' -EvaluationDelay (Param EvaluationDelay) { ... }
+'@
+            Adr         = '0030'
+        }
+        @{
             Code        = 'BYL3100'
             Severity    = 'Error'
             Title       = 'Count compared with something other than a whole number'

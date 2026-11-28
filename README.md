@@ -672,7 +672,7 @@ AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
 - **The existence condition is emitted as written,** because Azure expects the compliant form there, not the violation. You don't need to think about it: `Require` describes the compliant state everywhere.
 - **Missing fields still fail.** A related resource without the field doesn't count, so `Must -Not -Be 'x'` emits `allOf[exists: true, notEquals 'x']`. `-IfPresent` lets a missing field pass.
 - **Reserved names** such as `name` and `type` are the related resource's own. A property with the same name as a reserved field, like an extension's `type`, needs its full alias, as above.
-- **`-Name`, `-ResourceGroupName`, `-ExistenceScope` and `-EvaluationDelay`** narrow which related resources are checked, and when. When `-Type` is the `Resource` type, `-Name` must be `(Arm "[field('name')]")`.
+- **`-Name`, `-ResourceGroupName`, `-ExistenceScope` and `-EvaluationDelay`** narrow which related resources are checked, and when. `-EvaluationDelay` takes a delay such as `PT30M`, or a parameter, `(Param EvaluationDelay)`, whose values are checked. When `-Type` is the `Resource` type, `-Name` must be `(Arm "[field('name')]")`.
 - **`Resource` still says which resources are evaluated.** `-Type` is the related resource, not the one the policy applies to. When every resource of the type is evaluated, leave out the block: `Resource 'Microsoft.KeyVault/vaults'`.
 - `Require` blocks in `Resource` still work, and are inverted as usual: a resource that meets them is compliant whatever its related resources are.
 
@@ -808,10 +808,10 @@ Policy 'storage-deny-public-network-access' {
 
 The test suite converts a pinned copy of the [Azure Landing Zones Library](https://github.com/Azure/Azure-Landing-Zones-Library), at `3ac1ed6` (2026-11-21), and fails if any definition converts worse than its recorded baseline ([ADR-0042](docs/adr/0042-alz-coverage.md)). Every conversion is proven:
 
-- 146 of 149 policy definitions converted (19 with `Condition`), 3 not converted
+- 147 of 149 policy definitions converted (20 with `Condition`), 2 not converted
 - 44 of 44 initiatives converted
 
-The ones not converted use things the language doesn't write yet: `Modify` on array elements, and an evaluation delay from a parameter. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+The two not converted use `Modify` on array elements (`[*]`), which Azure doesn't document, so Bylaw rejects it (BYL3066). `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
 ## Building
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]

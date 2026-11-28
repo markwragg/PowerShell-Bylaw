@@ -184,6 +184,13 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLike "*password = (KeyVaultSecret -VaultId 'x' -SecretName 's')*"
         }
 
+        It 'writes an evaluation delay from a parameter as -EvaluationDelay (Param ...)' {
+            $json = Format-TestDefinition -Name 'delay-parameter' -Type 'Microsoft.Compute/virtualMachines' -Parameters '"evaluationDelay": { "type": "String", "defaultValue": "PT10M" }' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "evaluationDelay": "[parameters(''evaluationDelay'')]" }' -If '{ "field": "location", "notEquals": "global" }'
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike '*-EvaluationDelay (Param EvaluationDelay)*'
+        }
+
         It 'writes a plain JSON top-level version as PolicyVersion' {
             $result = $Results['top-level-version']
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')

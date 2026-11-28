@@ -8,7 +8,8 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 * BYL3090 is a warning instead of an error: an `AuditIfNotExists` or `DeployIfNotExists` whose `-Type` is the `Resource` type, without the resource's own name. Learn requires the name, but Azure accepts others, and the Azure Landing Zones Library uses them. Five more of its policy definitions now convert.
 * `Properties` takes `PolicyVersion`, the top-level `version` of Azure's custom policy versioning, which is in preview. `Version` is still `metadata.version`. Only plain JSON output writes it, since EPAC's schemas don't have it (BYL4013). Initiative members that pin `-Version` are checked against it, and `ConvertTo-Bylaw` converts plain JSON definitions that have one.
 * `KeyVaultSecret` passes a Key Vault secret to a `DeployIfNotExists` template parameter, as `{ reference: { keyVault, secretName, secretVersion } }`, so that the secret is never in the policy. `ConvertTo-Bylaw` converts such references.
-* Against the Azure Landing Zones Library, 146 of 149 policy definitions and all 44 initiatives convert, all proven equivalent.
+* `-EvaluationDelay` on `AuditIfNotExists` and `DeployIfNotExists` takes a parameter or an `Arm` expression as well as a delay. A parameter must be a `String` whose default and allowed values are delays (BYL3095).
+* Against the Azure Landing Zones Library, 147 of 149 policy definitions and all 44 initiatives convert, all proven equivalent. The other two use `Modify` on array elements, which Azure doesn't document.
 
 ## [0.2.0-alpha] - 2026-11-28
 
