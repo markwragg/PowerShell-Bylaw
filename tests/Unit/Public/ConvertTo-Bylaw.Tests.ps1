@@ -172,17 +172,17 @@ Describe 'ConvertTo-Bylaw' {
         }
 
         It 'reports a file name that isn''t a valid definition name, when it would be the name' {
-        $folder = Join-Path $TestDrive 'badname'
-        $null = New-Item -ItemType Directory -Path $folder -Force
-        $properties = '{ "displayName": "N", "mode": "Indexed", "policyRule": { "if": { "field": "location", "notIn": [ "westeurope" ] }, "then": { "effect": "Deny" } } }'
-        Set-Content -LiteralPath (Join-Path $folder 'storage&tls.json') -Value $properties -Encoding utf8NoBOM
-        $errors = $null
-        $result = ConvertTo-Bylaw -Path $folder -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
-        $result.Status | Should -Be 'Failed'
-        "$($errors[0])" | Should -BeLike "*BYL6002: It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
-    }
+            $folder = Join-Path $TestDrive 'badname'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $properties = '{ "displayName": "N", "mode": "Indexed", "policyRule": { "if": { "field": "location", "notIn": [ "westeurope" ] }, "then": { "effect": "Deny" } } }'
+            Set-Content -LiteralPath (Join-Path $folder 'storage&tls.json') -Value $properties -Encoding utf8NoBOM
+            $errors = $null
+            $result = ConvertTo-Bylaw -Path $folder -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            "$($errors[0])" | Should -BeLike "*BYL6002: It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
+        }
 
-    It 'reports a failed definition as an error, and still converts the others' {
+        It 'reports a failed definition as an error, and still converts the others' {
             $folder = Join-Path $TestDrive 'mixed'
             $null = New-Item -ItemType Directory -Path $folder -Force
             Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'good.jsonc')
