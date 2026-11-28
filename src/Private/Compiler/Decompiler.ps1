@@ -161,9 +161,9 @@ function ConvertTo-BylawPolicySource {
         }
     }
     if ($type) {
-        $known = $Snapshot.GetTypeName($type)
-        $context.Type = if ($known) { $known } else { $type }
-        $context.TypeKnown = [bool] $known
+        # The type keeps the input's spelling, as the compiler keeps the author's (ADR-0008).
+        $context.Type = $type
+        $context.TypeKnown = [bool] $Snapshot.GetTypeName($type)
     }
     # The file builds only with -AllowUnknownAlias when it uses a type or alias the snapshot
     # doesn't have, anywhere: the type, a related type, or a field, including one in Condition.
@@ -640,8 +640,7 @@ function Get-BylawEffectSource {
             # AuditIfNotExists and DeployIfNotExists: the related resource and its existence
             # condition, as compliant statements with the related type's aliases (ADR-0030).
             $type = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'type')
-            $known = $Context.Snapshot.GetTypeName($type)
-            $related = [pscustomobject]@{ Snapshot = $Context.Snapshot; Type = $(if ($known) { $known } else { $type }); TypeKnown = [bool] $known; ParameterMap = $Context.ParameterMap; EscapeHatch = 0 }
+            $related = [pscustomobject]@{ Snapshot = $Context.Snapshot; Type = $type; TypeKnown = [bool] $Context.Snapshot.GetTypeName($type); ParameterMap = $Context.ParameterMap; EscapeHatch = 0 }
             # Learn: when the related type is the evaluated type, the name must be the resource's own
             # (BYL3090), which the compiler enforces.
             if ($Context.Type -and [string]::Equals($related.Type, $Context.Type, [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -772,7 +771,7 @@ function ConvertTo-BylawOperationField {
 
     if ($AllowArray -and $Name.EndsWith('[*]') -and -not $Name.Substring(0, $Name.Length - 3).Contains('[*]')) {
         $known = $Context.Snapshot.FindAlias($Name)
-        $text = if ($known -and $Context.TypeKnown -and $known.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $known.Substring($Context.Type.Length + 1) } elseif ($known) { $known } else { $Name }
+        $text = if ($known -and $Context.TypeKnown -and $known.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $known.Substring($Context.Type.Length + 1) } else { $Name }
         $allow = if ($known) { '' } else { ' -AllowUnknownAlias' }
         return "Field $(ConvertTo-BylawSourceString -Text $text)$allow"
     }
@@ -1242,7 +1241,8 @@ function ConvertTo-BylawFieldSource {
         $short = $known.Substring($Context.Type.Length + 1)
         return [pscustomobject]@{ Text = "Field $(ConvertTo-BylawSourceWord -Text $short)"; IsElement = $false }
     }
-    [pscustomobject]@{ Text = "Field $(ConvertTo-BylawSourceWord -Text $known)"; IsElement = $false }
+    # In full as the input spells it: the compiler keeps its type segments (ADR-0008).
+    [pscustomobject]@{ Text = "Field $(ConvertTo-BylawSourceWord -Text $Name)"; IsElement = $false }
 }
 
 function Get-BylawEachStatement {
