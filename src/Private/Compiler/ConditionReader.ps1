@@ -44,7 +44,7 @@ function ConvertFrom-BylawConditionObject {
     $key = Find-BylawConditionKey -Dictionary $Object -Name $kind
 
     if ($kind -in 'allOf', 'anyOf') {
-        if ($Object.Count -ne 1) {
+        if (@($Object.Keys).Count -ne 1) {
             $Errors.Add("$Path.$kind can't have other keys beside it.")
             return $null
         }
@@ -71,7 +71,7 @@ function ConvertFrom-BylawConditionObject {
     }
 
     if ($kind -eq 'not') {
-        if ($Object.Count -ne 1) {
+        if (@($Object.Keys).Count -ne 1) {
             $Errors.Add("$Path.not can't have other keys beside it.")
             return $null
         }
