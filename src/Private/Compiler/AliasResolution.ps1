@@ -14,6 +14,11 @@
 #      which may also end in [*] (ADR-0029).
 #   9. Fields in an existence condition resolve against the related resource's -Type (ADR-0030).
 #   Value conditions (ADR-0025) test an expression and have no field to resolve.
+#
+# Names match the snapshot ignoring case, as Azure does. A resolved type keeps the author's
+# spelling, and so do the type segments of a resolved alias; the property path after them takes
+# the snapshot's. Azure's own data mixes 'Microsoft.Insights' and 'microsoft.insights' within one
+# type, so copying the snapshot would mix them in the output too.
 
 $script:BylawReservedFields = @(
     'name', 'fullName', 'kind', 'type', 'location', 'id',
@@ -48,10 +53,9 @@ function Invoke-BylawAliasResolution {
     }
 
     if (-not $context.AnyType) {
-        $canonicalType = $Snapshot.GetTypeName($scope.Type)
-        if ($canonicalType) {
-            $scope.ResolvedType = $canonicalType
-            $context.Type = $canonicalType
+        if ($Snapshot.GetTypeName($scope.Type)) {
+            $scope.ResolvedType = $scope.Type
+            $context.Type = $scope.Type
             $context.TypeKnown = $true
         }
         else {
@@ -111,10 +115,8 @@ function Invoke-BylawAliasResolution {
             AllowUnknownAlias = $context.AllowUnknownAlias
             Diagnostics       = $context.Diagnostics
         }
-        $canonicalType = $Snapshot.GetTypeName($effect.Type)
-        if ($canonicalType) {
-            $effect.ResolvedType = $canonicalType
-            $related.Type = $canonicalType
+        if ($Snapshot.GetTypeName($effect.Type)) {
+            $effect.ResolvedType = $effect.Type
             $related.TypeKnown = $true
         }
         else {
@@ -260,7 +262,7 @@ function Get-BylawResolvedAlias {
         $candidate = "$ArrayAlias.$name"
         $canonical = $snapshot.FindAlias($candidate)
         if ($canonical) {
-            return $canonical
+            return ConvertTo-BylawAliasTypeCasing -Alias $canonical -Type (Get-BylawAliasTypePart -Alias $ArrayAlias)
         }
         $prefix = "$ArrayAlias."
         $elementNames = @($snapshot.GetAliases($Context.Type).Values | Where-Object {
@@ -279,7 +281,7 @@ function Get-BylawResolvedAlias {
     if ($name.Contains('/')) {
         $canonical = $snapshot.FindAlias($name)
         if ($canonical) {
-            return $canonical
+            return ConvertTo-BylawAliasTypeCasing -Alias $canonical -Type (Get-BylawAliasTypePart -Alias $name)
         }
         $typeAliases = if ($Context.TypeKnown) { @($snapshot.GetAliases($Context.Type).Values) } else { @() }
         return Resolve-BylawUnknownAlias -Field $Field -Context $Context -Candidate $name -Suggestions $typeAliases -Description "Alias '$name'"
@@ -304,12 +306,12 @@ function Get-BylawResolvedAlias {
     $exact = "$($Context.Type)/$name"
     $canonical = $null
     if ($aliases.TryGetValue($exact, [ref] $canonical)) {
-        return $canonical
+        return ConvertTo-BylawAliasTypeCasing -Alias $canonical -Type $Context.Type
     }
     $suffix = "/$name"
     $suffixMatches = @($aliases.Values | Where-Object { $_.EndsWith($suffix, [System.StringComparison]::OrdinalIgnoreCase) })
     if ($suffixMatches.Count -eq 1) {
-        return $suffixMatches[0]
+        return ConvertTo-BylawAliasTypeCasing -Alias $suffixMatches[0] -Type $Context.Type
     }
     if ($suffixMatches.Count -gt 1) {
         Add-BylawResolutionDiagnostic -Context $Context -Code 'BYL2002' -Location $location -Message (
@@ -322,6 +324,41 @@ function Get-BylawResolvedAlias {
             if ($_.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $_.Substring($Context.Type.Length + 1) } else { $_.Substring($_.LastIndexOf('/') + 1) }
         })
     Resolve-BylawUnknownAlias -Field $Field -Context $Context -Candidate $exact -Suggestions $shortNames -Description "Field '$name' of '$($Context.Type)'"
+}
+
+function ConvertTo-BylawAliasTypeCasing {
+    # The alias with its leading segments spelled as in Type, for as long as they match it ignoring
+    # case. The last segment is the alias's property path, which keeps the snapshot's spelling.
+    param(
+        [Parameter(Mandatory)] [string] $Alias,
+        [AllowEmptyString()] [string] $Type
+    )
+
+    if (-not $Type) {
+        return $Alias
+    }
+    $typeSegments = $Type.Split('/')
+    $aliasSegments = $Alias.Split('/')
+    $count = [Math]::Min($typeSegments.Count, $aliasSegments.Count - 1)
+    for ($i = 0; $i -lt $count; $i++) {
+        if (-not [string]::Equals($typeSegments[$i], $aliasSegments[$i], [System.StringComparison]::OrdinalIgnoreCase)) {
+            break
+        }
+        $aliasSegments[$i] = $typeSegments[$i]
+    }
+    $aliasSegments -join '/'
+}
+
+function Get-BylawAliasTypePart {
+    # The segments of a full alias before its property path, e.g. 'Microsoft.Insights/diagnosticSettings'
+    # for 'Microsoft.Insights/diagnosticSettings/logs[*]'.
+    param([Parameter(Mandatory)] [string] $Alias)
+
+    $slash = $Alias.LastIndexOf('/')
+    if ($slash -lt 0) {
+        return ''
+    }
+    $Alias.Substring(0, $slash)
 }
 
 function Resolve-BylawUnknownAlias {

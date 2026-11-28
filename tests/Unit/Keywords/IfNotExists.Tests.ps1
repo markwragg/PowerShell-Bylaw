@@ -106,16 +106,16 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             $details.Keys | Should -Be @('type')
         }
 
-        It 'emits the type in the alias snapshot''s casing' {
+        It 'emits the type as written' {
             $details = Get-AineDetail (Invoke-AineCompile -Effect "AuditIfNotExists -Type 'microsoft.compute/VIRTUALMACHINES/extensions'")
-            $details['type'] | Should -BeExactly $Extension
+            $details['type'] | Should -BeExactly 'microsoft.compute/VIRTUALMACHINES/extensions'
         }
 
         It 'emits the details in Learn''s order' {
             $effect = "AuditIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' -Name (Param SettingName) -ResourceGroupName (Arm `"[resourceGroup().name]`") -ExistenceScope subscription -EvaluationDelay AfterProvisioning { Require 'r' { Field workspaceId | Must -Exist } }"
             $details = Get-AineDetail (Invoke-AineCompile -Effect $effect -Extra 'Parameter SettingName -Default setByPolicy')
             $details.Keys | Should -Be @('type', 'name', 'resourceGroupName', 'existenceScope', 'evaluationDelay', 'existenceCondition')
-            $details['type'] | Should -BeExactly 'microsoft.insights/diagnosticSettings'
+            $details['type'] | Should -BeExactly 'Microsoft.Insights/diagnosticSettings'
             $details['name'] | Should -BeExactly "[parameters('settingName')]"
             $details['resourceGroupName'] | Should -BeExactly '[resourceGroup().name]'
             $details['existenceScope'] | Should -BeExactly 'Subscription'
