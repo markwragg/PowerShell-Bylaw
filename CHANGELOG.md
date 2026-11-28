@@ -2,6 +2,15 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## !Deploy 0.2.0-alpha
+
+* `ConvertTo-Bylaw` converts policy definitions and initiatives, as EPAC or plain JSON, into `.bylaw.ps1` files. Every file is compiled back and compared with its input by meaning before it is written, so each conversion is proven equivalent or reported with a `BYL6xxx` code. It converts every effect with its details, writes DeployIfNotExists templates beside the file, and names a definition without a name after its file.
+* `Condition` takes a raw Azure Policy condition, as a hashtable or JSON, for what the language can't express yet. In `Require` and `Each`, `-Violation` or `-Compliant` says which form it is.
+* Against the Azure Landing Zones Library, 140 of 149 policy definitions and 42 of 44 initiatives convert, all proven equivalent.
+* `Resource 'type'` no longer needs a block, and `AuditIfNotExists` and `DeployIfNotExists` take the related type as their first positional parameter.
+* Versions may end in `-deprecated` as well as `-preview`, as Azure's versioning convention does.
+* Fixed: an unknown full alias under `Resource *` reported a runtime error beside BYL2001.
+* Every keyword has full help, and the reference pages and the diagnostics catalogue are in the [wiki](https://github.com/markwragg/PowerShell-Bylaw/wiki).
 ## [0.1.0-alpha] - 2026-11-27
 
 * First preview release, to make Bylaw available while the language settles. Expect changes before 1.0.
