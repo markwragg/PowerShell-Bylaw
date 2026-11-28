@@ -53,6 +53,19 @@ function ConvertTo-Bylaw {
 
     .EXAMPLE
         ConvertTo-Bylaw -Path ./storage-tls.json | Select-Object Name, Status, Script
+
+    .EXAMPLE
+        ConvertTo-Bylaw -Path ./Definitions -OutputPath ./policies -PassThru -ErrorAction SilentlyContinue |
+            Where-Object Status -NE 'Converted' | Select-Object Name, Status, Diagnostics
+
+        Converts a folder, and lists the definitions that needed Condition or couldn't be converted,
+        with why.
+
+    .EXAMPLE
+        Get-Content ./storage-tls.json -Raw | ConvertTo-Bylaw
+
+        Converts JSON from the pipeline. Without a file, a definition without a name can't be named
+        after it, so it is reported.
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([pscustomobject])]
