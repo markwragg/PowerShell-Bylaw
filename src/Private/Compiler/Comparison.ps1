@@ -281,6 +281,12 @@ function ConvertTo-BylawComparableMember {
     if ($value.Contains('groupnames')) {
         $value['groupnames'] = [object[]] @($value['groupnames'] | ForEach-Object { ([string] $_).ToLowerInvariant() } | Sort-Object)
     }
+    # No groups and no parameters are the same as empty ones, which ALZ writes.
+    foreach ($key in 'groupnames', 'parameters') {
+        if ($value.Contains($key) -and @(if ($value[$key] -is [System.Collections.IDictionary]) { $value[$key].Keys } else { $value[$key] }).Count -eq 0) {
+            $value.Remove($key)
+        }
+    }
     $value
 }
 
