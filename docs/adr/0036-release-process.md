@@ -46,7 +46,7 @@ The text changes are functions in `build/Release.ps1`, tested by `tests/Build/Re
 
 ### The pipeline
 
-A `release` job runs after the test matrix, on pushes to `main` only. A run started by hand on `main` (`workflow_dispatch`) also runs it. (From 2026-11-27 to 2026-11-28, while the repository was private and Actions minutes were short, the workflow ran only when started by hand.)
+A `release` job runs after the test matrix, on pushes to `main` only. A run started by hand on `main` (`workflow_dispatch`) also runs it. (During Milestone 5, to save Actions minutes, the workflow ran only when started by hand. Standard runners are free for public repositories, so the automatic triggers were restored on 2026-11-28.)
 
 1. Runs the tests with code coverage (`Test -CI -Coverage`, written to `out/coverage.xml`). Coverage roughly doubles the test time, so pull requests don't measure it.
 2. `UpdateCoverageBadge` sets the shields.io badge in the README to the share of commands covered, rounded down.
