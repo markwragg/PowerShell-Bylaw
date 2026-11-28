@@ -42,7 +42,8 @@ BeforeAll {
         'unknown-in-condition'   = Format-TestDefinition -Name 'unknown-in-condition' -Type '' -If '{ "not": { "field": "Microsoft.Network/virtualNetworks/subnets[*].name", "like": "snet-*" } }'
         'top-level-version'      = (Format-TestDefinition -Name 'top-level-version' -If '{ "field": "location", "notEquals": "global" }').Replace('"mode": "Indexed",', '"mode": "Indexed", "version": "1.0.0",')
         'same-type-name'         = Format-TestDefinition -Name 'same-type-name' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Storage/storageAccounts", "name": "current", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] } } } }' -If '{ "field": "location", "notEquals": "global" }'
-        'deployment-reference'   = Format-TestDefinition -Name 'deployment-reference' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] }, "parameters": { "password": { "reference": { "keyVault": { "id": "x" }, "secretName": "s" } } } } } }' -If '{ "field": "location", "notEquals": "global" }'
+        'deployment-reference'   = Format-TestDefinition -Name 'deployment-reference' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "parameters": { "password": { "type": "securestring" } }, "resources": [] }, "parameters": { "password": { "reference": { "keyVault": { "id": "x" }, "secretName": "s" } } } } } }' -If '{ "field": "location", "notEquals": "global" }'
+        'deployment-raw-value'   = Format-TestDefinition -Name 'deployment-raw-value' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "parameters": { "password": { "type": "string" } }, "resources": [] }, "parameters": { "password": "x" } } } }' -If '{ "field": "location", "notEquals": "global" }'
         'deny-action-write'      = Format-TestDefinition -Name 'deny-action-write' -Effect '"DenyAction", "details": { "actionNames": [ "write" ] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'modify-no-role'         = Format-TestDefinition -Name 'modify-no-role' -Effect '"Modify", "details": { "roleDefinitionIds": [], "operations": [] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'unknown-details'        = Format-TestDefinition -Name 'unknown-details' -Effect '"Audit", "details": { "something": true }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
@@ -177,6 +178,12 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLikeExactly "*Field 'microsoft.insights/diagnosticSettings/workspaceId' | Must -Exist*"
         }
 
+        It 'writes a deployment parameter passed as a Key Vault reference with KeyVaultSecret' {
+            $result = $Results['deployment-reference']
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*password = (KeyVaultSecret -VaultId 'x' -SecretName 's')*"
+        }
+
         It 'writes a plain JSON top-level version as PolicyVersion' {
             $result = $Results['top-level-version']
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
@@ -225,7 +232,7 @@ Describe 'ConvertTo-Bylaw' {
 
     Context 'what it reports' {
         It 'reports <Case> as BYL6002' -ForEach @(
-            @{ Case = 'deployment-reference'; Message = '*template parameter password as something other than { value }, such as a Key Vault reference*' }
+            @{ Case = 'deployment-raw-value'; Message = '*template parameter password as something other than { value } or a Key Vault reference*' }
             @{ Case = 'initiative-name-plain'; Message = 'Its member x uses policyDefinitionName, which only EPAC output writes*' }
             @{ Case = 'initiative-raw-value'; Message = 'Its member x passes parameter tagName as something other than { value }*' }
             @{ Case = 'deny-action-write'; Message = 'Its DenyAction blocks write*' }

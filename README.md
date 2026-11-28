@@ -360,6 +360,7 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | `AuditIfNotExists ... { }` | The `auditIfNotExists` effect: audits a resource with no related resource in the compliant state. See [Related resources](#related-resources-auditifnotexists-and-deployifnotexists). |
 | `DeployIfNotExists ... -Role ... { }` | The `deployIfNotExists` effect: the same, and deploys a template to fix it. |
 | `Deployment` | Inside `DeployIfNotExists`: the template to deploy, and the values passed to it. |
+| `KeyVaultSecret` | A Key Vault secret passed to a template parameter in `Deployment -Parameters`, read when the template is deployed. |
 | `Initiative 'name' { }` | An initiative (policy set definition), alongside `Policy`. It takes `Properties`, `Parameter`, `PolicyDefinition` and `DefinitionGroup`. See [Initiatives](#initiatives). |
 | `PolicyDefinition 'name'`, `PolicyDefinition -Id ...` | Inside `Initiative`: a policy it includes, from this build by name, or any definition by ID. |
 | `DefinitionGroup 'name'` | Inside `Initiative`: a policy definition group, such as a regulatory compliance control. |
@@ -695,6 +696,7 @@ DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Contributor' -E
 - **`-TemplateFile`** is an ARM template JSON file, relative to the `.bylaw.ps1` file. `-Template` takes the template as a hashtable instead. Bicep isn't supported yet: build it to JSON first.
 - **`-Parameters` is checked against the template:** every name must be a template parameter, and every template parameter without a default must be given. A misspelled parameter fails the build, not the remediation task.
 - **`-Scope Subscription`** deploys at subscription scope, and needs `-Location`. The deployment mode is always incremental.
+- **Secrets** come from Key Vault with `KeyVaultSecret`, so they're never in the policy: `domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')`. Resource Manager reads the secret when it deploys, so the vault must allow template deployment ([ADR-0043](docs/adr/0043-key-vault-secret.md)). `-SecretVersion` picks a version; without it, the current one is used.
 - **The keyword sets the details, `-Effect` sets the effect.** Azure can run a `deployIfNotExists` rule as `AuditIfNotExists`, which reports without deploying, or as `Disabled`. So the effect parameter may allow `DeployIfNotExists`, `AuditIfNotExists` and `Disabled`, and whoever assigns the policy chooses. You only need `-Effect (Param Effect)` to allow `AuditIfNotExists`: without it, EPAC output gets a generated parameter allowing `DeployIfNotExists` and `Disabled`. `AuditIfNotExists` works the same way, allowing `AuditIfNotExists` and `Disabled`.
 
 ## Initiatives
@@ -806,10 +808,10 @@ Policy 'storage-deny-public-network-access' {
 
 The test suite converts a pinned copy of the [Azure Landing Zones Library](https://github.com/Azure/Azure-Landing-Zones-Library), at `3ac1ed6` (2026-11-21), and fails if any definition converts worse than its recorded baseline ([ADR-0042](docs/adr/0042-alz-coverage.md)). Every conversion is proven:
 
-- 145 of 149 policy definitions converted (19 with `Condition`), 4 not converted
+- 146 of 149 policy definitions converted (19 with `Condition`), 3 not converted
 - 44 of 44 initiatives converted
 
-The ones not converted use things the language doesn't write yet: `Modify` on array elements, a Key Vault reference as a deployment parameter, and an evaluation delay from a parameter. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+The ones not converted use things the language doesn't write yet: `Modify` on array elements, and an evaluation delay from a parameter. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
 ## Building
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]

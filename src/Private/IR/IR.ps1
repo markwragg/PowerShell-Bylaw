@@ -161,6 +161,23 @@ class BylawResourceGroupTag : BylawValue {
     }
 }
 
+class BylawKeyVaultSecret : BylawNode {
+    # KeyVaultSecret -VaultId ... -SecretName ... [-SecretVersion ...] (ADR-0043): a secret that
+    # Azure Resource Manager reads from Key Vault for a deployment template parameter, emitted as
+    # { reference: { keyVault: { id }, secretName, secretVersion? } }. Not a BylawValue: it can
+    # only be passed to a template parameter, never compared with or set. Each part is a
+    # BylawLiteral string, a BylawParamRef or a BylawExpr; SecretVersion may be $null.
+    [BylawValue] $VaultId
+    [BylawValue] $SecretName
+    [BylawValue] $SecretVersion
+
+    BylawKeyVaultSecret() {}
+
+    [string] ToString() {
+        return 'KeyVaultSecret -VaultId {0} -SecretName {1}' -f $this.VaultId, $this.SecretName
+    }
+}
+
 #endregion
 
 #region Fields

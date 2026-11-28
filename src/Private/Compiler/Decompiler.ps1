@@ -695,6 +695,37 @@ function Get-BylawEffectSource {
     $result
 }
 
+function Get-BylawKeyVaultSecretSource {
+    # (KeyVaultSecret -VaultId ... -SecretName ... [-SecretVersion ...]) for a template parameter
+    # passed as { reference: { keyVault: { id }, secretName, secretVersion? } } with string parts
+    # (ADR-0043); $null for anything else.
+    param([AllowNull()] [object] $Entry, [Parameter(Mandatory)] [pscustomobject] $Context)
+
+    if ($Entry -isnot [System.Collections.IDictionary] -or @($Entry.Keys).Count -ne 1 -or -not $Entry.Contains('reference')) {
+        return $null
+    }
+    $reference = $Entry['reference']
+    if ($reference -isnot [System.Collections.IDictionary] -or @($reference.Keys | Where-Object { [string] $_ -cnotin 'keyVault', 'secretName', 'secretVersion' }).Count -gt 0) {
+        return $null
+    }
+    $vault = $reference['keyVault']
+    if ($vault -isnot [System.Collections.IDictionary] -or @($vault.Keys).Count -ne 1 -or -not $vault.Contains('id')) {
+        return $null
+    }
+    $parts = [ordered]@{ VaultId = $vault['id']; SecretName = $reference['secretName'] }
+    if ($reference.Contains('secretVersion')) {
+        $parts['SecretVersion'] = $reference['secretVersion']
+    }
+    $text = '(KeyVaultSecret'
+    foreach ($part in $parts.GetEnumerator()) {
+        if ($part.Value -isnot [string] -or [string]::IsNullOrWhiteSpace($part.Value)) {
+            return $null
+        }
+        $text += " -$($part.Key) $(ConvertTo-BylawArgumentSource -Value $part.Value -Context $Context)"
+    }
+    "$text)"
+}
+
 function Get-BylawDeploymentSource {
     # Deployment -TemplateFile ./templates/<name>.json, with -Parameters, -Scope and -Location
     # (ADR-0031). The template is written beside the converted file.
@@ -725,8 +756,14 @@ function Get-BylawDeploymentSource {
         $index = 0
         foreach ($key in $parameters.Keys) {
             $entry = $parameters[$key]
+            $secret = Get-BylawKeyVaultSecretSource -Entry $entry -Context $Context
+            if ($secret) {
+                $pairs.Add("    $($keys[$index].PadRight($width)) = $secret")
+                $index++
+                continue
+            }
             if ($entry -isnot [System.Collections.IDictionary] -or @($entry.Keys).Count -ne 1 -or -not $entry.Contains('value')) {
-                $result.Problem = "Its deployment passes template parameter $key as something other than { value }, such as a Key Vault reference, which Deployment -Parameters can't write."
+                $result.Problem = "Its deployment passes template parameter $key as something other than { value } or a Key Vault reference, which Deployment -Parameters can't write."
                 return $result
             }
             $value = $entry['value']

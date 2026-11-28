@@ -556,5 +556,29 @@ Require 'No test resources' {
 '@
             Adr         = '0040'
         }
+        @{
+            Code        = 'BYL1062'
+            Severity    = 'Error'
+            Title       = 'KeyVaultSecret takes a string, Param or Arm'
+            Explanation = 'Each part of a Key Vault reference, -VaultId, -SecretName and -SecretVersion, is a string in the deployment: a literal, or an expression such as a policy parameter.'
+            Fix         = 'Pass a non-empty string, (Param Name) or (Arm "[...]").'
+            Example     = @'
+domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')
+'@
+            Adr         = '0043'
+        }
+        @{
+            Code        = 'BYL1063'
+            Severity    = 'Error'
+            Title       = 'KeyVaultSecret outside Deployment -Parameters'
+            Explanation = 'Only a deployment can read a secret from Key Vault, so KeyVaultSecret is a value only for a template parameter. It can''t be compared with, set by Modify or Append, or passed to an initiative member.'
+            Fix         = 'Pass it in Deployment -Parameters, or use Param for a value assigned with the policy.'
+            Example     = @'
+Deployment -TemplateFile ./templates/domain-join.json -Parameters @{
+    domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')
+}
+'@
+            Adr         = '0043'
+        }
     )
 }

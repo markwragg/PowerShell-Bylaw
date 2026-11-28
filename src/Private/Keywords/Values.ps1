@@ -17,6 +17,13 @@ function ConvertTo-BylawValue {
     if ($Value -is [BylawValue]) {
         return $Value
     }
+    if ($Value -is [BylawKeyVaultSecret]) {
+        # Only a deployment can read a Key Vault secret (ADR-0043).
+        Add-BylawDiagnostic -Severity Error -Code 'BYL1063' -Location $Location -Message (
+            'KeyVaultSecret can only be passed to a template parameter, e.g. Deployment ... -Parameters @{ password = (KeyVaultSecret -VaultId (Param VaultId) -SecretName password) }.'
+        )
+        return $null
+    }
     if ($Value -is [BylawFieldRef]) {
         # Field and Tag are only consumed by Must; as a value they would be emitted as nonsense.
         Remove-BylawPendingField -Field $Value
@@ -58,7 +65,7 @@ function Test-BylawNestedValue {
     # True when a hashtable or array literal contains a Param, Arm or other IR value at any depth.
     param([AllowNull()] [object] $Value)
 
-    if ($Value -is [BylawValue] -or $Value -is [BylawFieldRef]) {
+    if ($Value -is [BylawValue] -or $Value -is [BylawFieldRef] -or $Value -is [BylawKeyVaultSecret]) {
         return $true
     }
     if ($Value -is [System.Collections.IDictionary]) {

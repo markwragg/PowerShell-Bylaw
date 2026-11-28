@@ -244,6 +244,11 @@ function Deployment {
             [array]::Sort($keys, [System.StringComparer]::Ordinal)
         }
         foreach ($key in $keys) {
+            # A Key Vault secret is a template parameter's value of its own kind (ADR-0043).
+            if ($Parameters[$key] -is [BylawKeyVaultSecret]) {
+                $node.Parameters[[string] $key] = $Parameters[$key]
+                continue
+            }
             $value = ConvertTo-BylawValue -Value $Parameters[$key] -Location $sourceLocation
             if ($null -eq $value) {
                 $valid = $false

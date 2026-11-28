@@ -24,9 +24,12 @@ function Test-BylawDeployment {
             $known = if ($names.Count -gt 0) { " Its parameters: $($names -join ', ')." } else { ' It has no parameters.' }
             & $Add 'BYL3093' "Deployment passes '$($entry.Key)', which is not a parameter of the $source.$known" $Deployment.Location
         }
-        $value = $entry.Value
-        if ($value -is [BylawParamRef] -and $null -eq $Policy.FindParameter($value.Name)) {
-            & $Add 'BYL3020' "Parameter '$($value.Name)' is passed to the template but not declared. Add a Parameter $($value.Name) declaration." $value.Location
+        # A Key Vault secret's parts may be parameters too (ADR-0043).
+        $values = if ($entry.Value -is [BylawKeyVaultSecret]) { @($entry.Value.VaultId, $entry.Value.SecretName, $entry.Value.SecretVersion) } else { @($entry.Value) }
+        foreach ($value in $values) {
+            if ($value -is [BylawParamRef] -and $null -eq $Policy.FindParameter($value.Name)) {
+                & $Add 'BYL3020' "Parameter '$($value.Name)' is passed to the template but not declared. Add a Parameter $($value.Name) declaration." $value.Location
+            }
         }
     }
     foreach ($name in $names) {

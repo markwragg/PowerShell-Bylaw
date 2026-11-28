@@ -273,7 +273,12 @@ function ConvertTo-BylawIfNotExistsDetailsObject {
         if ($deployment.Parameters.Count -gt 0) {
             $parameters = [ordered]@{}
             foreach ($entry in $deployment.Parameters.GetEnumerator()) {
-                $parameters[$entry.Key] = [ordered]@{ value = ConvertTo-BylawValueObject -Value $entry.Value -Policy $Policy }
+                $parameters[$entry.Key] = if ($entry.Value -is [BylawKeyVaultSecret]) {
+                    ConvertTo-BylawKeyVaultReferenceObject -Secret $entry.Value -Policy $Policy
+                }
+                else {
+                    [ordered]@{ value = ConvertTo-BylawValueObject -Value $entry.Value -Policy $Policy }
+                }
             }
             $properties['parameters'] = $parameters
         }
@@ -281,6 +286,21 @@ function ConvertTo-BylawIfNotExistsDetailsObject {
         $details['deployment'] = $deploymentObject
     }
     $details
+}
+
+function ConvertTo-BylawKeyVaultReferenceObject {
+    # A template parameter read from Key Vault: { reference: { keyVault: { id }, secretName,
+    # secretVersion? } }, in the order ARM's documentation gives it (ADR-0043).
+    param([Parameter(Mandatory)] [BylawKeyVaultSecret] $Secret, [Parameter(Mandatory)] [BylawPolicy] $Policy)
+
+    $reference = [ordered]@{
+        keyVault   = [ordered]@{ id = ConvertTo-BylawValueObject -Value $Secret.VaultId -Policy $Policy }
+        secretName = ConvertTo-BylawValueObject -Value $Secret.SecretName -Policy $Policy
+    }
+    if ($null -ne $Secret.SecretVersion) {
+        $reference['secretVersion'] = ConvertTo-BylawValueObject -Value $Secret.SecretVersion -Policy $Policy
+    }
+    [ordered]@{ reference = $reference }
 }
 
 function ConvertTo-BylawModifyDetailsObject {

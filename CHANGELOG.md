@@ -7,6 +7,8 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 * Resource types, and the type part of aliases, are emitted as the author writes them. Azure's alias data mixes spellings such as `Microsoft.Insights` and `microsoft.insights` within one type, and copying it mixed them in the output. `ConvertTo-Bylaw` keeps the input's spelling in the same way.
 * BYL3090 is a warning instead of an error: an `AuditIfNotExists` or `DeployIfNotExists` whose `-Type` is the `Resource` type, without the resource's own name. Learn requires the name, but Azure accepts others, and the Azure Landing Zones Library uses them. Five more of its policy definitions now convert.
 * `Properties` takes `PolicyVersion`, the top-level `version` of Azure's custom policy versioning, which is in preview. `Version` is still `metadata.version`. Only plain JSON output writes it, since EPAC's schemas don't have it (BYL4013). Initiative members that pin `-Version` are checked against it, and `ConvertTo-Bylaw` converts plain JSON definitions that have one.
+* `KeyVaultSecret` passes a Key Vault secret to a `DeployIfNotExists` template parameter, as `{ reference: { keyVault, secretName, secretVersion } }`, so that the secret is never in the policy. `ConvertTo-Bylaw` converts such references.
+* Against the Azure Landing Zones Library, 146 of 149 policy definitions and all 44 initiatives convert, all proven equivalent.
 
 ## [0.2.0-alpha] - 2026-11-28
 

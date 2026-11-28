@@ -629,8 +629,12 @@ function Get-BylawUsedParameterName {
         # Values passed to the template, and its location (ADR-0031).
         $deployment = $Policy.Effect.Deployment
         foreach ($value in @($deployment.Parameters.Values) + @($deployment.DeploymentLocation)) {
-            if ($null -ne $value) {
-                $values.Add($value)
+            # A Key Vault secret's parts (ADR-0043).
+            $parts = if ($value -is [BylawKeyVaultSecret]) { @($value.VaultId, $value.SecretName, $value.SecretVersion) } else { @($value) }
+            foreach ($part in $parts) {
+                if ($null -ne $part) {
+                    $values.Add($part)
+                }
             }
         }
     }
