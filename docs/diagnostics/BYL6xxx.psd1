@@ -1,0 +1,65 @@
+# Diagnostics catalogue (ADR-0037): BYL6xxx, reported by ConvertTo-Bylaw while it converts policy
+# JSON to .bylaw.ps1 files and proves each one (ADR-0039).
+@{
+    Range       = 'BYL6xxx'
+    Title       = 'Conversion'
+    Description = 'Reported by ConvertTo-Bylaw while it converts policy definition JSON into .bylaw.ps1 files. Every converted file is compiled and compared with its input before it is written, so a definition that can''t be converted exactly is reported, not written.'
+    Diagnostics = @(
+        @{
+            Code        = 'BYL6001'
+            Severity    = 'Error'
+            Title       = 'Input isn''t a policy definition'
+            Explanation = 'The input isn''t valid JSON, or isn''t a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline.'
+            Fix         = 'Check the file is a single policy definition. Comments and trailing commas are allowed, as in EPAC''s .jsonc files.'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6002'
+            Severity    = 'Error'
+            Title       = 'Definition can''t be converted yet'
+            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert: an initiative, an effect with details (Modify, Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists), a resource provider mode, or an effect parameter it doesn''t declare. The message says which.'
+            Fix         = 'Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more.'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6003'
+            Severity    = 'Error'
+            Title       = 'Converted file doesn''t compile'
+            Explanation = 'The file ConvertTo-Bylaw wrote for the definition doesn''t compile. That''s a bug in ConvertTo-Bylaw, not in your definition, so nothing was written.'
+            Fix         = 'Report it with the definition, if you can share it. The message has the first compile errors.'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6004'
+            Severity    = 'Error'
+            Title       = 'Converted file isn''t equivalent'
+            Explanation = 'The converted file compiles, but its output couldn''t be proven to mean the same as the input, so it wasn''t written. The comparison never reports equivalence wrongly, but it can fail to prove it, for example when two conditions are related in a way it treats as independent (ADR-0041). The message gives the first differences.'
+            Fix         = 'Check the differences in the message. If they are real, report them as a ConvertTo-Bylaw bug; if not, write the policy by hand.'
+            Adr         = '0041'
+        }
+        @{
+            Code        = 'BYL6005'
+            Severity    = 'Warning'
+            Title       = 'Converted with raw conditions'
+            Explanation = 'Some conditions have no form in the language, so they are written as raw JSON with Condition (ADR-0040). The file is still proven equivalent to its input.'
+            Fix         = 'Check the Condition statements. Replace them with the language''s own statements where it can express them, which gives you its missing-field handling and checks.'
+            Adr         = '0040'
+        }
+        @{
+            Code        = 'BYL6006'
+            Severity    = 'Warning'
+            Title       = 'Output file already exists'
+            Explanation = 'A .bylaw.ps1 file with the definition''s name is already in the output folder, so it was left as it is, in case it has been edited.'
+            Fix         = 'Use -Force to replace it, or convert into another folder.'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6007'
+            Severity    = 'Warning'
+            Title       = 'Resource type not in the alias snapshot'
+            Explanation = 'The definition''s resource type isn''t in the alias snapshot, so its fields are written as full aliases with -AllowUnknownAlias, and the file builds only with Build-Bylaw -AllowUnknownAlias.'
+            Fix         = 'Refresh the snapshot with Update-BylawAliasCache, then convert again to get short field names.'
+            Adr         = '0008'
+        }
+    )
+}
