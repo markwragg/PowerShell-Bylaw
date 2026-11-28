@@ -194,6 +194,11 @@ Describe 'Compare-BylawDefinition' {
             $result.Result | Should -Be 'Different'
             $result.Differences.Path | Should -Contain 'properties.policyDefinitions[b].parameters.effect.value'
         }
+
+        It 'treats an empty parameters object as no parameters, as EPAC output writes one' {
+            $left = '{ "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ] } }'
+            (Compare-TestDefinition -Left $left -Right $left.Replace('"displayName": "I",', '"displayName": "I", "parameters": { },')).Result | Should -Be 'Equivalent'
+        }
     }
 
     Context 'golden files' {

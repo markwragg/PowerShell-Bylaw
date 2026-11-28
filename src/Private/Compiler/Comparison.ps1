@@ -50,6 +50,12 @@ function Compare-BylawDefinition {
     $special = @('policyrule', 'policydefinitions', 'policydefinitiongroups', 'policytype')
     $leftRest = ConvertTo-BylawComparableValue -Value $left.Properties -Exclude $special
     $rightRest = ConvertTo-BylawComparableValue -Value $right.Properties -Exclude $special
+    # No parameters and an empty parameters object are the same; EPAC output always writes one.
+    foreach ($rest in $leftRest, $rightRest) {
+        if ($rest.Contains('parameters') -and $rest['parameters'] -is [System.Collections.IDictionary] -and @($rest['parameters'].Keys).Count -eq 0) {
+            $rest.Remove('parameters')
+        }
+    }
     foreach ($found in Find-BylawValueDifference -Left $leftRest -Right $rightRest -Path 'properties') {
         $differences.Add($found)
     }
