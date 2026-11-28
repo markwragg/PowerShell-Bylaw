@@ -11,6 +11,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 * Versions may end in `-deprecated` as well as `-preview`, as Azure's versioning convention does.
 * Fixed: an unknown full alias under `Resource *` reported a runtime error beside BYL2001.
 * Every keyword has full help, and the reference pages and the diagnostics catalogue are in the [wiki](https://github.com/markwragg/PowerShell-Bylaw/wiki).
+
 ## [0.1.0-alpha] - 2026-11-27
 
 * First preview release, to make Bylaw available while the language settles. Expect changes before 1.0.
