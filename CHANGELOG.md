@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 0.2.0-alpha
+## [0.2.0-alpha] - 2026-11-28
 
 * `ConvertTo-Bylaw` converts policy definitions and initiatives, as EPAC or plain JSON, into `.bylaw.ps1` files. Every file is compiled back and compared with its input by meaning before it is written, so each conversion is proven equivalent or reported with a `BYL6xxx` code. It converts every effect with its details, writes DeployIfNotExists templates beside the file, and names a definition without a name after its file.
 * `Condition` takes a raw Azure Policy condition, as a hashtable or JSON, for what the language can't express yet. In `Require` and `Each`, `-Violation` or `-Compliant` says which form it is.
