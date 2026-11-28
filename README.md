@@ -680,8 +680,22 @@ Initiative 'tagging-baseline' {
   Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -InitiativeOutputPath ./Definitions/policySetDefinitions
   ```
 
-## Building
+## Converting existing policies
 
+`ConvertTo-Bylaw` turns policy definitions and initiatives, as EPAC or plain JSON, into `.bylaw.ps1` files. Each file is compiled back and compared with its input before it's written, so a conversion is either proven equivalent or reported:
+
+```powershell
+ConvertTo-Bylaw -Path ./Definitions -OutputPath ./policies
+```
+
+Against the [Azure Landing Zones Library](https://github.com/Azure/Azure-Landing-Zones-Library) at `3ac1ed6` (2026-11-21), with every conversion proven:
+
+- 140 of 149 policy definitions converted (19 with `Condition`), 9 not converted
+- 42 of 44 initiatives converted, 2 not converted
+
+The ones not converted use things the language doesn't write yet, such as Modify on array elements or a Key Vault reference in a deployment. `./build/alz/Get-AlzCoverage.ps1` writes the full report.
+
+## Building
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]
             [-Format <Epac|PlainJson>] [-DefinitionScope <string>] [-PassThru]
