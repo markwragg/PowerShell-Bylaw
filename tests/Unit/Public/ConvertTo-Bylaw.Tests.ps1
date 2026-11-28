@@ -163,6 +163,20 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLike "*Parameter Effect @{`n        AllowedValues = @('DeployIfNotExists', 'AuditIfNotExists', 'Disabled')`n        Default       = 'DeployIfNotExists'`n    }*"
         }
 
+        It 'keeps the input''s spelling of types and full aliases, which the snapshot spells differently' {
+            # The snapshot spells this type 'microsoft.insights/diagnosticSettings'.
+            $json = Format-TestDefinition -Name 'casing' -Type 'Microsoft.Compute/virtualMachines' -If '{ "field": "location", "notEquals": "global" }' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Insights/diagnosticSettings", "existenceCondition": { "field": "Microsoft.Insights/diagnosticSettings/workspaceId", "exists": true } }'
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLikeExactly "*AuditIfNotExists 'Microsoft.Insights/diagnosticSettings' {*Field workspaceId | Must -Exist*"
+
+            # The snapshot spells this alias 'Microsoft.Insights/diagnosticSettings/workspaceId'.
+            $json = Format-TestDefinition -Name 'casing-any' -Type '' -If '{ "field": "microsoft.insights/diagnosticSettings/workspaceId", "exists": false }'
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLikeExactly "*Field 'microsoft.insights/diagnosticSettings/workspaceId' | Must -Exist*"
+        }
+
         It 'writes Resource * when there is no type condition' {
             $Results['any-type'].Script | Should -BeLike '*Resource `* {*'
         }

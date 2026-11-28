@@ -49,7 +49,7 @@ Bylaw only compiles. Deploy the output with EPAC, or any other tool that takes p
 
 ## Status
 
-Bylaw is a preview, at version 0.1.0-alpha on the PowerShell Gallery: the language may still change before 1.0. It has the compiler core (the language below, alias validation, EPAC and plain JSON output) and covers every Azure Policy effect: `Audit`, `Deny`, `Disabled`, `Modify`, `Append`, `DenyAction`, `Manual`, `AuditIfNotExists` and `DeployIfNotExists`, with `Count` for field and value counts. It also builds initiatives, checking each member against the policies it includes, and converts existing policy and initiative JSON into Bylaw files with `ConvertTo-Bylaw`, proving each conversion.
+Bylaw is a preview on the PowerShell Gallery: the language may still change before 1.0. It has the compiler core (the language below, alias validation, EPAC and plain JSON output) and covers every Azure Policy effect: `Audit`, `Deny`, `Disabled`, `Modify`, `Append`, `DenyAction`, `Manual`, `AuditIfNotExists` and `DeployIfNotExists`, with `Count` for field and value counts. It also builds initiatives, checking each member against the policies it includes, and converts existing policy and initiative JSON into Bylaw files with `ConvertTo-Bylaw`, proving each conversion.
 
 ## Install
 
