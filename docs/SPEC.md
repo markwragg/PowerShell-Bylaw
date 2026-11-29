@@ -284,6 +284,16 @@ ALZ still needs `Condition` for 17 conditions in 8 policy definitions (2026-11-2
 - `Append` on `x[*].property`, which [Learn's array table](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays) documents, as `Modify` now allows.
 - For each: ConvertTo-Bylaw writes the new form, and the ALZ baseline records the improvement.
 
+### Milestone 8: documentation site
+
+Before 1.0. The wiki (ADR-0037) describes `main`, not the installed version. The README, at about 950 lines, has become the user guide. And from 0.5, each release ships diagnostic links into the wiki, which can't redirect if the docs move. So the documentation moves to a versioned site, while there are few released versions linking to the wiki.
+
+- An ADR that supersedes ADR-0037's choice of the wiki. The proposal is an MkDocs site, built in GitHub Actions and published to GitHub Pages, with a version per release (for example with `mike`). The ADR also considers readthedocs.io, whose build runs Python on Linux, so generating the keyword and command pages there needs pwsh and platyPS installed by custom build steps.
+- The generated pages, for commands, keywords and diagnostics, are built into the site instead of pushed to the wiki, with the existing docs tests. Each pull request builds the site, as a check and if possible a preview.
+- The README is split into guide pages: writing policies, missing fields, effects, initiatives, ConvertTo-Bylaw and testing. The README keeps the overview, install and quick start, and links to the site.
+- Diagnostic links (`[BylawDiagnostic]::WikiUrl`, ADR-0037) point at the site's page for the installed version, so a message always matches the docs it links to.
+- The wiki keeps one page that points to the site, so the links in earlier releases still lead somewhere.
+
 ### Future milestone: policy behaviour tests (not yet numbered)
 
 To be scheduled. The design is proposed in ADR-0038, to be revisited and accepted before work starts.
