@@ -70,7 +70,7 @@ function ConvertTo-BylawPolicySource {
             }
             foreach ($key in @($owner[0].Keys)) {
                 if ([string]::Equals([string] $key, $owner[1], [System.StringComparison]::OrdinalIgnoreCase)) {
-                    $owner[0][$key] = ConvertTo-BylawPositiveCondition -Condition $owner[0][$key]
+                    $owner[0][$key] = ConvertTo-BylawPositiveCondition -Condition $owner[0][$key] -Snapshot $Snapshot
                 }
             }
         }
@@ -283,29 +283,42 @@ function Repair-BylawDecompileCondition {
 }
 
 function ConvertTo-BylawPositiveCondition {
-    # A condition with each not around a single field condition written as the complementary
-    # operator, which the language can write (ADR-0045): not(f equals v) is f notEquals v, and
-    # not(f exists true) is f exists false. On a single value each pair is exact, missing fields
-    # included (ADR-0004). A [*] field outside a count that iterates it is every element, where the
-    # pair is not exact, so it is left alone, as are the ordering operators, whose complements
-    # the comparison (ADR-0041) doesn't fold. CountArrays: the arrays enclosing counts iterate.
-    param([AllowNull()] [object] $Condition, [string[]] $CountArrays = @())
+    # A condition with each not around a single field condition written in a form the language
+    # can write (ADR-0045). On a single value, not(f equals v) is f notEquals v, and
+    # not(f exists true) is f exists false: each pair is exact, missing fields included
+    # (ADR-0004). A [*] field outside a count that iterates it is every element, true for an
+    # empty or missing array, where the pair is not exact: not(a[*] equals v) is "some element
+    # isn't v", count(a[*] where a[*] notEquals v) greater 0, and false for an empty or missing
+    # array, as the count is. Left alone: a field under two arrays, or under one inside another
+    # array's count (nested arrays), and the ordering operators, whose complements the comparison
+    # (ADR-0041) doesn't fold, and an array the snapshot lacks, which the language can't count
+    # (the input is then kept, for Condition). CountArrays: the arrays enclosing counts iterate.
+    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [object] $Snapshot, [string[]] $CountArrays = @())
 
     if ($Condition -isnot [System.Collections.IDictionary]) {
         return , $Condition
     }
     $keys = @($Condition.Keys)
     if ($keys.Count -eq 1 -and [string] $keys[0] -eq 'not') {
-        $inner = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -CountArrays $CountArrays
+        $inner = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays
         $leaf = Get-BylawLeafCondition -Condition $inner
-        $coverage = [pscustomobject]@{ CountArrays = $CountArrays }
-        if ($null -ne $leaf -and $leaf.Subject -eq 'field' -and
-            -not (Get-BylawUncoveredArrayPath -Field ([string] $leaf.Target) -Context $coverage)) {
+        $complement = $null
+        if ($null -ne $leaf -and $leaf.Subject -eq 'field') {
             if ($leaf.Operator -eq 'exists' -and $leaf.Value -is [bool]) {
-                return [ordered]@{ field = $leaf.Target; exists = -not $leaf.Value }
+                $complement = [ordered]@{ field = $leaf.Target; exists = -not $leaf.Value }
             }
-            if ($leaf.Operator -in 'equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey') {
-                return [ordered]@{ field = $leaf.Target; (Get-BylawInverseOperator -Operator $leaf.Operator) = $leaf.Value }
+            elseif ($leaf.Operator -in 'equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey') {
+                $complement = [ordered]@{ field = $leaf.Target; (Get-BylawInverseOperator -Operator $leaf.Operator) = $leaf.Value }
+            }
+        }
+        if ($null -ne $complement) {
+            $field = [string] $leaf.Target
+            $array = Get-BylawUncoveredArrayPath -Field $field -Context ([pscustomobject]@{ CountArrays = $CountArrays })
+            if (-not $array) {
+                return $complement
+            }
+            if ($CountArrays.Count -eq 0 -and -not $field.Substring($array.Length).Contains('[*]') -and $Snapshot.FindAlias($array)) {
+                return [ordered]@{ count = [ordered]@{ field = $array; where = $complement }; greater = 0 }
             }
         }
         $Condition[$keys[0]] = $inner
@@ -313,7 +326,7 @@ function ConvertTo-BylawPositiveCondition {
     }
     foreach ($key in $keys) {
         if ([string] $key -in 'allOf', 'anyOf' -and $Condition[$key] -is [System.Collections.IList]) {
-            $Condition[$key] = @(foreach ($child in $Condition[$key]) { ConvertTo-BylawPositiveCondition -Condition $child -CountArrays $CountArrays })
+            $Condition[$key] = @(foreach ($child in $Condition[$key]) { ConvertTo-BylawPositiveCondition -Condition $child -Snapshot $Snapshot -CountArrays $CountArrays })
         }
         elseif ([string] $key -eq 'count' -and $Condition[$key] -is [System.Collections.IDictionary]) {
             $count = $Condition[$key]
@@ -321,7 +334,7 @@ function ConvertTo-BylawPositiveCondition {
             $arrays = if ($field -is [string]) { @($CountArrays) + $field } else { $CountArrays }
             foreach ($countKey in @($count.Keys)) {
                 if ([string] $countKey -eq 'where') {
-                    $count[$countKey] = ConvertTo-BylawPositiveCondition -Condition $count[$countKey] -CountArrays $arrays
+                    $count[$countKey] = ConvertTo-BylawPositiveCondition -Condition $count[$countKey] -Snapshot $Snapshot -CountArrays $arrays
                 }
             }
         }
