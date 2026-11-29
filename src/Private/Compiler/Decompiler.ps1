@@ -287,12 +287,14 @@ function ConvertTo-BylawPositiveCondition {
     # can write (ADR-0045). On a single value, not(f equals v) is f notEquals v, and
     # not(f exists true) is f exists false: each pair is exact, missing fields included
     # (ADR-0004). A [*] field outside a count that iterates it is every element, true for an
-    # empty or missing array, where the pair is not exact: not(a[*] equals v) is "some element
-    # isn't v", count(a[*] where a[*] notEquals v) greater 0, and false for an empty or missing
-    # array, as the count is. Left alone: a field under two arrays, or under one inside another
-    # array's count (nested arrays), and the ordering operators, whose complements the comparison
-    # (ADR-0041) doesn't fold, and an array the snapshot lacks, which the language can't count
-    # (the input is then kept, for Condition). CountArrays: the arrays enclosing counts iterate.
+    # empty array, where the pair is not exact: not(a[*] notEquals v) is "some element is v",
+    # count(a[*] where a[*] equals v) greater 0, false for an empty array as the count is. On a
+    # missing array a [*] condition is what its operator is on a missing field, so
+    # not(a[*] equals v) also holds when a doesn't exist: anyOf[ a exists false, count ].
+    # Left alone: a field under two arrays, or under one inside another array's count (nested
+    # arrays), the ordering operators, whose complements the comparison (ADR-0041) doesn't fold,
+    # and an array the snapshot lacks, which the language can't count (the input is then kept,
+    # for Condition). CountArrays: the arrays enclosing counts iterate.
     param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [object] $Snapshot, [string[]] $CountArrays = @())
 
     if ($Condition -isnot [System.Collections.IDictionary]) {
@@ -317,8 +319,15 @@ function ConvertTo-BylawPositiveCondition {
             if (-not $array) {
                 return $complement
             }
-            if ($CountArrays.Count -eq 0 -and -not $field.Substring($array.Length).Contains('[*]') -and $Snapshot.FindAlias($array)) {
-                return [ordered]@{ count = [ordered]@{ field = $array; where = $complement }; greater = 0 }
+            $arrayField = $array.Substring(0, $array.Length - 3)
+            if ($CountArrays.Count -eq 0 -and -not $field.Substring($array.Length).Contains('[*]') -and $Snapshot.FindAlias($array) -and $Snapshot.FindAlias($arrayField)) {
+                $some = [ordered]@{ count = [ordered]@{ field = $array; where = $complement }; greater = 0 }
+                # On a missing array, a [*] condition is what its operator is on a missing field, so
+                # the not of one that is false there holds: as does a missing array (ADR-0041).
+                if (-not (Test-BylawConditionFalseOnMissing -Operator $leaf.Operator -Value $leaf.Value)) {
+                    return $some
+                }
+                return [ordered]@{ anyOf = @([ordered]@{ field = $arrayField; exists = $false }, $some) }
             }
         }
         $Condition[$keys[0]] = $inner

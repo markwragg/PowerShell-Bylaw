@@ -115,7 +115,7 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'not-negated'; Expected = "Field minimumTlsVersion | Must -Not -BeLike 'TLS1_*' -IfPresent" }
             @{ Case = 'not-exists'; Expected = "Field minimumTlsVersion | Must -Exist`n" }
             @{ Case = 'not-element'; Expected = "Each 'securityRules[*]' {*Field direction | Must -Be 'Inbound' -Strict*}" }
-            @{ Case = 'not-array'; Expected = "Each 'securityRules[*]' {*Field direction | Must -Be 'Inbound' -Strict*}" }
+            @{ Case = 'not-array'; Expected = "Require 'securityRules exists' {*Field securityRules | Must -Exist*}*Each 'securityRules[*]' {*Field direction | Must -Be 'Inbound' -Strict*}" }
             @{ Case = 'not-array-element'; Expected = "Each 'destinationPortRanges[*]' {*Element | Must -Not -Be '*'*}" }
             @{ Case = 'type-parameter'; Expected = "Resource * {*When {*Field type | Must -Be (Param ResourceType)*}*" }
             @{ Case = 'parameter-casing'; Expected = "Field minimumTlsVersion | Must -Be (Arm '[parameters(''TLSVersion'')]')" }
@@ -277,6 +277,12 @@ Describe 'ConvertTo-Bylaw' {
             $result.Status | Should -Be 'EscapeHatch'
             $result.Script | Should -BeLike '*Condition -Violation ''{ "not": *'
             $result.Diagnostics.Code | Should -Contain 'BYL6005'
+        }
+
+        It 'requires the array to exist only when the condition''s operator is false on a missing field, as a missing array is' {
+            # not(a[*] equals v) holds for a missing array; not(a[*] notEquals v) doesn't (ADR-0041).
+            $Results['not-array'].Script | Should -BeLike '*Field securityRules | Must -Exist*'
+            $Results['not-array-element'].Script | Should -Not -BeLike '*Must -Exist*'
         }
 
         It 'leaves not around a field in an array inside an array to Condition, as written: <Case>' -ForEach @(

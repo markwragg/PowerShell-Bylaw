@@ -35,8 +35,11 @@ Policy 'Deny-VNET-Peering-To-Non-Approved-VNETs' {
         Require 'type, virtualNetworkPeerings and remoteVirtualNetwork.id are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks' -IfPresent
-                Each 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings[*]' {
-                    Field remoteVirtualNetwork.id | Must -BeIn (Param AllowedVnets) -Strict
+                AllOf {
+                    Field 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings' | Must -Exist
+                    Each 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings[*]' {
+                        Field remoteVirtualNetwork.id | Must -BeIn (Param AllowedVnets) -Strict
+                    }
                 }
                 Each 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings[*]' {
                     Field remoteVirtualNetwork.id | Must -Not -Exist
