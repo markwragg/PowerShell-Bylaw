@@ -19,20 +19,24 @@ Policy 'Deny-Storage-ServicesEncryption' {
 
     Resource 'Microsoft.Storage/storageAccounts' {
 
-        Require 'encryption.services.blob.enabled is as required' {
-            Condition -Violation '{ "anyOf": [ { "exists": false, "field": "Microsoft.Storage/storageAccounts/encryption.services.blob.enabled" }, { "field": "Microsoft.Storage/storageAccounts/encryption.services.blob.enabled", "notEquals": true } ] }'
+        Require 'encryption.services.blob.enabled exists and is true' {
+            Field encryption.services.blob.enabled | Must -Exist
+            Field encryption.services.blob.enabled | Must -Be $true
         }
 
-        Require 'encryption.services.file.enabled is as required' {
-            Condition -Violation '{ "anyOf": [ { "exists": false, "field": "Microsoft.Storage/storageAccounts/encryption.services.file.enabled" }, { "field": "Microsoft.Storage/storageAccounts/encryption.services.file.enabled", "notEquals": true } ] }'
+        Require 'encryption.services.file.enabled exists and is true' {
+            Field encryption.services.file.enabled | Must -Exist
+            Field encryption.services.file.enabled | Must -Be $true
         }
 
-        Require 'encryption.services.queue.keyType is as required' {
-            Condition -Violation '{ "anyOf": [ { "exists": false, "field": "Microsoft.Storage/storageAccounts/encryption.services.queue.keyType" }, { "field": "Microsoft.Storage/storageAccounts/encryption.services.queue.keyType", "notEquals": "Account" } ] }'
+        Require 'encryption.services.queue.keyType exists and is Account' {
+            Field encryption.services.queue.keyType | Must -Exist
+            Field encryption.services.queue.keyType | Must -Be 'Account'
         }
 
-        Require 'encryption.services.table.keyType is as required' {
-            Condition -Violation '{ "anyOf": [ { "exists": false, "field": "Microsoft.Storage/storageAccounts/encryption.services.table.keyType" }, { "field": "Microsoft.Storage/storageAccounts/encryption.services.table.keyType", "notEquals": "Account" } ] }'
+        Require 'encryption.services.table.keyType exists and is Account' {
+            Field encryption.services.table.keyType | Must -Exist
+            Field encryption.services.table.keyType | Must -Be 'Account'
         }
     }
 

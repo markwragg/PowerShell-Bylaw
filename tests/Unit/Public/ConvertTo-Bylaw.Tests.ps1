@@ -38,7 +38,9 @@ BeforeAll {
         'not-array'              = Format-TestDefinition -Name 'not-array' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } }"
         'not-array-element'      = Format-TestDefinition -Name 'not-array-element' -Type "$nsg/securityRules" -If "{ ""not"": { ""field"": ""$nsg/securityRules/destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
         'not-array-nested'       = Format-TestDefinition -Name 'not-array-nested' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
-        'array-equals'           = Format-TestDefinition -Name 'array-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }"
+        'unused-guard-or'        = Format-TestDefinition -Name 'unused-guard-or' -If "{ ""anyOf"": [ { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""exists"": false }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""notEquals"": true } ] }"
+        'unused-guard-and'       = Format-TestDefinition -Name 'unused-guard-and' -If "{ ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true }, { ""field"": ""$storage/minimumTlsVersion"", ""less"": ""TLS1_2"" } ] }"
+        'array-equals'           =Format-TestDefinition -Name 'array-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }"
         'array-not-equals'       = Format-TestDefinition -Name 'array-not-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""notEquals"": ""Inbound"" }"
         'array-in-count'         = Format-TestDefinition -Name 'array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""equals"": ""*"" } }, ""greater"": 0 }"
         'array-greater'          = Format-TestDefinition -Name 'array-greater' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].priority"", ""greater"": 100 }"
@@ -254,6 +256,14 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLike "*Require 'publisher is Microsoft.Azure.Security and type is IaaSAntimalware' {*"
         }
 
+        It 'names the field once when every statement of a Require tests it' {
+            $existence = '{ "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "exists": true }, { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" } ] }'
+            $json = Format-TestDefinition -Name 'require-same-field' -Type 'Microsoft.Compute/virtualMachines' -Effect "`"AuditIfNotExists`", `"details`": { `"type`": `"Microsoft.Compute/virtualMachines/extensions`", `"existenceCondition`": $existence }" -If '{ "field": "location", "notEquals": "global" }'
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Require 'publisher exists and is Microsoft.Azure.Security' {*"
+        }
+
         It 'reports a warning the converted file compiles with, with its code and line (BYL6009)' {
             # A location check under Mode All: Build-Bylaw warns (BYL3040).
             $json = (Format-TestDefinition -Name 'compile-warning' -If '{ "field": "location", "notIn": [ "westeurope", "northeurope" ] }').Replace('"mode": "Indexed"', '"mode": "All"')
@@ -302,6 +312,18 @@ Describe 'ConvertTo-Bylaw' {
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
             $result.Script | Should -BeLike "*$($Expected.Replace('[', '`[').Replace(']', '`]'))*"
             $result.Script | Should -Not -BeLike '*Condition *'
+        }
+
+        It 'writes the parts of a guard Bylaw never writes on their own: <Case>' -ForEach @(
+            # notEquals is already true on a missing field, so the exists: false adds nothing Bylaw would.
+            # At the top, each alternative of the violation is a Require of its own.
+            @{ Case = 'unused-guard-or'; Expected = "Require 'supportsHttpsTrafficOnly exists' {*Field supportsHttpsTrafficOnly | Must -Exist*}*Require 'supportsHttpsTrafficOnly is true' {*Field supportsHttpsTrafficOnly | Must -Be `$true*}" }
+            # less is already false on a missing field, so the exists: true adds nothing Bylaw would.
+            @{ Case = 'unused-guard-and'; Expected = "AnyOf {*Field minimumTlsVersion | Must -Not -Exist*Field minimumTlsVersion | Must -BeGreaterOrEqual 'TLS1_2' -IfPresent*}" }
+        ) {
+            $result = $Results[$Case]
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*$Expected*"
         }
 
         It 'guards the array only for an operator that is false on a missing field' {

@@ -1226,7 +1226,9 @@ function Get-BylawViolationStatement {
         if ($statement) {
             return $statement
         }
-        return Get-BylawRawConditionSource -Condition $Condition -Context $Context -Form $form
+        # A guard Bylaw never writes, such as anyOf[ exists: false, notEquals ], where notEquals is
+        # already true on a missing field: it is still a group of two field conditions, so its
+        # parts are written on their own below, as Must -Exist beside Must -Be.
     }
     # Statements in an And body all hold: their violations combine with anyOf, their compliant
     # forms with allOf. The other group is an AnyOf of alternatives; inside one, the first group
@@ -1606,9 +1608,14 @@ function Get-BylawRequirementDescription {
     #   - 'Requirement <n>' only when it tests no field Bylaw can name.
     param([Parameter(Mandatory)] [int] $Number, [string[]] $Statements = @())
 
-    $phrases = @($Statements | ForEach-Object { Get-BylawStatementPhrase -Statement $_ })
-    if ($Statements.Count -gt 0 -and $phrases.Count -eq $Statements.Count -and @($phrases | Where-Object { -not $_ }).Count -eq 0) {
-        $text = Join-BylawPhrase -Items $phrases
+    $parts = @($Statements | ForEach-Object { Get-BylawStatementPhrase -Statement $_ -Parts })
+    if ($Statements.Count -gt 0 -and $parts.Count -eq $Statements.Count -and @($parts | Where-Object { -not $_ }).Count -eq 0) {
+        # The field once when every statement tests the same one: 'x exists and is true'.
+        $sameField = @($parts.Field | Sort-Object -Unique).Count -eq 1
+        $phrases = for ($i = 0; $i -lt $parts.Count; $i++) {
+            if ($sameField -and $i -gt 0) { $parts[$i].Predicate } else { "$($parts[$i].Field) $($parts[$i].Predicate)" }
+        }
+        $text = Join-BylawPhrase -Items @($phrases)
         if ($text.Length -le $script:BylawRequirementNameLength) {
             return $text
         }
@@ -1642,8 +1649,9 @@ function Get-BylawRequirementDescription {
 }
 
 function Get-BylawStatementPhrase {
-    # One plain field test in words, such as 'publicNetworkAccess is Disabled', or $null.
-    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Statement)
+    # One plain field test in words, such as 'publicNetworkAccess is Disabled', or $null. With
+    # -Parts, the field and the rest apart: Field 'publicNetworkAccess', Predicate 'is Disabled'.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Statement, [switch] $Parts)
 
     if ($Statement -notmatch '^(?:Field|Tag) (?<field>.+?) \| Must (?<not>-Not )?-(?<operator>\w+)(?: (?<value>.+?))?(?: -IfPresent| -Strict)?$') {
         return $null
@@ -1674,7 +1682,11 @@ function Get-BylawStatementPhrase {
     else {
         $value = $value.Trim("'")
     }
-    if ($value) { "$field $phrase $value" } else { "$field $phrase" }
+    $predicate = if ($value) { "$phrase $value" } else { $phrase }
+    if ($Parts) {
+        return [pscustomobject]@{ Field = $field; Predicate = $predicate }
+    }
+    "$field $predicate"
 }
 
 function Get-BylawShortFieldName {
