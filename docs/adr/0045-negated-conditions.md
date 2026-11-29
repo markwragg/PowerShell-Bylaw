@@ -16,7 +16,7 @@ Looking at the 18, none is a `not` around a group. Each wraps one condition, and
 |---|---|---|---|
 | A plain field | 3 | `not(keySource equals 'Microsoft.Keyvault')` | the complementary operator, `keySource notEquals 'Microsoft.Keyvault'`, which `ConvertTo-Bylaw` already writes |
 | A `[*]` field outside a count | 12, 5 of them inside another count's `where` | `not(destinationPortRanges[*] notEquals '*')` | `Count destinationPortRanges[*] -Where { Element \| Must -Be '*' } \| Must -BeGreaterThan 0` |
-| A value count | 3 | `not(count(mandatoryTags where ...) equals length(...))` | `Count -Value ... \| Must -Not -Be ...`, once `Current` works in `-Where` (a separate Milestone 7 item) |
+| A value count | 3 | `not(count(mandatoryTags where ...) equals length(...))` | `Count -Value ... \| Must -Not -Be ...`: `Current` already works in `-Where` (ADR-0032), so the `not` was all that was missing. Converted 2026-11-29 by inverting the count's comparison, since a count is never missing |
 
 * **Plain fields.** Azure's operators come in complementary pairs, `equals`/`notEquals`, `in`/`notIn`, `contains`/`notContains`, `like`/`notLike`, `match`/`notMatch`, `containsKey`/`notContainsKey`, and `exists: true`/`exists: false`, and on a single value each pair is exact, including for a missing field (one of the two is true; ADR-0004's truth table). So `not(f op v)` is `f notOp v`.
 * **`[*]` fields.** A condition on `a[*]` outside a count means "every element satisfies it", and is true for an empty array ([Learn: referencing the array members collection](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#referencing-the-array-members-collection); ADR-0002, ADR-0008 rule 6). So `not(a[*] cond)` means "some element breaks it", which is a count: `count(a[*] where not cond) greater 0`. For an empty array both are false. On a missing array, a `[*]` condition evaluates as its operator does on a missing field (measured 2026-11-29, ADR-0041), so when that is false, as for `equals` or `in`, the `not` holds there, and the count needs the array missing as an alternative: `anyOf[ a exists false, count(...) greater 0 ]`. It is not `a[*] notCond`: for `["a", "b"]`, `a[*] equals 'a'` and `a[*] notEquals 'a'` are both false.
@@ -52,7 +52,7 @@ In order, as separate pull requests:
 3. **`[*]` fields at the top level.** `not(a[*] cond)` becomes `Count a[*] -Where { <cond on the element, inverted> } | Must -BeGreaterThan 0`. A path with a property after `[*]`, such as `a[*].b`, uses `Field b` in `-Where`; one that ends in `[*]` uses `Element`. Only when the snapshot has the array, so the language can count it; otherwise the `not` is kept, for `Condition`. As a violation, the count is written as `Each` when its `-Where` is the language's own, as `ConvertTo-Bylaw` writes any such count. Done: 7 more.
 4. **Every `[*]` field condition**, at every array level, with or without `not`. See below. 5 of the 18, and 3 more conditions without a `not`. Done: all 8, leaving 9 `Condition`s in 5 policy definitions.
 
-After steps 1 to 3, ALZ's `Condition` count should fall from 27 to 17, and `Deny-MgmtPorts-From-Internet` from 10 to 5. After step 2 it was 24, in 9 policy definitions, and after step 3 it is 17, in 8. The 3 value counts wait for `Current` in `-Where`.
+After steps 1 to 3, ALZ's `Condition` count should fall from 27 to 17, and `Deny-MgmtPorts-From-Internet` from 10 to 5. After step 2 it was 24, in 9 policy definitions, and after step 3 it is 17, in 8. The 3 value counts were converted afterwards by inverting the count's comparison, which leaves 1 `Condition` in all of ALZ.
 
 ### Step 4: every `[*]` field condition
 
@@ -88,7 +88,7 @@ Count 'privateLinkServiceConnections[*]' -Where {
 
 **Result.** All 8 convert, as expected. The 2 in `Deploy-Private-DNS-Generic` use `equals`, so they are guarded. The other 6 use `notEquals` or `notIn`, so they are not. ALZ is then left with 9 `Condition`s in 5 policy definitions:
 
-* 3 need `Current` in a value count's `-Where` (Milestone 7).
+* 3 are a `not` around a value count. Converted since, by inverting the count's comparison: `Current` already worked in `-Where`.
 * 4 are `anyOf[ exists: false, notEquals ]`, a guard Bylaw never writes, since `notEquals` is already true on a missing field. Converted since, by writing the parts on their own (ADR-0039).
 * 1 is `allOf[ exists: true, less ]`, a guard Bylaw never writes either, since `less` is already false on a missing field. Converted since, in the same way.
 * 1 compares a string that looks like an expression, `current(...)` without brackets, which Azure reads as text.

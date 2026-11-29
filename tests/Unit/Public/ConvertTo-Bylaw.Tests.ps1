@@ -38,7 +38,11 @@ BeforeAll {
         'not-array'              = Format-TestDefinition -Name 'not-array' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } }"
         'not-array-element'      = Format-TestDefinition -Name 'not-array-element' -Type "$nsg/securityRules" -If "{ ""not"": { ""field"": ""$nsg/securityRules/destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
         'not-array-nested'       = Format-TestDefinition -Name 'not-array-nested' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
-        'unused-guard-or'        = Format-TestDefinition -Name 'unused-guard-or' -If "{ ""anyOf"": [ { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""exists"": false }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""notEquals"": true } ] }"
+        'not-value-count'        = Format-TestDefinition -Name 'not-value-count' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "name": "tagcount", "value": "[parameters(''mandatoryTags'')]", "where": { "field": "tags", "containsKey": "[current(''tagcount'')]" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
+        'not-rg-tag-count'       = Format-TestDefinition -Name 'not-rg-tag-count' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "name": "tagnullcount", "value": "[parameters(''mandatoryTags'')]", "where": { "value": "[resourceGroup().tags[current(''tagnullcount'')]]", "notMatch": "" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
+        'not-field-count'        = Format-TestDefinition -Name 'not-field-count' -Type $nsg -If "{ ""not"": { ""count"": { ""field"": ""$nsg/securityRules[*]"" }, ""greater"": 3 } }"
+        'not-count-expression'   = Format-TestDefinition -Name 'not-count-expression' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "value": "[parameters(''mandatoryTags'')]" }, "greater": "[length(parameters(''mandatoryTags''))]" } }'
+        'unused-guard-or'        =Format-TestDefinition -Name 'unused-guard-or' -If "{ ""anyOf"": [ { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""exists"": false }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""notEquals"": true } ] }"
         'unused-guard-and'       = Format-TestDefinition -Name 'unused-guard-and' -If "{ ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true }, { ""field"": ""$storage/minimumTlsVersion"", ""less"": ""TLS1_2"" } ] }"
         'array-equals'           =Format-TestDefinition -Name 'array-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }"
         'array-not-equals'       = Format-TestDefinition -Name 'array-not-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""notEquals"": ""Inbound"" }"
@@ -312,6 +316,24 @@ Describe 'ConvertTo-Bylaw' {
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
             $result.Script | Should -BeLike "*$($Expected.Replace('[', '`[').Replace(']', '`]'))*"
             $result.Script | Should -Not -BeLike '*Condition *'
+        }
+
+        It 'writes a not around a count as its comparison inverted, since a count is never missing: <Case>' -ForEach @(
+            @{ Case = 'not-value-count'; Expected = "Require 'tags are as required' {*Count -Value (Param MandatoryTags) -Name tagcount -Where {*Field tags | Must -ContainKey (Current tagcount)*} | Must -Be (Param MandatoryTags -Length)*" }
+            @{ Case = 'not-rg-tag-count'; Expected = "Require 'resource group tags are as required' {*ResourceGroupTag (Current tagnullcount) | Must -Not -MatchCase ''*} | Must -Be (Param MandatoryTags -Length)*" }
+            # not(greater 3) is lessOrEquals 3, the violation; Require writes the compliant greater 3.
+            @{ Case = 'not-field-count'; Expected = "Count 'securityRules[*]' | Must -BeGreaterThan 3" }
+        ) {
+            $result = $Results[$Case]
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*$($Expected.Replace('[', '`[').Replace(']', '`]'))*"
+        }
+
+        It 'leaves a not around a count compared with an expression by order to Condition, as written' {
+            # The comparison folds greater and lessOrEquals into ranges only for a whole number.
+            $result = $Results['not-count-expression']
+            $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike '*Condition -Violation ''{ "not": { "count": *'
         }
 
         It 'writes the parts of a guard Bylaw never writes on their own: <Case>' -ForEach @(
