@@ -41,6 +41,7 @@ Each condition tree is rewritten, by rules that hold in Azure Policy:
 3. **Groups:** nested `allOf` in `allOf`, and `anyOf` in `anyOf`, are flattened; a group of one is unwrapped; children are sorted by their canonical JSON; duplicates are removed.
 4. **Values:** strings in `equals`, `in`, `like` and `contains` compared ignoring case, as Azure does; `match` and `matchInsensitively` as documented; `in` with one value is `equals`; booleans and numbers in their canonical form.
 5. **Counts:** a comparison of a count with a whole number becomes a range over the non-negative integers, so `greater 0`, `greaterOrEquals 1` and `notEquals 0` are the same, and `lessOrEquals 0` and `equals 0` are their negation. The `where` is normalised recursively.
+6. **`[*]` fields:** a field condition on a `[*]` path that no enclosing `count` iterates holds when every element passes, and for an empty or missing array. It is normalised as the count of the elements that break it, equal to 0, so it compares with the equivalent `count`. Negation (step 2) is applied only once the field is a single element: on an array, `notEquals 'x'` (no element is `x`) is not `not(equals 'x')` (not every element is `x`). Added 2026-11-29 (ADR-0045): until then the comparison folded the operator for `[*]` fields too, which could have called two different rules equivalent; `ConvertTo-Bylaw` never wrote a `[*]` field outside a count, so no conversion relied on it.
 
 ### The proof
 

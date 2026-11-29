@@ -40,7 +40,8 @@ function Compare-BylawDefinition {
     $left = ConvertTo-BylawComparableDefinition -Definition $Reference
     $right = ConvertTo-BylawComparableDefinition -Definition $Difference
     $differences = [System.Collections.Generic.List[object]]::new()
-    $context = [pscustomobject]@{ CountWheres = [System.Collections.Generic.List[object]]::new() }
+    # CountArrays: the [*] paths of the field counts whose where is being read, innermost last.
+    $context = [pscustomobject]@{ CountWheres = [System.Collections.Generic.List[object]]::new(); CountArrays = [System.Collections.Generic.List[string]]::new() }
     $ruleResult = 'Equivalent'
 
     if ($null -ne $left.Name -and $null -ne $right.Name -and -not [string]::Equals($left.Name, $right.Name, [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -388,6 +389,18 @@ function ConvertTo-BylawNormalForm {
         return ConvertTo-BylawCountForm -Count $count -Operator $operator -Value $value -Negated $negated -Context $Context
     }
 
+    # A field on a [*] path that no enclosing count iterates holds when every element passes, and
+    # for an empty or missing array: the same as counting the elements that break it and finding
+    # none. Folding notEquals into not(equals) is only right for one value, so the operator is
+    # kept as written until the field is a single element (ADR-0045).
+    if ($subjectKey -eq 'field') {
+        $array = Get-BylawUncoveredArrayPath -Field ([string] (Get-BylawDictionaryValue -Dictionary $Condition -Key 'field')) -Context $Context
+        if ($array) {
+            $quantified = @{ count = @{ field = $array; where = @{ not = $Condition } }; equals = 0 }
+            return ConvertTo-BylawNormalForm -Condition $quantified -Context $Context -Negate $Negate
+        }
+    }
+
     $subject = if ($subjectKey -eq 'field') {
         'field:' + ([string] (Get-BylawDictionaryValue -Dictionary $Condition -Key 'field')).ToLowerInvariant()
     }
@@ -455,7 +468,7 @@ function ConvertTo-BylawCountForm {
     if ($null -ne $name) {
         $base += "|name:$(([string] $name).ToLowerInvariant())"
     }
-    $whereText = if ($null -eq $where) { 'all' } else { Resolve-BylawCountWhereText -Base $base -Where $where -Context $Context }
+    $whereText = if ($null -eq $where) { 'all' } else { Resolve-BylawCountWhereText -Base $base -Where $where -Context $Context -Array ([string] $field) }
     $key = "count|$base|where:$whereText"
 
     $number = $null
@@ -497,12 +510,49 @@ function ConvertTo-BylawCountForm {
     New-BylawFormNode -Kind 'atom' -Key "$key|range:$range" -Negated $Negated
 }
 
+function Get-BylawUncoveredArrayPath {
+    # The [*] path a field condition holds for every element of, or '' when it is about one value:
+    # the field up to its first [*] after the longest array an enclosing count iterates. For
+    # 'a[*].b[*].c' inside a count of 'a[*]', that is 'a[*].b[*]'.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Field, [Parameter(Mandatory)] [pscustomobject] $Context)
+
+    $start = 0
+    foreach ($array in $Context.CountArrays) {
+        if ($array.Length -gt $start -and $Field.StartsWith($array, [System.StringComparison]::OrdinalIgnoreCase)) {
+            $start = $array.Length
+        }
+    }
+    $index = $Field.IndexOf('[*]', $start, [System.StringComparison]::Ordinal)
+    if ($index -lt 0) {
+        return ''
+    }
+    $Field.Substring(0, $index + 3)
+}
+
 function Resolve-BylawCountWhereText {
     # The canonical text for a count's where. Two wheres of the same count that are equivalent get
     # the same text, so the counts are the same atom.
-    param([Parameter(Mandatory)] [string] $Base, [Parameter(Mandatory)] [object] $Where, [Parameter(Mandatory)] [pscustomobject] $Context)
+    param(
+        [Parameter(Mandatory)] [string] $Base,
+        [Parameter(Mandatory)] [object] $Where,
+        [Parameter(Mandatory)] [pscustomobject] $Context,
 
-    $form = ConvertTo-BylawNormalForm -Condition $Where -Context $Context
+        # The [*] path a field count iterates, which its where's fields refer to one element of;
+        # empty for a value count.
+        [AllowEmptyString()] [string] $Array = ''
+    )
+
+    if ($Array) {
+        $Context.CountArrays.Add($Array)
+    }
+    try {
+        $form = ConvertTo-BylawNormalForm -Condition $Where -Context $Context
+    }
+    finally {
+        if ($Array) {
+            $Context.CountArrays.RemoveAt($Context.CountArrays.Count - 1)
+        }
+    }
     foreach ($seen in $Context.CountWheres) {
         if ($seen.Base -ne $Base) {
             continue
