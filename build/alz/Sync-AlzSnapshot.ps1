@@ -37,14 +37,7 @@ $alz = Join-Path $root 'tests/Alz'
 $out = Join-Path $root 'out'
 $utf8 = [System.Text.UTF8Encoding]::new($false)
 
-function Write-ActionOutput {
-    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Values)
-    if ($env:GITHUB_OUTPUT) {
-        foreach ($entry in $Values.GetEnumerator()) {
-            Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "$($entry.Key)=$($entry.Value)"
-        }
-    }
-}
+. (Join-Path $PSScriptRoot 'AlzCoverage.Common.ps1')
 
 function Get-FileHashSet {
     # Definition file -> SHA-256 of its content, to tell changed definitions from unchanged ones.
@@ -84,45 +77,15 @@ $newHashes = Get-FileHashSet -Path $alz
 $short = $latest.Substring(0, 7)
 
 # The README's coverage section: the pinned commit, and the totals.
-$counts = @{}
-foreach ($kind in 'Policy', 'Initiative') {
-    $rows = @($results | Where-Object Kind -EQ $kind)
-    $counts[$kind] = [pscustomobject]@{
-        Total       = $rows.Count
-        Converted   = @($rows | Where-Object Status -NE 'Failed').Count
-        EscapeHatch = @($rows | Where-Object Status -EQ 'EscapeHatch').Count
-        Failed      = @($rows | Where-Object Status -EQ 'Failed').Count
-    }
-}
-$totalLine = {
-    param($Count, [string] $Noun)
-    $line = "- $($Count.Converted) of $($Count.Total) $Noun converted"
-    if ($Count.EscapeHatch -gt 0) {
-        $line += " ($($Count.EscapeHatch) with ``Condition``)"
-    }
-    if ($Count.Failed -gt 0) {
-        $line += ", $($Count.Failed) not converted"
-    }
-    $line
-}
-$readmePath = Join-Path $root 'README.md'
-$readme = [System.IO.File]::ReadAllText($readmePath)
-$readme = [regex]::Replace($readme, '(?m)^- \d+ of \d+ policy definitions converted.*$', (& $totalLine $counts['Policy'] 'policy definitions'))
-$readme = [regex]::Replace($readme, '(?m)^- \d+ of \d+ initiatives converted.*$', (& $totalLine $counts['Initiative'] 'initiatives'))
-$readme = [regex]::Replace($readme, '(Azure-Landing-Zones-Library\)), at `[0-9a-f]{7}` \(\d{4}-\d{2}-\d{2}\)', "`$1, at ``$short`` ($($snapshot.date))")
-[System.IO.File]::WriteAllText($readmePath, $readme, $utf8)
+$counts = Get-AlzCoverageCount -Results $results
+Update-AlzReadmeTotal -ReadmePath (Join-Path $root 'README.md') -Counts $counts -ShortCommit $short -Date $snapshot.date
 
 # What changed, for the pull request description.
 $added = @($newHashes.Keys | Where-Object { -not $oldHashes.ContainsKey($_) } | Sort-Object)
 $removed = @($oldHashes.Keys | Where-Object { -not $newHashes.ContainsKey($_) } | Sort-Object)
 $changed = @($newHashes.Keys | Where-Object { $oldHashes.ContainsKey($_) -and $oldHashes[$_] -ne $newHashes[$_] } | Sort-Object)
-$rank = @{ Failed = 0; EscapeHatch = 1; Converted = 2 }
-$statusChanges = @(foreach ($row in $results) {
-        $before = if ($oldBaseline.Contains($row.File)) { $oldBaseline[$row.File] } else { $null }
-        if ($before -and $before -ne $row.Status) {
-            [pscustomobject]@{ File = $row.File; Before = $before; After = $row.Status; Worse = $rank[$row.Status] -lt $rank[$before] }
-        }
-    })
+$statusChanges = @(Get-AlzStatusChange -Results $results -Baseline $oldBaseline)
+
 $newFailures = @($results | Where-Object { $_.Status -eq 'Failed' -and ($_.File -in $added -or @($statusChanges | Where-Object File -EQ $_.File).Count -gt 0) })
 
 $repoUrl = "https://github.com/$($snapshot.repository)"
@@ -131,8 +94,8 @@ $lines.Add("Pins the [Azure Landing Zones Library]($repoUrl) at [``$short``]($re
 $lines.Add('')
 $lines.Add('## Coverage')
 $lines.Add('')
-$lines.Add((& $totalLine $counts['Policy'] 'policy definitions'))
-$lines.Add((& $totalLine $counts['Initiative'] 'initiatives'))
+$lines.Add((Format-AlzTotalLine -Count $counts['Policy'] -Noun 'policy definitions'))
+$lines.Add((Format-AlzTotalLine -Count $counts['Initiative'] -Noun 'initiatives'))
 $lines.Add('')
 $lines.Add('## Definitions')
 $lines.Add('')
@@ -149,17 +112,8 @@ foreach ($group in @(@('Added', $added), @('Removed', $removed))) {
         }
     }
 }
-if ($statusChanges.Count -gt 0) {
-    $lines.Add('')
-    $lines.Add('## Status changes')
-    $lines.Add('')
-    $lines.Add('| Definition | Before | After |')
-    $lines.Add('|---|---|---|')
-    foreach ($change in $statusChanges | Sort-Object @{ Expression = 'Worse'; Descending = $true }, File) {
-        $after = if ($change.Worse) { "**$($change.After)** (worse)" } else { $change.After }
-        $lines.Add("| ``$($change.File)`` | $($change.Before) | $after |")
-    }
-}
+Add-AlzStatusChangeSection -Lines $lines -Changes $statusChanges
+
 if ($newFailures.Count -gt 0) {
     $lines.Add('')
     $lines.Add('## Not converted')
