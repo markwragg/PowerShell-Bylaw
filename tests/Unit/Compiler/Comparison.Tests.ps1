@@ -51,10 +51,24 @@ Describe 'Compare-BylawDefinition' {
                 Right = '{ "not": { "field": "a", "equals": "x" } }'
             }
             @{
-                # Every element passes is the same as no element breaking it (ADR-0045).
-                Case  = 'a [*] field condition and a count of the elements that break it, equal to 0'
+                # Every element passes is the same as no element breaking it (ADR-0045), when the
+                # operator is true on a missing field, as the count of a missing array's elements
+                # is 0 (measured, ADR-0041).
+                Case  = 'a [*] notEquals condition and a count of the elements that break it, equal to 0'
+                Left  = '{ "field": "a[*].b", "notEquals": "x" }'
+                Right = '{ "count": { "field": "a[*]", "where": { "field": "a[*].b", "equals": "x" } }, "equals": 0 }'
+            }
+            @{
+                # An operator that is false on a missing field is false on a missing array too, so
+                # the array must exist.
+                Case  = 'a [*] equals condition and the array existing with no element breaking it'
                 Left  = '{ "field": "a[*].b", "equals": "x" }'
-                Right = '{ "count": { "field": "a[*]", "where": { "field": "a[*].b", "notEquals": "x" } }, "equals": 0 }'
+                Right = '{ "allOf": [ { "field": "a", "exists": true }, { "count": { "field": "a[*]", "where": { "field": "a[*].b", "notEquals": "x" } }, "equals": 0 } ] }'
+            }
+            @{
+                Case  = 'not a [*] in condition and the array missing or an element breaking it'
+                Left  = '{ "not": { "field": "a[*].b", "in": [ "x", "y" ] } }'
+                Right = '{ "anyOf": [ { "field": "a", "exists": false }, { "count": { "field": "a[*]", "where": { "field": "a[*].b", "notIn": [ "x", "y" ] } }, "greater": 0 } ] }'
             }
             @{
                 Case  = 'not a [*] field condition and a count of the elements that break it, over 0'
@@ -135,6 +149,9 @@ Describe 'Compare-BylawDefinition' {
             @{ Case = 'a different count range'; Left = '{ "count": { "field": "a[*]" }, "greater": 0 }'; Right = '{ "count": { "field": "a[*]" }, "greater": 1 }' }
             # On an array, "no element is x" isn't "not every element is x" (ADR-0045).
             @{ Case = 'notEquals and not equals on a [*] field'; Left = '{ "field": "a[*]", "notEquals": "x" }'; Right = '{ "not": { "field": "a[*]", "equals": "x" } }' }
+            # On a missing array, equals is false and the count of no elements is 0 (ADR-0041).
+            @{ Case = 'a [*] equals condition and only a count of the elements that break it'; Left = '{ "field": "a[*].b", "equals": "x" }'; Right = '{ "count": { "field": "a[*]", "where": { "field": "a[*].b", "notEquals": "x" } }, "equals": 0 }' }
+            @{ Case = 'not a [*] equals condition and only a count of the elements that break it'; Left = '{ "not": { "field": "a[*].b", "equals": "x" } }'; Right = '{ "count": { "field": "a[*]", "where": { "field": "a[*].b", "notEquals": "x" } }, "greater": 0 }' }
             @{
                 Case  = 'and instead of or'
                 Left  = '{ "allOf": [ { "field": "a", "equals": "1" }, { "field": "b", "equals": "2" } ] }'
