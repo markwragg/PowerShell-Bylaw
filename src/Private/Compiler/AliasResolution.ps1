@@ -79,14 +79,16 @@ function Invoke-BylawAliasResolution {
             Resolve-BylawNodeAlias -Node $child -Context $context -ArrayAlias $null
         }
     }
-    # Modify operation fields resolve like top-level fields. A [*] field is left to validation,
-    # which explains that Modify can't change array elements (ADR-0024).
+    # Modify operation fields resolve like top-level fields, and may have one [*], at the end or
+    # before a property, as Learn documents (in preview) for add and addOrReplace. More [*] levels
+    # are left to validation (ADR-0024).
     if ($Policy.Effect -is [BylawModify]) {
         foreach ($operation in $Policy.Effect.Operations) {
-            if ($operation.Field.Kind -eq [BylawFieldKind]::Field -and $operation.Field.Name.Contains('[*]')) {
+            $levels = if ($operation.Field.Kind -eq [BylawFieldKind]::Field) { ([regex]::Matches($operation.Field.Name, '\[\*\]')).Count } else { 0 }
+            if ($levels -gt 1) {
                 continue
             }
-            Resolve-BylawFieldAlias -Field $operation.Field -Context $context -ArrayAlias $null
+            Resolve-BylawFieldAlias -Field $operation.Field -Context $context -ArrayAlias $null -AllowArrayField:($levels -eq 1)
         }
     }
     # Append fields resolve the same way, and may end in [*] to add an array element. A [*]
@@ -207,10 +209,13 @@ function Resolve-BylawFieldAlias {
         [Parameter(Mandatory)] [pscustomobject] $Context,
         [AllowNull()] [string] $ArrayAlias,
         [switch] $IsArrayPath,
-        [switch] $PassThru
+        [switch] $PassThru,
+
+        # A Modify operation may change array elements (ADR-0024).
+        [switch] $AllowArrayField
     )
 
-    $resolved = Get-BylawResolvedAlias -Field $Field -Context $Context -ArrayAlias $ArrayAlias -IsArrayPath:$IsArrayPath
+    $resolved = Get-BylawResolvedAlias -Field $Field -Context $Context -ArrayAlias $ArrayAlias -IsArrayPath:$IsArrayPath -AllowArrayField:$AllowArrayField
     if ($resolved) {
         $Field.Resolved = $resolved
     }

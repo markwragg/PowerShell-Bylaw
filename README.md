@@ -622,7 +622,8 @@ To add the tag only where it is missing, and keep any value a resource already h
 - **`-ConflictEffect`** is `Audit`, `Deny` (Azure's default) or `Disabled`. When `Modify` changes an alias rather than a tag, Azure recommends `Audit`, so that requests using an API version where the property can't be modified aren't denied. Bylaw warns otherwise.
 - **`-Effect (Param Effect)`** makes the effect a parameter you declare, which can allow `Modify`, `Audit` and `Disabled`. `Audit` reports non-compliant resources without changing them. Without `-Effect`, EPAC output gets a generated `effect` parameter allowing `Modify` and `Disabled`, as built-in Modify policies do.
 - **`-Condition (Arm '[...]')`** on an operation applies it only when the expression is true, for example `[greaterOrEquals(requestContext().apiVersion, '2019-04-01')]`. `field()`, `resourceGroup()` and `subscription()` aren't supported there.
-- **What can be changed:** tags, `identity.type` on virtual machines and scale sets, and aliases marked Modifiable in the alias snapshot. Only tags can be removed, and array elements (`[*]`) can't be changed. Anything else fails the build.
+- **What can be changed:** tags, `identity.type` on virtual machines and scale sets, and aliases marked Modifiable in the alias snapshot. Only tags can be removed. Anything else fails the build.
+- **Array elements** can be changed, as Learn documents in preview, with a warning: `Field 'securityRules[*]' | Add @{ ... }` adds a member, `AddOrReplace` on `x[*]` replaces every member with one, and `Field 'x[*].property' | AddOrReplace ...` sets the property in every member. One array level only.
 - **Remediation that works:** the build warns when an operation changes a field that no `Require` checks, because a remediated resource would still be non-compliant. It also warns about tag operations in a policy whose `Mode` isn't `Indexed`.
 
 > [!NOTE]
@@ -808,10 +809,10 @@ Policy 'storage-deny-public-network-access' {
 
 The test suite converts a pinned copy of the [Azure Landing Zones Library](https://github.com/Azure/Azure-Landing-Zones-Library), at `3ac1ed6` (2026-11-21), and fails if any definition converts worse than its recorded baseline ([ADR-0042](docs/adr/0042-alz-coverage.md)). Every conversion is proven:
 
-- 147 of 149 policy definitions converted (20 with `Condition`), 2 not converted
+- 149 of 149 policy definitions converted (21 with `Condition`)
 - 44 of 44 initiatives converted
 
-The two not converted use `Modify` on array elements (`[*]`), which Azure doesn't document, so Bylaw rejects it (BYL3066). `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+`Condition` holds what the language can't express yet. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
 ## Building
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]

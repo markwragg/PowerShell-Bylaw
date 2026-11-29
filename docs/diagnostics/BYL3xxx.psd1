@@ -361,9 +361,9 @@ Parameter Effect -AllowedValues Modify, Audit, Disabled -Default Modify
         @{
             Code        = 'BYL3066'
             Severity    = 'Error'
-            Title       = 'Modify on array elements'
-            Explanation = 'Azure doesn''t document modifying array elements through a [*] alias.'
-            Fix         = 'Modify the whole array alias, with the complete value.'
+            Title       = 'Modify on nested array elements'
+            Explanation = 'Learn documents Modify on one array level, x[*] or x[*].property, not on arrays inside array elements.'
+            Fix         = 'Modify the outer array''s elements, or the whole array alias with the complete value.'
             Adr         = '0024'
         }
         @{
@@ -439,6 +439,14 @@ Resource * {
             Explanation = 'Azure''s denyAction never applies to some resource types: policy assignments, deny assignments, blueprint assignments, deployment stacks, subscriptions and locks. A DenyAction policy on one of them has no effect.'
             Fix         = 'Scope the policy to the resources you want to protect.'
             Adr         = '0028'
+        }
+        @{
+            Code        = 'BYL3075'
+            Severity    = 'Warning'
+            Title       = 'Modify on array elements is in preview'
+            Explanation = 'Learn documents Modify''s add and addOrReplace on array elements, x[*] and x[*].property, as in preview. Add on x[*] adds a member; AddOrReplace on x[*] removes every existing member first, then adds this one; on x[*].property, either sets the property in every member.'
+            Fix         = 'Check the behaviour on a test resource. To keep the existing members, use Add rather than AddOrReplace on x[*].'
+            Adr         = '0024'
         }
         @{
             Code        = 'BYL3080'

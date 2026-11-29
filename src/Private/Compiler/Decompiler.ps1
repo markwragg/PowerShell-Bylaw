@@ -620,7 +620,7 @@ function Get-BylawEffectSource {
             $body = foreach ($operation in @((Get-BylawDictionaryValue -Dictionary $details -Key 'operations'))) {
                 $kind = [string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'operation')
                 $verb = @('AddOrReplace', 'Add', 'Remove') | Where-Object { $_ -eq $kind } | Select-Object -First 1
-                $field = ConvertTo-BylawOperationField -Name ([string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'field')) -Context $Context
+                $field = ConvertTo-BylawOperationField -Name ([string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'field')) -Context $Context -AllowArray -AllowElementProperty
                 if ($null -eq $verb -or $null -eq $field) {
                     $result.Problem = "Its Modify operation '$kind' on $(Get-BylawDictionaryValue -Dictionary $operation -Key 'field') can't be written in Bylaw."
                     return $result
@@ -793,10 +793,15 @@ function ConvertTo-BylawScopeSource {
 
 function ConvertTo-BylawOperationField {
     # The field of a Modify or Append operation: Field or Tag. With -AllowArray, a [*] at the end,
-    # which Append uses to add an array element (ADR-0029). $null when the language can't write it.
-    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [switch] $AllowArray)
+    # which Append uses to add an array element (ADR-0029). With -AllowElementProperty as well, a
+    # [*] before a property, which Modify can change in every element (ADR-0024). $null when the
+    # language can't write it.
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [switch] $AllowArray, [switch] $AllowElementProperty)
 
-    if ($AllowArray -and $Name.EndsWith('[*]') -and -not $Name.Substring(0, $Name.Length - 3).Contains('[*]')) {
+    $oneLevel = ([regex]::Matches($Name, '\[\*\]')).Count -eq 1
+    $isArray = $AllowArray -and $oneLevel -and $Name.EndsWith('[*]')
+    $isElementProperty = $AllowElementProperty -and $oneLevel -and $Name.Contains('[*].')
+    if ($isArray -or $isElementProperty) {
         $known = $Context.Snapshot.FindAlias($Name)
         $text = if ($known -and $Context.TypeKnown -and $known.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $known.Substring($Context.Type.Length + 1) } else { $Name }
         $allow = if ($known) { '' } else { ' -AllowUnknownAlias' }

@@ -83,7 +83,7 @@ Errors found when compiling:
 * `Remove` on a field that isn't a tag (`BYL3063`). Learn: "Only tags can be removed."
 * A field that isn't a tag, isn't `identity.type` and isn't marked Modifiable in the alias snapshot (`BYL3064`). Reserved fields such as `location` can't be modified.
 * `identity.type` on a resource type other than `Microsoft.Compute/virtualMachines` or `Microsoft.Compute/virtualMachineScaleSets` (`BYL3065`). Learn says evaluation is skipped for other types, so the policy would silently do nothing. Under `Resource *` the type isn't known, so it isn't checked.
-* A field with `[*]` (`BYL3066`). Learn doesn't document modifying array elements.
+* A field with more than one `[*]` (`BYL3066`). Learn's [Modifying arrays](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays) documents `add` and `addOrReplace` on one array level, in preview: `x[*]` adds a member (`addOrReplace` first removes every existing member), and `x[*].property` sets the property in every member. Until 2026-11-28 any `[*]` was rejected, in the belief that Learn didn't document it; it is allowed now, with a warning (`BYL3075`), and `Remove` on it is still `BYL3063`.
 * The same field in more than one operation (`BYL3067`).
 * A `-Condition` that uses `field()`, `resourceGroup()` or `subscription()` (`BYL3068`), which Learn says aren't supported there.
 
@@ -92,6 +92,7 @@ Warnings:
 * An operation on a tag in a policy whose `Mode` isn't `Indexed`, unless the resource type is `Microsoft.Resources/subscriptions/resourceGroups` (`BYL3069`). Learn: "For tags, a Modify policy should have mode set to `indexed` unless the target resource is a resource group."
 * An operation on a field that no `Require` checks (`BYL3070`). The rule then doesn't depend on what the operation changes, so remediation can never make the resource compliant. `When` conditions don't count, because they decide where the policy applies, not whether a resource is compliant.
 * `-ConflictEffect Deny`, or no conflict effect, on a policy that modifies an alias rather than a tag (`BYL3071`). Learn recommends `audit` for definitions that use aliases.
+* An operation on array elements, `x[*]` or `x[*].property` (`BYL3075`), which Learn documents as in preview. For `AddOrReplace` on `x[*]` it also says that every existing member is removed first.
 
 ### Consequences
 

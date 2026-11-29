@@ -9,7 +9,8 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 * `Properties` takes `PolicyVersion`, the top-level `version` of Azure's custom policy versioning, which is in preview. `Version` is still `metadata.version`. Only plain JSON output writes it, since EPAC's schemas don't have it (BYL4013). Initiative members that pin `-Version` are checked against it, and `ConvertTo-Bylaw` converts plain JSON definitions that have one.
 * `KeyVaultSecret` passes a Key Vault secret to a `DeployIfNotExists` template parameter, as `{ reference: { keyVault, secretName, secretVersion } }`, so that the secret is never in the policy. `ConvertTo-Bylaw` converts such references.
 * `-EvaluationDelay` on `AuditIfNotExists` and `DeployIfNotExists` takes a parameter or an `Arm` expression as well as a delay. A parameter must be a `String` whose default and allowed values are delays (BYL3095).
-* Against the Azure Landing Zones Library, 147 of 149 policy definitions and all 44 initiatives convert, all proven equivalent. The other two use `Modify` on array elements, which Azure doesn't document.
+* `Modify` can change array elements, `x[*]` and `x[*].property`, with `Add` and `AddOrReplace`, as Learn documents in preview. It warns that the feature is in preview, and that `AddOrReplace` on `x[*]` replaces every member (BYL3075). BYL3066 now applies only to more than one array level.
+* Against the Azure Landing Zones Library, all 149 policy definitions and all 44 initiatives convert, all proven equivalent.
 
 ## [0.2.0-alpha] - 2026-11-28
 
