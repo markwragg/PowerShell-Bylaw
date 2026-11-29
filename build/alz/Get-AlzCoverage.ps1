@@ -82,6 +82,8 @@ $results = foreach ($item in $converted | Sort-Object Source) {
             $item.Script -split "`n" | Where-Object { $_ -match '^\s*Condition ' } | ForEach-Object { $_.Trim() }
         })
     $problems = @($item.Diagnostics | Where-Object { [string] $_.Severity -eq 'Error' } | ForEach-Object { [pscustomobject]@{ Code = $_.Code; Message = $_.Message } })
+    # What Build-Bylaw would warn about in the converted file (BYL6009).
+    $warnings = @($item.Diagnostics | Where-Object Code -EQ 'BYL6009' | ForEach-Object { $_.Message })
     # The converted file and its DeployIfNotExists templates, by their path in the copy, as committed
     # under converted/ (ADR-0042). Nothing for a definition that didn't convert.
     $files = [ordered]@{}
@@ -99,6 +101,7 @@ $results = foreach ($item in $converted | Sort-Object Source) {
         Status     = $item.Status
         Conditions = $conditions
         Problems   = $problems
+        Warnings   = $warnings
         Files      = $files
     }
 }
@@ -149,6 +152,18 @@ if (-not $NoReport) {
         foreach ($row in $rows) {
             $why = if ($status -eq 'Failed') { ($row.Problems | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '<br>' } else { "$($row.Conditions.Count) condition(s)" }
             $lines.Add("| ``$($row.File)`` | $($row.Kind) | $($why.Replace('|', '\|')) |")
+        }
+    }
+    $warned = @($results | Where-Object { $_.Warnings.Count -gt 0 })
+    if ($warned.Count -gt 0) {
+        $lines.Add('')
+        $lines.Add('## Converted with build warnings')
+        $lines.Add('')
+        $lines.Add('| Definition | Warnings |')
+        $lines.Add('|---|---|')
+        foreach ($row in $warned) {
+            $text = ($row.Warnings | ForEach-Object { $_ -replace '^The converted file compiles with a warning ', '' }) -join '<br>'
+            $lines.Add("| ``$($row.File)`` | $($text.Replace('|', '\|')) |")
         }
     }
     [System.IO.File]::WriteAllText((Join-Path $OutputPath 'alz-coverage.md'), ($lines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))

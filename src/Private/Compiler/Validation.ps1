@@ -662,16 +662,42 @@ function Get-BylawUsedParameterName {
         elseif ($value -is [BylawParamLength]) {
             $null = $used.Add($value.Parameter.Name)
         }
-        elseif ($value -is [BylawExpr]) {
-            foreach ($parameter in $Policy.Parameters) {
-                $jsonName = Get-BylawParameterJsonName -Name $parameter.Name -JsonName $parameter.JsonName
-                if ($value.Text -match ("parameters\(\s*'" + [regex]::Escape($jsonName) + "'\s*\)")) {
-                    $null = $used.Add($parameter.Name)
+        elseif ($value -is [BylawExpr] -or $value -is [BylawLiteral]) {
+            # An Arm expression, or an expression string inside a literal, such as a hashtable
+            # that Modify or Append sets: Azure evaluates "[parameters('x')]" there too.
+            $texts = if ($value -is [BylawExpr]) { @($value.Text) } else { @(Get-BylawLiteralExpressionText -Value $value.Value) }
+            foreach ($text in $texts) {
+                foreach ($parameter in $Policy.Parameters) {
+                    $jsonName = Get-BylawParameterJsonName -Name $parameter.Name -JsonName $parameter.JsonName
+                    if ($text -match ("parameters\(\s*'" + [regex]::Escape($jsonName) + "'\s*\)")) {
+                        $null = $used.Add($parameter.Name)
+                    }
                 }
             }
         }
     }
     , $used
+}
+
+function Get-BylawLiteralExpressionText {
+    # The strings in a literal, at any depth, that are ARM expressions: "[...]", not "[[...]".
+    param([AllowNull()] [object] $Value)
+
+    if ($Value -is [string]) {
+        if ($Value.StartsWith('[') -and -not $Value.StartsWith('[[')) {
+            $Value
+        }
+    }
+    elseif ($Value -is [System.Collections.IDictionary]) {
+        foreach ($item in $Value.Values) {
+            Get-BylawLiteralExpressionText -Value $item
+        }
+    }
+    elseif ($Value -is [System.Collections.IEnumerable]) {
+        foreach ($item in $Value) {
+            Get-BylawLiteralExpressionText -Value $item
+        }
+    }
 }
 
 function Get-BylawAssertion {

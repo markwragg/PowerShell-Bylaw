@@ -22,7 +22,7 @@ AfterAll {
     Remove-Module -Name Bylaw -Force -ErrorAction SilentlyContinue
 }
 
-Describe 'ALZ baseline' {
+Describe 'ALZ baseline' -Tag 'Alz' {
     It 'records every definition in the copy, and nothing else' {
         @($Results.Keys | Sort-Object) | Should -Be @($Baseline.definitions.Keys | Sort-Object) -Because 'the baseline must match the pinned copy; run ./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline'
     }
@@ -43,7 +43,7 @@ Describe 'ALZ baseline' {
     }
 }
 
-Describe 'ALZ converted files' {
+Describe 'ALZ converted files' -Tag 'Alz' {
     # The converted files are committed, so a change to what ConvertTo-Bylaw writes shows up in review
     # even when every definition keeps its status (ADR-0042).
     It '<File> converts to its committed files' -ForEach $Definitions {

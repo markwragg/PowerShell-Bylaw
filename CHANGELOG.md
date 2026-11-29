@@ -5,6 +5,9 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 ## Unreleased
 
 * Fixed: the semantic comparison behind `ConvertTo-Bylaw`'s proof treated `notEquals` on a `[*]` field as `not(equals)`, which on an array means something else ("no element is x" against "not every element is x"), so it could have called two different rules equivalent. A `[*]` field condition is now compared as the count of the elements that break it, equal to 0. No conversion relied on the old behaviour: every Azure Landing Zones Library conversion still proves equivalent.
+* `ConvertTo-Bylaw` reports the warnings a converted file compiles with, as BYL6009 with the warning's own code and line, so they show at conversion rather than at the first build. Against the Azure Landing Zones Library, 10 of 193 definitions have one.
+* Fixed: BYL3029 warned that a parameter was never used when it was used only in an expression string inside a literal, such as the hashtable a `Modify` or `Append` adds.
+* Fixed: BYL3070 warned that no `Require` checked a field a `Modify` changes when a `Count` checked it.
 
 ## [0.4.0-alpha] - 2026-11-29
 
