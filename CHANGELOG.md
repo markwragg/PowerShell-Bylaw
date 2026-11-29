@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## Unreleased
+## !Deploy 0.4.0-alpha
 
 * The module bundles every built-in role and every resource type's aliases, as of 2026-11-29: 995 roles and 1,531 types, up from a starter set of 8 and 6. Role names such as `Security Admin` work in `-Role` without `Update-BylawRoleCache`, real policies build without `Update-BylawAliasCache` or `-AllowUnknownAlias`, and `ConvertTo-Bylaw` writes role names and short field names. The refresh commands still get roles and types Azure has added since.
 * `ConvertTo-Bylaw` indents the hashtable in `-Parameters ([ordered]@{ ... })` as PSScriptAnalyzer expects, so converted files pass its consistent indentation rule.
