@@ -260,7 +260,7 @@ The language gaps the ALZ conversion found, then what gets in a new user's way.
 - Done in PR #18: BYL3090 as a warning; `Properties PolicyVersion` (ADR-0016); `KeyVaultSecret` (ADR-0043); `-EvaluationDelay` from a parameter; `Modify` on array elements, as Learn documents in preview (ADR-0024). Every ALZ policy definition and initiative now converts (149 and 44).
 - Done: the full built-in role map and alias snapshot are bundled (ADR-0008, ADR-0022), so real policies build without a refresh or `-AllowUnknownAlias`, and converted ALZ policies name their roles. Still to decide: how often they are refreshed, and whether a scheduled workflow does it, as for ALZ.
 - `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own.
-- Faster CI: tag the ALZ baseline test, so pull requests can run it once rather than on every OS, or separately.
+- Done: faster CI. The ALZ test is tagged `Alz` and runs once, in its own job beside the three-OS matrix (ADR-0042).
 
 ### Milestone 7: less Condition
 

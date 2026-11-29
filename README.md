@@ -933,6 +933,7 @@ Sandbox tests are slow and need Azure access, so they suit the rules that matter
 ./build/build.ps1 -Task Package        # build out/Bylaw
 ./build/build.ps1 -Task UpdateGolden   # regenerate the expected JSON after an intended output change
 ./build/build.ps1 -Task Test -Coverage # test, writing code coverage to out/coverage.xml
+./build/build.ps1 -Task Test -ExcludeTag Alz  # everything but the ALZ test, about 3 minutes quicker; -Tag Alz runs only it
 ./build/build.ps1 -Task Docs           # generate the wiki pages into out/wiki
 ./build/alz/Get-AlzCoverage.ps1        # convert the pinned ALZ copy, writing out/alz-coverage.md
 ./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline          # record results in tests/Alz/baseline.json and tests/Alz/converted
