@@ -290,10 +290,11 @@ function ConvertTo-BylawPositiveCondition {
     # empty array, where the pair is not exact: not(a[*] notEquals v) is "some element is v",
     # count(a[*] where a[*] equals v) greater 0, false for an empty array as the count is. On a
     # missing array a [*] condition is what its operator is on a missing field, so
-    # not(a[*] equals v) also holds when a doesn't exist: anyOf[ a exists false, count ]. Left alone: a field under two arrays, or under one inside another
-    # array's count (nested arrays), and the ordering operators, whose complements the comparison
-    # (ADR-0041) doesn't fold, and an array the snapshot lacks, which the language can't count
-    # (the input is then kept, for Condition). CountArrays: the arrays enclosing counts iterate.
+    # not(a[*] equals v) also holds when a doesn't exist: anyOf[ a exists false, count ].
+    # Left alone: a field under two arrays, or under one inside another array's count (nested
+    # arrays), the ordering operators, whose complements the comparison (ADR-0041) doesn't fold,
+    # and an array the snapshot lacks, which the language can't count (the input is then kept,
+    # for Condition). CountArrays: the arrays enclosing counts iterate.
     param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [object] $Snapshot, [string[]] $CountArrays = @())
 
     if ($Condition -isnot [System.Collections.IDictionary]) {
