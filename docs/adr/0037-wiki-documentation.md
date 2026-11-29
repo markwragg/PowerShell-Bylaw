@@ -42,7 +42,7 @@ Chosen option: "Generated pages pushed to the wiki by the release job".
 
 ### Links from diagnostics
 
-Added 2026-11-29, from "Later" below:
+Added 2026-11-29:
 
 * Each diagnostic has a `HelpUri`, its section on the wiki, such as `.../wiki/Diagnostics-BYL2xxx#byl2005`. It is on the diagnostic objects that `-PassThru` and `ConvertTo-Bylaw` return.
 * A failed build lists one line per error, as before, so the lines stay greppable. It then ends with "More about these codes:" and each code's link once, in the order the codes first appear, so 30 BYL1010 errors give one link. The exception's `HelpLink` is the first code's.
