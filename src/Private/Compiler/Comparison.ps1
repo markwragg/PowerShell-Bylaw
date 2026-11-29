@@ -390,13 +390,15 @@ function ConvertTo-BylawNormalForm {
     }
 
     # A field on a [*] path that no enclosing count iterates holds when every element passes, and
-    # for an empty or missing array: the same as counting the elements that break it and finding
-    # none. Folding notEquals into not(equals) is only right for one value, so the operator is
-    # kept as written until the field is a single element (ADR-0045).
+    # for an empty array: the same as counting the elements that break it and finding none. On a
+    # missing array it is what its operator is on a missing field (measured, ADR-0041): so for an
+    # operator that is false there, the array must also exist. Folding notEquals into not(equals)
+    # is only right for one value, so the operator is kept as written until the field is a single
+    # element (ADR-0045).
     if ($subjectKey -eq 'field') {
         $array = Get-BylawUncoveredArrayPath -Field ([string] (Get-BylawDictionaryValue -Dictionary $Condition -Key 'field')) -Context $Context
         if ($array) {
-            $quantified = @{ count = @{ field = $array; where = @{ not = $Condition } }; equals = 0 }
+            $quantified = Get-BylawArrayConditionForm -Condition $Condition -Array $array -Operator ([string] $operatorKeys[0]) -Value $value
             return ConvertTo-BylawNormalForm -Condition $quantified -Context $Context -Negate $Negate
         }
     }
@@ -527,6 +529,38 @@ function Get-BylawUncoveredArrayPath {
         return ''
     }
     $Field.Substring(0, $index + 3)
+}
+
+function Get-BylawArrayConditionForm {
+    # A condition on a [*] field outside a count of its array, as the count it means: no element
+    # breaks it, count(a[*] where not C) equals 0. That is true for an empty array, as C is, and
+    # for a missing one, where C is what its operator is on a missing field (measured 2026-11-29,
+    # build/verify-array-fields): true for notEquals, but false for equals, so then the array must
+    # also exist. Array is the [*] path, such as 'a[*]'.
+    param(
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Condition,
+        [Parameter(Mandatory)] [string] $Array,
+        [Parameter(Mandatory)] [string] $Operator,
+        [AllowNull()] [object] $Value
+    )
+
+    $none = [ordered]@{ count = [ordered]@{ field = $Array; where = [ordered]@{ not = $Condition } }; equals = 0 }
+    if (-not (Test-BylawConditionFalseOnMissing -Operator $Operator -Value $Value)) {
+        return $none
+    }
+    [ordered]@{ allOf = @([ordered]@{ field = $Array.Substring(0, $Array.Length - 3); exists = $true }, $none) }
+}
+
+function Test-BylawConditionFalseOnMissing {
+    # True when a field condition with this operator, as written in JSON, is false on a missing
+    # field (ADR-0004): equals, in, like and the others, exists true, greater and less.
+    param([Parameter(Mandatory)] [string] $Operator, [AllowNull()] [object] $Value)
+
+    $canonical = [BylawOperator]::Canonical($Operator)
+    if ($canonical -eq 'exists') {
+        return $(if ($Value -is [bool]) { $Value } else { [string] $Value -eq 'true' })
+    }
+    $null -ne $canonical -and $canonical -in $script:BylawFalseOnMissingOperators
 }
 
 function Resolve-BylawCountWhereText {
