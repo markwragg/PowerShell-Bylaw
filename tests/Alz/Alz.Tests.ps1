@@ -1,5 +1,6 @@
 # The Azure Landing Zones Library baseline (ADR-0042): every definition in the pinned copy converts
-# at least as well as baseline.json records, and every conversion is proven equivalent to its input.
+# at least as well as baseline.json records, every conversion is proven equivalent to its input, and
+# each converts to exactly the files committed under converted/.
 # After an intended change, run ./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline and review the diff.
 
 BeforeDiscovery {
@@ -39,5 +40,27 @@ Describe 'ALZ baseline' {
             throw "$File is now $($result.Status), better than its baseline, $Expected. Record it: ./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline."
         }
         $result.Status | Should -Be $Expected -Because "a definition must not convert worse than its baseline. $why"
+    }
+}
+
+Describe 'ALZ converted files' {
+    # The converted files are committed, so a change to what ConvertTo-Bylaw writes shows up in review
+    # even when every definition keeps its status (ADR-0042).
+    It '<File> converts to its committed files' -ForEach $Definitions {
+        $result = $Results[$File]
+        foreach ($entry in $result.Files.GetEnumerator()) {
+            $path = Join-Path $PSScriptRoot $entry.Key
+            Test-Path -LiteralPath $path | Should -BeTrue -Because "$($entry.Key) is what $File converts to; run ./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline"
+            [System.IO.File]::ReadAllText($path) | Should -BeExactly $entry.Value -Because "$($entry.Key) must be what $File converts to now; run ./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline and review the diff"
+        }
+    }
+
+    It 'has no committed files that the conversion no longer writes' {
+        $root = Join-Path $PSScriptRoot 'converted'
+        $expected = @($Results.Values | ForEach-Object { $_.Files.Keys }) | Sort-Object
+        $committed = @(if (Test-Path -LiteralPath $root) {
+                Get-ChildItem -LiteralPath $root -Recurse -File | ForEach-Object { [System.IO.Path]::GetRelativePath($PSScriptRoot, $_.FullName).Replace('\', '/') }
+            }) | Sort-Object
+        $committed | Should -Be $expected -Because 'tests/Alz/converted must hold exactly what the copy converts to; run ./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline'
     }
 }

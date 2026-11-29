@@ -812,7 +812,7 @@ The test suite converts a pinned copy of the [Azure Landing Zones Library](https
 - 149 of 149 policy definitions converted (21 with `Condition`)
 - 44 of 44 initiatives converted
 
-`Condition` holds what the language can't express yet. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+`Condition` holds what the language can't express yet. Every conversion is committed in [tests/Alz/converted](tests/Alz/converted), so you can read what real ALZ policies look like in Bylaw. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
 ## Building
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]
@@ -935,7 +935,7 @@ Sandbox tests are slow and need Azure access, so they suit the rules that matter
 ./build/build.ps1 -Task Test -Coverage # test, writing code coverage to out/coverage.xml
 ./build/build.ps1 -Task Docs           # generate the wiki pages into out/wiki
 ./build/alz/Get-AlzCoverage.ps1        # convert the pinned ALZ copy, writing out/alz-coverage.md
-./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline          # record improved results in tests/Alz/baseline.json
+./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline          # record results in tests/Alz/baseline.json and tests/Alz/converted
 ./build/alz/Update-AlzSnapshot.ps1 -Commit <sha>         # pin another ALZ commit, then update the baseline
 ```
 
