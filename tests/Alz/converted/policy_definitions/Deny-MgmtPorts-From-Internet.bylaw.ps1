@@ -67,35 +67,47 @@ Policy 'Deny-MgmtPorts-From-Internet' {
             }
         }
 
-        Require 'type, securityRules, access and 6 more are as required' {
+        Require 'type, securityRules, access and 5 more are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/networkSecurityGroups' -IfPresent
-                Count 'Microsoft.Network/networkSecurityGroups/securityRules[*]' -Where {
-                    Field access | Must -Be 'Allow'
-                    Field direction | Must -Be 'Inbound'
+                Each 'Microsoft.Network/networkSecurityGroups/securityRules[*]' {
                     AnyOf {
-                        Field destinationPortRange | Must -Be '*'
-                        Field destinationPortRange | Must -BeIn (Param Ports)
-                        Count -Value (Param Ports) -Name ports -Where {
-                            Arm '[if(and(not(empty(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange''))), contains(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange''),''-'')), and(lessOrEquals(int(first(split(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange''), ''-''))),int(current(''ports''))),greaterOrEquals(int(last(split(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange''), ''-''))),int(current(''ports'')))), ''false'')]' | Must -Be 'true'
-                        } | Must -BeGreaterThan 0
-                        Count -Value (Param Ports) -Name ports -Where {
-                            Count 'destinationPortRanges[*]' -Where {
-                                Arm '[if(and(not(empty(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]''))), contains(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]''),''-'')), and(lessOrEquals(int(first(split(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]''), ''-''))),int(current(''ports''))),greaterOrEquals(int(last(split(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]''), ''-''))),int(current(''ports'')))) , ''false'')]' | Must -Be 'true'
-                            } | Must -BeGreaterThan 0
-                        } | Must -BeGreaterThan 0
-                        Condition '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]", "notEquals": "*" } }'
-                        Condition '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]", "notIn": "[parameters(''ports'')]" } }'
+                        Field access | Must -Not -Be 'Allow'
+                        Field direction | Must -Not -Be 'Inbound'
+                        AllOf {
+                            Field destinationPortRange | Must -Not -Be '*'
+                            Field destinationPortRange | Must -Not -BeIn (Param Ports)
+                            Count -Value (Param Ports) -Name ports -Where {
+                                Arm '[if(and(not(empty(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange''))), contains(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange''),''-'')), and(lessOrEquals(int(first(split(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange''), ''-''))),int(current(''ports''))),greaterOrEquals(int(last(split(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange''), ''-''))),int(current(''ports'')))), ''false'')]' | Must -Be 'true'
+                            } | Must -BeLessOrEqual 0
+                            Count -Value (Param Ports) -Name ports -Where {
+                                Count 'destinationPortRanges[*]' -Where {
+                                    Arm '[if(and(not(empty(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]''))), contains(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]''),''-'')), and(lessOrEquals(int(first(split(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]''), ''-''))),int(current(''ports''))),greaterOrEquals(int(last(split(current(''Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]''), ''-''))),int(current(''ports'')))) , ''false'')]' | Must -Be 'true'
+                                } | Must -BeGreaterThan 0
+                            } | Must -BeLessOrEqual 0
+                            Each 'destinationPortRanges[*]' {
+                                Element | Must -Not -Be '*'
+                            }
+                            Each 'destinationPortRanges[*]' {
+                                Element | Must -Not -BeIn (Param Ports)
+                            }
+                        }
+                        AllOf {
+                            Field sourceAddressPrefix | Must -Not -Be '*'
+                            Field sourceAddressPrefix | Must -Not -Be 'Internet'
+                            Field sourceAddressPrefix | Must -Not -Be '0.0.0.0/0'
+                            Each 'sourceAddressPrefixes[*]' {
+                                Element | Must -Not -Be '*'
+                            }
+                            Each 'sourceAddressPrefixes[*]' {
+                                Element | Must -Not -Be 'Internet'
+                            }
+                            Each 'sourceAddressPrefixes[*]' {
+                                Element | Must -Not -Be '0.0.0.0/0'
+                            }
+                        }
                     }
-                    AnyOf {
-                        Field sourceAddressPrefix | Must -Be '*'
-                        Field sourceAddressPrefix | Must -Be 'Internet'
-                        Field sourceAddressPrefix | Must -Be '0.0.0.0/0'
-                        Condition '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes[*]", "notEquals": "*" } }'
-                        Condition '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes[*]", "notEquals": "Internet" } }'
-                        Condition '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes[*]", "notEquals": "0.0.0.0/0" } }'
-                    }
-                } | Must -BeLessOrEqual 0
+                }
             }
         }
     }

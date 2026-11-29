@@ -50,7 +50,7 @@ In order, as separate pull requests:
 1. **Fix the comparison** (ADR-0041). A field condition on a `[*]` path outside a count becomes a quantified form, "no element breaks it": the same normal form as `count(a[*] where not cond) equals 0`, so `a[*] notEquals v` is no longer taken as `not(a[*] equals v)`, and the two count forms compare equal. Tests: `a[*] notEquals v` and `not(a[*] equals v)` are different; `not(a[*] notEquals v)` and `count(a[*] where a[*] equals v) greater 0` are equivalent; the same inside a count's `where`. Done (ADR-0041, step 6).
 2. **Plain fields.** `ConvertTo-Bylaw` pushes a `not` around a single field condition into the complementary operator, then writes it as usual, for the equality operators and `exists`, whose complements the comparison folds; a `not` around an ordering operator stays `Condition`. Done: 3 of the 18.
 3. **`[*]` fields at the top level.** `not(a[*] cond)` becomes `Count a[*] -Where { <cond on the element, inverted> } | Must -BeGreaterThan 0`. A path with a property after `[*]`, such as `a[*].b`, uses `Field b` in `-Where`; one that ends in `[*]` uses `Element`. Only when the snapshot has the array, so the language can count it; otherwise the `not` is kept, for `Condition`. As a violation, the count is written as `Each` when its `-Where` is the language's own, as `ConvertTo-Bylaw` writes any such count. Done: 7 more.
-4. **Every `[*]` field condition**, at every array level, with or without `not`. See below. 5 of the 18, and 3 more conditions without a `not`.
+4. **Every `[*]` field condition**, at every array level, with or without `not`. See below. 5 of the 18, and 3 more conditions without a `not`. Done: all 8, leaving 9 `Condition`s in 5 policy definitions.
 
 After steps 1 to 3, ALZ's `Condition` count should fall from 27 to 17, and `Deny-MgmtPorts-From-Internet` from 10 to 5. After step 2 it was 24, in 9 policy definitions, and after step 3 it is 17, in 8. The 3 value counts wait for `Current` in `-Where`.
 
@@ -70,7 +70,7 @@ Amended 2026-11-29. Step 4 was planned as `[*]` fields inside a count's `where`,
 
 * `a[*] ... cond` becomes `count(a[*] where c') equals 0`, and `not(a[*] ... cond)` becomes `count(a[*] where c') greater 0`.
 * When `cond`'s operator is false on a missing field, such as `equals`, `in`, `like`, `contains` or `exists: true`, the rewrite also tests the array, since a missing array gives the operator's missing-field value while its count is 0 (ADR-0041 step 6). So `a[*] ... cond` becomes `allOf[ a exists true, count(...) equals 0 ]`, and `not(a[*] ... cond)` becomes `anyOf[ a exists false, count(...) greater 0 ]`, as step 3 already writes. For `notEquals`, `notIn` and the others that are true on a missing field, the count alone is exact.
-* The new count iterates `a[*]`, so inside its `where`, `c'` is rewritten again if its path has another `[*]`. That gives one count per array level, at the top level or inside another count's `where`.
+* The new count iterates `a[*]`. When the field has another `[*]` after it, as in `a[*].b[*]`, its `where` isn't `c'`: on one element of `a[*]` the condition is still about every element of `b[*]`, so the complementary operator would say "every one breaks it", not "some does". The `where` is `not(cond)` rewritten again, one level in, as `count(a[*].b[*] where c') greater 0`. That gives one count per array level, at the top level or inside another count's `where`.
 * As in steps 2 and 3, only the equality operators and `exists` are rewritten. The snapshot must have every array the rewrite counts, and the array itself where the guard tests it, so the language can name them. Otherwise the input is kept, for `Condition`, as written.
 * The result is written by the decompiler's existing forms. In a `Require`, a violation count is written as `Each` when its `where` is the language's own. Elsewhere it is written as `Count ... -Where { } | Must`, with `Field a | Must -Exist` beside it when there is a guard. A path ending in `[*]` uses `Element`, and one with a property after it uses `Field`. For example, the Private DNS condition is an `equals`, so it is guarded:
 
@@ -86,7 +86,7 @@ Count 'privateLinkServiceConnections[*]' -Where {
 
 **The language is unchanged.** A bare `[*]` field stays a compile error everywhere (BYL2005, ADR-0008 rule 6), including in `When` and `-Where`, where nothing is inverted. See the options below. BYL2005's suggested fix names the field after the array, so for a path ending in `[*]` it prints `Field  | Must`. That is fixed to `Element | Must`.
 
-**Expected result.** All 8 convert. The 2 in `Deploy-Private-DNS-Generic` use `equals`, so they are guarded. The other 6 use `notEquals` or `notIn`, so they are not. ALZ is then left with 9 `Condition`s in 5 policy definitions:
+**Result.** All 8 convert, as expected. The 2 in `Deploy-Private-DNS-Generic` use `equals`, so they are guarded. The other 6 use `notEquals` or `notIn`, so they are not. ALZ is then left with 9 `Condition`s in 5 policy definitions:
 
 * 3 need `Current` in a value count's `-Where` (Milestone 7).
 * 4 are `anyOf[ exists: false, notEquals ]`, a guard Bylaw never writes, since `notEquals` is already true on a missing field.

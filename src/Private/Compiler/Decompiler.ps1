@@ -283,18 +283,10 @@ function Repair-BylawDecompileCondition {
 }
 
 function ConvertTo-BylawPositiveCondition {
-    # A condition with each not around a single field condition written in a form the language
-    # can write (ADR-0045). On a single value, not(f equals v) is f notEquals v, and
-    # not(f exists true) is f exists false: each pair is exact, missing fields included
-    # (ADR-0004). A [*] field outside a count that iterates it is every element, true for an
-    # empty array, where the pair is not exact: not(a[*] notEquals v) is "some element is v",
-    # count(a[*] where a[*] equals v) greater 0, false for an empty array as the count is. On a
-    # missing array a [*] condition is what its operator is on a missing field, so
-    # not(a[*] equals v) also holds when a doesn't exist: anyOf[ a exists false, count ].
-    # Left alone: a field under two arrays, or under one inside another array's count (nested
-    # arrays), the ordering operators, whose complements the comparison (ADR-0041) doesn't fold,
-    # and an array the snapshot lacks, which the language can't count (the input is then kept,
-    # for Condition). CountArrays: the arrays enclosing counts iterate.
+    # A condition with each field condition that needs Condition written in a form the language
+    # can write (ADR-0045), where one is exact: a not around a single field, and a [*] field that
+    # no enclosing count iterates. See ConvertTo-BylawPositiveLeaf. CountArrays: the arrays
+    # enclosing counts iterate.
     param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [object] $Snapshot, [string[]] $CountArrays = @())
 
     if ($Condition -isnot [System.Collections.IDictionary]) {
@@ -302,35 +294,25 @@ function ConvertTo-BylawPositiveCondition {
     }
     $keys = @($Condition.Keys)
     if ($keys.Count -eq 1 -and [string] $keys[0] -eq 'not') {
-        $inner = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays
-        $leaf = Get-BylawLeafCondition -Condition $inner
-        $complement = $null
-        if ($null -ne $leaf -and $leaf.Subject -eq 'field') {
-            if ($leaf.Operator -eq 'exists' -and $leaf.Value -is [bool]) {
-                $complement = [ordered]@{ field = $leaf.Target; exists = -not $leaf.Value }
+        # The leaf under the not is rewritten with the not, not on its own first: not(a[*] cond) is
+        # one count, where not(count ...) would need Condition.
+        $leaf = Get-BylawLeafCondition -Condition $Condition[$keys[0]]
+        if ($null -ne $leaf) {
+            $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $true -Snapshot $Snapshot -CountArrays $CountArrays
+            if ($null -ne $rewritten) {
+                return $rewritten
             }
-            elseif ($leaf.Operator -in 'equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey') {
-                $complement = [ordered]@{ field = $leaf.Target; (Get-BylawInverseOperator -Operator $leaf.Operator) = $leaf.Value }
-            }
+            return , $Condition
         }
-        if ($null -ne $complement) {
-            $field = [string] $leaf.Target
-            $array = Get-BylawUncoveredArrayPath -Field $field -Context ([pscustomobject]@{ CountArrays = $CountArrays })
-            if (-not $array) {
-                return $complement
-            }
-            $arrayField = $array.Substring(0, $array.Length - 3)
-            if ($CountArrays.Count -eq 0 -and -not $field.Substring($array.Length).Contains('[*]') -and $Snapshot.FindAlias($array) -and $Snapshot.FindAlias($arrayField)) {
-                $some = [ordered]@{ count = [ordered]@{ field = $array; where = $complement }; greater = 0 }
-                # On a missing array, a [*] condition is what its operator is on a missing field, so
-                # the not of one that is false there holds: as does a missing array (ADR-0041).
-                if (-not (Test-BylawConditionFalseOnMissing -Operator $leaf.Operator -Value $leaf.Value)) {
-                    return $some
-                }
-                return [ordered]@{ anyOf = @([ordered]@{ field = $arrayField; exists = $false }, $some) }
-            }
+        $Condition[$keys[0]] = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays
+        return , $Condition
+    }
+    $leaf = Get-BylawLeafCondition -Condition $Condition
+    if ($null -ne $leaf) {
+        $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $false -Snapshot $Snapshot -CountArrays $CountArrays
+        if ($null -ne $rewritten) {
+            return $rewritten
         }
-        $Condition[$keys[0]] = $inner
         return , $Condition
     }
     foreach ($key in $keys) {
@@ -349,6 +331,78 @@ function ConvertTo-BylawPositiveCondition {
         }
     }
     , $Condition
+}
+
+function ConvertTo-BylawPositiveLeaf {
+    # A field condition, with a not around it when Negated, in a form the language can write; or
+    # $null to keep it as written (ADR-0045).
+    #
+    # On a single value, not(f equals v) is f notEquals v, and not(f exists true) is f exists
+    # false: each pair is exact, missing fields included (ADR-0004). Without a not, a single value
+    # needs no rewrite.
+    #
+    # A [*] field that no enclosing count iterates is every element of the array a[*]: true for an
+    # empty array, and on a missing one what its operator is on a missing field (ADR-0041 step 6).
+    # With c' the complement on the element:
+    #   a[*] cond       is count(a[*] where c') equals 0, and also a exists when cond's operator
+    #                   is false on a missing field: allOf[ a exists true, count ].
+    #   not(a[*] cond)  is count(a[*] where c') greater 0, or anyOf[ a exists false, count ] then.
+    # The count's where is rewritten again for the next [*], one count per array level, inside
+    # another count's where as at the top (step 4).
+    #
+    # Kept as written: the ordering operators, whose complements the comparison doesn't fold; an
+    # array, or the guard's field, the snapshot lacks, which the language can't name; and anything
+    # whose deeper levels can't all be rewritten.
+    param(
+        [Parameter(Mandatory)] [object] $Leaf,
+        [Parameter(Mandatory)] [bool] $Negated,
+        [Parameter(Mandatory)] [object] $Snapshot,
+        [string[]] $CountArrays = @()
+    )
+
+    if ($Leaf.Subject -ne 'field') {
+        return $null
+    }
+    $complement = if ($Leaf.Operator -eq 'exists' -and $Leaf.Value -is [bool]) {
+        [ordered]@{ field = $Leaf.Target; exists = -not $Leaf.Value }
+    }
+    elseif ($Leaf.Operator -in 'equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey') {
+        [ordered]@{ field = $Leaf.Target; (Get-BylawInverseOperator -Operator $Leaf.Operator) = $Leaf.Value }
+    }
+    if ($null -eq $complement) {
+        return $null
+    }
+    $array = Get-BylawUncoveredArrayPath -Field ([string] $Leaf.Target) -Context ([pscustomobject]@{ CountArrays = $CountArrays })
+    if (-not $array) {
+        if ($Negated) {
+            return $complement
+        }
+        return $null
+    }
+    $arrayField = $array.Substring(0, $array.Length - 3)
+    if (-not $Snapshot.FindAlias($array) -or -not $Snapshot.FindAlias($arrayField)) {
+        return $null
+    }
+    # The elements that break cond: not(cond) on one element of a[*]. When the field is under
+    # another array, that is still a [*] condition, so it is rewritten again, one level in: the
+    # complementary operator would be "every element breaks it", not "some does".
+    $where = ConvertTo-BylawPositiveLeaf -Leaf $Leaf -Negated $true -Snapshot $Snapshot -CountArrays (@($CountArrays) + $array)
+    if ($null -eq $where) {
+        return $null
+    }
+    $falseOnMissing = Test-BylawConditionFalseOnMissing -Operator $Leaf.Operator -Value $Leaf.Value
+    if ($Negated) {
+        $some = [ordered]@{ count = [ordered]@{ field = $array; where = $where }; greater = 0 }
+        if (-not $falseOnMissing) {
+            return $some
+        }
+        return [ordered]@{ anyOf = @([ordered]@{ field = $arrayField; exists = $false }, $some) }
+    }
+    $none = [ordered]@{ count = [ordered]@{ field = $array; where = $where }; equals = 0 }
+    if (-not $falseOnMissing) {
+        return $none
+    }
+    [ordered]@{ allOf = @([ordered]@{ field = $arrayField; exists = $true }, $none) }
 }
 
 function Test-BylawDecompileUnknownAlias {

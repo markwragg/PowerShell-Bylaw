@@ -50,17 +50,23 @@ Policy 'Deploy-Private-DNS-Generic' {
             Field location | Must -Be (Param Location)
         }
 
-        Require 'privateLinkServiceConnections, privateLinkServiceId and privateLinkServiceConnections.groupIds are as required' {
+        Require 'privateLinkServiceConnections, privateLinkServiceId and groupIds are as required' {
             Count 'privateLinkServiceConnections[*]' -Where {
                 Field privateLinkServiceId | Must -ContainText (Param ResourceType)
-                Condition '{ "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]" }'
+                Field groupIds | Must -Exist
+                Count 'groupIds[*]' -Where {
+                    Element | Must -Not -Be (Param GroupId)
+                } | Must -Be 0
             } | Must -BeLessThan 1
         }
 
-        Require 'manualPrivateLinkServiceConnections, privateLinkServiceId and manualPrivateLinkServiceConnections.groupIds are as required' {
+        Require 'manualPrivateLinkServiceConnections, privateLinkServiceId and groupIds are as required' {
             Count 'manualPrivateLinkServiceConnections[*]' -Where {
                 Field privateLinkServiceId | Must -ContainText (Param ResourceType)
-                Condition '{ "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].groupIds[*]" }'
+                Field groupIds | Must -Exist
+                Count 'groupIds[*]' -Where {
+                    Element | Must -Not -Be (Param GroupId)
+                } | Must -Be 0
             } | Must -BeLessThan 1
         }
     }

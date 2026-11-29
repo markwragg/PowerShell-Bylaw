@@ -250,11 +250,13 @@ function Get-BylawResolvedAlias {
     if (-not $AllowArrayField -and $withoutOwnArray.Contains('[*]')) {
         $arrayPath = $name.Substring(0, $name.IndexOf('[*]') + 3)
         $elementField = $name.Substring($name.IndexOf('[*]') + 3).TrimStart('.')
-        $hint = if ($IsArrayPath) {
+        # The element itself when the path ends at [*], and a field of it otherwise.
+        $subject = if ($elementField) { "Field $elementField" } else { 'Element' }
+        $hint = if ($IsArrayPath -or $elementField.Contains('[*]')) {
             'Nest one Each (or Count -Where) per array level instead.'
         }
         else {
-            "Wrap it in Each, e.g. Each $arrayPath { Field $elementField | Must ... }, or count the elements: Count $arrayPath -Where { Field $elementField | Must ... } | Must -BeGreaterThan 0 (ADR-0032)."
+            "Wrap it in Each, e.g. Each $arrayPath { $subject | Must ... }, or count the elements: Count $arrayPath -Where { $subject | Must ... } | Must -BeGreaterThan 0 (ADR-0032)."
         }
         Add-BylawResolutionDiagnostic -Context $Context -Code 'BYL2005' -Location $location -Message (
             "Field '$name' uses [*] outside Each. Azure evaluates a [*] field condition for every element, so it can't be inverted safely. $hint"
