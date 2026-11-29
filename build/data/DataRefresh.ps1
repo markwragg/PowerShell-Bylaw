@@ -1,0 +1,139 @@
+# The data refresh's comparisons and checks (ADR-0046), for build/data/Sync-BylawData.ps1 and its
+# tests. Dot-source it. The files compared are src/Data/roles.json (built-in role name -> GUID) and
+# src/Data/aliases.json (type -> aliases, each with its modifiable flag and data type). Their
+# generatedAt is left out: it changes every run, and a refresh with only a new date changes nothing.
+
+function Read-BylawDataFile {
+    param([Parameter(Mandatory)] [string] $Path)
+    [System.IO.File]::ReadAllText($Path) | ConvertFrom-Json -AsHashtable
+}
+
+function Compare-BylawRoleMap {
+    # Roles added and removed, by name, and renamed (the same GUID under another name) or re-pointed
+    # (the same name with another GUID). Each item has Name, Id and, for a rename or re-point, Was.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Old, [Parameter(Mandatory)] [System.Collections.IDictionary] $New)
+
+    $oldById = @{}
+    foreach ($name in $Old.Keys) { $oldById[[string] $Old[$name]] = $name }
+    $newById = @{}
+    foreach ($name in $New.Keys) { $newById[[string] $New[$name]] = $name }
+
+    $result = [pscustomobject]@{ Added = @(); Removed = @(); Renamed = @(); Repointed = @() }
+    foreach ($name in @($New.Keys | Sort-Object)) {
+        $id = [string] $New[$name]
+        if ($Old.Contains($name)) {
+            if ([string] $Old[$name] -ne $id) {
+                $result.Repointed += [pscustomobject]@{ Name = $name; Id = $id; Was = [string] $Old[$name] }
+            }
+        }
+        elseif ($oldById.ContainsKey($id)) {
+            $result.Renamed += [pscustomobject]@{ Name = $name; Id = $id; Was = $oldById[$id] }
+        }
+        else {
+            $result.Added += [pscustomobject]@{ Name = $name; Id = $id; Was = $null }
+        }
+    }
+    foreach ($name in @($Old.Keys | Sort-Object)) {
+        $id = [string] $Old[$name]
+        if (-not $New.Contains($name) -and -not $newById.ContainsKey($id)) {
+            $result.Removed += [pscustomobject]@{ Name = $name; Id = $id; Was = $null }
+        }
+    }
+    $result
+}
+
+function Compare-BylawAliasSnapshot {
+    # Types added and removed; aliases added and removed within types both have; and aliases whose
+    # metadata changed, such as the modifiable flag, with Before and After.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Old, [Parameter(Mandatory)] [System.Collections.IDictionary] $New)
+
+    $metadata = {
+        param($Value)
+        if ($Value -is [System.Collections.IDictionary] -and $Value.Count -gt 0) {
+            (@($Value.Keys | Sort-Object | ForEach-Object { "$_=$($Value[$_])" }) -join ', ')
+        }
+        else { '(none)' }
+    }
+    $result = [pscustomobject]@{ TypesAdded = @(); TypesRemoved = @(); AliasesAdded = @(); AliasesRemoved = @(); AliasesChanged = @() }
+    foreach ($type in @($New.Keys | Sort-Object)) {
+        if (-not $Old.Contains($type)) {
+            $result.TypesAdded += $type
+            continue
+        }
+        $oldAliases = $Old[$type]['aliases']
+        $newAliases = $New[$type]['aliases']
+        foreach ($alias in @($newAliases.Keys | Sort-Object)) {
+            if (-not $oldAliases.Contains($alias)) {
+                $result.AliasesAdded += $alias
+            }
+            else {
+                $before = & $metadata $oldAliases[$alias]
+                $after = & $metadata $newAliases[$alias]
+                if ($before -ne $after) {
+                    $result.AliasesChanged += [pscustomobject]@{ Alias = $alias; Before = $before; After = $after }
+                }
+            }
+        }
+        foreach ($alias in @($oldAliases.Keys | Sort-Object)) {
+            if (-not $newAliases.Contains($alias)) {
+                $result.AliasesRemoved += $alias
+            }
+        }
+    }
+    $result.TypesRemoved = @($Old.Keys | Where-Object { -not $New.Contains($_) } | Sort-Object)
+    $result
+}
+
+function Test-BylawDataChanged {
+    # True when either comparison found anything.
+    param([Parameter(Mandatory)] [object] $Roles, [Parameter(Mandatory)] [object] $Aliases)
+    foreach ($list in $Roles.Added, $Roles.Removed, $Roles.Renamed, $Roles.Repointed, $Aliases.TypesAdded, $Aliases.TypesRemoved, $Aliases.AliasesAdded, $Aliases.AliasesRemoved, $Aliases.AliasesChanged) {
+        if (@($list).Count -gt 0) {
+            return $true
+        }
+    }
+    $false
+}
+
+function Assert-BylawDataPrivate {
+    # Throws when a file holds any of the given IDs, such as the sandbox's tenant and subscription.
+    # The data is the same in every tenant, so one of them in it means something went wrong, and
+    # the refresh stops before anything is committed.
+    param([Parameter(Mandatory)] [string[]] $Path, [Parameter(Mandatory)] [AllowEmptyCollection()] [AllowEmptyString()] [AllowNull()] [string[]] $Id)
+
+    $ids = @($Id | Where-Object { $_ -and $_.Trim() } | Sort-Object -Unique)
+    foreach ($file in $Path) {
+        $text = [System.IO.File]::ReadAllText($file)
+        foreach ($value in $ids) {
+            if ($text.IndexOf($value, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                # The ID itself isn't repeated, so it can't reach a log.
+                throw "$([System.IO.Path]::GetFileName($file)) contains the signed-in tenant or subscription ID. Nothing was written to src/Data."
+            }
+        }
+    }
+}
+
+function Add-BylawDataList {
+    # A bulleted list under a heading, at most $Limit items, with 'and N more'.
+    param(
+        # The description has blank lines, which a mandatory string list would refuse.
+        [Parameter(Mandatory)] [AllowEmptyString()] [AllowEmptyCollection()] [System.Collections.Generic.List[string]] $Lines,
+        [Parameter(Mandatory)] [string] $Heading,
+        [AllowEmptyCollection()] [object[]] $Items = @(),
+        [scriptblock] $Format = { "``$_``" },
+        [int] $Limit = 50
+    )
+    $all = @($Items)
+    if ($all.Count -eq 0) {
+        return
+    }
+    $Lines.Add('')
+    $Lines.Add("$Heading ($($all.Count)):")
+    $Lines.Add('')
+    foreach ($item in $all | Select-Object -First $Limit) {
+        $Lines.Add("- $($item | ForEach-Object $Format)")
+    }
+    if ($all.Count -gt $Limit) {
+        $Lines.Add("- and $($all.Count - $Limit) more")
+    }
+}
