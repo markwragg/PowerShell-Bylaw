@@ -1,0 +1,53 @@
+# Converted from Deploy-Diagnostics-WVDWorkspace.alz_policy_definition.json by ConvertTo-Bylaw.
+Policy 'Deploy-Diagnostics-WVDWorkspace' {
+
+    Properties @{
+        DisplayName = '[Deprecated]: Deploy Diagnostic Settings for AVD Workspace to Log Analytics workspace'
+        Description = 'Deploys the diagnostic settings for AVD Workspace to stream to a Log Analytics workspace when any Workspace which is missing this diagnostic settings is created or updated. This policy is superseded by built-in initiative https://www.azadvertizer.net/azpolicyinitiativesadvertizer/0884adba-2312-4468-abeb-5422caed1038.html.'
+        Category    = 'Monitoring'
+        Deprecated  = $true
+        Version     = '1.1.1-deprecated'
+        Mode        = 'Indexed'
+        Metadata    = [ordered]@{ alzCloudEnvironments = @('AzureCloud', 'AzureChinaCloud', 'AzureUSGovernment'); source = 'https://github.com/Azure/Enterprise-Scale/' }
+    }
+
+    Parameter Effect @{
+        AllowedValues = @('DeployIfNotExists', 'Disabled')
+        Default       = 'DeployIfNotExists'
+        DisplayName   = 'Effect'
+        Description   = 'Enable or disable the execution of the policy'
+    }
+    Parameter LogAnalytics @{
+        Type        = 'String'
+        DisplayName = 'Log Analytics workspace'
+        Description = 'Select Log Analytics workspace from dropdown list. If this workspace is outside of the scope of the assignment you must manually grant ''Log Analytics Contributor'' permissions (or similar) to the policy assignment''s principal ID.'
+        Metadata    = [ordered]@{ strongType = 'omsWorkspace' }
+    }
+    Parameter LogsEnabled @{
+        AllowedValues = @('True', 'False')
+        Default       = 'True'
+        DisplayName   = 'Enable logs'
+        Description   = 'Whether to enable logs stream to the Log Analytics workspace - True or False'
+    }
+    Parameter ProfileName @{
+        Default     = 'setbypolicy'
+        DisplayName = 'Profile name'
+        Description = 'The diagnostic settings profile name'
+    }
+
+    Resource 'Microsoft.DesktopVirtualization/workspaces'
+
+    DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role '749f88d5-cbae-40b8-bcfc-e573ddc772fa', '92aaf0da-9dab-42b6-94a3-d43ce8d16293' -Name (Param ProfileName) -Effect (Param Effect) {
+        Require 'Requirement 1' {
+            Field logs.enabled | Must -Be 'true'
+            Field workspaceId | Must -Be (Param LogAnalytics)
+        }
+        Deployment -TemplateFile './templates/Deploy-Diagnostics-WVDWorkspace.json' -Parameters ([ordered]@{
+            location     = (Arm '[field(''location'')]')
+            logAnalytics = (Param LogAnalytics)
+            logsEnabled  = (Param LogsEnabled)
+            profileName  = (Param ProfileName)
+            resourceName = (Arm '[field(''name'')]')
+        })
+    }
+}

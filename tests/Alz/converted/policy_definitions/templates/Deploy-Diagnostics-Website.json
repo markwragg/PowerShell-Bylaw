@@ -1,0 +1,121 @@
+{
+  "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "outputs": {
+    "policy": {
+      "type": "string",
+      "value": "[concat(parameters('logAnalytics'), 'configured for diagnostic logs for ', ': ', parameters('resourceName'))]"
+    }
+  },
+  "parameters": {
+    "location": {
+      "type": "String"
+    },
+    "logAnalytics": {
+      "type": "String"
+    },
+    "logsEnabled": {
+      "type": "String"
+    },
+    "metricsEnabled": {
+      "type": "String"
+    },
+    "profileName": {
+      "type": "String"
+    },
+    "resourceName": {
+      "type": "String"
+    },
+    "serverFarmId": {
+      "type": "String"
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2017-05-01-preview",
+      "dependsOn": [],
+      "location": "[parameters('location')]",
+      "name": "[concat(parameters('resourceName'), '/', 'Microsoft.Insights/', parameters('profileName'))]",
+      "properties": {
+        "logs": "[if(startsWith(reference(parameters('serverFarmId'), '2021-03-01', 'Full').sku.tier, 'Premium'), variables('logs').premiumTierLogs, variables('logs').otherTierLogs)]",
+        "metrics": [
+          {
+            "category": "AllMetrics",
+            "enabled": "[parameters('metricsEnabled')]",
+            "retentionPolicy": {
+              "days": 0,
+              "enabled": false
+            },
+            "timeGrain": null
+          }
+        ],
+        "workspaceId": "[parameters('logAnalytics')]"
+      },
+      "type": "Microsoft.Web/sites/providers/diagnosticSettings"
+    }
+  ],
+  "variables": {
+    "logs": {
+      "otherTierLogs": [
+        {
+          "category": "AppServiceHTTPLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceConsoleLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceAppLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceAuditLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceIPSecAuditLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServicePlatformLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        }
+      ],
+      "premiumTierLogs": [
+        {
+          "category": "AppServiceAntivirusScanAuditLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceHTTPLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceConsoleLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceAppLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceFileAuditLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceAuditLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServiceIPSecAuditLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        },
+        {
+          "category": "AppServicePlatformLogs",
+          "enabled": "[parameters('logsEnabled')]"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "disableBgpPropagation": {
+      "type": "bool"
+    },
+    "requiredRoutes": {
+      "type": "array"
+    },
+    "routeTableName": {
+      "type": "string"
+    },
+    "vnetRegion": {
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2021-04-01",
+      "name": "routeTableDepl",
+      "properties": {
+        "mode": "Incremental",
+        "parameters": {
+          "disableBgpPropagation": {
+            "value": "[parameters('disableBgpPropagation')]"
+          },
+          "requiredRoutes": {
+            "value": "[parameters('requiredRoutes')]"
+          },
+          "routeTableName": {
+            "value": "[parameters('routeTableName')]"
+          },
+          "vnetRegion": {
+            "value": "[parameters('vnetRegion')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "disableBgpPropagation": {
+              "type": "bool"
+            },
+            "requiredRoutes": {
+              "type": "array"
+            },
+            "routeTableName": {
+              "type": "string"
+            },
+            "vnetRegion": {
+              "type": "string"
+            }
+          },
+          "resources": [
+            {
+              "apiVersion": "2021-02-01",
+              "location": "[[parameters('vnetRegion')]",
+              "name": "[[parameters('routeTableName')]",
+              "properties": {
+                "copy": "[variables('copyLoop')]",
+                "disableBgpRoutePropagation": "[[parameters('disableBgpPropagation')]"
+              },
+              "type": "Microsoft.Network/routeTables"
+            }
+          ]
+        }
+      },
+      "type": "Microsoft.Resources/deployments"
+    }
+  ],
+  "variables": {
+    "copyLoop": [
+      {
+        "count": "[[length(parameters('requiredRoutes'))]",
+        "input": {
+          "name": "[[concat('route-',copyIndex('routes'))]",
+          "properties": {
+            "addressPrefix": "[[split(parameters('requiredRoutes')[copyIndex('routes')], ';')[0]]",
+            "nextHopIpAddress": "[[if(equals(toLower(split(parameters('requiredRoutes')[copyIndex('routes')], ';')[1]),'virtualappliance'),split(parameters('requiredRoutes')[copyIndex('routes')], ';')[2], null())]",
+            "nextHopType": "[[split(parameters('requiredRoutes')[copyIndex('routes')], ';')[1]]"
+          }
+        },
+        "name": "routes"
+      }
+    ]
+  }
+}

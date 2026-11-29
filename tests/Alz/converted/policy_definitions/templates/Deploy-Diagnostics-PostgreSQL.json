@@ -1,0 +1,95 @@
+{
+  "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "outputs": {},
+  "parameters": {
+    "location": {
+      "type": "String"
+    },
+    "logAnalytics": {
+      "type": "String"
+    },
+    "logsEnabled": {
+      "type": "String"
+    },
+    "metricsEnabled": {
+      "type": "String"
+    },
+    "profileName": {
+      "type": "String"
+    },
+    "resourceName": {
+      "type": "String"
+    },
+    "resourceType": {
+      "type": "String"
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2021-05-01-preview",
+      "condition": "[startsWith(parameters('resourceType'),'Microsoft.DBforPostgreSQL/flexibleServers')]",
+      "dependsOn": [],
+      "location": "[parameters('location')]",
+      "name": "[concat(parameters('resourceName'), '/', 'Microsoft.Insights/', parameters('profileName'))]",
+      "properties": {
+        "logs": [
+          {
+            "category": "PostgreSQLLogs",
+            "enabled": "[parameters('logsEnabled')]"
+          }
+        ],
+        "metrics": [
+          {
+            "category": "AllMetrics",
+            "enabled": "[parameters('metricsEnabled')]",
+            "retentionPolicy": {
+              "days": 0,
+              "enabled": false
+            },
+            "timeGrain": null
+          }
+        ],
+        "workspaceId": "[parameters('logAnalytics')]"
+      },
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers/providers/diagnosticSettings"
+    },
+    {
+      "apiVersion": "2021-05-01-preview",
+      "condition": "[startsWith(parameters('resourceType'),'Microsoft.DBforPostgreSQL/servers')]",
+      "dependsOn": [],
+      "location": "[parameters('location')]",
+      "name": "[concat(parameters('resourceName'), '/', 'Microsoft.Insights/', parameters('profileName'))]",
+      "properties": {
+        "logs": [
+          {
+            "category": "PostgreSQLLogs",
+            "enabled": "[parameters('logsEnabled')]"
+          },
+          {
+            "category": "QueryStoreRuntimeStatistics",
+            "enabled": "[parameters('logsEnabled')]"
+          },
+          {
+            "category": "QueryStoreWaitStatistics",
+            "enabled": "[parameters('logsEnabled')]"
+          }
+        ],
+        "metrics": [
+          {
+            "category": "AllMetrics",
+            "enabled": "[parameters('metricsEnabled')]",
+            "retentionPolicy": {
+              "days": 0,
+              "enabled": false
+            },
+            "timeGrain": null
+          }
+        ],
+        "workspaceId": "[parameters('logAnalytics')]"
+      },
+      "type": "Microsoft.DBforPostgreSQL/servers/providers/diagnosticSettings"
+    }
+  ],
+  "variables": {}
+}

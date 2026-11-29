@@ -1,0 +1,69 @@
+{
+  "$schema": "http://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json",
+  "contentVersion": "1.0.0.0",
+  "outputs": {},
+  "parameters": {
+    "fwPolicy": {
+      "type": "object"
+    },
+    "fwPolicyRegion": {
+      "type": "String"
+    },
+    "rgName": {
+      "type": "String"
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2018-05-01",
+      "location": "[deployment().location]",
+      "name": "[parameters('rgName')]",
+      "properties": {},
+      "type": "Microsoft.Resources/resourceGroups"
+    },
+    {
+      "apiVersion": "2018-05-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/resourceGroups/', parameters('rgName'))]"
+      ],
+      "name": "fwpolicies",
+      "properties": {
+        "mode": "Incremental",
+        "template": {
+          "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json",
+          "contentVersion": "1.0.0.0",
+          "outputs": {},
+          "parameters": {},
+          "resources": [
+            {
+              "apiVersion": "2019-09-01",
+              "dependsOn": [],
+              "location": "[parameters('fwpolicy').location]",
+              "name": "[parameters('fwpolicy').firewallPolicyName]",
+              "properties": {},
+              "resources": [
+                {
+                  "apiVersion": "2019-09-01",
+                  "dependsOn": [
+                    "[resourceId('Microsoft.Network/firewallPolicies',parameters('fwpolicy').firewallPolicyName)]"
+                  ],
+                  "name": "[parameters('fwpolicy').ruleGroups.name]",
+                  "properties": {
+                    "priority": "[parameters('fwpolicy').ruleGroups.properties.priority]",
+                    "rules": "[parameters('fwpolicy').ruleGroups.properties.rules]"
+                  },
+                  "type": "ruleGroups"
+                }
+              ],
+              "tags": {},
+              "type": "Microsoft.Network/firewallPolicies"
+            }
+          ],
+          "variables": {}
+        }
+      },
+      "resourceGroup": "[parameters('rgName')]",
+      "type": "Microsoft.Resources/deployments"
+    }
+  ]
+}

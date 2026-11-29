@@ -1,0 +1,29 @@
+{
+  "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "outputs": {},
+  "parameters": {
+    "location": {
+      "type": "String"
+    },
+    "minimalTlsVersion": {
+      "type": "String"
+    },
+    "resourceName": {
+      "type": "String"
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2017-12-01",
+      "location": "[parameters('location')]",
+      "name": "[concat(parameters('resourceName'))]",
+      "properties": {
+        "minimalTlsVersion": "[parameters('minimalTlsVersion')]",
+        "sslEnforcement": "[if(equals(parameters('minimalTlsVersion'), 'TLSEnforcementDisabled'),'Disabled', 'Enabled')]"
+      },
+      "type": "Microsoft.DBforMySQL/servers"
+    }
+  ],
+  "variables": {}
+}

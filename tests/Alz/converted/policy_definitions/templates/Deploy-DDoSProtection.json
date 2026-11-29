@@ -1,0 +1,52 @@
+{
+  "$schema": "http://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json",
+  "contentVersion": "1.0.0.0",
+  "outputs": {},
+  "parameters": {
+    "ddosRegion": {
+      "type": "String"
+    },
+    "ddosname": {
+      "type": "String"
+    },
+    "rgName": {
+      "type": "String"
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2018-05-01",
+      "location": "[deployment().location]",
+      "name": "[parameters('rgName')]",
+      "properties": {},
+      "type": "Microsoft.Resources/resourceGroups"
+    },
+    {
+      "apiVersion": "2018-05-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/resourceGroups/', parameters('rgName'))]"
+      ],
+      "name": "ddosprotection",
+      "properties": {
+        "mode": "Incremental",
+        "template": {
+          "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json",
+          "contentVersion": "1.0.0.0",
+          "outputs": {},
+          "parameters": {},
+          "resources": [
+            {
+              "apiVersion": "2019-12-01",
+              "location": "[parameters('ddosRegion')]",
+              "name": "[parameters('ddosName')]",
+              "properties": {},
+              "type": "Microsoft.Network/ddosProtectionPlans"
+            }
+          ]
+        }
+      },
+      "resourceGroup": "[parameters('rgName')]",
+      "type": "Microsoft.Resources/deployments"
+    }
+  ]
+}

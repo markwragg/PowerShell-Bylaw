@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "outputs": {},
+  "parameters": {
+    "EnableNotification": {
+      "defaultValue": "",
+      "metadata": {
+        "description": "If notifications are enabled for this schedule (i.e. Enabled, Disabled)."
+      },
+      "type": "string"
+    },
+    "NotificationEmailRecipient": {
+      "defaultValue": "",
+      "metadata": {
+        "description": "Email address to be used for notification"
+      },
+      "type": "string"
+    },
+    "NotificationWebhookUrl": {
+      "defaultValue": "",
+      "metadata": {
+        "description": "A notification will be posted to the specified webhook endpoint when the auto-shutdown is about to happen."
+      },
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "time": {
+      "defaultValue": "",
+      "metadata": {
+        "description": "Daily Scheduled shutdown time. i.e. 2300 = 11:00 PM"
+      },
+      "type": "string"
+    },
+    "timeZoneId": {
+      "defaultValue": "",
+      "metadata": {
+        "description": "The time zone ID (e.g. Pacific Standard time)."
+      },
+      "type": "string"
+    },
+    "vmName": {
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2018-09-15",
+      "location": "[parameters('location')]",
+      "name": "[concat('shutdown-computevm-',parameters('vmName'))]",
+      "properties": {
+        "dailyRecurrence": {
+          "time": "[parameters('time')]"
+        },
+        "notificationSettings": {
+          "emailRecipient": "[parameters('NotificationEmailRecipient')]",
+          "notificationLocale": "en",
+          "status": "[parameters('EnableNotification')]",
+          "timeInMinutes": 30,
+          "webhookUrl": "[parameters('NotificationWebhookUrl')]"
+        },
+        "status": "Enabled",
+        "targetResourceId": "[resourceId('Microsoft.Compute/virtualMachines', parameters('vmName'))]",
+        "taskType": "ComputeVmShutdownTask",
+        "timeZoneId": "[parameters('timeZoneId')]"
+      },
+      "type": "Microsoft.DevTestLab/schedules"
+    }
+  ],
+  "variables": {}
+}
