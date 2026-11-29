@@ -24,6 +24,12 @@
 
 .EXAMPLE
     ./build/build.ps1 -Task Bootstrap, Analyze, Test
+
+.EXAMPLE
+    ./build/build.ps1 -Task Test -ExcludeTag Alz
+
+    Everything but the Azure Landing Zones Library test, which converts and proves about 200
+    definitions; run it on its own with -Tag Alz.
 #>
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Parameters are used inside nested functions via script scope; PSSA does not track that.')]
 [CmdletBinding()]
@@ -33,6 +39,12 @@ param(
 
     # Pester paths to run. Defaults to the whole tests folder.
     [string[]] $TestPath,
+
+    # Run only the tests with these Pester tags, such as Alz.
+    [string[]] $Tag,
+
+    # Skip the tests with these Pester tags. CI skips Alz on every OS and runs it once on its own.
+    [string[]] $ExcludeTag,
 
     # CI mode: NUnit test results in out/, non-zero exit code on failure.
     [switch] $CI,
@@ -106,6 +118,12 @@ function Invoke-Test {
     Import-PinnedModule -Name 'Pester'
     $configuration = New-PesterConfiguration
     $configuration.Run.Path = if ($TestPath) { $TestPath } else { Join-Path $repoRoot 'tests' }
+    if ($Tag) {
+        $configuration.Filter.Tag = $Tag
+    }
+    if ($ExcludeTag) {
+        $configuration.Filter.ExcludeTag = $ExcludeTag
+    }
     $configuration.Output.Verbosity = 'Detailed'
     if ($CI) {
         $null = New-Item -ItemType Directory -Path $outRoot -Force

@@ -267,7 +267,7 @@ The language gaps the ALZ conversion found, then what gets in a new user's way.
   - **Releases:** fresh data reaches users when it is released, so the data pull request is merged before a release, or a release can be made for the data alone.
   - A short ADR records the decision: refreshed weekly by OIDC against a sandbox, as opposed to by hand before releases.
 - `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own.
-- Faster CI: tag the ALZ baseline test, so pull requests can run it once rather than on every OS, or separately.
+- Done: faster CI. The ALZ test is tagged `Alz` and runs once, in its own job beside the three-OS matrix (ADR-0042).
 
 ### Milestone 7: less Condition
 

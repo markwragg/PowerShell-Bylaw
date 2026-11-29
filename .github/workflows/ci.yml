@@ -26,10 +26,11 @@ jobs:
         shell: pwsh
         run: $PSVersionTable
 
-      # Test runs last: in CI mode Pester exits the process with the failure count.
+      # Test runs last: in CI mode Pester exits the process with the failure count. The ALZ test
+      # converts and proves about 200 definitions; it runs once, in the alz job below.
       - name: Bootstrap, analyze, package and test
         shell: pwsh
-        run: ./build/build.ps1 -Task Bootstrap, Analyze, Package, Test -CI
+        run: ./build/build.ps1 -Task Bootstrap, Analyze, Package, Test -CI -ExcludeTag Alz
 
       - name: Upload test results
         if: always()
@@ -39,12 +40,32 @@ jobs:
           path: out/testResults.xml
           if-no-files-found: ignore
 
+  # The Azure Landing Zones Library baseline and converted files (ADR-0042), once, beside the
+  # matrix. Conversion gives the same result on every OS, which the golden comparison checks.
+  alz:
+    name: ALZ baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bootstrap and test
+        shell: pwsh
+        run: ./build/build.ps1 -Task Bootstrap, Test -CI -Tag Alz
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-alz
+          path: out/testResults.xml
+          if-no-files-found: ignore
+
   # On main only (a push, or a manual run on main): measure coverage for the README badge and,
   # when CHANGELOG.md has a "## !Deploy" line, publish to the PowerShell Gallery and create a
   # GitHub release (ADR-0036).
   release:
     name: Coverage and release
-    needs: test
+    needs: [test, alz]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
