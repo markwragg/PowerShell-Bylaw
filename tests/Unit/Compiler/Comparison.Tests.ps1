@@ -51,6 +51,22 @@ Describe 'Compare-BylawDefinition' {
                 Right = '{ "not": { "field": "a", "equals": "x" } }'
             }
             @{
+                # Every element passes is the same as no element breaking it (ADR-0045).
+                Case  = 'a [*] field condition and a count of the elements that break it, equal to 0'
+                Left  = '{ "field": "a[*].b", "equals": "x" }'
+                Right = '{ "count": { "field": "a[*]", "where": { "field": "a[*].b", "notEquals": "x" } }, "equals": 0 }'
+            }
+            @{
+                Case  = 'not a [*] field condition and a count of the elements that break it, over 0'
+                Left  = '{ "not": { "field": "a[*]", "notEquals": "*" } }'
+                Right = '{ "count": { "field": "a[*]", "where": { "field": "a[*]", "equals": "*" } }, "greater": 0 }'
+            }
+            @{
+                Case  = 'a [*] field of the element''s own array inside a count, and the nested count'
+                Left  = '{ "count": { "field": "a[*]", "where": { "field": "a[*].b[*]", "notEquals": "x" } }, "greater": 0 }'
+                Right = '{ "count": { "field": "a[*]", "where": { "not": { "count": { "field": "a[*].b[*]", "where": { "field": "a[*].b[*]", "equals": "x" } }, "greater": 0 } } }, "greater": 0 }'
+            }
+            @{
                 Case  = 'exists false and not exists true'
                 Left  = '{ "field": "a", "exists": false }'
                 Right = '{ "not": { "field": "a", "exists": "true" } }'
@@ -117,6 +133,8 @@ Describe 'Compare-BylawDefinition' {
             @{ Case = 'match in another case'; Left = '{ "field": "a", "match": "AB##" }'; Right = '{ "field": "a", "match": "ab##" }' }
             @{ Case = 'an ARM expression in another case'; Left = '{ "field": "a", "equals": "[parameters(''x'')]" }'; Right = '{ "field": "a", "equals": "[PARAMETERS(''x'')]" }' }
             @{ Case = 'a different count range'; Left = '{ "count": { "field": "a[*]" }, "greater": 0 }'; Right = '{ "count": { "field": "a[*]" }, "greater": 1 }' }
+            # On an array, "no element is x" isn't "not every element is x" (ADR-0045).
+            @{ Case = 'notEquals and not equals on a [*] field'; Left = '{ "field": "a[*]", "notEquals": "x" }'; Right = '{ "not": { "field": "a[*]", "equals": "x" } }' }
             @{
                 Case  = 'and instead of or'
                 Left  = '{ "allOf": [ { "field": "a", "equals": "1" }, { "field": "b", "equals": "2" } ] }'
