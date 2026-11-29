@@ -258,5 +258,12 @@ Describe 'Count (ADR-0032)' {
             $result = Invoke-NsgCompile -Requirements "Require 'r' { Field 'securityRules[*].access' | Must -Be 'Deny' }"
             Get-Message $result 'BYL2005' | Should -BeLike '*or count the elements: Count securityRules`[`*`] -Where { Field access | Must ... } | Must -BeGreaterThan 0*'
         }
+
+        It 'suggests Element for a [*] field that is the element itself (BYL2005)' {
+            $result = Invoke-NsgCompile -Requirements "Require 'r' { Field 'securityRules[*].destinationPortRanges[*]' | Must -Be '*' }"
+            Get-Message $result 'BYL2005' | Should -BeLike '*Nest one Each (or Count -Where) per array level instead.'
+            $result = Invoke-NsgCompile -Requirements "Require 'r' { Field 'securityRules[*]' | Must -Be '*' }"
+            Get-Message $result 'BYL2005' | Should -BeLike '*e.g. Each securityRules`[`*`] { Element | Must ... }, or count the elements: Count securityRules`[`*`] -Where { Element | Must ... }*'
+        }
     }
 }

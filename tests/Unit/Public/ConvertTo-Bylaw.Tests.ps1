@@ -38,7 +38,11 @@ BeforeAll {
         'not-array'              = Format-TestDefinition -Name 'not-array' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } }"
         'not-array-element'      = Format-TestDefinition -Name 'not-array-element' -Type "$nsg/securityRules" -If "{ ""not"": { ""field"": ""$nsg/securityRules/destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
         'not-array-nested'       = Format-TestDefinition -Name 'not-array-nested' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
-        'not-array-in-count'     = Format-TestDefinition -Name 'not-array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } } }, ""greater"": 0 }"
+        'array-equals'           = Format-TestDefinition -Name 'array-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }"
+        'array-not-equals'       = Format-TestDefinition -Name 'array-not-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""notEquals"": ""Inbound"" }"
+        'array-in-count'         = Format-TestDefinition -Name 'array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""equals"": ""*"" } }, ""greater"": 0 }"
+        'array-greater'          = Format-TestDefinition -Name 'array-greater' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].priority"", ""greater"": 100 }"
+        'not-array-in-count'     =Format-TestDefinition -Name 'not-array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } } }, ""greater"": 0 }"
         'any-type'               = Format-TestDefinition -Name 'any-type' -Type '' -If '{ "field": "location", "notIn": [ "westeurope", "northeurope" ] }'
         'when'                   = Format-TestDefinition -Name 'when' -If "{ ""allOf"": [ { ""field"": ""kind"", ""equals"": ""StorageV2"" }, { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" } ] }"
         'initiative'             = '{ "name": "initiative", "properties": { "displayName": "I", "parameters": { "tagName": { "type": "String", "defaultValue": "CostCenter" } }, "policyDefinitions": [ { "policyDefinitionReferenceId": "inherit", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": { "value": "[parameters(''tagName'')]" } }, "groupNames": [ "Tags" ] }, { "policyDefinitionReferenceId": "custom", "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name", "definitionVersion": "1.*.*" } ], "policyDefinitionGroups": [ { "name": "Tags", "displayName": "Tagging" } ] } }'
@@ -285,13 +289,29 @@ Describe 'ConvertTo-Bylaw' {
             $Results['not-array-element'].Script | Should -Not -BeLike '*Must -Exist*'
         }
 
-        It 'leaves not around a field in an array inside an array to Condition, as written: <Case>' -ForEach @(
-            @{ Case = 'not-array-nested' }
-            @{ Case = 'not-array-in-count' }
+        It 'writes a [*] field condition as a count, one per array level (ADR-0045 step 4): <Case>' -ForEach @(
+            # not(a[*].b[*] notEquals '*'), some range is '*': every range of every rule is not '*'.
+            @{ Case = 'not-array-nested'; Expected = "Each 'securityRules[*]' {*Each 'destinationPortRanges[*]' {*Element | Must -Not -Be '*'*}*}" }
+            @{ Case = 'not-array-in-count'; Expected = "Each 'securityRules[*]' {*Each 'destinationPortRanges[*]' {*Element | Must -Not -Be '*'*}*}" }
+            # a[*] equals is false on a missing array, so the array must exist (ADR-0041 step 6).
+            @{ Case = 'array-equals'; Expected = "When {*Field securityRules | Must -Exist*}*Count 'securityRules[*]' -Where {*Field direction | Must -Not -Be 'Inbound'*} | Must -Not -Be 0" }
+            @{ Case = 'array-not-equals'; Expected = "Count 'securityRules[*]' -Where {*Field direction | Must -Be 'Inbound'*} | Must -Not -Be 0" }
+            @{ Case = 'array-in-count'; Expected = "Each 'securityRules[*]' {*AnyOf {*Field destinationPortRanges | Must -Not -Exist*Count 'destinationPortRanges[*]' -Where {*Element | Must -Not -Be '*'*} | Must -Not -Be 0*}*}" }
         ) {
             $result = $Results[$Case]
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*$($Expected.Replace('[', '`[').Replace(']', '`]'))*"
+            $result.Script | Should -Not -BeLike '*Condition *'
+        }
+
+        It 'guards the array only for an operator that is false on a missing field' {
+            $Results['array-not-equals'].Script | Should -Not -BeLike '*Must -Exist*'
+        }
+
+        It 'leaves a [*] field condition with an ordering operator to Condition, as written' {
+            $result = $Results['array-greater']
             $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
-            $result.Script | Should -BeLike '*Condition *''{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules`[`*`].destinationPortRanges`[`*`]", "notEquals": "`*" } }''*'
+            $result.Script | Should -BeLike '*Condition -Violation ''{ "field": "Microsoft.Network/networkSecurityGroups/securityRules`[`*`].priority", "greater": 100 }''*'
         }
 
         It 'leaves not around a [*] field to Condition, as written, when the snapshot lacks the array' {
