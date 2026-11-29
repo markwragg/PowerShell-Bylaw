@@ -48,3 +48,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0042](0042-alz-coverage.md) | A pinned copy of the Azure Landing Zones Library is test data, with a coverage report and a regression baseline | Accepted |
 | [0043](0043-key-vault-secret.md) | A KeyVaultSecret keyword passes a Key Vault secret to a deployment template parameter | Accepted |
 | [0044](0044-caller-identity.md) | A Caller keyword tests the identity making the request | Proposed |
+| [0045](0045-negated-conditions.md) | ConvertTo-Bylaw rewrites negated conditions, rather than the language gaining a Not group | Proposed |
