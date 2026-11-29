@@ -93,6 +93,20 @@ Describe 'Diagnostics pages' {
         }
     }
 
+    It 'is where each diagnostic''s link points, on this module''s project wiki' {
+        # Build-Bylaw and ConvertTo-Bylaw write each code's HelpUri beside it (ADR-0037).
+        $module = Get-Module -Name Bylaw
+        $wiki = & $module { [BylawDiagnostic]::WikiUrl }
+        $wiki | Should -Be "$($module.PrivateData.PSData.ProjectUri)/wiki"
+        foreach ($range in @($Pages | Where-Object { $_ -like 'Diagnostics-BYL*' })) {
+            $page = Get-Page $range
+            foreach ($code in [regex]::Matches($page, '(?m)^## (BYL\d{4})$') | ForEach-Object { $_.Groups[1].Value }) {
+                $uri = & $module { param($Code) [BylawDiagnostic]::GetHelpUri($Code) } $code
+                $uri | Should -Be "$wiki/$range#$($code.ToLowerInvariant())" -Because "$code is in $range.md"
+            }
+        }
+    }
+
     It 'has a section for every code in <_>, linked from its table' -ForEach @('BYL1xxx', 'BYL2xxx', 'BYL3xxx', 'BYL4xxx', 'BYL5xxx') {
         $page = Get-Page "Diagnostics-$_"
         $codes = [regex]::Matches($page, '(?m)^## (BYL\d{4})$') | ForEach-Object { $_.Groups[1].Value }

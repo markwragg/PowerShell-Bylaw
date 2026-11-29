@@ -100,7 +100,7 @@ function ConvertTo-Bylaw {
         foreach ($item in @($Path | Where-Object { $_ })) {
             $resolved = @(Resolve-Path -Path $item -ErrorAction SilentlyContinue)
             if ($resolved.Count -eq 0) {
-                Write-Error -Message "BYL5040: Path '$item' was not found." -Category ObjectNotFound
+                Write-Error -Message (Add-BylawHelpLink -Text "BYL5040: Path '$item' was not found." -Code 'BYL5040') -Category ObjectNotFound
                 continue
             }
             foreach ($entry in $resolved) {
@@ -132,11 +132,13 @@ function ConvertTo-Bylaw {
             # as a non-terminating error, the other definitions still convert.
             foreach ($diagnostic in $result.Diagnostics) {
                 if ($diagnostic.Severity -eq [BylawSeverity]::Error) {
-                    $record = [System.Management.Automation.ErrorRecord]::new([System.InvalidOperationException]::new([string] $diagnostic), "Bylaw$($diagnostic.Code)", [System.Management.Automation.ErrorCategory]::InvalidData, $result.Source)
+                    $exception = [System.InvalidOperationException]::new((Add-BylawHelpLink -Text ([string] $diagnostic) -Code $diagnostic.Code))
+                    $exception.HelpLink = $diagnostic.HelpUri
+                    $record = [System.Management.Automation.ErrorRecord]::new($exception, "Bylaw$($diagnostic.Code)", [System.Management.Automation.ErrorCategory]::InvalidData, $result.Source)
                     $PSCmdlet.WriteError($record)
                 }
                 else {
-                    Write-Warning ([string] $diagnostic)
+                    Write-Warning (Add-BylawHelpLink -Text ([string] $diagnostic) -Code $diagnostic.Code)
                 }
             }
             if ($OutputPath -and $result.Status -ne 'Failed') {
@@ -145,7 +147,7 @@ function ConvertTo-Bylaw {
                 # The script and its templates are written together, or not at all.
                 $existing = @(@($file) + @($result.Templates.Keys | ForEach-Object { Join-Path $folder $_ }) | Where-Object { Test-Path -LiteralPath $_ })
                 if ($existing.Count -gt 0 -and -not $Force) {
-                    Write-Warning "$($existing[0]) BYL6006: The file already exists, so $($result.Name) wasn't written. Use -Force to replace it."
+                    Write-Warning (Add-BylawHelpLink -Text "$($existing[0]) BYL6006: The file already exists, so $($result.Name) wasn't written. Use -Force to replace it." -Code 'BYL6006')
                 }
                 elseif ($PSCmdlet.ShouldProcess($file, 'Write converted policy')) {
                     $null = New-Item -ItemType Directory -Path $folder -Force

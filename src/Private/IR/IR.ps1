@@ -916,6 +916,11 @@ class BylawDiagnostic {
     [string] $Code
     [string] $Message
     [BylawSourceLocation] $Location
+    # The code's section in the diagnostics pages on the wiki (ADR-0037), which explain it and how
+    # to fix it, e.g. .../wiki/Diagnostics-BYL2xxx#byl2005.
+    [string] $HelpUri
+
+    static [string] $WikiUrl = 'https://github.com/markwragg/PowerShell-Bylaw/wiki'
 
     BylawDiagnostic() {}
 
@@ -924,6 +929,15 @@ class BylawDiagnostic {
         $this.Code = $code
         $this.Message = $message
         $this.Location = $location
+        $this.HelpUri = [BylawDiagnostic]::GetHelpUri($code)
+    }
+
+    static [string] GetHelpUri([string] $code) {
+        # The page is named after the code's range, BYL2xxx, and the section after the code.
+        if ($code -cnotmatch '^BYL\d{4}$') {
+            return ''
+        }
+        return '{0}/Diagnostics-{1}xxx#{2}' -f [BylawDiagnostic]::WikiUrl, $code.Substring(0, 4), $code.ToLowerInvariant()
     }
 
     [string] ToString() {

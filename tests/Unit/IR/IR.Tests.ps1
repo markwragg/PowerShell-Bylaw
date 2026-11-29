@@ -6,6 +6,23 @@ AfterAll {
     Remove-Module -Name Bylaw -Force -ErrorAction SilentlyContinue
 }
 
+Describe 'BylawDiagnostic' {
+    It 'links its code''s section in the diagnostics pages on the wiki (ADR-0037)' {
+        InModuleScope Bylaw {
+            $diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL2005', 'm', $null)
+            $diagnostic.HelpUri | Should -Be 'https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2005'
+            $diagnostic.ToString() | Should -Not -BeLike '*https*' -Because 'the line stays one diagnostic, greppable; the link is written beside it'
+        }
+    }
+
+    It 'has no link for something that isn''t a code' {
+        InModuleScope Bylaw {
+            [BylawDiagnostic]::GetHelpUri('BylawSomething') | Should -BeNullOrEmpty
+            [BylawDiagnostic]::GetHelpUri('byl2005') | Should -BeNullOrEmpty
+        }
+    }
+}
+
 Describe 'BylawSourceLocation' {
     It 'formats as file:line [Keyword]' {
         InModuleScope Bylaw {
