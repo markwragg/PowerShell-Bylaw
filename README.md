@@ -810,7 +810,7 @@ Policy 'storage-deny-public-network-access' {
 
 The test suite converts a pinned copy of the [Azure Landing Zones Library](https://github.com/Azure/Azure-Landing-Zones-Library), at `3ac1ed6` (2026-11-21), and fails if any definition converts worse than its recorded baseline ([ADR-0042](docs/adr/0042-alz-coverage.md)). Every conversion is proven:
 
-- 149 of 149 policy definitions converted (11 with `Condition`)
+- 149 of 149 policy definitions converted (9 with `Condition`)
 - 44 of 44 initiatives converted
 
 `Condition` holds what the language can't express yet. Every conversion is committed in [tests/Alz/converted](tests/Alz/converted), so you can read what real ALZ policies look like in Bylaw. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.

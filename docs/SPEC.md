@@ -271,9 +271,14 @@ The language gaps the ALZ conversion found, then what gets in a new user's way.
 
 ### Milestone 7: less Condition
 
-ALZ still needs `Condition` for 27 conditions in 11 policy definitions (2026-11-29, with the full alias snapshot; it was 43 in 21 with the small one). Each pattern below is something the language should say itself. The coverage report (ADR-0042) measures progress; the target is to halve the count.
+ALZ still needs `Condition` for 24 conditions in 9 policy definitions (2026-11-29; it was 27 in 11 before the first `not` rewrite, and 43 in 21 with the small alias snapshot). Each pattern below is something the language should say itself. The coverage report (ADR-0042) measures progress; the target is to halve the 27.
 
-- A `Not { }` group, or `-Not` on `AnyOf` and `AllOf`: 18 conditions, 11 of them in `Deny-MgmtPorts-From-Internet`.
+- `not` around a condition, 18 of the 27 in four steps (ADR-0045): rewritten by `ConvertTo-Bylaw` into what the language already writes, rather than a `Not { }` group.
+  - Done: the comparison treats a `[*]` field outside a count as "every element", so the rewrites are proven soundly.
+  - Done: `not` around a plain field becomes the complementary operator: 3 conditions.
+  - Next: `not` around a top-level `[*]` field becomes a `Count ... | Must -BeGreaterThan 0`: 7 conditions, 5 of them in `Deny-MgmtPorts-From-Internet`.
+  - With `Current` in a value count's `-Where`, below: `not` around a value count, 3 conditions.
+  - With nested arrays, below: `[*]` fields inside another count's `-Where`, 5 conditions.
 - Counts compared with values other than 0, and `[*]` fields inside a count's `-Where`, for arrays inside array elements: 3 conditions with the full snapshot (about 20 with the small one, where unknown aliases forced `Condition`).
 - `Current` inside the `-Where` of a value count, as in ALZ's mandatory-tag policies.
 - `Append` on `x[*].property`, which Learn's array table documents, as `Modify` now allows.
