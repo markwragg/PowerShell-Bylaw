@@ -26,11 +26,11 @@ Policy 'Deny-MachineLearning-Compute-VmSize' {
     Resource 'Microsoft.MachineLearningServices/workspaces/computes' {
 
         When {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/computeType' -AllowUnknownAlias | Must -BeIn @('AmlCompute', 'ComputeInstance')
+            Field computeType | Must -BeIn @('AmlCompute', 'ComputeInstance')
         }
 
-        Require 'Microsoft.MachineLearningServices/workspaces/computes/vmSize'' is one of (Param AllowedVmSizes)' {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/vmSize' -AllowUnknownAlias | Must -BeIn (Param AllowedVmSizes)
+        Require 'vmSize is one of the AllowedVmSizes parameter' {
+            Field vmSize | Must -BeIn (Param AllowedVmSizes)
         }
     }
 

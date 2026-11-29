@@ -19,12 +19,12 @@ Policy 'Deny-MachineLearning-HbiWorkspace' {
 
     Resource 'Microsoft.MachineLearningServices/workspaces' {
 
-        Require 'Microsoft.MachineLearningServices/workspaces/hbiWorkspace'' exists' {
-            Field 'Microsoft.MachineLearningServices/workspaces/hbiWorkspace' -AllowUnknownAlias | Must -Exist
+        Require 'hbiWorkspace exists' {
+            Field hbiWorkspace | Must -Exist
         }
 
-        Require 'Microsoft.MachineLearningServices/workspaces/hbiWorkspace'' is $true' {
-            Field 'Microsoft.MachineLearningServices/workspaces/hbiWorkspace' -AllowUnknownAlias | Must -Be $true
+        Require 'hbiWorkspace is true' {
+            Field hbiWorkspace | Must -Be $true
         }
     }
 

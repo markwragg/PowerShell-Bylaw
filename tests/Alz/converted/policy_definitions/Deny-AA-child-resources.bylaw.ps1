@@ -19,7 +19,7 @@ Policy 'Deny-AA-child-resources' {
 
     Resource * {
 
-        Require 'Requirement 1' {
+        Require 'type is not one of 6 values' {
             Field type | Must -Not -BeIn @('Microsoft.Automation/automationAccounts/runbooks', 'Microsoft.Automation/automationAccounts/variables', 'Microsoft.Automation/automationAccounts/modules', 'Microsoft.Automation/automationAccounts/credentials', 'Microsoft.Automation/automationAccounts/connections', 'Microsoft.Automation/automationAccounts/certificates') -IfPresent
         }
     }

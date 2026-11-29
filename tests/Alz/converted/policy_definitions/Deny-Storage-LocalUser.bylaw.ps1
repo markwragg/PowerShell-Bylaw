@@ -23,7 +23,7 @@ Policy 'Deny-Storage-LocalUser' {
             Field isLocalUserEnabled | Must -Exist
         }
 
-        Require 'isLocalUserEnabled is $false' {
+        Require 'isLocalUserEnabled is false' {
             Field isLocalUserEnabled | Must -Be $false
         }
     }

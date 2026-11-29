@@ -25,12 +25,12 @@ Policy 'Deny-Redis-http' {
 
     Resource 'Microsoft.Cache/redis' {
 
-        Require 'Microsoft.Cache/Redis/enableNonSslPort'' is not true' {
-            Field 'Microsoft.Cache/Redis/enableNonSslPort' -AllowUnknownAlias | Must -Not -Be 'true' -IfPresent
+        Require 'enableNonSslPort is not true' {
+            Field enableNonSslPort | Must -Not -Be 'true' -IfPresent
         }
 
-        Require 'Microsoft.Cache/Redis/minimumTlsVersion'' is at least (Param MinimumTlsVersion)' {
-            Field 'Microsoft.Cache/Redis/minimumTlsVersion' -AllowUnknownAlias | Must -BeGreaterOrEqual (Param MinimumTlsVersion) -IfPresent
+        Require 'minimumTlsVersion is at least the MinimumTlsVersion parameter' {
+            Field minimumTlsVersion | Must -BeGreaterOrEqual (Param MinimumTlsVersion) -IfPresent
         }
     }
 

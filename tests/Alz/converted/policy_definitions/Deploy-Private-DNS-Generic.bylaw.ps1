@@ -50,12 +50,18 @@ Policy 'Deploy-Private-DNS-Generic' {
             Field location | Must -Be (Param Location)
         }
 
-        Require 'Requirement 1' {
-            Condition -Violation '{ "count": { "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*]", "where": { "allOf": [ { "contains": "[parameters(''resourceType'')]", "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].privateLinkServiceId" }, { "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]" } ] } }, "greaterOrEquals": 1 }'
+        Require 'privateLinkServiceConnections, privateLinkServiceId and privateLinkServiceConnections.groupIds are as required' {
+            Count 'privateLinkServiceConnections[*]' -Where {
+                Field privateLinkServiceId | Must -ContainText (Param ResourceType)
+                Condition '{ "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]" }'
+            } | Must -BeLessThan 1
         }
 
-        Require 'Requirement 2' {
-            Condition -Violation '{ "count": { "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*]", "where": { "allOf": [ { "contains": "[parameters(''resourceType'')]", "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].privateLinkServiceId" }, { "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].groupIds[*]" } ] } }, "greaterOrEquals": 1 }'
+        Require 'manualPrivateLinkServiceConnections, privateLinkServiceId and manualPrivateLinkServiceConnections.groupIds are as required' {
+            Count 'manualPrivateLinkServiceConnections[*]' -Where {
+                Field privateLinkServiceId | Must -ContainText (Param ResourceType)
+                Condition '{ "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].groupIds[*]" }'
+            } | Must -BeLessThan 1
         }
     }
 

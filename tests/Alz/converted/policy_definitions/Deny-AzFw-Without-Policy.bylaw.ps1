@@ -19,8 +19,8 @@ Policy 'Deny-AzFw-Without-Policy' {
 
     Resource 'Microsoft.Network/azureFirewalls' {
 
-        Require 'Microsoft.Network/azureFirewalls/firewallPolicy.id'' exists' {
-            Field 'Microsoft.Network/azureFirewalls/firewallPolicy.id' -AllowUnknownAlias | Must -Exist
+        Require 'firewallPolicy.id exists' {
+            Field firewallPolicy.id | Must -Exist
         }
     }
 

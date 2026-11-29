@@ -19,14 +19,14 @@ Policy 'Deploy-LogicApp-TLS' {
 
     Resource 'Microsoft.Web/sites' {
 
-        Require 'kind does not satisfy: contains workflowapp' {
+        Require 'kind does not contain workflowapp' {
             Field kind | Must -Not -ContainText 'workflowapp' -IfPresent
         }
     }
 
-    DeployIfNotExists 'Microsoft.Web/sites/config' -Role 'de139f84-1756-47ae-9be6-808fbbe84772' -Name 'web' -Effect (Param Effect) {
-        Require 'Microsoft.Web/sites/config/minTlsVersion'' is 1.2' {
-            Field 'Microsoft.Web/sites/config/minTlsVersion' -AllowUnknownAlias | Must -Be '1.2'
+    DeployIfNotExists 'Microsoft.Web/sites/config' -Role 'Website Contributor' -Name 'web' -Effect (Param Effect) {
+        Require 'minTlsVersion is 1.2' {
+            Field minTlsVersion | Must -Be '1.2'
         }
         Deployment -TemplateFile './templates/Deploy-LogicApp-TLS.json' -Parameters ([ordered]@{
                 siteName = (Arm '[field(''name'')]')

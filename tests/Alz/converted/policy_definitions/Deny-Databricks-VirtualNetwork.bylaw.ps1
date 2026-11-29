@@ -19,16 +19,16 @@ Policy 'Deny-Databricks-VirtualNetwork' {
 
     Resource 'Microsoft.Databricks/workspaces' {
 
-        Require 'Microsoft.DataBricks/workspaces/parameters.customVirtualNetworkId.value'' exists' {
-            Field 'Microsoft.DataBricks/workspaces/parameters.customVirtualNetworkId.value' -AllowUnknownAlias | Must -Exist
+        Require 'parameters.customVirtualNetworkId.value exists' {
+            Field parameters.customVirtualNetworkId.value | Must -Exist
         }
 
-        Require 'Microsoft.DataBricks/workspaces/parameters.customPublicSubnetName.value'' exists' {
-            Field 'Microsoft.DataBricks/workspaces/parameters.customPublicSubnetName.value' -AllowUnknownAlias | Must -Exist
+        Require 'parameters.customPublicSubnetName.value exists' {
+            Field parameters.customPublicSubnetName.value | Must -Exist
         }
 
-        Require 'Microsoft.DataBricks/workspaces/parameters.customPrivateSubnetName.value'' exists' {
-            Field 'Microsoft.DataBricks/workspaces/parameters.customPrivateSubnetName.value' -AllowUnknownAlias | Must -Exist
+        Require 'parameters.customPrivateSubnetName.value exists' {
+            Field parameters.customPrivateSubnetName.value | Must -Exist
         }
     }
 

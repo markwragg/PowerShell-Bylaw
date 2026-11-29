@@ -19,12 +19,12 @@ Policy 'Append-Redis-disableNonSslPort' {
 
     Resource 'Microsoft.Cache/redis' {
 
-        Require 'Microsoft.Cache/Redis/enableNonSslPort'' is not true' {
-            Field 'Microsoft.Cache/Redis/enableNonSslPort' -AllowUnknownAlias | Must -Not -Be 'true' -IfPresent
+        Require 'enableNonSslPort is not true' {
+            Field enableNonSslPort | Must -Not -Be 'true' -IfPresent
         }
     }
 
     Append -Effect (Param Effect) {
-        Field 'Microsoft.Cache/Redis/enableNonSslPort' -AllowUnknownAlias | Add $false
+        Field enableNonSslPort | Add $false
     }
 }

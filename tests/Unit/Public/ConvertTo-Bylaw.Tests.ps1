@@ -39,7 +39,7 @@ BeforeAll {
         'exists-string'          = Format-TestDefinition -Name 'exists-string' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""exists"": ""false"" }"
         'type-parameter'         = Format-TestDefinition -Name 'type-parameter' -Type '' -Parameters '"resourceType": { "type": "String", "defaultValue": "Microsoft.Storage/storageAccounts" }' -If '{ "allOf": [ { "field": "type", "equals": "[parameters(''resourceType'')]" }, { "field": "location", "notEquals": "global" } ] }'
         'parameter-casing'       = Format-TestDefinition -Name 'parameter-casing' -Parameters '"tlsVersion": { "type": "String", "defaultValue": "TLS1_2" }' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""[parameters('TLSVersion')]"" }"
-        'unknown-in-condition'   = Format-TestDefinition -Name 'unknown-in-condition' -Type '' -If '{ "not": { "field": "Microsoft.Network/virtualNetworks/subnets[*].name", "like": "snet-*" } }'
+        'unknown-in-condition'   = Format-TestDefinition -Name 'unknown-in-condition' -Type '' -If '{ "not": { "field": "Microsoft.Contoso/widgets/parts[*].name", "like": "snet-*" } }'
         'top-level-version'      = (Format-TestDefinition -Name 'top-level-version' -If '{ "field": "location", "notEquals": "global" }').Replace('"mode": "Indexed",', '"mode": "Indexed", "version": "1.0.0",')
         'same-type-name'         = Format-TestDefinition -Name 'same-type-name' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Storage/storageAccounts", "name": "current", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] } } } }' -If '{ "field": "location", "notEquals": "global" }'
         'deployment-reference'   = Format-TestDefinition -Name 'deployment-reference' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "parameters": { "password": { "type": "securestring" } }, "resources": [] }, "parameters": { "password": { "reference": { "keyVault": { "id": "x" }, "secretName": "s" } } } } } }' -If '{ "field": "location", "notEquals": "global" }'
@@ -215,6 +215,30 @@ Describe 'ConvertTo-Bylaw' {
 
         It 'names a Require from its statement' {
             $Results['if-present-be'].Script | Should -BeLike "*Require 'minimumTlsVersion is TLS1_2' {*"
+        }
+
+        It 'names a Require from <Case>' -ForEach @(
+            # -ForEach data is built at discovery, before BeforeAll sets $storage and $nsg.
+            @{ Case = 'a list, counted'; If = '{ "field": "location", "notIn": [ "westeurope", "northeurope", "uksouth" ] }'; Name = 'location is one of 3 values'; Type = 'Microsoft.Storage/storageAccounts' }
+            @{ Case = 'the fields it tests, when its statements are not plain field tests'; If = '{ "count": { "field": "Microsoft.Network/networkSecurityGroups/securityRules[*]", "where": { "field": "Microsoft.Network/networkSecurityGroups/securityRules[*].access", "equals": "Allow" } }, "greater": 0 }'; Name = 'securityRules and access are as required'; Type = 'Microsoft.Network/networkSecurityGroups' }
+        ) {
+            $result = Format-TestDefinition -Name 'require-name' -Type $Type -If $If | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Not -Be 'Failed' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Require '$Name' {*"
+        }
+
+        It 'names a Require from each of its statements, joined' {
+            # An existence condition's allOf is one Require with several statements.
+            $existence = '{ "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, { "field": "Microsoft.Compute/virtualMachines/extensions/type", "equals": "IaaSAntimalware" } ] }'
+            $json = Format-TestDefinition -Name 'require-joined' -Type 'Microsoft.Compute/virtualMachines' -Effect "`"AuditIfNotExists`", `"details`": { `"type`": `"Microsoft.Compute/virtualMachines/extensions`", `"existenceCondition`": $existence }" -If '{ "field": "location", "notEquals": "global" }'
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Require 'publisher is Microsoft.Azure.Security and type is IaaSAntimalware' {*"
+        }
+
+        It 'names a Require that tests no field after its number' {
+            $result = Format-TestDefinition -Name 'require-number' -If '{ "value": "[requestContext().apiVersion]", "less": "2018-10-01" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Script | Should -BeLike "*Require 'Requirement 1' {*"
         }
 
         It 'proves a Condition with an alias the snapshot lacks, and warns that it needs -AllowUnknownAlias (BYL6007)' {

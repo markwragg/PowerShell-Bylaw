@@ -25,17 +25,19 @@ Policy 'Deny-UDR-With-Specific-NextHop' {
 
     Resource * {
 
-        Require 'Requirement 1' {
+        Require 'type, routes and nextHopType are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/routeTables' -IfPresent
-                Condition -Violation '{ "count": { "field": "Microsoft.Network/routeTables/routes[*]", "where": { "field": "Microsoft.Network/routeTables/routes[*].nextHopType", "in": "[parameters(''excludedDestinations'')]" } }, "notEquals": 0 }'
+                Count 'Microsoft.Network/routeTables/routes[*]' -Where {
+                    Field nextHopType | Must -BeIn (Param ExcludedDestinations)
+                } | Must -Be 0
             }
         }
 
-        Require 'Requirement 2' {
+        Require 'type and nextHopType are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/routeTables/routes' -IfPresent
-                Field 'Microsoft.Network/routeTables/routes/nextHopType' -AllowUnknownAlias | Must -Not -BeIn (Param ExcludedDestinations) -IfPresent
+                Field 'Microsoft.Network/routeTables/routes/nextHopType' | Must -Not -BeIn (Param ExcludedDestinations) -IfPresent
             }
         }
     }

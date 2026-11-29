@@ -19,12 +19,12 @@ Policy 'Deny-MachineLearning-PublicAccessWhenBehindVnet' {
 
     Resource 'Microsoft.MachineLearningServices/workspaces' {
 
-        Require 'Microsoft.MachineLearningServices/workspaces/allowPublicAccessWhenBehindVnet'' exists' {
-            Field 'Microsoft.MachineLearningServices/workspaces/allowPublicAccessWhenBehindVnet' -AllowUnknownAlias | Must -Exist
+        Require 'allowPublicAccessWhenBehindVnet exists' {
+            Field allowPublicAccessWhenBehindVnet | Must -Exist
         }
 
-        Require 'Microsoft.MachineLearningServices/workspaces/allowPublicAccessWhenBehindVnet'' is $false' {
-            Field 'Microsoft.MachineLearningServices/workspaces/allowPublicAccessWhenBehindVnet' -AllowUnknownAlias | Must -Be $false
+        Require 'allowPublicAccessWhenBehindVnet is false' {
+            Field allowPublicAccessWhenBehindVnet | Must -Be $false
         }
     }
 

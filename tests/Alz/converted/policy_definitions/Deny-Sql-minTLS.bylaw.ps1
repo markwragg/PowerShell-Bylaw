@@ -25,12 +25,12 @@ Policy 'Deny-Sql-minTLS' {
 
     Resource 'Microsoft.Sql/servers' {
 
-        Require 'Microsoft.Sql/servers/minimalTlsVersion'' exists' {
-            Field 'Microsoft.Sql/servers/minimalTlsVersion' -AllowUnknownAlias | Must -Exist
+        Require 'minimalTlsVersion exists' {
+            Field minimalTlsVersion | Must -Exist
         }
 
-        Require 'Microsoft.Sql/servers/minimalTlsVersion'' is at least (Param MinimalTlsVersion)' {
-            Field 'Microsoft.Sql/servers/minimalTlsVersion' -AllowUnknownAlias | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
+        Require 'minimalTlsVersion is at least the MinimalTlsVersion parameter' {
+            Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
         }
     }
 

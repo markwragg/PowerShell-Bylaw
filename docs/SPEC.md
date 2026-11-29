@@ -258,16 +258,16 @@ Every effect Azure Policy supports, and the conditions Bylaw can't yet express, 
 The language gaps the ALZ conversion found, then what gets in a new user's way.
 
 - Done in PR #18: BYL3090 as a warning; `Properties PolicyVersion` (ADR-0016); `KeyVaultSecret` (ADR-0043); `-EvaluationDelay` from a parameter; `Modify` on array elements, as Learn documents in preview (ADR-0024). Every ALZ policy definition and initiative now converts (149 and 44).
-- A full bundled alias snapshot, so real policies build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. To decide: its size and load time (ADR-0008's lazy per-type loading), how often it's refreshed, and whether the release build regenerates it.
+- Done: the full built-in role map and alias snapshot are bundled (ADR-0008, ADR-0022), so real policies build without a refresh or `-AllowUnknownAlias`, and converted ALZ policies name their roles. Still to decide: how often they are refreshed, and whether a scheduled workflow does it, as for ALZ.
 - `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own.
 - Faster CI: tag the ALZ baseline test, so pull requests can run it once rather than on every OS, or separately.
 
 ### Milestone 7: less Condition
 
-ALZ still needs `Condition` for 43 conditions in 21 policy definitions (2026-11-28). Each pattern below is something the language should say itself. The coverage report (ADR-0042) measures progress; the target is to halve the count.
+ALZ still needs `Condition` for 27 conditions in 11 policy definitions (2026-11-29, with the full alias snapshot; it was 43 in 21 with the small one). Each pattern below is something the language should say itself. The coverage report (ADR-0042) measures progress; the target is to halve the count.
 
 - A `Not { }` group, or `-Not` on `AnyOf` and `AllOf`: 18 conditions, 11 of them in `Deny-MgmtPorts-From-Internet`.
-- Counts compared with values other than 0, and `[*]` fields inside a count's `-Where`, for arrays inside array elements: about 20 conditions.
+- Counts compared with values other than 0, and `[*]` fields inside a count's `-Where`, for arrays inside array elements: 3 conditions with the full snapshot (about 20 with the small one, where unknown aliases forced `Condition`).
 - `Current` inside the `-Where` of a value count, as in ALZ's mandatory-tag policies.
 - `Append` on `x[*].property`, which Learn's array table documents, as `Modify` now allows.
 - For each: ConvertTo-Bylaw writes the new form, and the ALZ baseline records the improvement.

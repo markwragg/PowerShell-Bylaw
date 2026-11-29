@@ -44,33 +44,33 @@ Policy 'Deploy-Windows-DomainJoin' {
             Field 'Microsoft.Compute/imageOffer' | Must -Be 'WindowsServer'
         }
 
-        Require 'Microsoft.Compute/imageSku does not satisfy: is like 2008-R2-SP1*' {
+        Require 'imageSku is not like 2008-R2-SP1*' {
             Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2008-R2-SP1*' -IfPresent
         }
 
-        Require 'Microsoft.Compute/imageSku does not satisfy: is like 2012-*' {
+        Require 'imageSku is not like 2012-*' {
             Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2012-*' -IfPresent
         }
 
-        Require 'Microsoft.Compute/imageSku does not satisfy: is like 2016-*' {
+        Require 'imageSku is not like 2016-*' {
             Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2016-*' -IfPresent
         }
 
-        Require 'Microsoft.Compute/imageSku does not satisfy: is like 2019-*' {
+        Require 'imageSku is not like 2019-*' {
             Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2019-*' -IfPresent
         }
 
-        Require 'Microsoft.Compute/imageSku does not satisfy: is like 2022-*' {
+        Require 'imageSku is not like 2022-*' {
             Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2022-*' -IfPresent
         }
 
-        Require 'Microsoft.Compute/imageSku does not satisfy: is like 2025-*' {
+        Require 'imageSku is not like 2025-*' {
             Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2025-*' -IfPresent
         }
     }
 
-    DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor', '4633458b-17de-408a-b874-0445c86b69e6' -Effect (Param Effect) {
-        Require 'Requirement 1' {
+    DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor', 'Key Vault Secrets User' -Effect (Param Effect) {
+        Require 'type is JsonADDomainExtension and publisher is Microsoft.Compute' {
             Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'JsonADDomainExtension'
             Field publisher | Must -Be 'Microsoft.Compute'
         }

@@ -25,14 +25,14 @@ Policy 'Deploy-SqlMi-minTLS' {
 
     Resource 'Microsoft.Sql/managedInstances' {
 
-        Require 'Microsoft.Sql/managedInstances/minimalTlsVersion'' is at least (Param MinimalTlsVersion)' {
-            Field 'Microsoft.Sql/managedInstances/minimalTlsVersion' -AllowUnknownAlias | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
+        Require 'minimalTlsVersion is at least the MinimalTlsVersion parameter' {
+            Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
         }
     }
 
-    DeployIfNotExists 'Microsoft.Sql/managedInstances' -Role '4939a1f6-9ae0-4e48-a1e0-f2cbe897382d' -Name 'current' -EvaluationDelay AfterProvisioningSuccess -Effect (Param Effect) {
-        Require 'Microsoft.Sql/managedInstances/minimalTlsVersion'' is (Param MinimalTlsVersion)' {
-            Field 'Microsoft.Sql/managedInstances/minimalTlsVersion' -AllowUnknownAlias | Must -Be (Param MinimalTlsVersion)
+    DeployIfNotExists 'Microsoft.Sql/managedInstances' -Role 'SQL Managed Instance Contributor' -Name 'current' -EvaluationDelay AfterProvisioningSuccess -Effect (Param Effect) {
+        Require 'minimalTlsVersion is the MinimalTlsVersion parameter' {
+            Field minimalTlsVersion | Must -Be (Param MinimalTlsVersion)
         }
         Deployment -TemplateFile './templates/Deploy-SqlMi-minTLS.json' -Parameters ([ordered]@{
                 location          = (Arm '[field(''location'')]')

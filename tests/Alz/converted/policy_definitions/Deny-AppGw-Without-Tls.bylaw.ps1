@@ -25,16 +25,16 @@ Policy 'Deny-AppGw-Without-Tls' {
 
     Resource 'Microsoft.Network/applicationGateways' {
 
-        Require 'Microsoft.Network/applicationGateways/sslPolicy.policyType'' is Predefined' {
-            Field 'Microsoft.Network/applicationGateways/sslPolicy.policyType' -AllowUnknownAlias | Must -Be 'Predefined'
+        Require 'sslPolicy.policyType is Predefined' {
+            Field sslPolicy.policyType | Must -Be 'Predefined'
         }
 
-        Require 'Microsoft.Network/applicationGateways/sslPolicy.policyType'' exists' {
-            Field 'Microsoft.Network/applicationGateways/sslPolicy.policyType' -AllowUnknownAlias | Must -Exist
+        Require 'sslPolicy.policyType exists' {
+            Field sslPolicy.policyType | Must -Exist
         }
 
-        Require 'Microsoft.Network/applicationGateways/sslPolicy.policyName'' is one of (Param PredefinedPolicyName)' {
-            Field 'Microsoft.Network/applicationGateways/sslPolicy.policyName' -AllowUnknownAlias | Must -BeIn (Param PredefinedPolicyName)
+        Require 'sslPolicy.policyName is one of the PredefinedPolicyName parameter' {
+            Field sslPolicy.policyName | Must -BeIn (Param PredefinedPolicyName)
         }
     }
 

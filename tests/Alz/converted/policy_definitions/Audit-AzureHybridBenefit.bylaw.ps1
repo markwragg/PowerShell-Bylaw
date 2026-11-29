@@ -32,7 +32,7 @@ Policy 'Audit-AzureHybridBenefit' {
             }
         }
 
-        Require 'Microsoft.Compute/licenseType is Windows_Server' {
+        Require 'licenseType is Windows_Server' {
             Field 'Microsoft.Compute/licenseType' | Must -Be 'Windows_Server'
         }
     }

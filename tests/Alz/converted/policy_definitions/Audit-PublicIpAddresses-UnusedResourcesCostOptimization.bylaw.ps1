@@ -20,22 +20,22 @@ Policy 'Audit-PublicIpAddresses-UnusedResourcesCostOptimization' {
     Resource 'microsoft.network/publicIpAddresses' {
 
         When {
-            Field 'Microsoft.Network/publicIPAddresses/publicIPAllocationMethod' -AllowUnknownAlias | Must -Be 'Static'
+            Field publicIPAllocationMethod | Must -Be 'Static'
             AnyOf {
-                Field 'Microsoft.Network/publicIPAddresses/natGateway' -AllowUnknownAlias | Must -Not -Exist
+                Field natGateway | Must -Not -Exist
                 Arm '[equals(length(field(''Microsoft.Network/publicIPAddresses/natGateway'')), 0)]' | Must -Be $true
             }
             AnyOf {
-                Field 'Microsoft.Network/publicIPAddresses/ipConfiguration' -AllowUnknownAlias | Must -Not -Exist
+                Field ipConfiguration | Must -Not -Exist
                 Arm '[equals(length(field(''Microsoft.Network/publicIPAddresses/ipConfiguration'')), 0)]' | Must -Be $true
             }
         }
 
-        Require 'Microsoft.Network/publicIPAddresses/publicIPPrefix'' exists' {
-            Field 'Microsoft.Network/publicIPAddresses/publicIPPrefix' -AllowUnknownAlias | Must -Exist
+        Require 'publicIPPrefix exists' {
+            Field publicIPPrefix | Must -Exist
         }
 
-        Require 'Requirement 2' {
+        Require 'publicIPPrefix is as required' {
             Arm '[equals(length(field(''Microsoft.Network/publicIPAddresses/publicIPPrefix'')), 0)]' | Must -Not -Be $true
         }
     }

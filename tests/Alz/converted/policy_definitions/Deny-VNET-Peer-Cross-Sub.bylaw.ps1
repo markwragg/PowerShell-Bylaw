@@ -26,11 +26,11 @@ Policy 'Deny-VNET-Peer-Cross-Sub' {
     Resource 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings' {
 
         When {
-            Field 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings/remoteVirtualNetwork.id' -AllowUnknownAlias | Must -Not -BeIn (Param AllowedVnets)
+            Field remoteVirtualNetwork.id | Must -Not -BeIn (Param AllowedVnets)
         }
 
-        Require 'Requirement 1' {
-            Field 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings/remoteVirtualNetwork.id' -AllowUnknownAlias | Must -BeLike (Arm '[concat(subscription().id, ''/*'')]')
+        Require 'remoteVirtualNetwork.id is like (Arm ''[concat(subscription().id, ''''/*'''')]'')' {
+            Field remoteVirtualNetwork.id | Must -BeLike (Arm '[concat(subscription().id, ''/*'')]')
         }
     }
 

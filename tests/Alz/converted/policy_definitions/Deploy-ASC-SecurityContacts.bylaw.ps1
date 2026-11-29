@@ -36,12 +36,18 @@ Policy 'Deploy-ASC-SecurityContacts' {
 
     Resource 'Microsoft.Resources/subscriptions'
 
-    DeployIfNotExists 'Microsoft.Security/securityContacts' -Role 'fb1c8493-542b-48eb-b624-b4c8fea62acd' -ExistenceScope Subscription -Effect (Param Effect) {
-        Require 'Requirement 1' {
-            Field 'Microsoft.Security/securityContacts/email' -AllowUnknownAlias | Must -ContainText (Param EmailSecurityContact)
-            Field 'Microsoft.Security/securityContacts/isEnabled' -AllowUnknownAlias | Must -Be $true
-            Condition -Compliant '{ "count": { "field": "Microsoft.Security/securityContacts/notificationsSources[*]", "where": { "allOf": [ { "equals": "Alert", "field": "Microsoft.Security/securityContacts/notificationsSources[*].sourceType" }, { "equals": "[parameters(''minimalSeverity'')]", "field": "Microsoft.Security/securityContacts/notificationsSources[*].Alert.minimalSeverity" } ] } }, "greaterOrEquals": 1 }'
-            Condition -Compliant '{ "count": { "field": "Microsoft.Security/securityContacts/notificationsSources[*]", "where": { "allOf": [ { "equals": "AttackPath", "field": "Microsoft.Security/securityContacts/notificationsSources[*].sourceType" }, { "equals": "[parameters(''attackPathSeverity'')]", "field": "Microsoft.Security/securityContacts/notificationsSources[*].AttackPath.minimalRiskLevel" } ] } }, "greaterOrEquals": 1 }'
+    DeployIfNotExists 'Microsoft.Security/securityContacts' -Role 'Security Admin' -ExistenceScope Subscription -Effect (Param Effect) {
+        Require 'email, isEnabled, notificationsSources and 3 more are as required' {
+            Field email | Must -ContainText (Param EmailSecurityContact)
+            Field isEnabled | Must -Be $true
+            Count 'notificationsSources[*]' -Where {
+                Field sourceType | Must -Be 'Alert'
+                Field Alert.minimalSeverity | Must -Be (Param MinimalSeverity)
+            } | Must -BeGreaterOrEqual 1
+            Count 'notificationsSources[*]' -Where {
+                Field sourceType | Must -Be 'AttackPath'
+                Field AttackPath.minimalRiskLevel | Must -Be (Param AttackPathSeverity)
+            } | Must -BeGreaterOrEqual 1
         }
         Deployment -TemplateFile './templates/Deploy-ASC-SecurityContacts.json' -Scope Subscription -Location 'northeurope' -Parameters ([ordered]@{
                 attackPathSeverity   = (Param AttackPathSeverity)

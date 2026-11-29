@@ -25,12 +25,12 @@ Policy 'Append-AppService-latestTLS' {
 
     Resource * {
 
-        Require 'Requirement 1' {
+        Require 'minTlsVersion is as required' {
             Condition -Violation '{ "allOf": [ { "exists": true, "field": "Microsoft.Web/sites/config/minTlsVersion" }, { "field": "Microsoft.Web/sites/config/minTlsVersion", "less": "[parameters(''minTlsVersion'')]" } ] }'
         }
     }
 
     Append -Effect (Param Effect) {
-        Field 'Microsoft.Web/sites/config/minTlsVersion' -AllowUnknownAlias | Add (Param MinTlsVersion)
+        Field 'Microsoft.Web/sites/config/minTlsVersion' | Add (Param MinTlsVersion)
     }
 }

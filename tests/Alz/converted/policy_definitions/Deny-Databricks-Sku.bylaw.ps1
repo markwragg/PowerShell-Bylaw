@@ -19,8 +19,8 @@ Policy 'Deny-Databricks-Sku' {
 
     Resource 'Microsoft.Databricks/workspaces' {
 
-        Require 'Microsoft.DataBricks/workspaces/sku.name'' is premium' {
-            Field 'Microsoft.DataBricks/workspaces/sku.name' -AllowUnknownAlias | Must -Be 'premium'
+        Require 'sku.name is premium' {
+            Field sku.name | Must -Be 'premium'
         }
     }
 

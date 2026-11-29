@@ -20,10 +20,10 @@ Policy 'Deny-EH-Premium-CMK' {
     Resource 'Microsoft.EventHub/namespaces' {
 
         When {
-            Field 'Microsoft.EventHub/namespaces/sku.name' -AllowUnknownAlias | Must -Be 'Premium'
+            Field sku.name | Must -Be 'Premium'
         }
 
-        Require 'Requirement 1' {
+        Require 'encryption.keySource is as required' {
             Condition -Violation '{ "not": { "equals": "Microsoft.Keyvault", "field": "Microsoft.EventHub/namespaces/encryption.keySource" } }'
         }
     }

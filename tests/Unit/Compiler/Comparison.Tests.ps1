@@ -175,6 +175,13 @@ Describe 'Compare-BylawDefinition' {
             (Compare-TestDefinition -Left $left -Right $right).Result | Should -Be 'Equivalent'
         }
 
+        It 'ignores the case of the alias an Append detail or Modify operation changes, as Azure does' {
+            $left = '{ "properties": { "policyRule": { "if": { "field": "type", "equals": "Microsoft.Cache/redis" }, "then": { "effect": "append", "details": [ { "field": "Microsoft.Cache/Redis/minimumTlsVersion", "value": "1.2" } ] } } } }'
+            (Compare-TestDefinition -Left $left -Right $left.Replace('Microsoft.Cache/Redis/minimumTlsVersion', 'Microsoft.Cache/redis/minimumTlsVersion')).Result | Should -Be 'Equivalent'
+            # The value it sets is data, so its case still counts.
+            (Compare-TestDefinition -Left $left -Right $left.Replace('"1.2"', '"TLS1.2"')).Result | Should -Be 'Different'
+        }
+
         It 'compares an existence condition by meaning' {
             $left = '{ "properties": { "policyRule": { "if": { "field": "type", "equals": "x" }, "then": { "effect": "auditIfNotExists", "details": { "type": "y", "existenceCondition": { "allOf": [ { "field": "y/a", "equals": "1" }, { "field": "y/b", "notEquals": "2" } ] } } } } } }'
             $right = $left.Replace('{ "allOf": [ { "field": "y/a", "equals": "1" }, { "field": "y/b", "notEquals": "2" } ] }', '{ "not": { "anyOf": [ { "field": "y/b", "equals": "2" }, { "field": "y/a", "notEquals": "1" } ] } }')

@@ -19,19 +19,19 @@ Policy 'Deny-APIM-TLS' {
 
     Resource 'Microsoft.ApiManagement/service' {
 
-        Require 'Requirement 1' {
+        Require 'customProperties is as required' {
             Arm '[indexof(toLower(string(field(''Microsoft.ApiManagement/service/customProperties''))), ''"microsoft.windowsazure.apimanagement.gateway.security.protocols.tls10":"true"'')]' | Must -BeLessOrEqual 0
         }
 
-        Require 'Requirement 2' {
+        Require 'customProperties is as required' {
             Arm '[indexof(toLower(string(field(''Microsoft.ApiManagement/service/customProperties''))), ''"microsoft.windowsazure.apimanagement.gateway.security.protocols.tls10":true'')]' | Must -BeLessOrEqual 0
         }
 
-        Require 'Requirement 3' {
+        Require 'customProperties is as required' {
             Arm '[indexof(toLower(string(field(''Microsoft.ApiManagement/service/customProperties''))), ''"microsoft.windowsazure.apimanagement.gateway.security.protocols.tls11":"true"'')]' | Must -BeLessOrEqual 0
         }
 
-        Require 'Requirement 4' {
+        Require 'customProperties is as required' {
             Arm '[indexof(toLower(string(field(''Microsoft.ApiManagement/service/customProperties''))), ''"microsoft.windowsazure.apimanagement.gateway.security.protocols.tls11":true'')]' | Must -BeLessOrEqual 0
         }
     }

@@ -23,7 +23,7 @@ Policy 'Deny-Storage-ResourceAccessRulesTenantId' {
             Count 'networkAcls.resourceAccessRules[*]' | Must -BeGreaterThan 0
         }
 
-        Require 'Requirement 1' {
+        Require 'networkAcls.resourceAccessRules.tenantId is as required' {
             Condition -Violation '{ "field": "Microsoft.Storage/storageAccounts/networkAcls.resourceAccessRules[*].tenantId", "notEquals": "[subscription().tenantId]" }'
         }
     }

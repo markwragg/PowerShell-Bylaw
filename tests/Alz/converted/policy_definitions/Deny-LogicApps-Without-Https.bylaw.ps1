@@ -23,12 +23,12 @@ Policy 'Deny-LogicApps-Without-Https' {
             Field kind | Must -ContainText 'workflowapp'
         }
 
-        Require 'Microsoft.Web/sites/httpsOnly'' exists' {
-            Field 'Microsoft.Web/sites/httpsOnly' -AllowUnknownAlias | Must -Exist
+        Require 'httpsOnly exists' {
+            Field httpsOnly | Must -Exist
         }
 
-        Require 'Microsoft.Web/sites/httpsOnly'' is not false' {
-            Field 'Microsoft.Web/sites/httpsOnly' -AllowUnknownAlias | Must -Not -Be 'false' -IfPresent
+        Require 'httpsOnly is not false' {
+            Field httpsOnly | Must -Not -Be 'false' -IfPresent
         }
     }
 

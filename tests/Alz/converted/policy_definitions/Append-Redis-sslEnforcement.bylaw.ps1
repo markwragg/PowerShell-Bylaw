@@ -25,12 +25,12 @@ Policy 'Append-Redis-sslEnforcement' {
 
     Resource 'Microsoft.Cache/redis' {
 
-        Require 'Microsoft.Cache/Redis/minimumTlsVersion'' is at least (Param MinimumTlsVersion)' {
-            Field 'Microsoft.Cache/Redis/minimumTlsVersion' -AllowUnknownAlias | Must -BeGreaterOrEqual (Param MinimumTlsVersion) -IfPresent
+        Require 'minimumTlsVersion is at least the MinimumTlsVersion parameter' {
+            Field minimumTlsVersion | Must -BeGreaterOrEqual (Param MinimumTlsVersion) -IfPresent
         }
     }
 
     Append -Effect (Param Effect) {
-        Field 'Microsoft.Cache/Redis/minimumTlsVersion' -AllowUnknownAlias | Add (Param MinimumTlsVersion)
+        Field minimumTlsVersion | Add (Param MinimumTlsVersion)
     }
 }

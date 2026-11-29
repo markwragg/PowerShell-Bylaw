@@ -25,18 +25,21 @@ Policy 'Deny-Subnet-Without-Udr' {
 
     Resource * {
 
-        Require 'Requirement 1' {
+        Require 'type, subnets, routeTable.id and 1 more are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks' -IfPresent
-                Condition -Violation '{ "count": { "field": "Microsoft.Network/virtualNetworks/subnets[*]", "where": { "allOf": [ { "exists": false, "field": "Microsoft.Network/virtualNetworks/subnets[*].routeTable.id" }, { "field": "Microsoft.Network/virtualNetworks/subnets[*].name", "notIn": "[parameters(''excludedSubnets'')]" } ] } }, "notEquals": 0 }'
+                Count 'Microsoft.Network/virtualNetworks/subnets[*]' -Where {
+                    Field routeTable.id | Must -Not -Exist
+                    Field name | Must -Not -BeIn (Param ExcludedSubnets)
+                } | Must -Be 0
             }
         }
 
-        Require 'Requirement 2' {
+        Require 'type, name and routeTable.id are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks/subnets' -IfPresent
                 Field name | Must -BeIn (Param ExcludedSubnets)
-                Field 'Microsoft.Network/virtualNetworks/subnets/routeTable.id' -AllowUnknownAlias | Must -Exist
+                Field 'Microsoft.Network/virtualNetworks/subnets/routeTable.id' | Must -Exist
             }
         }
     }

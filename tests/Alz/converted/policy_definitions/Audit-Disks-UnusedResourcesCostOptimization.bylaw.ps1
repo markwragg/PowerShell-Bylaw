@@ -20,7 +20,7 @@ Policy 'Audit-Disks-UnusedResourcesCostOptimization' {
     Resource 'Microsoft.Compute/disks' {
 
         When {
-            Field 'Microsoft.Compute/disks/diskState' -AllowUnknownAlias | Must -Be 'Unattached'
+            Field diskState | Must -Be 'Unattached'
             Field name | Must -Not -BeLike '*-ASRReplica'
             Field name | Must -Not -BeLike 'ms-asr-*'
         }

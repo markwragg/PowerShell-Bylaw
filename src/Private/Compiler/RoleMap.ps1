@@ -2,8 +2,8 @@
 #
 #   { "schemaVersion": 1, "generatedAt": "...", "roles": { "<role name>": "<role GUID>" } }
 #
-# The bundled file is a starter set; Update-BylawRoleCache writes the full map. Built-in role GUIDs
-# are the same in every tenant, so the map is portable.
+# The bundled file has every built-in role as of its generation; Update-BylawRoleCache refreshes
+# it. Built-in role GUIDs are the same in every tenant, so the map is portable.
 
 $script:BylawRoleMapSchemaVersion = 1
 $script:BylawRoleMapDataCache = @{}

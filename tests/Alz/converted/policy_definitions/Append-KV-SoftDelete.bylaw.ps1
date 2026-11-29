@@ -12,7 +12,7 @@ Policy 'Append-KV-SoftDelete' {
 
     Resource * {
 
-        Require 'Requirement 1' {
+        Require 'type and enableSoftDelete are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.KeyVault/vaults' -IfPresent
                 Field 'Microsoft.KeyVault/vaults/enableSoftDelete' | Must -Be $true

@@ -19,12 +19,12 @@ Policy 'Append-AppService-httpsonly' {
 
     Resource 'Microsoft.Web/sites' {
 
-        Require 'Microsoft.Web/sites/httpsOnly'' is $true' {
-            Field 'Microsoft.Web/sites/httpsOnly' -AllowUnknownAlias | Must -Be $true
+        Require 'httpsOnly is true' {
+            Field httpsOnly | Must -Be $true
         }
     }
 
     Append -Effect (Param Effect) {
-        Field 'Microsoft.Web/sites/httpsOnly' -AllowUnknownAlias | Add $true
+        Field httpsOnly | Add $true
     }
 }

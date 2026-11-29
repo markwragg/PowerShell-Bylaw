@@ -23,12 +23,12 @@ Policy 'Deny-LogicApp-Public-Network' {
             Field kind | Must -ContainText 'workflowapp'
         }
 
-        Require 'Microsoft.Web/sites/publicNetworkAccess'' exists' {
-            Field 'Microsoft.Web/sites/publicNetworkAccess' -AllowUnknownAlias | Must -Exist
+        Require 'publicNetworkAccess exists' {
+            Field publicNetworkAccess | Must -Exist
         }
 
-        Require 'Microsoft.Web/sites/publicNetworkAccess'' is Disabled' {
-            Field 'Microsoft.Web/sites/publicNetworkAccess' -AllowUnknownAlias | Must -Be 'Disabled'
+        Require 'publicNetworkAccess is Disabled' {
+            Field publicNetworkAccess | Must -Be 'Disabled'
         }
     }
 

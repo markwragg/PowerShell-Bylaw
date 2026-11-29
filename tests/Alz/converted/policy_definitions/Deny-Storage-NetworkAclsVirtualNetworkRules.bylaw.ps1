@@ -19,7 +19,7 @@ Policy 'Deny-Storage-NetworkAclsVirtualNetworkRules' {
 
     Resource 'Microsoft.Storage/storageAccounts' {
 
-        Require 'Requirement 1' {
+        Require 'networkAcls.virtualNetworkRules is as required' {
             Count 'networkAcls.virtualNetworkRules[*]' | Must -BeLessOrEqual 0
         }
     }

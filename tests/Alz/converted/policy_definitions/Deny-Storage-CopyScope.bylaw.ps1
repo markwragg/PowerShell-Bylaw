@@ -29,7 +29,7 @@ Policy 'Deny-Storage-CopyScope' {
             Field allowedCopyScope | Must -Exist
         }
 
-        Require 'allowedCopyScope is (Param AllowedCopyScope)' {
+        Require 'allowedCopyScope is the AllowedCopyScope parameter' {
             Field allowedCopyScope | Must -Be (Param AllowedCopyScope)
         }
     }

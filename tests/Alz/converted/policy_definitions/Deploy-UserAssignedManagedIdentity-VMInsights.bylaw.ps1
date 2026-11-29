@@ -47,7 +47,7 @@ Policy 'Deploy-UserAssignedManagedIdentity-VMInsights' {
     }
 
     DeployIfNotExists 'Microsoft.Compute/virtualMachines' -Role 'Contributor' -Name (Arm '[field(''name'')]') -EvaluationDelay AfterProvisioning -Effect (Param Effect) {
-        Require 'Requirement 1' {
+        Require 'identity.type, identity.userAssignedIdentities and location are as required' {
             AnyOf {
                 AllOf {
                     Field identity.type | Must -ContainText 'UserAssigned'

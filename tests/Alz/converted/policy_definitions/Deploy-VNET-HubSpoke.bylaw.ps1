@@ -51,7 +51,7 @@ Policy 'Deploy-VNET-HubSpoke' {
     Resource 'Microsoft.Resources/subscriptions'
 
     DeployIfNotExists 'Microsoft.Network/virtualNetworks' -Role 'Contributor' -Name (Param VNetName) -ResourceGroupName (Param VNetRgName) -ExistenceScope ResourceGroup {
-        Require 'Requirement 1' {
+        Require 'name is like the VNetName parameter and location is the VNetLocation parameter' {
             Field name | Must -BeLike (Param VNetName)
             Field location | Must -Be (Param VNetLocation)
         }
