@@ -257,7 +257,7 @@ Every effect Azure Policy supports, and the conditions Bylaw can't yet express, 
 
 The language gaps the ALZ conversion found, then what gets in a new user's way.
 
-- Done in PR #18: BYL3090 as a warning; `Properties PolicyVersion` (ADR-0016); `KeyVaultSecret` (ADR-0043); `-EvaluationDelay` from a parameter; `Modify` on array elements, as Learn documents in preview (ADR-0024). Every ALZ policy definition and initiative now converts (149 and 44).
+- Done in PR #18: BYL3090 as a warning; `Properties PolicyVersion` (ADR-0016); `KeyVaultSecret` (ADR-0043); `-EvaluationDelay` from a parameter; `Modify` on array elements, [as Learn documents in preview](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays) (ADR-0024). Every ALZ policy definition and initiative now converts (149 and 44).
 - Done: the full built-in role map and alias snapshot are bundled (ADR-0008, ADR-0022), so real policies build without a refresh or `-AllowUnknownAlias`, and converted ALZ policies name their roles.
 - Keep the bundled data fresh: a scheduled workflow, like the ALZ sync (ADR-0042), that runs `Update-BylawRoleCache` and `Update-BylawAliasCache` into `src/Data` weekly and opens one pull request when either file changes. The description lists roles and resource types added and removed, and aliases whose modifiable flag changed, and the converted ALZ files are regenerated with the new data, so the effect on real policies shows in review. Nothing is merged automatically. Details:
   - **Sign-in:** GitHub's OIDC federation with an Entra app registration in the maintainer's sandbox tenant (`azure/login` with a federated credential). No password or client secret is stored. The credential's subject is limited to this repository's `main` branch (or a `data-refresh` environment), so no other branch, fork or repository can use it.
@@ -281,7 +281,7 @@ ALZ still needs `Condition` for 17 conditions in 8 policy definitions (2026-11-2
   - With `[*]` field conditions, below: `[*]` fields inside another count's `-Where`, 5 conditions.
 - `[*]` field conditions that no enclosing count iterates, inside a count's `-Where` or at the top level, with or without `not`: 8 conditions, 5 of them the `not`s above (ADR-0046, proposed). The language already nests `Count` per array level (ADR-0032), so `ConvertTo-Bylaw` writes each as a count, rather than the language accepting bare `[*]` fields. Also fixes BYL2005's suggestion for a path ending in `[*]`, which prints `Field  | Must` for `Element | Must`.
 - `Current` inside the `-Where` of a value count, as in ALZ's mandatory-tag policies.
-- `Append` on `x[*].property`, which Learn's array table documents, as `Modify` now allows.
+- `Append` on `x[*].property`, which [Learn's array table](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays) documents, as `Modify` now allows.
 - For each: ConvertTo-Bylaw writes the new form, and the ALZ baseline records the improvement.
 
 ### Future milestone: policy behaviour tests (not yet numbered)

@@ -18,7 +18,7 @@ Milestone 7 lists "`[*]` fields inside a count's `-Where`, for arrays inside arr
 
 The heading suggests the language can't handle an array inside an array element, but it can. `Count` nests inside `-Where`, and `Each` and `Count` nest inside `Each`, with paths relative to the element (ADR-0032). BYL2005's fix already says "nest one Each or Count per level". The converted `Deny-MgmtPorts-From-Internet` already has `Count 'destinationPortRanges[*]' -Where { ... }` inside the `-Where` of a count over `securityRules[*]`.
 
-What the 8 have in common is a bare `[*]` field condition. Outside a count that iterates the array, such a condition means "every element satisfies it", and it is true for an empty or missing array (Learn: author policies for arrays). So `a[*] cond` is the same as `count(a[*] where <the complement of cond>) equals 0`, and `not(a[*] cond)` is the same with `greater 0` (ADR-0045). The comparison already proves both forms equivalent (ADR-0041, step 6).
+What the 8 have in common is a bare `[*]` field condition. Outside a count that iterates the array, such a condition means "every element satisfies it", and it is true for an empty or missing array ([Learn: referencing the array members collection](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#referencing-the-array-members-collection)). So `a[*] cond` is the same as `count(a[*] where <the complement of cond>) equals 0`, and `not(a[*] cond)` is the same with `greater 0` (ADR-0045). The comparison already proves both forms equivalent (ADR-0041, step 6).
 
 The language rejects a bare `[*]` field everywhere, including in `When` and `-Where`, where nothing is inverted (BYL2005). `ConvertTo-Bylaw` only rewrites a bare `[*]` field when it has a `not` around it, is outside any count, and has a single array level (ADR-0045 step 3). So the question is: should the decompiler write these conditions as counts, or should the language accept them where it doesn't invert them?
 
@@ -109,5 +109,6 @@ All 8 conditions convert, which leaves 9 `Condition`s in 5 policy definitions. O
 
 ## More Information
 
-* [Author policies for array properties](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays): `[*]` field conditions outside a count, and nested counts.
+* [Author policies for array properties](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays): [`[*]` field conditions outside a count](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#referencing-the-array-members-collection), and [field count expressions](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#field-count-expressions).
+* [Policy rule: count](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule#count): nested counts, and [the current function](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule#the-current-function).
 * ADR-0032 (Count, nested counts, BYL2005), ADR-0040 (Condition), ADR-0041 (semantic comparison, step 6), ADR-0042 (ALZ coverage), ADR-0045 (negated conditions; this is its step 4).
