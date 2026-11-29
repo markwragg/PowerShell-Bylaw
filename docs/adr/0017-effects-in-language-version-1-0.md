@@ -24,8 +24,8 @@ Chosen option: "`Audit`, `Deny` and `Disabled` with `Effect`, and each effect th
 |---|---|---|
 | `Audit`, `Deny`, `Disabled` | `Effect Deny`, or `Effect (Param Effect)` | this ADR |
 | `Modify` | `Modify -Role ... { operations }` | [ADR-0024](0024-modify-effect.md) |
-| `DenyAction` | `DenyAction Delete` | [ADR-0028](0028-denyaction-and-manual.md) |
-| `Manual` | `Manual` | [ADR-0028](0028-denyaction-and-manual.md) |
+| `DenyAction` | `DenyAction Delete` | [this ADR](#denyaction) |
+| `Manual` | `Manual` | [this ADR](#manual) |
 | `Append` | `Append { Add operations }` | [ADR-0029](0029-append-effect.md) |
 | `AuditIfNotExists`, `DeployIfNotExists` | `AuditIfNotExists ... { }`, `DeployIfNotExists ... { }` | [ADR-0030](0030-if-not-exists-effects.md), [ADR-0031](0031-deployment-templates.md) |
 
@@ -39,6 +39,46 @@ Chosen option: "`Audit`, `Deny` and `Disabled` with `Effect`, and each effect th
   * `AllowedValues` is set and contains only effects the rule supports: `Audit`, `Deny` and `Disabled` with `Effect`; for a keyword, its own effect, `Disabled`, and any other values its ADR lists,
   * `Default`, if set, is one of `AllowedValues`.
 
+The effects whose details need a design of their own have their own ADRs, as the table shows. `DenyAction` and `Manual` have small `details` blocks, so they are described here. They were in ADR-0028 until 2026-11-29, when that ADR was folded into this one, since its decision was this one's.
+
+### DenyAction
+
+`denyAction` blocks an action, currently only deletion, on matching resources.
+
+```powershell
+DenyAction Delete -CascadeBehavior Deny
+```
+
+* The action is positional and required. Learn: "The only supported action today is `DELETE`." It is emitted as `"actionNames": ["delete"]`. Other actions are a compile error.
+* `-CascadeBehavior Deny` or `Allow` emits `"cascadeBehaviors": { "resourceGroup": "deny" }` (or `"allow"`). It's omitted when not set, and Azure's default is `deny`. Learn: it is "only supported in policy definitions with mode set to `indexed`", so using it with any other `Mode` is a compile error.
+* The effect is emitted as `DenyAction`.
+* Warning: a `Resource` type that DenyAction never applies to. Learn lists `Microsoft.Authorization/policyAssignments`, `Microsoft.Authorization/denyAssignments`, `Microsoft.Blueprint/blueprintAssignments`, `Microsoft.Resources/deploymentStacks`, `Microsoft.Resources/subscriptions` and `Microsoft.Authorization/locks`.
+
+### Manual
+
+`manual` lets owners attest compliance by hand, and is used by regulatory compliance initiatives.
+
+```powershell
+Manual -DefaultState Unknown
+```
+
+* `-DefaultState` is `Unknown`, `Compliant` or `NonCompliant`. It is emitted as `"defaultState": "Unknown"`, `"Compliant"` or `"Non-compliant"`, the spellings Learn uses. Without it, there is no `details` block, and Azure's default is `Unknown`.
+* The effect is emitted as `Manual`.
+
+### DenyAction and Manual
+
+* `-Effect (Param Effect)` makes the effect a parameter. Its allowed values may be the keyword's effect and `Disabled`, and nothing else. A literal effect gets a generated EPAC effect parameter with those two values (ADR-0023).
+* Both effects apply to every resource that matches `Resource` and `When`: those are the resources that can't be deleted, or whose compliance is attested. So they are usually written with `When` and no `Require`, and BYL3041 ("no Require block") isn't reported for them.
+* Front-end diagnostics:
+  * BYL1033: an action other than `Delete`, or none.
+  * BYL1034: an invalid `-CascadeBehavior`.
+  * BYL1035: an invalid `-DefaultState`.
+  * As for `Modify`, BYL1030 is a literal `-Effect`, and BYL1026 is a second effect keyword.
+* Validation diagnostics:
+  * BYL3072: an effect parameter that allows a value other than the keyword's effect and `Disabled`.
+  * BYL3073: `-CascadeBehavior` without `Mode = 'Indexed'`.
+  * BYL3074, a warning: a `Resource` type DenyAction never applies to.
+
 ### Consequences
 
 * Good, because every effect the compiler accepts is fully validated.
@@ -46,7 +86,7 @@ Chosen option: "`Audit`, `Deny` and `Disabled` with `Effect`, and each effect th
 
 ### Confirmation
 
-Unit tests cover each valid effect, each rejected effect and each parameter check.
+Unit tests cover each valid effect, each rejected effect and each parameter check. For `DenyAction` and `Manual`, they also cover each option, each error and warning, and the generated effect parameter. Golden tests cover both keywords in EPAC and plain JSON.
 
 ## Pros and Cons of the Options
 
@@ -64,3 +104,7 @@ Unit tests cover each valid effect, each rejected effect and each parameter chec
 
 * Good, because there is little to build.
 * Bad, because 82 of the 149 custom definitions in the Azure Landing Zones Library couldn't be written.
+
+## More Information
+
+* [DenyAction effect](https://learn.microsoft.com/azure/governance/policy/concepts/effect-deny-action), [Manual effect](https://learn.microsoft.com/azure/governance/policy/concepts/effect-manual)

@@ -105,4 +105,4 @@ Unit and golden tests for each claim, the missing-claim behaviour and the effect
 
 ## More Information
 
-* ADR-0025 (value conditions), ADR-0003 and ADR-0004 (missing fields), ADR-0028 (DenyAction), ADR-0039 (ConvertTo-Bylaw)
+* ADR-0025 (value conditions), ADR-0003 and ADR-0004 (missing fields), ADR-0017 (DenyAction), ADR-0039 (ConvertTo-Bylaw)

@@ -579,7 +579,7 @@ function ConvertTo-BylawMemberOptionSource {
 
 function Get-BylawEffectSource {
     # The effect statement: Effect for Audit, Deny and Disabled, or the keyword whose details the
-    # rule has (ADR-0024, ADR-0028 to ADR-0031), with -Effect (Param X) when an effect parameter
+    # rule has (ADR-0017, ADR-0024, ADR-0029 to ADR-0031), with -Effect (Param X) when an effect parameter
     # isn't the one EPAC output generates. Returns Lines, Templates (DeployIfNotExists templates,
     # by path relative to the file) and Problem.
     param(

@@ -517,7 +517,7 @@ class BylawDeployIfNotExists : BylawIfNotExists {
 }
 
 class BylawDenyAction : BylawEffect {
-    # DenyAction Delete [-CascadeBehavior Deny|Allow] (ADR-0028). Value is the literal 'DenyAction',
+    # DenyAction Delete [-CascadeBehavior Deny|Allow] (ADR-0017). Value is the literal 'DenyAction',
     # or the -Effect parameter or expression.
     # Action names as emitted: 'delete'.
     [string[]] $ActionNames = @()
@@ -530,7 +530,7 @@ class BylawDenyAction : BylawEffect {
 }
 
 class BylawManual : BylawEffect {
-    # Manual [-DefaultState Unknown|Compliant|NonCompliant] (ADR-0028). Value is the literal
+    # Manual [-DefaultState Unknown|Compliant|NonCompliant] (ADR-0017). Value is the literal
     # 'Manual', or the -Effect parameter or expression.
     # 'Unknown', 'Compliant' or 'Non-compliant' as emitted, or $null when not set.
     [string] $DefaultState
