@@ -41,15 +41,15 @@ Policy 'Deny-MachineLearning-ComputeCluster-Scale' {
             Field computeType | Must -Be 'AmlCompute'
         }
 
-        Require 'scaleSettings.maxNodeCount is at most (Param MaxNodeCount)' {
+        Require 'scaleSettings.maxNodeCount is at most the MaxNodeCount parameter' {
             Field scaleSettings.maxNodeCount | Must -BeLessOrEqual (Param MaxNodeCount) -IfPresent
         }
 
-        Require 'scaleSettings.minNodeCount is at most (Param MinNodeCount)' {
+        Require 'scaleSettings.minNodeCount is at most the MinNodeCount parameter' {
             Field scaleSettings.minNodeCount | Must -BeLessOrEqual (Param MinNodeCount) -IfPresent
         }
 
-        Require 'Requirement 3' {
+        Require 'scaleSettings.nodeIdleTimeBeforeScaleDown is as required' {
             Arm '[int(last(split(replace(replace(replace(replace(replace(replace(replace(field(''Microsoft.MachineLearningServices/workspaces/computes/scaleSettings.nodeIdleTimeBeforeScaleDown''), ''P'', ''/''), ''Y'', ''/''), ''M'', ''/''), ''D'', ''/''), ''T'', ''/''), ''H'', ''/''), ''S'', ''''), ''/'')))]' | Must -BeLessOrEqual (Param MaxNodeIdleTimeInSecondsBeforeScaleDown)
         }
     }

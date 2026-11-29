@@ -29,7 +29,7 @@ Policy 'Deny-FileServices-InsecureSmbVersions' {
             Field protocolSettings.smb.versions | Must -Exist
         }
 
-        Require 'Requirement 2' {
+        Require 'protocolSettings.smb.versions is as required' {
             Condition -Violation '{ "not": { "contains": "[parameters(''allowedSmbVersion'')]", "field": "Microsoft.Storage/storageAccounts/fileServices/protocolSettings.smb.versions" } }'
         }
     }

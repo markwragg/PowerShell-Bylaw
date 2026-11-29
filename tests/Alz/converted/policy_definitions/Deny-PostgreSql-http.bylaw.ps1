@@ -33,7 +33,7 @@ Policy 'Deny-PostgreSql-http' {
             Field sslEnforcement | Must -Be 'Enabled'
         }
 
-        Require 'minimalTlsVersion is (Param MinimalTlsVersion)' {
+        Require 'minimalTlsVersion is the MinimalTlsVersion parameter' {
             Field minimalTlsVersion | Must -Be (Param MinimalTlsVersion)
         }
     }

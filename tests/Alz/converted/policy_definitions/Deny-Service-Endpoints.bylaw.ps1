@@ -19,7 +19,7 @@ Policy 'Deny-Service-Endpoints' {
 
     Resource 'Microsoft.Network/virtualNetworks/subnets' {
 
-        Require 'Requirement 1' {
+        Require 'serviceEndpoints and service are as required' {
             Each 'serviceEndpoints[*]' {
                 Field service | Must -Not -Exist
             }

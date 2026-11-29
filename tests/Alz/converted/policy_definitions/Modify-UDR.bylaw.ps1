@@ -35,7 +35,7 @@ Policy 'Modify-UDR' {
 
     Resource 'Microsoft.Network/routeTables' {
 
-        Require 'Requirement 1' {
+        Require 'routes is as required' {
             Count 'routes[*]' | Must -Not -Be 0
         }
     }

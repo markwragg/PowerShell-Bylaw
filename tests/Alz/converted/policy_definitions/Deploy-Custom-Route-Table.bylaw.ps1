@@ -40,13 +40,13 @@ Policy 'Deploy-Custom-Route-Table' {
 
     Resource 'Microsoft.Network/virtualNetworks' {
 
-        Require 'location is not (Param VnetRegion)' {
+        Require 'location is not the VnetRegion parameter' {
             Field location | Must -Not -Be (Param VnetRegion) -IfPresent
         }
     }
 
     DeployIfNotExists 'Microsoft.Network/routeTables' -Role 'Network Contributor' -Effect (Param Effect) {
-        Require 'Requirement 1' {
+        Require 'name and routes are as required' {
             Field name | Must -Be (Param RouteTableName)
             Count 'routes[*]' -Where {
                 Arm '[concat(current(''Microsoft.Network/routeTables/routes[*].addressPrefix''), '';'', current(''Microsoft.Network/routeTables/routes[*].nextHopType''), if(equals(toLower(current(''Microsoft.Network/routeTables/routes[*].nextHopType'')),''virtualappliance''), concat('';'', current(''Microsoft.Network/routeTables/routes[*].nextHopIpAddress'')), ''''))]' | Must -BeIn (Param RequiredRoutes)

@@ -26,7 +26,7 @@ Policy 'Deny-CognitiveServices-Resource-Kinds' {
 
     Resource 'Microsoft.CognitiveServices/accounts' {
 
-        Require 'kind is one of (Param AllowedKinds)' {
+        Require 'kind is one of the AllowedKinds parameter' {
             Field kind | Must -BeIn (Param AllowedKinds)
         }
     }

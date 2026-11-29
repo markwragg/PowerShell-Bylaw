@@ -47,7 +47,7 @@ Policy 'Deploy-Vm-autoShutdown' {
     Resource 'Microsoft.Compute/virtualMachines'
 
     DeployIfNotExists 'Microsoft.DevTestLab/schedules' -Role 'Virtual Machine Contributor' {
-        Require 'Requirement 1' {
+        Require 'taskType, targetResourceId and name are as required' {
             Field taskType | Must -Be 'ComputeVmShutdownTask'
             Field targetResourceId | Must -Be (Arm '[concat(resourceGroup().id,''/providers/Microsoft.Compute/virtualMachines/'',field(''name''))]')
         }

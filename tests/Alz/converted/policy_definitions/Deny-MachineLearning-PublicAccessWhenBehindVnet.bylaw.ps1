@@ -23,7 +23,7 @@ Policy 'Deny-MachineLearning-PublicAccessWhenBehindVnet' {
             Field allowPublicAccessWhenBehindVnet | Must -Exist
         }
 
-        Require 'allowPublicAccessWhenBehindVnet is $false' {
+        Require 'allowPublicAccessWhenBehindVnet is false' {
             Field allowPublicAccessWhenBehindVnet | Must -Be $false
         }
     }

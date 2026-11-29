@@ -25,7 +25,7 @@ Policy 'Deny-EH-minTLS' {
 
     Resource 'Microsoft.EventHub/namespaces' {
 
-        Require 'minimumTlsVersion is at least (Param MinTlsVersion)' {
+        Require 'minimumTlsVersion is at least the MinTlsVersion parameter' {
             Field minimumTlsVersion | Must -BeGreaterOrEqual (Param MinTlsVersion) -IfPresent
         }
 

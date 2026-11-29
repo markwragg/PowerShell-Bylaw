@@ -29,7 +29,7 @@ Policy 'Deny-FileServices-InsecureSmbChannel' {
             Field protocolSettings.smb.channelEncryption | Must -Exist
         }
 
-        Require 'Requirement 2' {
+        Require 'protocolSettings.smb.channelEncryption does not contain the NotAllowedChannelEncryption parameter' {
             Field protocolSettings.smb.channelEncryption | Must -Not -ContainText (Param NotAllowedChannelEncryption) -IfPresent
         }
     }

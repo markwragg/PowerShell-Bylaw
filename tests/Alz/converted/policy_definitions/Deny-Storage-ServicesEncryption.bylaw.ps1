@@ -19,19 +19,19 @@ Policy 'Deny-Storage-ServicesEncryption' {
 
     Resource 'Microsoft.Storage/storageAccounts' {
 
-        Require 'Requirement 1' {
+        Require 'encryption.services.blob.enabled is as required' {
             Condition -Violation '{ "anyOf": [ { "exists": false, "field": "Microsoft.Storage/storageAccounts/encryption.services.blob.enabled" }, { "field": "Microsoft.Storage/storageAccounts/encryption.services.blob.enabled", "notEquals": true } ] }'
         }
 
-        Require 'Requirement 2' {
+        Require 'encryption.services.file.enabled is as required' {
             Condition -Violation '{ "anyOf": [ { "exists": false, "field": "Microsoft.Storage/storageAccounts/encryption.services.file.enabled" }, { "field": "Microsoft.Storage/storageAccounts/encryption.services.file.enabled", "notEquals": true } ] }'
         }
 
-        Require 'Requirement 3' {
+        Require 'encryption.services.queue.keyType is as required' {
             Condition -Violation '{ "anyOf": [ { "exists": false, "field": "Microsoft.Storage/storageAccounts/encryption.services.queue.keyType" }, { "field": "Microsoft.Storage/storageAccounts/encryption.services.queue.keyType", "notEquals": "Account" } ] }'
         }
 
-        Require 'Requirement 4' {
+        Require 'encryption.services.table.keyType is as required' {
             Condition -Violation '{ "anyOf": [ { "exists": false, "field": "Microsoft.Storage/storageAccounts/encryption.services.table.keyType" }, { "field": "Microsoft.Storage/storageAccounts/encryption.services.table.keyType", "notEquals": "Account" } ] }'
         }
     }

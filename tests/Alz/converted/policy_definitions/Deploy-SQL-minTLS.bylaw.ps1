@@ -25,13 +25,13 @@ Policy 'Deploy-SQL-minTLS' {
 
     Resource 'Microsoft.Sql/servers' {
 
-        Require 'minimalTlsVersion is at least (Param MinimalTlsVersion)' {
+        Require 'minimalTlsVersion is at least the MinimalTlsVersion parameter' {
             Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
         }
     }
 
     DeployIfNotExists 'Microsoft.Sql/servers' -Role 'SQL Server Contributor' -Name 'current' -Effect (Param Effect) {
-        Require 'minimalTlsVersion is (Param MinimalTlsVersion)' {
+        Require 'minimalTlsVersion is the MinimalTlsVersion parameter' {
             Field minimalTlsVersion | Must -Be (Param MinimalTlsVersion)
         }
         Deployment -TemplateFile './templates/Deploy-SQL-minTLS.json' -Parameters ([ordered]@{

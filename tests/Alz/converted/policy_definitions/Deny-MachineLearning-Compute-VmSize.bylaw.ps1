@@ -29,7 +29,7 @@ Policy 'Deny-MachineLearning-Compute-VmSize' {
             Field computeType | Must -BeIn @('AmlCompute', 'ComputeInstance')
         }
 
-        Require 'vmSize is one of (Param AllowedVmSizes)' {
+        Require 'vmSize is one of the AllowedVmSizes parameter' {
             Field vmSize | Must -BeIn (Param AllowedVmSizes)
         }
     }

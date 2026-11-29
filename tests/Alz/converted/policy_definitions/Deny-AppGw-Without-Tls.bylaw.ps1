@@ -33,7 +33,7 @@ Policy 'Deny-AppGw-Without-Tls' {
             Field sslPolicy.policyType | Must -Exist
         }
 
-        Require 'sslPolicy.policyName is one of (Param PredefinedPolicyName)' {
+        Require 'sslPolicy.policyName is one of the PredefinedPolicyName parameter' {
             Field sslPolicy.policyName | Must -BeIn (Param PredefinedPolicyName)
         }
     }

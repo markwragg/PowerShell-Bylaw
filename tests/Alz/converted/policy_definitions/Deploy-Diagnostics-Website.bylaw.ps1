@@ -43,13 +43,13 @@ Policy 'Deploy-Diagnostics-Website' {
 
     Resource 'Microsoft.Web/sites' {
 
-        Require 'Requirement 1' {
+        Require 'kind is as required' {
             Arm '[field(''kind'')]' | Must -ContainText 'functionapp'
         }
     }
 
     DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Monitoring Contributor', 'Log Analytics Contributor' -Name (Param ProfileName) -Effect (Param Effect) {
-        Require 'Requirement 1' {
+        Require 'logs.enabled, metrics.enabled and workspaceId are as required' {
             Field logs.enabled | Must -Be (Param LogsEnabled)
             Field metrics.enabled | Must -Be (Param MetricsEnabled)
             Field workspaceId | Must -Be (Param LogAnalytics)

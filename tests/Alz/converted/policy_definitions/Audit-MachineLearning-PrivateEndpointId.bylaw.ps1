@@ -27,7 +27,7 @@ Policy 'Audit-MachineLearning-PrivateEndpointId' {
             Field privateEndpoint.id | Must -Exist
         }
 
-        Require 'Requirement 2' {
+        Require 'privateEndpoint.id is as required' {
             Arm '[split(concat(field(''Microsoft.MachineLearningServices/workspaces/privateEndpointConnections/privateEndpoint.id''), ''//''), ''/'')[2]]' | Must -Be (Arm '[subscription().subscriptionId]')
         }
     }

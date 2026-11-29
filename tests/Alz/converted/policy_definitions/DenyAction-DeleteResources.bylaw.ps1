@@ -33,7 +33,7 @@ Policy 'DenyAction-DeleteResources' {
             Field type | Must -Be (Param ResourceType)
         }
 
-        Require 'name does not satisfy: is like (Param ResourceName)' {
+        Require 'name is not like the ResourceName parameter' {
             Field name | Must -Not -BeLike (Param ResourceName) -IfPresent
         }
     }

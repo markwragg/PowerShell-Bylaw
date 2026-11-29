@@ -38,7 +38,7 @@ Policy 'Deploy-Diagnostics-RedisCache' {
     Resource 'Microsoft.Cache/redis'
 
     DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Monitoring Contributor', 'Log Analytics Contributor' -Name (Param ProfileName) -Effect (Param Effect) {
-        Require 'Requirement 1' {
+        Require 'metrics.enabled is true and workspaceId is the LogAnalytics parameter' {
             Field metrics.enabled | Must -Be 'true'
             Field workspaceId | Must -Be (Param LogAnalytics)
         }

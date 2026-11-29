@@ -25,7 +25,7 @@ Policy 'Deny-UDR-With-Specific-NextHop' {
 
     Resource * {
 
-        Require 'Requirement 1' {
+        Require 'type, routes and nextHopType are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/routeTables' -IfPresent
                 Count 'Microsoft.Network/routeTables/routes[*]' -Where {
@@ -34,7 +34,7 @@ Policy 'Deny-UDR-With-Specific-NextHop' {
             }
         }
 
-        Require 'Requirement 2' {
+        Require 'type and nextHopType are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/routeTables/routes' -IfPresent
                 Field 'Microsoft.Network/routeTables/routes/nextHopType' | Must -Not -BeIn (Param ExcludedDestinations) -IfPresent

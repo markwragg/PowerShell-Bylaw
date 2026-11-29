@@ -25,7 +25,7 @@ Policy 'Deny-FileServices-InsecureKerberos' {
 
     Resource 'Microsoft.Storage/storageAccounts/fileServices' {
 
-        Require 'Requirement 1' {
+        Require 'protocolSettings.smb.kerberosTicketEncryption is as required' {
             Field protocolSettings.smb.kerberosTicketEncryption | Must -Not -ContainText (Param NotAllowedKerberosTicketEncryption) -IfPresent
         }
     }

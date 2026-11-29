@@ -26,13 +26,13 @@ Policy 'Deploy-Sql-Tde' {
 
     Resource 'Microsoft.Sql/servers/databases' {
 
-        Require 'name is one of (Param ExcludedDatabases)' {
+        Require 'name is one of the ExcludedDatabases parameter' {
             Field name | Must -BeIn (Param ExcludedDatabases)
         }
     }
 
     DeployIfNotExists 'Microsoft.Sql/servers/databases/transparentDataEncryption' -Role 'SQL Security Manager' -Effect (Param Effect) {
-        Require 'Microsoft.Sql/transparentDataEncryption.status is Enabled' {
+        Require 'transparentDataEncryption.status is Enabled' {
             Field 'Microsoft.Sql/transparentDataEncryption.status' | Must -Be 'Enabled'
         }
         Deployment -TemplateFile './templates/Deploy-Sql-Tde.json' -Parameters ([ordered]@{

@@ -25,7 +25,7 @@ Policy 'Deny-MgmtPorts-From-Internet' {
 
     Resource * {
 
-        Require 'Requirement 1' {
+        Require 'type, access, direction and 4 more are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/networkSecurityGroups/securityRules' -IfPresent
                 AnyOf {
@@ -57,7 +57,7 @@ Policy 'Deny-MgmtPorts-From-Internet' {
             }
         }
 
-        Require 'Requirement 2' {
+        Require 'type, securityRules, access and 6 more are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/networkSecurityGroups' -IfPresent
                 Count 'Microsoft.Network/networkSecurityGroups/securityRules[*]' -Where {

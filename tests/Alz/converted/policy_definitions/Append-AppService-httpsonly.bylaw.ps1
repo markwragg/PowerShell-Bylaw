@@ -19,7 +19,7 @@ Policy 'Append-AppService-httpsonly' {
 
     Resource 'Microsoft.Web/sites' {
 
-        Require 'httpsOnly is $true' {
+        Require 'httpsOnly is true' {
             Field httpsOnly | Must -Be $true
         }
     }

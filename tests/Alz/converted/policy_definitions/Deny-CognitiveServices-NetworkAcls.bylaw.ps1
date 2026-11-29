@@ -19,11 +19,11 @@ Policy 'Deny-CognitiveServices-NetworkAcls' {
 
     Resource 'Microsoft.CognitiveServices/accounts' {
 
-        Require 'Requirement 1' {
+        Require 'networkAcls.ipRules is as required' {
             Count 'networkAcls.ipRules[*]' | Must -BeLessOrEqual 0
         }
 
-        Require 'Requirement 2' {
+        Require 'networkAcls.virtualNetworkRules is as required' {
             Count 'networkAcls.virtualNetworkRules[*]' | Must -BeLessOrEqual 0
         }
     }

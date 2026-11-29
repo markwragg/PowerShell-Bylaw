@@ -29,11 +29,11 @@ Policy 'Deny-Storage-ContainerDeleteRetentionPolicy' {
             Field containerDeleteRetentionPolicy.enabled | Must -Exist
         }
 
-        Require 'containerDeleteRetentionPolicy.enabled is $true' {
+        Require 'containerDeleteRetentionPolicy.enabled is true' {
             Field containerDeleteRetentionPolicy.enabled | Must -Be $true
         }
 
-        Require 'containerDeleteRetentionPolicy.days is at least (Param MinContainerDeleteRetentionInDays)' {
+        Require 'containerDeleteRetentionPolicy.days is at least the MinContainerDeleteRetentionInDays parameter' {
             Field containerDeleteRetentionPolicy.days | Must -BeGreaterOrEqual (Param MinContainerDeleteRetentionInDays) -IfPresent
         }
     }

@@ -19,7 +19,7 @@ Policy 'Deny-Databricks-NoPublicIp' {
 
     Resource 'Microsoft.Databricks/workspaces' {
 
-        Require 'parameters.enableNoPublicIp.value is $true' {
+        Require 'parameters.enableNoPublicIp.value is true' {
             Field parameters.enableNoPublicIp.value | Must -Be $true
         }
     }

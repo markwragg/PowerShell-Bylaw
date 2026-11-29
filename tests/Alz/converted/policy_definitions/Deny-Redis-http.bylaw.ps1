@@ -29,7 +29,7 @@ Policy 'Deny-Redis-http' {
             Field enableNonSslPort | Must -Not -Be 'true' -IfPresent
         }
 
-        Require 'minimumTlsVersion is at least (Param MinimumTlsVersion)' {
+        Require 'minimumTlsVersion is at least the MinimumTlsVersion parameter' {
             Field minimumTlsVersion | Must -BeGreaterOrEqual (Param MinimumTlsVersion) -IfPresent
         }
     }

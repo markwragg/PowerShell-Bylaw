@@ -23,7 +23,7 @@ Policy 'Deny-MachineLearning-HbiWorkspace' {
             Field hbiWorkspace | Must -Exist
         }
 
-        Require 'hbiWorkspace is $true' {
+        Require 'hbiWorkspace is true' {
             Field hbiWorkspace | Must -Be $true
         }
     }

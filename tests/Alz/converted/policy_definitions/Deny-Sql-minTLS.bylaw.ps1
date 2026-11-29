@@ -29,7 +29,7 @@ Policy 'Deny-Sql-minTLS' {
             Field minimalTlsVersion | Must -Exist
         }
 
-        Require 'minimalTlsVersion is at least (Param MinimalTlsVersion)' {
+        Require 'minimalTlsVersion is at least the MinimalTlsVersion parameter' {
             Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
         }
     }

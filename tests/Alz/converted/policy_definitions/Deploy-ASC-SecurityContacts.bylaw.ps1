@@ -37,7 +37,7 @@ Policy 'Deploy-ASC-SecurityContacts' {
     Resource 'Microsoft.Resources/subscriptions'
 
     DeployIfNotExists 'Microsoft.Security/securityContacts' -Role 'Security Admin' -ExistenceScope Subscription -Effect (Param Effect) {
-        Require 'Requirement 1' {
+        Require 'email, isEnabled, notificationsSources and 3 more are as required' {
             Field email | Must -ContainText (Param EmailSecurityContact)
             Field isEnabled | Must -Be $true
             Count 'notificationsSources[*]' -Where {

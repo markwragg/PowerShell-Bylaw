@@ -25,7 +25,7 @@ Policy 'Deny-Subnet-Without-Nsg' {
 
     Resource * {
 
-        Require 'Requirement 1' {
+        Require 'type, subnets, networkSecurityGroup.id and 1 more are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks' -IfPresent
                 Count 'Microsoft.Network/virtualNetworks/subnets[*]' -Where {
@@ -35,7 +35,7 @@ Policy 'Deny-Subnet-Without-Nsg' {
             }
         }
 
-        Require 'Requirement 2' {
+        Require 'type, name and networkSecurityGroup.id are as required' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks/subnets' -IfPresent
                 Field name | Must -BeIn (Param ExcludedSubnets)

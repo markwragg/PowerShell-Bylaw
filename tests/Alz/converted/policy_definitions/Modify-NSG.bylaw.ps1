@@ -61,7 +61,7 @@ Policy 'Modify-NSG' {
 
     Resource 'Microsoft.Network/networkSecurityGroups' {
 
-        Require 'Requirement 1' {
+        Require 'securityRules is as required' {
             Count 'securityRules[*]' | Must -Not -Be 0
         }
     }

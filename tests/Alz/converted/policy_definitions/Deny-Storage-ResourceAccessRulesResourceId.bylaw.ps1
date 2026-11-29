@@ -23,7 +23,7 @@ Policy 'Deny-Storage-ResourceAccessRulesResourceId' {
             Count 'networkAcls.resourceAccessRules[*]' | Must -BeGreaterThan 0
         }
 
-        Require 'Requirement 1' {
+        Require 'networkAcls.resourceAccessRules is as required' {
             Count 'networkAcls.resourceAccessRules[*]' -Where {
                 Arm '[split(current(''Microsoft.Storage/storageAccounts/networkAcls.resourceAccessRules[*].resourceId''), ''/'')[2]]' | Must -Be '*'
             } | Must -BeLessOrEqual 0

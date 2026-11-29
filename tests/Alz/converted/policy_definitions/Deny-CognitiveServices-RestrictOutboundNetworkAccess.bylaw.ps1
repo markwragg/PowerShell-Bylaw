@@ -23,7 +23,7 @@ Policy 'Deny-CognitiveServices-RestrictOutboundNetworkAccess' {
             Field restrictOutboundNetworkAccess | Must -Exist
         }
 
-        Require 'restrictOutboundNetworkAccess is $true' {
+        Require 'restrictOutboundNetworkAccess is true' {
             Field restrictOutboundNetworkAccess | Must -Be $true
         }
     }

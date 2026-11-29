@@ -6,6 +6,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 * The module bundles every built-in role and every resource type's aliases, as of 2026-11-29: 995 roles and 1,531 types, up from a starter set of 8 and 6. Role names such as `Security Admin` work in `-Role` without `Update-BylawRoleCache`, real policies build without `Update-BylawAliasCache` or `-AllowUnknownAlias`, and `ConvertTo-Bylaw` writes role names and short field names. The refresh commands still get roles and types Azure has added since.
 * `ConvertTo-Bylaw` indents the hashtable in `-Parameters ([ordered]@{ ... })` as PSScriptAnalyzer expects, so converted files pass its consistent indentation rule.
+* `ConvertTo-Bylaw` names more `Require` blocks in words: each plain field test it holds, such as `'supportsHttpsTrafficOnly is true and minimumTlsVersion is TLS1_2'`, a list as a count (`'type is not one of 6 values'`), or otherwise the fields it tests (`'logs.enabled, metrics.enabled and workspaceId are as required'`). `'Requirement 1'` is left only for blocks that test no field: 2 of 216 in the Azure Landing Zones Library, down from 118.
 * Fixed: converting an `Append` or `Modify` whose field's type part differs in case from the `Resource` type (as in the Azure Landing Zones Library's Redis policies) failed its proof, though Azure ignores the difference.
 * Against the Azure Landing Zones Library, policies that need `Condition` fall from 21 to 11.
 

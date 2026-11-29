@@ -27,7 +27,7 @@ Policy 'Deny-MachineLearning-Aks' {
             Field resourceId | Must -Exist
         }
 
-        Require 'Requirement 2' {
+        Require 'resourceId is as required' {
             Arm '[empty(field(''Microsoft.MachineLearningServices/workspaces/computes/resourceId''))]' | Must -Not -Be $true
         }
     }

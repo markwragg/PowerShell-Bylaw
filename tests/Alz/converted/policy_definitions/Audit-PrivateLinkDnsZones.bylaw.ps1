@@ -25,7 +25,7 @@ Policy 'Audit-PrivateLinkDnsZones' {
 
     Resource 'Microsoft.Network/privateDnsZones' {
 
-        Require 'name does not satisfy: is one of (Param PrivateLinkDnsZones)' {
+        Require 'name is not one of the PrivateLinkDnsZones parameter' {
             Field name | Must -Not -BeIn (Param PrivateLinkDnsZones) -IfPresent
         }
     }

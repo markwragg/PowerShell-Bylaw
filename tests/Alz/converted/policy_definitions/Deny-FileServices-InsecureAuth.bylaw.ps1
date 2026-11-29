@@ -25,7 +25,7 @@ Policy 'Deny-FileServices-InsecureAuth' {
 
     Resource 'Microsoft.Storage/storageAccounts/fileServices' {
 
-        Require 'protocolSettings.smb.authenticationMethods does not satisfy: contains (Param NotAllowedAuthMethods)' {
+        Require 'protocolSettings.smb.authenticationMethods does not contain the NotAllowedAuthMethods parameter' {
             Field protocolSettings.smb.authenticationMethods | Must -Not -ContainText (Param NotAllowedAuthMethods) -IfPresent
         }
     }

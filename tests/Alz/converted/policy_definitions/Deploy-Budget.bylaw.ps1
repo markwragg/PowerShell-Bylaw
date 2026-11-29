@@ -55,7 +55,7 @@ Policy 'Deploy-Budget' {
     Resource 'Microsoft.Resources/subscriptions'
 
     DeployIfNotExists 'Microsoft.Consumption/budgets' -Role 'Contributor' -ExistenceScope Subscription -Effect (Param Effect) {
-        Require 'Requirement 1' {
+        Require 'amount is the Amount parameter, timeGrain is the TimeGrain parameter and category is Cost' {
             Field amount | Must -Be (Param Amount)
             Field timeGrain | Must -Be (Param TimeGrain)
             Field category | Must -Be 'Cost'

@@ -25,7 +25,7 @@ Policy 'Audit-Tags-Mandatory-Rg' {
 
     Resource 'Microsoft.Resources/subscriptions/resourceGroups' {
 
-        Require 'Requirement 1' {
+        Require 'tags is as required' {
             Condition -Violation '{ "not": { "count": { "name": "tagcount", "value": "[parameters(''mandatoryTags'')]", "where": { "containsKey": "[current(''tagcount'')]", "field": "tags" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
         }
 

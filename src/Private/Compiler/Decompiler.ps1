@@ -1460,25 +1460,106 @@ function Format-BylawBlock {
     '}'
 }
 
+$script:BylawRequirementNameLength = 100
+
 function Get-BylawRequirementDescription {
-    # A description for a Require made from its statement, since the JSON has none: the statement
-    # for a single one, such as 'publicNetworkAccess is Disabled', or 'Requirement <n>'.
+    # A description for a Require made from its statements, since the JSON has none:
+    #   - each statement in words, when every one is a plain field test and the whole fits, such as
+    #     'supportsHttpsTrafficOnly is true and minimumTlsVersion is TLS1_2'
+    #   - otherwise the fields it tests, such as 'minimumTlsVersion and networkAcls are as required',
+    #     from Field, Tag, Each and Count, field('...') in Arm, and "field" in Condition JSON
+    #   - 'Requirement <n>' only when it tests no field Bylaw can name.
     param([Parameter(Mandatory)] [int] $Number, [string[]] $Statements = @())
 
-    if ($Statements.Count -eq 1 -and $Statements[0] -match '^(?:Field|Tag) (?<field>.+?) \| Must (?<not>-Not )?-(?<operator>\w+)(?: (?<value>.+?))?(?: -IfPresent| -Strict)?$') {
-        $words = @{ Be = 'is'; BeIn = 'is one of'; BeLike = 'is like'; Match = 'matches'; MatchCase = 'matches'; ContainText = 'contains'; ContainKey = 'has the key'; Exist = 'exists'; BeGreaterThan = 'is greater than'; BeGreaterOrEqual = 'is at least'; BeLessThan = 'is less than'; BeLessOrEqual = 'is at most' }
-        $phrase = $words[$Matches['operator']]
-        if ($Matches.ContainsKey('not')) {
-            $phrase = switch ($Matches['operator']) { 'Be' { 'is not' } 'Exist' { 'does not exist' } default { "does not satisfy: $phrase" } }
-        }
-        $field = $Matches['field'].Trim("'") -replace ' -AllowUnknownAlias$', ''
-        $value = if ($Matches.ContainsKey('value')) { ' ' + $Matches['value'].Trim().Trim("'") } else { '' }
-        $text = "$field $phrase$value"
-        if ($text.Length -le 100) {
+    $phrases = @($Statements | ForEach-Object { Get-BylawStatementPhrase -Statement $_ })
+    if ($Statements.Count -gt 0 -and $phrases.Count -eq $Statements.Count -and @($phrases | Where-Object { -not $_ }).Count -eq 0) {
+        $text = Join-BylawPhrase -Items $phrases
+        if ($text.Length -le $script:BylawRequirementNameLength) {
             return $text
         }
     }
-    "Requirement $Number"
+
+    $fields = [System.Collections.Generic.List[string]]::new()
+    $text = $Statements -join "`n"
+    $patterns = @(
+        "(?m)^\s*(?:Field|Each|Count) '?(?<name>[^' |{(]+)"
+        "(?m)^\s*Tag '?(?<tag>[^' |{(]+)"
+        "field\(''(?<name>[^']+)''\)"
+        '"field": "(?<name>[^"]+)"'
+    )
+    foreach ($pattern in $patterns) {
+        foreach ($match in [regex]::Matches($text, $pattern)) {
+            $name = if ($match.Groups['tag'].Success) { "tag $($match.Groups['tag'].Value)" } else { Get-BylawShortFieldName -Name $match.Groups['name'].Value }
+            if ($name -and -not $name.StartsWith('-') -and -not ($fields | Where-Object { [string]::Equals($_, $name, [System.StringComparison]::OrdinalIgnoreCase) })) {
+                $fields.Add($name)
+            }
+        }
+    }
+    if ($fields.Count -eq 0) {
+        return "Requirement $Number"
+    }
+    $shown = @($fields | Select-Object -First 3)
+    if ($fields.Count -gt 3) {
+        $shown += "$($fields.Count - 3) more"
+    }
+    $verb = if ($fields.Count -eq 1) { 'is' } else { 'are' }
+    "$(Join-BylawPhrase -Items $shown) $verb as required"
+}
+
+function Get-BylawStatementPhrase {
+    # One plain field test in words, such as 'publicNetworkAccess is Disabled', or $null.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Statement)
+
+    if ($Statement -notmatch '^(?:Field|Tag) (?<field>.+?) \| Must (?<not>-Not )?-(?<operator>\w+)(?: (?<value>.+?))?(?: -IfPresent| -Strict)?$') {
+        return $null
+    }
+    $words = @{ Be = 'is'; BeIn = 'is one of'; BeLike = 'is like'; Match = 'matches'; MatchCase = 'matches'; ContainText = 'contains'; ContainKey = 'has the key'; Exist = 'exists'; BeGreaterThan = 'is greater than'; BeGreaterOrEqual = 'is at least'; BeLessThan = 'is less than'; BeLessOrEqual = 'is at most' }
+    $notWords = @{ Be = 'is not'; BeIn = 'is not one of'; BeLike = 'is not like'; Match = 'does not match'; MatchCase = 'does not match'; ContainText = 'does not contain'; ContainKey = 'does not have the key'; Exist = 'does not exist' }
+    $operator = $Matches['operator']
+    $phrase = if ($Matches.ContainsKey('not')) { $notWords[$operator] } else { $words[$operator] }
+    if (-not $phrase) {
+        return $null
+    }
+    $field = Get-BylawShortFieldName -Name ($Matches['field'] -replace ' -AllowUnknownAlias$', '')
+    if ($Statement.StartsWith('Tag ')) {
+        $field = "tag $field"
+    }
+    $value = if ($Matches.ContainsKey('value')) { $Matches['value'].Trim() } else { '' }
+    if ($value.StartsWith('@(')) {
+        # A list reads better counted than spelled out.
+        $count = [regex]::Matches($value, "'(?:[^']|'')*'|-?\d+(?:\.\d+)?|\`$(?:true|false)").Count
+        $value = "$count value$(if ($count -ne 1) { 's' })"
+    }
+    elseif ($value -match '^\(Param (?<name>\w+)\)$') {
+        $value = "the $($Matches['name']) parameter"
+    }
+    elseif ($value -in '$true', '$false') {
+        $value = $value.TrimStart('$')
+    }
+    else {
+        $value = $value.Trim("'")
+    }
+    if ($value) { "$field $phrase $value" } else { "$field $phrase" }
+}
+
+function Get-BylawShortFieldName {
+    # A field as people would name it: the alias after its type, without [*], such as
+    # 'networkAcls.ipRules' for 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Name)
+
+    $short = $Name.Trim().Trim("'")
+    $short = $short.Substring($short.LastIndexOf('/') + 1)
+    $short.Replace('[*]', '').TrimEnd('.')
+}
+
+function Join-BylawPhrase {
+    # 'a', 'a and b', or 'a, b and c'.
+    param([Parameter(Mandatory)] [string[]] $Items)
+
+    if ($Items.Count -le 2) {
+        return $Items -join ' and '
+    }
+    "$(($Items | Select-Object -SkipLast 1) -join ', ') and $($Items[-1])"
 }
 
 function ConvertTo-BylawSourceValue {

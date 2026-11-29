@@ -20,7 +20,7 @@ Policy 'Deploy-Sql-AuditingSettings' {
     Resource 'Microsoft.Sql/servers/databases'
 
     DeployIfNotExists 'Microsoft.Sql/servers/databases/auditingSettings' -Role 'SQL Security Manager' -Name 'default' -Effect (Param Effect) {
-        Require 'Requirement 1' {
+        Require 'state is enabled and isAzureMonitorTargetEnabled is true' {
             Field state | Must -Be 'enabled'
             Field isAzureMonitorTargetEnabled | Must -Be 'true'
         }

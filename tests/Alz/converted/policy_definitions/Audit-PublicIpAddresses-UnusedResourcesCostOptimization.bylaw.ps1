@@ -35,7 +35,7 @@ Policy 'Audit-PublicIpAddresses-UnusedResourcesCostOptimization' {
             Field publicIPPrefix | Must -Exist
         }
 
-        Require 'Requirement 2' {
+        Require 'publicIPPrefix is as required' {
             Arm '[equals(length(field(''Microsoft.Network/publicIPAddresses/publicIPPrefix'')), 0)]' | Must -Not -Be $true
         }
     }

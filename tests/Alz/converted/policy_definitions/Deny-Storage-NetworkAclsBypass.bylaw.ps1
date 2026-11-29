@@ -30,7 +30,7 @@ Policy 'Deny-Storage-NetworkAclsBypass' {
             Field networkAcls.bypass | Must -Exist
         }
 
-        Require 'networkAcls.bypass is one of (Param AllowedBypassOptions)' {
+        Require 'networkAcls.bypass is one of the AllowedBypassOptions parameter' {
             Field networkAcls.bypass | Must -BeIn (Param AllowedBypassOptions)
         }
     }

@@ -217,6 +217,30 @@ Describe 'ConvertTo-Bylaw' {
             $Results['if-present-be'].Script | Should -BeLike "*Require 'minimumTlsVersion is TLS1_2' {*"
         }
 
+        It 'names a Require from <Case>' -ForEach @(
+            # -ForEach data is built at discovery, before BeforeAll sets $storage and $nsg.
+            @{ Case = 'a list, counted'; If = '{ "field": "location", "notIn": [ "westeurope", "northeurope", "uksouth" ] }'; Name = 'location is one of 3 values'; Type = 'Microsoft.Storage/storageAccounts' }
+            @{ Case = 'the fields it tests, when its statements are not plain field tests'; If = '{ "count": { "field": "Microsoft.Network/networkSecurityGroups/securityRules[*]", "where": { "field": "Microsoft.Network/networkSecurityGroups/securityRules[*].access", "equals": "Allow" } }, "greater": 0 }'; Name = 'securityRules and access are as required'; Type = 'Microsoft.Network/networkSecurityGroups' }
+        ) {
+            $result = Format-TestDefinition -Name 'require-name' -Type $Type -If $If | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Not -Be 'Failed' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Require '$Name' {*"
+        }
+
+        It 'names a Require from each of its statements, joined' {
+            # An existence condition's allOf is one Require with several statements.
+            $existence = '{ "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, { "field": "Microsoft.Compute/virtualMachines/extensions/type", "equals": "IaaSAntimalware" } ] }'
+            $json = Format-TestDefinition -Name 'require-joined' -Type 'Microsoft.Compute/virtualMachines' -Effect "`"AuditIfNotExists`", `"details`": { `"type`": `"Microsoft.Compute/virtualMachines/extensions`", `"existenceCondition`": $existence }" -If '{ "field": "location", "notEquals": "global" }'
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Require 'publisher is Microsoft.Azure.Security and type is IaaSAntimalware' {*"
+        }
+
+        It 'names a Require that tests no field after its number' {
+            $result = Format-TestDefinition -Name 'require-number' -If '{ "value": "[requestContext().apiVersion]", "less": "2018-10-01" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Script | Should -BeLike "*Require 'Requirement 1' {*"
+        }
+
         It 'proves a Condition with an alias the snapshot lacks, and warns that it needs -AllowUnknownAlias (BYL6007)' {
             $result = $Results['unknown-in-condition']
             $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')

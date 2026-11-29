@@ -27,7 +27,7 @@ Policy 'Deny-MachineLearning-Compute-SubnetId' {
             Field subnet.id | Must -Exist
         }
 
-        Require 'Requirement 2' {
+        Require 'subnet.id is as required' {
             Arm '[empty(field(''Microsoft.MachineLearningServices/workspaces/computes/subnet.id''))]' | Must -Not -Be $true
         }
     }

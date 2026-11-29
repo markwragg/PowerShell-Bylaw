@@ -38,7 +38,7 @@ Policy 'Deploy-Diagnostics-SQLMI' {
     Resource 'Microsoft.Sql/managedInstances'
 
     DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Monitoring Contributor', 'Log Analytics Contributor' -Name (Param ProfileName) -Effect (Param Effect) {
-        Require 'Requirement 1' {
+        Require 'logs.enabled is true and workspaceId is the LogAnalytics parameter' {
             Field logs.enabled | Must -Be 'true'
             Field workspaceId | Must -Be (Param LogAnalytics)
         }
