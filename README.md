@@ -812,7 +812,7 @@ The test suite converts a pinned copy of the [Azure Landing Zones Library](https
 - 149 of 149 policy definitions converted (21 with `Condition`)
 - 44 of 44 initiatives converted
 
-`Condition` holds what the language can't express yet. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+`Condition` holds what the language can't express yet. Every conversion is committed in [tests/Alz/converted](tests/Alz/converted), so you can read what real ALZ policies look like in Bylaw. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
 ## Building
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]
@@ -935,8 +935,9 @@ Sandbox tests are slow and need Azure access, so they suit the rules that matter
 ./build/build.ps1 -Task Test -Coverage # test, writing code coverage to out/coverage.xml
 ./build/build.ps1 -Task Docs           # generate the wiki pages into out/wiki
 ./build/alz/Get-AlzCoverage.ps1        # convert the pinned ALZ copy, writing out/alz-coverage.md
-./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline          # record improved results in tests/Alz/baseline.json
+./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline          # record results in tests/Alz/baseline.json and tests/Alz/converted
 ./build/alz/Update-AlzSnapshot.ps1 -Commit <sha>         # pin another ALZ commit, then update the baseline
+./build/alz/Sync-AlzSnapshot.ps1                          # pin ALZ's latest commit if it has moved, and update everything (weekly in CI, as a pull request)
 ```
 
 Releases are driven by [CHANGELOG.md](CHANGELOG.md): add your changes under a `## !Deploy` heading, optionally with a version such as `## !Deploy 0.2.0`, and when it reaches `main` the build publishes to the PowerShell Gallery, dates the changelog and creates a GitHub release. Every build of `main` also updates the coverage badge ([ADR-0036](docs/adr/0036-release-process.md)), and publishes the command and keyword reference to the [wiki](https://github.com/markwragg/PowerShell-Bylaw/wiki) ([ADR-0037](docs/adr/0037-wiki-documentation.md)).

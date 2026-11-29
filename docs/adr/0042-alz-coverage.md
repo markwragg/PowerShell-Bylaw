@@ -48,11 +48,25 @@ Chosen option: "A pinned copy committed as test data, with a baseline".
 * Every `Converted` and `EscapeHatch` result is also proven equivalent to its input (ADR-0041), so the test checks the conversions are right, not only that they ran.
 * The test runs with the others, so it costs CI time. If it is slow, it can be tagged and run on demand.
 
+### The converted files
+
+Added 2026-11-29. A status says whether a definition converts, not what it converts to: a change that makes the output worse but still proven equivalent, such as a full alias where a short field would do, kept every status and passed. So the conversions are committed too, as golden files.
+
+* `tests/Alz/converted/` holds what each definition converts to: `policy_definitions/<name>.bylaw.ps1` and `policy_set_definitions/<name>.bylaw.ps1`, with DeployIfNotExists templates in a `templates/` folder beside them, as `ConvertTo-Bylaw` writes them.
+* `Get-AlzCoverage.ps1 -UpdateBaseline` replaces the folder as a whole, with the baseline, so no file outlives the conversion that wrote it.
+* The test compares each conversion with its committed files byte for byte, and fails on a committed file the conversion no longer writes. A change to `ConvertTo-Bylaw` or the language then shows in review as a diff of real policies.
+* They are derived from ALZ content, so they follow the same rules: they stay under `tests/Alz/`, covered by its notice, and are never shipped. `.gitattributes` marks them generated, so GitHub collapses them in diffs.
+
+### Keeping up with ALZ
+
+Added 2026-11-29. The copy stays pinned, and moving it stays a reviewed step, but nobody had to remember to check. A weekly workflow, `.github/workflows/alz-sync.yml`, runs `build/alz/Sync-AlzSnapshot.ps1`: when ALZ's latest commit differs from the pinned one, it pins the latest (which stops unless the licence is still MIT), updates the baseline, converted files and README totals, and opens one pull request, or updates the open one, from the `alz/sync` branch. The description lists the definitions added, removed and changed, and every status that changed, worse ones first, with a checklist: the licence, the converted files, the README. Nothing is merged automatically. A pull request opened with the workflow's token doesn't start other workflows, so it starts CI on the branch itself.
+
 ### Consequences
 
 * Good, because the decompiler and the language are measured against the definitions people most often migrate, and can't silently get worse.
 * Good, because the licence's terms are met in one visible place.
-* Bad, because the repository carries a few hundred ALZ files, which need updating deliberately.
+* Good, because every change to what `ConvertTo-Bylaw` writes is visible in review, across about 200 real policies.
+* Bad, because the repository carries a few hundred ALZ files, and as many converted ones, which need updating deliberately. A change to the decompiler can rewrite many converted files at once.
 * Bad, because the README's totals go stale if the baseline is updated without them. The baseline update script will print the new totals to copy in.
 
 ### Confirmation

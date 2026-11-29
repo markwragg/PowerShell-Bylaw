@@ -10,8 +10,9 @@
     diagnostics). Every Converted and EscapeHatch result has been proven equivalent to its input.
 
     Writes out/alz-coverage.md and out/alz-coverage.json, and prints the totals for the README.
-    With -UpdateBaseline, it also records the statuses in tests/Alz/baseline.json, which
-    tests/Alz/Alz.Tests.ps1 checks.
+    With -UpdateBaseline, it also records the statuses in tests/Alz/baseline.json, and writes each
+    converted file, with its templates, under tests/Alz/converted, which tests/Alz/Alz.Tests.ps1
+    checks.
 
 .PARAMETER Path
     The copy to convert. Defaults to tests/Alz.
@@ -24,7 +25,7 @@
     Where to write the report. Defaults to out.
 
 .PARAMETER UpdateBaseline
-    Records the statuses in the copy's baseline.json.
+    Records the statuses in the copy's baseline.json, and replaces its converted folder.
 
 .PARAMETER NoReport
     Writes no report; with -PassThru, only returns the results. The baseline test uses this.
@@ -62,6 +63,13 @@ if ($Latest) {
 }
 $Path = (Resolve-Path -LiteralPath $Path).ProviderPath
 
+function ConvertTo-AlzFileText {
+    # Text as committed: LF line endings and one final newline.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
+
+    $Text.Replace("`r`n", "`n").TrimEnd("`n") + "`n"
+}
+
 Import-Module -Name (Join-Path $PSScriptRoot '../../src/Bylaw.psd1') -Force
 $folders = @('policy_definitions', 'policy_set_definitions' | ForEach-Object { Join-Path $Path $_ })
 # Failures are in the results; as errors and warnings they would only repeat them.
@@ -74,6 +82,16 @@ $results = foreach ($item in $converted | Sort-Object Source) {
             $item.Script -split "`n" | Where-Object { $_ -match '^\s*Condition ' } | ForEach-Object { $_.Trim() }
         })
     $problems = @($item.Diagnostics | Where-Object { [string] $_.Severity -eq 'Error' } | ForEach-Object { [pscustomobject]@{ Code = $_.Code; Message = $_.Message } })
+    # The converted file and its DeployIfNotExists templates, by their path in the copy, as committed
+    # under converted/ (ADR-0042). Nothing for a definition that didn't convert.
+    $files = [ordered]@{}
+    if ($item.Script) {
+        $folder = "converted/$(Split-Path -Parent $relative)"
+        $files["$folder/$($item.Name).bylaw.ps1"] = ConvertTo-AlzFileText -Text $item.Script
+        foreach ($template in $item.Templates.GetEnumerator()) {
+            $files["$folder/$($template.Key)"] = ConvertTo-AlzFileText -Text $template.Value
+        }
+    }
     [pscustomobject]@{
         File       = $relative
         Name       = $item.Name
@@ -81,6 +99,7 @@ $results = foreach ($item in $converted | Sort-Object Source) {
         Status     = $item.Status
         Conditions = $conditions
         Problems   = $problems
+        Files      = $files
     }
 }
 $results = @($results)
@@ -106,7 +125,7 @@ $commitText = if ($snapshot) { "$($snapshot.repository) at $($snapshot.commit.Su
 
 if (-not $NoReport) {
     $null = New-Item -ItemType Directory -Path $OutputPath -Force
-    $report = [ordered]@{ source = $commitText; totals = $totals; definitions = $results }
+    $report = [ordered]@{ source = $commitText; totals = $totals; definitions = @($results | Select-Object -ExcludeProperty Files) }
     [System.IO.File]::WriteAllText((Join-Path $OutputPath 'alz-coverage.json'), (($report | ConvertTo-Json -Depth 8) -replace "`r`n", "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
 
     $lines = [System.Collections.Generic.List[string]]::new()
@@ -143,7 +162,22 @@ if ($UpdateBaseline) {
     }
     $baseline = [ordered]@{ commit = $(if ($snapshot) { $snapshot.commit } else { $null }); totals = $totals; definitions = $statuses }
     [System.IO.File]::WriteAllText((Join-Path $Path 'baseline.json'), (($baseline | ConvertTo-Json -Depth 5) -replace "`r`n", "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
-    Write-Information -InformationAction Continue "Updated $(Join-Path $Path 'baseline.json'). Copy the totals into the README:"
+
+    # The converted files, replaced as a whole so that none is left from an earlier run.
+    $convertedRoot = Join-Path $Path 'converted'
+    if (Test-Path -LiteralPath $convertedRoot) {
+        Remove-Item -LiteralPath $convertedRoot -Recurse -Force
+    }
+    $fileCount = 0
+    foreach ($row in $results) {
+        foreach ($file in $row.Files.GetEnumerator()) {
+            $target = Join-Path $Path $file.Key
+            $null = New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force
+            [System.IO.File]::WriteAllText($target, $file.Value, [System.Text.UTF8Encoding]::new($false))
+            $fileCount++
+        }
+    }
+    Write-Information -InformationAction Continue "Updated $(Join-Path $Path 'baseline.json') and the $fileCount files in $convertedRoot. Copy the totals into the README:"
 }
 if (-not $NoReport -or $UpdateBaseline) {
     foreach ($line in $summary) {

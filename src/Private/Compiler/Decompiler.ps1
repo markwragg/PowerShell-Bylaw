@@ -471,14 +471,16 @@ function Format-BylawMemberParameterBlock {
     }
     $keys = @($Values | ForEach-Object { $_.Substring(0, $_.IndexOf(' = ')) })
     $width = ($keys | Measure-Object -Property Length -Maximum).Maximum
-    # As an argument, [ordered] needs parentheses; as a hashtable value, it doesn't.
-    $open, $close = if ($Expression) { '[ordered]@{', '}' } else { '([ordered]@{', '})' }
+    # As an argument, [ordered] needs parentheses; as a hashtable value, it doesn't. Inside the
+    # parentheses the entries are two levels in and the closing line one, as PSScriptAnalyzer's
+    # consistent indentation rule has it.
+    $open, $close, $inner = if ($Expression) { '[ordered]@{', "$indent}", "$indent    " } else { '([ordered]@{', "$indent    })", "$indent        " }
     "$Header $open"
     foreach ($value in $Values) {
         $key = $value.Substring(0, $value.IndexOf(' = '))
-        "$indent    $($key.PadRight($width))$($value.Substring($key.Length))"
+        "$inner$($key.PadRight($width))$($value.Substring($key.Length))"
     }
-    "$indent$close"
+    $close
 }
 
 function ConvertTo-BylawMemberOptionSource {
@@ -758,7 +760,7 @@ function Get-BylawDeploymentSource {
             $entry = $parameters[$key]
             $secret = Get-BylawKeyVaultSecretSource -Entry $entry -Context $Context
             if ($secret) {
-                $pairs.Add("    $($keys[$index].PadRight($width)) = $secret")
+                $pairs.Add("        $($keys[$index].PadRight($width)) = $secret")
                 $index++
                 continue
             }
@@ -767,7 +769,7 @@ function Get-BylawDeploymentSource {
                 return $result
             }
             $value = $entry['value']
-            $pairs.Add("    $($keys[$index].PadRight($width)) = $(ConvertTo-BylawSourceValue -Value $value -Context $Context -InWhere $false)")
+            $pairs.Add("        $($keys[$index].PadRight($width)) = $(ConvertTo-BylawSourceValue -Value $value -Context $Context -InWhere $false)")
             $index++
         }
     }
@@ -779,7 +781,9 @@ function Get-BylawDeploymentSource {
     if ($null -ne $location) {
         $line += " -Location $(ConvertTo-BylawArgumentSource -Value $location -Context $Context)"
     }
-    $result.Lines = if ($pairs.Count -gt 0) { @("$line -Parameters ([ordered]@{") + $pairs + @('})') } else { @($line) }
+    # The hashtable is inside parentheses, so its entries are two levels in and the closing line
+    # one, as PSScriptAnalyzer's consistent indentation rule and the README's examples have it.
+    $result.Lines = if ($pairs.Count -gt 0) { @("$line -Parameters ([ordered]@{") + $pairs + @('    })') } else { @($line) }
     $result
 }
 

@@ -1,0 +1,67 @@
+name: ALZ sync
+
+# Weekly, and by hand from the Actions tab: when the Azure Landing Zones Library has moved on from
+# the commit pinned in tests/Alz, pin its latest commit, record the new results and converted files,
+# and open (or update) one pull request for a person to review (ADR-0042). Nothing is merged
+# automatically.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: alz-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync the ALZ copy
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: alz/sync
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pin the latest ALZ commit
+        id: sync
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./build/alz/Sync-AlzSnapshot.ps1
+
+      - name: Open or update the pull request
+        if: steps.sync.outputs.changed == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $short = '${{ steps.sync.outputs.short }}'
+          $date = '${{ steps.sync.outputs.date }}'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c $env:BRANCH
+          git add tests/Alz README.md
+          git commit -m "Pin the Azure Landing Zones Library at $short ($date)"
+          # One branch, replaced each run, so there is only ever one sync pull request open.
+          git push --force origin "HEAD:refs/heads/$env:BRANCH"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $title = "Pin the Azure Landing Zones Library at $short"
+          $open = gh pr list --head $env:BRANCH --state open --json number --jq '.[0].number'
+          if ($open) {
+            gh pr edit $open --title $title --body-file out/alz-sync.md
+          }
+          else {
+            gh pr create --base main --head $env:BRANCH --title $title --body-file out/alz-sync.md
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # A pull request opened with the workflow token doesn't start other workflows, so start
+          # CI on the branch; its checks show on the pull request.
+          gh workflow run ci.yml --ref $env:BRANCH
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
