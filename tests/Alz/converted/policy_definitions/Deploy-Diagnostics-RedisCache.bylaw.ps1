@@ -43,11 +43,11 @@ Policy 'Deploy-Diagnostics-RedisCache' {
             Field workspaceId | Must -Be (Param LogAnalytics)
         }
         Deployment -TemplateFile './templates/Deploy-Diagnostics-RedisCache.json' -Parameters ([ordered]@{
-            location       = (Arm '[field(''location'')]')
-            logAnalytics   = (Param LogAnalytics)
-            metricsEnabled = (Param MetricsEnabled)
-            profileName    = (Param ProfileName)
-            resourceName   = (Arm '[field(''name'')]')
-        })
+                location       = (Arm '[field(''location'')]')
+                logAnalytics   = (Param LogAnalytics)
+                metricsEnabled = (Param MetricsEnabled)
+                profileName    = (Param ProfileName)
+                resourceName   = (Arm '[field(''name'')]')
+            })
     }
 }

@@ -61,9 +61,9 @@ Policy 'Deploy-Private-DNS-Generic' {
 
     DeployIfNotExists 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups' -Role 'Network Contributor' -EvaluationDelay (Param EvaluationDelay) -Effect (Param Effect) {
         Deployment -TemplateFile './templates/Deploy-Private-DNS-Generic.json' -Parameters ([ordered]@{
-            location            = (Arm '[field(''location'')]')
-            privateDnsZoneId    = (Param PrivateDnsZoneId)
-            privateEndpointName = (Arm '[field(''name'')]')
-        })
+                location            = (Arm '[field(''location'')]')
+                privateDnsZoneId    = (Param PrivateDnsZoneId)
+                privateEndpointName = (Arm '[field(''name'')]')
+            })
     }
 }

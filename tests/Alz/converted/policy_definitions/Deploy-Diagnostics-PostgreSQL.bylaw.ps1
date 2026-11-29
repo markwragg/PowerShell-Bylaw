@@ -59,13 +59,13 @@ Policy 'Deploy-Diagnostics-PostgreSQL' {
             Field workspaceId | Must -Be (Param LogAnalytics)
         }
         Deployment -TemplateFile './templates/Deploy-Diagnostics-PostgreSQL.json' -Parameters ([ordered]@{
-            location       = (Arm '[field(''location'')]')
-            logAnalytics   = (Param LogAnalytics)
-            logsEnabled    = (Param LogsEnabled)
-            metricsEnabled = (Param MetricsEnabled)
-            profileName    = (Param ProfileName)
-            resourceName   = (Arm '[field(''name'')]')
-            resourceType   = (Arm '[field(''type'')]')
-        })
+                location       = (Arm '[field(''location'')]')
+                logAnalytics   = (Param LogAnalytics)
+                logsEnabled    = (Param LogsEnabled)
+                metricsEnabled = (Param MetricsEnabled)
+                profileName    = (Param ProfileName)
+                resourceName   = (Arm '[field(''name'')]')
+                resourceType   = (Arm '[field(''type'')]')
+            })
     }
 }

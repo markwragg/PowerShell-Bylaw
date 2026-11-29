@@ -43,11 +43,11 @@ Policy 'Deploy-Diagnostics-CDNEndpoints' {
             Field workspaceId | Must -Be (Param LogAnalytics)
         }
         Deployment -TemplateFile './templates/Deploy-Diagnostics-CDNEndpoints.json' -Parameters ([ordered]@{
-            location     = (Arm '[field(''location'')]')
-            logAnalytics = (Param LogAnalytics)
-            logsEnabled  = (Param LogsEnabled)
-            profileName  = (Param ProfileName)
-            resourceName = (Arm '[field(''fullName'')]')
-        })
+                location     = (Arm '[field(''location'')]')
+                logAnalytics = (Param LogAnalytics)
+                logsEnabled  = (Param LogsEnabled)
+                profileName  = (Param ProfileName)
+                resourceName = (Arm '[field(''fullName'')]')
+            })
     }
 }

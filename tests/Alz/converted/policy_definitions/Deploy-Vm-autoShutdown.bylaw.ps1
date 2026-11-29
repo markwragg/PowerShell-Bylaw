@@ -52,13 +52,13 @@ Policy 'Deploy-Vm-autoShutdown' {
             Field 'Microsoft.DevTestLab/schedules/targetResourceId' -AllowUnknownAlias | Must -Be (Arm '[concat(resourceGroup().id,''/providers/Microsoft.Compute/virtualMachines/'',field(''name''))]')
         }
         Deployment -TemplateFile './templates/Deploy-Vm-autoShutdown.json' -Parameters ([ordered]@{
-            EnableNotification         = (Param EnableNotification)
-            NotificationEmailRecipient = (Param NotificationEmailRecipient)
-            NotificationWebhookUrl     = (Param NotificationWebhookUrl)
-            location                   = (Arm '[field(''location'')]')
-            time                       = (Param Time)
-            timeZoneId                 = (Param TimeZoneId)
-            vmName                     = (Arm '[field(''name'')]')
-        })
+                EnableNotification         = (Param EnableNotification)
+                NotificationEmailRecipient = (Param NotificationEmailRecipient)
+                NotificationWebhookUrl     = (Param NotificationWebhookUrl)
+                location                   = (Arm '[field(''location'')]')
+                time                       = (Param Time)
+                timeZoneId                 = (Param TimeZoneId)
+                vmName                     = (Arm '[field(''name'')]')
+            })
     }
 }

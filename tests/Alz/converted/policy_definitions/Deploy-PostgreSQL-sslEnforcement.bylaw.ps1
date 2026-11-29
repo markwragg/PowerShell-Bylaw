@@ -40,9 +40,9 @@ Policy 'Deploy-PostgreSQL-sslEnforcement' {
             Field 'Microsoft.DBforPostgreSQL/servers/minimalTlsVersion' -AllowUnknownAlias | Must -Be (Param MinimalTlsVersion)
         }
         Deployment -TemplateFile './templates/Deploy-PostgreSQL-sslEnforcement.json' -Parameters ([ordered]@{
-            location          = (Arm '[field(''location'')]')
-            minimalTlsVersion = (Param MinimalTlsVersion)
-            resourceName      = (Arm '[field(''name'')]')
-        })
+                location          = (Arm '[field(''location'')]')
+                minimalTlsVersion = (Param MinimalTlsVersion)
+                resourceName      = (Arm '[field(''name'')]')
+            })
     }
 }

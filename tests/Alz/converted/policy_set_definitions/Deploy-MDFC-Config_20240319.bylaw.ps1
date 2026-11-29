@@ -231,11 +231,11 @@ Initiative 'Deploy-MDFC-Config_20240319' {
     }
 
     PolicyDefinition -Id '5eb6d64a-4086-4d7a-92da-ec51aed0332d' -ReferenceId 'defenderForVM' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                             = (Param EnableAscForServers)
-        isAgentlessVmScanningEnabled       = (Param AscForServersIsAgentlessVmScanningEnabled)
-        isMdeDesignatedSubscriptionEnabled = (Param AscForServersIsMdeDesignatedSubscriptionEnabled)
-        subPlan                            = (Param AscForServersSubPlan)
-    })
+            effect                             = (Param EnableAscForServers)
+            isAgentlessVmScanningEnabled       = (Param AscForServersIsAgentlessVmScanningEnabled)
+            isMdeDesignatedSubscriptionEnabled = (Param AscForServersIsMdeDesignatedSubscriptionEnabled)
+            subPlan                            = (Param AscForServersSubPlan)
+        })
 
     $defenderForVMVulnerabilityAssessment = @{
         Id          = '13ce0167-8ca6-4048-8e6b-f996402e3c1b'
@@ -263,34 +263,34 @@ Initiative 'Deploy-MDFC-Config_20240319' {
     }
 
     PolicyDefinition -Id 'cfdc5972-75b3-4418-8ae1-7f5c36839390' -ReferenceId 'defenderForStorageAccountsV2' -Version '1.*.*' -Parameters ([ordered]@{
-        capGBPerMonthPerStorageAccount   = (Param AscForStorageCapGBPerMonthPerStorageAccount)
-        effect                           = (Param EnableAscForStorage)
-        isOnUploadMalwareScanningEnabled = (Param AscForStorageIsOnUploadMalwareScanningEnabled)
-        isSensitiveDataDiscoveryEnabled  = (Param AscForStorageIsSensitiveDataDiscoveryEnabled)
-    })
+            capGBPerMonthPerStorageAccount   = (Param AscForStorageCapGBPerMonthPerStorageAccount)
+            effect                           = (Param EnableAscForStorage)
+            isOnUploadMalwareScanningEnabled = (Param AscForStorageIsOnUploadMalwareScanningEnabled)
+            isSensitiveDataDiscoveryEnabled  = (Param AscForStorageIsSensitiveDataDiscoveryEnabled)
+        })
 
     PolicyDefinition -Id 'c9ddb292-b203-4738-aead-18e2716e858f' -ReferenceId 'defenderforContainers' -Version '1.*.*' -Parameters @{
         effect = (Param EnableAscForContainers)
     }
 
     PolicyDefinition -Id '64def556-fbad-4622-930e-72d1d5589bf5' -ReferenceId 'defenderforKubernetes' -Version '4.*.*' -Parameters ([ordered]@{
-        effect                          = (Param EnableAscForContainers)
-        logAnalyticsWorkspaceResourceId = (Param LogAnalytics)
-    })
+            effect                          = (Param EnableAscForContainers)
+            logAnalyticsWorkspaceResourceId = (Param LogAnalytics)
+        })
 
     PolicyDefinition -Id 'a8eff44f-8c92-45c3-a3fb-9880802d67a7' -ReferenceId 'azurePolicyForKubernetes' -Version '4.*.*' -Parameters @{
         effect = (Param EnableAscForContainers)
     }
 
     PolicyDefinition -Id '1f725891-01c0-420a-9059-4fa46cb770b7' -ReferenceId 'defenderForKeyVaults' -Version '1.*.*' -Parameters ([ordered]@{
-        effect  = (Param EnableAscForKeyVault)
-        subPlan = (Param AscForKeyVaultSubPlan)
-    })
+            effect  = (Param EnableAscForKeyVault)
+            subPlan = (Param AscForKeyVaultSubPlan)
+        })
 
     PolicyDefinition -Id 'b7021b2b-08fd-4dc0-9de7-3c6ece09faf9' -ReferenceId 'defenderForArm' -Version '1.*.*' -Parameters ([ordered]@{
-        effect  = (Param EnableAscForArm)
-        subPlan = (Param AscForArmSubPlan)
-    })
+            effect  = (Param EnableAscForArm)
+            subPlan = (Param AscForArmSubPlan)
+        })
 
     PolicyDefinition -Id 'b99b73e7-074b-4089-9395-b7236f094491' -ReferenceId 'defenderForSqlPaas' -Version '1.*.*' -Parameters @{
         effect = (Param EnableAscForSql)
@@ -301,18 +301,18 @@ Initiative 'Deploy-MDFC-Config_20240319' {
     }
 
     PolicyDefinition -Id '359a48a3-351a-4618-bb32-f1628645694b' -ReferenceId 'defenderForAI' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                    = (Param EnableAscForAI)
-        isAIPromptEvidenceEnabled = (Param AscForAIIsAIPromptEvidenceEnabled)
-    })
+            effect                    = (Param EnableAscForAI)
+            isAIPromptEvidenceEnabled = (Param AscForAIIsAIPromptEvidenceEnabled)
+        })
 
     PolicyDefinition -Id '72f8cee7-2937-403d-84a1-a4e3e57f3c21' -ReferenceId 'defenderForCspm' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                                               = (Param EnableAscForCspm)
-        isAgentlessDiscoveryForKubernetesEnabled             = (Param AscForCspmIsAgentlessDiscoveryForKubernetesEnabled)
-        isAgentlessVmScanningEnabled                         = (Param AscForCspmIsAgentlessVmScanningEnabled)
-        isContainerRegistriesVulnerabilityAssessmentsEnabled = (Param AscForCspmIsContainerRegistriesVulnerabilityAssessmentsEnabled)
-        isEntraPermissionsManagementEnabled                  = (Param AscForCspmIsEntraPermissionsManagementEnabled)
-        isSensitiveDataDiscoveryEnabled                      = (Param AscForCspmIsSensitiveDataDiscoveryEnabled)
-    })
+            effect                                               = (Param EnableAscForCspm)
+            isAgentlessDiscoveryForKubernetesEnabled             = (Param AscForCspmIsAgentlessDiscoveryForKubernetesEnabled)
+            isAgentlessVmScanningEnabled                         = (Param AscForCspmIsAgentlessVmScanningEnabled)
+            isContainerRegistriesVulnerabilityAssessmentsEnabled = (Param AscForCspmIsContainerRegistriesVulnerabilityAssessmentsEnabled)
+            isEntraPermissionsManagementEnabled                  = (Param AscForCspmIsEntraPermissionsManagementEnabled)
+            isSensitiveDataDiscoveryEnabled                      = (Param AscForCspmIsSensitiveDataDiscoveryEnabled)
+        })
 
     $securityEmailContact = @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-ASC-SecurityContacts'
@@ -327,11 +327,11 @@ Initiative 'Deploy-MDFC-Config_20240319' {
     PolicyDefinition @securityEmailContact
 
     PolicyDefinition -Id 'ffb6f416-7bd2-4488-8828-56585fef2be9' -ReferenceId 'ascExport' -Version '4.*.*' -Parameters ([ordered]@{
-        createResourceGroup   = (Param CreateResourceGroup)
-        resourceGroupLocation = (Param AscExportResourceGroupLocation)
-        resourceGroupName     = (Param AscExportResourceGroupName)
-        workspaceResourceId   = (Param LogAnalytics)
-    })
+            createResourceGroup   = (Param CreateResourceGroup)
+            resourceGroupLocation = (Param AscExportResourceGroupLocation)
+            resourceGroupName     = (Param AscExportResourceGroupName)
+            workspaceResourceId   = (Param LogAnalytics)
+        })
 
     PolicyDefinition -Id '766e621d-ba95-4e43-a6f2-e945db3d7888' -ReferenceId 'migrateToMdeTvm' -Version '1.*.*-preview' -Parameters @{
         effect = (Param EnableTvmCheck)

@@ -43,11 +43,11 @@ Policy 'Deploy-Diagnostics-Databricks' {
             Field workspaceId | Must -Be (Param LogAnalytics)
         }
         Deployment -TemplateFile './templates/Deploy-Diagnostics-Databricks.json' -Parameters ([ordered]@{
-            location     = (Arm '[field(''location'')]')
-            logAnalytics = (Param LogAnalytics)
-            logsEnabled  = (Param LogsEnabled)
-            profileName  = (Param ProfileName)
-            resourceName = (Arm '[field(''name'')]')
-        })
+                location     = (Arm '[field(''location'')]')
+                logAnalytics = (Param LogAnalytics)
+                logsEnabled  = (Param LogsEnabled)
+                profileName  = (Param ProfileName)
+                resourceName = (Arm '[field(''name'')]')
+            })
     }
 }

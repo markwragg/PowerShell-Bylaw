@@ -61,14 +61,14 @@ Policy 'Deploy-Budget' {
             Field 'Microsoft.Consumption/budgets/category' -AllowUnknownAlias | Must -Be 'Cost'
         }
         Deployment -TemplateFile './templates/Deploy-Budget.json' -Scope Subscription -Location 'northeurope' -Parameters ([ordered]@{
-            amount          = (Param Amount)
-            budgetName      = (Param BudgetName)
-            contactEmails   = (Param ContactEmails)
-            contactGroups   = (Param ContactGroups)
-            contactRoles    = (Param ContactRoles)
-            firstThreshold  = (Param FirstThreshold)
-            secondThreshold = (Param SecondThreshold)
-            timeGrain       = (Param TimeGrain)
-        })
+                amount          = (Param Amount)
+                budgetName      = (Param BudgetName)
+                contactEmails   = (Param ContactEmails)
+                contactGroups   = (Param ContactGroups)
+                contactRoles    = (Param ContactRoles)
+                firstThreshold  = (Param FirstThreshold)
+                secondThreshold = (Param SecondThreshold)
+                timeGrain       = (Param TimeGrain)
+            })
     }
 }

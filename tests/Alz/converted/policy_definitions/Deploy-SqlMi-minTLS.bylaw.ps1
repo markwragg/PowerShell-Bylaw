@@ -35,9 +35,9 @@ Policy 'Deploy-SqlMi-minTLS' {
             Field 'Microsoft.Sql/managedInstances/minimalTlsVersion' -AllowUnknownAlias | Must -Be (Param MinimalTlsVersion)
         }
         Deployment -TemplateFile './templates/Deploy-SqlMi-minTLS.json' -Parameters ([ordered]@{
-            location          = (Arm '[field(''location'')]')
-            minimalTlsVersion = (Param MinimalTlsVersion)
-            resourceName      = (Arm '[field(''name'')]')
-        })
+                location          = (Arm '[field(''location'')]')
+                minimalTlsVersion = (Param MinimalTlsVersion)
+                resourceName      = (Arm '[field(''name'')]')
+            })
     }
 }

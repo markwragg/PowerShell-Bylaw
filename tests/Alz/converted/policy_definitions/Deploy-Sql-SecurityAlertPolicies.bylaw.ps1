@@ -28,10 +28,10 @@ Policy 'Deploy-Sql-SecurityAlertPolicies' {
             Field 'Microsoft.Sql/servers/databases/securityAlertPolicies/state' -AllowUnknownAlias | Must -Be 'Enabled'
         }
         Deployment -TemplateFile './templates/Deploy-Sql-SecurityAlertPolicies.json' -Parameters ([ordered]@{
-            emailAddresses        = (Param EmailAddresses)
-            location              = (Arm '[field(''location'')]')
-            sqlServerDataBaseName = (Arm '[field(''name'')]')
-            sqlServerName         = (Arm '[first(split(field(''fullname''),''/''))]')
-        })
+                emailAddresses        = (Param EmailAddresses)
+                location              = (Arm '[field(''location'')]')
+                sqlServerDataBaseName = (Arm '[field(''name'')]')
+                sqlServerName         = (Arm '[first(split(field(''fullname''),''/''))]')
+            })
     }
 }

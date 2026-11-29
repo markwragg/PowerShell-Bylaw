@@ -36,9 +36,9 @@ Policy 'Deploy-Sql-Tde' {
             Field 'Microsoft.Sql/transparentDataEncryption.status' -AllowUnknownAlias | Must -Be 'Enabled'
         }
         Deployment -TemplateFile './templates/Deploy-Sql-Tde.json' -Parameters ([ordered]@{
-            location              = (Arm '[field(''location'')]')
-            sqlServerDataBaseName = (Arm '[field(''name'')]')
-            sqlServerName         = (Arm '[first(split(field(''fullname''),''/''))]')
-        })
+                location              = (Arm '[field(''location'')]')
+                sqlServerDataBaseName = (Arm '[field(''name'')]')
+                sqlServerName         = (Arm '[first(split(field(''fullname''),''/''))]')
+            })
     }
 }

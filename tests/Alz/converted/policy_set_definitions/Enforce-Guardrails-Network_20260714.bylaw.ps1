@@ -156,23 +156,23 @@ Initiative 'Enforce-Guardrails-Network_20260714' {
     }
 
     PolicyDefinition -Id '12430be1-6cc8-4527-a9a8-e3d38f250096' -ReferenceId 'Deny-Waf-AppGw-mode' -Version '1.*.*' -Parameters ([ordered]@{
-        effect          = (Param WafModeAppGw)
-        modeRequirement = (Param WafModeAppGwRequirement)
-    })
+            effect          = (Param WafModeAppGw)
+            modeRequirement = (Param WafModeAppGwRequirement)
+        })
 
     PolicyDefinition -Id '564feb30-bf6a-4854-b4bb-0d2d2d1e6c66' -ReferenceId 'Deny-Waf-Fw-rules' -Version '2.*.*' -Parameters @{
         effect = (Param WafFwRules)
     }
 
     PolicyDefinition -Id '425bea59-a659-4cbb-8d31-34499bd030b8' -ReferenceId 'Deny-Waf-mode' -Version '1.*.*' -Parameters ([ordered]@{
-        effect          = (Param WafMode)
-        modeRequirement = (Param WafModeRequirement)
-    })
+            effect          = (Param WafMode)
+            modeRequirement = (Param WafModeRequirement)
+        })
 
     PolicyDefinition -Id '94de2ad3-e0c1-4caf-ad78-5d47bbc83d3d' -ReferenceId 'Modify-vNet-DDoS' -Version '1.*.*' -Parameters ([ordered]@{
-        ddosPlan = (Param DdosPlanResourceId)
-        effect   = (Param VnetModifyDdos)
-    })
+            ddosPlan = (Param DdosPlanResourceId)
+            effect   = (Param VnetModifyDdos)
+        })
 
     PolicyDefinition -Id '88c0b9da-ce96-4b03-9635-f29a937e2900' -ReferenceId 'Deny-Ip-Forwarding' -Version '1.*.*'
 

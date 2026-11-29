@@ -38,9 +38,9 @@ Policy 'Deploy-FirewallPolicy' {
 
     DeployIfNotExists 'Microsoft.Network/firewallPolicies' -Role 'Contributor' -ResourceGroupName (Param RgName) -ExistenceScope ResourceGroup -Effect (Param Effect) {
         Deployment -TemplateFile './templates/Deploy-FirewallPolicy.json' -Scope Subscription -Location 'northeurope' -Parameters ([ordered]@{
-            fwPolicy       = (Arm '[parameters(''fwPolicy'')]')
-            fwPolicyRegion = (Param FwPolicyRegion)
-            rgName         = (Param RgName)
-        })
+                fwPolicy       = (Arm '[parameters(''fwPolicy'')]')
+                fwPolicyRegion = (Param FwPolicyRegion)
+                rgName         = (Param RgName)
+            })
     }
 }

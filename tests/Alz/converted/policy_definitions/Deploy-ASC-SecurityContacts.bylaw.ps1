@@ -44,9 +44,9 @@ Policy 'Deploy-ASC-SecurityContacts' {
             Condition -Compliant '{ "count": { "field": "Microsoft.Security/securityContacts/notificationsSources[*]", "where": { "allOf": [ { "equals": "AttackPath", "field": "Microsoft.Security/securityContacts/notificationsSources[*].sourceType" }, { "equals": "[parameters(''attackPathSeverity'')]", "field": "Microsoft.Security/securityContacts/notificationsSources[*].AttackPath.minimalRiskLevel" } ] } }, "greaterOrEquals": 1 }'
         }
         Deployment -TemplateFile './templates/Deploy-ASC-SecurityContacts.json' -Scope Subscription -Location 'northeurope' -Parameters ([ordered]@{
-            attackPathSeverity   = (Param AttackPathSeverity)
-            emailSecurityContact = (Param EmailSecurityContact)
-            minimalSeverity      = (Param MinimalSeverity)
-        })
+                attackPathSeverity   = (Param AttackPathSeverity)
+                emailSecurityContact = (Param EmailSecurityContact)
+                minimalSeverity      = (Param MinimalSeverity)
+            })
     }
 }

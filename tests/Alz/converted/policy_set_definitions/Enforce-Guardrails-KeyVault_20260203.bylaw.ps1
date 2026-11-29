@@ -265,20 +265,20 @@ Initiative 'Enforce-Guardrails-KeyVault_20260203' {
     }
 
     PolicyDefinition -Id '12ef42cb-9903-4e39-9c26-422d29570417' -ReferenceId 'KvCertLifetime' -Version '2.*.*' -Parameters ([ordered]@{
-        effect                  = (Param EffectKvCertLifetime)
-        maximumPercentageLife   = (Param MaximumCertLifePercentageLife)
-        minimumDaysBeforeExpiry = (Param MinimumCertLifeDaysBeforeExpiry)
-    })
+            effect                  = (Param EffectKvCertLifetime)
+            maximumPercentageLife   = (Param MaximumCertLifePercentageLife)
+            minimumDaysBeforeExpiry = (Param MinimumCertLifeDaysBeforeExpiry)
+        })
 
     PolicyDefinition -Id '5ff38825-c5d8-47c5-b70e-069a21955146' -ReferenceId 'KvKeysLifetime' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                      = (Param EffectKvKeysLifetime)
-        minimumDaysBeforeExpiration = (Param MinimumKeysLifeDaysBeforeExpiry)
-    })
+            effect                      = (Param EffectKvKeysLifetime)
+            minimumDaysBeforeExpiration = (Param MinimumKeysLifeDaysBeforeExpiry)
+        })
 
     PolicyDefinition -Id 'b0eb591a-5e70-4534-a8bf-04b9c489584a' -ReferenceId 'KvSecretsLifetime' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                      = (Param EffectKvSecretsLifetime)
-        minimumDaysBeforeExpiration = (Param MinimumSecretsLifeDaysBeforeExpiry)
-    })
+            effect                      = (Param EffectKvSecretsLifetime)
+            minimumDaysBeforeExpiration = (Param MinimumSecretsLifeDaysBeforeExpiry)
+        })
 
     $denyKVRSAKeysWithoutMinCertSize = @{
         Id          = 'cee51871-e572-4576-855c-047c820360f0'
@@ -322,9 +322,9 @@ Initiative 'Enforce-Guardrails-KeyVault_20260203' {
     }
 
     PolicyDefinition -Id '0a075868-4c26-42ef-914c-5bc007359560' -ReferenceId 'Deny-KV-Cert-Period' -Version '2.*.*' -Parameters ([ordered]@{
-        effect                  = (Param KeyVaultCertificatesPeriod)
-        maximumValidityInMonths = (Param KeyVaultCertValidPeriod)
-    })
+            effect                  = (Param KeyVaultCertificatesPeriod)
+            maximumValidityInMonths = (Param KeyVaultCertValidPeriod)
+        })
 
     $denyKVHsmKeyExpire = @{
         Id          = '1d478a74-21ba-4b9f-9d8f-8e6fced0eec5'
@@ -337,14 +337,14 @@ Initiative 'Enforce-Guardrails-KeyVault_20260203' {
     PolicyDefinition @denyKVHsmKeyExpire
 
     PolicyDefinition -Id '49a22571-d204-4c91-a7b6-09b1a586fbc9' -ReferenceId 'Deny-KV-Keys-Expire' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                = (Param KeysValidPeriod)
-        maximumValidityInDays = (Param KeysValidityInDays)
-    })
+            effect                = (Param KeysValidPeriod)
+            maximumValidityInDays = (Param KeysValidityInDays)
+        })
 
     PolicyDefinition -Id '342e8053-e12e-4c44-be01-c3c2f318400f' -ReferenceId 'Deny-KV-Secrets-ValidityDays' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                = (Param SecretsValidPeriod)
-        maximumValidityInDays = (Param SecretsValidityInDays)
-    })
+            effect                = (Param SecretsValidPeriod)
+            maximumValidityInDays = (Param SecretsValidityInDays)
+        })
 
     PolicyDefinition -Id '1151cede-290b-4ba0-8b38-0ad145ac888f' -ReferenceId 'Deny-KV-Key-Types' -Version '2.*.*' -Parameters @{
         effect = (Param KeyVaultCertKeyTypes)
@@ -359,32 +359,32 @@ Initiative 'Enforce-Guardrails-KeyVault_20260203' {
     }
 
     PolicyDefinition -Id 'c26e4b24-cf98-4c67-b48b-5a25c4c69eb9' -ReferenceId 'Deny-KV-Key-Active' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                = (Param KeysActive)
-        maximumValidityInDays = (Param KeysActiveInDays)
-    })
+            effect                = (Param KeysActive)
+            maximumValidityInDays = (Param KeysActiveInDays)
+        })
 
     PolicyDefinition -Id 'ff25f3c8-b739-4538-9d07-3d6d25cfb255' -ReferenceId 'Deny-KV-Curve-Names' -Version '1.*.*' -Parameters @{
         effect = (Param KeysCurveNames)
     }
 
     PolicyDefinition -Id 'e8d99835-8a06-45ae-a8e0-87a91941ccfe' -ReferenceId 'Deny-KV-Secret-ActiveDays' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                = (Param SecretsActive)
-        maximumValidityInDays = (Param SecretsActiveInDays)
-    })
+            effect                = (Param SecretsActive)
+            maximumValidityInDays = (Param SecretsActiveInDays)
+        })
 
     PolicyDefinition -Id '75262d3e-ba4a-4f43-85f8-9f72c090e5e3' -ReferenceId 'Deny-Kv-Secret-Content-Type' -Version '1.*.*' -Parameters @{
         effect = (Param KeyVaultSecretContentType)
     }
 
     PolicyDefinition -Id 'a22f4a40-01d3-4c7d-8071-da157eeff341' -ReferenceId 'Deny-Kv-Non-Integrated-Ca' -Version '2.*.*' -Parameters ([ordered]@{
-        caCommonName = (Param KeyVaultNonIntegratedCaValue)
-        effect       = (Param KeyVaultNonIntegratedCa)
-    })
+            caCommonName = (Param KeyVaultNonIntegratedCaValue)
+            effect       = (Param KeyVaultNonIntegratedCa)
+        })
 
     PolicyDefinition -Id '8e826246-c976-48f6-b03e-619bb92b3d82' -ReferenceId 'Deny-Kv-Integrated-Ca' -Version '2.*.*' -Parameters ([ordered]@{
-        allowedCAs = (Param KeyVaultIntegratedCaValue)
-        effect     = (Param KeyVaultIntegratedCa)
-    })
+            allowedCAs = (Param KeyVaultIntegratedCaValue)
+            effect     = (Param KeyVaultIntegratedCa)
+        })
 
     $denyKvHsmMinimumDaysBeforeExpiration = @{
         Id          = 'ad27588c-0198-4c84-81ef-08efd0274653'

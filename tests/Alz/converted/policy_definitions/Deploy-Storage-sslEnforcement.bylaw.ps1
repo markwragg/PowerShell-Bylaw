@@ -40,9 +40,9 @@ Policy 'Deploy-Storage-sslEnforcement' {
             Field minimumTlsVersion | Must -Be (Param MinimumTlsVersion)
         }
         Deployment -TemplateFile './templates/Deploy-Storage-sslEnforcement.json' -Parameters ([ordered]@{
-            location          = (Arm '[field(''location'')]')
-            minimumTlsVersion = (Param MinimumTlsVersion)
-            resourceName      = (Arm '[field(''name'')]')
-        })
+                location          = (Arm '[field(''location'')]')
+                minimumTlsVersion = (Param MinimumTlsVersion)
+                resourceName      = (Arm '[field(''name'')]')
+            })
     }
 }

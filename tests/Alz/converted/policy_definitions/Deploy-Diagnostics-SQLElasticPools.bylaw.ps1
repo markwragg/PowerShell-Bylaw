@@ -43,11 +43,11 @@ Policy 'Deploy-Diagnostics-SQLElasticPools' {
             Field workspaceId | Must -Be (Param LogAnalytics)
         }
         Deployment -TemplateFile './templates/Deploy-Diagnostics-SQLElasticPools.json' -Parameters ([ordered]@{
-            location       = (Arm '[field(''location'')]')
-            logAnalytics   = (Param LogAnalytics)
-            metricsEnabled = (Param MetricsEnabled)
-            profileName    = (Param ProfileName)
-            resourceName   = (Arm '[field(''fullName'')]')
-        })
+                location       = (Arm '[field(''location'')]')
+                logAnalytics   = (Param LogAnalytics)
+                metricsEnabled = (Param MetricsEnabled)
+                profileName    = (Param ProfileName)
+                resourceName   = (Arm '[field(''fullName'')]')
+            })
     }
 }

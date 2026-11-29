@@ -51,10 +51,10 @@ Policy 'Deploy-Custom-Route-Table' {
             Condition -Compliant '{ "count": { "field": "Microsoft.Network/routeTables/routes[*]", "where": { "in": "[parameters(''requiredRoutes'')]", "value": "[concat(current(''Microsoft.Network/routeTables/routes[*].addressPrefix''), '';'', current(''Microsoft.Network/routeTables/routes[*].nextHopType''), if(equals(toLower(current(''Microsoft.Network/routeTables/routes[*].nextHopType'')),''virtualappliance''), concat('';'', current(''Microsoft.Network/routeTables/routes[*].nextHopIpAddress'')), ''''))]" } }, "equals": "[length(parameters(''requiredRoutes''))]" }'
         }
         Deployment -TemplateFile './templates/Deploy-Custom-Route-Table.json' -Parameters ([ordered]@{
-            disableBgpPropagation = (Param DisableBgpPropagation)
-            requiredRoutes        = (Param RequiredRoutes)
-            routeTableName        = (Param RouteTableName)
-            vnetRegion            = (Param VnetRegion)
-        })
+                disableBgpPropagation = (Param DisableBgpPropagation)
+                requiredRoutes        = (Param RequiredRoutes)
+                routeTableName        = (Param RouteTableName)
+                vnetRegion            = (Param VnetRegion)
+            })
     }
 }

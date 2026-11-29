@@ -37,9 +37,9 @@ Policy 'Deploy-DDoSProtection' {
 
     DeployIfNotExists 'Microsoft.Network/ddosProtectionPlans' -Role 'Network Contributor' -Name (Param DdosName) -ResourceGroupName (Param RgName) -ExistenceScope ResourceGroup -Effect (Param Effect) {
         Deployment -TemplateFile './templates/Deploy-DDoSProtection.json' -Scope Subscription -Location 'northeurope' -Parameters ([ordered]@{
-            ddosname   = (Arm '[parameters(''ddosname'')]')
-            ddosregion = (Param DdosRegion)
-            rgName     = (Param RgName)
-        })
+                ddosname   = (Arm '[parameters(''ddosname'')]')
+                ddosregion = (Param DdosRegion)
+                rgName     = (Param RgName)
+            })
     }
 }

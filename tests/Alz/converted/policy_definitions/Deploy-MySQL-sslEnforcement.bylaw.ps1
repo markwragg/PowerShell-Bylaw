@@ -40,9 +40,9 @@ Policy 'Deploy-MySQL-sslEnforcement' {
             Field 'Microsoft.DBforMySQL/servers/minimalTlsVersion' -AllowUnknownAlias | Must -Be (Param MinimalTlsVersion)
         }
         Deployment -TemplateFile './templates/Deploy-MySQL-sslEnforcement.json' -Parameters ([ordered]@{
-            location          = (Arm '[field(''location'')]')
-            minimalTlsVersion = (Param MinimalTlsVersion)
-            resourceName      = (Arm '[field(''name'')]')
-        })
+                location          = (Arm '[field(''location'')]')
+                minimalTlsVersion = (Param MinimalTlsVersion)
+                resourceName      = (Arm '[field(''name'')]')
+            })
     }
 }

@@ -43,11 +43,11 @@ Policy 'Deploy-Diagnostics-HDInsight' {
             Field workspaceId | Must -Be (Param LogAnalytics)
         }
         Deployment -TemplateFile './templates/Deploy-Diagnostics-HDInsight.json' -Parameters ([ordered]@{
-            location       = (Arm '[field(''location'')]')
-            logAnalytics   = (Param LogAnalytics)
-            metricsEnabled = (Param MetricsEnabled)
-            profileName    = (Param ProfileName)
-            resourceName   = (Arm '[field(''name'')]')
-        })
+                location       = (Arm '[field(''location'')]')
+                logAnalytics   = (Param LogAnalytics)
+                metricsEnabled = (Param MetricsEnabled)
+                profileName    = (Param ProfileName)
+                resourceName   = (Arm '[field(''name'')]')
+            })
     }
 }

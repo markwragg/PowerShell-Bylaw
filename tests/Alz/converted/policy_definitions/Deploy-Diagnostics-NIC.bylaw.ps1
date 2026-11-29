@@ -43,11 +43,11 @@ Policy 'Deploy-Diagnostics-NIC' {
             Field workspaceId | Must -Be (Param LogAnalytics)
         }
         Deployment -TemplateFile './templates/Deploy-Diagnostics-NIC.json' -Parameters ([ordered]@{
-            location       = (Arm '[field(''location'')]')
-            logAnalytics   = (Param LogAnalytics)
-            metricsEnabled = (Param MetricsEnabled)
-            profileName    = (Param ProfileName)
-            resourceName   = (Arm '[field(''name'')]')
-        })
+                location       = (Arm '[field(''location'')]')
+                logAnalytics   = (Param LogAnalytics)
+                metricsEnabled = (Param MetricsEnabled)
+                profileName    = (Param ProfileName)
+                resourceName   = (Arm '[field(''name'')]')
+            })
     }
 }

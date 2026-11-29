@@ -30,9 +30,9 @@ Initiative 'Enforce-ALZ-Sandbox' {
     }
 
     PolicyDefinition -Id '6c112d4e-5bc7-47ae-a041-ea2d9dccd749' -ReferenceId 'SandboxNotAllowed' -Version '2.*.*' -Parameters ([ordered]@{
-        effect                        = (Param EffectNotAllowedResources)
-        listOfResourceTypesNotAllowed = (Param ListOfResourceTypesNotAllowed)
-    })
+            effect                        = (Param EffectNotAllowedResources)
+            listOfResourceTypesNotAllowed = (Param ListOfResourceTypesNotAllowed)
+        })
 
     $sandboxDenyVnetPeering = @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-VNET-Peer-Cross-Sub'

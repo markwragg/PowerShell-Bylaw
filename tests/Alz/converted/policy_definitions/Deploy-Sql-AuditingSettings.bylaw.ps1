@@ -25,9 +25,9 @@ Policy 'Deploy-Sql-AuditingSettings' {
             Field 'Microsoft.Sql/servers/databases/auditingSettings/isAzureMonitorTargetEnabled' -AllowUnknownAlias | Must -Be 'true'
         }
         Deployment -TemplateFile './templates/Deploy-Sql-AuditingSettings.json' -Parameters ([ordered]@{
-            location              = (Arm '[field(''location'')]')
-            sqlServerDataBaseName = (Arm '[field(''name'')]')
-            sqlServerName         = (Arm '[first(split(field(''fullname''),''/''))]')
-        })
+                location              = (Arm '[field(''location'')]')
+                sqlServerDataBaseName = (Arm '[field(''name'')]')
+                sqlServerName         = (Arm '[first(split(field(''fullname''),''/''))]')
+            })
     }
 }

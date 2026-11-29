@@ -882,19 +882,19 @@ Initiative 'Deploy-Private-DNS-Zones' {
     PolicyDefinition @dINEPrivateDNSAzureMonitor
 
     PolicyDefinition -Id '0b026355-49cb-467b-8ac4-f777874e175a' -ReferenceId 'DINE-Private-DNS-Azure-Web' -Version '1.*.*' -Parameters ([ordered]@{
-        effect           = (Param Effect)
-        privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureWebPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureWebPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
-    })
+            effect           = (Param Effect)
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureWebPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureWebPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+        })
 
     PolicyDefinition -Id '4ec38ebc-381f-45ee-81a4-acbc4be878f8' -ReferenceId 'DINE-Private-DNS-Azure-Batch' -Version '1.*.*' -Parameters ([ordered]@{
-        effect           = (Param Effect)
-        privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureBatchPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureBatchPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
-    })
+            effect           = (Param Effect)
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureBatchPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureBatchPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+        })
 
     PolicyDefinition -Id '7a860e27-9ca2-4fc6-822d-c2d248c300df' -ReferenceId 'DINE-Private-DNS-Azure-App' -Version '1.*.*' -Parameters ([ordered]@{
-        effect           = (Param Effect)
-        privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureAppPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureAppPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
-    })
+            effect           = (Param Effect)
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureAppPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureAppPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+        })
 
     $dINEPrivateDNSAzureSiteRecovery = @{
         Id          = '942bd215-1a66-44be-af65-6a1c0318dbe2'
@@ -908,9 +908,9 @@ Initiative 'Deploy-Private-DNS-Zones' {
     PolicyDefinition @dINEPrivateDNSAzureSiteRecovery
 
     PolicyDefinition -Id 'aaa64d2d-2fa3-45e5-b332-0b031b9b30e8' -ReferenceId 'DINE-Private-DNS-Azure-IoT' -Version '1.*.*' -Parameters ([ordered]@{
-        effect           = (Param Effect)
-        privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureIotPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureIotPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
-    })
+            effect           = (Param Effect)
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureIotPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureIotPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+        })
 
     $dINEPrivateDNSAzureKeyVault = @{
         Id          = 'ac673a9a-f77d-4846-b2d8-a57f8e1c01d4'
@@ -1012,9 +1012,9 @@ Initiative 'Deploy-Private-DNS-Zones' {
     PolicyDefinition @dINEPrivateDNSAzureRedisCache
 
     PolicyDefinition -Id 'e9585a95-5b8c-4d03-b193-dc7eb5ac4c32' -ReferenceId 'DINE-Private-DNS-Azure-ACR' -Version '1.*.*' -Parameters ([ordered]@{
-        effect           = (Param Effect)
-        privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureAcrPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureAcrPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
-    })
+            effect           = (Param Effect)
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureAcrPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureAcrPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+        })
 
     $dINEPrivateDNSAzureEventHubNamespace = @{
         Id          = 'ed66d4f5-8220-45dc-ab4a-20d1749c74e6'
@@ -1119,11 +1119,11 @@ Initiative 'Deploy-Private-DNS-Zones' {
     PolicyDefinition @dINEPrivateDNSAzureIoTDeviceupdate
 
     PolicyDefinition -Id '55c4db33-97b0-437b-8469-c4f4498f5df9' -ReferenceId 'DINE-Private-DNS-Azure-Arc' -Version '1.*.*' -Parameters ([ordered]@{
-        effect                                     = (Param Effect)
-        privateDnsZoneIDForGuestConfiguration      = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureArcGuestconfigurationPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureArcGuestconfigurationPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
-        privateDnsZoneIDForHybridResourceProvider  = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureArcHybridResourceProviderPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureArcHybridResourceProviderPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
-        privateDnsZoneIDForKubernetesConfiguration = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureArcKubernetesConfigurationPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureArcKubernetesConfigurationPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
-    })
+            effect                                     = (Param Effect)
+            privateDnsZoneIDForGuestConfiguration      = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureArcGuestconfigurationPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureArcGuestconfigurationPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+            privateDnsZoneIDForHybridResourceProvider  = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureArcHybridResourceProviderPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureArcHybridResourceProviderPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+            privateDnsZoneIDForKubernetesConfiguration = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureArcKubernetesConfigurationPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureArcKubernetesConfigurationPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+        })
 
     $dINEPrivateDNSAzureIoTCentral = @{
         Id          = 'd627d7c6-ded5-481a-8f2e-7e16b1e6faf6'

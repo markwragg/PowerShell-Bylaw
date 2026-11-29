@@ -55,13 +55,13 @@ Policy 'Deploy-Diagnostics-Website' {
             Field workspaceId | Must -Be (Param LogAnalytics)
         }
         Deployment -TemplateFile './templates/Deploy-Diagnostics-Website.json' -Parameters ([ordered]@{
-            location       = (Arm '[field(''location'')]')
-            logAnalytics   = (Param LogAnalytics)
-            logsEnabled    = (Param LogsEnabled)
-            metricsEnabled = (Param MetricsEnabled)
-            profileName    = (Param ProfileName)
-            resourceName   = (Arm '[field(''name'')]')
-            serverFarmId   = (Arm '[field(''Microsoft.Web/sites/serverFarmId'')]')
-        })
+                location       = (Arm '[field(''location'')]')
+                logAnalytics   = (Param LogAnalytics)
+                logsEnabled    = (Param LogsEnabled)
+                metricsEnabled = (Param MetricsEnabled)
+                profileName    = (Param ProfileName)
+                resourceName   = (Arm '[field(''name'')]')
+                serverFarmId   = (Arm '[field(''Microsoft.Web/sites/serverFarmId'')]')
+            })
     }
 }

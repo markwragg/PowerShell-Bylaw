@@ -72,9 +72,9 @@ Initiative 'Enforce-Guardrails-Synapse' {
     }
 
     PolicyDefinition -Id '3a003702-13d2-4679-941b-937e58c443f0' -ReferenceId 'Deny-Synapse-Tenant-Access' -Version '1.*.*' -Parameters ([ordered]@{
-        allowedTenantIds = (Param SynapseAllowedTenantIds)
-        effect           = (Param SynapseTenants)
-    })
+            allowedTenantIds = (Param SynapseAllowedTenantIds)
+            effect           = (Param SynapseTenants)
+        })
 
     PolicyDefinition -Id '3484ce98-c0c5-4c83-994b-c5ac24785218' -ReferenceId 'Deny-Synapse-Data-Traffic' -Version '1.*.*' -Parameters @{
         effect = (Param SynapseDataTraffic)

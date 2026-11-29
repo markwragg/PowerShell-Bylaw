@@ -75,13 +75,13 @@ Policy 'Deploy-Windows-DomainJoin' {
             Field publisher | Must -Be 'Microsoft.Compute'
         }
         Deployment -TemplateFile './templates/Deploy-Windows-DomainJoin.json' -Parameters ([ordered]@{
-            domainFQDN         = (Param DomainFQDN)
-            domainOUPath       = (Param DomainOUPath)
-            domainPassword     = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName (Param DomainPassword))
-            domainUsername     = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName (Param DomainUsername))
-            keyVaultResourceId = (Param KeyVaultResourceId)
-            location           = (Arm '[field(''location'')]')
-            vmName             = (Arm '[field(''name'')]')
-        })
+                domainFQDN         = (Param DomainFQDN)
+                domainOUPath       = (Param DomainOUPath)
+                domainPassword     = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName (Param DomainPassword))
+                domainUsername     = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName (Param DomainUsername))
+                keyVaultResourceId = (Param KeyVaultResourceId)
+                location           = (Arm '[field(''location'')]')
+                vmName             = (Arm '[field(''name'')]')
+            })
     }
 }

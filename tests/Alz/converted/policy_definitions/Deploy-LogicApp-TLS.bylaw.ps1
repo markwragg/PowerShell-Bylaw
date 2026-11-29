@@ -29,7 +29,7 @@ Policy 'Deploy-LogicApp-TLS' {
             Field 'Microsoft.Web/sites/config/minTlsVersion' -AllowUnknownAlias | Must -Be '1.2'
         }
         Deployment -TemplateFile './templates/Deploy-LogicApp-TLS.json' -Parameters ([ordered]@{
-            siteName = (Arm '[field(''name'')]')
-        })
+                siteName = (Arm '[field(''name'')]')
+            })
     }
 }
