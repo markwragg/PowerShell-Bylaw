@@ -271,7 +271,7 @@ The language gaps the ALZ conversion found, then what gets in a new user's way.
 
 ### Milestone 7: less Condition
 
-ALZ still needs `Condition` for 9 conditions in 5 policy definitions (2026-11-29; it was 27 in 11 before the `not` and `[*]` rewrites, and 43 in 21 with the small alias snapshot). Each pattern below is something the language should say itself. The coverage report (ADR-0042) measures progress; the target is to halve the 27.
+ALZ still needs `Condition` for 4 conditions in 3 policy definitions (2026-11-29; it was 27 in 11 before the `not` and `[*]` rewrites and the guards below, and 43 in 21 with the small alias snapshot). Each pattern below is something the language should say itself. The coverage report (ADR-0042) measures progress; the target is to halve the 27.
 
 - `not` around a condition, 18 of the 27 in four steps (ADR-0045): rewritten by `ConvertTo-Bylaw` into what the language already writes, rather than a `Not { }` group.
   - Done: the comparison treats a `[*]` field outside a count as "every element", so the rewrites are proven soundly.
@@ -280,7 +280,8 @@ ALZ still needs `Condition` for 9 conditions in 5 policy definitions (2026-11-29
   - With `Current` in a value count's `-Where`, below: `not` around a value count, 3 conditions.
   - Done, with `[*]` field conditions below: `[*]` fields inside another count's `-Where`, 5 conditions.
 - Done: `[*]` field conditions that no enclosing count iterates, inside a count's `-Where` or at the top level, with or without `not`: 8 conditions, 5 of them the `not`s above (ADR-0045 step 4). The language already nests `Count` per array level (ADR-0032), so `ConvertTo-Bylaw` writes each as a count, with the array required to exist where the operator is false on a missing field (ADR-0041 step 6), rather than the language accepting bare `[*]` fields. Also fixes BYL2005's suggestion for a path ending in `[*]`, which prints `Field  | Must` for `Element | Must`.
-- `Current` inside the `-Where` of a value count, as in ALZ's mandatory-tag policies.
+- Done: a guard Bylaw never writes, such as `anyOf[ exists: false, notEquals ]`, written as its parts, `Must -Exist` beside `Must -Be` (ADR-0039): 5 conditions.
+- `Current` inside the `-Where` of a value count, as in ALZ's mandatory-tag policies: 3 conditions. The 1 left after it compares a string that looks like an expression, `current(...)` without brackets, which Azure reads as text, so ALZ itself would need to change.
 - `Append` on `x[*].property`, which [Learn's array table](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays) documents, as `Modify` now allows.
 - For each: ConvertTo-Bylaw writes the new form, and the ALZ baseline records the improvement.
 

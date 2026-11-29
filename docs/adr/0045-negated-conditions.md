@@ -89,8 +89,8 @@ Count 'privateLinkServiceConnections[*]' -Where {
 **Result.** All 8 convert, as expected. The 2 in `Deploy-Private-DNS-Generic` use `equals`, so they are guarded. The other 6 use `notEquals` or `notIn`, so they are not. ALZ is then left with 9 `Condition`s in 5 policy definitions:
 
 * 3 need `Current` in a value count's `-Where` (Milestone 7).
-* 4 are `anyOf[ exists: false, notEquals ]`, a guard Bylaw never writes, since `notEquals` is already true on a missing field.
-* 1 is `allOf[ exists: true, less ]`, a guard Bylaw never writes either, since `less` is already false on a missing field.
+* 4 are `anyOf[ exists: false, notEquals ]`, a guard Bylaw never writes, since `notEquals` is already true on a missing field. Converted since, by writing the parts on their own (ADR-0039).
+* 1 is `allOf[ exists: true, less ]`, a guard Bylaw never writes either, since `less` is already false on a missing field. Converted since, in the same way.
 * 1 compares a string that looks like an expression, `current(...)` without brackets, which Azure reads as text.
 
 ### Consequences
