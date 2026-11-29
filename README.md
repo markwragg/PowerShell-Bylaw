@@ -333,7 +333,7 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | Keyword | Purpose |
 |---|---|
 | `Policy 'name' { }` | One policy definition. The name becomes the definition's `name` and its file name, so renaming it creates a new definition. Any name Azure accepts that is also a safe file name works, such as `Deny-Storage-minTLS` (ADR-0010); lowercase with hyphens is the suggested style for new policies. Names are unique across a build, ignoring case. |
-| `Properties @{ }` | `DisplayName`, `Description`, `Category`, `Version`, `Mode`, `Preview`, `Deprecated`, `Metadata`. EPAC output needs `Category` and `Version`. `Mode` is `All` (the default) or `Indexed`. Unknown keys fail the build. |
+| `Properties @{ }` | `DisplayName`, `Description`, `Category`, `Version`, `PolicyVersion`, `Mode`, `Preview`, `Deprecated`, `Metadata`. EPAC output needs `Category` and `Version`. `Version` is `metadata.version`; `PolicyVersion` is the top-level `version` of Azure's custom policy versioning, which is in preview, and only plain JSON output writes it. `Mode` is `All` (the default) or `Indexed`. Unknown keys fail the build. |
 | `Parameter Name` | A policy parameter, with `-Type`, `-AllowedValues`, `-Default`, `-DisplayName`, `-Description`, `-JsonName`, `-Metadata`. `AllowedLocations` is emitted as `allowedLocations`. For a long declaration, give the options as a hashtable after the name, one per line: `Parameter AllowedLocations @{ Type = 'Array'; Default = 'uksouth' }`. See [Parameters](#parameters). |
 | `Resource 'type' { }` | The resource type the rule applies to, and the type short field names resolve against. `Resource *` applies to every type; use standard fields such as `location`, or full aliases. The block is optional: `Resource 'type'` alone selects every resource of the type. |
 | `When { }` | Conditions that decide whether the policy applies. Written and emitted as is. |
@@ -360,6 +360,7 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | `AuditIfNotExists ... { }` | The `auditIfNotExists` effect: audits a resource with no related resource in the compliant state. See [Related resources](#related-resources-auditifnotexists-and-deployifnotexists). |
 | `DeployIfNotExists ... -Role ... { }` | The `deployIfNotExists` effect: the same, and deploys a template to fix it. |
 | `Deployment` | Inside `DeployIfNotExists`: the template to deploy, and the values passed to it. |
+| `KeyVaultSecret` | A Key Vault secret passed to a template parameter in `Deployment -Parameters`, read when the template is deployed. |
 | `Initiative 'name' { }` | An initiative (policy set definition), alongside `Policy`. It takes `Properties`, `Parameter`, `PolicyDefinition` and `DefinitionGroup`. See [Initiatives](#initiatives). |
 | `PolicyDefinition 'name'`, `PolicyDefinition -Id ...` | Inside `Initiative`: a policy it includes, from this build by name, or any definition by ID. |
 | `DefinitionGroup 'name'` | Inside `Initiative`: a policy definition group, such as a regulatory compliance control. |
@@ -621,7 +622,8 @@ To add the tag only where it is missing, and keep any value a resource already h
 - **`-ConflictEffect`** is `Audit`, `Deny` (Azure's default) or `Disabled`. When `Modify` changes an alias rather than a tag, Azure recommends `Audit`, so that requests using an API version where the property can't be modified aren't denied. Bylaw warns otherwise.
 - **`-Effect (Param Effect)`** makes the effect a parameter you declare, which can allow `Modify`, `Audit` and `Disabled`. `Audit` reports non-compliant resources without changing them. Without `-Effect`, EPAC output gets a generated `effect` parameter allowing `Modify` and `Disabled`, as built-in Modify policies do.
 - **`-Condition (Arm '[...]')`** on an operation applies it only when the expression is true, for example `[greaterOrEquals(requestContext().apiVersion, '2019-04-01')]`. `field()`, `resourceGroup()` and `subscription()` aren't supported there.
-- **What can be changed:** tags, `identity.type` on virtual machines and scale sets, and aliases marked Modifiable in the alias snapshot. Only tags can be removed, and array elements (`[*]`) can't be changed. Anything else fails the build.
+- **What can be changed:** tags, `identity.type` on virtual machines and scale sets, and aliases marked Modifiable in the alias snapshot. Only tags can be removed. Anything else fails the build.
+- **Array elements** can be changed, as Learn documents in preview, with a warning: `Field 'securityRules[*]' | Add @{ ... }` adds a member, `AddOrReplace` on `x[*]` replaces every member with one, and `Field 'x[*].property' | AddOrReplace ...` sets the property in every member. One array level only.
 - **Remediation that works:** the build warns when an operation changes a field that no `Require` checks, because a remediated resource would still be non-compliant. It also warns about tag operations in a policy whose `Mode` isn't `Indexed`.
 
 > [!NOTE]
@@ -671,7 +673,7 @@ AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
 - **The existence condition is emitted as written,** because Azure expects the compliant form there, not the violation. You don't need to think about it: `Require` describes the compliant state everywhere.
 - **Missing fields still fail.** A related resource without the field doesn't count, so `Must -Not -Be 'x'` emits `allOf[exists: true, notEquals 'x']`. `-IfPresent` lets a missing field pass.
 - **Reserved names** such as `name` and `type` are the related resource's own. A property with the same name as a reserved field, like an extension's `type`, needs its full alias, as above.
-- **`-Name`, `-ResourceGroupName`, `-ExistenceScope` and `-EvaluationDelay`** narrow which related resources are checked, and when. When `-Type` is the `Resource` type, `-Name` must be `(Arm "[field('name')]")`.
+- **`-Name`, `-ResourceGroupName`, `-ExistenceScope` and `-EvaluationDelay`** narrow which related resources are checked, and when. `-EvaluationDelay` takes a delay such as `PT30M`, or a parameter, `(Param EvaluationDelay)`, whose values are checked. When `-Type` is the `Resource` type, `-Name` must be `(Arm "[field('name')]")`.
 - **`Resource` still says which resources are evaluated.** `-Type` is the related resource, not the one the policy applies to. When every resource of the type is evaluated, leave out the block: `Resource 'Microsoft.KeyVault/vaults'`.
 - `Require` blocks in `Resource` still work, and are inverted as usual: a resource that meets them is compliant whatever its related resources are.
 
@@ -695,6 +697,7 @@ DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Contributor' -E
 - **`-TemplateFile`** is an ARM template JSON file, relative to the `.bylaw.ps1` file. `-Template` takes the template as a hashtable instead. Bicep isn't supported yet: build it to JSON first.
 - **`-Parameters` is checked against the template:** every name must be a template parameter, and every template parameter without a default must be given. A misspelled parameter fails the build, not the remediation task.
 - **`-Scope Subscription`** deploys at subscription scope, and needs `-Location`. The deployment mode is always incremental.
+- **Secrets** come from Key Vault with `KeyVaultSecret`, so they're never in the policy: `domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')`. Resource Manager reads the secret when it deploys, so the vault must allow template deployment ([ADR-0043](docs/adr/0043-key-vault-secret.md)). `-SecretVersion` picks a version; without it, the current one is used.
 - **The keyword sets the details, `-Effect` sets the effect.** Azure can run a `deployIfNotExists` rule as `AuditIfNotExists`, which reports without deploying, or as `Disabled`. So the effect parameter may allow `DeployIfNotExists`, `AuditIfNotExists` and `Disabled`, and whoever assigns the policy chooses. You only need `-Effect (Param Effect)` to allow `AuditIfNotExists`: without it, EPAC output gets a generated parameter allowing `DeployIfNotExists` and `Disabled`. `AuditIfNotExists` works the same way, allowing `AuditIfNotExists` and `Disabled`.
 
 ## Initiatives
@@ -743,7 +746,7 @@ Initiative 'tagging-baseline' {
   ```
 
 - **Not checked:** members by `-Id`. Bylaw has no copy of the built-in definitions, so only the shape of the ID is checked.
-- **`-Version`** on a member from the build must match the policy's `Version`. Azure matches it against a definition's top-level `version`, which Bylaw doesn't emit while custom versioning is in preview, so the build warns that the pin may not select the version you expect.
+- **`-Version`** on a member from the build must match the policy's `PolicyVersion` if it has one, which is the top-level `version` Azure matches it against. Otherwise it must match the policy's `Version`, and the build warns that the pin may not select the version you expect, since the policy has no top-level `version`.
 - **Output:** EPAC initiatives reference members from the build by `policyDefinitionName`, as EPAC requires, and anything else by `policyDefinitionId`. Plain JSON needs a full ID for every member, so set the scope the build's policies are deployed at with `-DefinitionScope` or `definitionScope` in `bylaw.json`. Initiatives are written to `-InitiativeOutputPath`, which defaults to `-OutputPath`. For EPAC, use its two folders:
 
   ```powershell
@@ -806,10 +809,10 @@ Policy 'storage-deny-public-network-access' {
 
 The test suite converts a pinned copy of the [Azure Landing Zones Library](https://github.com/Azure/Azure-Landing-Zones-Library), at `3ac1ed6` (2026-11-21), and fails if any definition converts worse than its recorded baseline ([ADR-0042](docs/adr/0042-alz-coverage.md)). Every conversion is proven:
 
-- 140 of 149 policy definitions converted (19 with `Condition`), 9 not converted
-- 42 of 44 initiatives converted, 2 not converted
+- 149 of 149 policy definitions converted (21 with `Condition`)
+- 44 of 44 initiatives converted
 
-The ones not converted use things the language doesn't write yet: `Modify` on array elements, a Key Vault reference as a deployment parameter, an evaluation delay from a parameter, Azure's preview top-level `version`, and a `DeployIfNotExists` that looks for its own resource type under another name, which Learn doesn't allow. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+`Condition` holds what the language can't express yet. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
 ## Building
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]

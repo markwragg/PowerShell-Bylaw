@@ -81,8 +81,10 @@ function ConvertTo-BylawPolicySource {
         $result.Name = $name
         $result.NameFromFile = $true
     }
-    if ($null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'version')) {
-        return & $fail 'It has a top-level version, for Azure''s custom policy versioning, which language version 1.0 doesn''t write (ADR-0016). Properties Version is metadata.version.'
+    # The top-level version is PolicyVersion, which only plain JSON writes: EPAC's schemas don't
+    # have it (ADR-0016).
+    if ($Format -eq 'Epac' -and $null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'version')) {
+        return & $fail 'It has a top-level version, for Azure''s custom policy versioning, which EPAC''s schemas don''t have (ADR-0016). Convert it as plain JSON, where it is Properties PolicyVersion.'
     }
     $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')
     if ($mode -and $mode -notin 'All', 'Indexed') {
@@ -618,7 +620,7 @@ function Get-BylawEffectSource {
             $body = foreach ($operation in @((Get-BylawDictionaryValue -Dictionary $details -Key 'operations'))) {
                 $kind = [string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'operation')
                 $verb = @('AddOrReplace', 'Add', 'Remove') | Where-Object { $_ -eq $kind } | Select-Object -First 1
-                $field = ConvertTo-BylawOperationField -Name ([string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'field')) -Context $Context
+                $field = ConvertTo-BylawOperationField -Name ([string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'field')) -Context $Context -AllowArray -AllowElementProperty
                 if ($null -eq $verb -or $null -eq $field) {
                     $result.Problem = "Its Modify operation '$kind' on $(Get-BylawDictionaryValue -Dictionary $operation -Key 'field') can't be written in Bylaw."
                     return $result
@@ -641,15 +643,6 @@ function Get-BylawEffectSource {
             # condition, as compliant statements with the related type's aliases (ADR-0030).
             $type = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'type')
             $related = [pscustomobject]@{ Snapshot = $Context.Snapshot; Type = $type; TypeKnown = [bool] $Context.Snapshot.GetTypeName($type); ParameterMap = $Context.ParameterMap; EscapeHatch = 0 }
-            # Learn: when the related type is the evaluated type, the name must be the resource's own
-            # (BYL3090), which the compiler enforces.
-            if ($Context.Type -and [string]::Equals($related.Type, $Context.Type, [System.StringComparison]::OrdinalIgnoreCase)) {
-                $ownName = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'name')
-                if (-not ($script:BylawSameResourceNames | Where-Object { [string]::Equals($_, $ownName.Trim(), [System.StringComparison]::OrdinalIgnoreCase) })) {
-                    $result.Problem = "Its $keyword looks for a $($related.Type) named '$ownName' beside the resource itself. Learn requires the resource's own name, [field('name')] or [field('fullName')], when the related type is the evaluated type, and Bylaw enforces it (BYL3090)."
-                    return $result
-                }
-            }
             # The related type is the first positional parameter, like Resource's (ADR-0030).
             $header = "$keyword $(ConvertTo-BylawSourceString -Text $related.Type)"
             if ($keyword -eq 'DeployIfNotExists') {
@@ -667,10 +660,10 @@ function Get-BylawEffectSource {
             }
             $delay = Get-BylawDictionaryValue -Dictionary $details -Key 'evaluationDelay'
             if ($delay -is [string] -and $delay.StartsWith('[')) {
-                $result.Problem = "Its evaluationDelay is an expression, $delay; -EvaluationDelay takes a value such as AfterProvisioning or PT30M."
-                return $result
+                # A parameter or expression: (Param X) or (Arm '...').
+                $header += " -EvaluationDelay $(ConvertTo-BylawArgumentSource -Value $delay -Context $Context)"
             }
-            if ($delay) {
+            elseif ($delay) {
                 $header += " -EvaluationDelay $delay"
             }
             $header += $effectOption
@@ -702,6 +695,37 @@ function Get-BylawEffectSource {
     $result
 }
 
+function Get-BylawKeyVaultSecretSource {
+    # (KeyVaultSecret -VaultId ... -SecretName ... [-SecretVersion ...]) for a template parameter
+    # passed as { reference: { keyVault: { id }, secretName, secretVersion? } } with string parts
+    # (ADR-0043); $null for anything else.
+    param([AllowNull()] [object] $Entry, [Parameter(Mandatory)] [pscustomobject] $Context)
+
+    if ($Entry -isnot [System.Collections.IDictionary] -or @($Entry.Keys).Count -ne 1 -or -not $Entry.Contains('reference')) {
+        return $null
+    }
+    $reference = $Entry['reference']
+    if ($reference -isnot [System.Collections.IDictionary] -or @($reference.Keys | Where-Object { [string] $_ -cnotin 'keyVault', 'secretName', 'secretVersion' }).Count -gt 0) {
+        return $null
+    }
+    $vault = $reference['keyVault']
+    if ($vault -isnot [System.Collections.IDictionary] -or @($vault.Keys).Count -ne 1 -or -not $vault.Contains('id')) {
+        return $null
+    }
+    $parts = [ordered]@{ VaultId = $vault['id']; SecretName = $reference['secretName'] }
+    if ($reference.Contains('secretVersion')) {
+        $parts['SecretVersion'] = $reference['secretVersion']
+    }
+    $text = '(KeyVaultSecret'
+    foreach ($part in $parts.GetEnumerator()) {
+        if ($part.Value -isnot [string] -or [string]::IsNullOrWhiteSpace($part.Value)) {
+            return $null
+        }
+        $text += " -$($part.Key) $(ConvertTo-BylawArgumentSource -Value $part.Value -Context $Context)"
+    }
+    "$text)"
+}
+
 function Get-BylawDeploymentSource {
     # Deployment -TemplateFile ./templates/<name>.json, with -Parameters, -Scope and -Location
     # (ADR-0031). The template is written beside the converted file.
@@ -710,9 +734,6 @@ function Get-BylawDeploymentSource {
     $result = [pscustomobject]@{ Lines = @(); Templates = [ordered]@{}; Problem = $null }
     $deployment = Get-BylawDictionaryValue -Dictionary $Details -Key 'deployment'
     $properties = Get-BylawDictionaryValue -Dictionary $deployment -Key 'properties'
-    if ($null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'version')) {
-        return & $fail 'It has a top-level version, for Azure''s custom policy versioning, which language version 1.0 doesn''t write (ADR-0016). Properties Version is metadata.version.'
-    }
     $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')
     $template = Get-BylawDictionaryValue -Dictionary $properties -Key 'template'
     if ($template -isnot [System.Collections.IDictionary]) {
@@ -735,8 +756,14 @@ function Get-BylawDeploymentSource {
         $index = 0
         foreach ($key in $parameters.Keys) {
             $entry = $parameters[$key]
+            $secret = Get-BylawKeyVaultSecretSource -Entry $entry -Context $Context
+            if ($secret) {
+                $pairs.Add("    $($keys[$index].PadRight($width)) = $secret")
+                $index++
+                continue
+            }
             if ($entry -isnot [System.Collections.IDictionary] -or @($entry.Keys).Count -ne 1 -or -not $entry.Contains('value')) {
-                $result.Problem = "Its deployment passes template parameter $key as something other than { value }, such as a Key Vault reference, which Deployment -Parameters can't write."
+                $result.Problem = "Its deployment passes template parameter $key as something other than { value } or a Key Vault reference, which Deployment -Parameters can't write."
                 return $result
             }
             $value = $entry['value']
@@ -766,10 +793,15 @@ function ConvertTo-BylawScopeSource {
 
 function ConvertTo-BylawOperationField {
     # The field of a Modify or Append operation: Field or Tag. With -AllowArray, a [*] at the end,
-    # which Append uses to add an array element (ADR-0029). $null when the language can't write it.
-    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [switch] $AllowArray)
+    # which Append uses to add an array element (ADR-0029). With -AllowElementProperty as well, a
+    # [*] before a property, which Modify can change in every element (ADR-0024). $null when the
+    # language can't write it.
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [switch] $AllowArray, [switch] $AllowElementProperty)
 
-    if ($AllowArray -and $Name.EndsWith('[*]') -and -not $Name.Substring(0, $Name.Length - 3).Contains('[*]')) {
+    $oneLevel = ([regex]::Matches($Name, '\[\*\]')).Count -eq 1
+    $isArray = $AllowArray -and $oneLevel -and $Name.EndsWith('[*]')
+    $isElementProperty = $AllowElementProperty -and $oneLevel -and $Name.Contains('[*].')
+    if ($isArray -or $isElementProperty) {
         $known = $Context.Snapshot.FindAlias($Name)
         $text = if ($known -and $Context.TypeKnown -and $known.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $known.Substring($Context.Type.Length + 1) } else { $Name }
         $allow = if ($known) { '' } else { ' -AllowUnknownAlias' }
@@ -901,6 +933,10 @@ function Get-BylawPropertiesSource {
                 }
             }
         }
+    }
+    $policyVersion = Get-BylawDictionaryValue -Dictionary $Properties -Key 'version'
+    if ($null -ne $policyVersion) {
+        $entries['PolicyVersion'] = [string] $policyVersion
     }
     $mode = Get-BylawDictionaryValue -Dictionary $Properties -Key 'mode'
     if ($mode) {

@@ -52,7 +52,7 @@ AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
 * `-Name`, a literal or an `Arm` or `Param` expression, emits `details.name`. Learn: when `-Type` is the same as the `Resource` type, `name` is required and must be `[field('name')]`, or `[field('fullName')]` for a child resource. Anything else is a compile error. For `AuditIfNotExists`, Bylaw also warns that Learn suggests the `audit` effect instead.
 * `-ResourceGroupName` emits `details.resourceGroupName`.
 * `-ExistenceScope ResourceGroup` or `Subscription` emits `details.existenceScope`, omitted when not set (Azure's default is `ResourceGroup`). Learn: `resourceGroupName` and `existenceScope` don't apply when the related type is a child of the `Resource` type, so setting either then is a warning.
-* `-EvaluationDelay` takes `AfterProvisioning`, `AfterProvisioningSuccess`, `AfterProvisioningFailure`, or an ISO 8601 duration from 0 to 360 minutes, such as `PT30M`. Anything else is a compile error. It's omitted when not set (Azure's default is `PT10M`).
+* `-EvaluationDelay` takes `AfterProvisioning`, `AfterProvisioningSuccess`, `AfterProvisioningFailure`, or an ISO 8601 duration from 0 to 360 minutes, such as `PT30M`. Anything else is a compile error. It's omitted when not set (Azure's default is `PT10M`). Since 2026-11-28 it also takes a `Param` or an `Arm` expression, emitted as written, as the Azure Landing Zones Library's `Deploy-Private-DNS-Generic` uses (ADR-0042). A parameter must be a `String` whose default and allowed values are valid delays (BYL3095).
 
 ### The existence condition
 
@@ -71,7 +71,7 @@ AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
 ### Diagnostics
 
 * Front end: BYL1038 (no `-Type`, or one that is not a resource type), BYL1039 (a `-Name` or `-ResourceGroupName` that is not a name, `Param` or `Arm`), BYL1040 (an invalid `-ExistenceScope`), BYL1041 (an invalid `-EvaluationDelay`). As for the other effect keywords, BYL1030 is a literal `-Effect` and BYL1026 a second effect keyword. `When`, or a `Field` outside `Require`, in the block is BYL1002.
-* Validation: BYL2003 (a related type that is not in the alias snapshot), BYL3090 (`-Type` is the `Resource` type, and `-Name` is not `[field('name')]` or `[field('fullName')]`), BYL3072 (an effect parameter that allows values the keyword doesn't). Warnings: BYL3091 (`AuditIfNotExists` on the resource itself, where Learn suggests `Audit`), BYL3092 (`-ResourceGroupName` or `-ExistenceScope` on a child type).
+* Validation: BYL2003 (a related type that is not in the alias snapshot), BYL3072 (an effect parameter that allows values the keyword doesn't). Warnings: BYL3090 (`-Type` is the `Resource` type, and `-Name` is not `[field('name')]` or `[field('fullName')]`. Learn requires the resource's own name, but Azure accepts other names and the Azure Landing Zones library uses them, so since 2026-11-28 this is a warning rather than an error), BYL3091 (`AuditIfNotExists` on the resource itself, where Learn suggests `Audit`), BYL3092 (`-ResourceGroupName` or `-ExistenceScope` on a child type).
 * Field names in the existence condition resolve against `-Type`, so reserved names such as `type` and `name` are the related resource's. A property that shares a reserved name, such as an extension's `type`, needs its full alias: `Microsoft.Compute/virtualMachines/extensions/type`.
 
 ### Consequences

@@ -253,6 +253,25 @@ Every effect Azure Policy supports, and the conditions Bylaw can't yet express, 
   - Never ship it: it stays out of `src/`, so `Package` doesn't publish it.
   - Check the licence again when updating the pinned commit, in case it has changed.
 
+### Milestone 6: ALZ gaps and first-use friction
+
+The language gaps the ALZ conversion found, then what gets in a new user's way.
+
+- Done in PR #18: BYL3090 as a warning; `Properties PolicyVersion` (ADR-0016); `KeyVaultSecret` (ADR-0043); `-EvaluationDelay` from a parameter; `Modify` on array elements, as Learn documents in preview (ADR-0024). Every ALZ policy definition and initiative now converts (149 and 44).
+- A full bundled alias snapshot, so real policies build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. To decide: its size and load time (ADR-0008's lazy per-type loading), how often it's refreshed, and whether the release build regenerates it.
+- `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own.
+- Faster CI: tag the ALZ baseline test, so pull requests can run it once rather than on every OS, or separately.
+
+### Milestone 7: less Condition
+
+ALZ still needs `Condition` for 43 conditions in 21 policy definitions (2026-11-28). Each pattern below is something the language should say itself. The coverage report (ADR-0042) measures progress; the target is to halve the count.
+
+- A `Not { }` group, or `-Not` on `AnyOf` and `AllOf`: 18 conditions, 11 of them in `Deny-MgmtPorts-From-Internet`.
+- Counts compared with values other than 0, and `[*]` fields inside a count's `-Where`, for arrays inside array elements: about 20 conditions.
+- `Current` inside the `-Where` of a value count, as in ALZ's mandatory-tag policies.
+- `Append` on `x[*].property`, which Learn's array table documents, as `Modify` now allows.
+- For each: ConvertTo-Bylaw writes the new form, and the ALZ baseline records the improvement.
+
 ### Future milestone: policy behaviour tests (not yet numbered)
 
 To be scheduled. The design is proposed in ADR-0038, to be revisited and accepted before work starts.
@@ -262,6 +281,16 @@ To be scheduled. The design is proposed in ADR-0038, to be revisited and accepte
 - Alias paths in the alias snapshot (schema version 2), so fields can be read from a resource
 - A conformance suite whose expected results come from a recorded sandbox run
 - README: behaviour tests in Testing policies
+
+### Future milestone: caller identity (not yet numbered)
+
+To be scheduled. The design is proposed in ADR-0044, to be revisited and accepted before work starts. Policies can already test the caller with `Arm "[tryGet(requestContext().identity, '...')]" | Must ...`; this milestone makes it readable and safe.
+
+- `Caller Type`, `Caller AppId`, `Caller ObjectId`, `Caller AuthContext` and `Caller -Claim <name>`, as values in `Require` and `When`
+- A decided, documented behaviour for a missing claim, confirmed in a sandbox
+- Build-time checks: effects that don't enforce at request time, and the `NotApplicable` compliance state
+- `ConvertTo-Bylaw` writes `Caller` for `tryGet(requestContext().identity, ...)`
+- Golden tests, examples and README
 
 ### Later (do not build yet, but don't design them out)
 

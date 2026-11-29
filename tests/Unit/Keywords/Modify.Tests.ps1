@@ -259,7 +259,8 @@ Describe 'Modify (ADR-0024)' {
             @{ Code = 'BYL3064'; Case = 'an alias that is not Modifiable'; Requirements = "Require 'r' { Field accessTier | Must -Be 'Hot' }"; Operation = "Field accessTier | AddOrReplace 'Hot'" }
             @{ Code = 'BYL3064'; Case = 'a reserved field'; Requirements = "Require 'r' { Field location | Must -Be 'uksouth' }"; Operation = "Field location | AddOrReplace 'uksouth'" }
             @{ Code = 'BYL3065'; Case = 'identity.type on a storage account'; Requirements = "Require 'r' { Field identity.type | Must -Be 'SystemAssigned' }"; Operation = "Field identity.type | AddOrReplace 'SystemAssigned'" }
-            @{ Code = 'BYL3066'; Case = 'an array element'; Requirements = "Require 'r' { Field minimumTlsVersion | Must -Be 'TLS1_2' }"; Operation = "Field 'networkAcls.ipRules[*].value' | AddOrReplace '10.0.0.0/8'" }
+            @{ Code = 'BYL3066'; Case = 'two array levels'; Requirements = "Require 'r' { Field minimumTlsVersion | Must -Be 'TLS1_2' }"; Operation = "Field 'networkAcls.ipRules[*].values[*]' | AddOrReplace '10.0.0.0/8'" }
+            @{ Code = 'BYL3063'; Case = 'Remove on array elements'; Requirements = "Require 'r' { Field minimumTlsVersion | Must -Be 'TLS1_2' }"; Operation = "Field 'networkAcls.ipRules[*]' | Remove" }
             @{ Code = 'BYL3067'; Case = 'the same field twice'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = "Tag Environment | Add 'x'; Field `"tags['environment']`" | AddOrReplace 'x'" }
             @{ Code = 'BYL3068'; Case = 'a condition that uses field()'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = "Tag Environment | AddOrReplace 'x' -Condition (Arm `"[equals(field('location'), 'uksouth')]`")" }
             @{ Code = 'BYL3068'; Case = 'a condition that uses resourceGroup()'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = "Tag Environment | AddOrReplace 'x' -Condition (Arm `"[empty(resourceGroup().tags)]`")" }
@@ -269,6 +270,21 @@ Describe 'Modify (ADR-0024)' {
         ) {
             $result = Invoke-ModifyCompile -Requirements $Requirements -Modify "Modify -Role 'Storage Account Contributor' -ConflictEffect Audit { $Operation }"
             $result.Errors | Should -Contain $Code
+        }
+
+        It 'changes array elements with <Operation>, warning (BYL3075) that Azure has this in preview' -ForEach @(
+            @{ Operation = "Field 'networkAcls.ipRules[*]' | Add @{ value = '10.0.0.0/8'; action = 'Allow' }"; Field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'; Replaces = $false }
+            @{ Operation = "Field 'networkAcls.ipRules[*]' | AddOrReplace @{ value = '10.0.0.0/8'; action = 'Allow' }"; Field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'; Replaces = $true }
+            @{ Operation = "Field 'networkAcls.ipRules[*].action' | AddOrReplace 'Allow'"; Field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action'; Replaces = $false }
+        ) {
+            $requirements = "Require 'r' { Each networkAcls.ipRules[*] { Field action | Must -Be 'Allow' } }"
+            $result = Invoke-ModifyCompile -Requirements $requirements -Modify "Modify -Role 'Storage Account Contributor' -ConflictEffect Audit { $Operation }"
+            (Get-ModifyDetail $result)['operations'][0]['field'] | Should -BeExactly $Field
+            $warning = Get-Message $result 'BYL3075'
+            # [*] is a wildcard character class, so compare the text as it is.
+            $warning.StartsWith("Modify changes the array elements of '$Field', which Azure documents as in preview.") | Should -BeTrue -Because $warning
+            $warning.Contains('removes all its existing members') | Should -Be $Replaces
+            $result.Codes | Should -Not -Contain 'BYL3070'
         }
 
         It 'reports a tag name parameter that is not a String' {

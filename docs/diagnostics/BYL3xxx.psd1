@@ -361,9 +361,9 @@ Parameter Effect -AllowedValues Modify, Audit, Disabled -Default Modify
         @{
             Code        = 'BYL3066'
             Severity    = 'Error'
-            Title       = 'Modify on array elements'
-            Explanation = 'Azure doesn''t document modifying array elements through a [*] alias.'
-            Fix         = 'Modify the whole array alias, with the complete value.'
+            Title       = 'Modify on nested array elements'
+            Explanation = 'Learn documents Modify on one array level, x[*] or x[*].property, not on arrays inside array elements.'
+            Fix         = 'Modify the outer array''s elements, or the whole array alias with the complete value.'
             Adr         = '0024'
         }
         @{
@@ -441,6 +441,14 @@ Resource * {
             Adr         = '0028'
         }
         @{
+            Code        = 'BYL3075'
+            Severity    = 'Warning'
+            Title       = 'Modify on array elements is in preview'
+            Explanation = 'Learn documents Modify''s add and addOrReplace on array elements, x[*] and x[*].property, as in preview. Add on x[*] adds a member; AddOrReplace on x[*] removes every existing member first, then adds this one; on x[*].property, either sets the property in every member.'
+            Fix         = 'Check the behaviour on a test resource. To keep the existing members, use Add rather than AddOrReplace on x[*].'
+            Adr         = '0024'
+        }
+        @{
             Code        = 'BYL3080'
             Severity    = 'Error'
             Title       = '[*] in the middle of an Append path'
@@ -479,9 +487,9 @@ Append {
         }
         @{
             Code        = 'BYL3090'
-            Severity    = 'Error'
+            Severity    = 'Warning'
             Title       = 'IfNotExists on the resource itself needs its name'
-            Explanation = 'When -Type is the Resource type, the effect checks the resource being evaluated, so -Name must be that resource''s own name.'
+            Explanation = 'When -Type is the Resource type, Learn requires -Name to be the evaluated resource''s own name. Azure accepts other names, or none, but then the existence check may find a different resource of the same type.'
             Fix         = 'Use -Name (Arm "[field(''name'')]"), or (Arm "[field(''fullName'')]") for a child resource.'
             Adr         = '0030'
         }
@@ -516,6 +524,18 @@ Append {
             Explanation = 'The template has a parameter with no defaultValue, and Deployment doesn''t pass it, so the deployment would fail.'
             Fix         = 'Pass it in -Parameters, or give it a defaultValue in the template.'
             Adr         = '0031'
+        }
+        @{
+            Code        = 'BYL3095'
+            Severity    = 'Error'
+            Title       = '-EvaluationDelay parameter with values Azure doesn''t accept'
+            Explanation = 'A parameter passed to -EvaluationDelay is emitted as [parameters(''...'')], so its value must be an evaluation delay: a String whose default and allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes.'
+            Fix         = 'Declare the parameter as a String, and fix its -Default and -AllowedValues.'
+            Example     = @'
+Parameter EvaluationDelay -Default PT10M
+DeployIfNotExists 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups' -Role 'Network Contributor' -EvaluationDelay (Param EvaluationDelay) { ... }
+'@
+            Adr         = '0030'
         }
         @{
             Code        = 'BYL3100'
@@ -664,8 +684,8 @@ PolicyDefinition 'tags-inherit-from-resource-group' -ReferenceId 'inherit-owner'
             Code        = 'BYL3129'
             Severity    = 'Warning'
             Title       = '-Version on a member from the build'
-            Explanation = 'Azure matches definitionVersion against a definition''s top-level version property, which Bylaw doesn''t emit while custom versioning is in preview: Version goes to metadata.version. Azure gives such a definition version 1.0.0, so a pin such as 1.2.* may not select the version you expect.'
-            Fix         = 'Remove -Version from members in this build, unless the pin is 1.*.*.'
+            Explanation = 'Azure matches definitionVersion against a definition''s top-level version property, which Bylaw emits only from PolicyVersion, in plain JSON: Version goes to metadata.version. Azure gives a definition without one version 1.0.0, so a pin such as 1.2.* may not select the version you expect.'
+            Fix         = 'Remove -Version from members in this build, unless the pin is 1.*.*, or give the policy a PolicyVersion and build with -Format PlainJson.'
             Adr         = '0034'
         }
         @{

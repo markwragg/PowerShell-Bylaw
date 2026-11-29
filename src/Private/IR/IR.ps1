@@ -161,6 +161,23 @@ class BylawResourceGroupTag : BylawValue {
     }
 }
 
+class BylawKeyVaultSecret : BylawNode {
+    # KeyVaultSecret -VaultId ... -SecretName ... [-SecretVersion ...] (ADR-0043): a secret that
+    # Azure Resource Manager reads from Key Vault for a deployment template parameter, emitted as
+    # { reference: { keyVault: { id }, secretName, secretVersion? } }. Not a BylawValue: it can
+    # only be passed to a template parameter, never compared with or set. Each part is a
+    # BylawLiteral string, a BylawParamRef or a BylawExpr; SecretVersion may be $null.
+    [BylawValue] $VaultId
+    [BylawValue] $SecretName
+    [BylawValue] $SecretVersion
+
+    BylawKeyVaultSecret() {}
+
+    [string] ToString() {
+        return 'KeyVaultSecret -VaultId {0} -SecretName {1}' -f $this.VaultId, $this.SecretName
+    }
+}
+
 #endregion
 
 #region Fields
@@ -446,7 +463,9 @@ class BylawIfNotExists : BylawEffect {
     # 'ResourceGroup' or 'Subscription' as emitted, or $null when not set.
     [string] $ExistenceScope
     # As written, e.g. 'AfterProvisioning' or 'PT30M', or $null when not set.
-    [string] $EvaluationDelay
+    # A keyword or ISO 8601 duration as emitted (a string), a BylawParamRef or a BylawExpr, or
+    # $null when not set.
+    [object] $EvaluationDelay
     # BylawRequirement nodes, in source order. Fields resolve against Type.
     [System.Collections.Generic.List[object]] $Requirements = [System.Collections.Generic.List[object]]::new()
     # The compliant existence condition, set by the inversion pass. $null without Require blocks.
@@ -658,7 +677,10 @@ class BylawProperties : BylawNode {
     [string] $DisplayName
     [string] $Description
     [string] $Mode
+    # metadata.version.
     [string] $Version
+    # The top-level version of Azure's custom policy versioning (preview), plain JSON only (ADR-0016).
+    [string] $PolicyVersion
     [string] $Category
     [System.Nullable[bool]] $Preview
     [System.Nullable[bool]] $Deprecated

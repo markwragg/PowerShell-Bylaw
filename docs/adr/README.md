@@ -46,3 +46,5 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0040](0040-raw-conditions.md) | Condition writes a raw policy condition, for what the language can't express | Accepted |
 | [0041](0041-semantic-comparison.md) | Definitions are compared by meaning, through a normal form and a truth table over their conditions | Accepted |
 | [0042](0042-alz-coverage.md) | A pinned copy of the Azure Landing Zones Library is test data, with a coverage report and a regression baseline | Accepted |
+| [0043](0043-key-vault-secret.md) | A KeyVaultSecret keyword passes a Key Vault secret to a deployment template parameter | Accepted |
+| [0044](0044-caller-identity.md) | A Caller keyword tests the identity making the request | Proposed |

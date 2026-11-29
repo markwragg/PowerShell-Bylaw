@@ -33,6 +33,8 @@ Describe 'Validation pass' {
         @{ Code = 'BYL3003'; Case = 'a Description over 512 characters'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Description = '$('d' * 513)'") }
         @{ Code = 'BYL3004'; Case = 'a resource provider mode'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Mode = 'Microsoft.Kubernetes.Data'") }
         @{ Code = 'BYL3005'; Case = 'a version that is not SemVer'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Version = '1.0'") }
+        @{ Code = 'BYL3005'; Case = 'a PolicyVersion that is not SemVer'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; PolicyVersion = '1.0'") }
+        @{ Code = 'BYL3005'; Case = 'a deprecated PolicyVersion, which Learn doesn''t give'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; PolicyVersion = '1.0.0-deprecated'") }
         @{ Code = 'BYL3006'; Case = 'a generated metadata key'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ category = 'x' }") }
         @{ Code = 'BYL3006'; Case = 'metadata deployedBy'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ deployedBy = 'me' }") }
         @{ Code = 'BYL3007'; Case = 'a metadata value over 1024 characters'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ notes = '$('n' * 1030)' }") }

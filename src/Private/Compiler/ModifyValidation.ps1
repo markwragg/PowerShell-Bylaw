@@ -33,11 +33,17 @@ function Test-BylawModify {
             & $Add 'BYL3068' "-Condition uses $($Matches[1])(), which Azure doesn't support in a Modify operation's condition. Use other policy functions, such as parameters() or requestContext()." $location
         }
 
-        if ($field.Kind -eq [BylawFieldKind]::Field -and $field.Name.Contains('[*]')) {
-            & $Add 'BYL3066' "Modify can't change '$($field.Name)': Azure doesn't document modifying array elements ([*]). Modify the whole array alias, or a tag." $location
+        $levels = if ($field.Kind -eq [BylawFieldKind]::Field) { ([regex]::Matches($field.Name, '\[\*\]')).Count } else { 0 }
+        if ($levels -gt 1) {
+            & $Add 'BYL3066' "Modify can't change '$($field.Name)': Learn documents one array level ([*]) in a Modify field, at the end or before a property, not more. Modify the outer array's elements, or the whole array." $location
             continue
         }
         $name = $field.Resolved
+        if ($name -and $levels -eq 1 -and $operation.Operation -ne 'remove') {
+            # Learn: modify with [*] aliases is in preview. addOrReplace on x[*] replaces every member.
+            $replaces = if ($operation.Operation -eq 'addOrReplace' -and $name.EndsWith('[*]')) { ' AddOrReplace on an array''s [*] removes all its existing members, then adds this one.' } else { '' }
+            & $Add 'BYL3075' "Modify changes the array elements of '$name', which Azure documents as in preview.$replaces" $location ([BylawSeverity]::Warning)
+        }
         if (-not $name) {
             # Alias resolution already reported it.
             continue

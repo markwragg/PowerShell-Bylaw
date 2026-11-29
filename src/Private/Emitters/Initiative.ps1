@@ -52,6 +52,9 @@ function Test-BylawEpacInitiative {
     if (-not $properties -or -not $properties.Version) {
         [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL4002', "EPAC definitions need a version: add Version to Properties, e.g. Version = '1.0.0' (ADR-0023).", $location)
     }
+    if ($properties -and $properties.PolicyVersion) {
+        [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL4013', "PolicyVersion is Azure's top-level version, which EPAC's schemas don't have (ADR-0016). Remove it, or build with -Format PlainJson.", $location)
+    }
     foreach ($parameter in $Initiative.Parameters) {
         if ($parameter.Type -eq 'DateTime') {
             [BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL4009', "Parameter '$($parameter.Name)' is a DateTime. Azure accepts it, but the EPAC schema doesn't list the type, so editors will flag the file.", $parameter.Location)
@@ -134,6 +137,9 @@ function ConvertTo-BylawPlainJsonInitiativeDocument {
     $metadata = ConvertTo-BylawMetadataObject -Properties $Initiative.Properties
     if ($metadata.Count -gt 0) {
         $properties['metadata'] = $metadata
+    }
+    if ($Initiative.Properties.PolicyVersion) {
+        $properties['version'] = $Initiative.Properties.PolicyVersion
     }
     if ($Initiative.Parameters.Count -gt 0) {
         $parameters = [ordered]@{}

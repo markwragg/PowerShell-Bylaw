@@ -98,6 +98,7 @@ Describe 'EPAC initiative output (ADR-0035)' {
     It 'reports <Code> for <Case>' -ForEach @(
         @{ Code = 'BYL4001'; Case = 'no Category'; Properties = "DisplayName = 'x'; Version = '1.0.0'"; Body = "PolicyDefinition 'p'" }
         @{ Code = 'BYL4002'; Case = 'no Version'; Properties = "DisplayName = 'x'; Category = 'Tags'"; Body = "PolicyDefinition 'p'" }
+        @{ Code = 'BYL4013'; Case = 'a PolicyVersion'; Properties = "DisplayName = 'x'; Category = 'Tags'; Version = '1.1.0'; PolicyVersion = '1.0.0'"; Body = "PolicyDefinition 'p'" }
         @{ Code = 'BYL4011'; Case = 'a group with a display name'; Properties = "DisplayName = 'x'; Category = 'Tags'; Version = '1.0.0'"; Body = "DefinitionGroup A -DisplayName 'A'; PolicyDefinition 'p' -Group A" }
         @{ Code = 'BYL4009'; Case = 'a DateTime parameter'; Properties = "DisplayName = 'x'; Category = 'Tags'; Version = '1.0.0'"; Body = "Parameter When -Type DateTime -Default '2026-01-01T00:00:00Z'; PolicyDefinition 'p' -Parameters @{ when = Param When }" }
     ) {

@@ -33,7 +33,7 @@ Append {
 ```
 
 * `Add` is the same keyword as in `Modify`, and means "add this value". Each `Add` emits one `{ "field": ..., "value": ... }`, in the order written. `AddOrReplace` and `Remove` are compile errors inside `Append`.
-* The field is a `Field` or a `Tag`. A `[*]` alias is allowed, unlike in `Modify`: Learn documents it as adding the value to the array, creating the array if it doesn't exist.
+* The field is a `Field` or a `Tag`. A `[*]` alias is allowed: Learn documents it as adding the value to the array, creating the array if it doesn't exist. (`Modify` allowed no `[*]` at first; since 2026-11-28 it allows one array level, ADR-0024.)
 * The value can be a literal, including a hashtable for an object and an array, or a `Param`, `Arm` or `ResourceGroupTag`.
 * The same field in more than one `Add` is a compile error.
 * Warning: a `Tag` field. Learn: "it's recommended to use the modify effect for tags instead."

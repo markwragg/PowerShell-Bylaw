@@ -56,6 +56,23 @@ Describe 'Plain JSON emitter (ADR-0027)' {
         $result.Plain.Contains('$schema') | Should -BeFalse
     }
 
+    It 'writes PolicyVersion as the top-level version, after metadata, and Version as metadata.version' {
+        $script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'Test policy'; Version = '1.1.0'; PolicyVersion = '1.0.0-preview'")
+        $result = Invoke-PlainJsonCompile -Script $script
+        $properties = $result.Document['properties']
+        $properties['version'] | Should -Be '1.0.0-preview'
+        $properties['metadata']['version'] | Should -Be '1.1.0'
+        # As Azure's built-in definitions order it: metadata, version, then parameters or policyRule.
+        $version = $result.Plain.IndexOf('"version": "1.0.0-preview"')
+        $version | Should -BeGreaterThan $result.Plain.IndexOf('"metadata"')
+        $version | Should -BeLessThan $result.Plain.IndexOf('"policyRule"')
+    }
+
+    It 'writes no top-level version without PolicyVersion' {
+        $result = Invoke-PlainJsonCompile -Script (Format-BylawTestPolicy)
+        $result.Document['properties'].Contains('version') | Should -BeFalse
+    }
+
     It 'keeps a literal effect literal, with no generated parameter' {
         $result = Invoke-PlainJsonCompile -Script (Format-BylawTestPolicy)
         $result.Document['properties']['policyRule']['then']['effect'] | Should -Be 'Deny'

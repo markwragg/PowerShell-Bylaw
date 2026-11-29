@@ -21,6 +21,7 @@ $script:KeywordUsageFallback = @{
     Arm              = 'Anywhere in a Policy or Initiative, as a value'
     ResourceGroupTag = 'Anywhere in a Policy, as a value or piped to Must; and in PolicyDefinition -Parameters'
     Current          = 'Count -Where, as a value'
+    KeyVaultSecret   = 'Deployment -Parameters, as a value'
 }
 
 function Get-KeywordUsage {

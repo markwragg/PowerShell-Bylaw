@@ -241,6 +241,7 @@ Describe 'EPAC diagnostics' {
     It 'reports <Code> for <Case>' -ForEach @(
         @{ Code = 'BYL4001'; Case = 'no Category'; Properties = "DisplayName = 'x'; Version = '1.0.0'"; Policy = @{} }
         @{ Code = 'BYL4002'; Case = 'no Version'; Properties = "DisplayName = 'x'; Category = 'Storage'"; Policy = @{} }
+        @{ Code = 'BYL4013'; Case = 'a PolicyVersion'; Properties = "DisplayName = 'x'; Category = 'Storage'; Version = '1.0.0'; PolicyVersion = '1.0.0'"; Policy = @{} }
         @{ Code = 'BYL4003'; Case = 'an effect parameter not named effect'; Properties = $EpacProperties; Policy = @{ Extra = 'Parameter Mode -AllowedValues Audit, Deny -Default Audit'; Effect = '(Param Mode)' } }
         @{ Code = 'BYL4004'; Case = 'an effect parameter with no default'; Properties = $EpacProperties; Policy = @{ Extra = 'Parameter Effect -AllowedValues Audit, Deny'; Effect = '(Param Effect)' } }
         @{ Code = 'BYL4005'; Case = 'an effect parameter with one allowed value'; Properties = $EpacProperties; Policy = @{ Extra = 'Parameter Effect -AllowedValues Audit -Default Audit'; Effect = '(Param Effect)' } }

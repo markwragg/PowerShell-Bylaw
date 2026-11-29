@@ -111,5 +111,13 @@ Build-Bylaw ./policies -Format PlainJson -DefinitionScope '/providers/Microsoft.
 '@
             Adr         = '0035'
         }
+        @{
+            Code        = 'BYL4013'
+            Severity    = 'Error'
+            Title       = 'PolicyVersion in EPAC output'
+            Explanation = 'PolicyVersion is the top-level version of Azure''s custom policy versioning, which is in preview. EPAC''s schemas don''t have it, and its initiative schema doesn''t allow other properties.'
+            Fix         = 'Remove PolicyVersion, which leaves Version as metadata.version, or build with -Format PlainJson.'
+            Adr         = '0016'
+        }
     )
 }

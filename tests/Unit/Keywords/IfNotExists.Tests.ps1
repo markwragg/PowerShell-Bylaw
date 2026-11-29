@@ -134,6 +134,31 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             $details['evaluationDelay'] | Should -BeExactly $Emitted
         }
 
+        It 'emits -EvaluationDelay <Written> as written, and counts a parameter as used' -ForEach @(
+            @{ Written = '(Param EvaluationDelay)'; Emitted = "[parameters('evaluationDelay')]" }
+            @{ Written = "(Arm `"[if(true(), 'PT10M', 'PT20M')]`")"; Emitted = "[if(true(), 'PT10M', 'PT20M')]" }
+        ) {
+            $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type '$Extension' -EvaluationDelay $Written" -Extra 'Parameter EvaluationDelay -AllowedValues PT10M, AfterProvisioning -Default PT10M'
+            (Get-AineDetail $result)['evaluationDelay'] | Should -BeExactly $Emitted
+            if ($Written -like '(Param*') {
+                $result.Codes | Should -Not -Contain 'BYL3029'
+            }
+        }
+
+        It 'reports BYL3095 for an -EvaluationDelay parameter <Case>' -ForEach @(
+            @{ Case = 'that is not a String'; Extra = 'Parameter EvaluationDelay -Type Integer -Default 10'; Message = '*must be a String, not Integer*' }
+            @{ Case = 'whose default is not a delay'; Extra = 'Parameter EvaluationDelay -Default 10m'; Message = "*but '10m' isn't an evaluation delay*" }
+            @{ Case = 'that allows a value that is not a delay'; Extra = 'Parameter EvaluationDelay -AllowedValues PT10M, Later -Default PT10M'; Message = "*but 'Later' isn't an evaluation delay*" }
+        ) {
+            $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type '$Extension' -EvaluationDelay (Param EvaluationDelay)" -Extra $Extra
+            Get-Message $result 'BYL3095' | Should -BeLike $Message
+        }
+
+        It 'reports an undeclared -EvaluationDelay parameter (BYL3020)' {
+            $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type '$Extension' -EvaluationDelay (Param Missing)"
+            Get-Message $result 'BYL3020' | Should -BeLike "*'Missing' is used in -EvaluationDelay but not declared*"
+        }
+
         It 'resolves short field names against -Type' {
             $result = Invoke-AineCompile -Effect (Format-AineBlock -Statements "Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'; Field typeHandlerVersion | Must -BeLike '1.*'")
             $text = $result.RuleJson
@@ -245,6 +270,7 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             @{ Code = 'BYL1041'; Case = 'a delay of 7 hours'; Effect = "AuditIfNotExists -Type '$Extension' -EvaluationDelay PT7H" }
             @{ Code = 'BYL1041'; Case = 'a delay that is not a duration'; Effect = "AuditIfNotExists -Type '$Extension' -EvaluationDelay 30m" }
             @{ Code = 'BYL1041'; Case = 'an empty duration'; Effect = "AuditIfNotExists -Type '$Extension' -EvaluationDelay PT" }
+            @{ Code = 'BYL1041'; Case = 'a delay that is a number'; Effect = "AuditIfNotExists -Type '$Extension' -EvaluationDelay 30" }
             @{ Code = 'BYL1030'; Case = 'a literal -Effect'; Effect = "AuditIfNotExists -Type '$Extension' -Effect Disabled" }
             @{ Code = 'BYL1026'; Case = 'AuditIfNotExists and Effect'; Effect = "Effect Audit; AuditIfNotExists -Type '$Extension'" }
             @{ Code = 'BYL1004'; Case = 'two AuditIfNotExists'; Effect = "AuditIfNotExists -Type '$Extension'; AuditIfNotExists -Type '$Extension'" }
@@ -273,13 +299,15 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             Get-Message $result 'BYL2003' | Should -BeLike "Related resource type 'Microsoft.Compute/virtualMachines/widgets' is not in the alias snapshot*"
         }
 
-        It 'reports BYL3090 when -Type is the Resource type and -Name is <Case>' -ForEach @(
+        It 'warns (BYL3090) when -Type is the Resource type and -Name is <Case>' -ForEach @(
             @{ Case = 'missing'; Parameters = '' }
             @{ Case = 'a literal'; Parameters = "-Name 'vm1'" }
             @{ Case = 'another expression'; Parameters = "-Name (Arm `"[field('id')]`")" }
         ) {
             $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines' $Parameters"
-            Get-Message $result 'BYL3090' | Should -BeLike "*-Name must be the resource's own name*"
+            $result.Errors | Should -BeNullOrEmpty
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL3090').Severity.ToString() | Should -Be 'Warning'
+            Get-Message $result 'BYL3090' | Should -BeLike "*Learn requires -Name to be the resource's own name*"
         }
 
         It 'accepts -Name <Name> for the Resource type, warning (BYL3091) that Audit fits better' -ForEach @(

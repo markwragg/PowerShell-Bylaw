@@ -270,9 +270,10 @@ Describe 'DeployIfNotExists and Deployment (ADR-0030, ADR-0031)' {
             Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DeployIfNotExists policy allows 'Audit'. Allowed values: DeployIfNotExists, AuditIfNotExists, Disabled."
         }
 
-        It 'reports BYL3090 when -Type is the Resource type without the resource''s own name' {
+        It 'warns (BYL3090) when -Type is the Resource type without the resource''s own name' {
             $result = Invoke-DineCompile -Effect "DeployIfNotExists -Type 'Microsoft.Compute/virtualMachines' -Role 'Reader' { Deployment -Template @{ resources = @() } }"
-            $result.Errors | Should -Contain 'BYL3090'
+            $result.Errors | Should -Not -Contain 'BYL3090'
+            $result.Codes | Should -Contain 'BYL3090'
             $result.Codes | Should -Not -Contain 'BYL3091'
         }
 
@@ -280,5 +281,66 @@ Describe 'DeployIfNotExists and Deployment (ADR-0030, ADR-0031)' {
             $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Effect 'DeployIfNotExists')
             Get-Message $result 'BYL3030' | Should -BeLike '*DeployIfNotExists has its own block*'
         }
+    }
+}
+
+Describe 'KeyVaultSecret (ADR-0043)' {
+    BeforeAll {
+        $script:VaultParameters = 'Parameter VaultId -Type String; Parameter SecretName -Default ''exclusions'''
+
+        function Format-SecretDeployment {
+            param([string] $Secret)
+            "Deployment -TemplateFile ./templates/antimalware.json -Parameters ([ordered]@{ vmName = (Arm `"[field('name')]`"); location = (Arm `"[field('location')]`"); exclusions = ($Secret) })"
+        }
+    }
+
+    It 'emits a Key Vault reference, in the order ARM documents it' {
+        $deployment = Format-SecretDeployment -Secret "KeyVaultSecret -VaultId (Param VaultId) -SecretName (Param SecretName) -SecretVersion 'v1'"
+        $result = Invoke-DineCompile -Effect (Format-DineBlock -Inner $deployment) -Extra $VaultParameters
+        $value = (Get-Deployment $result)['properties']['parameters']['exclusions']
+        $value.Keys | Should -Be @('reference')
+        $value['reference'].Keys | Should -Be @('keyVault', 'secretName', 'secretVersion')
+        $value['reference']['keyVault']['id'] | Should -Be "[parameters('vaultId')]"
+        $value['reference']['secretName'] | Should -Be "[parameters('secretName')]"
+        $value['reference']['secretVersion'] | Should -Be 'v1'
+    }
+
+    It 'leaves out secretVersion without -SecretVersion, and counts its parameters as used' {
+        $deployment = Format-SecretDeployment -Secret "KeyVaultSecret -VaultId (Param VaultId) -SecretName 'exclusions'"
+        $result = Invoke-DineCompile -Effect (Format-DineBlock -Inner $deployment) -Extra 'Parameter VaultId -Type String'
+        (Get-Deployment $result)['properties']['parameters']['exclusions']['reference'].Keys | Should -Be @('keyVault', 'secretName')
+        $result.Codes | Should -Not -Contain 'BYL3029'
+    }
+
+    It 'conforms to the EPAC schema' {
+        $deployment = Format-SecretDeployment -Secret "KeyVaultSecret -VaultId (Param VaultId) -SecretName (Param SecretName)"
+        $result = Invoke-DineCompile -Effect (Format-DineBlock -Inner $deployment) -Extra $VaultParameters
+        Test-Json -Json $result.Emitted.Text -SchemaFile (Join-Path $PSScriptRoot '../../Schemas/epac-policy-definition-schema.json') | Should -BeTrue
+    }
+
+    It 'reports an undeclared parameter in a part (BYL3020)' {
+        $deployment = Format-SecretDeployment -Secret "KeyVaultSecret -VaultId (Param Missing) -SecretName 'x'"
+        $result = Invoke-DineCompile -Effect (Format-DineBlock -Inner $deployment)
+        Get-Message $result 'BYL3020' | Should -BeLike "*'Missing' is passed to the template but not declared*"
+    }
+
+    It 'reports BYL1062 for a -<Part> that is <Case>' -ForEach @(
+        @{ Part = 'VaultId'; Case = 'a number'; Secret = "KeyVaultSecret -VaultId 5 -SecretName 'x'" }
+        @{ Part = 'SecretName'; Case = 'empty'; Secret = "KeyVaultSecret -VaultId 'v' -SecretName ''" }
+        @{ Part = 'SecretVersion'; Case = 'a hashtable'; Secret = "KeyVaultSecret -VaultId 'v' -SecretName 'x' -SecretVersion @{ a = 1 }" }
+    ) {
+        $result = Invoke-DineCompile -Effect (Format-DineBlock -Inner (Format-SecretDeployment -Secret $Secret))
+        Get-Message $result 'BYL1062' | Should -BeLike "KeyVaultSecret -$Part takes a string, a parameter or an Arm expression*"
+    }
+
+    It 'reports BYL1063 when it is used as a value outside Deployment -Parameters' {
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements "Require 'r' { Field minimumTlsVersion | Must -Be (KeyVaultSecret -VaultId 'v' -SecretName 'x') }")
+        Get-Message $result 'BYL1063' | Should -BeLike 'KeyVaultSecret can only be passed to a template parameter*'
+    }
+
+    It 'reports BYL1020 inside a hashtable value' {
+        $deployment = Format-SecretDeployment -Secret "@{ inner = (KeyVaultSecret -VaultId 'v' -SecretName 'x') }"
+        $result = Invoke-DineCompile -Effect (Format-DineBlock -Inner $deployment)
+        $result.Errors | Should -Contain 'BYL1020'
     }
 }

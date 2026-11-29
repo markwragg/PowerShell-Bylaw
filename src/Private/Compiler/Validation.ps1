@@ -163,6 +163,10 @@ function Test-BylawPolicyProperty {
     if ($properties.Version -and $properties.Version -notmatch '^\d+\.\d+\.\d+(-preview|-deprecated)?$') {
         & $Add 'BYL3005' "Version '$($properties.Version)' must be major.minor.patch, optionally with -preview or -deprecated, e.g. '1.0.0'." $location
     }
+    # Learn: the top-level version is {Major}.{Minor}.{Patch}, with -preview for a preview.
+    if ($properties.PolicyVersion -and $properties.PolicyVersion -notmatch '^\d+\.\d+\.\d+(-preview)?$') {
+        & $Add 'BYL3005' "PolicyVersion '$($properties.PolicyVersion)' must be major.minor.patch, optionally with -preview, e.g. '1.0.0'." $location
+    }
     if ($properties.Metadata) {
         foreach ($key in $properties.Metadata.Keys) {
             if ([string] $key -in 'version', 'category', 'preview', 'deprecated') {
@@ -615,7 +619,7 @@ function Get-BylawUsedParameterName {
         $values.Add($Policy.Effect.Value)
     }
     if ($Policy.Effect -is [BylawIfNotExists]) {
-        foreach ($value in $Policy.Effect.Name, $Policy.Effect.ResourceGroupName) {
+        foreach ($value in $Policy.Effect.Name, $Policy.Effect.ResourceGroupName, $Policy.Effect.EvaluationDelay) {
             if ($null -ne $value) {
                 $values.Add($value)
             }
@@ -625,8 +629,12 @@ function Get-BylawUsedParameterName {
         # Values passed to the template, and its location (ADR-0031).
         $deployment = $Policy.Effect.Deployment
         foreach ($value in @($deployment.Parameters.Values) + @($deployment.DeploymentLocation)) {
-            if ($null -ne $value) {
-                $values.Add($value)
+            # A Key Vault secret's parts (ADR-0043).
+            $parts = if ($value -is [BylawKeyVaultSecret]) { @($value.VaultId, $value.SecretName, $value.SecretVersion) } else { @($value) }
+            foreach ($part in $parts) {
+                if ($null -ne $part) {
+                    $values.Add($part)
+                }
             }
         }
     }
