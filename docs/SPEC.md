@@ -278,8 +278,8 @@ ALZ still needs `Condition` for 17 conditions in 8 policy definitions (2026-11-2
   - Done: `not` around a plain field becomes the complementary operator: 3 conditions.
   - Done: `not` around a top-level `[*]` field becomes a count of the elements that break it, written as `Each`: 7 conditions, 5 of them in `Deny-MgmtPorts-From-Internet`.
   - With `Current` in a value count's `-Where`, below: `not` around a value count, 3 conditions.
-  - With nested arrays, below: `[*]` fields inside another count's `-Where`, 5 conditions.
-- Counts compared with values other than 0, and `[*]` fields inside a count's `-Where`, for arrays inside array elements: 3 conditions with the full snapshot (about 20 with the small one, where unknown aliases forced `Condition`).
+  - With `[*]` field conditions, below: `[*]` fields inside another count's `-Where`, 5 conditions.
+- `[*]` field conditions that no enclosing count iterates, inside a count's `-Where` or at the top level, with or without `not`: 8 conditions, 5 of them the `not`s above (ADR-0046, proposed). The language already nests `Count` per array level (ADR-0032), so `ConvertTo-Bylaw` writes each as a count, rather than the language accepting bare `[*]` fields. Also fixes BYL2005's suggestion for a path ending in `[*]`, which prints `Field  | Must` for `Element | Must`.
 - `Current` inside the `-Where` of a value count, as in ALZ's mandatory-tag policies.
 - `Append` on `x[*].property`, which Learn's array table documents, as `Modify` now allows.
 - For each: ConvertTo-Bylaw writes the new form, and the ALZ baseline records the improvement.
