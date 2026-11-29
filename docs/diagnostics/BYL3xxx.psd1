@@ -430,7 +430,7 @@ Resource * {
             Title       = '-CascadeBehavior needs Mode Indexed'
             Explanation = 'Azure only supports DenyAction''s cascade behavior in policies with Mode = ''Indexed''.'
             Fix         = 'Add Mode = ''Indexed'' to Properties, or remove -CascadeBehavior.'
-            Adr         = '0028'
+            Adr         = '0017'
         }
         @{
             Code        = 'BYL3074'
@@ -438,7 +438,7 @@ Resource * {
             Title       = 'DenyAction on a type it never applies to'
             Explanation = 'Azure''s denyAction never applies to some resource types: policy assignments, deny assignments, blueprint assignments, deployment stacks, subscriptions and locks. A DenyAction policy on one of them has no effect.'
             Fix         = 'Scope the policy to the resources you want to protect.'
-            Adr         = '0028'
+            Adr         = '0017'
         }
         @{
             Code        = 'BYL3075'

@@ -8,8 +8,8 @@ $script:BylawLaterEffects = [ordered]@{
     Append            = 'Append has its own block, which takes the place of Effect: Append { Field supportsHttpsTrafficOnly | Add $true } (ADR-0029).'
     AuditIfNotExists  = "AuditIfNotExists has its own block, which takes the place of Effect: AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' { Require ... } (ADR-0030)."
     DeployIfNotExists = "DeployIfNotExists has its own block, which takes the place of Effect: DeployIfNotExists '...' -Role 'Contributor' { Require ...; Deployment -TemplateFile ./template.json } (ADR-0030, ADR-0031)."
-    DenyAction        = 'DenyAction has its own keyword, which takes the place of Effect: DenyAction Delete (ADR-0028).'
-    Manual            = 'Manual has its own keyword, which takes the place of Effect: Manual -DefaultState Unknown (ADR-0028).'
+    DenyAction        = 'DenyAction has its own keyword, which takes the place of Effect: DenyAction Delete (ADR-0017).'
+    Manual            = 'Manual has its own keyword, which takes the place of Effect: Manual -DefaultState Unknown (ADR-0017).'
 }
 
 # Azure Resource Manager rejects these in a definition name; '"' and '|' aren't safe in file names.
@@ -104,7 +104,7 @@ function Invoke-BylawValidation {
         }
 
         # DenyAction and Manual apply to every resource that matches the type and When: those are
-        # the resources that can't be deleted, or whose compliance is attested (ADR-0028). For
+        # the resources that can't be deleted, or whose compliance is attested (ADR-0017). For
         # AuditIfNotExists and DeployIfNotExists, the existence condition decides (ADR-0030).
         $selectsOnly = $Policy.Effect -is [BylawDenyAction] -or $Policy.Effect -is [BylawManual] -or $Policy.Effect -is [BylawIfNotExists]
         if ($scope.Requirements.Count -eq 0 -and -not $selectsOnly) {
@@ -280,7 +280,7 @@ $script:BylawDenyActionExemptTypes = @(
 )
 
 function Test-BylawDenyAction {
-    # -CascadeBehavior needs Mode Indexed (BYL3073); exempt resource types (BYL3074) (ADR-0028).
+    # -CascadeBehavior needs Mode Indexed (BYL3073); exempt resource types (BYL3074) (ADR-0017).
     param(
         [Parameter(Mandatory)] [BylawDenyAction] $DenyAction,
         [Parameter(Mandatory)] [BylawPolicy] $Policy,
@@ -300,7 +300,7 @@ function Test-BylawDenyAction {
 function Test-BylawKeywordEffectName {
     # An allowed value of the effect parameter of a keyword in place of Effect: Modify, Audit or
     # Disabled for Modify (ADR-0024, BYL3062); the keyword's effect or Disabled for DenyAction and
-    # Manual (ADR-0028, BYL3072).
+    # Manual (ADR-0017, BYL3072).
     param(
         [Parameter(Mandatory)] [AllowEmptyString()] [string] $Name,
         [Parameter(Mandatory)] [string] $Keyword,

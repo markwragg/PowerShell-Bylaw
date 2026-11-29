@@ -301,7 +301,7 @@ Tag CostCenter | Add (ResourceGroupTag CostCenter)
             Title       = 'DenyAction supports only Delete'
             Explanation = 'Azure''s denyAction effect can only block delete requests today.'
             Fix         = 'Use DenyAction Delete.'
-            Adr         = '0028'
+            Adr         = '0017'
         }
         @{
             Code        = 'BYL1034'
@@ -309,7 +309,7 @@ Tag CostCenter | Add (ResourceGroupTag CostCenter)
             Title       = 'Invalid -CascadeBehavior'
             Explanation = 'DenyAction''s -CascadeBehavior says whether deleting a parent, such as a resource group, is blocked when it would delete a protected resource. Azure accepts Deny and Allow.'
             Fix         = 'Use -CascadeBehavior Deny or Allow.'
-            Adr         = '0028'
+            Adr         = '0017'
         }
         @{
             Code        = 'BYL1035'
@@ -317,7 +317,7 @@ Tag CostCenter | Add (ResourceGroupTag CostCenter)
             Title       = 'Invalid -DefaultState'
             Explanation = 'Manual''s -DefaultState is the compliance state before anyone attests. Azure accepts Unknown, Compliant and NonCompliant.'
             Fix         = 'Use -DefaultState Unknown, Compliant or NonCompliant.'
-            Adr         = '0028'
+            Adr         = '0017'
         }
         @{
             Code        = 'BYL1036'

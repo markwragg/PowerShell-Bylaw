@@ -216,7 +216,7 @@ function ConvertTo-BylawPolicyRuleObject {
         $thenObject['details'] = ConvertTo-BylawIfNotExistsDetailsObject -Effect $then -Policy $Policy
     }
     elseif ($then -is [BylawDenyAction]) {
-        # { actionNames, cascadeBehaviors? }, in Learn's order (ADR-0028).
+        # { actionNames, cascadeBehaviors? }, in Learn's order (ADR-0017).
         $details = [ordered]@{ actionNames = [object[]] @($then.ActionNames) }
         if ($then.CascadeBehavior) {
             $details['cascadeBehaviors'] = [ordered]@{ resourceGroup = $then.CascadeBehavior }

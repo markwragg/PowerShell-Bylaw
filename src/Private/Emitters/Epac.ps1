@@ -26,7 +26,7 @@ function Get-BylawEpacEffectParameter {
         return $null
     }
     # A keyword in place of Effect allows its own effect and Disabled, as built-in policies do
-    # (ADR-0024, ADR-0028).
+    # (ADR-0024, ADR-0017).
     $supported = Get-BylawAllowedEffect -Effect $Policy.Effect -Generated
     $generated = [BylawParameter]::new('effect')
     $generated.JsonName = 'effect'

@@ -141,7 +141,7 @@ Note: the parameter is declared as `Effect` in the DSL and emitted as `effect` i
 | `Must` | Assertion, takes a field reference from the pipeline. |
 | `Effect value` | The `then` block for simple effects. |
 | `Modify -Role ... { }` | Modify effect, in place of `Effect`. Operations take their field from the pipeline: `Tag x \| AddOrReplace 'v'`, `Tag x \| Add 'v'`, `Tag x \| Remove` (ADR-0024). |
-| `DenyAction`, `Manual`, `Append { }` | Effects with a `details` block, in place of `Effect` (Milestone 3, ADR-0028, ADR-0029). |
+| `DenyAction`, `Manual`, `Append { }` | Effects with a `details` block, in place of `Effect` (Milestone 3, ADR-0017, ADR-0029). |
 | `AuditIfNotExists ... { }`, `DeployIfNotExists ... { }` | Effects on a related resource, in place of `Effect`. The block describes the related resource's compliant state (Milestone 3, ADR-0030, ADR-0031). |
 | `Count path[*]`, `Count -Value ...` | A field or value count, piped to `Must` (Milestone 3, ADR-0032). |
 | `Param Name` | Reference a parameter (emits `[parameters('name')]`). `Param Name -Length` emits `[length(parameters('name'))]` (ADR-0020). |
@@ -227,7 +227,7 @@ Use `Must` rather than `Should` to avoid clashing with Pester, which users will 
 Every effect Azure Policy supports, and the conditions Bylaw can't yet express, so the decompiler (Milestone 5) can target the whole language. In the Azure Landing Zones Library, 82 of 149 custom policy definitions use effects that language version 1.0 lacked, and 11 of the remaining 67 use conditions it couldn't express (a field count without `where`, a value count, or a `[*]` field outside a count).
 
 - Policy names: accept existing definition names, such as mixed case (ADR-0010)
-- `DenyAction` and `Manual` (ADR-0028)
+- `DenyAction` and `Manual` (ADR-0017)
 - `Append` (ADR-0029)
 - `AuditIfNotExists`, with the related resource and its existence condition (ADR-0030)
 - `DeployIfNotExists`, with roles and the deployment template (ADR-0030, ADR-0031)

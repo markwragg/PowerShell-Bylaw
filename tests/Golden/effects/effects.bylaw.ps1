@@ -1,4 +1,4 @@
-# DenyAction and Manual (ADR-0028): keywords that take the place of Effect.
+# DenyAction and Manual (ADR-0017): keywords that take the place of Effect.
 
 # Resources tagged as protected can't be deleted, nor can their resource group. -CascadeBehavior
 # needs Mode Indexed. A literal effect gets a generated effect parameter: DenyAction, Disabled.
