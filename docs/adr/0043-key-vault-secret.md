@@ -43,7 +43,7 @@ Deployment -TemplateFile ./templates/domain-join.json -Parameters @{
 
 ### Consequences
 
-* Good, because the ALZ definition that needed it converts and is proven, leaving three not converted (ADR-0042).
+* Good, because the ALZ definition that needed it converts and is proven (ADR-0042).
 * Good, because a Key Vault reference can't be misused as a value elsewhere.
 * Neutral, because whether the deployment can read the secret depends on the vault (it must allow template deployment) and the assignment's managed identity, which Bylaw can't check.
 * Bad, because it is one more keyword to learn, for a feature few policies need.
