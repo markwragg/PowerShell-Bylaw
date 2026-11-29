@@ -20,11 +20,11 @@ Policy 'Audit-MachineLearning-PrivateEndpointId' {
     Resource 'Microsoft.MachineLearningServices/workspaces/privateEndpointConnections' {
 
         When {
-            Field 'Microsoft.MachineLearningServices/workspaces/privateEndpointConnections/privateLinkServiceConnectionState.status' -AllowUnknownAlias | Must -Be 'Approved'
+            Field privateLinkServiceConnectionState.status | Must -Be 'Approved'
         }
 
-        Require 'Microsoft.MachineLearningServices/workspaces/privateEndpointConnections/privateEndpoint.id'' exists' {
-            Field 'Microsoft.MachineLearningServices/workspaces/privateEndpointConnections/privateEndpoint.id' -AllowUnknownAlias | Must -Exist
+        Require 'privateEndpoint.id exists' {
+            Field privateEndpoint.id | Must -Exist
         }
 
         Require 'Requirement 2' {

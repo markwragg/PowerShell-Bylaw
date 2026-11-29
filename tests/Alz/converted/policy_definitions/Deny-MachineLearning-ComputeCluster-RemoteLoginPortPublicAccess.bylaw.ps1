@@ -20,15 +20,15 @@ Policy 'Deny-MachineLearning-ComputeCluster-RemoteLoginPortPublicAccess' {
     Resource 'Microsoft.MachineLearningServices/workspaces/computes' {
 
         When {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/computeType' -AllowUnknownAlias | Must -Be 'AmlCompute'
+            Field computeType | Must -Be 'AmlCompute'
         }
 
-        Require 'Microsoft.MachineLearningServices/workspaces/computes/remoteLoginPortPublicAccess'' exists' {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/remoteLoginPortPublicAccess' -AllowUnknownAlias | Must -Exist
+        Require 'remoteLoginPortPublicAccess exists' {
+            Field remoteLoginPortPublicAccess | Must -Exist
         }
 
-        Require 'Microsoft.MachineLearningServices/workspaces/computes/remoteLoginPortPublicAccess'' is Disabled' {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/remoteLoginPortPublicAccess' -AllowUnknownAlias | Must -Be 'Disabled'
+        Require 'remoteLoginPortPublicAccess is Disabled' {
+            Field remoteLoginPortPublicAccess | Must -Be 'Disabled'
         }
     }
 

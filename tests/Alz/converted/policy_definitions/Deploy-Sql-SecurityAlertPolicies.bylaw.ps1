@@ -23,9 +23,9 @@ Policy 'Deploy-Sql-SecurityAlertPolicies' {
 
     Resource 'Microsoft.Sql/servers/databases'
 
-    DeployIfNotExists 'Microsoft.Sql/servers/databases/securityAlertPolicies' -Role '056cd41c-7e88-42e1-933e-88ba6a50c9c3' -Effect (Param Effect) {
-        Require 'Microsoft.Sql/servers/databases/securityAlertPolicies/state'' is Enabled' {
-            Field 'Microsoft.Sql/servers/databases/securityAlertPolicies/state' -AllowUnknownAlias | Must -Be 'Enabled'
+    DeployIfNotExists 'Microsoft.Sql/servers/databases/securityAlertPolicies' -Role 'SQL Security Manager' -Effect (Param Effect) {
+        Require 'state is Enabled' {
+            Field state | Must -Be 'Enabled'
         }
         Deployment -TemplateFile './templates/Deploy-Sql-SecurityAlertPolicies.json' -Parameters ([ordered]@{
                 emailAddresses        = (Param EmailAddresses)

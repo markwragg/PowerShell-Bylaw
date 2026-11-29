@@ -22,28 +22,28 @@ Policy 'Deny-Storage-CorsRules' {
         Require 'Requirement 1' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/blobServices' -IfPresent
-                Condition -Violation '{ "count": { "field": "Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*]" }, "greater": 0 }'
+                Count 'Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*]' | Must -BeLessOrEqual 0
             }
         }
 
         Require 'Requirement 2' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/fileServices' -IfPresent
-                Condition -Violation '{ "count": { "field": "Microsoft.Storage/storageAccounts/fileServices/cors.corsRules[*]" }, "greater": 0 }'
+                Count 'Microsoft.Storage/storageAccounts/fileServices/cors.corsRules[*]' | Must -BeLessOrEqual 0
             }
         }
 
         Require 'Requirement 3' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/tableServices' -IfPresent
-                Condition -Violation '{ "count": { "field": "Microsoft.Storage/storageAccounts/tableServices/cors.corsRules[*]" }, "greater": 0 }'
+                Count 'Microsoft.Storage/storageAccounts/tableServices/cors.corsRules[*]' | Must -BeLessOrEqual 0
             }
         }
 
         Require 'Requirement 4' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/queueServices' -IfPresent
-                Condition -Violation '{ "count": { "field": "Microsoft.Storage/storageAccounts/queueServices/cors.corsRules[*]" }, "greater": 0 }'
+                Count 'Microsoft.Storage/storageAccounts/queueServices/cors.corsRules[*]' | Must -BeLessOrEqual 0
             }
         }
     }

@@ -43,7 +43,7 @@ Policy 'Deploy-Diagnostics-MediaService' {
 
     Resource 'Microsoft.Media/mediaServices'
 
-    DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role '749f88d5-cbae-40b8-bcfc-e573ddc772fa', '92aaf0da-9dab-42b6-94a3-d43ce8d16293' -Name (Param ProfileName) -Effect (Param Effect) {
+    DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Monitoring Contributor', 'Log Analytics Contributor' -Name (Param ProfileName) -Effect (Param Effect) {
         Require 'Requirement 1' {
             Field logs.enabled | Must -Be 'true'
             Field metrics.enabled | Must -Be 'true'

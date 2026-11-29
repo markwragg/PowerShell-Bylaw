@@ -69,7 +69,7 @@ Policy 'Deploy-Windows-DomainJoin' {
         }
     }
 
-    DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor', '4633458b-17de-408a-b874-0445c86b69e6' -Effect (Param Effect) {
+    DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor', 'Key Vault Secrets User' -Effect (Param Effect) {
         Require 'Requirement 1' {
             Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'JsonADDomainExtension'
             Field publisher | Must -Be 'Microsoft.Compute'

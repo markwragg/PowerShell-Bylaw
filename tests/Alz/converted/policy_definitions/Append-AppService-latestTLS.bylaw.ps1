@@ -31,6 +31,6 @@ Policy 'Append-AppService-latestTLS' {
     }
 
     Append -Effect (Param Effect) {
-        Field 'Microsoft.Web/sites/config/minTlsVersion' -AllowUnknownAlias | Add (Param MinTlsVersion)
+        Field 'Microsoft.Web/sites/config/minTlsVersion' | Add (Param MinTlsVersion)
     }
 }

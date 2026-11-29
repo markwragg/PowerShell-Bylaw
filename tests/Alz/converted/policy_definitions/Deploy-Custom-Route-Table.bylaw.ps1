@@ -48,7 +48,9 @@ Policy 'Deploy-Custom-Route-Table' {
     DeployIfNotExists 'Microsoft.Network/routeTables' -Role 'Network Contributor' -Effect (Param Effect) {
         Require 'Requirement 1' {
             Field name | Must -Be (Param RouteTableName)
-            Condition -Compliant '{ "count": { "field": "Microsoft.Network/routeTables/routes[*]", "where": { "in": "[parameters(''requiredRoutes'')]", "value": "[concat(current(''Microsoft.Network/routeTables/routes[*].addressPrefix''), '';'', current(''Microsoft.Network/routeTables/routes[*].nextHopType''), if(equals(toLower(current(''Microsoft.Network/routeTables/routes[*].nextHopType'')),''virtualappliance''), concat('';'', current(''Microsoft.Network/routeTables/routes[*].nextHopIpAddress'')), ''''))]" } }, "equals": "[length(parameters(''requiredRoutes''))]" }'
+            Count 'routes[*]' -Where {
+                Arm '[concat(current(''Microsoft.Network/routeTables/routes[*].addressPrefix''), '';'', current(''Microsoft.Network/routeTables/routes[*].nextHopType''), if(equals(toLower(current(''Microsoft.Network/routeTables/routes[*].nextHopType'')),''virtualappliance''), concat('';'', current(''Microsoft.Network/routeTables/routes[*].nextHopIpAddress'')), ''''))]' | Must -BeIn (Param RequiredRoutes)
+            } | Must -Be (Param RequiredRoutes -Length)
         }
         Deployment -TemplateFile './templates/Deploy-Custom-Route-Table.json' -Parameters ([ordered]@{
                 disableBgpPropagation = (Param DisableBgpPropagation)

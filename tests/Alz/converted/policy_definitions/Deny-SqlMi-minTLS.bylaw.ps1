@@ -25,12 +25,12 @@ Policy 'Deny-SqlMi-minTLS' {
 
     Resource 'Microsoft.Sql/managedInstances' {
 
-        Require 'Microsoft.Sql/managedInstances/minimalTlsVersion'' exists' {
-            Field 'Microsoft.Sql/managedInstances/minimalTlsVersion' -AllowUnknownAlias | Must -Exist
+        Require 'minimalTlsVersion exists' {
+            Field minimalTlsVersion | Must -Exist
         }
 
-        Require 'Microsoft.Sql/managedInstances/minimalTlsVersion'' is at least (Param MinimalTlsVersion)' {
-            Field 'Microsoft.Sql/managedInstances/minimalTlsVersion' -AllowUnknownAlias | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
+        Require 'minimalTlsVersion is at least (Param MinimalTlsVersion)' {
+            Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
         }
     }
 

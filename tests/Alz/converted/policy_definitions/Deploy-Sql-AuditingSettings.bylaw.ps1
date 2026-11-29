@@ -19,10 +19,10 @@ Policy 'Deploy-Sql-AuditingSettings' {
 
     Resource 'Microsoft.Sql/servers/databases'
 
-    DeployIfNotExists 'Microsoft.Sql/servers/databases/auditingSettings' -Role '056cd41c-7e88-42e1-933e-88ba6a50c9c3' -Name 'default' -Effect (Param Effect) {
+    DeployIfNotExists 'Microsoft.Sql/servers/databases/auditingSettings' -Role 'SQL Security Manager' -Name 'default' -Effect (Param Effect) {
         Require 'Requirement 1' {
-            Field 'Microsoft.Sql/servers/databases/auditingSettings/state' -AllowUnknownAlias | Must -Be 'enabled'
-            Field 'Microsoft.Sql/servers/databases/auditingSettings/isAzureMonitorTargetEnabled' -AllowUnknownAlias | Must -Be 'true'
+            Field state | Must -Be 'enabled'
+            Field isAzureMonitorTargetEnabled | Must -Be 'true'
         }
         Deployment -TemplateFile './templates/Deploy-Sql-AuditingSettings.json' -Parameters ([ordered]@{
                 location              = (Arm '[field(''location'')]')

@@ -23,8 +23,8 @@ Policy 'Deny-AppServiceWebApp-http' {
             Field kind | Must -BeLike 'app*'
         }
 
-        Require 'Microsoft.Web/sites/httpsOnly'' is not false' {
-            Field 'Microsoft.Web/sites/httpsOnly' -AllowUnknownAlias | Must -Not -Be 'false' -IfPresent
+        Require 'httpsOnly is not false' {
+            Field httpsOnly | Must -Not -Be 'false' -IfPresent
         }
     }
 

@@ -25,8 +25,8 @@ Policy 'Deny-FileServices-InsecureSmbVersions' {
 
     Resource 'Microsoft.Storage/storageAccounts/fileServices' {
 
-        Require 'Microsoft.Storage/storageAccounts/fileServices/protocolSettings.smb.versions'' exists' {
-            Field 'Microsoft.Storage/storageAccounts/fileServices/protocolSettings.smb.versions' -AllowUnknownAlias | Must -Exist
+        Require 'protocolSettings.smb.versions exists' {
+            Field protocolSettings.smb.versions | Must -Exist
         }
 
         Require 'Requirement 2' {

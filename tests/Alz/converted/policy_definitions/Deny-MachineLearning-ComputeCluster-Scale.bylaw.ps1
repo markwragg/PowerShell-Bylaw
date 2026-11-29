@@ -38,15 +38,15 @@ Policy 'Deny-MachineLearning-ComputeCluster-Scale' {
     Resource 'Microsoft.MachineLearningServices/workspaces/computes' {
 
         When {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/computeType' -AllowUnknownAlias | Must -Be 'AmlCompute'
+            Field computeType | Must -Be 'AmlCompute'
         }
 
-        Require 'Requirement 1' {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/scaleSettings.maxNodeCount' -AllowUnknownAlias | Must -BeLessOrEqual (Param MaxNodeCount) -IfPresent
+        Require 'scaleSettings.maxNodeCount is at most (Param MaxNodeCount)' {
+            Field scaleSettings.maxNodeCount | Must -BeLessOrEqual (Param MaxNodeCount) -IfPresent
         }
 
-        Require 'Requirement 2' {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/scaleSettings.minNodeCount' -AllowUnknownAlias | Must -BeLessOrEqual (Param MinNodeCount) -IfPresent
+        Require 'scaleSettings.minNodeCount is at most (Param MinNodeCount)' {
+            Field scaleSettings.minNodeCount | Must -BeLessOrEqual (Param MinNodeCount) -IfPresent
         }
 
         Require 'Requirement 3' {

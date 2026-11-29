@@ -57,7 +57,7 @@
             Code        = 'BYL6007'
             Severity    = 'Warning'
             Title       = 'Type or alias not in the alias snapshot'
-            Explanation = 'The definition uses a resource type or alias that isn''t in the alias snapshot: its own type, a related type, or a field, including one in a Condition. Those fields are written as full aliases, with -AllowUnknownAlias where Field takes it, and the file builds only with Build-Bylaw -AllowUnknownAlias. The bundled snapshot has a few types; Update-BylawAliasCache gets every one.'
+            Explanation = 'The definition uses a resource type or alias that isn''t in the alias snapshot: its own type, a related type, or a field, including one in a Condition. Those fields are written as full aliases, with -AllowUnknownAlias where Field takes it, and the file builds only with Build-Bylaw -AllowUnknownAlias. The bundled snapshot has every type as of the module''s release; Update-BylawAliasCache gets types Azure has added since.'
             Fix         = 'Refresh the snapshot with Update-BylawAliasCache, then convert again to get short field names.'
             Adr         = '0008'
         }

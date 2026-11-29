@@ -25,19 +25,19 @@ Policy 'Deploy-PostgreSQL-sslEnforcement' {
 
     Resource 'Microsoft.DBforPostgreSQL/servers' {
 
-        Require 'Microsoft.DBforPostgreSQL/servers/sslEnforcement'' is Enabled' {
-            Field 'Microsoft.DBforPostgreSQL/servers/sslEnforcement' -AllowUnknownAlias | Must -Be 'Enabled'
+        Require 'sslEnforcement is Enabled' {
+            Field sslEnforcement | Must -Be 'Enabled'
         }
 
-        Require 'Microsoft.DBforPostgreSQL/servers/minimalTlsVersion'' is at least (Param MinimalTlsVersion)' {
-            Field 'Microsoft.DBforPostgreSQL/servers/minimalTlsVersion' -AllowUnknownAlias | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
+        Require 'minimalTlsVersion is at least (Param MinimalTlsVersion)' {
+            Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
         }
     }
 
     DeployIfNotExists 'Microsoft.DBforPostgreSQL/servers' -Role 'Contributor' -Name 'current' -Effect (Param Effect) {
         Require 'Requirement 1' {
-            Field 'Microsoft.DBforPostgreSQL/servers/sslEnforcement' -AllowUnknownAlias | Must -Be 'Enabled'
-            Field 'Microsoft.DBforPostgreSQL/servers/minimalTlsVersion' -AllowUnknownAlias | Must -Be (Param MinimalTlsVersion)
+            Field sslEnforcement | Must -Be 'Enabled'
+            Field minimalTlsVersion | Must -Be (Param MinimalTlsVersion)
         }
         Deployment -TemplateFile './templates/Deploy-PostgreSQL-sslEnforcement.json' -Parameters ([ordered]@{
                 location          = (Arm '[field(''location'')]')

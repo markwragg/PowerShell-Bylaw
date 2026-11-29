@@ -19,12 +19,12 @@ Policy 'Deny-AppService-without-BYOC' {
 
     Resource 'Microsoft.Web/certificates' {
 
-        Require 'Microsoft.Web/certificates/keyVaultId'' exists' {
-            Field 'Microsoft.Web/certificates/keyVaultId' -AllowUnknownAlias | Must -Exist
+        Require 'keyVaultId exists' {
+            Field keyVaultId | Must -Exist
         }
 
-        Require 'Microsoft.Web/certificates/keyVaultSecretName'' exists' {
-            Field 'Microsoft.Web/certificates/keyVaultSecretName' -AllowUnknownAlias | Must -Exist
+        Require 'keyVaultSecretName exists' {
+            Field keyVaultSecretName | Must -Exist
         }
     }
 

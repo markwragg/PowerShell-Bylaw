@@ -25,16 +25,16 @@ Policy 'Deny-PostgreSql-http' {
 
     Resource 'Microsoft.DBforPostgreSQL/servers' {
 
-        Require 'Microsoft.DBforPostgreSQL/servers/sslEnforcement'' exists' {
-            Field 'Microsoft.DBforPostgreSQL/servers/sslEnforcement' -AllowUnknownAlias | Must -Exist
+        Require 'sslEnforcement exists' {
+            Field sslEnforcement | Must -Exist
         }
 
-        Require 'Microsoft.DBforPostgreSQL/servers/sslEnforcement'' is Enabled' {
-            Field 'Microsoft.DBforPostgreSQL/servers/sslEnforcement' -AllowUnknownAlias | Must -Be 'Enabled'
+        Require 'sslEnforcement is Enabled' {
+            Field sslEnforcement | Must -Be 'Enabled'
         }
 
-        Require 'Microsoft.DBforPostgreSQL/servers/minimalTlsVersion'' is (Param MinimalTlsVersion)' {
-            Field 'Microsoft.DBforPostgreSQL/servers/minimalTlsVersion' -AllowUnknownAlias | Must -Be (Param MinimalTlsVersion)
+        Require 'minimalTlsVersion is (Param MinimalTlsVersion)' {
+            Field minimalTlsVersion | Must -Be (Param MinimalTlsVersion)
         }
     }
 

@@ -23,14 +23,16 @@ Describe 'Bundled role map' {
         $script:bundledPath = Join-Path $PSScriptRoot '../../../src/Data/roles.json'
     }
 
-    It 'maps the starter roles, checked against Learn, to their GUIDs' {
+    It 'maps every built-in role, checked against Learn, to its GUID' {
         InModuleScope Bylaw -Parameters @{ Path = $bundledPath } {
             param($Path)
             $roles = (Read-BylawRoleMapData -Path $Path).Roles
             $roles['Contributor'] | Should -Be 'b24988ac-6180-42a0-ab88-20f7382dd24c'
             $roles['Tag Contributor'] | Should -Be '4a9ae827-6dc8-4573-8ac7-8239d42aa03f'
             $roles['Storage Account Contributor'] | Should -Be '17d1049b-9a84-46fb-8f53-869881c3d3ab'
-            $roles.Count | Should -Be 8
+            $roles['Security Admin'] | Should -Be 'fb1c8493-542b-48eb-b624-b4c8fea62acd'
+            # The full built-in list, not a starter set (ADR-0022): Azure had 995 on 2026-11-29.
+            $roles.Count | Should -BeGreaterThan 900
         }
     }
 

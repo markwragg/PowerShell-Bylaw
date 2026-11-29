@@ -20,11 +20,11 @@ Policy 'Deny-MachineLearning-Aks' {
     Resource 'Microsoft.MachineLearningServices/workspaces/computes' {
 
         When {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/computeType' -AllowUnknownAlias | Must -Be 'AKS'
+            Field computeType | Must -Be 'AKS'
         }
 
-        Require 'Microsoft.MachineLearningServices/workspaces/computes/resourceId'' exists' {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/resourceId' -AllowUnknownAlias | Must -Exist
+        Require 'resourceId exists' {
+            Field resourceId | Must -Exist
         }
 
         Require 'Requirement 2' {

@@ -19,8 +19,8 @@ Policy 'Deny-AppGW-Without-WAF' {
 
     Resource 'Microsoft.Network/applicationGateways' {
 
-        Require 'Microsoft.Network/applicationGateways/sku.name'' is WAF_v2' {
-            Field 'Microsoft.Network/applicationGateways/sku.name' -AllowUnknownAlias | Must -Be 'WAF_v2'
+        Require 'sku.name is WAF_v2' {
+            Field sku.name | Must -Be 'WAF_v2'
         }
     }
 

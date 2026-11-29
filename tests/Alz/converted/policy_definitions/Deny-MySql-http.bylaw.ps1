@@ -25,16 +25,16 @@ Policy 'Deny-MySql-http' {
 
     Resource 'Microsoft.DBforMySQL/servers' {
 
-        Require 'Microsoft.DBforMySQL/servers/sslEnforcement'' exists' {
-            Field 'Microsoft.DBforMySQL/servers/sslEnforcement' -AllowUnknownAlias | Must -Exist
+        Require 'sslEnforcement exists' {
+            Field sslEnforcement | Must -Exist
         }
 
-        Require 'Microsoft.DBforMySQL/servers/sslEnforcement'' is Enabled' {
-            Field 'Microsoft.DBforMySQL/servers/sslEnforcement' -AllowUnknownAlias | Must -Be 'Enabled'
+        Require 'sslEnforcement is Enabled' {
+            Field sslEnforcement | Must -Be 'Enabled'
         }
 
-        Require 'Microsoft.DBforMySQL/servers/minimalTlsVersion'' is at least (Param MinimalTlsVersion)' {
-            Field 'Microsoft.DBforMySQL/servers/minimalTlsVersion' -AllowUnknownAlias | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
+        Require 'minimalTlsVersion is at least (Param MinimalTlsVersion)' {
+            Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
         }
     }
 

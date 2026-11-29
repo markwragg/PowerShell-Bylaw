@@ -48,8 +48,8 @@ Policy 'Deploy-Vm-autoShutdown' {
 
     DeployIfNotExists 'Microsoft.DevTestLab/schedules' -Role 'Virtual Machine Contributor' {
         Require 'Requirement 1' {
-            Field 'Microsoft.DevTestLab/schedules/taskType' -AllowUnknownAlias | Must -Be 'ComputeVmShutdownTask'
-            Field 'Microsoft.DevTestLab/schedules/targetResourceId' -AllowUnknownAlias | Must -Be (Arm '[concat(resourceGroup().id,''/providers/Microsoft.Compute/virtualMachines/'',field(''name''))]')
+            Field taskType | Must -Be 'ComputeVmShutdownTask'
+            Field targetResourceId | Must -Be (Arm '[concat(resourceGroup().id,''/providers/Microsoft.Compute/virtualMachines/'',field(''name''))]')
         }
         Deployment -TemplateFile './templates/Deploy-Vm-autoShutdown.json' -Parameters ([ordered]@{
                 EnableNotification         = (Param EnableNotification)

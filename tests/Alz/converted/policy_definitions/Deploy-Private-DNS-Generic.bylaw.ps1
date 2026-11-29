@@ -51,11 +51,17 @@ Policy 'Deploy-Private-DNS-Generic' {
         }
 
         Require 'Requirement 1' {
-            Condition -Violation '{ "count": { "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*]", "where": { "allOf": [ { "contains": "[parameters(''resourceType'')]", "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].privateLinkServiceId" }, { "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]" } ] } }, "greaterOrEquals": 1 }'
+            Count 'privateLinkServiceConnections[*]' -Where {
+                Field privateLinkServiceId | Must -ContainText (Param ResourceType)
+                Condition '{ "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]" }'
+            } | Must -BeLessThan 1
         }
 
         Require 'Requirement 2' {
-            Condition -Violation '{ "count": { "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*]", "where": { "allOf": [ { "contains": "[parameters(''resourceType'')]", "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].privateLinkServiceId" }, { "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].groupIds[*]" } ] } }, "greaterOrEquals": 1 }'
+            Count 'manualPrivateLinkServiceConnections[*]' -Where {
+                Field privateLinkServiceId | Must -ContainText (Param ResourceType)
+                Condition '{ "equals": "[parameters(''groupId'')]", "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].groupIds[*]" }'
+            } | Must -BeLessThan 1
         }
     }
 

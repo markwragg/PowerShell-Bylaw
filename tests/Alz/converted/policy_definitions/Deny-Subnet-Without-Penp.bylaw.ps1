@@ -34,7 +34,10 @@ Policy 'Deny-Subnet-Without-Penp' {
         Require 'Requirement 1' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks' -IfPresent
-                Condition -Violation '{ "count": { "field": "Microsoft.Network/virtualNetworks/subnets[*]", "where": { "allOf": [ { "field": "Microsoft.Network/virtualNetworks/subnets[*].privateEndpointNetworkPolicies", "notEquals": "[parameters(''penpValue'')]" }, { "field": "Microsoft.Network/virtualNetworks/subnets[*].name", "notIn": "[parameters(''excludedSubnets'')]" } ] } }, "notEquals": 0 }'
+                Count 'Microsoft.Network/virtualNetworks/subnets[*]' -Where {
+                    Field privateEndpointNetworkPolicies | Must -Not -Be (Param PenpValue)
+                    Field name | Must -Not -BeIn (Param ExcludedSubnets)
+                } | Must -Be 0
             }
         }
 
@@ -42,7 +45,7 @@ Policy 'Deny-Subnet-Without-Penp' {
             AnyOf {
                 Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks/subnets' -IfPresent
                 Field name | Must -BeIn (Param ExcludedSubnets)
-                Field 'Microsoft.Network/virtualNetworks/subnets/privateEndpointNetworkPolicies' -AllowUnknownAlias | Must -Be (Param PenpValue)
+                Field 'Microsoft.Network/virtualNetworks/subnets/privateEndpointNetworkPolicies' | Must -Be (Param PenpValue)
             }
         }
     }

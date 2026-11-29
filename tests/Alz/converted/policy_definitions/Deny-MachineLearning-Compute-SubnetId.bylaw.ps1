@@ -20,11 +20,11 @@ Policy 'Deny-MachineLearning-Compute-SubnetId' {
     Resource 'Microsoft.MachineLearningServices/workspaces/computes' {
 
         When {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/computeType' -AllowUnknownAlias | Must -BeIn @('AmlCompute', 'ComputeInstance')
+            Field computeType | Must -BeIn @('AmlCompute', 'ComputeInstance')
         }
 
-        Require 'Microsoft.MachineLearningServices/workspaces/computes/subnet.id'' exists' {
-            Field 'Microsoft.MachineLearningServices/workspaces/computes/subnet.id' -AllowUnknownAlias | Must -Exist
+        Require 'subnet.id exists' {
+            Field subnet.id | Must -Exist
         }
 
         Require 'Requirement 2' {

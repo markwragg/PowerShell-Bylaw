@@ -25,12 +25,12 @@ Policy 'Deny-FileServices-InsecureSmbChannel' {
 
     Resource 'Microsoft.Storage/storageAccounts/fileServices' {
 
-        Require 'Microsoft.Storage/storageAccounts/fileServices/protocolSettings.smb.channelEncryption'' exists' {
-            Field 'Microsoft.Storage/storageAccounts/fileServices/protocolSettings.smb.channelEncryption' -AllowUnknownAlias | Must -Exist
+        Require 'protocolSettings.smb.channelEncryption exists' {
+            Field protocolSettings.smb.channelEncryption | Must -Exist
         }
 
         Require 'Requirement 2' {
-            Field 'Microsoft.Storage/storageAccounts/fileServices/protocolSettings.smb.channelEncryption' -AllowUnknownAlias | Must -Not -ContainText (Param NotAllowedChannelEncryption) -IfPresent
+            Field protocolSettings.smb.channelEncryption | Must -Not -ContainText (Param NotAllowedChannelEncryption) -IfPresent
         }
     }
 

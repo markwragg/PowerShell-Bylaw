@@ -809,7 +809,7 @@ Policy 'storage-deny-public-network-access' {
 
 The test suite converts a pinned copy of the [Azure Landing Zones Library](https://github.com/Azure/Azure-Landing-Zones-Library), at `3ac1ed6` (2026-11-21), and fails if any definition converts worse than its recorded baseline ([ADR-0042](docs/adr/0042-alz-coverage.md)). Every conversion is proven:
 
-- 149 of 149 policy definitions converted (21 with `Condition`)
+- 149 of 149 policy definitions converted (11 with `Condition`)
 - 44 of 44 initiatives converted
 
 `Condition` holds what the language can't express yet. Every conversion is committed in [tests/Alz/converted](tests/Alz/converted), so you can read what real ALZ policies look like in Bylaw. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
@@ -844,7 +844,7 @@ The snapshot used is the first of: `-AliasCachePath`, `aliasCache` in `bylaw.jso
 
 ### Roles
 
-`Modify -Role` and `DeployIfNotExists -Role` take built-in role names, which Bylaw turns into role definition IDs using a role map, offline. The bundled map only has a starter set of common roles: Owner, Contributor, Reader, Tag Contributor, and the Storage Account, Network, Virtual Machine and Key Vault Contributor roles. For the full list of built-in roles, refresh it from Azure, which only reads role definitions:
+`Modify -Role` and `DeployIfNotExists -Role` take built-in role names, such as `'Security Admin'`, which Bylaw turns into role definition IDs using a role map, offline. The bundled map has every [built-in role](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles) as of its generation date. For roles Azure has added since, refresh it from Azure, which only reads role definitions:
 
 ```powershell
 Update-BylawRoleCache

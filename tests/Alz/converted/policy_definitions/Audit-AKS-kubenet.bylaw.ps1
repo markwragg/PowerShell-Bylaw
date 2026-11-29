@@ -19,8 +19,8 @@ Policy 'Audit-AKS-kubenet' {
 
     Resource 'Microsoft.ContainerService/managedClusters' {
 
-        Require 'Microsoft.ContainerService/managedClusters/networkProfile.networkPlugin'' is not kubenet' {
-            Field 'Microsoft.ContainerService/managedClusters/networkProfile.networkPlugin' -AllowUnknownAlias | Must -Not -Be 'kubenet' -IfPresent
+        Require 'networkProfile.networkPlugin is not kubenet' {
+            Field networkProfile.networkPlugin | Must -Not -Be 'kubenet' -IfPresent
         }
     }
 

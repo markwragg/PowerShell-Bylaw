@@ -36,11 +36,11 @@ Policy 'Modify-UDR' {
     Resource 'Microsoft.Network/routeTables' {
 
         Require 'Requirement 1' {
-            Condition -Violation '{ "count": { "field": "Microsoft.Network/routeTables/routes[*]" }, "equals": 0 }'
+            Count 'routes[*]' | Must -Not -Be 0
         }
     }
 
     Modify -Role 'Network Contributor' -ConflictEffect Audit -Effect (Param Effect) {
-        Field 'Microsoft.Network/routeTables/routes[*]' -AllowUnknownAlias | Add ([ordered]@{ name = 'default'; properties = [ordered]@{ addressPrefix = '[parameters(''addressPrefix'')]'; nextHopIpAddress = '[parameters(''nextHopIpAddress'')]'; nextHopType = '[parameters(''nextHopType'')]' } })
+        Field 'routes[*]' | Add ([ordered]@{ name = 'default'; properties = [ordered]@{ addressPrefix = '[parameters(''addressPrefix'')]'; nextHopIpAddress = '[parameters(''nextHopIpAddress'')]'; nextHopType = '[parameters(''nextHopType'')]' } })
     }
 }

@@ -20,11 +20,11 @@ Policy 'Audit-ServerFarms-UnusedResourcesCostOptimization' {
     Resource 'Microsoft.Web/serverfarms' {
 
         When {
-            Field 'Microsoft.Web/serverFarms/sku.tier' -AllowUnknownAlias | Must -Not -Be 'Free'
+            Field sku.tier | Must -Not -Be 'Free'
         }
 
-        Require 'Microsoft.Web/serverFarms/numberOfSites'' is not 0' {
-            Field 'Microsoft.Web/serverFarms/numberOfSites' -AllowUnknownAlias | Must -Not -Be 0 -IfPresent
+        Require 'numberOfSites is not 0' {
+            Field numberOfSites | Must -Not -Be 0 -IfPresent
         }
     }
 

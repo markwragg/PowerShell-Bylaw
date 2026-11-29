@@ -20,7 +20,9 @@ Policy 'Deny-Service-Endpoints' {
     Resource 'Microsoft.Network/virtualNetworks/subnets' {
 
         Require 'Requirement 1' {
-            Condition -Violation '{ "count": { "field": "Microsoft.Network/virtualNetworks/subnets/serviceEndpoints[*]", "where": { "exists": true, "field": "Microsoft.Network/virtualNetworks/subnets/serviceEndpoints[*].service" } }, "greater": 0 }'
+            Each 'serviceEndpoints[*]' {
+                Field service | Must -Not -Exist
+            }
         }
     }
 

@@ -25,16 +25,16 @@ Policy 'Deny-Storage-ContainerDeleteRetentionPolicy' {
 
     Resource 'Microsoft.Storage/storageAccounts/blobServices' {
 
-        Require 'Microsoft.Storage/storageAccounts/blobServices/containerDeleteRetentionPolicy.enabled'' exists' {
-            Field 'Microsoft.Storage/storageAccounts/blobServices/containerDeleteRetentionPolicy.enabled' -AllowUnknownAlias | Must -Exist
+        Require 'containerDeleteRetentionPolicy.enabled exists' {
+            Field containerDeleteRetentionPolicy.enabled | Must -Exist
         }
 
-        Require 'Microsoft.Storage/storageAccounts/blobServices/containerDeleteRetentionPolicy.enabled'' is $true' {
-            Field 'Microsoft.Storage/storageAccounts/blobServices/containerDeleteRetentionPolicy.enabled' -AllowUnknownAlias | Must -Be $true
+        Require 'containerDeleteRetentionPolicy.enabled is $true' {
+            Field containerDeleteRetentionPolicy.enabled | Must -Be $true
         }
 
-        Require 'Requirement 3' {
-            Field 'Microsoft.Storage/storageAccounts/blobServices/containerDeleteRetentionPolicy.days' -AllowUnknownAlias | Must -BeGreaterOrEqual (Param MinContainerDeleteRetentionInDays) -IfPresent
+        Require 'containerDeleteRetentionPolicy.days is at least (Param MinContainerDeleteRetentionInDays)' {
+            Field containerDeleteRetentionPolicy.days | Must -BeGreaterOrEqual (Param MinContainerDeleteRetentionInDays) -IfPresent
         }
     }
 

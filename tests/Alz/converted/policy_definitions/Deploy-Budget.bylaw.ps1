@@ -56,9 +56,9 @@ Policy 'Deploy-Budget' {
 
     DeployIfNotExists 'Microsoft.Consumption/budgets' -Role 'Contributor' -ExistenceScope Subscription -Effect (Param Effect) {
         Require 'Requirement 1' {
-            Field 'Microsoft.Consumption/budgets/amount' -AllowUnknownAlias | Must -Be (Param Amount)
-            Field 'Microsoft.Consumption/budgets/timeGrain' -AllowUnknownAlias | Must -Be (Param TimeGrain)
-            Field 'Microsoft.Consumption/budgets/category' -AllowUnknownAlias | Must -Be 'Cost'
+            Field amount | Must -Be (Param Amount)
+            Field timeGrain | Must -Be (Param TimeGrain)
+            Field category | Must -Be 'Cost'
         }
         Deployment -TemplateFile './templates/Deploy-Budget.json' -Scope Subscription -Location 'northeurope' -Parameters ([ordered]@{
                 amount          = (Param Amount)

@@ -31,9 +31,9 @@ Policy 'Deploy-Sql-Tde' {
         }
     }
 
-    DeployIfNotExists 'Microsoft.Sql/servers/databases/transparentDataEncryption' -Role '056cd41c-7e88-42e1-933e-88ba6a50c9c3' -Effect (Param Effect) {
-        Require 'Microsoft.Sql/transparentDataEncryption.status'' is Enabled' {
-            Field 'Microsoft.Sql/transparentDataEncryption.status' -AllowUnknownAlias | Must -Be 'Enabled'
+    DeployIfNotExists 'Microsoft.Sql/servers/databases/transparentDataEncryption' -Role 'SQL Security Manager' -Effect (Param Effect) {
+        Require 'Microsoft.Sql/transparentDataEncryption.status is Enabled' {
+            Field 'Microsoft.Sql/transparentDataEncryption.status' | Must -Be 'Enabled'
         }
         Deployment -TemplateFile './templates/Deploy-Sql-Tde.json' -Parameters ([ordered]@{
                 location              = (Arm '[field(''location'')]')

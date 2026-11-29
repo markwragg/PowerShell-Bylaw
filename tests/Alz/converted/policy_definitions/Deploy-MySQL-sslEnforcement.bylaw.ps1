@@ -25,19 +25,19 @@ Policy 'Deploy-MySQL-sslEnforcement' {
 
     Resource 'Microsoft.DBforMySQL/servers' {
 
-        Require 'Microsoft.DBforMySQL/servers/sslEnforcement'' is Enabled' {
-            Field 'Microsoft.DBforMySQL/servers/sslEnforcement' -AllowUnknownAlias | Must -Be 'Enabled'
+        Require 'sslEnforcement is Enabled' {
+            Field sslEnforcement | Must -Be 'Enabled'
         }
 
-        Require 'Microsoft.DBforMySQL/servers/minimalTlsVersion'' is at least (Param MinimalTlsVersion)' {
-            Field 'Microsoft.DBforMySQL/servers/minimalTlsVersion' -AllowUnknownAlias | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
+        Require 'minimalTlsVersion is at least (Param MinimalTlsVersion)' {
+            Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
         }
     }
 
     DeployIfNotExists 'Microsoft.DBforMySQL/servers' -Role 'Contributor' -Effect (Param Effect) {
         Require 'Requirement 1' {
-            Field 'Microsoft.DBforMySQL/servers/sslEnforcement' -AllowUnknownAlias | Must -Be 'Enabled'
-            Field 'Microsoft.DBforMySQL/servers/minimalTlsVersion' -AllowUnknownAlias | Must -Be (Param MinimalTlsVersion)
+            Field sslEnforcement | Must -Be 'Enabled'
+            Field minimalTlsVersion | Must -Be (Param MinimalTlsVersion)
         }
         Deployment -TemplateFile './templates/Deploy-MySQL-sslEnforcement.json' -Parameters ([ordered]@{
                 location          = (Arm '[field(''location'')]')
