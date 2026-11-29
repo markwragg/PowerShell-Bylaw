@@ -62,6 +62,18 @@ function ConvertTo-BylawPolicySource {
         # A copy, with what Azure reads the same way written one way, so the input isn't changed.
         $rule = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $rule)
         Repair-BylawDecompileCondition -Value $rule
+        # The conditions, not the deployment template, with not around a single field taken out.
+        $details = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $rule -Key 'then') -Key 'details'
+        foreach ($owner in @(@($rule, 'if'), @($details, 'existenceCondition'))) {
+            if ($owner[0] -isnot [System.Collections.IDictionary]) {
+                continue
+            }
+            foreach ($key in @($owner[0].Keys)) {
+                if ([string]::Equals([string] $key, $owner[1], [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $owner[0][$key] = ConvertTo-BylawPositiveCondition -Condition $owner[0][$key]
+                }
+            }
+        }
     }
     $if = Get-BylawDictionaryValue -Dictionary $rule -Key 'if'
     $then = Get-BylawDictionaryValue -Dictionary $rule -Key 'then'
@@ -268,6 +280,53 @@ function Repair-BylawDecompileCondition {
             Repair-BylawDecompileCondition -Value $item
         }
     }
+}
+
+function ConvertTo-BylawPositiveCondition {
+    # A condition with each not around a single field condition written as the complementary
+    # operator, which the language can write (ADR-0045): not(f equals v) is f notEquals v, and
+    # not(f exists true) is f exists false. On a single value each pair is exact, missing fields
+    # included (ADR-0004). A [*] field outside a count that iterates it is every element, where the
+    # pair is not exact, so it is left alone, as are the ordering operators, whose complements
+    # the comparison (ADR-0041) doesn't fold. CountArrays: the arrays enclosing counts iterate.
+    param([AllowNull()] [object] $Condition, [string[]] $CountArrays = @())
+
+    if ($Condition -isnot [System.Collections.IDictionary]) {
+        return , $Condition
+    }
+    $keys = @($Condition.Keys)
+    if ($keys.Count -eq 1 -and [string] $keys[0] -eq 'not') {
+        $inner = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -CountArrays $CountArrays
+        $leaf = Get-BylawLeafCondition -Condition $inner
+        $coverage = [pscustomobject]@{ CountArrays = $CountArrays }
+        if ($null -ne $leaf -and $leaf.Subject -eq 'field' -and
+            -not (Get-BylawUncoveredArrayPath -Field ([string] $leaf.Target) -Context $coverage)) {
+            if ($leaf.Operator -eq 'exists' -and $leaf.Value -is [bool]) {
+                return [ordered]@{ field = $leaf.Target; exists = -not $leaf.Value }
+            }
+            if ($leaf.Operator -in 'equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey') {
+                return [ordered]@{ field = $leaf.Target; (Get-BylawInverseOperator -Operator $leaf.Operator) = $leaf.Value }
+            }
+        }
+        $Condition[$keys[0]] = $inner
+        return , $Condition
+    }
+    foreach ($key in $keys) {
+        if ([string] $key -in 'allOf', 'anyOf' -and $Condition[$key] -is [System.Collections.IList]) {
+            $Condition[$key] = @(foreach ($child in $Condition[$key]) { ConvertTo-BylawPositiveCondition -Condition $child -CountArrays $CountArrays })
+        }
+        elseif ([string] $key -eq 'count' -and $Condition[$key] -is [System.Collections.IDictionary]) {
+            $count = $Condition[$key]
+            $field = Get-BylawDictionaryValue -Dictionary $count -Key 'field'
+            $arrays = if ($field -is [string]) { @($CountArrays) + $field } else { $CountArrays }
+            foreach ($countKey in @($count.Keys)) {
+                if ([string] $countKey -eq 'where') {
+                    $count[$countKey] = ConvertTo-BylawPositiveCondition -Condition $count[$countKey] -CountArrays $arrays
+                }
+            }
+        }
+    }
+    , $Condition
 }
 
 function Test-BylawDecompileUnknownAlias {

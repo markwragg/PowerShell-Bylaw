@@ -23,8 +23,8 @@ Policy 'Deny-EH-Premium-CMK' {
             Field sku.name | Must -Be 'Premium'
         }
 
-        Require 'encryption.keySource is as required' {
-            Condition -Violation '{ "not": { "equals": "Microsoft.Keyvault", "field": "Microsoft.EventHub/namespaces/encryption.keySource" } }'
+        Require 'encryption.keySource is Microsoft.Keyvault' {
+            Field encryption.keySource | Must -Be 'Microsoft.Keyvault'
         }
     }
 

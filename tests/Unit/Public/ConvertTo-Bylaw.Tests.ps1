@@ -30,7 +30,12 @@ BeforeAll {
         'resource-group-tag'     = Format-TestDefinition -Name 'resource-group-tag' -If "{ ""field"": ""tags['CostCenter']"", ""notEquals"": ""[resourceGroup().tags['CostCenter']]"" }"
         'json-name'              = Format-TestDefinition -Name 'json-name' -Parameters '"VMSku": { "type": "String", "defaultValue": "Standard_D2s_v5" }' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""[parameters('VMSku')]"" }"
         'effect-parameter'       = Format-TestDefinition -Name 'effect-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Audit", "Disabled" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" }"
-        'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""like"": ""TLS1_*"" } }"
+        'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""like"": ""TLS1_*"" }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""equals"": true } ] } }"
+        'not-field'              = Format-TestDefinition -Name 'not-field' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""equals"": ""TLS1_2"" } }"
+        'not-negated'            = Format-TestDefinition -Name 'not-negated' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""notLike"": ""TLS1_*"" } }"
+        'not-exists'             = Format-TestDefinition -Name 'not-exists' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true } }"
+        'not-element'            = Format-TestDefinition -Name 'not-element' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } } }, ""greater"": 0 }"
+        'not-array'              = Format-TestDefinition -Name 'not-array' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } }"
         'any-type'               = Format-TestDefinition -Name 'any-type' -Type '' -If '{ "field": "location", "notIn": [ "westeurope", "northeurope" ] }'
         'when'                   = Format-TestDefinition -Name 'when' -If "{ ""allOf"": [ { ""field"": ""kind"", ""equals"": ""StorageV2"" }, { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" } ] }"
         'initiative'             = '{ "name": "initiative", "properties": { "displayName": "I", "parameters": { "tagName": { "type": "String", "defaultValue": "CostCenter" } }, "policyDefinitions": [ { "policyDefinitionReferenceId": "inherit", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": { "value": "[parameters(''tagName'')]" } }, "groupNames": [ "Tags" ] }, { "policyDefinitionReferenceId": "custom", "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name", "definitionVersion": "1.*.*" } ], "policyDefinitionGroups": [ { "name": "Tags", "displayName": "Tagging" } ] } }'
@@ -103,6 +108,10 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'manual-parameter'; Expected = 'Manual -Effect (Param Effect)' }
             @{ Case = 'audit-if-not-exists'; Expected = "AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -ExistenceScope Subscription -EvaluationDelay AfterProvisioning {*Field publisher | Must -Be 'Microsoft.Azure.Security'*Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'*}" }
             @{ Case = 'exists-string'; Expected = 'Field minimumTlsVersion | Must -Exist' }
+            @{ Case = 'not-field'; Expected = "Field minimumTlsVersion | Must -Be 'TLS1_2'`n" }
+            @{ Case = 'not-negated'; Expected = "Field minimumTlsVersion | Must -Not -BeLike 'TLS1_*' -IfPresent" }
+            @{ Case = 'not-exists'; Expected = "Field minimumTlsVersion | Must -Exist`n" }
+            @{ Case = 'not-element'; Expected = "Each 'securityRules[*]' {*Field direction | Must -Be 'Inbound' -Strict*}" }
             @{ Case = 'type-parameter'; Expected = "Resource * {*When {*Field type | Must -Be (Param ResourceType)*}*" }
             @{ Case = 'parameter-casing'; Expected = "Field minimumTlsVersion | Must -Be (Arm '[parameters(''TLSVersion'')]')" }
             @{ Case = 'initiative'; Expected = "PolicyDefinition -Id 'cd3aa116-8754-49c9-a813-ad46512ece54' -ReferenceId 'inherit' -Group 'Tags' -Parameters @{*tagName = (Param TagName)*}" }
@@ -263,6 +272,12 @@ Describe 'ConvertTo-Bylaw' {
             $result.Status | Should -Be 'EscapeHatch'
             $result.Script | Should -BeLike '*Condition -Violation ''{ "not": *'
             $result.Diagnostics.Code | Should -Contain 'BYL6005'
+        }
+
+        It 'leaves not around a [*] field outside a count to Condition, since it isn''t the complementary operator on an array' {
+            $result = $Results['not-array']
+            $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike '*Condition -Violation ''{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules`[`*`].direction", "equals": "Inbound" } }''*'
         }
 
         It 'turns the effect parameter EPAC output generates back into a literal effect' {
