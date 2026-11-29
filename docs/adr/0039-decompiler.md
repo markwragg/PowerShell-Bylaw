@@ -40,7 +40,7 @@ Get-AzPolicyDefinition -Custom | ConvertTo-Bylaw -OutputPath ./policies
 
 * **Input:** `-Path` takes files and folders of policy and policy set definitions in the EPAC format, plain `{ name, properties }` JSON, or a bare `properties` object, and objects from `Get-AzPolicyDefinition` and `Get-AzPolicySetDefinition` on the pipeline. Built-in definitions can be converted too.
 * **Output:** one `.bylaw.ps1` file per definition, named after it, mirroring the input folders. A DeployIfNotExists template is written beside it, in `templates/<name>.json`, and referenced with `-TemplateFile` (ADR-0031). `-PassThru` returns, per definition: name, source, the script text, a status, and diagnostics. Without `-OutputPath`, nothing is written.
-* **Status:** `Converted` (the file uses only the language), `EscapeHatch` (it uses raw conditions for some parts, ADR-0040), or `Failed` (nothing was written, and the diagnostics say why). Diagnostics are a new range, BYL6xxx, in the catalogue (ADR-0037).
+* **Status:** `Converted` (the file uses only the language), `EscapeHatch` (it uses raw conditions for some parts, ADR-0040), or `Failed` (nothing was written, and the diagnostics say why). Diagnostics are a new range, BYL6xxx, in the catalogue (ADR-0037). Since 2026-11-29, the warnings a converted file compiles with are reported too, as BYL6009 with the warning's own code and line, so they show at conversion rather than at the first build. Unknown-alias warnings are left out, since BYL6007 covers them.
 * Existing files are never overwritten unless `-Force` is given.
 
 ### How it converts

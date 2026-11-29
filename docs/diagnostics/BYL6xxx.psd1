@@ -69,5 +69,13 @@
             Fix         = 'Check the name in the converted file''s Policy line, and change it there if it isn''t the one you deploy the definition with.'
             Adr         = '0010'
         }
+        @{
+            Code        = 'BYL6009'
+            Severity    = 'Warning'
+            Title       = 'The converted file compiles with a warning'
+            Explanation = 'The converted file compiles, and is proven equivalent to its input, but Build-Bylaw will warn about it: the definition does something Bylaw advises against, such as a location check under Mode All (BYL3040), or a DeployIfNotExists on its own resource type without the resource''s name (BYL3090). The message gives the warning''s own code and the line in the converted file.'
+            Fix         = 'Look up the code the message names, and decide whether to change the definition. The conversion itself is correct.'
+            Adr         = '0039'
+        }
     )
 }

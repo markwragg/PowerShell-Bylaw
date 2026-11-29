@@ -802,6 +802,7 @@ Policy 'storage-deny-public-network-access' {
 - **What the language can't express** is written with `Condition` ([Raw conditions](#raw-conditions)), and the result's status is `EscapeHatch` rather than `Converted`, with a warning (BYL6005). Check those statements, and replace them as the language grows.
 - **What it can't convert** is reported as an error, with a `BYL6xxx` code and the reason, and nothing is written for it; the other definitions still convert. Use `-ErrorAction Stop` to stop at the first.
 - **Names:** a definition without a name, such as a `properties` file, is named after its file, with a warning (BYL6008).
+- **Build warnings:** when a converted file compiles with a warning, such as a location check under `Mode = 'All'`, conversion reports it as BYL6009, with the warning's own code and line, so `Build-Bylaw` holds no surprises.
 - **Aliases:** fields are shortened against the alias snapshot where they resolve back. A type or alias the snapshot lacks is written in full, and the file then builds only with `-AllowUnknownAlias` (BYL6007): run `Update-BylawAliasCache` first for short names everywhere.
 - **Existing files** are left as they are, with a warning (BYL6006), unless `-Force` is given. `-WhatIf` writes nothing, `-Verbose` lists the files written, and without `-OutputPath`, or with `-PassThru`, each result is returned: `Name`, `Source`, `Status`, `Script`, `Templates`, `OutputFile` and `Diagnostics`.
 

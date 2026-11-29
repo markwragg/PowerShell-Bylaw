@@ -160,7 +160,8 @@ function Test-BylawModifyParameter {
 
 function Get-BylawRequirementFieldName {
     # The resolved names of the fields that Require blocks check, ignoring case, including the
-    # array paths of Each blocks (such as 'x/ipRules[*]').
+    # array paths of Each blocks and Count (such as 'x/ipRules[*]'), and the fields in a Count's
+    # -Where.
     param([Parameter(Mandatory)] [BylawResourceScope] $Scope)
 
     $names = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -177,6 +178,13 @@ function Get-BylawRequirementFieldName {
             if ($node -is [BylawEach] -and $node.Field.Resolved) {
                 $null = $names.Add($node.Field.Resolved)
             }
+        }
+        elseif ($node -is [BylawAssertion] -and $node.Subject -is [BylawCount]) {
+            # Count path[*] checks the array, and its -Where the element fields (ADR-0032).
+            if ($null -ne $node.Subject.Field -and $node.Subject.Field.Resolved) {
+                $null = $names.Add($node.Subject.Field.Resolved)
+            }
+            $queue.AddRange($node.Subject.Children)
         }
         elseif ($node -is [BylawAssertion] -and $null -ne $node.Field -and $node.Field.Resolved) {
             $null = $names.Add($node.Field.Resolved)
