@@ -131,7 +131,8 @@ function Complete-BylawConversionProof {
     param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [object] $Compiled)
 
     $location = [BylawSourceLocation]::new($Result.Source, 0, 0, 'ConvertTo-Bylaw')
-    $errors = @(@($Compiled.Diagnostics) + @(@($Compiled.Policies) + @($Compiled.Initiatives) | Where-Object { $null -ne $_ } | ForEach-Object { $_.Diagnostics }) | Where-Object { $null -ne $_ -and $_.Severity -eq [BylawSeverity]::Error })
+    $diagnostics = @(@($Compiled.Diagnostics) + @(@($Compiled.Policies) + @($Compiled.Initiatives) | Where-Object { $null -ne $_ } | ForEach-Object { $_.Diagnostics }) | Where-Object { $null -ne $_ })
+    $errors = @($diagnostics | Where-Object { $_.Severity -eq [BylawSeverity]::Error })
     $policy = @(@($Compiled.Policies) + @($Compiled.Initiatives) | Where-Object { $null -ne $_ }) | Select-Object -First 1
     if ($errors.Count -gt 0 -or $null -eq $policy -or -not $policy.Text) {
         $first = @($errors | Select-Object -First 3 | ForEach-Object { "$($_.Code): $($_.Message)" }) -join ' '
@@ -155,5 +156,13 @@ function Complete-BylawConversionProof {
     }
     if ($Result.UnknownType) {
         $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6007', 'It uses a resource type or alias that isn''t in the alias snapshot, so the converted file builds only with -AllowUnknownAlias, or after Update-BylawAliasCache.', $location))
+    }
+    # What Build-Bylaw will warn about when the converted file is built, so it isn't a surprise:
+    # each under its own code, with the line in the converted file. Unknown aliases (BYL2xxx) are
+    # already covered by BYL6007.
+    $warnings = @($diagnostics | Where-Object { $_.Severity -eq [BylawSeverity]::Warning -and -not ($Result.UnknownType -and $_.Code -like 'BYL2*') })
+    foreach ($warning in $warnings | Sort-Object { if ($_.Location) { $_.Location.Line } else { 0 } }, Code) {
+        $line = if ($warning.Location -and $warning.Location.Line -gt 0) { " at line $($warning.Location.Line)" } else { '' }
+        $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6009', "The converted file compiles with a warning$line, $($warning.Code): $($warning.Message)", $location))
     }
 }

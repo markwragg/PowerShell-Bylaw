@@ -236,6 +236,17 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLike "*Require 'publisher is Microsoft.Azure.Security and type is IaaSAntimalware' {*"
         }
 
+        It 'reports a warning the converted file compiles with, with its code and line (BYL6009)' {
+            # A location check under Mode All: Build-Bylaw warns (BYL3040).
+            $json = (Format-TestDefinition -Name 'compile-warning' -If '{ "field": "location", "notIn": [ "westeurope", "northeurope" ] }').Replace('"mode": "Indexed"', '"mode": "All"')
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $warning = @($result.Diagnostics | Where-Object Code -EQ 'BYL6009')
+            $warning.Count | Should -Be 1
+            $warning[0].Severity.ToString() | Should -Be 'Warning'
+            $warning[0].Message | Should -Match '^The converted file compiles with a warning at line \d+, BYL3040: Mode is All'
+        }
+
         It 'names a Require that tests no field after its number' {
             $result = Format-TestDefinition -Name 'require-number' -If '{ "value": "[requestContext().apiVersion]", "less": "2018-10-01" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Script | Should -BeLike "*Require 'Requirement 1' {*"
