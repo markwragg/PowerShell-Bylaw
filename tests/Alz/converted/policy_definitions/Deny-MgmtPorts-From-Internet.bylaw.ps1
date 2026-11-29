@@ -42,16 +42,26 @@ Policy 'Deny-MgmtPorts-From-Internet' {
                                 Arm '[if(and(not(empty(current(''Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]''))), contains(current(''Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]''),''-'')), and(lessOrEquals(int(first(split(current(''Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]''), ''-''))),int(current(''ports''))),greaterOrEquals(int(last(split(current(''Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]''), ''-''))),int(current(''ports'')))) , ''false'')]' | Must -Be 'true'
                             } | Must -BeGreaterThan 0
                         } | Must -BeLessOrEqual 0
-                        Condition -Violation '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]", "notEquals": "*" } }'
-                        Condition -Violation '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]", "notIn": "[parameters(''ports'')]" } }'
+                        Each 'Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]' {
+                            Element | Must -Not -Be '*'
+                        }
+                        Each 'Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]' {
+                            Element | Must -Not -BeIn (Param Ports)
+                        }
                     }
                     AllOf {
                         Field 'Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefix' | Must -Not -Be '*' -IfPresent
                         Field 'Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefix' | Must -Not -Be 'Internet' -IfPresent
                         Field 'Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefix' | Must -Not -Be '0.0.0.0/0' -IfPresent
-                        Condition -Violation '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]", "notEquals": "*" } }'
-                        Condition -Violation '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]", "notEquals": "Internet" } }'
-                        Condition -Violation '{ "not": { "field": "Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]", "notEquals": "0.0.0.0/0" } }'
+                        Each 'Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]' {
+                            Element | Must -Not -Be '*'
+                        }
+                        Each 'Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]' {
+                            Element | Must -Not -Be 'Internet'
+                        }
+                        Each 'Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]' {
+                            Element | Must -Not -Be '0.0.0.0/0'
+                        }
                     }
                 }
             }
