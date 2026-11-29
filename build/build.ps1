@@ -95,15 +95,28 @@ function Invoke-Bootstrap {
 }
 
 function Invoke-Analyze {
-    Import-PinnedModule -Name 'PSScriptAnalyzer'
-    $settings = Join-Path $repoRoot 'PSScriptAnalyzerSettings.psd1'
-    $findings = foreach ($folder in 'src', 'tests', 'build') {
-        $path = Join-Path $repoRoot $folder
-        if (Test-Path $path) {
-            Invoke-ScriptAnalyzer -Path $path -Recurse -Settings $settings
+    # In a process of its own. PSScriptAnalyzer looks up the commands the scripts call, which can
+    # load the assemblies of another installed version of a module, such as platyPS 0.14's
+    # Markdown.MAML for New-MarkdownHelp in build/Docs.ps1. A later task in this process, such as
+    # Test or Docs, then can't import the pinned version: "A different copy of assembly
+    # 'Markdown.MAML' is already loaded".
+    $analyze = {
+        param([string] $RepoRoot, [string] $Version)
+        $ErrorActionPreference = 'Stop'
+        Import-Module -Name PSScriptAnalyzer -RequiredVersion $Version -Force
+        $settings = Join-Path $RepoRoot 'PSScriptAnalyzerSettings.psd1'
+        foreach ($folder in 'src', 'tests', 'build') {
+            $path = Join-Path $RepoRoot $folder
+            if (Test-Path $path) {
+                Invoke-ScriptAnalyzer -Path $path -Recurse -Settings $settings
+            }
         }
     }
-    $findings = @($findings)
+    $pwsh = (Get-Process -Id $PID).Path
+    $findings = @(& $pwsh -NoProfile -NonInteractive -Command $analyze -args $repoRoot, $requirements['PSScriptAnalyzer'])
+    if ($LASTEXITCODE -ne 0) {
+        throw "PSScriptAnalyzer didn't run (exit code $LASTEXITCODE); see the error above."
+    }
     if ($findings.Count -gt 0) {
         $findings |
             Format-Table -Property Severity, RuleName, ScriptName, Line, Message -AutoSize -Wrap |
