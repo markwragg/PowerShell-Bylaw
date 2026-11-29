@@ -73,6 +73,32 @@ function New-BylawBuildErrorRecord {
     $record = [System.Management.Automation.ErrorRecord]::new($exception, 'BylawBuildFailed', [System.Management.Automation.ErrorCategory]::InvalidData, $null)
     $count = $Diagnostics.Count
     $noun = if ($count -eq 1) { 'error' } else { 'errors' }
-    $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new("Build failed with $count ${noun}:`n$($exception.Message)")
+    # The wiki section for each code once, in the order the codes first appear, after the list, so
+    # the lines stay one per diagnostic (ADR-0037).
+    $links = [System.Collections.Generic.List[string]]::new()
+    foreach ($diagnostic in $Diagnostics) {
+        $line = "  $($diagnostic.Code): $($diagnostic.HelpUri)"
+        if ($diagnostic.HelpUri -and -not $links.Contains($line)) {
+            $links.Add($line)
+        }
+    }
+    $details = "Build failed with $count ${noun}:`n$($exception.Message)"
+    if ($links.Count -gt 0) {
+        $details += "`nMore about $(if ($links.Count -eq 1) { 'this code' } else { 'these codes' }):`n$($links -join "`n")"
+        $exception.HelpLink = @($Diagnostics | Where-Object HelpUri)[0].HelpUri
+    }
+    $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new($details)
     $record
+}
+
+function Add-BylawHelpLink {
+    # A diagnostic's text with its wiki section after it, for a line written on its own, such as a
+    # warning (ADR-0037).
+    param([Parameter(Mandatory)] [string] $Text, [Parameter(Mandatory)] [string] $Code)
+
+    $uri = [BylawDiagnostic]::GetHelpUri($Code)
+    if (-not $uri) {
+        return $Text
+    }
+    "$Text See $uri"
 }
