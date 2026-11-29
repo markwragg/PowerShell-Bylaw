@@ -928,17 +928,17 @@ Sandbox tests are slow and need Azure access, so they suit the rules that matter
 ## Development
 
 ```powershell
-./build/build.ps1 -Task Bootstrap      # install the pinned Pester and PSScriptAnalyzer versions
-./build/build.ps1                      # analyze and test
-./build/build.ps1 -Task Package        # build out/Bylaw
-./build/build.ps1 -Task UpdateGolden   # regenerate the expected JSON after an intended output change
-./build/build.ps1 -Task Test -Coverage # test, writing code coverage to out/coverage.xml
-./build/build.ps1 -Task Test -ExcludeTag Alz  # everything but the ALZ test, about 3 minutes quicker; -Tag Alz runs only it
-./build/build.ps1 -Task Docs           # generate the wiki pages into out/wiki
-./build/alz/Get-AlzCoverage.ps1        # convert the pinned ALZ copy, writing out/alz-coverage.md
-./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline          # record results in tests/Alz/baseline.json and tests/Alz/converted
-./build/alz/Update-AlzSnapshot.ps1 -Commit <sha>         # pin another ALZ commit, then update the baseline
-./build/alz/Sync-AlzSnapshot.ps1                          # pin ALZ's latest commit if it has moved, and update everything (weekly in CI, as a pull request)
+./build/build.ps1 -Task Bootstrap                 # install the pinned Pester and PSScriptAnalyzer versions
+./build/build.ps1                                 # analyze and test
+./build/build.ps1 -Task Package                   # build out/Bylaw
+./build/build.ps1 -Task UpdateGolden              # regenerate the expected JSON after an intended output change
+./build/build.ps1 -Task Test -Coverage            # test, writing code coverage to out/coverage.xml
+./build/build.ps1 -Task Test -ExcludeTag Alz      # everything but the ALZ test, about 3 minutes quicker; -Tag Alz runs only it
+./build/build.ps1 -Task Docs                      # generate the wiki pages into out/wiki
+./build/alz/Get-AlzCoverage.ps1                   # convert the pinned ALZ copy, writing out/alz-coverage.md
+./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline   # record results in tests/Alz/baseline.json and tests/Alz/converted
+./build/alz/Update-AlzSnapshot.ps1 -Commit <sha>  # pin another ALZ commit, then update the baseline
+./build/alz/Sync-AlzSnapshot.ps1                  # pin ALZ's latest commit if it has moved, and update everything (weekly in CI, as a pull request)
 ```
 
 Releases are driven by [CHANGELOG.md](CHANGELOG.md): add your changes under a `## !Deploy` heading, optionally with a version such as `## !Deploy 0.2.0`, and when it reaches `main` the build publishes to the PowerShell Gallery, dates the changelog and creates a GitHub release. Every build of `main` also updates the coverage badge ([ADR-0036](docs/adr/0036-release-process.md)), and publishes the command and keyword reference to the [wiki](https://github.com/markwragg/PowerShell-Bylaw/wiki) ([ADR-0037](docs/adr/0037-wiki-documentation.md)).
