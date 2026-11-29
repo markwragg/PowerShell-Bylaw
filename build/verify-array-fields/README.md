@@ -1,11 +1,11 @@
 # Array field verification
 
-This is a developer-only tool behind [ADR-0041](../../docs/adr/0041-semantic-comparison.md), [ADR-0045](../../docs/adr/0045-negated-conditions.md) and [ADR-0046](../../docs/adr/0046-array-field-conditions.md). It is not part of the Bylaw module and is never shipped. Bylaw itself never deploys anything ([ADR-0007](../../docs/adr/0007-compile-only.md)).
+This is a developer-only tool behind [ADR-0004](../../docs/adr/0004-strict-missing-field-behaviour.md), [ADR-0041](../../docs/adr/0041-semantic-comparison.md) and [ADR-0045](../../docs/adr/0045-negated-conditions.md). It is not part of the Bylaw module and is never shipped. Bylaw itself never deploys anything ([ADR-0007](../../docs/adr/0007-compile-only.md)).
 
 Learn says a condition on a `[*]` field outside a count is true for an empty array ([Learn: referencing the array members collection](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#referencing-the-array-members-collection)). Bylaw also relies on two things Learn doesn't say:
 
 * The condition is true for a **missing** array too.
-* `a[*] cond` is the same as a count of the elements that break it, equal to 0, and `not(a[*] cond)` the same count greater than 0. The comparison proves conversions with this (ADR-0041 step 6), and `ConvertTo-Bylaw` writes it (ADR-0045, ADR-0046).
+* `a[*] cond` is the same as a count of the elements that break it, equal to 0, and `not(a[*] cond)` the same count greater than 0. The comparison proves conversions with this (ADR-0041 step 6), and `ConvertTo-Bylaw` writes it (ADR-0045).
 
 This script measures both in a sandbox subscription.
 
