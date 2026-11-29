@@ -70,6 +70,19 @@ Describe 'Keyword pages' {
     }
 }
 
+Describe 'Examples' {
+    It '<Name> has examples whose code is whole' -ForEach @($Commands + $Keywords) {
+        # Help ends an example's code at its first blank line, and shows the rest as prose, so a
+        # blank line inside the code cuts it off.
+        $examples = Get-Section (Get-Page $Name) 'EXAMPLES'
+        foreach ($block in [regex]::Matches($examples, '(?s)```powershell\n(?<code>.*?)\n```')) {
+            $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseInput($block.Groups['code'].Value, [ref] $null, [ref] $errors)
+            @($errors).Count | Should -Be 0 -Because "the example in $Name's help must parse as written, without a blank line in it: $(@($errors | ForEach-Object Message) -join '; ')"
+        }
+    }
+}
+
 Describe 'Diagnostics pages' {
     It 'has an index that links every range page' {
         $ranges = @($Pages | Where-Object { $_ -like 'Diagnostics-BYL*' })
