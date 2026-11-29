@@ -7,7 +7,7 @@
     Bylaw's ADRs.
 
 .DESCRIPTION
-    Developer-only script that supports ADR-0041, ADR-0045 and ADR-0046. It is not part of the
+    Developer-only script that supports ADR-0004, ADR-0041 and ADR-0045. It is not part of the
     Bylaw module.
 
     Learn says a condition on a [*] field outside a count is true for an empty array. Bylaw also
