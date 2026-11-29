@@ -287,6 +287,16 @@ Describe 'Modify (ADR-0024)' {
             $result.Codes | Should -Not -Contain 'BYL3070'
         }
 
+        It 'counts a Require that checks the array with Count, and parameters used inside the value, as used' {
+            # Neither BYL3070 (no Require checks the field) nor BYL3029 (the parameter is never used).
+            $requirements = "Require 'r' { Count networkAcls.ipRules[*] | Must -BeGreaterThan 0 }"
+            $operation = "Field 'networkAcls.ipRules[*]' | Add @{ value = `"[parameters('allowedRange')]`"; action = 'Allow' }"
+            $result = Invoke-ModifyCompile -Extra "Parameter AllowedRange -Default '10.0.0.0/8'" -Requirements $requirements -Modify "Modify -Role 'Storage Account Contributor' -ConflictEffect Audit { $operation }"
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            $result.Codes | Should -Not -Contain 'BYL3070'
+            $result.Codes | Should -Not -Contain 'BYL3029'
+        }
+
         It 'reports a tag name parameter that is not a String' {
             $result = Invoke-ModifyCompile -Extra 'Parameter TagName -Type Integer' -Modify "Modify -Role 'Tag Contributor' { Tag (Param TagName) | AddOrReplace 'x' }"
             $result.Errors | Should -Contain 'BYL3034'
