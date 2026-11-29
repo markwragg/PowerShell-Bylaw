@@ -310,6 +310,10 @@ To be scheduled. The design is proposed in ADR-0044, to be revisited and accepte
 - Bicep emitter
 - YAML: output if a consumer needs it, and possibly reading YAML definitions in `ConvertTo-Bylaw`
 - VS Code syntax support and argument completers for `Field` driven by the enclosing `Resource` type
+- A provenance marker, when there's demand (ADR-0019, proposed). With `"provenance": true` in `bylaw.json`, the compiler writes a static `metadata.generatedBy: "bylaw"`, so generated definitions can be told apart in Azure. It is off by default, so adding it later changes no one's output. Before building it, its review needs to settle three things:
+  - Whether to add `metadata.source`. I'd leave it out, since it changes the output when a file moves (ADR-0009).
+  - `ConvertTo-Bylaw` and the comparison ignoring `generatedBy`, as they ignore EPAC's `deployedBy`.
+  - A README note that turning it on makes EPAC redeploy every definition once.
 - To consider after Milestone 4: an optional file name suffix, as a `bylaw.json` setting, writing `<name>.policy.json` and `<name>.initiative.json`. It would tell policies and initiatives apart in a shared output folder, let editors match plain JSON files to a schema by name, and limit the stale-output check to Bylaw's own files. A project would choose it once, because switching renames every output file.
 
 ## Definition of done for Milestone 1
