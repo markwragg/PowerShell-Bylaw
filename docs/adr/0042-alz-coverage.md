@@ -57,6 +57,10 @@ Added 2026-11-29. A status says whether a definition converts, not what it conve
 * The test compares each conversion with its committed files byte for byte, and fails on a committed file the conversion no longer writes. A change to `ConvertTo-Bylaw` or the language then shows in review as a diff of real policies.
 * They are derived from ALZ content, so they follow the same rules: they stay under `tests/Alz/`, covered by its notice, and are never shipped. `.gitattributes` marks them generated, so GitHub collapses them in diffs.
 
+### Keeping up with ALZ
+
+Added 2026-11-29. The copy stays pinned, and moving it stays a reviewed step, but nobody had to remember to check. A weekly workflow, `.github/workflows/alz-sync.yml`, runs `build/alz/Sync-AlzSnapshot.ps1`: when ALZ's latest commit differs from the pinned one, it pins the latest (which stops unless the licence is still MIT), updates the baseline, converted files and README totals, and opens one pull request, or updates the open one, from the `alz/sync` branch. The description lists the definitions added, removed and changed, and every status that changed, worse ones first, with a checklist: the licence, the converted files, the README. Nothing is merged automatically. A pull request opened with the workflow's token doesn't start other workflows, so it starts CI on the branch itself.
+
 ### Consequences
 
 * Good, because the decompiler and the language are measured against the definitions people most often migrate, and can't silently get worse.
