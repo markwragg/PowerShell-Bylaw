@@ -21,7 +21,9 @@ $script:BylawPositiveOperator = @{
 # Metadata Azure or EPAC adds to a deployed definition, which isn't part of its meaning.
 $script:BylawIgnoredMetadataKeys = @('deployedby', 'createdby', 'createdon', 'updatedby', 'updatedon')
 # String values whose case Azure ignores, by key.
-$script:BylawCaseInsensitiveKeys = @('mode', 'policytype', 'type', 'effect', 'name', 'evaluationdelay', 'existencescope', 'deploymentscope', 'conflicteffect', 'operation', 'actionnames', 'cascadebehaviors', 'defaultstate')
+# 'field' is the alias an Append detail or Modify operation changes: Azure ignores case in aliases,
+# as conditions' fields are compared below.
+$script:BylawCaseInsensitiveKeys = @('mode', 'policytype', 'type', 'field', 'effect', 'name', 'evaluationdelay', 'existencescope', 'deploymentscope', 'conflicteffect', 'operation', 'actionnames', 'cascadebehaviors', 'defaultstate')
 # The truth table's limit: 16 atoms is 65,536 assignments.
 $script:BylawTruthTableAtomLimit = 16
 
