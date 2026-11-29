@@ -25,8 +25,10 @@ Policy 'Audit-Tags-Mandatory' {
 
     Resource * {
 
-        Require 'tags is as required' {
-            Condition -Violation '{ "not": { "count": { "name": "tagcount", "value": "[parameters(''mandatoryTags'')]", "where": { "containsKey": "[current(''tagcount'')]", "field": "tags" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
+        Require 'tags are as required' {
+            Count -Value (Param MandatoryTags) -Name tagcount -Where {
+                Field tags | Must -ContainKey (Current tagcount)
+            } | Must -Be (Param MandatoryTags -Length)
         }
     }
 

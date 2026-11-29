@@ -304,6 +304,10 @@ function ConvertTo-BylawPositiveCondition {
             }
             return , $Condition
         }
+        $count = ConvertTo-BylawPositiveCount -Condition $Condition[$keys[0]]
+        if ($null -ne $count) {
+            return ConvertTo-BylawPositiveCondition -Condition $count -Snapshot $Snapshot -CountArrays $CountArrays
+        }
         $Condition[$keys[0]] = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays
         return , $Condition
     }
@@ -331,6 +335,31 @@ function ConvertTo-BylawPositiveCondition {
         }
     }
     , $Condition
+}
+
+function ConvertTo-BylawPositiveCount {
+    # The count condition under a not, with its comparison inverted, or $null. A count is a number
+    # and is never missing, so not(count equals n) is exactly count notEquals n: the not of a value
+    # count over a parameter's members, as in ALZ's mandatory-tag policies, is a Count piped to
+    # Must -Not -Be. The ordering operators are inverted only against a whole number, where the
+    # comparison (ADR-0041) reads both as a range; against an expression it doesn't fold them.
+    param([AllowNull()] [object] $Condition)
+
+    if ($Condition -isnot [System.Collections.IDictionary] -or @($Condition.Keys).Count -ne 2) {
+        return $null
+    }
+    $count = Get-BylawDictionaryValue -Dictionary $Condition -Key 'count'
+    $operatorKey = @($Condition.Keys) | Where-Object { [string] $_ -ne 'count' } | Select-Object -First 1
+    if ($count -isnot [System.Collections.IDictionary] -or $null -eq $operatorKey) {
+        return $null
+    }
+    $operator = [BylawOperator]::Canonical([string] $operatorKey)
+    $value = $Condition[$operatorKey]
+    $whole = $value -is [int] -or $value -is [long]
+    if ($operator -notin 'equals', 'notEquals', 'in', 'notIn' -and -not ($whole -and $operator -in 'greater', 'greaterOrEquals', 'less', 'lessOrEquals')) {
+        return $null
+    }
+    [ordered]@{ count = $count; (Get-BylawInverseOperator -Operator $operator) = $value }
 }
 
 function ConvertTo-BylawPositiveLeaf {
@@ -1350,10 +1379,10 @@ function Get-BylawSubjectSource {
     # What a Must statement tests: Field, Tag or Element for a field condition, or Param, Arm or
     # ResourceGroupTag for a value condition. Returns Kind, Text and IsElement, or $null when the
     # language can't name it.
-    param([Parameter(Mandatory)] [object] $Leaf, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias)
+    param([Parameter(Mandatory)] [object] $Leaf, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [bool] $InWhere = $false)
 
     if ($Leaf.Subject -eq 'value') {
-        $text = ConvertTo-BylawSourceValue -Value $Leaf.Target -Context $Context -InWhere $false -SubjectOnly
+        $text = ConvertTo-BylawSourceValue -Value $Leaf.Target -Context $Context -InWhere $InWhere -SubjectOnly
         if ($null -eq $text) {
             return $null
         }
@@ -1555,7 +1584,7 @@ function Get-BylawSelectionStatement {
     }
     $leaf = Get-BylawLeafCondition -Condition $Condition
     if ($null -ne $leaf) {
-        $subject = Get-BylawSubjectSource -Leaf $leaf -Context $Context -ArrayAlias $ArrayAlias
+        $subject = Get-BylawSubjectSource -Leaf $leaf -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere
         if ($null -ne $subject) {
             if ($leaf.Operator -eq 'exists') {
                 $exists = if ($leaf.Value -is [bool]) { $leaf.Value } elseif ([string] $leaf.Value -in 'true', 'false') { [bool]::Parse([string] $leaf.Value) } else { $null }
@@ -1637,6 +1666,13 @@ function Get-BylawRequirementDescription {
             }
         }
     }
+    # A resource group's tags, by name, or all of them when the name is a value such as Current.
+    foreach ($match in [regex]::Matches($text, "ResourceGroupTag (?:(?<name>[A-Za-z0-9_.-]+)|\()")) {
+        $name = if ($match.Groups['name'].Success) { "resource group tag $($match.Groups['name'].Value)" } else { 'resource group tags' }
+        if (-not ($fields | Where-Object { [string]::Equals($_, $name, [System.StringComparison]::OrdinalIgnoreCase) })) {
+            $fields.Add($name)
+        }
+    }
     if ($fields.Count -eq 0) {
         return "Requirement $Number"
     }
@@ -1644,7 +1680,8 @@ function Get-BylawRequirementDescription {
     if ($fields.Count -gt 3) {
         $shown += "$($fields.Count - 3) more"
     }
-    $verb = if ($fields.Count -eq 1) { 'is' } else { 'are' }
+    # 'tags' names every tag, so it takes 'are' like a list.
+    $verb = if ($fields.Count -eq 1 -and $fields[0] -notin 'tags', 'resource group tags') { 'is' } else { 'are' }
     "$(Join-BylawPhrase -Items $shown) $verb as required"
 }
 
@@ -1727,6 +1764,9 @@ function ConvertTo-BylawSourceValue {
         }
         if ($Value -match "^\[resourceGroup\(\)\.tags\[parameters\('([^']+)'\)\]\]$" -and $Context.ParameterMap.ContainsKey($Matches[1])) {
             return "(ResourceGroupTag (Param $($Context.ParameterMap[$Matches[1]])))"
+        }
+        if ($InWhere -and $Value -match "^\[resourceGroup\(\)\.tags\[current\('([A-Za-z0-9]+)'\)\]\]$") {
+            return "(ResourceGroupTag (Current $($Matches[1])))"
         }
         if ($InWhere -and $Value -match "^\[current\('([A-Za-z0-9]+)'\)\]$") {
             return "(Current $($Matches[1]))"

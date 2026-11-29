@@ -25,12 +25,16 @@ Policy 'Audit-Tags-Mandatory-Rg' {
 
     Resource 'Microsoft.Resources/subscriptions/resourceGroups' {
 
-        Require 'tags is as required' {
-            Condition -Violation '{ "not": { "count": { "name": "tagcount", "value": "[parameters(''mandatoryTags'')]", "where": { "containsKey": "[current(''tagcount'')]", "field": "tags" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
+        Require 'tags are as required' {
+            Count -Value (Param MandatoryTags) -Name tagcount -Where {
+                Field tags | Must -ContainKey (Current tagcount)
+            } | Must -Be (Param MandatoryTags -Length)
         }
 
-        Require 'Requirement 2' {
-            Condition -Violation '{ "not": { "count": { "name": "tagnullcount", "value": "[parameters(''mandatoryTags'')]", "where": { "notMatch": "", "value": "[resourceGroup().tags[current(''tagnullcount'')]]" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
+        Require 'resource group tags are as required' {
+            Count -Value (Param MandatoryTags) -Name tagnullcount -Where {
+                ResourceGroupTag (Current tagnullcount) | Must -Not -MatchCase ''
+            } | Must -Be (Param MandatoryTags -Length)
         }
     }
 
