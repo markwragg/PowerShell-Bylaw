@@ -1,0 +1,84 @@
+name: Data refresh
+
+# Weekly, and by hand from the Actions tab: refresh the bundled built-in role map and alias snapshot
+# from Azure, and when they have changed, open (or update) one pull request for a person to review
+# (ADR-0046). Nothing is merged automatically.
+#
+# It signs in to the maintainer's sandbox by OIDC: an Entra app with a federated credential for
+# this repository's main branch only, and Reader on the sandbox subscription. No password or client
+# secret exists; the three IDs are repository secrets, masked in logs. Schedules and manual runs
+# start from main, so both match the credential.
+on:
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  id-token: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh roles and aliases
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: data/refresh
+      # Az's notices of changes in its next major version; the refresh reads only names and IDs.
+      SuppressAzurePowerShellBreakingChangeWarnings: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to the sandbox (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          enable-AzPSSession: true
+
+      - name: Refresh the data
+        id: refresh
+        shell: pwsh
+        env:
+          # Checked against the generated files, which must not contain them.
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: ./build/data/Sync-BylawData.ps1
+
+      - name: Open or update the pull request
+        if: steps.refresh.outputs.changed == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $summary = '${{ steps.refresh.outputs.summary }}'
+          $date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c $env:BRANCH
+          git add src/Data tests/Alz README.md
+          git commit -m "Refresh the bundled roles and aliases ($date): $summary"
+          # One branch, replaced each run, so there is only ever one refresh pull request open.
+          git push --force origin "HEAD:refs/heads/$env:BRANCH"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $title = "Refresh the bundled roles and aliases ($date)"
+          $open = gh pr list --head $env:BRANCH --state open --json number --jq '.[0].number'
+          if ($open) {
+            gh pr edit $open --title $title --body-file out/data-refresh.md
+          }
+          else {
+            gh pr create --base main --head $env:BRANCH --title $title --body-file out/data-refresh.md
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # A pull request opened with the workflow token doesn't start other workflows, so start
+          # CI on the branch; its checks show on the pull request.
+          gh workflow run ci.yml --ref $env:BRANCH
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
