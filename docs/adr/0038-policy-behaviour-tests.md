@@ -72,6 +72,8 @@ Describe 'nsg-inbound-ports-deny' {
 
 Reading a field from a resource needs each alias's path in the resource JSON, such as `properties.minimumTlsVersion` for `Microsoft.Storage/storageAccounts/minimumTlsVersion`. The alias snapshot stores alias names and flags, not paths. `Update-BylawAliasCache` will also store each alias's default path from `Get-AzPolicyAlias`, in snapshot schema version 2, and the bundled snapshot will be regenerated. A path that differs by API version uses the default path, as Azure does for resources without an explicit version. An alias with no path in the snapshot makes the result inconclusive.
 
+The same mapping is already used by [azure-policy-evaluator](https://github.com/JanneMattila/azure-policy-evaluator) (MIT), checked 2026-11-30: its generator script takes `DefaultPath` for each alias from `Get-AzPolicyAlias -ListAvailable` and skips aliases without one, giving about 65,000 aliases, an 11 MB CSV or 0.56 MB gzipped. That gives an idea of how much the snapshot will grow. It ignores version-specific paths, as planned here. Unlike the plan here, an alias it can't find is read as a raw JSON path, which finds nothing, so the field counts as missing instead of making the result inconclusive.
+
 ### Keeping it honest
 
 * A conformance suite of example resources and expected results, one case per operator, missing-field case, count form and expression, runs with the unit tests.
@@ -105,6 +107,7 @@ The conformance suite passes, and its expected results match a recorded sandbox 
 
 * Good, because someone else maintains the semantics.
 * Bad, because the nearest candidate, PSRule for Azure, converts policy assignments into its own rules in a preview feature, so it would need assignments rather than definitions, cover what its converter supports, and add a dependency whose results Bylaw can't explain in a trace. This should be checked again before work starts.
+* Bad, because the other candidate, [azure-policy-evaluator](https://github.com/JanneMattila/azure-policy-evaluator) (`ape`), checked 2026-11-30, gives wrong answers where this ADR needs "inconclusive". A missing property makes every condition false, whatever the operator, where Azure makes `notEquals` and `exists: false` true (ADR-0004). A `[*]` field outside a `count` holds when any element matches, where Azure needs every element to (ADR-0041). Of the template functions, only `parameters()` is implemented, and only string, int and bool values are compared. It is also a .NET 9 CLI with no releases or library API, which Bylaw would have to ship per platform and whose console output it would have to parse. Its README calls it experimental, and its last commit was in January 2025. Its alias-path approach matches this ADR's (see Alias paths). Its samples could seed conformance cases, but their expected results would still need a sandbox run.
 
 ## Later
 
