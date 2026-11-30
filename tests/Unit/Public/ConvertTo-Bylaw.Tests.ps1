@@ -30,7 +30,7 @@ BeforeAll {
         'resource-group-tag'     = Format-TestDefinition -Name 'resource-group-tag' -If "{ ""field"": ""tags['CostCenter']"", ""notEquals"": ""[resourceGroup().tags['CostCenter']]"" }"
         'json-name'              = Format-TestDefinition -Name 'json-name' -Parameters '"VMSku": { "type": "String", "defaultValue": "Standard_D2s_v5" }' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""[parameters('VMSku')]"" }"
         'effect-parameter'       = Format-TestDefinition -Name 'effect-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Audit", "Disabled" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" }"
-        'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""like"": ""TLS1_*"" }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""equals"": true } ] } }"
+        'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""greater"": ""TLS1_0"" } }"
         'not-field'              = Format-TestDefinition -Name 'not-field' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""equals"": ""TLS1_2"" } }"
         'not-negated'            = Format-TestDefinition -Name 'not-negated' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""notLike"": ""TLS1_*"" } }"
         'not-exists'             = Format-TestDefinition -Name 'not-exists' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true } }"
@@ -38,6 +38,8 @@ BeforeAll {
         'not-array'              = Format-TestDefinition -Name 'not-array' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } }"
         'not-array-element'      = Format-TestDefinition -Name 'not-array-element' -Type "$nsg/securityRules" -If "{ ""not"": { ""field"": ""$nsg/securityRules/destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
         'not-array-nested'       = Format-TestDefinition -Name 'not-array-nested' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
+        'not-any-group'          = Format-TestDefinition -Name 'not-any-group' -If "{ ""not"": { ""anyOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""equals"": ""TLS1_2"" }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""equals"": true } ] } }"
+        'not-all-group'          = Format-TestDefinition -Name 'not-all-group' -If "{ ""not"": { ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""equals"": ""TLS1_2"" }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""equals"": true } ] } }"
         'current-element'        = Format-TestDefinition -Name 'current-element' -Type $nsg -Parameters '"allowed": { "type": "Array", "defaultValue": [] }' -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""value"": ""[current('$nsg/securityRules[*]')]"", ""notIn"": ""[parameters('allowed')]"" } }, ""greater"": 0 }"
         'current-in-value-count' = Format-TestDefinition -Name 'current-in-value-count' -Type $nsg -Parameters '"allowed": { "type": "Array", "defaultValue": [] }' -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""count"": { ""value"": ""[parameters('allowed')]"", ""name"": ""item"", ""where"": { ""value"": ""[current('$nsg/securityRules[*]')]"", ""equals"": ""[current('item')]"" } }, ""greater"": 0 } }, ""greater"": 0 }"
         'current-other-spelling' = Format-TestDefinition -Name 'current-other-spelling' -Type $nsg -Parameters '"allowed": { "type": "Array", "defaultValue": [] }' -If "{ ""count"": { ""field"": ""$nsg/SecurityRules[*]"", ""where"": { ""value"": ""[current('$nsg/SecurityRules[*]')]"", ""notIn"": ""[parameters('allowed')]"" } }, ""greater"": 0 }"
@@ -311,7 +313,7 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'not-array-nested'; Expected = "Each 'securityRules[*]' {*Each 'destinationPortRanges[*]' {*Element | Must -Not -Be '*'*}*}" }
             @{ Case = 'not-array-in-count'; Expected = "Each 'securityRules[*]' {*Each 'destinationPortRanges[*]' {*Element | Must -Not -Be '*'*}*}" }
             # a[*] equals is false on a missing array, so the array must exist (ADR-0041 step 6).
-            @{ Case = 'array-equals'; Expected = "When {*Field securityRules | Must -Exist*}*Count 'securityRules[*]' -Where {*Field direction | Must -Not -Be 'Inbound'*} | Must -Not -Be 0" }
+            @{ Case = 'array-equals'; Expected = "Require *AnyOf {*Field securityRules | Must -Not -Exist*Count 'securityRules[*]' -Where {*Field direction | Must -Not -Be 'Inbound'*} | Must -Not -Be 0*}*" }
             @{ Case = 'array-not-equals'; Expected = "Count 'securityRules[*]' -Where {*Field direction | Must -Be 'Inbound'*} | Must -Not -Be 0" }
             @{ Case = 'array-in-count'; Expected = "Each 'securityRules[*]' {*AnyOf {*Field destinationPortRanges | Must -Not -Exist*Count 'destinationPortRanges[*]' -Where {*Element | Must -Not -Be '*'*} | Must -Not -Be 0*}*}" }
         ) {
@@ -339,6 +341,16 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLike '*Condition -Violation ''{ "not": { "count": *'
         }
 
+        It 'writes a not around a group by De Morgan''s laws, keeping it one Require: <Case>' -ForEach @(
+            # not(anyOf[ a, b ]), the violation, is allOf[ not a, not b ]: compliant when either holds.
+            @{ Case = 'not-any-group'; Expected = "Require *AnyOf {*Field minimumTlsVersion | Must -Be 'TLS1_2'*Field supportsHttpsTrafficOnly | Must -Be `$true*}" }
+            # not(allOf[ a, b ]) is anyOf[ not a, not b ]: at the top, a Require for each.
+            @{ Case = 'not-all-group'; Expected = "Require 'minimumTlsVersion is TLS1_2' {*}*Require 'supportsHttpsTrafficOnly is true' {*}" }
+        ) {
+            $result = $Results[$Case]
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*$Expected*"
+        }
         It 'writes current() of a field count''s own array as Current, and other uses with Arm: <Case>' -ForEach @(
             @{ Case = 'current-element'; Expected = 'Current | Must -Not -BeIn (Param Allowed)' }
             # Inside a value count, Current with no name is the member, so the field count's element is Arm.

@@ -62,9 +62,10 @@ function ConvertTo-BylawPolicySource {
         # A copy, with what Azure reads the same way written one way, so the input isn't changed.
         $rule = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $rule)
         Repair-BylawDecompileCondition -Value $rule
-        # The conditions, not the deployment template, with not around a single field taken out.
+        # The existence condition, not the deployment template, in forms the language can write. The
+        # if condition is rewritten after it is split into conjuncts, below.
         $details = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $rule -Key 'then') -Key 'details'
-        foreach ($owner in @(@($rule, 'if'), @($details, 'existenceCondition'))) {
+        foreach ($owner in @(, @($details, 'existenceCondition'))) {
             if ($owner[0] -isnot [System.Collections.IDictionary]) {
                 continue
             }
@@ -173,6 +174,11 @@ function ConvertTo-BylawPolicySource {
             $type = [string] (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'equals')
             $null = $conjuncts.Remove($conjunct)
         }
+    }
+    # Each conjunct in forms the language can write, after the split, so a rewrite that makes a
+    # group, such as not(anyOf[ ... ]) becoming allOf[ ... ], stays one conjunct, as in the input.
+    for ($i = 0; $i -lt $conjuncts.Count; $i++) {
+        $conjuncts[$i] = ConvertTo-BylawPositiveCondition -Condition $conjuncts[$i] -Snapshot $Snapshot
     }
     if ($type) {
         # The type keeps the input's spelling, as the compiler keeps the author's (ADR-0008).
@@ -308,6 +314,14 @@ function ConvertTo-BylawPositiveCondition {
         if ($null -ne $count) {
             return ConvertTo-BylawPositiveCondition -Condition $count -Snapshot $Snapshot -CountArrays $CountArrays
         }
+        # not(anyOf[ a, b ]) is allOf[ not a, not b ], and not(allOf[ ... ]) anyOf of the nots, by De
+        # Morgan's laws; each not is then rewritten as the rules above allow. A child they can't
+        # rewrite keeps its not, which is still exact, so a not around a group never needs
+        # Condition on its own account (ADR-0045).
+        $group = ConvertTo-BylawNegatedGroup -Condition $Condition[$keys[0]]
+        if ($null -ne $group) {
+            return ConvertTo-BylawPositiveCondition -Condition $group -Snapshot $Snapshot -CountArrays $CountArrays
+        }
         $Condition[$keys[0]] = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays
         return , $Condition
     }
@@ -335,6 +349,23 @@ function ConvertTo-BylawPositiveCondition {
         }
     }
     , $Condition
+}
+
+function ConvertTo-BylawNegatedGroup {
+    # The group under a not with De Morgan's laws applied, or $null when it isn't a group: the other
+    # group kind, with not around each child, so not(anyOf[ a, b ]) is allOf[ not(a), not(b) ].
+    param([AllowNull()] [object] $Condition)
+
+    if ($Condition -isnot [System.Collections.IDictionary] -or @($Condition.Keys).Count -ne 1) {
+        return $null
+    }
+    $kind = [string] @($Condition.Keys)[0]
+    $children = $Condition[$kind]
+    if ($kind -notin 'allOf', 'anyOf' -or $children -isnot [System.Collections.IList]) {
+        return $null
+    }
+    $other = if ($kind -eq 'anyOf') { 'allOf' } else { 'anyOf' }
+    [ordered]@{ $other = @(foreach ($child in $children) { [ordered]@{ not = $child } }) }
 }
 
 function ConvertTo-BylawPositiveCount {
