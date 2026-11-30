@@ -192,6 +192,7 @@ function Get-BylawExistenceCondition {
 
 function Remove-BylawEmptyDisplayText {
     # Removes a comparable dictionary's displayname and description when they are empty strings.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Changes an in-memory copy made for the comparison only.')]
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Dictionary)
 
     foreach ($key in 'displayname', 'description') {
