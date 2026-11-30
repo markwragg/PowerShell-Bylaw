@@ -67,14 +67,14 @@ Describe 'README' {
         $readme = [System.IO.File]::ReadAllText((Join-Path $repoRoot 'README.md'))
         $script:readmePowerShell = @([regex]::Matches($readme, '(?ms)^```powershell\n(.*?)^```') | ForEach-Object { $_.Groups[1].Value })
         $script:readmeJson = @([regex]::Matches($readme, '(?ms)^```json\n(.*?)^```') | ForEach-Object { $_.Groups[1].Value })
-        $script:storageSource = [System.IO.File]::ReadAllText((Join-Path $repoRoot 'examples/storage/public-network-access.bylaw.ps1'))
+        $script:storageSource = [System.IO.File]::ReadAllText((Join-Path $repoRoot 'examples/storage/storage-deny-public-network-access.bylaw.ps1'))
         $script:storageGolden = [System.IO.File]::ReadAllText((Join-Path $repoRoot 'examples/storage/storage-deny-public-network-access.json'))
     }
 
     It 'shows the storage example exactly as it is in examples/' {
         $block = @($readmePowerShell | Where-Object { $_ -match "^Policy 'storage-deny-public-network-access'" })
         $block.Count | Should -Be 1
-        $storageSource.Contains($block[0]) | Should -BeTrue -Because 'the before and after in README.md must match examples/storage/public-network-access.bylaw.ps1'
+        $storageSource.Contains($block[0]) | Should -BeTrue -Because 'the before and after in README.md must match examples/storage/storage-deny-public-network-access.bylaw.ps1'
     }
 
     It 'shows the storage output exactly as the golden file' {
@@ -102,7 +102,7 @@ Describe 'README' {
         $readmeRule = ("{$($shown[0])}" | ConvertFrom-Json -AsHashtable)['policyRule'] | ConvertTo-Json -Depth 50 -Compress
         & $toRule $compiled.Json | Should -BeExactly $readmeRule -Because 'the JSON in README.md must be what its Modify example compiles to'
         $golden = [System.IO.File]::ReadAllText((Join-Path $repoRoot 'examples/tags/tags-inherit-from-resource-group.json'))
-        & $toRule $golden | Should -BeExactly $readmeRule -Because 'the README example must have the same rule as examples/tags/inherit-tag.bylaw.ps1'
+        & $toRule $golden | Should -BeExactly $readmeRule -Because 'the README example must have the same rule as examples/tags/tags-inherit-from-resource-group.bylaw.ps1'
     }
 }
 
