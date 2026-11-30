@@ -242,6 +242,23 @@ Describe 'Compare-BylawDefinition' {
             (Compare-TestDefinition -Left $left -Right $left.Replace('"displayName": "I",', '"displayName": "I", "parameters": { },')).Result | Should -Be 'Equivalent'
         }
 
+        It 'treats an empty <Case> as none, as the portal shows nothing for either' -ForEach @(
+            @{ Case = 'description'; Empty = '"displayName": "I", "description": "",'; None = '"displayName": "I",' }
+            @{ Case = 'parameter display name'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "" } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String" } },' }
+            @{ Case = 'parameter description'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "X", "description": "" } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "X" } } },' }
+            @{ Case = 'parameter metadata'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String" } },' }
+        ) {
+            $members = '"policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ]'
+            (Compare-TestDefinition -Left "{ ""properties"": { $Empty $members } }" -Right "{ ""properties"": { $None $members } }").Result | Should -Be 'Equivalent'
+        }
+
+        It 'still compares a description that isn''t empty, and a parameter''s other metadata' {
+            $members = '"policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ]'
+            (Compare-TestDefinition -Left "{ ""properties"": { ""displayName"": ""I"", ""description"": "" "", $members } }" -Right "{ ""properties"": { ""displayName"": ""I"", $members } }").Result | Should -Be 'Different'
+            $withStrongType = '"parameters": { "x": { "type": "String", "metadata": { "description": "", "strongType": "location" } } },'
+            (Compare-TestDefinition -Left "{ ""properties"": { ""displayName"": ""I"", $withStrongType $members } }" -Right "{ ""properties"": { ""displayName"": ""I"", ""parameters"": { ""x"": { ""type"": ""String"" } }, $members } }").Result | Should -Be 'Different'
+        }
+
         It 'treats a member''s empty groupNames and parameters as none, as ALZ writes them' {
             $left = '{ "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ] } }'
             $right = $left.Replace('"policyDefinitionName": "a"', '"policyDefinitionName": "a", "groupNames": [], "parameters": {}')

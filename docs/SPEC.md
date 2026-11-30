@@ -295,6 +295,7 @@ Before 1.0. The wiki (ADR-0037) describes `main`, not the installed version. The
 - The README is split into guide pages: writing policies, missing fields, effects, initiatives, ConvertTo-Bylaw and testing. The README keeps the overview, install and quick start, and links to the site.
 - Diagnostic links (`[BylawDiagnostic]::WikiUrl`, ADR-0037) point at the site's page for the installed version, so a message always matches the docs it links to.
 - The wiki keeps being published from the same pages, describing `main`, so the links in earlier releases lead to current content. Its Home page and sidebar point to the site for the docs of each version.
+- A conversion gallery: real policy definitions (Azure built-ins, or a pinned subset, and ALZ) shown beside the bylaw `ConvertTo-Bylaw` writes for them, with a diff, search, and filters such as effect and category. The site build generates it in GitHub Actions, decompiling each policy and compiling the result back to check the round trip, so it's static pages on GitHub Pages with no server. It shows how Bylaw reads real policy without installing the module. A live convert-it-yourself page was considered and set aside: Bylaw is PowerShell, so it can't run in the browser, and compiling pasted bylaw on a server would run arbitrary script.
 
 ### Future milestone: policy behaviour tests (not yet numbered)
 
