@@ -519,7 +519,7 @@ Describe 'ConvertTo-Bylaw' {
             $results[0].Status | Should -Be 'Converted'
             $skipped = @($verbose | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] -and $_.Message -like 'Skipped:*' })
             $skipped.Count | Should -Be 2
-            ($skipped.Message -join "`n") | Should -BeLike "*azurepolicy.parameters.json, which is only a policy's parameters*azurepolicy.rules.json, which is only a policy's rule*"
+            ($skipped.Message -join "`n") | Should -BeLike "*azurepolicy.parameters.json, which is only a definition's parameters*azurepolicy.rules.json, which is only a policy's rule*"
         }
 
         It 'skips them when piped from Get-ChildItem, which is a search too' {
@@ -532,12 +532,49 @@ Describe 'ConvertTo-Bylaw' {
 
         It 'reports a rule or parameters file named with -Path as BYL6001, saying to convert the definition' {
             $folder = Join-Path $TestDrive 'community/storage-tls'
-            foreach ($case in @{ File = 'azurepolicy.rules.json'; Part = 'rule' }, @{ File = 'azurepolicy.parameters.json'; Part = 'parameters' }) {
+            foreach ($case in @{ File = 'azurepolicy.rules.json'; Part = "a policy's rule" }, @{ File = 'azurepolicy.parameters.json'; Part = "a definition's parameters" }) {
                 $result = ConvertTo-Bylaw -Path (Join-Path $folder $case.File) -PassThru -ErrorAction SilentlyContinue
                 $result.Status | Should -Be 'Failed'
                 $result.Diagnostics.Code | Should -Be 'BYL6001'
-                $result.Diagnostics.Message | Should -BeLike "*only a policy's $($case.Part)*Convert the full definition*azurepolicy.json*"
+                $result.Diagnostics.Message | Should -BeLike "*only $($case.Part)*Convert the full definition*azurepolicy.json*"
             }
+        }
+
+        It 'skips the members, groups and parameters files beside an initiative in a folder, as Community-Policy has' {
+            $folder = Join-Path $TestDrive 'community-sets/billing-tags'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $members = '[ { "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1e30110a-5ceb-460c-a204-c1c3969c6d62", "parameters": { "tagName": { "value": "costCenter" } }, "groupNames": [ "Tags" ] }, { "policyDefinitionReferenceId": "owner", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1e30110a-5ceb-460c-a204-c1c3969c6d62", "parameters": { "tagName": { "value": "owner" } } } ]'
+            $groups = '[ { "name": "Tags", "category": "Tagging", "displayName": "Tags" } ]'
+            $parameters = '{ "costCenterValue": { "type": "String", "metadata": { "displayName": "Cost center" } } }'
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicyset.definitions.json'), $members)
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicyset.groups.json'), $groups)
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicyset.parameters.json'), $parameters)
+            # A list of one member is a fragment too.
+            [System.IO.File]::WriteAllText((Join-Path $folder 'one.definitions.json'), "[ $($members.Substring(1, $members.IndexOf(' }, {') + 3)) ]")
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicyset.json'), "{ ""name"": ""billing-tags"", ""properties"": { ""displayName"": ""Billing tags"", ""parameters"": $parameters, ""policyDefinitions"": $members, ""policyDefinitionGroups"": $groups } }")
+
+            $errors = $null
+            $verbose = ConvertTo-Bylaw -Path (Split-Path $folder) -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue -Verbose 4>&1
+            $results = @($verbose | Where-Object { $_ -isnot [System.Management.Automation.VerboseRecord] })
+            $errors | Should -BeNullOrEmpty
+            $results.Name | Should -Be @('billing-tags')
+            $results[0].Status | Should -Be 'Converted' -Because (($results[0].Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $skipped = @($verbose | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] -and $_.Message -like 'Skipped:*' } | ForEach-Object Message)
+            $skipped.Count | Should -Be 4
+            ($skipped -join "`n") | Should -BeLike "*azurepolicyset.definitions.json, which is only an initiative's members (policyDefinitions)*azurepolicyset.groups.json, which is only an initiative's groups (policyDefinitionGroups)*azurepolicyset.parameters.json, which is only a definition's parameters*one.definitions.json, which is only an initiative's members*"
+
+            $result = ConvertTo-Bylaw -Path (Join-Path $folder 'azurepolicyset.groups.json') -PassThru -ErrorAction SilentlyContinue
+            $result.Diagnostics.Code | Should -Be 'BYL6001'
+            $result.Diagnostics.Message | Should -BeLike "*only an initiative's groups*azurepolicyset.groups.json*Convert the full definition*azurepolicyset.json beside it*"
+        }
+
+        It 'still reports a list that isn''t members or groups as BYL6001, not an object' -ForEach @(
+            @{ Json = '[ 1, 2 ]' }
+            @{ Json = '[ { "policyDefinitionId": "/providers/x" }, { "name": "Tags", "displayName": "Tags" } ]' }
+            @{ Json = '[ { "policyDefinitionId": "/providers/x", "unknown": true } ]' }
+        ) {
+            $result = $Json | ConvertTo-Bylaw -ErrorAction SilentlyContinue
+            $result.Diagnostics.Message | Should -BeLike '*it must be a JSON object*'
         }
 
         It 'skips deployment templates found in a search, and reports one named with -Path as BYL6001' {
