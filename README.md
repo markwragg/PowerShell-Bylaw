@@ -100,6 +100,10 @@ Compile everything under `policies`:
 Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions
 ```
 
+```text
+Built 1 policy from policies into Definitions/policyDefinitions: 1 written, 0 unchanged, in 1.2s.
+```
+
 This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule denies storage accounts whose `minimumTlsVersion` is anything other than `TLS1_2`, including accounts that don't set it:
 
 ```json
@@ -163,12 +167,13 @@ If something is wrong, the build fails, writes nothing, and reports every error 
 
 ```text
 Build failed with 1 error:
-policies/storage-tls.bylaw.ps1:12 [Field] BYL2001: Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
-More about this code:
-  BYL2001: https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2001
+
+policies/storage-tls.bylaw.ps1:12 [Field] BYL2001
+  Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
+  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2001
 ```
 
-A warning ends with its link, as `See https://...`. The wiki describes `main`, which can be a little ahead of the version you have installed.
+Warnings look the same, one block each. Files are shown relative to the current folder. The blocks, and the line a build ends with, go to the host, out of the pipeline: `-InformationAction Ignore` hides them, and the error and `-PassThru`'s results are what scripts read. The wiki describes `main`, which can be a little ahead of the version you have installed.
 
 EPAC is the default format, to return just name, properties use `-Format PlainJson`:
 
