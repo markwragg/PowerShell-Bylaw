@@ -54,7 +54,22 @@ function Compare-BylawDefinition {
     $leftRest = ConvertTo-BylawComparableValue -Value $left.Properties -Exclude $special
     $rightRest = ConvertTo-BylawComparableValue -Value $right.Properties -Exclude $special
     # No parameters and an empty parameters object are the same; EPAC output always writes one.
+    # An empty displayName or description is the same as none, as the portal shows nothing for
+    # either, and so is a parameter's empty metadata: Bylaw writes neither (ADR-0041).
     foreach ($rest in $leftRest, $rightRest) {
+        Remove-BylawEmptyDisplayText -Dictionary $rest
+        $parameters = $rest['parameters']
+        if ($parameters -is [System.Collections.IDictionary]) {
+            foreach ($parameter in @($parameters.Values | Where-Object { $_ -is [System.Collections.IDictionary] })) {
+                $metadata = $parameter['metadata']
+                if ($metadata -is [System.Collections.IDictionary]) {
+                    Remove-BylawEmptyDisplayText -Dictionary $metadata
+                    if ($metadata.Count -eq 0) {
+                        $parameter.Remove('metadata')
+                    }
+                }
+            }
+        }
         if ($rest.Contains('parameters') -and $rest['parameters'] -is [System.Collections.IDictionary] -and @($rest['parameters'].Keys).Count -eq 0) {
             $rest.Remove('parameters')
         }
@@ -173,6 +188,17 @@ function Get-BylawExistenceCondition {
 
     $details = Get-BylawDictionaryValue -Dictionary $Then -Key 'details'
     Get-BylawDictionaryValue -Dictionary $details -Key 'existenceCondition'
+}
+
+function Remove-BylawEmptyDisplayText {
+    # Removes a comparable dictionary's displayname and description when they are empty strings.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Dictionary)
+
+    foreach ($key in 'displayname', 'description') {
+        if ($Dictionary.Contains($key) -and $Dictionary[$key] -is [string] -and $Dictionary[$key].Length -eq 0) {
+            $Dictionary.Remove($key)
+        }
+    }
 }
 
 function ConvertTo-BylawComparableValue {

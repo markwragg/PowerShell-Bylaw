@@ -30,7 +30,7 @@ Chosen option: "A normal form, then a truth table over the conditions as proposi
 ### What is compared
 
 * **The rule:** `if` by meaning, as below; `then` exactly, after normalising (key order, effect names' case, role definition IDs as GUIDs, and ARM expressions with insignificant whitespace removed).
-* **Everything else** exactly, after normalising key order and the documented case-insensitivity: `mode`, `displayName`, `description`, `metadata` (ignoring `deployedBy`), and `parameters`, with type names' case and the generated metadata that Bylaw adds. An initiative's members are compared as a set by reference ID, with their parameters and groups.
+* **Everything else** exactly, after normalising key order and the documented case-insensitivity: `mode`, `displayName`, `description`, `metadata` (ignoring `deployedBy`), and `parameters`, with type names' case and the generated metadata that Bylaw adds. An empty `displayName` or `description`, at the top or in a parameter's metadata, is the same as none, and so is a parameter's empty `metadata`, since the portal shows nothing for either and Bylaw writes neither (added 2026-11-30, for Azure Community Policy's NZISM initiative, which has a parameter with `"description": ""`). An initiative's members are compared as a set by reference ID, with their parameters and groups.
 
 ### The normal form
 
