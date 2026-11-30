@@ -3,14 +3,19 @@
 # Invoke-BylawFileInRunspace runs in the caller. For each file it creates a fresh runspace, imports
 # Bylaw there, runs the file by path, and calls Invoke-BylawFileCompile in that runspace's copy of
 # the module. Several files can compile at once, each in its own runspace; results are returned
-# in file order, so output doesn't depend on which finishes first.
+# in file order, so output doesn't depend on which finishes first. With -ReuseRunspace, for files
+# Bylaw wrote itself, each runspace imports Bylaw once and compiles one file after another.
 # Only plain data crosses back: each runspace defines its own copy of Bylaw's classes (ADR-0006).
 
 # Runs in the new runspace. The file is invoked from outside the module, as an author would run it.
+# A reused runspace already has Bylaw, imported by this script for an earlier file.
 $script:BylawFileRunnerScript = @'
 param($ModuleManifest, $File, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope)
 Set-Location -LiteralPath ([System.IO.Path]::GetDirectoryName($File))
-$module = Import-Module -Name $ModuleManifest -PassThru -Force -ErrorAction Stop
+$module = Get-Module -Name Bylaw
+if (-not $module) {
+    $module = Import-Module -Name $ModuleManifest -PassThru -Force -ErrorAction Stop
+}
 & $module { Reset-BylawFrontEnd }
 $thrown = $null
 try {
@@ -34,9 +39,13 @@ function Get-BylawDefaultThrottleLimit {
 }
 
 function Invoke-BylawFileInRunspace {
-    # Compiles files, each in its own fresh runspace, up to ThrottleLimit at once. Runspaces are
-    # never reused (ADR-0014). Returns one result per file, in the order of -File: the plain result
-    # of Invoke-BylawFileCompile, with diagnostics converted back to BylawDiagnostic.
+    # Compiles files, each in its own fresh runspace, up to ThrottleLimit at once (ADR-0014).
+    # Returns one result per file, in the order of -File: the plain result of
+    # Invoke-BylawFileCompile, with diagnostics converted back to BylawDiagnostic.
+    #
+    # -ReuseRunspace keeps each runspace for the next file, so Bylaw is imported once per runspace
+    # rather than once per file. Only for files Bylaw wrote itself, such as ConvertTo-Bylaw's proof:
+    # an author's file could leave state behind for the next one (ADR-0014).
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param(
@@ -53,7 +62,8 @@ function Invoke-BylawFileInRunspace {
         [string] $Activity = 'Compiling',
         [int] $Offset = 0,
         [int] $Total = 0,
-        [string] $Noun = 'files'
+        [string] $Noun = 'files',
+        [switch] $ReuseRunspace
     )
 
     if ($Total -lt $Offset + $File.Count) {
@@ -66,11 +76,14 @@ function Invoke-BylawFileInRunspace {
     $executionPolicy = if ($IsWindows) { Get-ExecutionPolicy } else { $null }
     $results = [object[]]::new($File.Count)
     $running = [System.Collections.Generic.List[object]]::new()
+    # Runspaces waiting for their next file, with -ReuseRunspace.
+    $idle = [System.Collections.Generic.Stack[object]]::new()
     $next = 0
     try {
         while ($next -lt $File.Count -or $running.Count -gt 0) {
             while ($running.Count -lt $ThrottleLimit -and $next -lt $File.Count) {
-                $running.Add((Start-BylawFileJob -Index $next -File $File[$next] -Manifest $manifest -ExecutionPolicy $executionPolicy -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope))
+                $reused = if ($idle.Count -gt 0) { $idle.Pop() } else { $null }
+                $running.Add((Start-BylawFileJob -Index $next -File $File[$next] -Manifest $manifest -ExecutionPolicy $executionPolicy -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -Runspace $reused))
                 $next++
             }
             # Wait in short slices so Ctrl+C can stop the build.
@@ -81,17 +94,29 @@ function Invoke-BylawFileInRunspace {
             }
             $job = $running[$done]
             $running.RemoveAt($done)
-            $results[$job.Index] = Complete-BylawFileJob -Job $job
+            $keep = $ReuseRunspace -and $next -lt $File.Count
+            $results[$job.Index] = Complete-BylawFileJob -Job $job -KeepRunspace:$keep
+            if ($keep) {
+                if ($job.Runspace.RunspaceStateInfo.State -eq [System.Management.Automation.Runspaces.RunspaceState]::Opened) {
+                    $idle.Push($job.Runspace)
+                }
+                else {
+                    $job.Runspace.Dispose()
+                }
+            }
             $finished++
             Write-BylawProgress -Activity $Activity -Done $finished -Total $Total -Noun $Noun
         }
     }
     finally {
-        # Only reached with jobs still running when the build is stopped.
+        # Jobs are still running only when the build is stopped.
         foreach ($job in $running) {
             $job.Shell.Stop()
             $job.Shell.Dispose()
             $job.Runspace.Dispose()
+        }
+        foreach ($runspace in $idle) {
+            $runspace.Dispose()
         }
     }
     foreach ($result in $results) {
@@ -126,17 +151,24 @@ function Start-BylawFileJob {
         [Parameter(Mandatory)] [hashtable] $RoleData,
         [bool] $AllowUnknownAlias,
         [string] $Format,
-        [string] $DefinitionScope
+        [string] $DefinitionScope,
+        # With -ReuseRunspace, an open runspace that compiled an earlier file; otherwise a new one.
+        [AllowNull()] [System.Management.Automation.Runspaces.Runspace] $Runspace
     )
 
-    $initialState = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault2()
-    if ($null -ne $ExecutionPolicy) {
-        $initialState.ExecutionPolicy = $ExecutionPolicy
+    $runspace = $Runspace
+    if ($null -eq $runspace) {
+        $initialState = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault2()
+        if ($null -ne $ExecutionPolicy) {
+            $initialState.ExecutionPolicy = $ExecutionPolicy
+        }
+        $runspace = [System.Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace($initialState)
     }
-    $runspace = [System.Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace($initialState)
     $shell = $null
     try {
-        $runspace.Open()
+        if ($runspace.RunspaceStateInfo.State -eq [System.Management.Automation.Runspaces.RunspaceState]::BeforeOpen) {
+            $runspace.Open()
+        }
         $shell = [powershell]::Create()
         $shell.Runspace = $runspace
         $null = $shell.AddScript($script:BylawFileRunnerScript)
@@ -156,8 +188,8 @@ function Start-BylawFileJob {
 }
 
 function Complete-BylawFileJob {
-    # Collects a finished file job's result and disposes its runspace.
-    param([Parameter(Mandatory)] [object] $Job)
+    # Collects a finished file job's result and disposes its runspace, unless -KeepRunspace.
+    param([Parameter(Mandatory)] [object] $Job, [switch] $KeepRunspace)
 
     $shell = $Job.Shell
     $runspace = $Job.Runspace
@@ -216,7 +248,9 @@ function Complete-BylawFileJob {
     }
     finally {
         $shell.Dispose()
-        $runspace.Dispose()
+        if (-not $KeepRunspace) {
+            $runspace.Dispose()
+        }
     }
 }
 

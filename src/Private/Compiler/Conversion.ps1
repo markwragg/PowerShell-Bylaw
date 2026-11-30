@@ -196,7 +196,10 @@ function Confirm-BylawConversion {
     try {
         $snapshotData = Read-BylawAliasSnapshotData -Path $SnapshotPath
         $roleData = Read-BylawRoleMapData -Path (Resolve-BylawRoleMapPath -RoleCachePath $null -SettingsRoleCache $null)
-        $throttle = Get-BylawDefaultThrottleLimit
+        # Each runspace imports Bylaw once and proves one file after another, since these files
+        # are Bylaw's own (ADR-0014). More than 2 at once were no faster: converting the Azure
+        # Landing Zones Library took 25.5s with 2, 28.6s with 4 and 41.7s with 12, on 12 processors.
+        $throttle = [Math]::Min((Get-BylawDefaultThrottleLimit), 2)
         # One compile per format and alias setting, so each batch runs in parallel.
         $groups = $pending | Group-Object -Property Format, UnknownType
         # One progress count across the batches.
@@ -213,7 +216,7 @@ function Confirm-BylawConversion {
                 $file
             }
             $first = $group.Group[0]
-            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle -Activity 'Proving conversions' -Offset $proved -Total $pending.Count -Noun 'definitions')
+            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle -Activity 'Proving conversions' -Offset $proved -Total $pending.Count -Noun 'definitions' -ReuseRunspace)
             $proved += $group.Group.Count
             for ($index = 0; $index -lt $group.Group.Count; $index++) {
                 Complete-BylawConversionProof -Result $group.Group[$index] -Compiled $compiled[$index]

@@ -432,6 +432,31 @@ if ((Get-Location).ProviderPath -ne $PSScriptRoot) { throw "working folder is $(
         (Build-Bylaw -Path $project -PassThru).Name | Should -Be 'policy-a'
     }
 
+    It 'with -ReuseRunspace, for files Bylaw wrote, compiles several files in one runspace, resetting the front end between them' {
+        # ConvertTo-Bylaw's proof (ADR-0014). File 2 sees file 1's global, so the runspace was
+        # reused; each result has only its own file's policy and diagnostics.
+        $files = [ordered]@{
+            'f1.bylaw.ps1' = Get-TestPolicyText -Name 'policy-1' -Before "`$global:BylawReuseMarker = 'f1'"
+            'f2.bylaw.ps1' = Get-TestPolicyText -Name 'policy-2' -Body "Require 'r' { Field nope | Must -Be 'x' }" -Before "if (`$global:BylawReuseMarker -ne 'f1') { throw 'not reused' }"
+            'f3.bylaw.ps1' = Get-TestPolicyText -Name 'policy-3'
+        }
+        $project = New-TestProject $files
+        $paths = @($files.Keys | ForEach-Object { Join-Path $project $_ })
+        $results = InModuleScope Bylaw -Parameters @{ Paths = $paths } {
+            param($Paths)
+            $snapshot = Read-BylawAliasSnapshotData -Path (Get-BylawBundledAliasSnapshotPath)
+            $roles = Read-BylawRoleMapData -Path (Get-BylawBundledRoleMapPath)
+            Invoke-BylawFileInRunspace -File $Paths -SnapshotData $snapshot -RoleData $roles -Format PlainJson -ThrottleLimit 1 -ReuseRunspace
+        }
+        $results.Count | Should -Be 3
+        $results.ForEach({ @($_.Policies).Count }) | Should -Be @(1, 1, 1)
+        $results.ForEach({ $_.Policies[0].Name }) | Should -Be @('policy-1', 'policy-2', 'policy-3')
+        @($results[1].Policies[0].Diagnostics | Where-Object Code -Like 'BYL2*').Count | Should -BeGreaterThan 0
+        @($results[1].Diagnostics | Where-Object Code -EQ 'BYL5010') | Should -BeNullOrEmpty
+        @($results[2].Diagnostics) + @($results[2].Policies[0].Diagnostics) | Where-Object { $_.Severity -eq 'Error' } | Should -BeNullOrEmpty
+        Get-Variable -Name BylawReuseMarker -Scope Global -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
+    }
+
     It 'leaves the caller session untouched' {
         $project = New-TestProject @{ 'a.bylaw.ps1' = Get-TestPolicyText -Name 'policy-a' -Before "`$global:BylawCallerLeak = 'a'" }
         $before = (Get-Location).ProviderPath
