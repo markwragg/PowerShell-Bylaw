@@ -455,6 +455,44 @@ Describe 'ConvertTo-Bylaw' {
             Test-Path -LiteralPath (Join-Path $folderOut 'b[1]/piped-b1.bylaw.ps1') | Should -BeTrue
         }
 
+        It 'skips the rule and parameters files beside a definition in a folder, as Community-Policy has' {
+            $folder = Join-Path $TestDrive 'community/storage-tls'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $rule = '{ "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" } ] }, "then": { "effect": "[parameters(''effect'')]" } }'
+            $parameters = '{ "effect": { "type": "String", "allowedValues": [ "Audit", "Deny", "Disabled" ], "defaultValue": "Audit" } }'
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicy.rules.json'), $rule)
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicy.parameters.json'), $parameters)
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicy.json'), "{ ""name"": ""community-tls"", ""properties"": { ""displayName"": ""TLS"", ""mode"": ""Indexed"", ""parameters"": $parameters, ""policyRule"": $rule } }")
+
+            $errors = $null
+            $verbose = ConvertTo-Bylaw -Path (Split-Path $folder) -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue -Verbose 4>&1
+            $results = @($verbose | Where-Object { $_ -isnot [System.Management.Automation.VerboseRecord] })
+            $errors | Should -BeNullOrEmpty
+            $results.Count | Should -Be 1
+            $results[0].Name | Should -Be 'community-tls'
+            $results[0].Status | Should -Be 'Converted'
+            $skipped = @($verbose | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] -and $_.Message -like 'Skipped:*' })
+            $skipped.Count | Should -Be 2
+            ($skipped.Message -join "`n") | Should -BeLike "*azurepolicy.parameters.json, which is only a policy's parameters*azurepolicy.rules.json, which is only a policy's rule*"
+        }
+
+        It 'skips them when piped from Get-ChildItem, which is a search too' {
+            $folder = Join-Path $TestDrive 'community/storage-tls'
+            $errors = $null
+            $results = @(Get-ChildItem -LiteralPath $folder -Filter *.json | ConvertTo-Bylaw -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            $errors | Should -BeNullOrEmpty
+            $results.Name | Should -Be @('community-tls')
+        }
+        It 'reports a rule or parameters file named with -Path as BYL6001, saying to convert the definition' {
+            $folder = Join-Path $TestDrive 'community/storage-tls'
+            foreach ($case in @{ File = 'azurepolicy.rules.json'; Part = 'rule' }, @{ File = 'azurepolicy.parameters.json'; Part = 'parameters' }) {
+                $result = ConvertTo-Bylaw -Path (Join-Path $folder $case.File) -PassThru -ErrorAction SilentlyContinue
+                $result.Status | Should -Be 'Failed'
+                $result.Diagnostics.Code | Should -Be 'BYL6001'
+                $result.Diagnostics.Message | Should -BeLike "*only a policy's $($case.Part)*Convert the full definition*azurepolicy.json*"
+            }
+        }
+
         It 'leaves an existing file unless -Force is given (BYL6006)' {
             $file = Join-Path $Out 'storage/file-policy.bylaw.ps1'
             Set-Content -Path $file -Value 'edited' -Encoding utf8NoBOM
