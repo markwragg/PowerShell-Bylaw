@@ -1,0 +1,37 @@
+name: macOS
+
+# Weekly, and by hand from the Actions tab: the tests on macOS. CI (ci.yml) runs on Linux and
+# Windows for every push and pull request; macOS is here instead because its hosted runners are
+# sometimes unavailable for the whole time a job waits, which failed CI and turned the README badge
+# red with nothing wrong in the code. Bylaw has no platform-specific code, and Windows already
+# covers a file system that ignores case, so a weekly run is enough to catch a macOS difference.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (macos-latest)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show PowerShell version
+        shell: pwsh
+        run: $PSVersionTable
+
+      - name: Bootstrap, analyze, package and test
+        shell: pwsh
+        run: ./build/build.ps1 -Task Bootstrap, Analyze, Package, Test -CI -ExcludeTag Alz
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-macos-latest
+          path: out/testResults.xml
+          if-no-files-found: ignore

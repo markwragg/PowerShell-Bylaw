@@ -12,16 +12,16 @@ permissions:
   contents: read
 
 jobs:
-  # macOS is in the matrix but doesn't gate a release (see the release job): its hosted runners
-  # are sometimes unavailable for the whole 15 minutes a job waits, which blocked 0.6.0-alpha.
-  # A macOS failure still fails the run and a pull request's checks.
+  # macOS runs weekly, in macos.yml, rather than here: its hosted runners are sometimes
+  # unavailable for the whole time a job waits, which failed this workflow, turned the README
+  # badge red and skipped the 0.6.0-alpha release, though nothing was wrong with the code.
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
 
@@ -67,39 +67,20 @@ jobs:
   # when CHANGELOG.md has a "## !Deploy" line, publish to the PowerShell Gallery and create a
   # GitHub release (ADR-0036).
   #
-  # It waits for the matrix to finish, then needs the ALZ job and every leg but macOS to pass. A
-  # matrix job's result is all legs at once, so each leg's outcome comes from the Actions API.
   # Release jobs never overlap, and one whose commit is no longer the tip of main does nothing:
   # the newer commit's run releases instead, or already has. Without that, a stale run would find
   # the "## !Deploy" line its commit still has and try to publish a version that is out.
   release:
     name: Coverage and release
     needs: [test, alz]
-    if: >-
-      always() && needs.alz.result == 'success' && !cancelled() &&
-      github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: read
     concurrency:
       group: release-main
       cancel-in-progress: false
     steps:
-      - name: Check the tests that gate a release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $jobs = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs" --paginate --jq '.jobs[] | select(.name | startswith("Test (")) | [.name, .conclusion] | @tsv'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $gating = $jobs | ForEach-Object { $name, $conclusion = $_ -split "`t"; [pscustomobject]@{ Name = $name; Conclusion = $conclusion } } |
-              Where-Object Name -ne 'Test (macos-latest)'
-          $gating | Format-Table -AutoSize | Out-String | Write-Host
-          if (@($gating).Count -lt 2 -or ($gating | Where-Object Conclusion -ne 'success')) {
-              throw 'A test job that gates the release did not pass.'
-          }
-
       - uses: actions/checkout@v7
 
       - name: Check this commit is the tip of main
