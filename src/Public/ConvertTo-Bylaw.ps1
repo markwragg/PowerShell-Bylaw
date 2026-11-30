@@ -32,7 +32,8 @@ function ConvertTo-Bylaw {
         Files and folders of definitions. Folders are searched for *.json and *.jsonc files.
 
     .PARAMETER InputObject
-        A definition as JSON text or a parsed dictionary, from the pipeline.
+        A definition as JSON text or a parsed dictionary, from the pipeline. A file or folder, as
+        Get-ChildItem outputs, is converted as if it were given to -Path.
 
     .PARAMETER OutputPath
         The folder to write .bylaw.ps1 files to, mirroring the input folders. Without it, nothing
@@ -62,6 +63,12 @@ function ConvertTo-Bylaw {
         with why.
 
     .EXAMPLE
+        Get-ChildItem ./samples -Filter azurepolicy.json -Recurse | ConvertTo-Bylaw -OutputPath ./policies
+
+        Converts the files Get-ChildItem finds, as -Path would. Each file is named after its
+        definition, so files with the same name in different folders don't overwrite each other.
+
+    .EXAMPLE
         Get-Content ./storage-tls.json -Raw | ConvertTo-Bylaw
 
         Converts JSON from the pipeline. Without a file, a definition without a name can't be named
@@ -88,33 +95,55 @@ function ConvertTo-Bylaw {
 
     begin {
         $inputs = [System.Collections.Generic.List[object]]::new()
+        $pipedPaths = [System.Collections.Generic.List[string]]::new()
     }
 
     process {
-        if ($PSBoundParameters.ContainsKey('InputObject') -and $null -ne $InputObject) {
+        if (-not $PSBoundParameters.ContainsKey('InputObject') -or $null -eq $InputObject) {
+            return
+        }
+        # A file or folder from Get-ChildItem is a path to convert, as with -Path; anything else is
+        # a definition, as JSON text or a parsed dictionary.
+        if ($InputObject -is [System.IO.FileSystemInfo]) {
+            $pipedPaths.Add($InputObject.FullName)
+        }
+        else {
             $inputs.Add([pscustomobject]@{ Source = 'input'; Relative = ''; Data = $InputObject })
         }
     }
 
     end {
+        # A file is converted on its own; a folder's .json and .jsonc files are, mirroring its folders.
+        $addPath = {
+            param([string] $Full)
+            if (Test-Path -LiteralPath $Full -PathType Container) {
+                foreach ($file in Get-ChildItem -LiteralPath $Full -Recurse -File | Where-Object Extension -In '.json', '.jsonc' | Sort-Object FullName) {
+                    $relative = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetRelativePath($Full, $file.FullName))
+                    $inputs.Add([pscustomobject]@{ Source = $file.FullName; Relative = $relative; Data = $null })
+                }
+            }
+            else {
+                $inputs.Add([pscustomobject]@{ Source = $Full; Relative = ''; Data = $null })
+            }
+        }
         foreach ($item in @($Path | Where-Object { $_ })) {
-            $resolved = @(Resolve-Path -Path $item -ErrorAction SilentlyContinue)
+            # As written when it exists, so [ and ] in a name work; otherwise a wildcard pattern.
+            $resolved = @(if (Test-Path -LiteralPath $item) { Resolve-Path -LiteralPath $item } else { Resolve-Path -Path $item -ErrorAction SilentlyContinue })
             if ($resolved.Count -eq 0) {
                 Write-Error -Message (Add-BylawHelpLink -Text "BYL5040: Path '$item' was not found." -Code 'BYL5040') -Category ObjectNotFound
                 continue
             }
             foreach ($entry in $resolved) {
-                $full = $entry.ProviderPath
-                if (Test-Path -LiteralPath $full -PathType Container) {
-                    foreach ($file in Get-ChildItem -LiteralPath $full -Recurse -File | Where-Object Extension -In '.json', '.jsonc' | Sort-Object FullName) {
-                        $relative = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetRelativePath($full, $file.FullName))
-                        $inputs.Add([pscustomobject]@{ Source = $file.FullName; Relative = $relative; Data = $null })
-                    }
-                }
-                else {
-                    $inputs.Add([pscustomobject]@{ Source = $full; Relative = ''; Data = $null })
-                }
+                & $addPath $entry.ProviderPath
             }
+        }
+        # Piped files and folders by their literal names, which can contain [ and ].
+        foreach ($full in $pipedPaths) {
+            if (-not (Test-Path -LiteralPath $full)) {
+                Write-Error -Message (Add-BylawHelpLink -Text "BYL5040: Path '$full' was not found." -Code 'BYL5040') -Category ObjectNotFound
+                continue
+            }
+            & $addPath $full
         }
 
         $snapshotPath = Resolve-BylawAliasSnapshotPath -AliasCachePath $AliasCachePath -SettingsAliasCache $null

@@ -98,6 +98,18 @@ Policy 'deploy-policy' {
         Test-Path -LiteralPath (Join-Path $project 'deploy-policy.json') | Should -BeTrue
     }
 
+    It 'builds the files Get-ChildItem pipes in, including from a folder named with [ and ]' {
+        # A name that exists as written is taken literally; otherwise -Path is a wildcard pattern.
+        $root = Join-Path $TestDrive 'piped'
+        $folder = [System.IO.Directory]::CreateDirectory((Join-Path $root 'b[1]')).FullName
+        $null = [System.IO.Directory]::CreateDirectory((Join-Path $root '.git'))
+        [System.IO.File]::WriteAllText((Join-Path $folder 'one.bylaw.ps1'), (Get-TestPolicyText -Name 'piped-one'))
+        [System.IO.File]::WriteAllText((Join-Path $folder 'two.bylaw.ps1'), (Get-TestPolicyText -Name 'piped-two'))
+        $built = @(Get-ChildItem -LiteralPath $folder -Filter *.bylaw.ps1 | Build-Bylaw -PassThru -WarningAction SilentlyContinue)
+        @($built.Name | Sort-Object) | Should -Be @('piped-one', 'piped-two')
+        @(Build-Bylaw -Path (Join-Path $root 'b?1?') -PassThru -WarningAction SilentlyContinue).Count | Should -Be 2
+    }
+
     It 'ignores .ps1 files that are not *.bylaw.ps1' {
         $Results.Name | Should -Not -Contain 'helper'
     }

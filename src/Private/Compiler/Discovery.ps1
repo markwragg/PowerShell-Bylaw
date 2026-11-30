@@ -14,7 +14,10 @@ function Find-BylawSourceFile {
     $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 
     foreach ($item in $Path) {
-        $resolved = @(Resolve-Path -Path $item -ErrorAction SilentlyContinue | Where-Object { $_.Provider.Name -eq 'FileSystem' })
+        # A path that exists as written is taken literally, so a name with [ or ], such as a file
+        # piped from Get-ChildItem, is found; otherwise it is a wildcard pattern.
+        $matched = if (Test-Path -LiteralPath $item) { Resolve-Path -LiteralPath $item } else { Resolve-Path -Path $item -ErrorAction SilentlyContinue }
+        $resolved = @($matched | Where-Object { $_.Provider.Name -eq 'FileSystem' })
         if ($resolved.Count -eq 0) {
             $diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL5040', "Path '$item' was not found.", [BylawSourceLocation]::new($item, 0, 0, $null)))
             continue
