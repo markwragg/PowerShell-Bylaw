@@ -83,6 +83,28 @@ Describe 'README' {
         $block[0] | Should -BeExactly $storageGolden -Because 'the before and after in README.md must match the golden file'
     }
 
+    It 'shows the policy rule the quick start example compiles to' {
+        $source = @($readmePowerShell | Where-Object { $_ -match "^Policy 'storage-require-tls12'" })
+        $source.Count | Should -Be 1
+        $shown = @($readmeJson | Where-Object { $_ -match '^"policyRule"' -and -not $_.Contains('"details"') })
+        $shown.Count | Should -Be 1
+
+        Import-Module -Name (Join-Path $repoRoot 'src/Bylaw.psd1') -Force
+        try {
+            $file = Join-Path $TestDrive 'readme-quick-start.bylaw.ps1'
+            Set-Content -LiteralPath $file -Value $source[0] -Encoding utf8NoBOM
+            $compiled = Build-Bylaw -Path $file -PassThru -WarningAction SilentlyContinue -InformationAction Ignore
+        }
+        finally {
+            Remove-Module -Name Bylaw -Force -ErrorAction SilentlyContinue
+        }
+        $rule = ($compiled.Json | ConvertFrom-Json -AsHashtable)['properties']['policyRule'] | ConvertTo-Json -Depth 50 -Compress
+        $readmeRule = ("{$($shown[0])}" | ConvertFrom-Json -AsHashtable)['policyRule'] | ConvertTo-Json -Depth 50 -Compress
+        $rule | Should -BeExactly $readmeRule -Because 'the quick start in README.md must show what its example compiles to'
+        # The whole file, collapsed below it, is exactly the build's output.
+        @($readmeJson | Where-Object { $_ -match '"name": "storage-require-tls12"' -and $_.Contains('$schema') }) | Should -BeExactly @($compiled.Json)
+    }
+
     It 'shows the policy rule the Modify example compiles to, which is the rule of examples/tags' {
         $source = @($readmePowerShell | Where-Object { $_ -match "^Policy 'tags-inherit-from-resource-group'" })
         $source.Count | Should -Be 1
