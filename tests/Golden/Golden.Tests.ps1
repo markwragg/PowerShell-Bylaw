@@ -51,7 +51,7 @@ Describe 'Golden files in <Name> (<Format>)' -ForEach $GoldenRoots {
 
     It 'compiles without warnings, except BYL4010 for Append in EPAC' {
         # BYL4010 is expected: Append details are an array, which the EPAC schema doesn't allow.
-        @($BuildWarnings | Where-Object { "$_" -notmatch '\] BYL4010: ' }) | Should -BeNullOrEmpty
+        @($BuildWarnings | Where-Object { "$_" -notmatch '\] BYL4010\b' }) | Should -BeNullOrEmpty
     }
 
     It 'has a golden file for every policy, and a policy for every golden file' {
