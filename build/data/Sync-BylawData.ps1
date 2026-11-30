@@ -8,8 +8,9 @@
     Runs Update-BylawRoleCache and Update-BylawAliasCache into out/data-refresh, which reads Azure
     with the signed-in account (Reader is enough; nothing is created or changed). It stops if
     either file holds the signed-in tenant or subscription ID. It then compares them with
-    src/Data, leaving out the generation date. When something changed, it copies them into
-    src/Data, re-converts the pinned Azure Landing Zones Library copy with Get-AlzCoverage.ps1
+    src/Data, leaving out the generation date. When Azure has added anything, it writes src/Data
+    with the additions only: what Azure no longer returns is kept and listed, unless
+    -AllowRemoval, since Azure's regions can be at different points of a rollout. It re-converts the pinned Azure Landing Zones Library copy with Get-AlzCoverage.ps1
     -UpdateBaseline so the effect on real policies shows, updates the README's coverage totals, and
     writes a pull request description to out/data-refresh.md.
 
@@ -24,7 +25,12 @@
     Connect-AzAccount; ./build/data/Sync-BylawData.ps1
 #>
 [CmdletBinding()]
-param()
+param(
+    # Apply what Azure no longer returns too: removed roles, types and aliases, and lost metadata
+    # such as the modifiable flag. Without it they are listed, and left as they are, since Azure's
+    # regions can be at different points of a rollout (ADR-0046).
+    [switch] $AllowRemoval
+)
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -51,16 +57,33 @@ Update-BylawRoleCache -OutputPath $newRoles -Confirm:$false
 Update-BylawAliasCache -OutputPath $newAliases -Confirm:$false
 Assert-BylawDataPrivate -Path $newRoles, $newAliases -Id $privateIds
 
-$roles = Compare-BylawRoleMap -Old (Read-BylawDataFile (Join-Path $data 'roles.json')).roles -New (Read-BylawDataFile $newRoles).roles
-$aliases = Compare-BylawAliasSnapshot -Old (Read-BylawDataFile (Join-Path $data 'aliases.json')).types -New (Read-BylawDataFile $newAliases).types
+$oldRoleMap = Read-BylawDataFile (Join-Path $data 'roles.json')
+$oldSnapshot = Read-BylawDataFile (Join-Path $data 'aliases.json')
+$newRoleMap = Read-BylawDataFile $newRoles
+$newSnapshot = Read-BylawDataFile $newAliases
+
+# What is applied: everything Azure returned, and, unless -AllowRemoval, what it no longer returns
+# kept as it was. What is withheld is what this run alone would remove.
+$roleMap = if ($AllowRemoval) { $newRoleMap.roles } else { Merge-BylawRoleMap -Old $oldRoleMap.roles -New $newRoleMap.roles }
+$types = if ($AllowRemoval) { $newSnapshot.types } else { Merge-BylawAliasSnapshot -Old $oldSnapshot.types -New $newSnapshot.types }
+$roles = Compare-BylawRoleMap -Old $oldRoleMap.roles -New $roleMap
+$aliases = Compare-BylawAliasSnapshot -Old $oldSnapshot.types -New $types
+$withheldRoles = Compare-BylawRoleMap -Old $roleMap -New $newRoleMap.roles
+$withheldAliases = Compare-BylawAliasSnapshot -Old $types -New $newSnapshot.types
+$withheld = Test-BylawDataChanged -Roles $withheldRoles -Aliases $withheldAliases
 if (-not (Test-BylawDataChanged -Roles $roles -Aliases $aliases)) {
+    if ($withheld) {
+        Write-Warning 'Azure no longer returns some of the bundled roles or aliases, or their metadata. Nothing was added, so no pull request; run with -AllowRemoval to apply the removals after checking them.'
+    }
     Write-Information -InformationAction Continue 'The bundled roles and aliases are up to date.'
     Write-ActionOutput -Values ([ordered]@{ changed = 'false' })
     return [pscustomobject]@{ Changed = $false; Summary = 'no change'; BodyPath = $null }
 }
 
-# The new data, and what it does to the converted ALZ policies.
-Copy-Item -LiteralPath $newRoles, $newAliases -Destination $data -Force
+# The new data, as the commands write it, and what it does to the converted ALZ policies.
+$module = Get-Module -Name Bylaw
+& $module { param($Path, $Value) Write-BylawJsonFile -Path $Path -InputObject $Value -Confirm:$false } (Join-Path $data 'roles.json') ([ordered]@{ schemaVersion = $newRoleMap.schemaVersion; generatedAt = $newRoleMap.generatedAt; roles = $roleMap })
+& $module { param($Path, $Value) Write-BylawJsonFile -Path $Path -InputObject $Value -Confirm:$false } (Join-Path $data 'aliases.json') ([ordered]@{ schemaVersion = $newSnapshot.schemaVersion; generatedAt = $newSnapshot.generatedAt; types = $types })
 $oldBaseline = (Get-Content -Raw -LiteralPath (Join-Path $root 'tests/Alz/baseline.json') | ConvertFrom-Json -AsHashtable).definitions
 $results = @(& (Join-Path $root 'build/alz/Get-AlzCoverage.ps1') -UpdateBaseline -PassThru -InformationAction SilentlyContinue)
 $counts = Get-AlzCoverageCount -Results $results
@@ -89,6 +112,17 @@ Add-BylawDataList -Lines $lines -Heading 'Aliases added' -Items $aliases.Aliases
 Add-BylawDataList -Lines $lines -Heading 'Aliases removed' -Items $aliases.AliasesRemoved
 Add-BylawDataList -Lines $lines -Heading 'Aliases changed' -Items $aliases.AliasesChanged -Format { "``$($_.Alias)``: $($_.Before) is now $($_.After)" }
 if ($typeCount + $aliasCount -eq 0) { $lines.Add(''); $lines.Add('No change.') }
+if ($withheld) {
+    $lines.Add('')
+    $lines.Add('## Not applied')
+    $lines.Add('')
+    $lines.Add('This run no longer saw these, but Azure''s regions can be at different points of a rollout, so they are left as they are. Check them, then run `./build/data/Sync-BylawData.ps1 -AllowRemoval` to apply them.')
+    Add-BylawDataList -Lines $lines -Heading 'Roles removed' -Items $withheldRoles.Removed -Format { "$($_.Name) (``$($_.Id)``)" }
+    Add-BylawDataList -Lines $lines -Heading 'Roles given another GUID' -Items $withheldRoles.Repointed -Format { "$($_.Name): ``$($_.Was)`` would be ``$($_.Id)``" }
+    Add-BylawDataList -Lines $lines -Heading 'Types removed' -Items $withheldAliases.TypesRemoved
+    Add-BylawDataList -Lines $lines -Heading 'Aliases removed' -Items $withheldAliases.AliasesRemoved
+    Add-BylawDataList -Lines $lines -Heading 'Aliases losing metadata' -Items $withheldAliases.AliasesChanged -Format { "``$($_.Alias)``: $($_.Before) would be $($_.After)" }
+}
 $lines.Add('')
 $lines.Add('## Azure Landing Zones Library coverage')
 $lines.Add('')
