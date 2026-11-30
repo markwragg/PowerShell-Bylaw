@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* BYL2001 points to the full alias when a short name ends in a property named like a reserved field. `Field extensions.type` under `Microsoft.Compute/virtualMachines/extensions` now suggests `'Microsoft.Compute/virtualMachines/extensions/type'`. The property's name on its own, here `type`, is the reserved field and means the resource's type, so only the full alias reaches the property. Before this, the error suggested `-AllowUnknownAlias`, which builds an alias that doesn't exist. Near-miss suggestions now also give these properties as full aliases, and never as the reserved name alone.
+
 ## [0.6.0-alpha] - 2026-11-30
 
 * **Breaking:** `Build-Bylaw` writes plain definition JSON by default, instead of EPAC files. Bylaw is for anyone writing Azure Policy, and the EPAC default put EPAC's schema rules on everyone: a policy without `Category` or `Version` failed the default build, though Azure needs neither, and a literal effect became a generated parameter. Plain JSON is the policy as written, in the layout Azure publishes built-in definitions in, for `New-AzPolicyDefinition`, the Azure CLI, Bicep, Terraform or the portal (ADR-0011).

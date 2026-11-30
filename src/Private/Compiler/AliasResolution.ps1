@@ -327,10 +327,38 @@ function Get-BylawResolvedAlias {
         return ''
     }
 
+    # A short name that is also a reserved field would resolve to the reserved field, so suggest
+    # the full alias for those.
     $shortNames = @($aliases.Values | Where-Object { -not $_.Contains('[*]') } | ForEach-Object {
-            if ($_.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $_.Substring($Context.Type.Length + 1) } else { $_.Substring($_.LastIndexOf('/') + 1) }
+            $short = if ($_.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $_.Substring($Context.Type.Length + 1) } else { $_.Substring($_.LastIndexOf('/') + 1) }
+            if (Get-BylawReservedField -Name $short) { ConvertTo-BylawAliasTypeCasing -Alias $_ -Type $Context.Type } else { $short }
         })
-    Resolve-BylawUnknownAlias -Field $Field -Context $Context -Candidate $exact -Suggestions $shortNames -Description "Field '$name' of '$($Context.Type)'"
+    $hint = Get-BylawReservedAliasHint -Name $name -Type $Context.Type -Aliases $aliases
+    Resolve-BylawUnknownAlias -Field $Field -Context $Context -Candidate $exact -Suggestions $shortNames -Hint $hint -Description "Field '$name' of '$($Context.Type)'"
+}
+
+function Get-BylawReservedAliasHint {
+    # A property named like a reserved field, such as an extension's own 'type', is reachable only
+    # by its full alias, because the short name is the reserved field. When an unknown short name
+    # ends in one ('extensions.type'), name that alias. '' when there is none.
+    param(
+        [Parameter(Mandatory)] [string] $Name,
+        [Parameter(Mandatory)] [string] $Type,
+        [Parameter(Mandatory)] $Aliases
+    )
+
+    # Longest first, so 'identity.type' wins over 'type'.
+    foreach ($reserved in ($script:BylawReservedFields | Sort-Object -Property Length -Descending)) {
+        if (-not $Name.EndsWith(".$reserved", [System.StringComparison]::OrdinalIgnoreCase)) {
+            continue
+        }
+        $canonical = $null
+        if ($Aliases.TryGetValue("$Type/$reserved", [ref] $canonical)) {
+            $alias = ConvertTo-BylawAliasTypeCasing -Alias $canonical -Type $Type
+            return " Did you mean '$alias'? Field $reserved on its own is the resource's reserved '$reserved' field, so this property needs its full alias."
+        }
+    }
+    ''
 }
 
 function ConvertTo-BylawAliasTypeCasing {
@@ -376,6 +404,9 @@ function Resolve-BylawUnknownAlias {
         [Parameter(Mandatory)] [pscustomobject] $Context,
         [Parameter(Mandatory)] [string] $Candidate,
         [AllowEmptyCollection()] [string[]] $Suggestions = @(),
+
+        # Replaces the closest-name suggestion when the caller knows better.
+        [AllowEmptyString()] [string] $Hint = '',
         [Parameter(Mandatory)] [string] $Description
     )
 
@@ -389,9 +420,9 @@ function Resolve-BylawUnknownAlias {
         return $Candidate
     }
 
-    $hint = ''
+    $hint = $Hint
     # An empty list binds as $null.
-    if (@($Suggestions | Where-Object { $_ }).Count -gt 0) {
+    if (-not $hint -and @($Suggestions | Where-Object { $_ }).Count -gt 0) {
         $closest = Get-BylawClosestMatch -Value $Field.Name -Candidates $Suggestions
         if ($closest) {
             $hint = " Did you mean '$closest'?"

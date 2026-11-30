@@ -24,6 +24,13 @@ BeforeAll {
         "Microsoft.Compute/virtualMachines/extensions/licenseType": {}
       }
     },
+    "Microsoft.Compute/virtualMachines/extensions": {
+      "aliases": {
+        "Microsoft.Compute/virtualMachines/extensions/publisher": {},
+        "Microsoft.Compute/virtualMachines/extensions/type": {},
+        "Microsoft.Compute/virtualMachines/extensions/typeHandlerVersion": {}
+      }
+    },
     "Microsoft.Network/networkSecurityGroups": {
       "aliases": {
         "Microsoft.Network/networkSecurityGroups/securityRules[*]": {},
@@ -101,6 +108,18 @@ Describe 'Alias resolution (ADR-0008)' {
             $result.Diagnostics[0].Message | Should -BeLike "*Did you mean 'publicNetworkAccess'?*"
             $result.Diagnostics[0].Location.Keyword | Should -Be 'Field'
             $result.Diagnostics[0].Severity.ToString() | Should -Be 'Error'
+        }
+
+        It 'points a property named like a reserved field to its full alias' {
+            $result = Invoke-ResolutionTest -Type 'Microsoft.Compute/virtualMachines/extensions' -Requirements "Require 'r' { Field extensions.type | Must -Be 'IaaSAntimalware' }"
+            $result.Codes | Should -Be @('BYL2001')
+            $result.Diagnostics[0].Message | Should -BeLike "*Did you mean 'Microsoft.Compute/virtualMachines/extensions/type'? Field type on its own is the resource's reserved 'type' field*"
+        }
+
+        It 'suggests the full alias, not the reserved short name, for a near miss' {
+            $result = Invoke-ResolutionTest -Type 'Microsoft.Compute/virtualMachines/extensions' -Requirements "Require 'r' { Field typo | Must -Exist }"
+            $result.Codes | Should -Be @('BYL2001')
+            $result.Diagnostics[0].Message | Should -Not -BeLike "*Did you mean 'type'?*"
         }
 
         It 'resolves fields in When as well as Require' {
