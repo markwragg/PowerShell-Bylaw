@@ -29,7 +29,10 @@ function ConvertTo-Bylaw {
         instead, set definitionScope (ADR-0035) and change them to PolicyDefinition 'name'.
 
     .PARAMETER Path
-        Files and folders of definitions. Folders are searched for *.json and *.jsonc files.
+        Files and folders of definitions. Folders are searched for *.json and *.jsonc files. A file
+        found there that is only part of a definition, a bare policy rule or parameters map such as
+        Community-Policy's azurepolicy.rules.json and azurepolicy.parameters.json, is skipped, since
+        the full definition beside it is converted. Use -Verbose to list the files skipped.
 
     .PARAMETER InputObject
         A definition as JSON text or a parsed dictionary, from the pipeline. A file or folder, as
@@ -108,7 +111,7 @@ function ConvertTo-Bylaw {
             $pipedPaths.Add($InputObject.FullName)
         }
         else {
-            $inputs.Add([pscustomobject]@{ Source = 'input'; Relative = ''; Data = $InputObject })
+            $inputs.Add([pscustomobject]@{ Source = 'input'; Relative = ''; Data = $InputObject; Searched = $false })
         }
     }
 
@@ -119,11 +122,11 @@ function ConvertTo-Bylaw {
             if (Test-Path -LiteralPath $Full -PathType Container) {
                 foreach ($file in Get-ChildItem -LiteralPath $Full -Recurse -File | Where-Object Extension -In '.json', '.jsonc' | Sort-Object FullName) {
                     $relative = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetRelativePath($Full, $file.FullName))
-                    $inputs.Add([pscustomobject]@{ Source = $file.FullName; Relative = $relative; Data = $null })
+                    $inputs.Add([pscustomobject]@{ Source = $file.FullName; Relative = $relative; Data = $null; Searched = $true })
                 }
             }
             else {
-                $inputs.Add([pscustomobject]@{ Source = $Full; Relative = ''; Data = $null })
+                $inputs.Add([pscustomobject]@{ Source = $Full; Relative = ''; Data = $null; Searched = $false })
             }
         }
         foreach ($item in @($Path | Where-Object { $_ })) {
