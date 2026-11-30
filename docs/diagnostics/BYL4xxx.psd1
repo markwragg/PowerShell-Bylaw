@@ -3,7 +3,7 @@
 @{
     Range       = 'BYL4xxx'
     Title       = 'Output'
-    Description = 'Reported when a policy or initiative is checked against the output format, before anything is written: EPAC''s schema and conventions for -Format Epac, the default, and what plain JSON needs for -Format PlainJson.'
+    Description = 'Reported when a policy or initiative is checked against the output format, before anything is written: what plain JSON needs for -Format PlainJson, the default, and EPAC''s schema and conventions for -Format Epac.'
     Diagnostics = @(
         @{
             Code        = 'BYL4001'

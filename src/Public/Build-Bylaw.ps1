@@ -29,11 +29,13 @@ function Build-Bylaw {
         doesn't exist, fails the build before anything is compiled (BYL5041).
 
     .PARAMETER Format
-        Output format:
-          Epac (the default) writes EPAC policy definition files (ADR-0011, ADR-0023).
+        Output format. Defaults to format in bylaw.json, then to PlainJson (ADR-0011):
           PlainJson writes { name, properties } definitions, as Azure publishes built-in ones,
           for New-AzPolicyDefinition, the Azure CLI, Bicep or Terraform (ADR-0027). The policy is
           emitted as written: a literal effect stays literal and nothing is generated.
+          Epac writes EPAC policy definition files, with a $schema, and generates what EPAC
+          requires, such as an effect parameter (ADR-0023). Set "format": "Epac" in bylaw.json
+          to use it for every build of an EPAC project.
 
     .PARAMETER InitiativeOutputPath
         Folder for initiatives. Defaults to initiativeOutputPath in bylaw.json, then to -OutputPath.
@@ -79,10 +81,10 @@ function Build-Bylaw {
         names are checked for clashes across all of them and initiatives can include their policies.
 
     .EXAMPLE
-        Build-Bylaw -Path ./policies -OutputPath ./out -Format PlainJson
+        Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -InitiativeOutputPath ./Definitions/policySetDefinitions -Format Epac
 
-    .EXAMPLE
-        Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -InitiativeOutputPath ./Definitions/policySetDefinitions
+        Builds EPAC files into an EPAC project's folders. To use EPAC for every build, set
+        "format": "Epac" in bylaw.json instead.
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType('Bylaw.BuildResult')]
@@ -99,7 +101,7 @@ function Build-Bylaw {
         [string] $DefinitionScope,
 
         [ValidateSet('Epac', 'PlainJson')]
-        [string] $Format = 'Epac',
+        [string] $Format,
 
         [switch] $PassThru,
 
@@ -133,8 +135,6 @@ function Build-Bylaw {
         if ($paths.Count -eq 0) {
             $paths.Add('.')
         }
-        $emitter = Get-BylawEmitter -Format $Format
-
         # Discovery (ADR-0013).
         $discovery = Find-BylawSourceFile -Path $paths.ToArray()
         if ($discovery.Diagnostics.Count -gt 0) {
@@ -158,6 +158,10 @@ function Build-Bylaw {
         if ($settingsResult.Settings.Path) {
             Write-Verbose "Settings: $($settingsResult.Settings.Path) (language version $($settingsResult.Settings.LanguageVersion))"
         }
+        # The format: -Format, then format in bylaw.json, then plain JSON (ADR-0011).
+        $formatName = if ($Format) { $Format } elseif ($settingsResult.Settings.Format) { $settingsResult.Settings.Format } else { 'PlainJson' }
+        $emitter = Get-BylawEmitter -Format $formatName
+        Write-Verbose "Format: $formatName"
 
         # The output folders, resolved as PowerShell resolves paths and checked before any compiling,
         # so one that can't be used fails fast (BYL5041). One that doesn't exist yet is created.
@@ -300,6 +304,10 @@ function Build-Bylaw {
                 if ($inputFile) {
                     $null = $produced.Add([System.IO.Path]::GetFullPath($inputFile))
                 }
+            }
+            # So is the settings file, when the build writes into the folder it is in.
+            if ($settingsResult.Settings.Path) {
+                $null = $produced.Add($settingsResult.Settings.Path)
             }
             # Both output folders, each once, and every file in them at most once.
             $roots = @($outputRoot, $initiativeRoot | Where-Object { $_ } | Sort-Object -Unique)

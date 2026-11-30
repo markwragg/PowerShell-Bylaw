@@ -4,7 +4,7 @@
 BeforeDiscovery {
     $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
     $script:Files = @(Get-ChildItem -Path (Join-Path $root 'tests/Golden'), (Join-Path $root 'tests/GoldenPlainJson'), (Join-Path $root 'examples') -Recurse -Filter '*.json' |
-            Where-Object { $_.Directory.Name -ne 'templates' } | Sort-Object FullName |
+            Where-Object { $_.Directory.Name -ne 'templates' -and $_.Name -ne 'bylaw.json' } | Sort-Object FullName |
             ForEach-Object { @{ Name = [System.IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/'); Path = $_.FullName } })
 }
 
@@ -15,7 +15,7 @@ BeforeAll {
     $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
     $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
     $paths = @(Get-ChildItem -Path (Join-Path $root 'tests/Golden'), (Join-Path $root 'tests/GoldenPlainJson'), (Join-Path $root 'examples') -Recurse -Filter '*.json' |
-            Where-Object { $_.Directory.Name -ne 'templates' } | ForEach-Object FullName)
+            Where-Object { $_.Directory.Name -ne 'templates' -and $_.Name -ne 'bylaw.json' } | ForEach-Object FullName)
     # One call, so every file is proven in one parallel batch.
     $script:Results = @{}
     # A failure is an error, which the test below reports with its diagnostics.

@@ -1,5 +1,4 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json",
   "name": "tags-inherit-if-missing",
   "properties": {
     "displayName": "Inherit a tag from the resource group if missing",
@@ -16,18 +15,6 @@
           "displayName": "Tag name",
           "description": "The tag to inherit, for example CostCenter."
         }
-      },
-      "effect": {
-        "type": "String",
-        "metadata": {
-          "displayName": "Effect",
-          "description": "Enable or disable the execution of the policy"
-        },
-        "allowedValues": [
-          "Modify",
-          "Disabled"
-        ],
-        "defaultValue": "Modify"
       }
     },
     "policyRule": {
@@ -44,7 +31,7 @@
         ]
       },
       "then": {
-        "effect": "[parameters('effect')]",
+        "effect": "Modify",
         "details": {
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f"

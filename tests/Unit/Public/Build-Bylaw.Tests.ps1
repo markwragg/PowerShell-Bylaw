@@ -454,6 +454,40 @@ Describe 'Build-Bylaw settings and aliases' {
         (Build-Bylaw -Path $project -Settings (Join-Path $project 'good.json') -PassThru).Name | Should -Be 'test-policy'
     }
 
+    It 'builds <Expected> with <Case> (ADR-0011)' -ForEach @(
+        @{ Case = 'no format given'; Settings = $null; Format = $null; Expected = 'PlainJson' }
+        @{ Case = 'format in bylaw.json'; Settings = '{ "format": "Epac" }'; Format = $null; Expected = 'Epac' }
+        @{ Case = '-Format over format in bylaw.json'; Settings = '{ "format": "Epac" }'; Format = 'PlainJson'; Expected = 'PlainJson' }
+        @{ Case = '-Format and no bylaw.json'; Settings = $null; Format = 'Epac'; Expected = 'Epac' }
+    ) {
+        $files = @{ 'a.bylaw.ps1' = Get-TestPolicyText }
+        if ($Settings) {
+            $files['bylaw.json'] = $Settings
+        }
+        $project = New-TestProject $files
+        $arguments = @{ Path = $project; PassThru = $true }
+        if ($Format) {
+            $arguments.Format = $Format
+        }
+        $json = (Build-Bylaw @arguments).Json
+        # EPAC files name their schema; plain JSON files don't.
+        $json.Contains('"$schema"') | Should -Be ($Expected -eq 'Epac')
+    }
+
+    It 'fails before compiling on an unknown format in bylaw.json (BYL5007)' {
+        Mock -ModuleName Bylaw Invoke-BylawFileInRunspace { }
+        $project = New-TestProject @{ 'bylaw.json' = '{ "format": "Bicep" }'; 'a.bylaw.ps1' = Get-TestPolicyText }
+        { Build-Bylaw -Path $project -PassThru } | Should -Throw '*BYL5007*'
+        Should -Invoke -ModuleName Bylaw Invoke-BylawFileInRunspace -Times 0 -Exactly
+    }
+
+    It 'doesn''t report bylaw.json as stale output when the build writes into its folder' {
+        $project = New-TestProject @{ 'bylaw.json' = '{ "languageVersion": "1.0" }'; 'a.bylaw.ps1' = Get-TestPolicyText }
+        $warnings = $null
+        $null = Build-Bylaw -Path $project -OutputPath $project -WarningVariable warnings -WarningAction SilentlyContinue
+        @($warnings | Where-Object { "$_" -like '*BYL5030*' }) | Should -BeNullOrEmpty
+    }
+
     It 'uses the aliasCache from bylaw.json' {
         $snapshot = '{ "schemaVersion": 1, "generatedAt": "2026-01-01T00:00:00Z", "types": { "Microsoft.Storage/storageAccounts": { "aliases": { "Microsoft.Storage/storageAccounts/allowSharedKeyAccess": {} } } } }'
         $project = New-TestProject @{ 'bylaw.json' = '{ "aliasCache": "aliases.json" }'; 'aliases.json' = $snapshot; 'a.bylaw.ps1' = Get-TestPolicyText }
@@ -514,6 +548,13 @@ Initiative 'storage-baseline' {
 }
 '@
         $script:Scope = '/providers/Microsoft.Management/managementGroups/contoso'
+        # These are about EPAC's layout, where members from the build are named, not given a full ID.
+        # A test that passes -Format PlainJson still gets plain JSON.
+        $PSDefaultParameterValues['Build-Bylaw:Format'] = 'Epac'
+    }
+
+    AfterAll {
+        $PSDefaultParameterValues.Remove('Build-Bylaw:Format')
     }
 
     It 'writes initiatives beside policies by default, mirroring the source folders' {

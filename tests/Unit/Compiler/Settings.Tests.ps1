@@ -79,6 +79,19 @@ Describe 'Read-BylawSettingsFile' {
         $result.Settings.DefinitionScope | Should -BeExactly '/providers/Microsoft.Management/managementGroups/contoso'
     }
 
+    It 'reads format <Json> as <Expected>' -ForEach @(
+        @{ Json = '{ "format": "Epac" }'; Expected = 'Epac' }
+        @{ Json = '{ "format": "plainjson" }'; Expected = 'PlainJson' }
+    ) {
+        $result = Read-TestSettingsFile $Json
+        $result.Diagnostics | Should -BeNullOrEmpty
+        $result.Settings.Format | Should -BeExactly $Expected
+    }
+
+    It 'leaves format unset without the key, so the build uses its default' {
+        (Read-TestSettingsFile '{ "languageVersion": "1.0" }').Settings.Format | Should -BeNullOrEmpty
+    }
+
     It 'accepts a subscription as definitionScope' {
         (Read-TestSettingsFile '{ "definitionScope": "/subscriptions/00000000-0000-0000-0000-000000000000" }').Diagnostics | Should -BeNullOrEmpty
     }
@@ -95,6 +108,8 @@ Describe 'Read-BylawSettingsFile' {
         @{ Code = 'BYL5005'; Case = 'an initiativeOutputPath that is not a string'; Json = '{ "initiativeOutputPath": true }' }
         @{ Code = 'BYL5006'; Case = 'a definitionScope that is a resource group'; Json = '{ "definitionScope": "/subscriptions/x/resourceGroups/rg" }' }
         @{ Code = 'BYL5006'; Case = 'a definitionScope that is not a string'; Json = '{ "definitionScope": 5 }' }
+        @{ Code = 'BYL5007'; Case = 'a format that is not an output format'; Json = '{ "format": "Bicep" }' }
+        @{ Code = 'BYL5007'; Case = 'a format that is not a string'; Json = '{ "format": 5 }' }
     ) {
         @((Read-TestSettingsFile $Json).Diagnostics.Code) | Should -Contain $Code
     }

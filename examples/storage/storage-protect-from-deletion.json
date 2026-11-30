@@ -1,5 +1,4 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json",
   "name": "storage-protect-from-deletion",
   "properties": {
     "displayName": "Protected storage accounts cannot be deleted",
@@ -8,20 +7,6 @@
     "metadata": {
       "version": "1.0.0",
       "category": "Storage"
-    },
-    "parameters": {
-      "effect": {
-        "type": "String",
-        "metadata": {
-          "displayName": "Effect",
-          "description": "Enable or disable the execution of the policy"
-        },
-        "allowedValues": [
-          "DenyAction",
-          "Disabled"
-        ],
-        "defaultValue": "DenyAction"
-      }
     },
     "policyRule": {
       "if": {
@@ -37,7 +22,7 @@
         ]
       },
       "then": {
-        "effect": "[parameters('effect')]",
+        "effect": "DenyAction",
         "details": {
           "actionNames": [
             "delete"

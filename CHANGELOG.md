@@ -2,6 +2,15 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## !Deploy 0.6.0-alpha
+
+* **Breaking:** `Build-Bylaw` writes plain definition JSON by default, instead of EPAC files. Bylaw is for anyone writing Azure Policy, and the EPAC default put EPAC's schema rules on everyone: a policy without `Category` or `Version` failed the default build, though Azure needs neither, and a literal effect became a generated parameter. Plain JSON is the policy as written, in the layout Azure publishes built-in definitions in, for `New-AzPolicyDefinition`, the Azure CLI, Bicep, Terraform or the portal (ADR-0011).
+  * **To keep EPAC output,** add `"format": "Epac"` to your `bylaw.json`, which sets the format for every build, or pass `-Format Epac`. `-Format` takes precedence over the setting. An unknown `format` fails the build with BYL5007.
+  * A plain JSON initiative that includes policies from the same build needs `definitionScope` (or `-DefinitionScope`), to give each member a full ID; EPAC names them instead.
+  * `bylaw.json` in the output folder is no longer reported as stale output (BYL5030), for a project that builds into the folder its settings are in.
+  * The examples are plain JSON now, and `examples/bylaw.json` sets the scope for their initiatives.
+* The bundled aliases are refreshed from Azure as of 2026-11-30: 5 new resource types, 1,536 in all, and 211 new aliases, such as the `interconnectGroupProfile` and `resiliencyProfile` settings of virtual machines and scale sets, so policies on them build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. The built-in roles are unchanged.
+
 ## [0.5.0-alpha] - 2026-11-30
 
 * `ConvertTo-Bylaw` writes far fewer conditions with `Condition`. Against the Azure Landing Zones Library, 1 condition in 1 policy definition still needs it, down from 27 in 11 (ADR-0045):
