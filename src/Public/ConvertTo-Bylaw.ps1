@@ -34,10 +34,12 @@ function ConvertTo-Bylaw {
 
     .PARAMETER Path
         Files and folders of definitions. Folders are searched for *.json and *.jsonc files. A file
-        found there that is only part of a definition, a bare policy rule or parameters map such as
-        Community-Policy's azurepolicy.rules.json and azurepolicy.parameters.json, is skipped, since
-        the full definition beside it is converted, and so is an ARM deployment template, such as one
-        ConvertTo-Bylaw writes to templates. So is one piped from Get-ChildItem, which is a search too.
+        found there that is only part of a definition is skipped, since the full definition beside
+        it is converted: a bare policy rule or parameters map, or a list of an initiative's members
+        or groups, such as Community-Policy's azurepolicy.rules.json, azurepolicy.parameters.json,
+        azurepolicyset.definitions.json and azurepolicyset.groups.json. So is an ARM deployment
+        template, such as one ConvertTo-Bylaw writes to templates, and so is a file piped from
+        Get-ChildItem, which is a search too.
         Use -Verbose to list the files skipped; a file named here is reported instead.
 
     .PARAMETER InputObject
