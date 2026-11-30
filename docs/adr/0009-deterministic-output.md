@@ -59,4 +59,4 @@ Hashtable input, such as `Properties.Metadata`, is ordered by ordinal key compar
 
 * Golden tests compare bytes.
 * A CI step compiles the examples twice and compares the hashes.
-* The CI matrix covers all three operating systems.
+* CI covers all three operating systems: Windows and Linux on every push and pull request, macOS weekly.

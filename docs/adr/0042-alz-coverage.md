@@ -46,7 +46,7 @@ Chosen option: "A pinned copy committed as test data, with a baseline".
 * `tests/Alz/baseline.json` records the expected status of each definition.
 * A test converts the copy and fails when any definition's status is worse than its baseline: `Converted` to `EscapeHatch` or `Failed`, or `EscapeHatch` to `Failed`. A better status also fails, with a message to update the baseline, so improvements are recorded rather than lost.
 * Every `Converted` and `EscapeHatch` result is also proven equivalent to its input (ADR-0041), so the test checks the conversions are right, not only that they ran.
-* The test is tagged `Alz`. Since 2026-11-29 CI runs it once, in its own Ubuntu job beside the three-OS matrix, which skips it (`build.ps1 -ExcludeTag Alz`); it took about 3 minutes of each OS's run. Conversion gives the same result on every OS, which the byte-for-byte comparison of the converted files checks, so one run is enough. The release job waits for both.
+* The test is tagged `Alz`. Since 2026-11-29 CI runs it once, in its own Ubuntu job beside the OS matrix (Windows and Linux; macOS runs weekly, separately), which skips it (`build.ps1 -ExcludeTag Alz`); it took about 3 minutes of each OS's run. Conversion gives the same result on every OS, which the byte-for-byte comparison of the converted files checks, so one run is enough. The release job waits for both.
 
 ### The converted files
 
