@@ -4,6 +4,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 ## Unreleased
 
+* A `DefinitionGroup` that no `PolicyDefinition -Group` uses is a warning, not an error (BYL3114). Azure allows it, and regulatory compliance initiatives declare a group for every control of a standard, including controls no policy checks, so they still show in the compliance view. One warning lists all of an initiative's empty groups. `ConvertTo-Bylaw` now converts such initiatives, such as Azure Community Policy's NZISM, which has 151 groups, 29 of them with members.
 * `Build-Bylaw` and `ConvertTo-Bylaw` show a progress bar while they work: the files compiled, or the definitions converted and then proved. Converting the Azure Landing Zones Library took about two minutes with nothing on screen.
 * `Build-Bylaw` ends with one line saying what it built, from where into where, how many files it wrote and how long it took, such as `Built 6 policies and 1 initiative from policies into Definitions: 2 written, 5 unchanged, with 1 warning, in 2.1s.`, and `ConvertTo-Bylaw` with how many definitions converted, and how many parts of definitions it skipped. It goes to the host, out of the pipeline, and `-InformationAction Ignore` hides it.
 * Fixed: `Build-Bylaw` failed with "The property 'OutputFile' cannot be found" when no file it was given had a policy or initiative, after reporting BYL5021.
