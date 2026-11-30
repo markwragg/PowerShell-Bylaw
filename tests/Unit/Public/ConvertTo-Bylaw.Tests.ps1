@@ -38,17 +38,20 @@ BeforeAll {
         'not-array'              = Format-TestDefinition -Name 'not-array' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } }"
         'not-array-element'      = Format-TestDefinition -Name 'not-array-element' -Type "$nsg/securityRules" -If "{ ""not"": { ""field"": ""$nsg/securityRules/destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
         'not-array-nested'       = Format-TestDefinition -Name 'not-array-nested' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
+        'current-element'        = Format-TestDefinition -Name 'current-element' -Type $nsg -Parameters '"allowed": { "type": "Array", "defaultValue": [] }' -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""value"": ""[current('$nsg/securityRules[*]')]"", ""notIn"": ""[parameters('allowed')]"" } }, ""greater"": 0 }"
+        'current-in-value-count' = Format-TestDefinition -Name 'current-in-value-count' -Type $nsg -Parameters '"allowed": { "type": "Array", "defaultValue": [] }' -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""count"": { ""value"": ""[parameters('allowed')]"", ""name"": ""item"", ""where"": { ""value"": ""[current('$nsg/securityRules[*]')]"", ""equals"": ""[current('item')]"" } }, ""greater"": 0 } }, ""greater"": 0 }"
+        'current-other-spelling' = Format-TestDefinition -Name 'current-other-spelling' -Type $nsg -Parameters '"allowed": { "type": "Array", "defaultValue": [] }' -If "{ ""count"": { ""field"": ""$nsg/SecurityRules[*]"", ""where"": { ""value"": ""[current('$nsg/SecurityRules[*]')]"", ""notIn"": ""[parameters('allowed')]"" } }, ""greater"": 0 }"
         'not-value-count'        = Format-TestDefinition -Name 'not-value-count' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "name": "tagcount", "value": "[parameters(''mandatoryTags'')]", "where": { "field": "tags", "containsKey": "[current(''tagcount'')]" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
         'not-rg-tag-count'       = Format-TestDefinition -Name 'not-rg-tag-count' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "name": "tagnullcount", "value": "[parameters(''mandatoryTags'')]", "where": { "value": "[resourceGroup().tags[current(''tagnullcount'')]]", "notMatch": "" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
         'not-field-count'        = Format-TestDefinition -Name 'not-field-count' -Type $nsg -If "{ ""not"": { ""count"": { ""field"": ""$nsg/securityRules[*]"" }, ""greater"": 3 } }"
         'not-count-expression'   = Format-TestDefinition -Name 'not-count-expression' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "value": "[parameters(''mandatoryTags'')]" }, "greater": "[length(parameters(''mandatoryTags''))]" } }'
-        'unused-guard-or'        =Format-TestDefinition -Name 'unused-guard-or' -If "{ ""anyOf"": [ { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""exists"": false }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""notEquals"": true } ] }"
+        'unused-guard-or'        = Format-TestDefinition -Name 'unused-guard-or' -If "{ ""anyOf"": [ { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""exists"": false }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""notEquals"": true } ] }"
         'unused-guard-and'       = Format-TestDefinition -Name 'unused-guard-and' -If "{ ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true }, { ""field"": ""$storage/minimumTlsVersion"", ""less"": ""TLS1_2"" } ] }"
-        'array-equals'           =Format-TestDefinition -Name 'array-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }"
+        'array-equals'           = Format-TestDefinition -Name 'array-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }"
         'array-not-equals'       = Format-TestDefinition -Name 'array-not-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""notEquals"": ""Inbound"" }"
         'array-in-count'         = Format-TestDefinition -Name 'array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""equals"": ""*"" } }, ""greater"": 0 }"
         'array-greater'          = Format-TestDefinition -Name 'array-greater' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].priority"", ""greater"": 100 }"
-        'not-array-in-count'     =Format-TestDefinition -Name 'not-array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } } }, ""greater"": 0 }"
+        'not-array-in-count'     = Format-TestDefinition -Name 'not-array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } } }, ""greater"": 0 }"
         'any-type'               = Format-TestDefinition -Name 'any-type' -Type '' -If '{ "field": "location", "notIn": [ "westeurope", "northeurope" ] }'
         'when'                   = Format-TestDefinition -Name 'when' -If "{ ""allOf"": [ { ""field"": ""kind"", ""equals"": ""StorageV2"" }, { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" } ] }"
         'initiative'             = '{ "name": "initiative", "properties": { "displayName": "I", "parameters": { "tagName": { "type": "String", "defaultValue": "CostCenter" } }, "policyDefinitions": [ { "policyDefinitionReferenceId": "inherit", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": { "value": "[parameters(''tagName'')]" } }, "groupNames": [ "Tags" ] }, { "policyDefinitionReferenceId": "custom", "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name", "definitionVersion": "1.*.*" } ], "policyDefinitionGroups": [ { "name": "Tags", "displayName": "Tagging" } ] } }'
@@ -334,6 +337,18 @@ Describe 'ConvertTo-Bylaw' {
             $result = $Results['not-count-expression']
             $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
             $result.Script | Should -BeLike '*Condition -Violation ''{ "not": { "count": *'
+        }
+
+        It 'writes current() of a field count''s own array as Current, and other uses with Arm: <Case>' -ForEach @(
+            @{ Case = 'current-element'; Expected = 'Current | Must -Not -BeIn (Param Allowed)' }
+            # Inside a value count, Current with no name is the member, so the field count's element is Arm.
+            @{ Case = 'current-in-value-count'; Expected = "Arm '[current(''Microsoft.Network/networkSecurityGroups/securityRules[*]'')]' | Must -Be (Current item)" }
+            # Spelled otherwise than the snapshot spells the alias, Current would compile to other text.
+            @{ Case = 'current-other-spelling'; Expected = "Arm '[current(''Microsoft.Network/networkSecurityGroups/SecurityRules[*]'')]' | Must -Not -BeIn (Param Allowed)" }
+        ) {
+            $result = $Results[$Case]
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script.Contains($Expected) | Should -BeTrue -Because $result.Script
         }
 
         It 'writes the parts of a guard Bylaw never writes on their own: <Case>' -ForEach @(
