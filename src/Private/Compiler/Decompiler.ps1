@@ -53,7 +53,7 @@ function ConvertTo-BylawPolicySource {
     if ($properties -isnot [System.Collections.IDictionary]) {
         $properties = $Definition
     }
-    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; Templates = [ordered]@{} }
+    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; Templates = [ordered]@{}; ReferenceIds = [ordered]@{} }
     $fail = { param($Message) $result.Problem = $Message; $result }
 
     $isInitiative = $null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions')
@@ -128,6 +128,7 @@ function ConvertTo-BylawPolicySource {
         if ($body.Problem) {
             return & $fail $body.Problem
         }
+        $result.ReferenceIds = $body.ReferenceIds
         $lines = [System.Collections.Generic.List[string]]::new()
         $lines.Add("# Converted from $Source by ConvertTo-Bylaw.")
         $lines.Add("Initiative $(ConvertTo-BylawSourceString -Text $name) {")
@@ -504,10 +505,11 @@ function Test-BylawDecompileUnknownAlias {
 function Get-BylawInitiativeBodySource {
     # An initiative's DefinitionGroup and PolicyDefinition statements (ADR-0033, ADR-0035). EPAC
     # members from the build are policyDefinitionName, written by name; any ID is written with -Id
-    # as it is, or as the GUID alone for a built-in policy. Returns Lines and Problem.
+    # as it is, or as the GUID alone for a built-in policy. Returns Lines, Problem, and ReferenceIds:
+    # the reference IDs given to members without one, by their index in policyDefinitions.
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Properties, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [string] $Format)
 
-    $result = [pscustomobject]@{ Lines = [System.Collections.Generic.List[string]]::new(); Problem = $null }
+    $result = [pscustomobject]@{ Lines = [System.Collections.Generic.List[string]]::new(); Problem = $null; ReferenceIds = [ordered]@{} }
     $groups = Get-BylawDictionaryValue -Dictionary $Properties -Key 'policyDefinitionGroups'
     if ($null -ne $groups) {
         $result.Lines.Add('')
@@ -533,8 +535,41 @@ function Get-BylawInitiativeBodySource {
         $result.Lines.Add($line)
     }
 
+    # A member without a policyDefinitionReferenceId, which Azure generates when it's left out, is
+    # named after its policy: its name, or the last part of its ID, made unique with -2, -3 and so
+    # on. Bylaw always writes one, so the proof compares the input with these filled in.
+    $members = @((Get-BylawDictionaryValue -Dictionary $Properties -Key 'policyDefinitions') | Where-Object { $null -ne $_ })
+    $taken = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($member in $members) {
+        $existing = [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionReferenceId')
+        if ($existing) {
+            $null = $taken.Add($existing)
+        }
+    }
+    for ($index = 0; $index -lt $members.Count; $index++) {
+        $member = $members[$index]
+        if ($member -isnot [System.Collections.IDictionary] -or [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionReferenceId')) {
+            continue
+        }
+        $base = [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionName')
+        if (-not $base) {
+            $base = ([string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionId')).TrimEnd('/').Split('/')[-1]
+        }
+        if (-not $base) {
+            continue
+        }
+        $candidate = $base
+        $count = 1
+        while (-not $taken.Add($candidate)) {
+            $count++
+            $candidate = "$base-$count"
+        }
+        $result.ReferenceIds["$index"] = $candidate
+    }
+
     $splatNames = @{}
-    foreach ($member in @((Get-BylawDictionaryValue -Dictionary $Properties -Key 'policyDefinitions') | Where-Object { $null -ne $_ })) {
+    for ($index = 0; $index -lt $members.Count; $index++) {
+        $member = $members[$index]
         if ($member -isnot [System.Collections.IDictionary]) {
             $result.Problem = 'Its policyDefinitions has an entry that isn''t an object.'
             return $result
@@ -544,15 +579,12 @@ function Get-BylawInitiativeBodySource {
             $result.Problem = "Its member $(Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionReferenceId') has $($unknown -join ', '), which Bylaw can't write."
             return $result
         }
-        $referenceId = [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionReferenceId')
+        $referenceId = if ($result.ReferenceIds.Contains("$index")) { $result.ReferenceIds["$index"] } else { [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionReferenceId') }
         $policyName = [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionName')
         $id = [string] (Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionId')
-        if (-not $referenceId) {
-            $result.Problem = 'It has a member without a policyDefinitionReferenceId, which Bylaw always writes.'
-            return $result
-        }
         if ([bool] $policyName -eq [bool] $id) {
-            $result.Problem = "Its member $referenceId needs exactly one of policyDefinitionName and policyDefinitionId."
+            $label = if ($referenceId) { $referenceId } else { $index + 1 }
+            $result.Problem = "Its member $label needs exactly one of policyDefinitionName and policyDefinitionId."
             return $result
         }
         if ($policyName -and $Format -ne 'Epac') {
