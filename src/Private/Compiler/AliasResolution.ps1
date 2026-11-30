@@ -10,8 +10,8 @@
 #   5. Under Resource *, only reserved fields and full aliases are allowed.
 #   6. [*] in a field outside Each is an error: negating it by swapping operators would be wrong.
 #   7. Tag name is tags['name']; Tag (Param X) is [concat('tags[', parameters('x'), ']')] (ADR-0020).
-#   8. Fields in Modify operations resolve as top-level fields (ADR-0024). So do Append fields,
-#      which may also end in [*] (ADR-0029).
+#   8. Fields in Modify operations resolve as top-level fields, with one [*] allowed (ADR-0024).
+#      So do Append fields (ADR-0029).
 #   9. Fields in an existence condition resolve against the related resource's -Type (ADR-0030).
 #   Value conditions (ADR-0025) test an expression and have no field to resolve.
 #
@@ -91,17 +91,18 @@ function Invoke-BylawAliasResolution {
             Resolve-BylawFieldAlias -Field $operation.Field -Context $context -ArrayAlias $null -AllowArrayField:($levels -eq 1)
         }
     }
-    # Append fields resolve the same way, and may end in [*] to add an array element. A [*]
-    # anywhere else is left to validation (ADR-0029).
+    # Append fields resolve the same way, and may have one [*]: at the end, to add an array
+    # element, or before a property, to add it to every element. More [*] levels are left to
+    # validation (ADR-0029).
     if ($Policy.Effect -is [BylawAppend]) {
         foreach ($operation in $Policy.Effect.Operations) {
             $field = $operation.Field
-            $isArray = $field.Kind -eq [BylawFieldKind]::Field -and $field.Name.EndsWith('[*]')
-            $inner = if ($isArray) { $field.Name.Substring(0, $field.Name.Length - 3) } else { $field.Name }
-            if ($field.Kind -eq [BylawFieldKind]::Field -and $inner.Contains('[*]')) {
+            $levels = if ($field.Kind -eq [BylawFieldKind]::Field) { ([regex]::Matches($field.Name, '\[\*\]')).Count } else { 0 }
+            if ($levels -gt 1) {
                 continue
             }
-            Resolve-BylawFieldAlias -Field $field -Context $context -ArrayAlias $null -IsArrayPath:$isArray
+            $isArray = $levels -eq 1 -and $field.Name.EndsWith('[*]')
+            Resolve-BylawFieldAlias -Field $field -Context $context -ArrayAlias $null -IsArrayPath:$isArray -AllowArrayField:($levels -eq 1 -and -not $isArray)
         }
     }
     # The existence condition of AuditIfNotExists and DeployIfNotExists describes the related

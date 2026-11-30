@@ -710,7 +710,8 @@ DenyAction Delete -CascadeBehavior Deny
 Manual -DefaultState NonCompliant
 ```
 
-- **`Append`** warns when it adds a tag (Azure recommends `Modify` for tags), and when it adds a field that no `Require` checks. Its `details` are an array, as Azure requires, which the EPAC schema doesn't allow, so EPAC output warns (BYL4010). EPAC deploys it.
+- **`Append`** on `x[*]` adds an element to the array. On a property of the elements, such as `Field 'networkAcls.ipRules[*].action' | Add 'Allow'`, it adds the value to that property of every element. One array level is allowed, as [Learn documents](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays); `x[*].y[*]` is an error (BYL3080).
+- `Append` warns when it adds a tag (Azure recommends `Modify` for tags), and when it adds a field that no `Require` checks. Its `details` are an array, as Azure requires, which the EPAC schema doesn't allow, so EPAC output warns (BYL4010). EPAC deploys it.
 - **`DenyAction` and `Manual`** usually have only `When` conditions: they apply to every resource that matches. A `Resource` type DenyAction never applies to, such as locks, is a warning.
 
 ## Related resources: AuditIfNotExists and DeployIfNotExists

@@ -5,6 +5,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 ## Unreleased
 
 * BYL2001 points to the full alias when a short name ends in a property named like a reserved field. `Field extensions.type` under `Microsoft.Compute/virtualMachines/extensions` now suggests `'Microsoft.Compute/virtualMachines/extensions/type'`. The property's name on its own, here `type`, is the reserved field and means the resource's type, so only the full alias reaches the property. Before this, the error suggested `-AllowUnknownAlias`, which builds an alias that doesn't exist. Near-miss suggestions now also give these properties as full aliases, and never as the reserved name alone.
+* `Append` adds to a property of every element of an array, as in `Field 'networkAcls.ipRules[*].action' | Add 'Allow'`, which [Learn documents](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays). It was an error, BYL3080, which now means more than one array level, as in `x[*].y[*]` (ADR-0029). `ConvertTo-Bylaw` converts such Append policies, instead of reporting that it can't write the field.
 
 ## [0.6.0-alpha] - 2026-11-30
 
