@@ -407,6 +407,27 @@ Describe 'ConvertTo-Bylaw' {
             Get-Content -Raw $file | Should -BeLike "*Policy 'file-policy' {*"
         }
 
+        It 'converts the files and folders Get-ChildItem pipes in, as -Path would' {
+            $piped = Join-Path $TestDrive 'piped'
+            # The same file name in two folders, and a name with brackets, which -Path would read as a wildcard.
+            foreach ($folder in 'a', 'b[1]') {
+                $null = New-Item -ItemType Directory -Path (Join-Path $piped $folder) -Force
+                $definition = Format-TestDefinition -Name "piped-$($folder -replace '\W', '')" -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }'
+                [System.IO.File]::WriteAllText((Join-Path $piped "$folder/azurepolicy.json"), $definition)
+            }
+            $files = @(Get-ChildItem -LiteralPath $piped -Filter azurepolicy.json -Recurse)
+            $files.Count | Should -Be 2
+            $results = @($files | ConvertTo-Bylaw -PassThru -WarningAction SilentlyContinue)
+            @($results.Status) | Should -Be @('Converted', 'Converted')
+            @($results.Name | Sort-Object) | Should -Be @('piped-a', 'piped-b1')
+
+            # A piped folder converts its files, mirroring its folders, as -Path does.
+            $folderOut = Join-Path $TestDrive 'piped-out'
+            $null = Get-Item -LiteralPath $piped | ConvertTo-Bylaw -OutputPath $folderOut -WarningAction SilentlyContinue
+            Test-Path -LiteralPath (Join-Path $folderOut 'a/piped-a.bylaw.ps1') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $folderOut 'b[1]/piped-b1.bylaw.ps1') | Should -BeTrue
+        }
+
         It 'leaves an existing file unless -Force is given (BYL6006)' {
             $file = Join-Path $Out 'storage/file-policy.bylaw.ps1'
             Set-Content -Path $file -Value 'edited' -Encoding utf8NoBOM
