@@ -33,14 +33,11 @@ Policy 'storage-require-tls12' {
 
 What Bylaw gives you over writing Azure Policy JSON by hand:
 
-- **Desired state, not violation logic.** You write what must be true. Bylaw works out the `if` condition that finds resources breaking it, including the negations and the handling of missing properties.
-- **Short field names, checked at compile time.** `minimumTlsVersion` becomes `Microsoft.Storage/storageAccounts/minimumTlsVersion`. A misspelled alias fails the build, rather than producing a policy that silently never matches.
-- **Simple array conditions.** `Each` replaces hand-written `count` and `where` expressions, and `Count` handles the rest.
-- **Related resources written the same way.** For `AuditIfNotExists` and `DeployIfNotExists`, you describe the related resource's compliant state with `Require`, and its field names are checked against its own type.
-- **Less boilerplate.** Effect parameters and their metadata are generated, and role names become role definition IDs.
-- **Remediation checked against the rule.** `Modify` and `Append` operations sit beside the requirements they fix, and the build warns when an operation changes a field no requirement checks. Deployment templates are checked against the parameters passed to them.
-- **Initiatives checked against their policies.** An initiative names the policies it includes, and the build checks that they exist and that the values passed to them fit their parameters.
-- **Deterministic output.** The same input always produces byte-identical files, so diffs show only real changes.
+- **You write what must be true.** Bylaw works out the `if` condition that finds resources breaking it, including the negations and missing properties.
+- **Short field names, checked when you build.** `minimumTlsVersion` becomes `Microsoft.Storage/storageAccounts/minimumTlsVersion`, and a misspelling fails the build instead of producing a policy that never matches.
+- **Checks across the whole definition.** Arrays, remediation, related resources and initiatives are checked against the rule and the policies they use.
+- **The same input always gives the same files**, so a diff shows only real changes.
+- **Existing policies convert.** `ConvertTo-Bylaw` turns your current JSON into Bylaw files, and proves each one matches.
 
 Bylaw only compiles. Deploy the output with EPAC, or any other tool that takes policy definition files.
 
@@ -49,7 +46,7 @@ Bylaw only compiles. Deploy the output with EPAC, or any other tool that takes p
 
 ## Status
 
-Bylaw is a preview on the PowerShell Gallery: the language may still change before 1.0. It has the compiler core (the language below, alias validation, EPAC and plain JSON output) and covers every Azure Policy effect: `Audit`, `Deny`, `Disabled`, `Modify`, `Append`, `DenyAction`, `Manual`, `AuditIfNotExists` and `DeployIfNotExists`, with `Count` for field and value counts. It also builds initiatives, checking each member against the policies it includes, and converts existing policy and initiative JSON into Bylaw files with `ConvertTo-Bylaw`, proving each conversion.
+Bylaw is a preview: its keywords may still change before 1.0. It covers every Azure Policy effect, field and value counts, and initiatives.
 
 ## Install
 
@@ -72,29 +69,7 @@ Import-Module ./out/Bylaw/Bylaw.psd1
 
 ## Quick start
 
-Save this as `policies/storage-tls.bylaw.ps1`:
-
-```powershell
-Policy 'storage-require-tls12' {
-
-    Properties @{
-        DisplayName = 'Storage accounts should require TLS 1.2'
-        Category    = 'Storage'
-        Version     = '1.0.0'
-        Mode        = 'Indexed'
-    }
-
-    Resource 'Microsoft.Storage/storageAccounts' {
-        Require 'TLS 1.2 or later' {
-            Field minimumTlsVersion | Must -Be 'TLS1_2'
-        }
-    }
-
-    Effect Deny
-}
-```
-
-Compile everything under `policies`:
+Save the example above as `policies/storage-tls.bylaw.ps1`, then compile everything under `policies`:
 
 ```powershell
 Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions
@@ -104,7 +79,24 @@ Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions
 Built 1 policy from policies into Definitions/policyDefinitions: 1 written, 0 unchanged, in 1.2s.
 ```
 
-This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule denies storage accounts whose `minimumTlsVersion` is anything other than `TLS1_2`, including accounts that don't set it:
+This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule finds the storage accounts that break the requirement, including accounts that don't set `minimumTlsVersion` at all:
+
+```json
+"policyRule": {
+  "if": {
+    "allOf": [
+      { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+      { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }
+    ]
+  },
+  "then": { "effect": "[parameters('effect')]" }
+}
+```
+
+`Effect Deny` became an `effect` parameter, with `Audit`, `Deny` and `Disabled` allowed and `Deny` as the default, so an assignment can change it.
+
+<details>
+<summary>The whole file</summary>
 
 ```json
 {
@@ -151,36 +143,30 @@ This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule
     }
   }
 }
-
 ```
 
-`Effect Deny` became a parameter: allowed values `Audit`, `Deny` and `Disabled`, with a default of `Deny`. The policy behaves as written unless an assignment overrides the effect.
+</details>
 
-To see the output without writing files, use `-PassThru`:
-
-```powershell
-Build-Bylaw ./policies -PassThru | Select-Object Name, Json
-```
-
-If something is wrong, the build fails, writes nothing, and reports every error with its file, line and keyword, and a link to each code's page in the [wiki](https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics), which explains it and how to fix it:
+If something is wrong, the build writes nothing and reports each problem with its file, line and a link to a page that explains how to fix it:
 
 ```text
-Build failed with 1 error:
-
 policies/storage-tls.bylaw.ps1:12 [Field] BYL2001
   Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
   See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2001
+
+Build-Bylaw: Build failed with 1 error, shown above.
 ```
 
-Warnings look the same, one block each. Files are shown relative to the current folder. The blocks, and the line a build ends with, go to the host, out of the pipeline: `-InformationAction Ignore` hides them, and the error and `-PassThru`'s results are what scripts read. The wiki describes `main`, which can be a little ahead of the version you have installed.
+### Plain JSON instead of EPAC
 
-EPAC is the default format, to return just name, properties use `-Format PlainJson`:
+EPAC is the default format. For `New-AzPolicyDefinition`, the Azure CLI, Bicep or Terraform, add `-Format PlainJson`. That writes the layout Azure publishes built-in definitions in, with the policy exactly as written: a literal effect stays literal and nothing is generated.
 
 ```powershell
 Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -Format PlainJson
 ```
 
-This outputs the same way Azure publishes built-in ones, for `New-AzPolicyDefinition`, the Azure CLI, Bicep or Terraform. The policy is emitted as written: a literal effect stays literal and nothing is generated.
+<details>
+<summary>The plain JSON file</summary>
 
 ```json
 {
@@ -213,6 +199,15 @@ This outputs the same way Azure publishes built-in ones, for `New-AzPolicyDefini
 }
 ```
 
+</details>
+
+## Next steps
+
+- **See a bigger example:** [Before and after](#before-and-after) shows a policy with several requirements, and what Bylaw turns it into.
+- **Write your own:** [Writing policies](#writing-policies) lists the keywords, and [Operators](#operators) what `Must` can check.
+- **Bring your existing policies:** [Converting existing policies](#converting-existing-policies).
+- **Browse more:** [examples/](examples/README.md) has policies for every effect, counts and initiatives, each with the JSON it compiles to.
+- **Look something up:** the [wiki](https://github.com/markwragg/PowerShell-Bylaw/wiki) has help for every command and keyword, and a page for every diagnostic code.
 ## Before and after
 
 A storage policy with two requirements: public network access must be disabled, and no IP rule may allow every address. It applies only to two kinds of storage account.
@@ -253,7 +248,8 @@ Policy 'storage-deny-public-network-access' {
 }
 ```
 
-**Bylaw produces:**
+<details>
+<summary><b>Bylaw produces</b> (the full JSON)</summary>
 
 ```json
 {
@@ -324,6 +320,8 @@ Policy 'storage-deny-public-network-access' {
 }
 ```
 
+</details>
+
 What the compiler did:
 
 - `Must -Be 'Disabled'` became its violation, `notEquals`. The two `Require` blocks must both hold, so a resource violates the policy if *either* fails: an `anyOf` of the two violations.
@@ -347,16 +345,23 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | `Require 'description' { }` | A requirement a compliant resource meets. All `Require` blocks must hold, and so must all `Must` statements inside one. |
 | `Each path[*] { }` | A condition on every element of an array. Can be nested. |
 | `AnyOf { }` | Alternatives: holds when any statement inside it holds. Works in `When`, `Require` and `Each`. |
-| `AllOf { }` | Inside `AnyOf`, one alternative made of several statements that must all hold. |
 | `Field name` | A field: a short name, a standard field (`name`, `type`, `location`, `tags`, ...), or a full alias. `-AllowUnknownAlias` accepts an alias missing from the snapshot. |
 | `Element` | The element itself, inside `Each` over an array of plain values, or in a field count's `-Where`. |
+| `Must` | An assertion about the `Field`, `Tag`, `Element` or `Count` piped into it. See the operators below. |
+| `Effect` | `Audit`, `Deny` or `Disabled`, or `(Param Effect)`. The other effects have their own keywords, in place of `Effect`. |
+| `Param Name` | A parameter's value, for example `Must -BeIn (Param AllowedLocations)`. `Param Name -Length` is the number of members of an `Array` parameter (or characters of a `String`), `[length(parameters('name'))]`. Write `Param Name` or `(Param Name)`, not `Param(Name)`: at the start of a block, PowerShell reads `param(` as a parameter declaration. |
+
+<details>
+<summary>More keywords: tags, counts, other effects, initiatives and raw conditions</summary>
+
+| Keyword | Purpose |
+|---|---|
+| `AllOf { }` | Inside `AnyOf`, one alternative made of several statements that must all hold. |
 | `Tag name` | A tag field, `tags['name']`. `Tag (Param TagName)` takes the name from a parameter. |
 | `ResourceGroupTag name` | The resource group's value for a tag, for example `Tag CostCenter \| Must -Be (ResourceGroupTag CostCenter)`. |
 | `Count path[*]`, `Count -Value list` | The number of array elements, or list members, that match `-Where`, piped to `Must`. See [Counts](#counts). |
 | `Current [name]` | Inside `Count -Where`: the element or member being counted. |
-| `Condition @{ }` | A raw policy condition, for what the language can't express. In `Require` and `Each` it needs `-Violation` or `-Compliant`. See [Raw conditions](#raw-conditions). |
-| `Must` | An assertion about the `Field`, `Tag`, `Element` or `Count` piped into it. See the operators below. |
-| `Effect` | `Audit`, `Deny` or `Disabled`, or `(Param Effect)`. The other effects have their own keywords, in place of `Effect`. |
+| `Condition @{ }` | A raw policy condition, for what Bylaw's keywords can't express. In `Require` and `Each` it needs `-Violation` or `-Compliant`. See [Raw conditions](#raw-conditions). |
 | `Modify -Role ... { }` | The `modify` effect: what to change on a non-compliant resource. See [Modify](#modify). |
 | `... \| AddOrReplace v` | Inside `Modify`: sets the piped field or tag to `v`. |
 | `... \| Add v` | Inside `Modify`: sets the piped field or tag to `v` only if it has no value. Inside `Append`: adds `v` to the request. |
@@ -371,8 +376,9 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | `Initiative 'name' { }` | An initiative (policy set definition), alongside `Policy`. It takes `Properties`, `Parameter`, `PolicyDefinition` and `DefinitionGroup`. See [Initiatives](#initiatives). |
 | `PolicyDefinition 'name'`, `PolicyDefinition -Id ...` | Inside `Initiative`: a policy it includes, from this build by name, or any definition by ID. |
 | `DefinitionGroup 'name'` | Inside `Initiative`: a policy definition group, such as a regulatory compliance control. |
-| `Param Name` | A parameter's value, for example `Must -BeIn (Param AllowedLocations)`. `Param Name -Length` is the number of members of an `Array` parameter (or characters of a `String`), `[length(parameters('name'))]`. Write `Param Name` or `(Param Name)`, not `Param(Name)`: at the start of a block, PowerShell reads `param(` as a parameter declaration. |
 | `Arm '[...]'` | A raw ARM template expression, for anything else. |
+
+</details>
 
 `Each` over objects uses the element's fields. Over plain values, it uses `Element`:
 
@@ -491,7 +497,7 @@ Each `Must` takes one operator. The violation column is what Bylaw emits: the co
 
 ## Missing fields
 
-A resource often doesn't set the property a requirement checks. Bylaw fails closed: inside a `Require`, a missing field breaks the requirement unless you say otherwise.
+If a resource doesn't set a property that a `Require` checks, Bylaw treats it as non-compliant. Add `-IfPresent` to `Must` when the property is optional and only matters if it's set.
 
 | Where | A missing field is | To change it |
 |---|---|---|
@@ -549,7 +555,17 @@ Require 'Few rules allow inbound traffic' {
   }
   ```
 
-  `Current` can't name a tag: `Tag (Current tagName)` is a compile error (BYL1059), because Azure rejects a field named with `current()`.
+  `Current` can't name a tag: `Tag (Current tagName)` is a compile error (BYL1059), because Azure rejects a field named with `current()`. To require every tag in a list, test the `tags` object for each name instead:
+
+  ```powershell
+  Require 'Every mandatory tag is set' {
+      Count -Value (Param MandatoryTags) -Name tagName -Where {
+          Field tags | Must -ContainKey (Current tagName)
+      } | Must -Be (Param MandatoryTags -Length)
+  }
+  ```
+
+  To test the tags' values, check each tag with its own `Tag`.
 
 - **To compare with the length of a list**, use `Param Name -Length`. Here every pattern must match, not just one:
 
@@ -567,7 +583,7 @@ Require 'Few rules allow inbound traffic' {
 
 ## Raw conditions
 
-For a condition the language can't express, `Condition` takes one Azure Policy condition as it would appear in policy JSON, as a hashtable or as JSON text:
+For a condition Bylaw's keywords can't express, `Condition` takes one Azure Policy condition as it would appear in policy JSON, as a hashtable or as JSON text:
 
 ```powershell
 When {
@@ -593,7 +609,7 @@ Require 'No rule allows SSH from anywhere' {
 - **Field names** resolve like `Field`: a short name against the `Resource` type, or relative to the element inside `Each`. A full alias, a path with `[*]` (as policy JSON writes it inside a `count`'s `where`), or an ARM expression is used as written. Unknown aliases are still an error.
 - **Values** can be `Param` and `Arm`, so parameters are still declared and checked. Use a `[ordered]` hashtable, or JSON text, where the order of a literal object's keys matters.
 - **In `AuditIfNotExists` and `DeployIfNotExists`**, `Require` describes the related resource's compliant state, which Azure's existence condition is, so the forms swap: `-Compliant` is emitted as written, and `-Violation` as `not(...)`.
-- **Nothing else is checked.** Bylaw adds no missing-field handling to a raw condition, and can't tell whether it means what its `Require` says. Prefer the language wherever it can express the condition.
+- **Nothing else is checked.** Bylaw adds no missing-field handling to a raw condition, and can't tell whether it means what its `Require` says. Prefer Bylaw's own keywords wherever they can express the condition.
 
 ## Modify
 
@@ -831,7 +847,7 @@ Policy 'storage-deny-public-network-access' {
             Field publicNetworkAccess | Must -Be 'Disabled'
         }
 
-        Require 'Requirement 2' {
+        Require 'networkAcls.ipRules and value are as required' {
             Each 'networkAcls.ipRules[*]' {
                 Field value | Must -Not -Be '0.0.0.0/0'
             }
@@ -842,10 +858,10 @@ Policy 'storage-deny-public-network-access' {
 }
 ```
 
-- **The violation becomes `Require` blocks.** The conditions before it are `When`, and each alternative of the violation is a `Require`, inverted back into the compliant state, with the missing-field handling recognised so `-IfPresent` and `-Strict` come back where they were. JSON has no descriptions, so a `Require` is named after its statement, or `Requirement <n>`: rename them to say what they require.
+- **The violation becomes `Require` blocks.** The conditions before it are `When`, and each alternative of the violation is a `Require`, inverted back into the compliant state, with the missing-field handling recognised so `-IfPresent` and `-Strict` come back where they were. JSON has no descriptions, so a `Require` is named after what it tests: rename them to say what they require.
 - **Effects** come back as their keywords, with their details: `Modify`, `Append`, `DenyAction`, `Manual`, `AuditIfNotExists` and `DeployIfNotExists`, with roles by name where the role map has them. EPAC's generated effect parameter becomes the literal effect, as above, since the EPAC build generates it again. A `DeployIfNotExists` template is written beside the file, as `templates/<name>.json`.
 - **Initiatives** become `Initiative` files. EPAC members referenced by name are written by name, built-in policies by GUID, and any other ID in full.
-- **What the language can't express** is written with `Condition` ([Raw conditions](#raw-conditions)), and the result's status is `EscapeHatch` rather than `Converted`, with a warning (BYL6005). Check those statements, and replace them as the language grows.
+- **What Bylaw's keywords can't express** is written with `Condition` ([Raw conditions](#raw-conditions)), and the result's status is `EscapeHatch` rather than `Converted`, with a warning (BYL6005). Check those statements, and replace them as the language grows.
 - **What it can't convert** is reported as an error, with a `BYL6xxx` code and the reason, and nothing is written for it; the other definitions still convert. Use `-ErrorAction Stop` to stop at the first.
 - **Names:** a definition without a name, such as a `properties` file, is named after its file, with a warning (BYL6008).
 - **Build warnings:** when a converted file compiles with a warning, such as a location check under `Mode = 'All'`, conversion reports it as BYL6009, with the warning's own code and line, so `Build-Bylaw` holds no surprises.
@@ -859,7 +875,8 @@ The test suite converts a pinned copy of the [Azure Landing Zones Library](https
 - 149 of 149 policy definitions converted (1 with `Condition`)
 - 44 of 44 initiatives converted
 
-`Condition` holds what the language can't express yet. Every conversion is committed in [tests/Alz/converted](tests/Alz/converted), so you can read what real ALZ policies look like in Bylaw. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+`Condition` holds what Bylaw's keywords can't express yet. Every conversion is committed in [tests/Alz/converted](tests/Alz/converted), so you can read what real ALZ policies look like in Bylaw. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+
 ## Building
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]
@@ -878,7 +895,7 @@ Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath
 
 ### Aliases
 
-Bylaw checks field names against an alias snapshot, offline. The bundled snapshot only covers the resource types used by the tests and examples (storage accounts, key vaults, virtual machines and their extensions, network security groups, and diagnostic settings). For anything else, refresh the snapshot from Azure. This needs `Az.Resources` and a signed-in account, and only reads alias metadata:
+Bylaw checks field names against an alias snapshot, offline. The bundled snapshot has every resource type's aliases as of its generation date, so most policies need nothing more. For types or aliases Azure has added since, refresh it from Azure. This needs `Az.Resources` and a signed-in account, and only reads alias metadata:
 
 ```powershell
 Connect-AzAccount

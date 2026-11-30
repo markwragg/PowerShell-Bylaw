@@ -17,7 +17,7 @@
             Code        = 'BYL6002'
             Severity    = 'Error'
             Title       = 'Definition can''t be converted'
-            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that the language can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don''t have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. The message says which.'
+            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that Bylaw''s keywords can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don''t have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. The message says which.'
             Fix         = 'Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more.'
             Adr         = '0039'
         }
@@ -41,8 +41,8 @@
             Code        = 'BYL6005'
             Severity    = 'Warning'
             Title       = 'Converted with raw conditions'
-            Explanation = 'Some conditions have no form in the language, so they are written as raw JSON with Condition (ADR-0040). The file is still proven equivalent to its input.'
-            Fix         = 'Check the Condition statements. Replace them with the language''s own statements where it can express them, which gives you its missing-field handling and checks.'
+            Explanation = 'Some conditions can''t be written with Bylaw''s keywords, so they are written as raw JSON with Condition (ADR-0040). The file is still proven equivalent to its input.'
+            Fix         = 'Check the Condition statements. Replace them with Bylaw''s own statements where they can express them, which gives you its missing-field handling and checks.'
             Adr         = '0040'
         }
         @{

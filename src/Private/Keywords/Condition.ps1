@@ -1,7 +1,7 @@
 function Condition {
     <#
     .SYNOPSIS
-        A raw Azure Policy condition, for what the language can't express (ADR-0040).
+        A raw Azure Policy condition, for what Bylaw's keywords can't express (ADR-0040).
 
     .DESCRIPTION
         Condition takes one policy condition, as a hashtable or JSON text, in the shape of policy
@@ -14,8 +14,8 @@ function Condition {
         statements describe the compliant state and are inverted, which Bylaw can't do correctly
         for a raw condition, so say which form it is: -Violation for the condition that finds a
         non-compliant resource, emitted as written, or -Compliant for the compliant state, emitted
-        as not(...). Neither adds missing-field checks. Prefer the language where it can express
-        the condition: it handles missing fields for you.
+        as not(...). Neither adds missing-field checks. Prefer Bylaw's own keywords where they can
+        express the condition: they handle missing fields for you.
 
     .EXAMPLE
         When {

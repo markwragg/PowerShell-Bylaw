@@ -525,10 +525,13 @@ PolicyDefinition 'general-require-tag' -Group 'AC-2'
             Severity    = 'Error'
             Title       = 'Tag named with Current'
             Explanation = 'Tag (Current name) would emit a field named with current(), and Azure rejects that: "''field'' and ''current'' functions are not supported in the ''field'' accessor".'
-            Fix         = 'Check each tag with its own Tag, or with Tag (Param TagName) in a policy that an initiative includes once per tag.'
+            Fix         = 'To require that the tags exist, test the tags object for each name instead, with Field tags | Must -ContainKey (Current tagName). To test their values, check each tag with its own Tag, or with Tag (Param TagName) in a policy that an initiative includes once per tag.'
             Example     = @'
-Tag CostCenter | Must -Exist
-Tag (Param TagName) | Must -Exist
+Count -Value (Param MandatoryTags) -Name tagName -Where {
+    Field tags | Must -ContainKey (Current tagName)
+} | Must -Be (Param MandatoryTags -Length)
+
+Tag CostCenter | Must -Be 'Finance'
 '@
             Adr         = '0032'
         }
