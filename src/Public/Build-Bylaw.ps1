@@ -24,7 +24,9 @@ function Build-Bylaw {
         Source files or folders. Defaults to the current folder.
 
     .PARAMETER OutputPath
-        Output folder. Required unless -PassThru is used.
+        Output folder. Required unless -PassThru is used. A relative path is relative to the current
+        location. A folder that doesn't exist is created; one that is a file, or on a drive that
+        doesn't exist, fails the build before anything is compiled (BYL5041).
 
     .PARAMETER Format
         Output format:
@@ -156,6 +158,27 @@ function Build-Bylaw {
         if ($settingsResult.Settings.Path) {
             Write-Verbose "Settings: $($settingsResult.Settings.Path) (language version $($settingsResult.Settings.LanguageVersion))"
         }
+
+        # The output folders, resolved as PowerShell resolves paths and checked before any compiling,
+        # so one that can't be used fails fast (BYL5041). One that doesn't exist yet is created.
+        $outputProblems = [System.Collections.Generic.List[object]]::new()
+        $outputRoot = $null
+        if ($OutputPath) {
+            $resolvedOutput = Resolve-BylawOutputPath -Cmdlet $PSCmdlet -Path $OutputPath -Parameter '-OutputPath'
+            $outputRoot = $resolvedOutput.Path
+            if ($resolvedOutput.Diagnostic) { $outputProblems.Add($resolvedOutput.Diagnostic) }
+        }
+        $initiativePath, $initiativeSource = if ($InitiativeOutputPath) { $InitiativeOutputPath, '-InitiativeOutputPath' } else { $settingsResult.Settings.InitiativeOutputPath, 'initiativeOutputPath in bylaw.json,' }
+        $initiativeRoot = $outputRoot
+        if ($initiativePath) {
+            $resolvedInitiative = Resolve-BylawOutputPath -Cmdlet $PSCmdlet -Path $initiativePath -Parameter $initiativeSource
+            $initiativeRoot = $resolvedInitiative.Path
+            if ($resolvedInitiative.Diagnostic) { $outputProblems.Add($resolvedInitiative.Diagnostic) }
+        }
+        if ($outputProblems.Count -gt 0) {
+            Write-BylawDiagnosticBlock -Diagnostics $outputProblems
+            $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $outputProblems))
+        }
         try {
             $snapshotPath = Resolve-BylawAliasSnapshotPath -AliasCachePath $AliasCachePath -SettingsAliasCache $settingsResult.Settings.AliasCache
             $snapshotData = Read-BylawAliasSnapshotData -Path $snapshotPath
@@ -259,16 +282,7 @@ function Build-Bylaw {
 
         # Output, mirroring the source folders (ADR-0011). Initiatives go to their own folder, which
         # defaults to the policies' one (ADR-0035).
-        $outputRoot = if ($OutputPath) { [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($OutputPath)) } else { $null }
-        $initiativeRoot = if ($InitiativeOutputPath) {
-            [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($InitiativeOutputPath))
-        }
-        elseif ($settingsResult.Settings.InitiativeOutputPath) {
-            $settingsResult.Settings.InitiativeOutputPath
-        }
-        else {
-            $outputRoot
-        }
+        # $outputRoot and $initiativeRoot were resolved and checked before compiling.
         foreach ($entry in $compiled) {
             $outputFile = $null
             $root = if ($entry.Kind -eq 'Initiative') { $initiativeRoot } else { $outputRoot }

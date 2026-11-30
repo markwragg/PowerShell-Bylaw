@@ -273,3 +273,36 @@ function Format-BylawConversionSummary {
     }
     "$text, in $(Format-BylawElapsed $Elapsed)."
 }
+
+function Resolve-BylawOutputPath {
+    # An output folder as a full path, resolved as PowerShell resolves paths, against the current
+    # location: .NET resolves a relative path against the process's directory, which can differ, so
+    # every write uses this. Checked before any work, so a path that can't be used fails fast with
+    # BYL5041: one whose drive doesn't exist, or an existing file. A folder that doesn't exist yet
+    # is fine; it is created. Returns Path, and Diagnostic when it can't be used.
+    param(
+        [Parameter(Mandatory)] [System.Management.Automation.PSCmdlet] $Cmdlet,
+        [Parameter(Mandatory)] [string] $Path,
+        [Parameter(Mandatory)] [string] $Parameter
+    )
+
+    $problem = $null
+    $full = $null
+    try {
+        $full = [System.IO.Path]::GetFullPath($Cmdlet.GetUnresolvedProviderPathFromPSPath($Path))
+    }
+    catch {
+        $problem = "$Parameter '$Path' can't be used: $($_.Exception.InnerException.Message ?? $_.Exception.Message)"
+    }
+    if (-not $problem) {
+        $root = [System.IO.Path]::GetPathRoot($full)
+        if ($root -and -not [System.IO.Directory]::Exists($root)) {
+            $problem = "$Parameter '$Path' is on $root, which doesn't exist."
+        }
+        elseif ([System.IO.File]::Exists($full)) {
+            $problem = "$Parameter '$Path' is a file. It must be a folder, or one that can be created."
+        }
+    }
+    $diagnostic = if ($problem) { [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL5041', $problem, $null) } else { $null }
+    [pscustomobject]@{ Path = $full; Diagnostic = $diagnostic }
+}
