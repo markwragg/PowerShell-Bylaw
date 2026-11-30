@@ -32,7 +32,11 @@ function ConvertTo-Bylaw {
         instead, set definitionScope (ADR-0035) and change them to PolicyDefinition 'name'.
 
     .PARAMETER Path
-        Files and folders of definitions. Folders are searched for *.json and *.jsonc files.
+        Files and folders of definitions. Folders are searched for *.json and *.jsonc files. A file
+        found there that is only part of a definition, a bare policy rule or parameters map such as
+        Community-Policy's azurepolicy.rules.json and azurepolicy.parameters.json, is skipped, since
+        the full definition beside it is converted. So is one piped from Get-ChildItem, which is a search too.
+        Use -Verbose to list the files skipped; a file named here is reported instead.
 
     .PARAMETER InputObject
         A definition as JSON text or a parsed dictionary, from the pipeline. A file or folder, as
@@ -112,7 +116,7 @@ function ConvertTo-Bylaw {
             $pipedPaths.Add($InputObject.FullName)
         }
         else {
-            $inputs.Add([pscustomobject]@{ Source = 'input'; Relative = ''; Data = $InputObject })
+            $inputs.Add([pscustomobject]@{ Source = 'input'; Relative = ''; Data = $InputObject; Searched = $false })
         }
     }
 
@@ -132,16 +136,18 @@ function ConvertTo-Bylaw {
             $PSCmdlet.WriteError($record)
         }
         # A file is converted on its own; a folder's .json and .jsonc files are, mirroring its folders.
+        # Found: a file a search turned up, rather than one named, so a part of a definition in it is
+        # skipped rather than reported: every file in a folder, and every file piped from Get-ChildItem.
         $addPath = {
-            param([string] $Full)
+            param([string] $Full, [bool] $Found = $false)
             if (Test-Path -LiteralPath $Full -PathType Container) {
                 foreach ($file in Get-ChildItem -LiteralPath $Full -Recurse -File | Where-Object Extension -In '.json', '.jsonc' | Sort-Object FullName) {
                     $relative = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetRelativePath($Full, $file.FullName))
-                    $inputs.Add([pscustomobject]@{ Source = $file.FullName; Relative = $relative; Data = $null })
+                    $inputs.Add([pscustomobject]@{ Source = $file.FullName; Relative = $relative; Data = $null; Searched = $true })
                 }
             }
             else {
-                $inputs.Add([pscustomobject]@{ Source = $Full; Relative = ''; Data = $null })
+                $inputs.Add([pscustomobject]@{ Source = $Full; Relative = ''; Data = $null; Searched = $Found })
             }
         }
         foreach ($item in @($Path | Where-Object { $_ })) {
@@ -155,13 +161,14 @@ function ConvertTo-Bylaw {
                 & $addPath $entry.ProviderPath
             }
         }
-        # Piped files and folders by their literal names, which can contain [ and ].
+        # Piped files and folders by their literal names, which can contain [ and ]. Get-ChildItem is
+        # itself a search, so a piped file is found, as one in a folder is.
         foreach ($full in $pipedPaths) {
             if (-not (Test-Path -LiteralPath $full)) {
                 & $reportError ([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL5040', "Path '$full' was not found.", $null)) $full ([System.Management.Automation.ErrorCategory]::ObjectNotFound)
                 continue
             }
-            & $addPath $full
+            & $addPath $full $true
         }
 
         $snapshotPath = Resolve-BylawAliasSnapshotPath -AliasCachePath $AliasCachePath -SettingsAliasCache $null

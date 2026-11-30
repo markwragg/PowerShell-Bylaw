@@ -40,6 +40,18 @@ function ConvertTo-BylawConversion {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', 'The input isn''t a policy definition: it must be a JSON object.', $location))
         return $result
     }
+    # Part of a definition, such as Community-Policy's azurepolicy.rules.json and
+    # azurepolicy.parameters.json beside the full azurepolicy.json: skipped in a folder, since the
+    # definition it comes from is converted; reported when given on its own.
+    $fragment = Get-BylawDefinitionFragment -Json $definition
+    if ($fragment) {
+        if ($Entry.Searched) {
+            Write-Verbose "Skipped: $($Entry.Source), which is only a policy's $fragment, not a definition."
+            return
+        }
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', "The input isn't a policy definition: it's only a policy's $fragment, as in Community-Policy's azurepolicy.$(if ($fragment -eq 'rule') { 'rules' } else { 'parameters' }).json. Convert the full definition instead, such as the azurepolicy.json beside it.", $location))
+        return $result
+    }
     $result.Definition = $definition
     # EPAC files name their schema; the proof compiles in the same format.
     $result.Format = if ($null -ne (Get-BylawDictionaryValue -Dictionary $definition -Key '$schema')) { 'Epac' } else { 'PlainJson' }
@@ -71,6 +83,30 @@ function ConvertTo-BylawConversion {
     $result.Templates = $converted.Templates
     $result.Status = 'Pending'
     $result
+}
+
+function Get-BylawDefinitionFragment {
+    # 'rule' for a bare policy rule ({ if, then }), 'parameters' for a bare parameters map (every
+    # value an object with a type), or $null for anything else, such as a definition.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Json)
+
+    if ($Json.Count -eq 0) {
+        return $null
+    }
+    foreach ($key in 'name', 'properties', 'policyRule', 'policyDefinitions', '$schema') {
+        if ($null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key $key)) {
+            return $null
+        }
+    }
+    if ($null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'if') -and $null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'then')) {
+        return 'rule'
+    }
+    foreach ($value in $Json.Values) {
+        if ($value -isnot [System.Collections.IDictionary] -or $null -eq (Get-BylawDictionaryValue -Dictionary $value -Key 'type')) {
+            return $null
+        }
+    }
+    'parameters'
 }
 
 function Confirm-BylawConversion {
