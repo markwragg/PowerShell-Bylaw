@@ -36,7 +36,8 @@ function ConvertTo-Bylaw {
         Files and folders of definitions. Folders are searched for *.json and *.jsonc files. A file
         found there that is only part of a definition, a bare policy rule or parameters map such as
         Community-Policy's azurepolicy.rules.json and azurepolicy.parameters.json, is skipped, since
-        the full definition beside it is converted. So is one piped from Get-ChildItem, which is a search too.
+        the full definition beside it is converted, and so is an ARM deployment template, such as one
+        ConvertTo-Bylaw writes to templates. So is one piped from Get-ChildItem, which is a search too.
         Use -Verbose to list the files skipped; a file named here is reported instead.
 
     .PARAMETER InputObject
@@ -45,7 +46,11 @@ function ConvertTo-Bylaw {
 
     .PARAMETER OutputPath
         The folder to write .bylaw.ps1 files to, mirroring the input folders. Without it, nothing
-        is written and the results are returned.
+        is written and the results are returned. A relative path is relative to the current
+        location. A folder that doesn't exist is created; one that is a file, or on a drive that
+        doesn't exist, fails before anything is converted (BYL5041). When it is inside a folder
+        given to -Path, its files aren't read as input. Two definitions that would write the same
+        file are reported as BYL6011, and only the first is written.
 
     .PARAMETER Force
         Overwrite existing .bylaw.ps1 files and templates. Without it, a definition whose file or
@@ -126,7 +131,7 @@ function ConvertTo-Bylaw {
         # work and the other definitions still convert. The exception keeps the one-line form, for
         # logs and scripts; what PowerShell shows is the block's header, as its error view joins the
         # lines of an error from a script (ADR-0037).
-        $reportError = {
+        $newErrorRecord = {
             param([object] $Diagnostic, [object] $Target, [System.Management.Automation.ErrorCategory] $Category)
             Write-BylawDiagnosticBlock -Diagnostics $Diagnostic
             $exception = [System.InvalidOperationException]::new([string] $Diagnostic)
@@ -134,15 +139,40 @@ function ConvertTo-Bylaw {
             $record = [System.Management.Automation.ErrorRecord]::new($exception, "Bylaw$($Diagnostic.Code)", $Category, $Target)
             $header = ((Format-BylawDiagnosticText -Diagnostic $Diagnostic) -split "`n")[0]
             $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new("$header, shown above.")
-            $PSCmdlet.WriteError($record)
+            $record
         }
+        $reportError = {
+            param([object] $Diagnostic, [object] $Target, [System.Management.Automation.ErrorCategory] $Category)
+            $PSCmdlet.WriteError((& $newErrorRecord $Diagnostic $Target $Category))
+        }
+
+        # The output folder, resolved as PowerShell resolves paths, so a relative one is relative to
+        # the current location, and checked before any work, so one that can't be used fails fast
+        # (BYL5041). One that doesn't exist yet is created.
+        $outputRoot = $null
+        if ($OutputPath) {
+            $resolvedOutput = Resolve-BylawOutputPath -Cmdlet $PSCmdlet -Path $OutputPath -Parameter '-OutputPath'
+            if ($resolvedOutput.Diagnostic) {
+                $PSCmdlet.ThrowTerminatingError((& $newErrorRecord $resolvedOutput.Diagnostic $OutputPath ([System.Management.Automation.ErrorCategory]::InvalidArgument)))
+            }
+            $outputRoot = $resolvedOutput.Path
+        }
+        # A folder's files under the output folder aren't searched, so files written by an earlier
+        # run into a folder inside the input aren't read as input.
+        $outputPrefix = if ($outputRoot) { $outputRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar } else { $null }
         # A file is converted on its own; a folder's .json and .jsonc files are, mirroring its folders.
         # Found: a file a search turned up, rather than one named, so a part of a definition in it is
         # skipped rather than reported: every file in a folder, and every file piped from Get-ChildItem.
         $addPath = {
             param([string] $Full, [bool] $Found = $false)
             if (Test-Path -LiteralPath $Full -PathType Container) {
+                $searchRoot = $Full.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+                $skipOutput = $outputPrefix -and $outputPrefix.Length -gt $searchRoot.Length -and $outputPrefix.StartsWith($searchRoot, [System.StringComparison]::OrdinalIgnoreCase)
                 foreach ($file in Get-ChildItem -LiteralPath $Full -Recurse -File | Where-Object Extension -In '.json', '.jsonc' | Sort-Object FullName) {
+                    if ($skipOutput -and $file.FullName.StartsWith($outputPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                        Write-Verbose "Skipped: $($file.FullName), which is in the output folder."
+                        continue
+                    }
                     $relative = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetRelativePath($Full, $file.FullName))
                     $inputs.Add([pscustomobject]@{ Source = $file.FullName; Relative = $relative; Data = $null; Searched = $true })
                 }
@@ -186,6 +216,23 @@ function ConvertTo-Bylaw {
         # Prove every converted file in one batch: compile it in the input's format, then compare.
         Confirm-BylawConversion -Result $results -SnapshotPath $snapshotPath
 
+        # Two definitions that would write the same file (BYL6011): the first is written, and the
+        # others fail, rather than one replacing the other.
+        $claimed = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        if ($outputRoot) {
+            foreach ($result in @($results | Where-Object Status -NE 'Failed')) {
+                $file = [System.IO.Path]::Combine($outputRoot, $result.Relative, "$($result.Name).bylaw.ps1")
+                if ($claimed.ContainsKey($file)) {
+                    $message = "$($result.Name) would be written to $(Get-BylawDisplayPath -Path $file), as $(Get-BylawDisplayPath -Path $claimed[$file].Source) is, so it wasn't written. Definitions in one folder need different names."
+                    $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6011', $message, [BylawSourceLocation]::new($result.Source, 0, 0, 'ConvertTo-Bylaw')))
+                    $result.Status = 'Failed'
+                }
+                else {
+                    $claimed[$file] = $result
+                }
+            }
+        }
+
         foreach ($result in $results) {
             # A failure is an error, so it shows, sets $?, and stops the run with -ErrorAction Stop;
             # as a non-terminating error, the other definitions still convert.
@@ -197,8 +244,8 @@ function ConvertTo-Bylaw {
                     Write-BylawDiagnosticBlock -Diagnostics $diagnostic
                 }
             }
-            if ($OutputPath -and $result.Status -ne 'Failed') {
-                $folder = if ($result.Relative) { Join-Path $OutputPath $result.Relative } else { $OutputPath }
+            if ($outputRoot -and $result.Status -ne 'Failed') {
+                $folder = if ($result.Relative) { Join-Path $outputRoot $result.Relative } else { $outputRoot }
                 $file = Join-Path $folder "$($result.Name).bylaw.ps1"
                 # The script and its templates are written together, or not at all.
                 $existing = @(@($file) + @($result.Templates.Keys | ForEach-Object { Join-Path $folder $_ }) | Where-Object { Test-Path -LiteralPath $_ })
@@ -239,7 +286,7 @@ function ConvertTo-Bylaw {
                 Failed      = @($results | Where-Object Status -EQ 'Failed').Count
                 Elapsed     = $stopwatch.Elapsed
                 Source      = Get-BylawSourceText -Path (@($Path | Where-Object { $_ } | ForEach-Object { [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($_)) }) + @($pipedPaths))
-                OutputPath  = $(if ($OutputPath) { [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($OutputPath)) } else { '' })
+                OutputPath  = $(if ($outputRoot) { $outputRoot } else { '' })
             }
             Write-BylawSummary -Text (Format-BylawConversionSummary @summary)
         }

@@ -9,8 +9,8 @@
             Code        = 'BYL6001'
             Severity    = 'Error'
             Title       = 'Input isn''t a policy definition'
-            Explanation = 'The input isn''t valid JSON, or isn''t a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline. A bare policy rule ({ if, then }) or parameters map, such as Community-Policy''s azurepolicy.rules.json and azurepolicy.parameters.json, is only part of a definition: it is skipped when found in a folder, and reported when given on its own.'
-            Fix         = 'Check the file is a single policy definition. Comments and trailing commas are allowed, as in EPAC''s .jsonc files. For a rule or parameters file, convert the full definition it comes from, such as the azurepolicy.json beside it.'
+            Explanation = 'The input isn''t valid JSON, or isn''t a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline. A bare policy rule ({ if, then }) or parameters map, such as Community-Policy''s azurepolicy.rules.json and azurepolicy.parameters.json, is only part of a definition, and an ARM deployment template, such as one ConvertTo-Bylaw writes to templates, isn''t a definition: each is skipped when found in a folder or piped from Get-ChildItem, and reported when given on its own.'
+            Fix         = 'Check the file is a single policy definition. Comments and trailing commas are allowed, as in EPAC''s .jsonc files. For a rule or parameters file, convert the full definition it comes from, such as the azurepolicy.json beside it. For a deployment template, convert the policy that deploys it.'
             Adr         = '0039'
         }
         @{
@@ -83,6 +83,14 @@
             Title       = 'Initiative member named by ConvertTo-Bylaw'
             Explanation = 'An initiative member has no policyDefinitionReferenceId. Azure generates one when it''s left out, but Bylaw always writes one, so the member is named after its policy: the policy''s name, or the last part of its definition ID (the GUID, for a built-in policy), with -2, -3 and so on when that is taken. The reference ID is how an assignment''s non-compliance messages, an exemption, and remediation refer to a member, so a different one in a deployed initiative breaks those references.'
             Fix         = 'If the initiative isn''t deployed yet, keep the names or change -ReferenceId to something readable. If it is, set -ReferenceId to the ID Azure gave each member, from the deployed initiative''s policyDefinitions (Get-AzPolicySetDefinition, or az policy set-definition show).'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6011'
+            Severity    = 'Error'
+            Title       = 'Two definitions would write the same file'
+            Explanation = 'Two inputs convert to definitions with the same name in the same output folder, so both would be written to one .bylaw.ps1 file. The first is written, and the others aren''t. This happens when a folder holds two copies of one definition, such as files built from it, or files written by an earlier run.'
+            Fix         = 'Convert only one copy: remove the others from the input, or give -Path the folders to convert. If the definitions are different, give them different names.'
             Adr         = '0039'
         }
     )
