@@ -40,6 +40,18 @@ Chosen option: "A fresh runspace per file".
 
 A test defines a variable and a function in file A and checks they're not visible in file B. With several files at once, a test checks that no file sees state set by another. A test checks that the reported file and line numbers point into the source file. Tests check that builds at different throttle limits return the same results, warnings and errors in the same order, including when later files finish first.
 
+### Exception: ConvertTo-Bylaw's proof reuses runspaces (2026-11-30)
+
+`ConvertTo-Bylaw` proves each file it writes by compiling it (ADR-0039), and with a fresh runspace per file the proof took most of a run: 188 of 196 seconds for the Azure Landing Zones Library's 193 definitions, on 12 processors. Measured:
+
+* A fresh runspace and import cost 1.2 to 2.5 seconds per file, against about 15 ms to run the same file in a runspace that has already compiled one. The compile itself took 6 ms.
+* Parallel runspaces contend within the process: 24 files took 61 seconds one at a time, 30 seconds 4 at a time, and 35 seconds 12 at a time.
+* Each import leaves its classes' dynamic assembly loaded (ADR-0006), one per file.
+
+So the proof passes `-ReuseRunspace`: each runspace imports Bylaw once, then compiles one file after another, with `Reset-BylawFrontEnd` between them, at most 2 at once. The reason for fresh runspaces doesn't apply, because these files are Bylaw's own output: keyword calls and literals, with no dot-sourced helpers or code from the author, so they leave no state behind for the next file. Each file still runs in its own `PowerShell` instance, by path, from its own folder. The Azure Landing Zones Library now converts in about 26 seconds: 25.5 with 2 runspaces, 25.9 with 3, 28.6 with 4, 34.7 with 1 and 41.7 with 12. What remains is mostly the conversion itself and the comparison, about 20 seconds together.
+
+`Build-Bylaw` still uses a fresh runspace per file, because it compiles author's files.
+
 ## More Information
 
 Parallel compilation depends on the two rules in ADR-0006. Before those rules, two runspaces importing Bylaw at the same moment defined the classes from one shared parse, and the definitions mixed: for example, a `BylawPolicy` ended up deriving from the other runspace's `BylawNode`. Now each runspace parses its own copy, so nothing is shared to race on. Before adopting parallel compilation, 30 builds of 12 files, 12 at a time and flushing PowerShell's script cache between rounds, all succeeded with identical output.
