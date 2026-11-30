@@ -83,7 +83,7 @@ Policy 'storage-deny-public-network-access' {
     It 'orders properties as in ADR-0009' {
         $properties = "$script:EpacProperties; Description = 'd'"
         @((Invoke-EpacTest @{ Properties = $properties }).Document['properties'].Keys) |
-            Should -Be @('displayName', 'policyType', 'mode', 'description', 'metadata', 'parameters', 'policyRule')
+            Should -Be @('displayName', 'mode', 'description', 'metadata', 'parameters', 'policyRule')
     }
 
     It 'omits description when it is not set' {
