@@ -120,10 +120,10 @@ Describe 'Golden files in <Name> (<Format>)' -ForEach $GoldenRoots {
         $properties = ($text | ConvertFrom-Json -AsHashtable)['properties']
         # An initiative (ADR-0035): members, each with a full ID, and no rule.
         if ($properties.Contains('policyDefinitions')) {
-            foreach ($key in 'displayName', 'policyType', 'policyDefinitions') {
+            foreach ($key in 'displayName', 'policyDefinitions') {
                 $properties.Contains($key) | Should -BeTrue -Because "plain initiatives need properties.$key"
             }
-            $allowed = 'displayName', 'policyType', 'description', 'metadata', 'parameters', 'policyDefinitions', 'policyDefinitionGroups'
+            $allowed = 'displayName', 'description', 'metadata', 'parameters', 'policyDefinitions', 'policyDefinitionGroups'
             @($properties.Keys | Where-Object { $_ -notin $allowed }) | Should -BeNullOrEmpty
             foreach ($member in $properties['policyDefinitions']) {
                 $member['policyDefinitionId'] | Should -Match '/providers/Microsoft\.Authorization/policyDefinitions/[^/]+$'
@@ -131,10 +131,10 @@ Describe 'Golden files in <Name> (<Format>)' -ForEach $GoldenRoots {
             }
             return
         }
-        foreach ($key in 'displayName', 'policyType', 'mode', 'policyRule') {
+        foreach ($key in 'displayName', 'mode', 'policyRule') {
             $properties.Contains($key) | Should -BeTrue -Because "plain definitions need properties.$key"
         }
-        $allowed = 'displayName', 'policyType', 'mode', 'description', 'metadata', 'parameters', 'policyRule'
+        $allowed = 'displayName', 'mode', 'description', 'metadata', 'parameters', 'policyRule'
         @($properties.Keys | Where-Object { $_ -notin $allowed }) | Should -BeNullOrEmpty
         @($properties['policyRule'].Keys | Sort-Object) | Should -Be @('if', 'then')
         $properties['policyRule']['then'].Contains('effect') | Should -BeTrue

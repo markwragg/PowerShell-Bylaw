@@ -1,6 +1,6 @@
 # EPAC policy definition emitter (ADR-0011, ADR-0023).
 #
-#   { "$schema": ..., "name": ..., "properties": { displayName, policyType, mode, description,
+#   { "$schema": ..., "name": ..., "properties": { displayName, mode, description,
 #     metadata, parameters, policyRule } }
 #
 # Test-BylawEpacPolicy reports what the EPAC schema needs that the policy lacks; run it first.
@@ -139,7 +139,6 @@ function ConvertTo-BylawEpacDocument {
 
     $properties = [ordered]@{
         displayName = $Policy.Properties.DisplayName
-        policyType  = 'Custom'
         mode        = Get-BylawCanonicalMode -Properties $Policy.Properties
     }
     if ($Policy.Properties.Description) {

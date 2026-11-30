@@ -1,11 +1,11 @@
 # Plain JSON policy definition emitter (ADR-0027).
 #
-#   { "name": ..., "properties": { displayName, policyType, mode, description?, metadata?,
+#   { "name": ..., "properties": { displayName, mode, description?, metadata?,
 #     parameters?, policyRule } }
 #
-# The layout Azure publishes built-in definitions in, without id. Unlike EPAC, the policy is
-# emitted as written: a literal effect stays literal, no parameter display names are generated,
-# and empty description, metadata and parameters are left out.
+# The layout Azure publishes built-in definitions in, without id or policyType, which Azure sets.
+# Unlike EPAC, the policy is emitted as written: a literal effect stays literal, no parameter
+# display names are generated, and empty description, metadata and parameters are left out.
 
 function Test-BylawPlainJsonPolicy {
     # Plain JSON has no rules beyond the language's own, which validation already checked. The
@@ -28,7 +28,6 @@ function ConvertTo-BylawPlainJsonDocument {
 
     $properties = [ordered]@{
         displayName = $Policy.Properties.DisplayName
-        policyType  = 'Custom'
         mode        = Get-BylawCanonicalMode -Properties $Policy.Properties
     }
     if ($Policy.Properties.Description) {

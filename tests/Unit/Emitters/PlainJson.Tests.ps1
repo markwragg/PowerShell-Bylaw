@@ -88,7 +88,7 @@ Describe 'Plain JSON emitter (ADR-0027)' {
         $properties = $result.Document['properties']
         $properties.Contains('description') | Should -BeFalse
         $properties.Contains('metadata') | Should -BeFalse
-        $properties['policyType'] | Should -Be 'Custom'
+        $properties.Contains('policyType') | Should -BeFalse -Because 'Azure sets it'
         $properties['mode'] | Should -Be 'All'
     }
 
@@ -102,7 +102,7 @@ Describe 'Plain JSON emitter (ADR-0027)' {
         finally {
             $parsed.Dispose()
         }
-        $keys | Should -Be @('displayName', 'policyType', 'mode', 'description', 'metadata', 'parameters', 'policyRule')
+        $keys | Should -Be @('displayName', 'mode', 'description', 'metadata', 'parameters', 'policyRule')
     }
 
     It 'emits only the parameter display names that were written' {

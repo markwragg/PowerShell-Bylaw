@@ -28,7 +28,6 @@ Chosen option: "The EPAC definition file format as the default".
   "name": "storage-deny-public-network-access",
   "properties": {
     "displayName": "...",
-    "policyType": "Custom",
     "mode": "All",
     "description": "...",
     "metadata": { "version": "1.0.0", "category": "Storage" },
@@ -41,7 +40,7 @@ Chosen option: "The EPAC definition file format as the default".
 (The canonical writer expands the objects shown inline here, per ADR-0009.)
 
 * `$schema` is always included, so editors validate the file against the EPAC schema.
-* `policyType: Custom` is included, as in the EPAC template.
+* `policyType` is never emitted. Azure sets it, to `Custom` for every definition a user creates, and EPAC's policy definition schema doesn't list it. Until 0.5.0-alpha it was written as `Custom`, as in the EPAC template; it was dropped because hand-written definitions, such as Azure Community Policy's, leave it out, so converting one and building it back added it (added 2026-11-30).
 * `id` is never emitted, because EPAC ignores it.
 * `metadata.deployedBy` is never emitted. EPAC adds it at deploy time, and setting it in the file overrides EPAC's value.
 * Where the effect is parameterised, EPAC recommends naming the parameter `effect` (see ADR-0018).
