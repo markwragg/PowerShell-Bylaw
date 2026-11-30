@@ -331,7 +331,7 @@ What the compiler did:
 - Short field names became full aliases. `kind` and `type` are standard fields, so they stay as written.
 - `When` narrows the resources the policy applies to. It is not inverted.
 
-[examples/](examples/README.md) has eighteen more policies and two initiatives, each with the JSON it compiles to: tag inheritance with `Modify`, every other effect, counts, initiatives built from those policies, and one that uses a PowerShell loop to generate its requirements.
+[examples/](examples/README.md) has twenty-eight more policies and three initiatives, each with the JSON it compiles to: tag inheritance with `Modify`, every other effect, counts, initiatives built from those policies, and files that use PowerShell to generate requirements and whole policies (see [PowerShell in policy files](#powershell-in-policy-files)).
 
 ## Writing policies
 
@@ -418,6 +418,45 @@ Parameter AllowedValues @{
 ```
 
 The keys are the option names: `Type`, `AllowedValues`, `Default`, `DisplayName`, `Description`, `JsonName` and `Metadata`. An unknown key fails the build, and so does mixing the hashtable with `-Type` and the other options. The name can also go inside the hashtable as `Name`, as in `Parameter @{ Name = 'AllowedValues'; ... }`. When `Type` is left out, it is inferred from `Default` or `AllowedValues`.
+
+### PowerShell in policy files
+
+A `.bylaw.ps1` file is a PowerShell script, so variables, loops, `if`, functions and data files can decide what the keywords are given and how many times they run. It all happens at build time: the output is the same plain JSON a hand-written file would give. Here one loop generates a policy per service, and another adds each one to an initiative:
+
+```powershell
+$services = @(
+    @{ Name = 'key-vault'; DisplayName = 'Key Vault'; Type = 'Microsoft.KeyVault/vaults' }
+    @{ Name = 'sql-server'; DisplayName = 'Azure SQL Database'; Type = 'Microsoft.Sql/servers' }
+)
+
+foreach ($service in $services) {
+    Policy "public-network-access-$($service.Name)" {
+        Properties @{
+            DisplayName = "$($service.DisplayName) should disable public network access"
+            Category    = 'Network'
+            Version     = '1.0.0'
+            Mode        = 'Indexed'
+        }
+        Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Deny
+        Resource $service.Type {
+            Require 'Public network access is disabled' {
+                Field publicNetworkAccess | Must -Be 'Disabled'
+            }
+        }
+        Effect (Param Effect)
+    }
+}
+
+Initiative 'public-network-access' {
+    Properties @{ DisplayName = 'Services should disable public network access'; Category = 'Network'; Version = '1.0.0' }
+    Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Audit
+    foreach ($service in $services) {
+        PolicyDefinition "public-network-access-$($service.Name)" -Parameters @{ effect = Param Effect }
+    }
+}
+```
+
+Loop over arrays, not the keys of a plain hashtable, so the output is the same every build (ADR-0009). Each file runs in a fresh runspace (ADR-0014): to share a function between files, dot-source a `.ps1` file, which `Build-Bylaw` doesn't compile on its own. [examples/](examples/README.md#powershell-in-a-policy-file) has the full version of this, policies generated from a `.psd1` data file, and a helper function that uses `if` to write each tag's requirement.
 
 ## Operators
 

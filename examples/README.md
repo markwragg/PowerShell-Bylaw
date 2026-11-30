@@ -10,29 +10,49 @@ The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tes
 
 | Example | Shows |
 |---|---|
-| [storage/public-network-access](storage/public-network-access.bylaw.ps1) | The example from the specification: `When`, two `Require` blocks, `Each` over objects, an effect parameter |
-| [storage/secure-transfer](storage/secure-transfer.bylaw.ps1) | Several `Must` statements in one `Require`, an array parameter with allowed values, `-Not` with `-IfPresent` |
-| [storage/baseline](storage/baseline.bylaw.ps1) | A PowerShell loop that generates one `Require` block per setting |
-| [key-vault/recovery](key-vault/recovery.bylaw.ps1) | A comparison with a parameter value, `-IfPresent`, and a literal effect (Bylaw generates the effect parameter) |
-| [key-vault/no-purge-permission](key-vault/no-purge-permission.bylaw.ps1) | Nested `Each`, and `Element` for arrays of plain values |
-| [network/deny-inbound-from-internet](network/deny-inbound-from-internet.bylaw.ps1) | `AnyOf` and `AllOf` inside `Each`: a rule is acceptable if any alternative holds |
-| [compute/linux-vm-standards](compute/linux-vm-standards.bylaw.ps1) | `When` to narrow the resources, `-BeIn` with a parameter, `-BeLike` |
-| [general/allowed-locations](general/allowed-locations.bylaw.ps1) | `Resource *` for every resource type, with `location` |
-| [general/require-tag](general/require-tag.bylaw.ps1) | `Resource *` with `-ContainKey` and a parameter value |
-| [tags/inherit-tag](tags/inherit-tag.bylaw.ps1) | `Modify` with `AddOrReplace`: keep a tag in step with the resource group, as the built-in policy does |
-| [tags/inherit-tag-if-missing](tags/inherit-tag-if-missing.bylaw.ps1) | `Modify` with `Add`: add the resource group's tag only where it is missing |
-| [storage/minimum-tls-modify](storage/minimum-tls-modify.bylaw.ps1) | `Modify` on an alias, with `-ConflictEffect Audit`, `-Condition` and an effect parameter |
-| [storage/append-secure-transfer](storage/append-secure-transfer.bylaw.ps1) | `Append`, with a `Require` that checks the added field |
-| [storage/protect-from-deletion](storage/protect-from-deletion.bylaw.ps1) | `DenyAction Delete` with `-CascadeBehavior`, on resources selected by a tag in `When` |
-| [general/attest-access-review](general/attest-access-review.bylaw.ps1) | `Manual` with `-DefaultState`, for a control that people attest |
-| [compute/audit-antimalware](compute/audit-antimalware.bylaw.ps1) | `AuditIfNotExists` on a VM extension, and the full alias for a field named like a reserved one |
-| [key-vault/deploy-diagnostics](key-vault/deploy-diagnostics.bylaw.ps1) | `DeployIfNotExists` with a template file in [key-vault/templates](key-vault/templates/), roles by ID, and an effect parameter that allows `AuditIfNotExists` |
-| [general/name-matches-a-pattern](general/name-matches-a-pattern.bylaw.ps1) | A value count over a parameter, with `Current` as the value each name is compared with |
-| [network/limit-inbound-allow-rules](network/limit-inbound-allow-rules.bylaw.ps1) | A field count with `-Where`, compared with an `Integer` parameter |
-| [initiatives/storage-baseline](initiatives/storage-baseline.bylaw.ps1) | An initiative of storage policies from other files, with one `Effect` passed to all of them, and a member that needs no parameters |
-| [initiatives/tagging-baseline](initiatives/tagging-baseline.bylaw.ps1) | An initiative that passes its own parameter to a policy, includes one policy twice with different reference IDs, and includes a built-in policy by its GUID with `-Version`, splatting its arguments |
+| [storage-deny-public-network-access](storage/storage-deny-public-network-access.bylaw.ps1) | The example from the specification: `When`, two `Require` blocks, `Each` over objects, an effect parameter |
+| [storage-require-secure-transfer](storage/storage-require-secure-transfer.bylaw.ps1) | Several `Must` statements in one `Require`, an array parameter with allowed values, `-Not` with `-IfPresent` |
+| [storage-require-baseline](storage/storage-require-baseline.bylaw.ps1) | A PowerShell loop that generates one `Require` block per setting: see [PowerShell in a policy file](#powershell-in-a-policy-file) for more |
+| [key-vault-require-recovery](key-vault/key-vault-require-recovery.bylaw.ps1) | A comparison with a parameter value, `-IfPresent`, and a literal effect (Bylaw generates the effect parameter) |
+| [key-vault-deny-purge-permission](key-vault/key-vault-deny-purge-permission.bylaw.ps1) | Nested `Each`, and `Element` for arrays of plain values |
+| [network-deny-inbound-from-internet](network/network-deny-inbound-from-internet.bylaw.ps1) | `AnyOf` and `AllOf` inside `Each`: a rule is acceptable if any alternative holds |
+| [compute-linux-vm-standards](compute/compute-linux-vm-standards.bylaw.ps1) | `When` to narrow the resources, `-BeIn` with a parameter, `-BeLike` |
+| [general-allowed-locations](general/general-allowed-locations.bylaw.ps1) | `Resource *` for every resource type, with `location` |
+| [general-require-tag](general/general-require-tag.bylaw.ps1) | `Resource *` with `-ContainKey` and a parameter value |
+| [tags-inherit-from-resource-group](tags/tags-inherit-from-resource-group.bylaw.ps1) | `Modify` with `AddOrReplace`: keep a tag in step with the resource group, as the built-in policy does |
+| [tags-inherit-if-missing](tags/tags-inherit-if-missing.bylaw.ps1) | `Modify` with `Add`: add the resource group's tag only where it is missing |
+| [storage-set-minimum-tls](storage/storage-set-minimum-tls.bylaw.ps1) | `Modify` on an alias, with `-ConflictEffect Audit`, `-Condition` and an effect parameter |
+| [storage-append-secure-transfer](storage/storage-append-secure-transfer.bylaw.ps1) | `Append`, with a `Require` that checks the added field |
+| [storage-protect-from-deletion](storage/storage-protect-from-deletion.bylaw.ps1) | `DenyAction Delete` with `-CascadeBehavior`, on resources selected by a tag in `When` |
+| [general-attest-access-review](general/general-attest-access-review.bylaw.ps1) | `Manual` with `-DefaultState`, for a control that people attest |
+| [compute-audit-antimalware](compute/compute-audit-antimalware.bylaw.ps1) | `AuditIfNotExists` on a VM extension, and the full alias for a field named like a reserved one |
+| [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.bylaw.ps1) | `DeployIfNotExists` with a template file in [key-vault/templates](key-vault/templates/), roles by ID, and an effect parameter that allows `AuditIfNotExists` |
+| [general-name-matches-a-pattern](general/general-name-matches-a-pattern.bylaw.ps1) | A value count over a parameter, with `Current` as the value each name is compared with |
+| [network-limit-inbound-allow-rules](network/network-limit-inbound-allow-rules.bylaw.ps1) | A field count with `-Where`, compared with an `Integer` parameter |
+| [storage-baseline](initiatives/storage-baseline.bylaw.ps1) | An initiative of storage policies from other files, with one `Effect` passed to all of them, and a member that needs no parameters |
+| [tagging-baseline](initiatives/tagging-baseline.bylaw.ps1) | An initiative that passes its own parameter to a policy, includes one policy twice with different reference IDs, and includes a built-in policy by its GUID with `-Version`, splatting its arguments |
 
 Template files live in `templates` folders. They are inputs, not golden files.
+
+Each `.bylaw.ps1` file is named after the policy or initiative it defines, so its JSON file has the same name beside it. A file that generates several is named after the prefix they share.
+
+## PowerShell in a policy file
+
+A `.bylaw.ps1` file is a PowerShell script: `Build-Bylaw` runs it, and the keywords record what it describes. So anything PowerShell can do can decide what the keywords are given, or how many times they run: variables, loops, `if`, functions, data files. It all happens at build time. The output is the same plain JSON a hand-written file would give, and Azure never sees the PowerShell.
+
+| Example | Shows |
+|---|---|
+| [storage-require-baseline](storage/storage-require-baseline.bylaw.ps1) | A `foreach` loop inside `Resource` that generates one `Require` block per setting from an array of hashtables |
+| [public-network-access](powershell/public-network-access.bylaw.ps1) | A `foreach` loop around `Policy` that generates a whole policy per service from a table, names and properties built with string interpolation, and a second loop that adds each one to an `Initiative` |
+| [allowed-skus](powershell/allowed-skus.bylaw.ps1) | Policies generated from a data file, [allowed-skus.psd1](powershell/allowed-skus.psd1), read with `Import-PowerShellDataFile` from `$PSScriptRoot`: adding a resource type is a change to the data, not the policy file |
+| [require-tag](powershell/require-tag.bylaw.ps1) | A helper function, `Add-TagRequirement`, dot-sourced from [tag-rules.ps1](powershell/tag-rules.ps1), that uses `if` to write the right `Require` for each tag, and an `if` that adds a `When` only for tags with exempt resource types |
+
+A few things to keep in mind:
+
+- **Keep the output stable.** Recompiling unchanged files gives byte-identical JSON (ADR-0009), as long as the script decides the same things each time. Loop over arrays, or `[ordered]` hashtables, rather than the keys of a plain hashtable, whose order PowerShell doesn't fix. Avoid values that change between runs, such as `Get-Date` or `New-Guid`.
+- **Prefer data in the repository to live lookups.** A file can call any command, but one that reads Azure, such as `Get-AzVM`, makes the build depend on who runs it and when. Commit the data instead, as `allowed-skus.psd1` is.
+- **Each file runs on its own.** Every `.bylaw.ps1` file is compiled in a fresh runspace (ADR-0014), so a variable or function from one file isn't visible in another. Share code by dot-sourcing a `.ps1` file, as `require-tag.bylaw.ps1` does: `Build-Bylaw` compiles only `*.bylaw.ps1` files, so a helper is never built on its own.
+- **Names come from the data.** A generated policy's name is its identity in Azure (ADR-0010), so build it from something stable, such as a short key in the table, not from a display name you might reword.
 
 ## Converting them back
 
@@ -44,7 +64,7 @@ ConvertTo-Bylaw -Path ./examples -OutputPath ./out/converted
 
 - `Require` blocks are named after their statement, or `Requirement <n>`, since the JSON has no descriptions.
 - EPAC's generated effect parameter comes back as the literal effect, such as `Effect Deny`, where the source declared `Parameter Effect` with the same values: the two build the same EPAC definition.
-- [key-vault/deploy-diagnostics](key-vault/deploy-diagnostics.bylaw.ps1) comes back with its template written to `templates/key-vault-deploy-diagnostics.json`, and its roles as GUIDs, as the source has them.
+- [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.bylaw.ps1) comes back with its template written to `templates/key-vault-deploy-diagnostics.json`, and its roles as GUIDs, as the source has them.
 - The initiatives come back with their members splatted where an ID makes the line too long.
 
 `tests/Golden/` has more cases, written to cover the compiler rather than as policies to use: every operator in its strict, negated and `-IfPresent` forms, `-Strict` inside `Each`, `AnyOf` and `AllOf` in `When` and `Require`, values from parameters and ARM expressions, tags and value conditions, every `Modify` operation and option, the other effects with their options (`effects/`), the count patterns of the Azure Landing Zones Library (`count/`), raw conditions with `Condition` (`conditions/`), and initiatives (`initiatives/`). `tests/GoldenPlainJson/` has the same kind of cases built with `-Format PlainJson`.
