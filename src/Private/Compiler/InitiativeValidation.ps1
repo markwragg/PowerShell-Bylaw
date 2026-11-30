@@ -76,10 +76,16 @@ function Invoke-BylawInitiativeValidation {
             }
         }
     }
-    foreach ($group in $groups.Values) {
-        if (-not $usedGroups.Contains($group.Name)) {
-            & $add 'BYL3114' "Definition group '$($group.Name)' has no members. Add it to a PolicyDefinition with -Group '$($group.Name)', or remove it." $group.Location
-        }
+    # A group with no members is allowed: a regulatory compliance initiative declares one for each
+    # control, including those no policy checks, so they show in the compliance view. One warning
+    # for them all, at the first, since such an initiative can have hundreds.
+    $empty = @($groups.Values | Where-Object { -not $usedGroups.Contains($_.Name) })
+    if ($empty.Count -gt 0) {
+        $shown = @($empty | Select-Object -First 5 | ForEach-Object { "'$($_.Name)'" }) -join ', '
+        $more = if ($empty.Count -gt 5) { " and $($empty.Count - 5) more" } else { '' }
+        $subject = if ($empty.Count -eq 1) { "Definition group $shown has" } else { "$($empty.Count) definition groups have" }
+        $list = if ($empty.Count -eq 1) { '' } else { ": $shown$more" }
+        & $add 'BYL3114' "$subject no members$list. That's fine for a control no policy checks, which still shows in the compliance view; otherwise add the group to a PolicyDefinition with -Group, or remove it." $empty[0].Location ([BylawSeverity]::Warning)
     }
 
     # Parameters no member uses (ADR-0021).

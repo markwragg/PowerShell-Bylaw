@@ -594,10 +594,10 @@ PolicyDefinition 'tags-inherit-from-resource-group' -ReferenceId 'inherit-owner'
         }
         @{
             Code        = 'BYL3114'
-            Severity    = 'Error'
+            Severity    = 'Warning'
             Title       = 'Definition group with no members'
-            Explanation = 'A DefinitionGroup isn''t used by any PolicyDefinition -Group.'
-            Fix         = 'Add the group to the members that belong to it, or remove it.'
+            Explanation = 'One or more DefinitionGroups aren''t used by any PolicyDefinition -Group. Azure allows this, and regulatory compliance initiatives rely on it: they declare a group for each control of a standard, including controls no policy checks, so those still show in the compliance view. It can also be a mistake, such as a misspelt -Group on the member that belongs to it. One warning lists them all, at the first.'
+            Fix         = 'If the groups are controls no policy checks, leave them. Otherwise add each group to the members that belong to it, or remove it.'
             Adr         = '0033'
         }
         @{
