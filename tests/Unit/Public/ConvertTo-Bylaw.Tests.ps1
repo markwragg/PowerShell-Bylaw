@@ -410,6 +410,13 @@ Describe 'ConvertTo-Bylaw' {
             Get-Content -Raw $file | Should -BeLike "*Policy 'file-policy' {*"
         }
 
+        It 'ends with a one-line summary on the host' {
+            $output = @(ConvertTo-Bylaw -Path $In -PassThru -WarningAction SilentlyContinue -InformationAction Continue 6>&1)
+            $summary = @($output | Where-Object { $_ -is [System.Management.Automation.InformationRecord] })
+            $summary.Count | Should -Be 1
+            "$($summary[0].MessageData)" | Should -BeLike 'Converted 1 of 1 definition from *, in *s.'
+            @($output | Where-Object { $_ -isnot [System.Management.Automation.InformationRecord] }).Status | Should -Be 'Converted'
+        }
         It 'converts the files and folders Get-ChildItem pipes in, as -Path would' {
             $piped = Join-Path $TestDrive 'piped'
             # The same file name in two folders, and a name with brackets, which -Path would read as a wildcard.

@@ -18,6 +18,9 @@ function ConvertTo-Bylaw {
         A definition that can't be converted is reported as a non-terminating error with its BYL6xxx
         code, so the others still convert; use -ErrorAction Stop to stop at the first. A definition
         without a name is named after its file, with a warning. Use -Verbose to list the files written.
+        Each error and warning is shown as a block with a link to its page in the wiki, and a run
+        ends with one line saying how many definitions converted. Both go to the host, out of the
+        pipeline: -InformationAction Ignore hides them.
 
         Every effect converts, with its details. A DeployIfNotExists template is written beside the
         file, as templates/<name>.json, and returned in the result's Templates.
@@ -96,6 +99,7 @@ function ConvertTo-Bylaw {
     begin {
         $inputs = [System.Collections.Generic.List[object]]::new()
         $pipedPaths = [System.Collections.Generic.List[string]]::new()
+        $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
     }
 
     process {
@@ -211,6 +215,19 @@ function ConvertTo-Bylaw {
                     Diagnostics = $result.Diagnostics.ToArray()
                 }
             }
+        }
+
+        # One line for people reading the console, as Build-Bylaw ends with.
+        if ($results.Count -gt 0) {
+            $summary = @{
+                Converted   = @($results | Where-Object Status -EQ 'Converted').Count
+                EscapeHatch = @($results | Where-Object Status -EQ 'EscapeHatch').Count
+                Failed      = @($results | Where-Object Status -EQ 'Failed').Count
+                Elapsed     = $stopwatch.Elapsed
+                Source      = Get-BylawSourceText -Path (@($Path | Where-Object { $_ } | ForEach-Object { [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($_)) }) + @($pipedPaths))
+                OutputPath  = $(if ($OutputPath) { [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($OutputPath)) } else { '' })
+            }
+            Write-BylawSummary -Text (Format-BylawConversionSummary @summary)
         }
     }
 }

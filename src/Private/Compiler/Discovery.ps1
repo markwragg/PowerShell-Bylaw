@@ -149,15 +149,122 @@ function Format-BylawDiagnosticText {
 function Get-BylawDisplayPath {
     # A path relative to the current folder when it is under it, as people would type it; otherwise
     # as it is.
-    param([AllowNull()] [AllowEmptyString()] [string] $Path)
+    param([AllowNull()] [AllowEmptyString()] [string] $Path, [switch] $Folder)
 
     if (-not $Path -or -not [System.IO.Path]::IsPathRooted($Path)) {
         return [string] $Path
     }
     $here = (Get-Location -PSProvider FileSystem).ProviderPath.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
     $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+    if ($Folder -and [string]::Equals($Path.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar), $here, $comparison)) {
+        return '.'
+    }
     if ($Path.StartsWith($here + [System.IO.Path]::DirectorySeparatorChar, $comparison)) {
         return [System.IO.Path]::GetRelativePath($here, $Path)
     }
     $Path
+}
+
+function Write-BylawSummary {
+    # The one line a build or conversion ends with, for people reading the console, as Pester's
+    # summary is (ADR-0037). Write-Host, so -InformationAction Ignore or 6>$null hides it, and it
+    # stays out of the pipeline, where -PassThru's objects go.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'The summary is for people reading the console, as Pester''s is; scripts read -PassThru''s objects.')]
+    [CmdletBinding()]
+    param([Parameter(Mandatory)] [string] $Text)
+
+    Write-Host $Text
+}
+
+function Format-BylawCount {
+    # '1 policy', '2 policies'.
+    param([Parameter(Mandatory)] [int] $Count, [Parameter(Mandatory)] [string] $One, [Parameter(Mandatory)] [string] $Many)
+    if ($Count -eq 1) { "1 $One" } else { "$Count $Many" }
+}
+
+function Format-BylawElapsed {
+    param([Parameter(Mandatory)] [timespan] $Elapsed)
+    $Elapsed.TotalSeconds.ToString('0.0', [cultureinfo]::InvariantCulture) + 's'
+}
+
+function Get-BylawSourceText {
+    # What a run read, for its summary: the path, when there's one, as people would type it; or
+    # 'N files', or 'N paths' when they aren't all files. '' for none, such as JSON piped in.
+    param([AllowEmptyCollection()] [string[]] $Path = @())
+
+    $paths = @($Path | Where-Object { $_ })
+    if ($paths.Count -eq 0) {
+        return ''
+    }
+    if ($paths.Count -eq 1) {
+        return Get-BylawDisplayPath -Path $paths[0] -Folder
+    }
+    if (@($paths | Where-Object { -not [System.IO.File]::Exists($_) }).Count -eq 0) {
+        return "$($paths.Count) files"
+    }
+    "$($paths.Count) paths"
+}
+
+function Format-BylawBuildSummary {
+    # 'Built 6 policies and 1 initiative from policies into out: 2 written, 4 unchanged, with 1
+    # warning, in 2.1s.' Source is Get-BylawSourceText's; when it is the output folder, 'in out'.
+    # Without an output folder, 'Compiled ...'; with -WouldWrite, for -WhatIf, 'would be written'.
+    param(
+        [Parameter(Mandatory)] [int] $Policies,
+        [Parameter(Mandatory)] [int] $Initiatives,
+        [AllowEmptyCollection()] [string[]] $OutputPath = @(),
+        [string] $Source,
+        [int] $Written,
+        [int] $Unchanged,
+        [int] $Warnings,
+        [Parameter(Mandatory)] [timespan] $Elapsed,
+        [switch] $WouldWrite
+    )
+
+    $what = @(
+        if ($Policies -gt 0 -or $Initiatives -eq 0) { Format-BylawCount -Count $Policies -One 'policy' -Many 'policies' }
+        if ($Initiatives -gt 0) { Format-BylawCount -Count $Initiatives -One 'initiative' -Many 'initiatives' }
+    ) -join ' and '
+    $text = if (@($OutputPath).Count -gt 0) {
+        $folders = @($OutputPath | ForEach-Object { Get-BylawDisplayPath -Path $_ -Folder }) -join ' and '
+        $files = if ($WouldWrite) { "$Written would be written" } else { "$Written written" }
+        $where = if ($Source -and $Source -eq $folders) { "in $folders" } elseif ($Source) { "from $Source into $folders" } else { "into $folders" }
+        "Built $what ${where}: $files, $Unchanged unchanged"
+    }
+    else {
+        "Compiled $what$(if ($Source) { " from $Source" })"
+    }
+    if ($Warnings -gt 0) {
+        $text += ", with $(Format-BylawCount -Count $Warnings -One 'warning' -Many 'warnings')"
+    }
+    "$text, in $(Format-BylawElapsed $Elapsed)."
+}
+
+function Format-BylawConversionSummary {
+    # 'Converted 2 of 3 definitions from Definitions into policies, 1 with Condition, 1 failed, in 4.2s.' A count that
+    # is 0 is left out, as the build's warnings are.
+    param(
+        [Parameter(Mandatory)] [int] $Converted,
+        [Parameter(Mandatory)] [int] $EscapeHatch,
+        [Parameter(Mandatory)] [int] $Failed,
+        [Parameter(Mandatory)] [timespan] $Elapsed,
+        [string] $OutputPath,
+        [string] $Source
+    )
+
+    $total = $Converted + $EscapeHatch + $Failed
+    $text = "Converted $($Converted + $EscapeHatch) of $(Format-BylawCount -Count $total -One 'definition' -Many 'definitions')"
+    if ($Source) {
+        $text += " from $Source"
+    }
+    if ($OutputPath) {
+        $text += " into $(Get-BylawDisplayPath -Path $OutputPath -Folder)"
+    }
+    if ($EscapeHatch -gt 0) {
+        $text += ", $EscapeHatch with Condition"
+    }
+    if ($Failed -gt 0) {
+        $text += ", $Failed failed"
+    }
+    "$text, in $(Format-BylawElapsed $Elapsed)."
 }

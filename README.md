@@ -100,6 +100,10 @@ Compile everything under `policies`:
 Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions
 ```
 
+```text
+Built 1 policy from policies into Definitions/policyDefinitions: 1 written, 0 unchanged, in 1.2s.
+```
+
 This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule denies storage accounts whose `minimumTlsVersion` is anything other than `TLS1_2`, including accounts that don't set it:
 
 ```json
@@ -169,7 +173,7 @@ policies/storage-tls.bylaw.ps1:12 [Field] BYL2001
   See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2001
 ```
 
-Warnings look the same, one block each. Files are shown relative to the current folder. The wiki describes `main`, which can be a little ahead of the version you have installed.
+Warnings look the same, one block each. Files are shown relative to the current folder. The blocks, and the line a build ends with, go to the host, out of the pipeline: `-InformationAction Ignore` hides them, and the error and `-PassThru`'s results are what scripts read. The wiki describes `main`, which can be a little ahead of the version you have installed.
 
 EPAC is the default format, to return just name, properties use `-Format PlainJson`:
 
