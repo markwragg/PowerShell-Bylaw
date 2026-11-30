@@ -69,10 +69,11 @@ Describe 'Summaries' {
         @{ Converted = 3; EscapeHatch = 0; Failed = 0; Expected = 'Converted 3 of 3 definitions, in 4.2s.' }
         @{ Converted = 1; EscapeHatch = 1; Failed = 1; Expected = 'Converted 2 of 3 definitions, 1 with Condition, 1 failed, in 4.2s.' }
         @{ Converted = 0; EscapeHatch = 0; Failed = 1; Expected = 'Converted 0 of 1 definition, 1 failed, in 4.2s.' }
+        @{ Converted = 1; EscapeHatch = 0; Failed = 0; Skipped = 2; Expected = 'Converted 1 of 1 definition, 2 parts of definitions skipped, in 4.2s.' }
     ) {
         InModuleScope Bylaw -Parameters $_ {
-            param($Converted, $EscapeHatch, $Failed, $Expected)
-            Format-BylawConversionSummary -Converted $Converted -EscapeHatch $EscapeHatch -Failed $Failed -Elapsed ([timespan]::FromSeconds(4.2)) | Should -Be $Expected
+            param($Converted, $EscapeHatch, $Failed, $Expected, $Skipped)
+            Format-BylawConversionSummary -Converted $Converted -EscapeHatch $EscapeHatch -Failed $Failed -Skipped ([int] $Skipped) -Elapsed ([timespan]::FromSeconds(4.2)) | Should -Be $Expected
         }
     }
 

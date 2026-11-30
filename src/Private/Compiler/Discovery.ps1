@@ -249,7 +249,9 @@ function Format-BylawConversionSummary {
         [Parameter(Mandatory)] [int] $Failed,
         [Parameter(Mandatory)] [timespan] $Elapsed,
         [string] $OutputPath,
-        [string] $Source
+        [string] $Source,
+        # Files found that are only part of a definition, such as a bare rule, which aren't converted.
+        [int] $Skipped
     )
 
     $total = $Converted + $EscapeHatch + $Failed
@@ -265,6 +267,9 @@ function Format-BylawConversionSummary {
     }
     if ($Failed -gt 0) {
         $text += ", $Failed failed"
+    }
+    if ($Skipped -gt 0) {
+        $text += ", $(Format-BylawCount -Count $Skipped -One 'part of a definition' -Many 'parts of definitions') skipped"
     }
     "$text, in $(Format-BylawElapsed $Elapsed)."
 }

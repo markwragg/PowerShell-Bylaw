@@ -218,8 +218,10 @@ function ConvertTo-Bylaw {
         }
 
         # One line for people reading the console, as Build-Bylaw ends with.
-        if ($results.Count -gt 0) {
+        # An input with no result is one skipped as only part of a definition.
+        if ($inputs.Count -gt 0) {
             $summary = @{
+                Skipped     = $inputs.Count - $results.Count
                 Converted   = @($results | Where-Object Status -EQ 'Converted').Count
                 EscapeHatch = @($results | Where-Object Status -EQ 'EscapeHatch').Count
                 Failed      = @($results | Where-Object Status -EQ 'Failed').Count
