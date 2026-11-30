@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-set-definition-schema.json",
+  "name": "public-network-access",
+  "properties": {
+    "displayName": "Services should disable public network access",
+    "policyType": "Custom",
+    "description": "Denies key vaults, SQL servers, Cosmos DB accounts, container registries that can be reached from public networks.",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Network"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect"
+        },
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      }
+    },
+    "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "public-network-access-key-vault",
+        "policyDefinitionName": "public-network-access-key-vault",
+        "parameters": {
+          "effect": {
+            "value": "[parameters('effect')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "public-network-access-sql-server",
+        "policyDefinitionName": "public-network-access-sql-server",
+        "parameters": {
+          "effect": {
+            "value": "[parameters('effect')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "public-network-access-cosmos-db",
+        "policyDefinitionName": "public-network-access-cosmos-db",
+        "parameters": {
+          "effect": {
+            "value": "[parameters('effect')]"
+          }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "public-network-access-container-registry",
+        "policyDefinitionName": "public-network-access-container-registry",
+        "parameters": {
+          "effect": {
+            "value": "[parameters('effect')]"
+          }
+        }
+      }
+    ]
+  }
+}
