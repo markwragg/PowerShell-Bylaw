@@ -68,6 +68,62 @@ Describe 'Compare-BylawAliasSnapshot' {
     }
 }
 
+Describe 'Merging, which applies only additions (ADR-0046)' {
+    It 'keeps a role Azure no longer returns, and a name''s old GUID, and adds the new ones' {
+        $old = @{ Reader = 'acdd72a7'; Gone = '22222222'; Moved = '33333333'; 'Old Name' = '11111111' }
+        $new = @{ Reader = 'acdd72a7'; Fresh = '44444444'; Moved = '55555555'; 'New Name' = '11111111' }
+        $merged = Merge-BylawRoleMap -Old $old -New $new
+        @($merged.Keys) | Should -Be @('Fresh', 'Gone', 'Moved', 'New Name', 'Old Name', 'Reader')
+        $merged['Moved'] | Should -Be '33333333'
+        $applied = Compare-BylawRoleMap -Old $old -New $merged
+        @($applied.Added).Name | Should -Be @('Fresh')
+        # New Name has Old Name's GUID, so it reads as a rename; both names are kept.
+        @($applied.Renamed).Name | Should -Be @('New Name')
+        @($applied.Removed).Count + @($applied.Repointed).Count | Should -Be 0
+        $withheld = Compare-BylawRoleMap -Old $merged -New $new
+        @($withheld.Repointed).Name | Should -Be @('Moved')
+    }
+
+    It 'keeps a type, an alias and a flag Azure no longer returns, and adds the new ones' {
+        $old = @{
+            'A/b'   = @{ aliases = @{ 'A/b/kept' = @{ modifiable = $true; type = 'String' }; 'A/b/gone' = @{} } }
+            'A/old' = @{ aliases = @{ 'A/old/x' = @{} } }
+        }
+        $new = @{
+            'A/b'   = @{ aliases = @{ 'A/b/kept' = @{}; 'A/b/fresh' = @{ modifiable = $true } } }
+            'A/new' = @{ aliases = @{ 'A/new/x' = @{} } }
+        }
+        $merged = Merge-BylawAliasSnapshot -Old $old -New $new
+        @($merged.Keys | Sort-Object) | Should -Be @('A/b', 'A/new', 'A/old')
+        @($merged['A/b']['aliases'].Keys | Sort-Object) | Should -Be @('A/b/fresh', 'A/b/gone', 'A/b/kept')
+        $merged['A/b']['aliases']['A/b/kept']['modifiable'] | Should -BeTrue
+        $applied = Compare-BylawAliasSnapshot -Old $old -New $merged
+        @($applied.TypesAdded) | Should -Be @('A/new')
+        @($applied.AliasesAdded) | Should -Be @('A/b/fresh')
+        @($applied.TypesRemoved).Count + @($applied.AliasesRemoved).Count + @($applied.AliasesChanged).Count | Should -Be 0
+        $withheld = Compare-BylawAliasSnapshot -Old $merged -New $new
+        @($withheld.TypesRemoved) | Should -Be @('A/old')
+        @($withheld.AliasesRemoved) | Should -Be @('A/b/gone')
+        @($withheld.AliasesChanged).Alias | Should -Be @('A/b/kept')
+    }
+
+    It 'writes a merged file exactly as the commands write it: <_>' -ForEach @('roles.json', 'aliases.json') {
+        # A file merged with itself and written as Sync-BylawData.ps1 writes it is byte for byte the same.
+        $path = Join-Path $PSScriptRoot "../../src/Data/$_"
+        $data = Read-BylawDataFile $path
+        $module = Import-Module -Name (Join-Path $PSScriptRoot '../../src/Bylaw.psd1') -Force -PassThru
+        $document = if ($_ -eq 'roles.json') {
+            [ordered]@{ schemaVersion = $data.schemaVersion; generatedAt = $data.generatedAt; roles = (Merge-BylawRoleMap -Old $data.roles -New $data.roles) }
+        }
+        else {
+            [ordered]@{ schemaVersion = $data.schemaVersion; generatedAt = $data.generatedAt; types = (Merge-BylawAliasSnapshot -Old $data.types -New $data.types) }
+        }
+        $out = Join-Path $TestDrive $_
+        & $module { param($Path, $Value) Write-BylawJsonFile -Path $Path -InputObject $Value -Confirm:$false } $out $document
+        (Get-FileHash -LiteralPath $out).Hash | Should -Be (Get-FileHash -LiteralPath $path).Hash
+    }
+}
+
 Describe 'Assert-BylawDataPrivate' {
     BeforeAll {
         $script:File = Join-Path $TestDrive 'roles.json'

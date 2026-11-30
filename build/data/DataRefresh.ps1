@@ -5,7 +5,12 @@
 
 function Read-BylawDataFile {
     param([Parameter(Mandatory)] [string] $Path)
-    [System.IO.File]::ReadAllText($Path) | ConvertFrom-Json -AsHashtable
+    $data = [System.IO.File]::ReadAllText($Path) | ConvertFrom-Json -AsHashtable
+    # ConvertFrom-Json reads the date as a DateTime; it's written back as the text it was.
+    if ($data['generatedAt'] -is [datetime]) {
+        $data['generatedAt'] = $data['generatedAt'].ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [cultureinfo]::InvariantCulture)
+    }
+    $data
 }
 
 function Compare-BylawRoleMap {
@@ -82,6 +87,57 @@ function Compare-BylawAliasSnapshot {
     }
     $result.TypesRemoved = @($Old.Keys | Where-Object { -not $New.Contains($_) } | Sort-Object)
     $result
+}
+
+function Merge-BylawRoleMap {
+    # The roles of both maps, by name, in the role cache's order (ADR-0046): a role the new map
+    # lacks is kept, and a name with another GUID keeps its old one. Only additions are applied, as
+    # Azure's regions can be at different points of a rollout. A rename keeps both names, which
+    # resolve to the same GUID.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Old, [Parameter(Mandatory)] [System.Collections.IDictionary] $New)
+
+    $merged = @{}
+    foreach ($name in $New.Keys) { $merged[$name] = [string] $New[$name] }
+    foreach ($name in $Old.Keys) { $merged[$name] = [string] $Old[$name] }
+    $sorted = [ordered]@{}
+    foreach ($name in ($merged.Keys | Sort-Object -Culture ([cultureinfo]::InvariantCulture))) {
+        $sorted[$name] = $merged[$name]
+    }
+    $sorted
+}
+
+function Merge-BylawAliasSnapshot {
+    # The types and aliases of both snapshots: a type or alias the new one lacks is kept, and an
+    # alias's metadata is the old one's overlaid with the new one's, so a flag such as modifiable
+    # is gained but not lost (ADR-0046). Plain hashtables, which the JSON writer sorts as the alias
+    # cache's own file is.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Old, [Parameter(Mandatory)] [System.Collections.IDictionary] $New)
+
+    $types = @{}
+    foreach ($type in @($Old.Keys) + @($New.Keys)) {
+        if ($types.ContainsKey($type)) {
+            continue
+        }
+        $aliases = @{}
+        foreach ($source in $Old, $New) {
+            if (-not $source.Contains($type)) {
+                continue
+            }
+            foreach ($alias in $source[$type]['aliases'].Keys) {
+                if (-not $aliases.ContainsKey($alias)) {
+                    $aliases[$alias] = @{}
+                }
+                $metadata = $source[$type]['aliases'][$alias]
+                if ($metadata -is [System.Collections.IDictionary]) {
+                    foreach ($key in $metadata.Keys) {
+                        $aliases[$alias][$key] = $metadata[$key]
+                    }
+                }
+            }
+        }
+        $types[$type] = @{ aliases = $aliases }
+    }
+    $types
 }
 
 function Test-BylawDataChanged {

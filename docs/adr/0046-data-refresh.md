@@ -32,6 +32,7 @@ Chosen option: "A weekly workflow, signed in by OIDC, that opens a pull request"
   * runs `Update-BylawRoleCache` and `Update-BylawAliasCache` into `out/data-refresh`;
   * stops if either file holds the signed-in tenant or subscription ID, without repeating the ID;
   * compares the files with `src/Data`, leaving out `generatedAt`, so a run that finds only a new date changes nothing;
+  * applies only additions: new roles, types and aliases, and metadata gained, such as the modifiable flag. What the run no longer sees, a removed role, type or alias or lost metadata, is kept and listed under "Not applied" for a person to check, and `-AllowRemoval` applies it (added 2026-11-30, below);
   * when something changed, copies them into `src/Data`, re-converts the pinned Azure Landing Zones Library copy (ADR-0042), so the effect on real policies shows, and updates the README's coverage totals;
   * writes the pull request description: roles added, removed, renamed and given another GUID; resource types and aliases added and removed; aliases whose metadata, such as the modifiable flag, changed; and any ALZ status that changed.
 * **The pull request** comes from one `data/refresh` branch, replaced each run, so only one is ever open. The workflow starts CI on it, since a pull request opened with the workflow token doesn't start other workflows. Nothing is merged automatically.
@@ -40,6 +41,12 @@ Chosen option: "A weekly workflow, signed in by OIDC, that opens a pull request"
 * **Privacy:** the client, tenant and subscription IDs are repository secrets, `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`, masked in logs and never committed. The files hold built-in role names and GUIDs and alias metadata, which are the same in every tenant, and the check above makes sure.
 * **Releases:** fresh data reaches users when it is released, so a pending refresh pull request is merged before a release, or a release is made for the data alone.
 * **Locally:** `Connect-AzAccount`, then `./build/data/Sync-BylawData.ps1`, does the same without opening a pull request.
+
+### Only additions are applied
+
+Added 2026-11-30, after the first run. Run from a GitHub runner in the US, the refresh found 5 types and 211 aliases that the same sandbox didn't return from the UK half an hour earlier, and 8 aliases that had lost their modifiable flag and type. Azure rolls resource provider changes out region by region, and a runner reaches whichever region is nearest, so one week's data can be ahead of or behind the last. Applied as they come, the files would swing between rollouts in alternate pull requests.
+
+So a refresh applies only what is new, which is right whichever region is ahead: a role, type or alias Bylaw knows a little before every region has it does no harm. A removal or lost flag is listed instead, because applying one that was only a region behind would make Bylaw reject a field that is valid, which is worse than accepting, until a person checks, one that Azure has really removed, which fails when the policy is deployed. `./build/data/Sync-BylawData.ps1 -AllowRemoval` applies them once checked.
 
 ### Consequences
 
