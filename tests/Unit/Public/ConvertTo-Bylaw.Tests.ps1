@@ -642,6 +642,26 @@ Describe 'ConvertTo-Bylaw' {
             @($errors).Count | Should -Be 1
         }
 
+        It 'writes nothing it hasn''t proved when the proof <Case>, even with -ErrorAction SilentlyContinue (BYL6003)' -ForEach @(
+            @{ Case = 'throws'; Function = 'Confirm-BylawConversion'; Mock = { throw 'proof broke' }; Reason = '*proof broke' }
+            # A non-terminating error inside the module, such as a parameter that won't bind, which
+            # -ErrorAction SilentlyContinue would otherwise hide.
+            @{ Case = 'hits a non-terminating error'; Function = 'Get-BylawDefaultThrottleLimit'; Mock = { 0 }; Reason = '*ThrottleLimit*' }
+            @{ Case = 'returns without deciding'; Function = 'Confirm-BylawConversion'; Mock = { }; Reason = '*the proof returned no result for it' }
+        ) {
+            Mock -ModuleName Bylaw $Function $Mock
+            $out = Join-Path $TestDrive "unproved-$($Case -replace ' ', '-')"
+            $errors = $null
+            $results = @(ConvertTo-Bylaw -Path $In -OutputPath $out -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            $results.Count | Should -BeGreaterThan 0
+            $results.Status | Sort-Object -Unique | Should -Be 'Failed'
+            $results.OutputFile | Where-Object { $_ } | Should -BeNullOrEmpty
+            @(Get-ChildItem -Path $out -Recurse -File -ErrorAction SilentlyContinue) | Should -BeNullOrEmpty
+            $results[0].Diagnostics.Code | Should -Contain 'BYL6003'
+            ($results[0].Diagnostics | Where-Object Code -EQ 'BYL6003').Message | Should -BeLike "The converted file couldn't be proved, which is a ConvertTo-Bylaw bug, so it wasn't kept: $Reason"
+            @($errors | Where-Object { "$_" -like '*BYL6003*' }).Count | Should -Be $results.Count
+        }
+
         It 'fails before converting when -OutputPath is a file (BYL5041)' {
             Mock -ModuleName Bylaw ConvertTo-BylawConversion { }
             $file = Join-Path $In 'storage/file-policy.jsonc'
