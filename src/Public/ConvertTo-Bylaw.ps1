@@ -50,7 +50,7 @@ function ConvertTo-Bylaw {
         location. A folder that doesn't exist is created; one that is a file, or on a drive that
         doesn't exist, fails before anything is converted (BYL5041). When it is inside a folder
         given to -Path, its files aren't read as input. Two definitions that would write the same
-        file are reported as BYL6010, and only the first is written.
+        file are reported as BYL6011, and only the first is written.
 
     .PARAMETER Force
         Overwrite existing .bylaw.ps1 files and templates. Without it, a definition whose file or
@@ -216,7 +216,7 @@ function ConvertTo-Bylaw {
         # Prove every converted file in one batch: compile it in the input's format, then compare.
         Confirm-BylawConversion -Result $results -SnapshotPath $snapshotPath
 
-        # Two definitions that would write the same file (BYL6010): the first is written, and the
+        # Two definitions that would write the same file (BYL6011): the first is written, and the
         # others fail, rather than one replacing the other.
         $claimed = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
         if ($outputRoot) {
@@ -224,7 +224,7 @@ function ConvertTo-Bylaw {
                 $file = [System.IO.Path]::Combine($outputRoot, $result.Relative, "$($result.Name).bylaw.ps1")
                 if ($claimed.ContainsKey($file)) {
                     $message = "$($result.Name) would be written to $(Get-BylawDisplayPath -Path $file), as $(Get-BylawDisplayPath -Path $claimed[$file].Source) is, so it wasn't written. Definitions in one folder need different names."
-                    $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6010', $message, [BylawSourceLocation]::new($result.Source, 0, 0, 'ConvertTo-Bylaw')))
+                    $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6011', $message, [BylawSourceLocation]::new($result.Source, 0, 0, 'ConvertTo-Bylaw')))
                     $result.Status = 'Failed'
                 }
                 else {
