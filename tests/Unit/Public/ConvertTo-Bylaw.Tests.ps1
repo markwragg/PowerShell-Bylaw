@@ -476,7 +476,14 @@ Describe 'ConvertTo-Bylaw' {
             ($skipped.Message -join "`n") | Should -BeLike "*azurepolicy.parameters.json, which is only a policy's parameters*azurepolicy.rules.json, which is only a policy's rule*"
         }
 
-        It 'reports a rule or parameters file given on its own as BYL6001, saying to convert the definition' {
+        It 'skips them when piped from Get-ChildItem, which is a search too' {
+            $folder = Join-Path $TestDrive 'community/storage-tls'
+            $errors = $null
+            $results = @(Get-ChildItem -LiteralPath $folder -Filter *.json | ConvertTo-Bylaw -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            $errors | Should -BeNullOrEmpty
+            $results.Name | Should -Be @('community-tls')
+        }
+        It 'reports a rule or parameters file named with -Path as BYL6001, saying to convert the definition' {
             $folder = Join-Path $TestDrive 'community/storage-tls'
             foreach ($case in @{ File = 'azurepolicy.rules.json'; Part = 'rule' }, @{ File = 'azurepolicy.parameters.json'; Part = 'parameters' }) {
                 $result = ConvertTo-Bylaw -Path (Join-Path $folder $case.File) -PassThru -ErrorAction SilentlyContinue
