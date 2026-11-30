@@ -40,7 +40,6 @@ Chosen option: "`-InitiativeOutputPath`, defaulting to `-OutputPath`".
   "name": "tagging-baseline",
   "properties": {
     "displayName": "Tagging baseline",
-    "policyType": "Custom",
     "metadata": { "version": "1.0.0", "category": "Tags" },
     "parameters": { },
     "policyDefinitions": [
@@ -53,6 +52,7 @@ Chosen option: "`-InitiativeOutputPath`, defaulting to `-OutputPath`".
 
 * Key order follows the schema and Learn: `policyDefinitionReferenceId`, then `policyDefinitionName` or `policyDefinitionId`, `definitionVersion`, `parameters`, `groupNames`. Empty `parameters` and `groupNames` are left out.
 * A member from the build is emitted with `policyDefinitionName`, and EPAC resolves it. A member by `-Id` is emitted with `policyDefinitionId`.
+* `policyType` isn't emitted, in either format, as for policies (ADR-0011, ADR-0027): Azure sets it (added 2026-11-30).
 * `Category` and `Version` are required, as for policies (BYL4001, BYL4002). Parameters get generated display names, as for policies (ADR-0023). No effect parameter is generated: an initiative has no effect.
 * A `DefinitionGroup` with `-DisplayName`, `-Category` or `-Description` is an EPAC error, because the schema doesn't allow them on a group. Only `name` and `additionalMetadataId` are emitted.
 

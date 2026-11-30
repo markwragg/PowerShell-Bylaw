@@ -3,7 +3,7 @@
 [<img src="bylaw-logo.png" align="right" width="100">](https://www.powershellgallery.com/packages/bylaw)
 
 [![CI](https://github.com/markwragg/PowerShell-Bylaw/actions/workflows/ci.yml/badge.svg)](https://github.com/markwragg/PowerShell-Bylaw/actions/workflows/ci.yml)
-![coverage](https://img.shields.io/badge/coverage-92%25-brightgreen.svg)
+![coverage](https://img.shields.io/badge/coverage-93%25-brightgreen.svg)
 [![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/bylaw?label=PS%20Gallery)](https://www.powershellgallery.com/packages/bylaw)
 [![PowerShell Gallery Downloads](https://img.shields.io/powershellgallery/dt/bylaw?color=D3D3D3)](https://www.powershellgallery.com/packages/bylaw)
 
@@ -112,7 +112,6 @@ This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule
   "name": "storage-require-tls12",
   "properties": {
     "displayName": "Storage accounts should require TLS 1.2",
-    "policyType": "Custom",
     "mode": "Indexed",
     "metadata": {
       "version": "1.0.0",
@@ -188,7 +187,6 @@ This outputs the same way Azure publishes built-in ones, for `New-AzPolicyDefini
   "name": "storage-require-tls12",
   "properties": {
     "displayName": "Storage accounts should require TLS 1.2",
-    "policyType": "Custom",
     "mode": "Indexed",
     "metadata": {
       "version": "1.0.0",
@@ -263,7 +261,6 @@ Policy 'storage-deny-public-network-access' {
   "name": "storage-deny-public-network-access",
   "properties": {
     "displayName": "Storage accounts should disable public network access",
-    "policyType": "Custom",
     "mode": "All",
     "description": "Denies storage accounts that allow public network access or allow-all IP rules.",
     "metadata": {

@@ -302,11 +302,25 @@ $(Format-Initiative -Body "PolicyDefinition 'p'")
             $result.Initiative.Members[0].GroupNames | Should -Be @('A', 'B')
         }
 
+        It 'warns once about the groups no member uses, and still builds (BYL3114)' {
+            $result = Invoke-InitiativeScript -Script (Format-Initiative -Body "DefinitionGroup Used; DefinitionGroup Empty; PolicyDefinition 'p' -Group Used")
+            $warning = @($result.Diagnostics | Where-Object Code -EQ 'BYL3114')
+            $warning.Count | Should -Be 1
+            "$($warning[0].Severity)" | Should -Be 'Warning'
+            $warning[0].Message | Should -BeLike "Definition group 'Empty' has no members. That's fine for a control no policy checks*"
+            @($result.Diagnostics | Where-Object { "$($_.Severity)" -eq 'Error' }) | Should -BeNullOrEmpty
+
+            $groups = (1..7 | ForEach-Object { "DefinitionGroup G$_" }) -join '; '
+            $many = Invoke-InitiativeScript -Script (Format-Initiative -Body "$groups; PolicyDefinition 'p'")
+            $warning = @($many.Diagnostics | Where-Object Code -EQ 'BYL3114')
+            $warning.Count | Should -Be 1
+            $warning[0].Message | Should -BeLike "7 definition groups have no members: 'G1', 'G2', 'G3', 'G4', 'G5' and 2 more.*"
+        }
+
         It 'reports <Code> for <Case>' -ForEach @(
             @{ Code = 'BYL1057'; Case = 'a group with no name'; Body = "DefinitionGroup ''; PolicyDefinition 'p'" }
             @{ Code = 'BYL3112'; Case = 'a group declared twice, ignoring case'; Body = "DefinitionGroup A; DefinitionGroup a; PolicyDefinition 'p' -Group A" }
             @{ Code = 'BYL3113'; Case = 'a member in an undeclared group'; Body = "PolicyDefinition 'p' -Group Missing" }
-            @{ Code = 'BYL3114'; Case = 'a group with no members'; Body = "DefinitionGroup Empty; PolicyDefinition 'p'" }
             @{ Code = 'BYL1002'; Case = 'DefinitionGroup in a Policy'; Body = 'DefinitionGroup A'; Policy = $true }
         ) {
             $script = if ($_.ContainsKey('Policy')) { "Policy 'q' { $Body }" } else { Format-Initiative -Body $Body }

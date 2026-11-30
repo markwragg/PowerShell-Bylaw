@@ -31,7 +31,6 @@ Chosen option: "`{ "name", "properties" }`", because it is the layout Azure itse
   "name": "storage-deny-public-network-access",
   "properties": {
     "displayName": "...",
-    "policyType": "Custom",
     "mode": "All",
     "description": "...",
     "metadata": { },
@@ -42,7 +41,7 @@ Chosen option: "`{ "name", "properties" }`", because it is the layout Azure itse
 ```
 
 * Selected with `Build-Bylaw -Format PlainJson`. Files are named `<policy name>.json`, as for EPAC.
-* There is no `$schema` or `id`. There is a top-level `version` only when `Properties` has `PolicyVersion` (ADR-0016, added 2026-11-28).
+* There is no `$schema`, `id` or `policyType`, which Azure sets (`Custom` for every definition a user creates). Until 0.5.0-alpha, `policyType: Custom` was written, as Azure returns it; it was dropped because hand-written definitions, such as Azure Community Policy's, leave it out, so converting one and building it back added it (added 2026-11-30). There is a top-level `version` only when `Properties` has `PolicyVersion` (ADR-0016, added 2026-11-28).
 * **Emitted as written:**
   * A literal effect stays literal: `Effect Deny` emits `"effect": "Deny"`, with no generated parameter.
   * `Category` and `Version` are optional.

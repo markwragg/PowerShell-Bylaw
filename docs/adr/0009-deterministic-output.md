@@ -38,7 +38,7 @@ The order is fixed by the schema, not alphabetical, so the output reads like han
 | Object | Order |
 |---|---|
 | EPAC file | `$schema`, `name`, `properties` |
-| `properties` | `displayName`, `policyType`, `mode`, `description`, `metadata`, `parameters`, `policyRule` |
+| `properties` | `displayName`, `mode`, `description`, `metadata`, `parameters`, `policyRule` |
 | `metadata` | `version`, `category`, `preview`, `deprecated`, then user keys sorted by ordinal comparison |
 | `parameters` | declaration order |
 | parameter | `type`, `metadata` (`displayName`, `description`, then others), `allowedValues`, `defaultValue` |

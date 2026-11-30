@@ -1,6 +1,6 @@
 # Initiative (policy set definition) emitters (ADR-0035), for each format in the registry.
 #
-# EPAC:  { $schema, name, properties: { displayName, policyType, description?, metadata, parameters,
+# EPAC:  { $schema, name, properties: { displayName, description?, metadata, parameters,
 #          policyDefinitions, policyDefinitionGroups? } }. A member from the build is referenced by
 #        policyDefinitionName, and EPAC resolves it; anything else by policyDefinitionId. Groups
 #        only have name and additionalMetadataId, as the EPAC schema allows.
@@ -91,7 +91,6 @@ function ConvertTo-BylawEpacInitiativeDocument {
 
     $properties = [ordered]@{
         displayName = $Initiative.Properties.DisplayName
-        policyType  = 'Custom'
     }
     if ($Initiative.Properties.Description) {
         $properties['description'] = $Initiative.Properties.Description
@@ -129,7 +128,6 @@ function ConvertTo-BylawPlainJsonInitiativeDocument {
 
     $properties = [ordered]@{
         displayName = $Initiative.Properties.DisplayName
-        policyType  = 'Custom'
     }
     if ($Initiative.Properties.Description) {
         $properties['description'] = $Initiative.Properties.Description
