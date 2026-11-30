@@ -108,7 +108,7 @@ Describe 'Initiative member checks (ADR-0034)' {
     It 'warns (BYL3127) when the name differs from the policy''s only in case' {
         $result = Invoke-MemberBuild -Body "PolicyDefinition 'Storage-Tier' -Parameters @{ tier = 'Hot' }"
         $result.Errors | Should -BeNullOrEmpty
-        ($result.Warnings -join "`n") | Should -BeLike "*BYL3127: PolicyDefinition 'Storage-Tier' is emitted as written, but the policy is named 'storage-tier'*"
+        ($result.Warnings -join "`n") | Should -BeLike "*BYL3127`n  PolicyDefinition 'Storage-Tier' is emitted as written, but the policy is named 'storage-tier'*"
         ($result.Results | Where-Object Kind -EQ 'Initiative').Warnings -join "`n" | Should -BeLike '*BYL3127*'
     }
 
@@ -152,7 +152,7 @@ Describe 'Initiative member checks (ADR-0034)' {
     It 'warns (BYL3128) for an initiative parameter with no allowed values, passed to one with them' {
         $result = Invoke-MemberBuild -Extra 'Parameter Tier -Default Hot' -Body "PolicyDefinition 'storage-tier' -Parameters @{ tier = Param Tier }"
         $result.Errors | Should -BeNullOrEmpty
-        ($result.Warnings -join "`n") | Should -BeLike "*BYL3128: *initiative parameter 'tier', which allows any value, to 'tier', which allows only Hot, Cool*"
+        ($result.Warnings -join "`n") | Should -BeLike "*BYL3128`n  *initiative parameter 'tier', which allows any value, to 'tier', which allows only Hot, Cool*"
     }
 
     It 'does not check an Arm or ResourceGroupTag value' {
@@ -179,7 +179,7 @@ Describe 'Initiative member checks (ADR-0034)' {
     It 'warns (BYL3129) that Azure matches -Version against a version Bylaw does not emit' {
         $result = Invoke-MemberBuild -Body "PolicyDefinition 'storage-tier' -Version '1.*.*' -Parameters @{ tier = 'Hot' }"
         $result.Errors | Should -BeNullOrEmpty
-        ($result.Warnings -join "`n") | Should -BeLike "*BYL3129: PolicyDefinition 'storage-tier' pins version 1.*.*, but Azure matches definitionVersion against a definition's top-level version, which policy 'storage-tier' doesn't have*"
+        ($result.Warnings -join "`n") | Should -BeLike "*BYL3129`n  PolicyDefinition 'storage-tier' pins version 1.*.*, but Azure matches definitionVersion against a definition's top-level version, which policy 'storage-tier' doesn't have*"
     }
 
     It 'checks -Version <Version> against PolicyVersion 2.0.0, not Version, as <Expected>' -ForEach @(

@@ -169,7 +169,7 @@ function Build-Bylaw {
         if ($PSBoundParameters.ContainsKey('DefinitionScope')) {
             $problem = Get-BylawDefinitionScopeProblem -Scope $DefinitionScope
             if ($problem) {
-                $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message (Add-BylawHelpLink -Text "BYL5006: -DefinitionScope $problem" -Code 'BYL5006') -Id 'BylawDefinitionScope' -Category InvalidArgument))
+                $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message (Format-BylawDiagnosticText -Code 'BYL5006' -Message "-DefinitionScope $problem") -Id 'BylawDefinitionScope' -Category InvalidArgument))
             }
             $scope = $DefinitionScope
         }
@@ -235,7 +235,7 @@ function Build-Bylaw {
         }
 
         foreach ($warning in $diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Warning)) {
-            Write-Warning (Add-BylawHelpLink -Text $warning.ToString() -Code $warning.Code)
+            Write-Warning (Format-BylawDiagnosticText -Diagnostic $warning)
         }
         $errors = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error))
         if ($errors.Count -gt 0) {
@@ -285,7 +285,7 @@ function Build-Bylaw {
             }
             foreach ($stale in $existing) {
                 if (-not $produced.Contains($stale)) {
-                    Write-Warning (Add-BylawHelpLink -Text "$stale BYL5030: This file was not produced by this build. Bylaw never deletes output; remove it if its policy or initiative is gone." -Code 'BYL5030')
+                    Write-Warning (Format-BylawDiagnosticText -Code 'BYL5030' -File $stale -Message 'This file was not produced by this build. Bylaw never deletes output; remove it if its policy or initiative is gone.')
                 }
             }
             $encoding = [System.Text.UTF8Encoding]::new($false)

@@ -163,12 +163,13 @@ If something is wrong, the build fails, writes nothing, and reports every error 
 
 ```text
 Build failed with 1 error:
-policies/storage-tls.bylaw.ps1:12 [Field] BYL2001: Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
-More about this code:
-  BYL2001: https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2001
+
+policies/storage-tls.bylaw.ps1:12 [Field] BYL2001
+  Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
+  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2001
 ```
 
-A warning ends with its link, as `See https://...`. The wiki describes `main`, which can be a little ahead of the version you have installed.
+Warnings look the same, one block each. Files are shown relative to the current folder. The wiki describes `main`, which can be a little ahead of the version you have installed.
 
 EPAC is the default format, to return just name, properties use `-Format PlainJson`:
 

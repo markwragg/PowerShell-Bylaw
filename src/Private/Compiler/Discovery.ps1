@@ -68,7 +68,9 @@ function New-BylawErrorRecord {
 }
 
 function New-BylawBuildErrorRecord {
-    # One error for a failed build, listing every error diagnostic (file:line [Keyword] CODE: message).
+    # One error for a failed build. The exception's message lists every error diagnostic one line
+    # each (file:line [Keyword] CODE: message), for logs and scripts; what PowerShell shows is a
+    # block per diagnostic, as Format-BylawDiagnosticText writes it (ADR-0037).
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Creates an in-memory error record only.')]
     param([Parameter(Mandatory)] [object[]] $Diagnostics)
 
@@ -76,32 +78,64 @@ function New-BylawBuildErrorRecord {
     $record = [System.Management.Automation.ErrorRecord]::new($exception, 'BylawBuildFailed', [System.Management.Automation.ErrorCategory]::InvalidData, $null)
     $count = $Diagnostics.Count
     $noun = if ($count -eq 1) { 'error' } else { 'errors' }
-    # The wiki section for each code once, in the order the codes first appear, after the list, so
-    # the lines stay one per diagnostic (ADR-0037).
-    $links = [System.Collections.Generic.List[string]]::new()
-    foreach ($diagnostic in $Diagnostics) {
-        $line = "  $($diagnostic.Code): $($diagnostic.HelpUri)"
-        if ($diagnostic.HelpUri -and -not $links.Contains($line)) {
-            $links.Add($line)
-        }
+    $blocks = foreach ($diagnostic in $Diagnostics) { Format-BylawDiagnosticText -Diagnostic $diagnostic }
+    $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new("Build failed with $count ${noun}:`n`n$($blocks -join "`n`n")")
+    $withLink = @($Diagnostics | Where-Object HelpUri)
+    if ($withLink.Count -gt 0) {
+        $exception.HelpLink = $withLink[0].HelpUri
     }
-    $details = "Build failed with $count ${noun}:`n$($exception.Message)"
-    if ($links.Count -gt 0) {
-        $details += "`nMore about $(if ($links.Count -eq 1) { 'this code' } else { 'these codes' }):`n$($links -join "`n")"
-        $exception.HelpLink = @($Diagnostics | Where-Object HelpUri)[0].HelpUri
-    }
-    $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new($details)
     $record
 }
 
-function Add-BylawHelpLink {
-    # A diagnostic's text with its wiki section after it, for a line written on its own, such as a
-    # warning (ADR-0037).
-    param([Parameter(Mandatory)] [string] $Text, [Parameter(Mandatory)] [string] $Code)
+function Format-BylawDiagnosticText {
+    # A diagnostic as people read it (ADR-0037): a header with where it is and its code, then its
+    # message and its section in the wiki, indented below. The file is shown relative to the current
+    # folder when it is under it. A diagnostic's ToString() keeps the one-line form, with the full
+    # path, for logs and scripts. -Code and -Message (and -File) are for one written inline.
+    [CmdletBinding(DefaultParameterSetName = 'Diagnostic')]
+    param(
+        [Parameter(Mandatory, ParameterSetName = 'Diagnostic')] [object] $Diagnostic,
+        [Parameter(Mandatory, ParameterSetName = 'Parts')] [string] $Code,
+        [Parameter(Mandatory, ParameterSetName = 'Parts')] [string] $Message,
+        [Parameter(ParameterSetName = 'Parts')] [string] $File
+    )
 
-    $uri = [BylawDiagnostic]::GetHelpUri($Code)
-    if (-not $uri) {
-        return $Text
+    if ($PSCmdlet.ParameterSetName -eq 'Parts') {
+        $location = if ($File) { [BylawSourceLocation]::new($File, 0, 0, $null) } else { $null }
+        $Diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, $Code, $Message, $location)
     }
-    "$Text See $uri"
+    $where = ''
+    $location = $Diagnostic.Location
+    if ($location) {
+        $where = Get-BylawDisplayPath -Path $location.File
+        if ($where -and $location.Line -gt 0) {
+            $where += ":$($location.Line)"
+        }
+        if ($location.Keyword) {
+            $where = "$where [$($location.Keyword)]".TrimStart()
+        }
+    }
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $lines.Add("$where $($Diagnostic.Code)".TrimStart())
+    $lines.Add("  $($Diagnostic.Message)")
+    if ($Diagnostic.HelpUri) {
+        $lines.Add("  See $($Diagnostic.HelpUri)")
+    }
+    $lines -join "`n"
+}
+
+function Get-BylawDisplayPath {
+    # A path relative to the current folder when it is under it, as people would type it; otherwise
+    # as it is.
+    param([AllowNull()] [AllowEmptyString()] [string] $Path)
+
+    if (-not $Path -or -not [System.IO.Path]::IsPathRooted($Path)) {
+        return [string] $Path
+    }
+    $here = (Get-Location -PSProvider FileSystem).ProviderPath.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+    $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+    if ($Path.StartsWith($here + [System.IO.Path]::DirectorySeparatorChar, $comparison)) {
+        return [System.IO.Path]::GetRelativePath($here, $Path)
+    }
+    $Path
 }

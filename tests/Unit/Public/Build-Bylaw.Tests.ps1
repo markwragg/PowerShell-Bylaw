@@ -233,7 +233,7 @@ Describe 'Build-Bylaw discovery' {
         $project = New-TestProject @{ 'a.bylaw.ps1' = Get-TestPolicyText -Name 'policy-a'; 'empty.bylaw.ps1' = '$x = 1' }
         $null = Build-Bylaw -Path $project -PassThru -WarningVariable warnings -WarningAction SilentlyContinue
         ($warnings -join "`n") | Should -BeLike '*empty.bylaw.ps1 BYL5021*'
-        ($warnings -join "`n") | Should -BeLike '*BYL5021: *. See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL5xxx#byl5021*'
+        ($warnings -join "`n") | Should -BeLike "*BYL5021`n  The file contains no Policy or Initiative blocks.`n  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL5xxx#byl5021*"
     }
 
     It 'warns when no files are found' {
@@ -261,10 +261,13 @@ Describe 'Build-Bylaw errors' {
         $record.FullyQualifiedErrorId | Should -BeLike 'BylawBuildFailed*'
         $record.Exception.Diagnostics.Code | Should -Be @('BYL2001', 'BYL3001')
         $record.ErrorDetails.Message | Should -BeLike 'Build failed with 2 errors:*'
-        $record.ErrorDetails.Message | Should -BeLike '*b-bad.bylaw.ps1:5 `[Field`] BYL2001:*'
-        # Each code's wiki section once, after the list (ADR-0037).
+        # A block per diagnostic: the header, then the message and its link, indented (ADR-0037).
+        $record.ErrorDetails.Message | Should -BeLike "*b-bad.bylaw.ps1:5 ``[Field``] BYL2001`n  Field 'publicNetworkAcess'*`n  See https://*#byl2001`n`n*"
+        # The exception keeps one line per diagnostic, for logs and scripts.
+        $record.Exception.Message | Should -BeLike "*b-bad.bylaw.ps1:5 ``[Field``] BYL2001: Field 'publicNetworkAcess'*"
+        # Each block ends with its code's wiki section (ADR-0037).
         $wiki = 'https://github.com/markwragg/PowerShell-Bylaw/wiki'
-        $record.ErrorDetails.Message | Should -BeLike "*`nMore about these codes:`n  BYL2001: $wiki/Diagnostics-BYL2xxx#byl2001`n  BYL3001: $wiki/Diagnostics-BYL3xxx#byl3001"
+        $record.ErrorDetails.Message | Should -BeLike "*BYL2001`n*`n  See $wiki/Diagnostics-BYL2xxx#byl2001`n`n*BYL3001`n*`n  See $wiki/Diagnostics-BYL3xxx#byl3001"
         $record.Exception.HelpLink | Should -Be "$wiki/Diagnostics-BYL2xxx#byl2001"
         Test-Path -LiteralPath $out | Should -BeFalse
     }

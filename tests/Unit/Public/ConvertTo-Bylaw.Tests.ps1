@@ -460,7 +460,7 @@ Describe 'ConvertTo-Bylaw' {
             $errors = $null
             $result = ConvertTo-Bylaw -Path $folder -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Failed'
-            "$($errors[0])" | Should -BeLike "*BYL6002: It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
+            "$($errors[0])" | Should -BeLike "*BYL6002`n  It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
         }
 
         It 'reports a failed definition as an error, and still converts the others' {
@@ -472,7 +472,7 @@ Describe 'ConvertTo-Bylaw' {
             $written = Join-Path $TestDrive 'mixed-out'
             ConvertTo-Bylaw -Path $folder -OutputPath $written -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             @($errors).Count | Should -Be 1
-            "$($errors[0])" | Should -BeLike '*BYL6002: Its DenyAction blocks write*'
+            "$($errors[0])" | Should -BeLike "*BYL6002`n  Its DenyAction blocks write*"
             $errors[0].FullyQualifiedErrorId | Should -BeLike 'BylawBYL6002*'
             Test-Path (Join-Path $written 'file-policy.bylaw.ps1') | Should -BeTrue
         }
