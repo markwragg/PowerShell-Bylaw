@@ -497,7 +497,7 @@ Each `Must` takes one operator. The violation column is what Bylaw emits: the co
 
 ## Missing fields
 
-A resource often doesn't set the property a requirement checks. Bylaw fails closed: inside a `Require`, a missing field breaks the requirement unless you say otherwise.
+A resource often doesn't set the property a requirement checks. If a resource doesn't set a property that a `Require` checks, Bylaw treats it as non-compliant. Add `-IfPresent` to `Must` when the property is optional and only matters if it's set.
 
 | Where | A missing field is | To change it |
 |---|---|---|
