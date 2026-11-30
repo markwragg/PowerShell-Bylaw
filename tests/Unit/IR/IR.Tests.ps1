@@ -23,6 +23,79 @@ Describe 'BylawDiagnostic' {
     }
 }
 
+Describe 'Format-BylawDiagnosticText' {
+    It 'writes a header with where and the code, then the message and its link, indented (ADR-0037)' {
+        InModuleScope Bylaw {
+            $here = (Get-Location -PSProvider FileSystem).ProviderPath
+            $file = Join-Path $here (Join-Path 'policies' 'storage.bylaw.ps1')
+            $diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL2005', 'The message.', [BylawSourceLocation]::new($file, 12, 5, 'Field'))
+            Format-BylawDiagnosticText -Diagnostic $diagnostic | Should -Be (@(
+                    "$(Join-Path 'policies' 'storage.bylaw.ps1'):12 [Field] BYL2005"
+                    '  The message.'
+                    '  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2005'
+                ) -join "`n")
+            # ToString keeps the one-line form, with the path as it is.
+            $diagnostic.ToString() | Should -Be "${file}:12 [Field] BYL2005: The message."
+        }
+    }
+
+    It 'shows a file outside the current folder in full, and takes a code and message inline' {
+        InModuleScope Bylaw {
+            $elsewhere = [System.IO.Path]::Combine([System.IO.Path]::GetPathRoot((Get-Location -PSProvider FileSystem).ProviderPath), 'bylaw-elsewhere', 'a.json')
+            (Format-BylawDiagnosticText -Code 'BYL6006' -File $elsewhere -Message 'Exists.') -split "`n" | Select-Object -First 1 | Should -Be "$elsewhere BYL6006"
+            (Format-BylawDiagnosticText -Code 'BYL5040' -Message "Path 'x' was not found.") -split "`n" | Should -Be @('BYL5040', "  Path 'x' was not found.", '  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL5xxx#byl5040')
+        }
+    }
+}
+
+Describe 'Summaries' {
+    It 'says what a build built, where, and what it wrote: <Expected>' -ForEach @(
+        @{ Arguments = @{ Policies = 6; Initiatives = 1; OutputPath = @('OUT'); Source = 'policies'; Written = 2; Unchanged = 5; Warnings = 1 }; Expected = 'Built 6 policies and 1 initiative from policies into OUT: 2 written, 5 unchanged, with 1 warning, in 2.1s.' }
+        # Built where it reads, as the golden tests do.
+        @{ Arguments = @{ Policies = 2; Initiatives = 0; OutputPath = @('OUT'); Source = 'SAME'; Written = 0; Unchanged = 2 }; Expected = 'Built 2 policies in OUT: 0 written, 2 unchanged, in 2.1s.' }
+        @{ Arguments = @{ Policies = 1; Initiatives = 0; OutputPath = @('OUT'); Written = 1; Unchanged = 0; Warnings = 0; WouldWrite = $true }; Expected = 'Built 1 policy into OUT: 1 would be written, 0 unchanged, in 2.1s.' }
+        @{ Arguments = @{ Policies = 0; Initiatives = 2; OutputPath = @(); Source = '4 files'; Warnings = 3 }; Expected = 'Compiled 2 initiatives from 4 files, with 3 warnings, in 2.1s.' }
+    ) {
+        InModuleScope Bylaw -Parameters @{ Arguments = $Arguments; Expected = $Expected } {
+            param($Arguments, $Expected)
+            $folder = Join-Path ([System.IO.Path]::GetTempPath()) 'bylaw-out'
+            if ($Arguments.OutputPath) { $Arguments.OutputPath = @($folder) }
+            if ($Arguments['Source'] -eq 'SAME') { $Arguments['Source'] = $folder }
+            Format-BylawBuildSummary @Arguments -Elapsed ([timespan]::FromSeconds(2.1)) | Should -Be $Expected.Replace('OUT', $folder)
+        }
+    }
+
+    It 'says how many definitions converted, leaving out counts of 0: <Expected>' -ForEach @(
+        @{ Converted = 3; EscapeHatch = 0; Failed = 0; Expected = 'Converted 3 of 3 definitions, in 4.2s.' }
+        @{ Converted = 1; EscapeHatch = 1; Failed = 1; Expected = 'Converted 2 of 3 definitions, 1 with Condition, 1 failed, in 4.2s.' }
+        @{ Converted = 0; EscapeHatch = 0; Failed = 1; Expected = 'Converted 0 of 1 definition, 1 failed, in 4.2s.' }
+        @{ Converted = 1; EscapeHatch = 0; Failed = 0; Skipped = 2; Expected = 'Converted 1 of 1 definition, 2 parts of definitions skipped, in 4.2s.' }
+    ) {
+        InModuleScope Bylaw -Parameters $_ {
+            param($Converted, $EscapeHatch, $Failed, $Expected, $Skipped)
+            Format-BylawConversionSummary -Converted $Converted -EscapeHatch $EscapeHatch -Failed $Failed -Skipped ([int] $Skipped) -Elapsed ([timespan]::FromSeconds(4.2)) | Should -Be $Expected
+        }
+    }
+
+    It 'names what was read: one path as typed, or how many' {
+        InModuleScope Bylaw {
+            $here = (Get-Location -PSProvider FileSystem).ProviderPath
+            Get-BylawSourceText -Path @() | Should -Be ''
+            Get-BylawSourceText -Path (Join-Path $here 'policies') | Should -Be 'policies'
+            $file = Join-Path $TestDrive 'a.bylaw.ps1'
+            Set-Content -Path $file -Value '#'
+            Get-BylawSourceText -Path $file, $file | Should -Be '2 files'
+            Get-BylawSourceText -Path $file, (Join-Path $TestDrive 'folder') | Should -Be '2 paths'
+        }
+    }
+
+    It 'shows the current folder as .' {
+        InModuleScope Bylaw {
+            Get-BylawDisplayPath -Path (Get-Location -PSProvider FileSystem).ProviderPath -Folder | Should -Be '.'
+        }
+    }
+}
+
 Describe 'BylawSourceLocation' {
     It 'formats as file:line [Keyword]' {
         InModuleScope Bylaw {

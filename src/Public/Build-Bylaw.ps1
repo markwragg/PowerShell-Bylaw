@@ -11,6 +11,11 @@ function Build-Bylaw {
         Every file is compiled and every error is reported before the build fails. If anything
         fails, no files are written.
 
+        Each error and warning is shown as a block: where it is and its code, then the message and a
+        link to its page in the wiki. A build ends with one line saying what it built, where, and how
+        many files it wrote. Both go to the host, out of the pipeline: -InformationAction Ignore
+        hides them. The error itself, and -PassThru's results, are for scripts.
+
         Compiling a policy file runs it: .bylaw.ps1 files are PowerShell scripts and run with your
         permissions. Don't build files you don't trust.
 
@@ -109,6 +114,7 @@ function Build-Bylaw {
 
     begin {
         $paths = [System.Collections.Generic.List[string]]::new()
+        $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
     }
 
     process {
@@ -129,6 +135,7 @@ function Build-Bylaw {
         # Discovery (ADR-0013).
         $discovery = Find-BylawSourceFile -Path $paths.ToArray()
         if ($discovery.Diagnostics.Count -gt 0) {
+            Write-BylawDiagnosticBlock -Diagnostics $discovery.Diagnostics
             $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $discovery.Diagnostics))
         }
         $sources = $discovery.Files
@@ -142,6 +149,7 @@ function Build-Bylaw {
         $settingsPath = if ($Settings) { $Settings } else { Find-BylawSettingsFile -StartPath $sources[0].Root }
         $settingsResult = Read-BylawSettingsFile -Path $settingsPath
         if ($settingsResult.Diagnostics.Count -gt 0) {
+            Write-BylawDiagnosticBlock -Diagnostics $settingsResult.Diagnostics
             $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $settingsResult.Diagnostics))
         }
         if ($settingsResult.Settings.Path) {
@@ -169,7 +177,11 @@ function Build-Bylaw {
         if ($PSBoundParameters.ContainsKey('DefinitionScope')) {
             $problem = Get-BylawDefinitionScopeProblem -Scope $DefinitionScope
             if ($problem) {
-                $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message (Add-BylawHelpLink -Text "BYL5006: -DefinitionScope $problem" -Code 'BYL5006') -Id 'BylawDefinitionScope' -Category InvalidArgument))
+                $scopeError = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL5006', "-DefinitionScope $problem", $null)
+                Write-BylawDiagnosticBlock -Diagnostics $scopeError
+                $record = New-BylawErrorRecord -Message $scopeError.ToString() -Id 'BylawDefinitionScope' -Category InvalidArgument
+                $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new('Build failed with 1 error, shown above.')
+                $PSCmdlet.ThrowTerminatingError($record)
             }
             $scope = $DefinitionScope
         }
@@ -234,12 +246,13 @@ function Build-Bylaw {
             }
         }
 
-        foreach ($warning in $diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Warning)) {
-            Write-Warning (Add-BylawHelpLink -Text $warning.ToString() -Code $warning.Code)
-        }
+        $warnings = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Warning))
+        Write-BylawDiagnosticBlock -Diagnostics $warnings
+        $warningCount = $warnings.Count
         $errors = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error))
         if ($errors.Count -gt 0) {
             # No partial output: nothing is written when any file fails.
+            Write-BylawDiagnosticBlock -Diagnostics $errors
             $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $errors))
         }
 
@@ -266,7 +279,7 @@ function Build-Bylaw {
         }
 
         if ($outputRoot) {
-            $produced = [System.Collections.Generic.HashSet[string]]::new([string[]] @($compiled.OutputFile), [System.StringComparer]::OrdinalIgnoreCase)
+            $produced = [System.Collections.Generic.HashSet[string]]::new([string[]] @($compiled | ForEach-Object OutputFile), [System.StringComparer]::OrdinalIgnoreCase)
             # Files a policy reads, such as a deployment template (ADR-0031), are inputs, not stale output.
             foreach ($inputFile in @($compiled | Where-Object Kind -EQ 'Policy' | ForEach-Object { $_.Policy.Inputs })) {
                 if ($inputFile) {
@@ -285,14 +298,18 @@ function Build-Bylaw {
             }
             foreach ($stale in $existing) {
                 if (-not $produced.Contains($stale)) {
-                    Write-Warning (Add-BylawHelpLink -Text "$stale BYL5030: This file was not produced by this build. Bylaw never deletes output; remove it if its policy or initiative is gone." -Code 'BYL5030')
+                    $warningCount++
+                    Write-BylawDiagnosticBlock -Diagnostics ([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL5030', 'This file was not produced by this build. Bylaw never deletes output; remove it if its policy or initiative is gone.', [BylawSourceLocation]::new($stale, 0, 0, $null)))
                 }
             }
             $encoding = [System.Text.UTF8Encoding]::new($false)
+            $written = 0
+            $unchanged = 0
             foreach ($entry in $compiled) {
                 $file = $entry.OutputFile
                 if ([System.IO.File]::Exists($file) -and [System.IO.File]::ReadAllText($file, $encoding) -ceq $entry.Policy.Text) {
                     Write-Verbose "Unchanged $file"
+                    $unchanged++
                     continue
                 }
                 $what = if ($entry.Kind -eq 'Initiative') { 'Write initiative definition' } else { 'Write policy definition' }
@@ -300,6 +317,7 @@ function Build-Bylaw {
                     $null = [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($file))
                     [System.IO.File]::WriteAllText($file, $entry.Policy.Text, $encoding)
                 }
+                $written++
             }
         }
 
@@ -318,5 +336,22 @@ function Build-Bylaw {
                 }
             }
         }
+
+        # One line for people reading the console, as Pester ends with; -PassThru has the objects.
+        $policies = @($compiled | Where-Object Kind -EQ 'Policy').Count
+        $initiatives = @($compiled | Where-Object Kind -EQ 'Initiative').Count
+        $folders = @(if ($outputRoot) { $outputRoot; if ($initiatives -gt 0 -and $initiativeRoot -ne $outputRoot) { $initiativeRoot } })
+        $summary = @{
+            Policies    = $policies
+            Initiatives = $initiatives
+            OutputPath  = $folders
+            Source      = Get-BylawSourceText -Path @($paths | ForEach-Object { [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($_)) })
+            Written     = $(if ($outputRoot) { $written } else { 0 })
+            Unchanged   = $(if ($outputRoot) { $unchanged } else { 0 })
+            Warnings    = $warningCount
+            Elapsed     = $stopwatch.Elapsed
+            WouldWrite  = [bool] $WhatIfPreference
+        }
+        Write-BylawSummary -Text (Format-BylawBuildSummary @summary)
     }
 }

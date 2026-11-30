@@ -2,6 +2,9 @@
 
 BeforeAll {
     Import-Module -Name (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -Force
+    # Bylaw's console report (errors as blocks, and the summary) isn't what these tests read (ADR-0037).
+    $PSDefaultParameterValues['Build-Bylaw:InformationAction'] = 'Ignore'
+    $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
 
     function Format-TestDefinition {
         # A plain JSON definition with the given if condition, parameters and effect.
@@ -461,6 +464,13 @@ Describe 'ConvertTo-Bylaw' {
             Get-Content -Raw $file | Should -BeLike "*Policy 'file-policy' {*"
         }
 
+        It 'ends with a one-line summary on the host' {
+            $output = @(ConvertTo-Bylaw -Path $In -PassThru -WarningAction SilentlyContinue -InformationAction Continue 6>&1)
+            $summary = @($output | Where-Object { $_ -is [System.Management.Automation.InformationRecord] })
+            $summary.Count | Should -Be 1
+            "$($summary[0].MessageData)" | Should -BeLike 'Converted 1 of 1 definition from *, in *s.'
+            @($output | Where-Object { $_ -isnot [System.Management.Automation.InformationRecord] }).Status | Should -Be 'Converted'
+        }
         It 'converts the files and folders Get-ChildItem pipes in, as -Path would' {
             $piped = Join-Path $TestDrive 'piped'
             # The same file name in two folders, and a name with brackets, which -Path would read as a wildcard.
@@ -552,7 +562,7 @@ Describe 'ConvertTo-Bylaw' {
             $errors = $null
             $result = ConvertTo-Bylaw -Path $folder -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Failed'
-            "$($errors[0])" | Should -BeLike "*BYL6002: It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
+            $errors[0].Exception.Message | Should -BeLike "*BYL6002: It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
         }
 
         It 'reports a failed definition as an error, and still converts the others' {
@@ -564,7 +574,7 @@ Describe 'ConvertTo-Bylaw' {
             $written = Join-Path $TestDrive 'mixed-out'
             ConvertTo-Bylaw -Path $folder -OutputPath $written -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             @($errors).Count | Should -Be 1
-            "$($errors[0])" | Should -BeLike '*BYL6002: Its DenyAction blocks write*'
+            $errors[0].Exception.Message | Should -BeLike '*BYL6002: Its DenyAction blocks write*'
             $errors[0].FullyQualifiedErrorId | Should -BeLike 'BylawBYL6002*'
             Test-Path (Join-Path $written 'file-policy.bylaw.ps1') | Should -BeTrue
         }
