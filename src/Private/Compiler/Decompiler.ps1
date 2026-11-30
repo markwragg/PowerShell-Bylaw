@@ -62,9 +62,10 @@ function ConvertTo-BylawPolicySource {
         # A copy, with what Azure reads the same way written one way, so the input isn't changed.
         $rule = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $rule)
         Repair-BylawDecompileCondition -Value $rule
-        # The conditions, not the deployment template, with not around a single field taken out.
+        # The existence condition, not the deployment template, in forms the language can write. The
+        # if condition is rewritten after it is split into conjuncts, below.
         $details = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $rule -Key 'then') -Key 'details'
-        foreach ($owner in @(@($rule, 'if'), @($details, 'existenceCondition'))) {
+        foreach ($owner in @(, @($details, 'existenceCondition'))) {
             if ($owner[0] -isnot [System.Collections.IDictionary]) {
                 continue
             }
@@ -173,6 +174,11 @@ function ConvertTo-BylawPolicySource {
             $type = [string] (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'equals')
             $null = $conjuncts.Remove($conjunct)
         }
+    }
+    # Each conjunct in forms the language can write, after the split, so a rewrite that makes a
+    # group, such as not(anyOf[ ... ]) becoming allOf[ ... ], stays one conjunct, as in the input.
+    for ($i = 0; $i -lt $conjuncts.Count; $i++) {
+        $conjuncts[$i] = ConvertTo-BylawPositiveCondition -Condition $conjuncts[$i] -Snapshot $Snapshot
     }
     if ($type) {
         # The type keeps the input's spelling, as the compiler keeps the author's (ADR-0008).
@@ -308,6 +314,14 @@ function ConvertTo-BylawPositiveCondition {
         if ($null -ne $count) {
             return ConvertTo-BylawPositiveCondition -Condition $count -Snapshot $Snapshot -CountArrays $CountArrays
         }
+        # not(anyOf[ a, b ]) is allOf[ not a, not b ], and not(allOf[ ... ]) anyOf of the nots, by De
+        # Morgan's laws; each not is then rewritten as the rules above allow. A child they can't
+        # rewrite keeps its not, which is still exact, so a not around a group never needs
+        # Condition on its own account (ADR-0045).
+        $group = ConvertTo-BylawNegatedGroup -Condition $Condition[$keys[0]]
+        if ($null -ne $group) {
+            return ConvertTo-BylawPositiveCondition -Condition $group -Snapshot $Snapshot -CountArrays $CountArrays
+        }
         $Condition[$keys[0]] = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays
         return , $Condition
     }
@@ -335,6 +349,23 @@ function ConvertTo-BylawPositiveCondition {
         }
     }
     , $Condition
+}
+
+function ConvertTo-BylawNegatedGroup {
+    # The group under a not with De Morgan's laws applied, or $null when it isn't a group: the other
+    # group kind, with not around each child, so not(anyOf[ a, b ]) is allOf[ not(a), not(b) ].
+    param([AllowNull()] [object] $Condition)
+
+    if ($Condition -isnot [System.Collections.IDictionary] -or @($Condition.Keys).Count -ne 1) {
+        return $null
+    }
+    $kind = [string] @($Condition.Keys)[0]
+    $children = $Condition[$kind]
+    if ($kind -notin 'allOf', 'anyOf' -or $children -isnot [System.Collections.IList]) {
+        return $null
+    }
+    $other = if ($kind -eq 'anyOf') { 'allOf' } else { 'anyOf' }
+    [ordered]@{ $other = @(foreach ($child in $children) { [ordered]@{ not = $child } }) }
 }
 
 function ConvertTo-BylawPositiveCount {
@@ -1379,10 +1410,10 @@ function Get-BylawSubjectSource {
     # What a Must statement tests: Field, Tag or Element for a field condition, or Param, Arm or
     # ResourceGroupTag for a value condition. Returns Kind, Text and IsElement, or $null when the
     # language can't name it.
-    param([Parameter(Mandatory)] [object] $Leaf, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [bool] $InWhere = $false)
+    param([Parameter(Mandatory)] [object] $Leaf, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [bool] $InWhere = $false, [string] $CurrentArray = '')
 
     if ($Leaf.Subject -eq 'value') {
-        $text = ConvertTo-BylawSourceValue -Value $Leaf.Target -Context $Context -InWhere $InWhere -SubjectOnly
+        $text = ConvertTo-BylawSourceValue -Value $Leaf.Target -Context $Context -InWhere $InWhere -CurrentArray $CurrentArray -SubjectOnly
         if ($null -eq $text) {
             return $null
         }
@@ -1545,7 +1576,9 @@ function Get-BylawCountStatement {
         return "$header $tail"
     }
     $whereAlias = if ($null -ne $field) { [string] $field } else { $ArrayAlias }
-    $body = @(Get-BylawSelectionStatement -Condition $where -Context $Context -ArrayAlias $whereAlias -InWhere $true)
+    # Current, with no name, is the element of a field count; in a value count it is the member.
+    $currentArray = if ($null -ne $field) { [string] $field } else { '' }
+    $body = @(Get-BylawSelectionStatement -Condition $where -Context $Context -ArrayAlias $whereAlias -InWhere $true -CurrentArray $currentArray)
     $lines = @(Format-BylawBlock -Header "$header -Where" -Body $body)
     $lines[$lines.Count - 1] = "} $tail"
     $lines
@@ -1553,24 +1586,24 @@ function Get-BylawCountStatement {
 
 function Get-BylawSelectionStatement {
     # Statements emitted as written, for When and Count -Where: the operator as it is, no guards.
-    param([Parameter(Mandatory)] [AllowNull()] [object] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [Parameter(Mandatory)] [bool] $InWhere, [string] $Container = 'And')
+    param([Parameter(Mandatory)] [AllowNull()] [object] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [Parameter(Mandatory)] [bool] $InWhere, [string] $Container = 'And', [string] $CurrentArray = '')
 
     if (Test-BylawGroupCondition -Condition $Condition -Kind 'allOf') {
         $children = (Get-BylawDictionaryValue -Dictionary $Condition -Key 'allOf')
         if ($Container -eq 'And') {
             foreach ($child in $children) {
-                Get-BylawSelectionStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere -Container 'And'
+                Get-BylawSelectionStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere -Container 'And' -CurrentArray $CurrentArray
             }
             return
         }
         $body = foreach ($child in $children) {
-            Get-BylawSelectionStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere -Container 'And'
+            Get-BylawSelectionStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere -Container 'And' -CurrentArray $CurrentArray
         }
         return Format-BylawBlock -Header 'AllOf' -Body @($body)
     }
     if (Test-BylawGroupCondition -Condition $Condition -Kind 'anyOf') {
         $body = foreach ($child in (Get-BylawDictionaryValue -Dictionary $Condition -Key 'anyOf')) {
-            Get-BylawSelectionStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere -Container 'Or'
+            Get-BylawSelectionStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere -Container 'Or' -CurrentArray $CurrentArray
         }
         return Format-BylawBlock -Header 'AnyOf' -Body @($body)
     }
@@ -1584,7 +1617,7 @@ function Get-BylawSelectionStatement {
     }
     $leaf = Get-BylawLeafCondition -Condition $Condition
     if ($null -ne $leaf) {
-        $subject = Get-BylawSubjectSource -Leaf $leaf -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere
+        $subject = Get-BylawSubjectSource -Leaf $leaf -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere -CurrentArray $CurrentArray
         if ($null -ne $subject) {
             if ($leaf.Operator -eq 'exists') {
                 $exists = if ($leaf.Value -is [bool]) { $leaf.Value } elseif ([string] $leaf.Value -in 'true', 'false') { [bool]::Parse([string] $leaf.Value) } else { $null }
@@ -1596,7 +1629,7 @@ function Get-BylawSelectionStatement {
             elseif ($script:BylawDecompileOperators.ContainsKey($leaf.Operator)) {
                 $operator, $negated = $script:BylawDecompileOperators[$leaf.Operator]
                 $not = if ($negated) { '-Not ' } else { '' }
-                $value = ConvertTo-BylawSourceValue -Value $leaf.Value -Context $Context -InWhere $InWhere
+                $value = ConvertTo-BylawSourceValue -Value $leaf.Value -Context $Context -InWhere $InWhere -CurrentArray $CurrentArray
                 return "$($subject.Text) | Must $not-$operator $value"
             }
         }
@@ -1750,9 +1783,23 @@ function ConvertTo-BylawSourceValue {
     # A value as PowerShell source: Param, Arm, ResourceGroupTag or Current for the expressions
     # Bylaw writes, a literal otherwise. With -SubjectOnly, $null for a literal, which a value
     # condition can't test.
-    param([AllowNull()] [object] $Value, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [bool] $InWhere, [switch] $SubjectOnly)
+    param(
+        [AllowNull()] [object] $Value,
+        [Parameter(Mandatory)] [pscustomobject] $Context,
+        [Parameter(Mandatory)] [bool] $InWhere,
+        # The array the innermost field count iterates, in its -Where, where Current is its element.
+        [string] $CurrentArray = '',
+        [switch] $SubjectOnly
+    )
 
     if ($Value -is [string] -and $Value.StartsWith('[') -and -not $Value.StartsWith('[[') -and $Value.EndsWith(']')) {
+        # current('<the array>') is Current, which compiles to that text again when the array is
+        # spelled as the snapshot spells it, under the type as written (ADR-0032). Otherwise Arm.
+        if ($InWhere -and $CurrentArray -and $Value -ceq "[current('$CurrentArray')]" -and
+            $Context.Snapshot.FindAlias($CurrentArray) -ceq $CurrentArray -and
+            (-not $Context.Type -or $CurrentArray.StartsWith("$($Context.Type)/", [System.StringComparison]::Ordinal))) {
+            return '(Current)'
+        }
         if ($Value -match "^\[parameters\('([^']+)'\)\]$" -and $Context.ParameterMap.ContainsKey($Matches[1])) {
             return "(Param $($Context.ParameterMap[$Matches[1]]))"
         }
