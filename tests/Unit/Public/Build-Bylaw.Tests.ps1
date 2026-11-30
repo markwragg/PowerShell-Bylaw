@@ -101,6 +101,14 @@ Policy 'deploy-policy' {
         Test-Path -LiteralPath (Join-Path $project 'deploy-policy.json') | Should -BeTrue
     }
 
+    It 'shows progress as each file compiles, and closes it' {
+        $project = New-TestProject @{ 'one.bylaw.ps1' = (Get-TestPolicyText -Name 'progress-one'); 'two.bylaw.ps1' = (Get-TestPolicyText -Name 'progress-two') }
+        Mock -ModuleName Bylaw Write-Progress { }
+        $null = Build-Bylaw -Path $project -PassThru
+        Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Compiling' -and $Status -eq '0 of 2 files' }
+        Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Compiling' -and $Status -eq '1 of 2 files' }
+        Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Compiling' -and $Completed }
+    }
     It 'ends with a one-line summary on the host, out of the pipeline' {
         $project = New-TestProject @{ 'one.bylaw.ps1' = (Get-TestPolicyText -Name 'summary-one'); 'two.bylaw.ps1' = (Get-TestPolicyText -Name 'summary-two') }
         $out = Join-Path $project 'out'

@@ -20,7 +20,8 @@ function ConvertTo-Bylaw {
         without a name is named after its file, with a warning. Use -Verbose to list the files written.
         Each error and warning is shown as a block with a link to its page in the wiki, and a run
         ends with one line saying how many definitions converted. Both go to the host, out of the
-        pipeline: -InformationAction Ignore hides them.
+        pipeline: -InformationAction Ignore hides them. A progress bar counts the definitions converted,
+        then proved; $ProgressPreference = 'SilentlyContinue' hides it.
 
         Every effect converts, with its details. A DeployIfNotExists template is written beside the
         file, as templates/<name>.json, and returned in the result's Templates.
@@ -173,9 +174,13 @@ function ConvertTo-Bylaw {
 
         $snapshotPath = Resolve-BylawAliasSnapshotPath -AliasCachePath $AliasCachePath -SettingsAliasCache $null
         $snapshot = Get-BylawAliasSnapshot -Path $snapshotPath
+        $converted = 0
         $results = foreach ($entry in $inputs) {
+            Write-BylawProgress -Activity 'Converting' -Done $converted -Total $inputs.Count -Noun 'definitions'
             ConvertTo-BylawConversion -Entry $entry -Snapshot $snapshot
+            $converted++
         }
+        Write-BylawProgress -Activity 'Converting' -Done $converted -Total $inputs.Count -Noun 'definitions'
         $results = @($results)
 
         # Prove every converted file in one batch: compile it in the input's format, then compare.

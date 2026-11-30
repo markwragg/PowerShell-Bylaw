@@ -437,6 +437,13 @@ Describe 'ConvertTo-Bylaw' {
             Get-Content -Raw $file | Should -BeLike "*Policy 'file-policy' {*"
         }
 
+        It 'shows progress while converting, then while proving, and closes it' {
+            Mock -ModuleName Bylaw Write-Progress { }
+            $null = ConvertTo-Bylaw -Path $In -PassThru -WarningAction SilentlyContinue
+            Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Converting' -and $Status -eq '0 of 1 definitions' }
+            Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Converting' -and $Completed }
+            Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Proving conversions' -and $Completed }
+        }
         It 'ends with a one-line summary on the host' {
             $output = @(ConvertTo-Bylaw -Path $In -PassThru -WarningAction SilentlyContinue -InformationAction Continue 6>&1)
             $summary = @($output | Where-Object { $_ -is [System.Management.Automation.InformationRecord] })
