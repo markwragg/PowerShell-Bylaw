@@ -94,7 +94,7 @@ function ConvertTo-BylawTagName {
         # and 'current' functions are not supported in the 'field' accessor" (ADR-0032).
         if ($Keyword -eq 'Tag') {
             Add-BylawDiagnostic -Severity Error -Code 'BYL1059' -Location $Location -Message (
-                "Tag ($Name) can't be compiled: it names a field with current(), and Azure rejects that. Check each tag with its own Tag, e.g. Tag CostCenter | Must -Exist, or Tag (Param TagName)."
+                "Tag ($Name) can't be compiled: it names a field with current(), and Azure rejects that. To require the tags exist, test the tags object for each name instead: Field tags | Must -ContainKey (Current tagName). To test their values, check each tag with its own Tag, e.g. Tag CostCenter | Must -Be 'x', or Tag (Param TagName)."
             )
             return $null
         }

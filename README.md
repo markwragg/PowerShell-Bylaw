@@ -46,7 +46,7 @@ Bylaw only compiles. Deploy the output with EPAC, or any other tool that takes p
 
 ## Status
 
-Bylaw is a preview: the language may still change before 1.0. It covers every Azure Policy effect, field and value counts, and initiatives.
+Bylaw is a preview: its keywords may still change before 1.0. It covers every Azure Policy effect, field and value counts, and initiatives.
 
 ## Install
 
@@ -361,7 +361,7 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | `ResourceGroupTag name` | The resource group's value for a tag, for example `Tag CostCenter \| Must -Be (ResourceGroupTag CostCenter)`. |
 | `Count path[*]`, `Count -Value list` | The number of array elements, or list members, that match `-Where`, piped to `Must`. See [Counts](#counts). |
 | `Current [name]` | Inside `Count -Where`: the element or member being counted. |
-| `Condition @{ }` | A raw policy condition, for what the language can't express. In `Require` and `Each` it needs `-Violation` or `-Compliant`. See [Raw conditions](#raw-conditions). |
+| `Condition @{ }` | A raw policy condition, for what Bylaw's keywords can't express. In `Require` and `Each` it needs `-Violation` or `-Compliant`. See [Raw conditions](#raw-conditions). |
 | `Modify -Role ... { }` | The `modify` effect: what to change on a non-compliant resource. See [Modify](#modify). |
 | `... \| AddOrReplace v` | Inside `Modify`: sets the piped field or tag to `v`. |
 | `... \| Add v` | Inside `Modify`: sets the piped field or tag to `v` only if it has no value. Inside `Append`: adds `v` to the request. |
@@ -555,7 +555,17 @@ Require 'Few rules allow inbound traffic' {
   }
   ```
 
-  `Current` can't name a tag: `Tag (Current tagName)` is a compile error (BYL1059), because Azure rejects a field named with `current()`.
+  `Current` can't name a tag: `Tag (Current tagName)` is a compile error (BYL1059), because Azure rejects a field named with `current()`. To require every tag in a list, test the `tags` object for each name instead:
+
+  ```powershell
+  Require 'Every mandatory tag is set' {
+      Count -Value (Param MandatoryTags) -Name tagName -Where {
+          Field tags | Must -ContainKey (Current tagName)
+      } | Must -Be (Param MandatoryTags -Length)
+  }
+  ```
+
+  To test the tags' values, check each tag with its own `Tag`.
 
 - **To compare with the length of a list**, use `Param Name -Length`. Here every pattern must match, not just one:
 
@@ -573,7 +583,7 @@ Require 'Few rules allow inbound traffic' {
 
 ## Raw conditions
 
-For a condition the language can't express, `Condition` takes one Azure Policy condition as it would appear in policy JSON, as a hashtable or as JSON text:
+For a condition Bylaw's keywords can't express, `Condition` takes one Azure Policy condition as it would appear in policy JSON, as a hashtable or as JSON text:
 
 ```powershell
 When {
@@ -599,7 +609,7 @@ Require 'No rule allows SSH from anywhere' {
 - **Field names** resolve like `Field`: a short name against the `Resource` type, or relative to the element inside `Each`. A full alias, a path with `[*]` (as policy JSON writes it inside a `count`'s `where`), or an ARM expression is used as written. Unknown aliases are still an error.
 - **Values** can be `Param` and `Arm`, so parameters are still declared and checked. Use a `[ordered]` hashtable, or JSON text, where the order of a literal object's keys matters.
 - **In `AuditIfNotExists` and `DeployIfNotExists`**, `Require` describes the related resource's compliant state, which Azure's existence condition is, so the forms swap: `-Compliant` is emitted as written, and `-Violation` as `not(...)`.
-- **Nothing else is checked.** Bylaw adds no missing-field handling to a raw condition, and can't tell whether it means what its `Require` says. Prefer the language wherever it can express the condition.
+- **Nothing else is checked.** Bylaw adds no missing-field handling to a raw condition, and can't tell whether it means what its `Require` says. Prefer Bylaw's own keywords wherever they can express the condition.
 
 ## Modify
 
@@ -851,7 +861,7 @@ Policy 'storage-deny-public-network-access' {
 - **The violation becomes `Require` blocks.** The conditions before it are `When`, and each alternative of the violation is a `Require`, inverted back into the compliant state, with the missing-field handling recognised so `-IfPresent` and `-Strict` come back where they were. JSON has no descriptions, so a `Require` is named after what it tests: rename them to say what they require.
 - **Effects** come back as their keywords, with their details: `Modify`, `Append`, `DenyAction`, `Manual`, `AuditIfNotExists` and `DeployIfNotExists`, with roles by name where the role map has them. EPAC's generated effect parameter becomes the literal effect, as above, since the EPAC build generates it again. A `DeployIfNotExists` template is written beside the file, as `templates/<name>.json`.
 - **Initiatives** become `Initiative` files. EPAC members referenced by name are written by name, built-in policies by GUID, and any other ID in full.
-- **What the language can't express** is written with `Condition` ([Raw conditions](#raw-conditions)), and the result's status is `EscapeHatch` rather than `Converted`, with a warning (BYL6005). Check those statements, and replace them as the language grows.
+- **What Bylaw's keywords can't express** is written with `Condition` ([Raw conditions](#raw-conditions)), and the result's status is `EscapeHatch` rather than `Converted`, with a warning (BYL6005). Check those statements, and replace them as the language grows.
 - **What it can't convert** is reported as an error, with a `BYL6xxx` code and the reason, and nothing is written for it; the other definitions still convert. Use `-ErrorAction Stop` to stop at the first.
 - **Names:** a definition without a name, such as a `properties` file, is named after its file, with a warning (BYL6008).
 - **Build warnings:** when a converted file compiles with a warning, such as a location check under `Mode = 'All'`, conversion reports it as BYL6009, with the warning's own code and line, so `Build-Bylaw` holds no surprises.
@@ -865,7 +875,7 @@ The test suite converts a pinned copy of the [Azure Landing Zones Library](https
 - 149 of 149 policy definitions converted (1 with `Condition`)
 - 44 of 44 initiatives converted
 
-`Condition` holds what the language can't express yet. Every conversion is committed in [tests/Alz/converted](tests/Alz/converted), so you can read what real ALZ policies look like in Bylaw. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
+`Condition` holds what Bylaw's keywords can't express yet. Every conversion is committed in [tests/Alz/converted](tests/Alz/converted), so you can read what real ALZ policies look like in Bylaw. `./build/alz/Get-AlzCoverage.ps1` writes the full report to `out/alz-coverage.md`.
 
 ## Building
 ```powershell
