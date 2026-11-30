@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 0.5.0-alpha
+## [0.5.0-alpha] - 2026-11-30
 
 * `ConvertTo-Bylaw` writes far fewer conditions with `Condition`. Against the Azure Landing Zones Library, 1 condition in 1 policy definition still needs it, down from 27 in 11 (ADR-0045):
   * A `not` around a single field condition is written as the complementary operator: `not(keySource equals 'Microsoft.Keyvault')` as `Field keySource | Must -Be 'Microsoft.Keyvault'`. Around a `[*]` field, where the complement isn't the same, `not` means "some element breaks it", and is written as `Each`: `not(destinationPortRanges[*] notEquals '*')` as `Each destinationPortRanges[*] { Element | Must -Not -Be '*' }`.
