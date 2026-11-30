@@ -471,6 +471,7 @@ Describe 'ConvertTo-Bylaw' {
             Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Converting' -and $Completed }
             Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Proving conversions' -and $Completed }
         }
+        
         It 'ends with a one-line summary on the host' {
             $output = @(ConvertTo-Bylaw -Path $In -PassThru -WarningAction SilentlyContinue -InformationAction Continue 6>&1)
             $summary = @($output | Where-Object { $_ -is [System.Management.Automation.InformationRecord] })
@@ -478,6 +479,7 @@ Describe 'ConvertTo-Bylaw' {
             "$($summary[0].MessageData)" | Should -BeLike 'Converted 1 of 1 definition from *, in *s.'
             @($output | Where-Object { $_ -isnot [System.Management.Automation.InformationRecord] }).Status | Should -Be 'Converted'
         }
+        
         It 'converts the files and folders Get-ChildItem pipes in, as -Path would' {
             $piped = Join-Path $TestDrive 'piped'
             # The same file name in two folders, and a name with brackets, which -Path would read as a wildcard.
@@ -527,6 +529,7 @@ Describe 'ConvertTo-Bylaw' {
             $errors | Should -BeNullOrEmpty
             $results.Name | Should -Be @('community-tls')
         }
+        
         It 'reports a rule or parameters file named with -Path as BYL6001, saying to convert the definition' {
             $folder = Join-Path $TestDrive 'community/storage-tls'
             foreach ($case in @{ File = 'azurepolicy.rules.json'; Part = 'rule' }, @{ File = 'azurepolicy.parameters.json'; Part = 'parameters' }) {
