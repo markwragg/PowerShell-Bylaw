@@ -118,5 +118,13 @@ Effect (Param Effect)
             Fix         = 'Correct the path. -Path takes files and folders, and folders are searched for *.bylaw.ps1 files.'
             Adr         = '0013'
         }
+        @{
+            Code        = 'BYL5041'
+            Severity    = 'Error'
+            Title       = 'Output folder can''t be used'
+            Explanation = 'An output folder given to Build-Bylaw or ConvertTo-Bylaw, with -OutputPath, -InitiativeOutputPath or the settings file''s initiativeOutputPath, is an existing file, is on a drive that doesn''t exist, or isn''t a valid path. It is checked before anything is compiled or converted, so nothing is written. A folder that doesn''t exist yet is fine: it is created.'
+            Fix         = 'Give a folder, or the path of one to create, on a drive that exists. A relative path is relative to the current location.'
+            Adr         = '0013'
+        }
     )
 }

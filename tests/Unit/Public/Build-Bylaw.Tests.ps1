@@ -191,6 +191,34 @@ Policy 'deploy-policy' {
         @(Get-ChildItem -LiteralPath $project -Recurse -File -Filter '*.json').Count | Should -Be 0
     }
 
+    It 'fails before compiling when <Name> is a file (BYL5041)' -ForEach @(
+        @{ Name = '-OutputPath' }
+        @{ Name = '-InitiativeOutputPath' }
+    ) {
+        Mock -ModuleName Bylaw Invoke-BylawFileInRunspace { }
+        $file = Join-Path $Project 'src/top.bylaw.ps1'
+        $arguments = @{ Path = (Join-Path $Project 'src'); OutputPath = $file }
+        if ($Name -eq '-InitiativeOutputPath') {
+            $arguments = @{ Path = (Join-Path $Project 'src'); OutputPath = (Join-Path $Project 'out'); InitiativeOutputPath = $file }
+        }
+        { Build-Bylaw @arguments } | Should -Throw "*BYL5041*$Name '$file' is a file*"
+        Should -Invoke -ModuleName Bylaw Invoke-BylawFileInRunspace -Times 0 -Exactly
+    }
+
+    It 'writes to a relative -OutputPath under the current location, not the process''s folder' {
+        $processFolder = [System.Environment]::CurrentDirectory
+        Push-Location -LiteralPath $Project
+        try {
+            [System.Environment]::CurrentDirectory = [System.IO.Path]::GetTempPath()
+            $null = Build-Bylaw -Path 'src' -OutputPath 'relative-out'
+        }
+        finally {
+            Pop-Location
+            [System.Environment]::CurrentDirectory = $processFolder
+        }
+        Test-Path -LiteralPath (Join-Path $Project 'relative-out/top-policy.json') | Should -BeTrue
+    }
+
     It 'requires -OutputPath or -PassThru' {
         { Build-Bylaw -Path $Project } | Should -Throw '*Specify -OutputPath, or -PassThru*'
     }

@@ -510,6 +510,76 @@ Describe 'ConvertTo-Bylaw' {
             }
         }
 
+        It 'skips deployment templates found in a search, and reports one named with -Path as BYL6001' {
+            $folder = Join-Path $TestDrive 'with-templates'
+            $null = New-Item -ItemType Directory -Path (Join-Path $folder 'templates') -Force
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'policy.jsonc')
+            # One by its schema, and one by its shape, as a template whose $schema key is misspelt.
+            [System.IO.File]::WriteAllText((Join-Path $folder 'templates/by-schema.json'), '{ "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "resources": [] }')
+            [System.IO.File]::WriteAllText((Join-Path $folder 'templates/by-shape.json'), '{ "`$schema": "x", "contentVersion": "1.0.0.0", "parameters": {}, "resources": [] }')
+            $errors = $null
+            $results = @(ConvertTo-Bylaw -Path $folder -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            $errors | Should -BeNullOrEmpty
+            $results.Name | Should -Be @('file-policy')
+
+            $result = ConvertTo-Bylaw -Path (Join-Path $folder 'templates/by-schema.json') -PassThru -ErrorAction SilentlyContinue
+            $result.Diagnostics.Code | Should -Be 'BYL6001'
+            $result.Diagnostics.Message | Should -BeLike '*ARM deployment template*Convert the policy instead*'
+        }
+
+        It 'writes to a relative -OutputPath under the current location, not the process''s folder' {
+            $folder = Join-Path $TestDrive 'relative'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $processFolder = [System.Environment]::CurrentDirectory
+            Push-Location -LiteralPath $folder
+            try {
+                [System.Environment]::CurrentDirectory = [System.IO.Path]::GetTempPath()
+                $result = ConvertTo-Bylaw -Path $In -OutputPath 'converted' -PassThru -WarningAction SilentlyContinue
+            }
+            finally {
+                Pop-Location
+                [System.Environment]::CurrentDirectory = $processFolder
+            }
+            $file = Join-Path $folder 'converted/storage/file-policy.bylaw.ps1'
+            $result.OutputFile | Should -Be $file
+            Test-Path -LiteralPath $file | Should -BeTrue
+        }
+
+        It 'leaves the output folder out of the search when it is inside the input' {
+            $folder = Join-Path $TestDrive 'output-inside'
+            $null = New-Item -ItemType Directory -Path (Join-Path $folder 'Bylaw') -Force
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'policy.jsonc')
+            # As an earlier run, or anything else, might leave there.
+            [System.IO.File]::WriteAllText((Join-Path $folder 'Bylaw/left-over.json'), 'not JSON')
+            $errors = $null
+            $results = @(ConvertTo-Bylaw -Path $folder -OutputPath (Join-Path $folder 'Bylaw') -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            $errors | Should -BeNullOrEmpty
+            $results.Name | Should -Be @('file-policy')
+        }
+
+        It 'reports two definitions that would write the same file (BYL6010), and writes the first' {
+            $folder = Join-Path $TestDrive 'same-name'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'a.jsonc')
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'b.jsonc')
+            $out = Join-Path $TestDrive 'same-name-out'
+            $errors = $null
+            $results = @(ConvertTo-Bylaw -Path $folder -OutputPath $out -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            @($results.Status) | Should -Be @('Converted', 'Failed')
+            $results[0].OutputFile | Should -Be (Join-Path $out 'file-policy.bylaw.ps1')
+            $results[1].OutputFile | Should -BeNullOrEmpty
+            $results[1].Diagnostics.Code | Should -Be 'BYL6010'
+            $results[1].Diagnostics.Message | Should -BeLike '*file-policy would be written to *file-policy.bylaw.ps1, as *a.jsonc is*'
+            @($errors).Count | Should -Be 1
+        }
+
+        It 'fails before converting when -OutputPath is a file (BYL5041)' {
+            Mock -ModuleName Bylaw ConvertTo-BylawConversion { }
+            $file = Join-Path $In 'storage/file-policy.jsonc'
+            { ConvertTo-Bylaw -Path $In -OutputPath $file } | Should -Throw "*BYL5041*-OutputPath '$file' is a file*"
+            Should -Invoke -ModuleName Bylaw ConvertTo-BylawConversion -Times 0 -Exactly
+        }
+
         It 'leaves an existing file unless -Force is given (BYL6006)' {
             $file = Join-Path $Out 'storage/file-policy.bylaw.ps1'
             Set-Content -Path $file -Value 'edited' -Encoding utf8NoBOM

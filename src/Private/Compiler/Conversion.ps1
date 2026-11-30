@@ -41,15 +41,23 @@ function ConvertTo-BylawConversion {
         return $result
     }
     # Part of a definition, such as Community-Policy's azurepolicy.rules.json and
-    # azurepolicy.parameters.json beside the full azurepolicy.json: skipped in a folder, since the
-    # definition it comes from is converted; reported when given on its own.
+    # azurepolicy.parameters.json beside the full azurepolicy.json, or a deployment template, such
+    # as one ConvertTo-Bylaw writes to templates: skipped in a search, since the definition it
+    # comes from is converted; reported when given on its own.
     $fragment = Get-BylawDefinitionFragment -Json $definition
     if ($fragment) {
         if ($Entry.Searched) {
-            Write-Verbose "Skipped: $($Entry.Source), which is only a policy's $fragment, not a definition."
+            $what = if ($fragment -eq 'template') { 'a deployment template' } else { "only a policy's $fragment" }
+            Write-Verbose "Skipped: $($Entry.Source), which is $what, not a definition."
             return
         }
-        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', "The input isn't a policy definition: it's only a policy's $fragment, as in Community-Policy's azurepolicy.$(if ($fragment -eq 'rule') { 'rules' } else { 'parameters' }).json. Convert the full definition instead, such as the azurepolicy.json beside it.", $location))
+        $message = if ($fragment -eq 'template') {
+            "The input isn't a policy definition: it's an ARM deployment template, as a DeployIfNotExists policy deploys. Convert the policy instead; its template is converted with it."
+        }
+        else {
+            "The input isn't a policy definition: it's only a policy's $fragment, as in Community-Policy's azurepolicy.$(if ($fragment -eq 'rule') { 'rules' } else { 'parameters' }).json. Convert the full definition instead, such as the azurepolicy.json beside it."
+        }
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', $message, $location))
         return $result
     }
     $result.Definition = $definition
@@ -87,11 +95,20 @@ function ConvertTo-BylawConversion {
 
 function Get-BylawDefinitionFragment {
     # 'rule' for a bare policy rule ({ if, then }), 'parameters' for a bare parameters map (every
-    # value an object with a type), or $null for anything else, such as a definition.
+    # value an object with a type), 'template' for an ARM deployment template or parameters file,
+    # or $null for anything else, such as a definition.
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Json)
 
     if ($Json.Count -eq 0) {
         return $null
+    }
+    $schema = Get-BylawDictionaryValue -Dictionary $Json -Key '$schema'
+    # By its schema, or by the contentVersion and resources every template has, as a template
+    # whose $schema key is misspelt still has them.
+    $bySchema = $schema -is [string] -and $schema -match 'deployment(Template|Parameters)\.json'
+    $byShape = $null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'contentVersion') -and $null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'resources')
+    if ($bySchema -or $byShape) {
+        return 'template'
     }
     foreach ($key in 'name', 'properties', 'policyRule', 'policyDefinitions', '$schema') {
         if ($null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key $key)) {
