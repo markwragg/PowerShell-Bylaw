@@ -9,8 +9,8 @@
             Code        = 'BYL6001'
             Severity    = 'Error'
             Title       = 'Input isn''t a policy definition'
-            Explanation = 'The input isn''t valid JSON, or isn''t a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline. A bare policy rule ({ if, then }) or parameters map, such as Community-Policy''s azurepolicy.rules.json and azurepolicy.parameters.json, is only part of a definition: it is skipped when found in a folder, and reported when given on its own.'
-            Fix         = 'Check the file is a single policy definition. Comments and trailing commas are allowed, as in EPAC''s .jsonc files. For a rule or parameters file, convert the full definition it comes from, such as the azurepolicy.json beside it.'
+            Explanation = 'The input isn''t valid JSON, or isn''t a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline. A bare policy rule ({ if, then }), a parameters map, or a list of an initiative''s members or groups, such as Community-Policy''s azurepolicy.rules.json, azurepolicy.parameters.json, azurepolicyset.definitions.json and azurepolicyset.groups.json, is only part of a definition: it is skipped when found in a folder, and reported when given on its own.'
+            Fix         = 'Check the file is a single policy definition. Comments and trailing commas are allowed, as in EPAC''s .jsonc files. For a file that is part of a definition, convert the full definition it comes from, such as the azurepolicy.json or azurepolicyset.json beside it.'
             Adr         = '0039'
         }
         @{
