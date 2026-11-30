@@ -9,6 +9,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * A plain JSON initiative that includes policies from the same build needs `definitionScope` (or `-DefinitionScope`), to give each member a full ID; EPAC names them instead.
   * `bylaw.json` in the output folder is no longer reported as stale output (BYL5030), for a project that builds into the folder its settings are in.
   * The examples are plain JSON now, and `examples/bylaw.json` sets the scope for their initiatives.
+* The bundled aliases are refreshed from Azure as of 2026-11-30: 5 new resource types, 1,536 in all, and 211 new aliases, such as the `interconnectGroupProfile` and `resiliencyProfile` settings of virtual machines and scale sets, so policies on them build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. The built-in roles are unchanged.
 
 ## [0.5.0-alpha] - 2026-11-30
 
