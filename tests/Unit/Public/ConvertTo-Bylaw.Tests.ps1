@@ -75,6 +75,7 @@ BeforeAll {
         'unknown-details'        = Format-TestDefinition -Name 'unknown-details' -Effect '"Audit", "details": { "something": true }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'modify'                 = Format-TestDefinition -Name 'modify' -Effect '"Modify", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f" ], "conflictEffect": "audit", "operations": [ { "operation": "addOrReplace", "field": "tags[''Environment'']", "value": "Production" }, { "operation": "Remove", "field": "tags[''Temp'']" } ] }' -If "{ ""field"": ""tags['Environment']"", ""notEquals"": ""Production"" }"
         'append'                 = Format-TestDefinition -Name 'append' -Effect '"Append", "details": [ { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "value": { "value": "40.40.40.0/24", "action": "Allow" } } ]' -If "{ ""field"": ""$storage/networkAcls.defaultAction"", ""notEquals"": ""Deny"" }"
+        'append-element'         = Format-TestDefinition -Name 'append-element' -Effect '"Append", "details": [ { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action", "value": "Allow" } ]' -If "{ ""field"": ""$storage/networkAcls.ipRules[*].action"", ""notEquals"": ""Allow"" }"
         'deny-action'            = Format-TestDefinition -Name 'deny-action' -Effect '"DenyAction", "details": { "actionNames": [ "delete" ], "cascadeBehaviors": { "resourceGroup": "allow" } }' -If "{ ""field"": ""tags['Protected']"", ""equals"": ""true"" }"
         'manual'                 = Format-TestDefinition -Name 'manual' -Effect '"Manual", "details": { "defaultState": "Non-compliant" }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'manual-parameter'       = Format-TestDefinition -Name 'manual-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Manual", "Disabled" ], "defaultValue": "Manual" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
@@ -124,6 +125,7 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'when'; Expected = "Field kind | Must -Be 'StorageV2'" }
             @{ Case = 'modify'; Expected = "Modify -Role 'Tag Contributor' -ConflictEffect Audit {*Tag Environment | AddOrReplace 'Production'*Tag Temp | Remove*}" }
             @{ Case = 'append'; Expected = "Append {*Field 'networkAcls.ipRules[*]' | Add ([ordered]@{ value = '40.40.40.0/24'; action = 'Allow' })*}" }
+            @{ Case = 'append-element'; Expected = "Append {*Field 'networkAcls.ipRules[*].action' | Add 'Allow'*}" }
             @{ Case = 'deny-action'; Expected = 'DenyAction Delete -CascadeBehavior Allow' }
             @{ Case = 'manual'; Expected = 'Manual -DefaultState NonCompliant' }
             @{ Case = 'manual-parameter'; Expected = 'Manual -Effect (Param Effect)' }

@@ -33,7 +33,7 @@ Append {
 ```
 
 * `Add` is the same keyword as in `Modify`, and means "add this value". Each `Add` emits one `{ "field": ..., "value": ... }`, in the order written. `AddOrReplace` and `Remove` are compile errors inside `Append`.
-* The field is a `Field` or a `Tag`. A `[*]` alias is allowed: Learn documents it as adding the value to the array, creating the array if it doesn't exist. (`Modify` allowed no `[*]` at first; since 2026-11-28 it allows one array level, ADR-0024.)
+* The field is a `Field` or a `Tag`. A `[*]` alias is allowed: Learn documents it as adding the value to the array, creating the array if it doesn't exist. So is a property of the elements, `x[*].property`, which [Learn's array table](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays) documents as adding the value to that property of every element; until 2026-11-30 it was rejected. Unlike `Modify` on array elements (ADR-0024), Learn doesn't mark it as in preview, so it has no warning. More than one `[*]`, as in `x[*].y[*]`, isn't documented and is an error.
 * The value can be a literal, including a hashtable for an object and an array, or a `Param`, `Arm` or `ResourceGroupTag`.
 * The same field in more than one `Add` is a compile error.
 * Warning: a `Tag` field. Learn: "it's recommended to use the modify effect for tags instead."
@@ -46,7 +46,7 @@ Append {
 ### Diagnostics
 
 * Front end: BYL1036 (`AddOrReplace` or `Remove` in `Append`), BYL1037 (`Add -Condition` in `Append`), BYL1020 (`Param` or `Arm` inside a hashtable value). As for `Modify`, BYL1013 is an empty block, BYL1027 an `Add` without a value, BYL1030 a literal `-Effect`, and BYL1031 an `Add` with no field.
-* Validation: BYL3080 (`[*]` before the end of the path), BYL3081 (the same field twice), BYL3072 (an effect parameter that allows anything but `Append` and `Disabled`), and the warnings BYL3082 (a tag field) and BYL3083 (a field no `Require` checks, where a `[*]` field counts as checked by an `Each` over it).
+* Validation: BYL3080 (more than one `[*]` in the path), BYL3081 (the same field twice), BYL3072 (an effect parameter that allows anything but `Append` and `Disabled`), and the warnings BYL3082 (a tag field) and BYL3083 (a field no `Require` checks, where a `[*]` field counts as checked by an `Each` over it).
 
 ### Consequences
 
@@ -55,7 +55,7 @@ Append {
 
 ### Confirmation
 
-Unit tests cover each operation form, the errors and warnings, and the effect parameter. Golden tests cover a scalar field and a `[*]` field with an object value.
+Unit tests cover each operation form, the errors and warnings, and the effect parameter. Golden tests cover a scalar field and a `[*]` field with an object value. Unit tests cover a `[*].property` field, in `Append` and in `ConvertTo-Bylaw`.
 
 ## Pros and Cons of the Options
 

@@ -833,7 +833,7 @@ function Get-BylawEffectSource {
         }
         'Append' {
             $body = foreach ($operation in @($details)) {
-                $field = ConvertTo-BylawOperationField -Name ([string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'field')) -Context $Context -AllowArray
+                $field = ConvertTo-BylawOperationField -Name ([string] (Get-BylawDictionaryValue -Dictionary $operation -Key 'field')) -Context $Context -AllowArray -AllowElementProperty
                 if ($null -eq $field) {
                     $result.Problem = "It appends to $(Get-BylawDictionaryValue -Dictionary $operation -Key 'field'), a field Bylaw can't write in Append."
                     return $result
@@ -1024,8 +1024,8 @@ function ConvertTo-BylawScopeSource {
 
 function ConvertTo-BylawOperationField {
     # The field of a Modify or Append operation: Field or Tag. With -AllowArray, a [*] at the end,
-    # which Append uses to add an array element (ADR-0029). With -AllowElementProperty as well, a
-    # [*] before a property, which Modify can change in every element (ADR-0024). $null when the
+    # which adds an array element. With -AllowElementProperty as well, a [*] before a property,
+    # which Append and Modify set in every element (ADR-0029, ADR-0024). $null when the
     # language can't write it.
     param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [switch] $AllowArray, [switch] $AllowElementProperty)
 

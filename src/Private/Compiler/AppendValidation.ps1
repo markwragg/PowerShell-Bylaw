@@ -15,11 +15,13 @@ function Test-BylawAppend {
         $location = $operation.Location
         Test-BylawModifyParameter -Operation $operation -Policy $Policy -Add $Add
 
+        # Learn documents one array level: x[*] adds an element, and x[*].property adds the
+        # property to every element.
         $isArray = $field.Kind -eq [BylawFieldKind]::Field -and $field.Name.EndsWith('[*]')
-        $inner = if ($isArray) { $field.Name.Substring(0, $field.Name.Length - 3) } else { $field.Name }
-        if ($field.Kind -eq [BylawFieldKind]::Field -and $inner.Contains('[*]')) {
+        $levels = if ($field.Kind -eq [BylawFieldKind]::Field) { ([regex]::Matches($field.Name, '\[\*\]')).Count } else { 0 }
+        if ($levels -gt 1) {
             $outer = $field.Name.Substring(0, $field.Name.IndexOf('[*]') + 3)
-            & $Add 'BYL3080' "Append can't add to '$($field.Name)': [*] is only allowed at the end of the path, to add an element to an array, e.g. Field '$outer' | Add @{ ... }." $location
+            & $Add 'BYL3080' "Append can't add to '$($field.Name)': Learn documents one array level ([*]) in an Append field, at the end or before a property, not more. Add to the outer array's elements, e.g. Field '$outer' | Add @{ ... }." $location
             continue
         }
         $name = $field.Resolved

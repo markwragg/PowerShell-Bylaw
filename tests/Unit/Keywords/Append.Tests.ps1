@@ -81,6 +81,21 @@ Describe 'Append (ADR-0029)' {
             $result.Codes | Should -Not -Contain 'BYL3083'
         }
 
+        It 'adds a property to every array element, with no warning' {
+            $append = "Append { Field 'networkAcls.ipRules[*].action' | Add 'Allow' }"
+            $requirements = "Require 'r' { Each networkAcls.ipRules[*] { Field action | Must -Be 'Allow' } }"
+            $result = Invoke-AppendCompile -Append $append -Requirements $requirements
+            $details = Get-AppendDetail $result
+            $details[0]['field'] | Should -BeExactly "$($Prefix)networkAcls.ipRules[*].action"
+            $details[0]['value'] | Should -BeExactly 'Allow'
+            $result.Diagnostics | Should -BeNullOrEmpty -Because ($result.Diagnostics -join ' || ')
+        }
+
+        It 'warns (BYL3083) for an element property that no Require checks' {
+            $result = Invoke-AppendCompile -Append "Append { Field 'networkAcls.ipRules[*].action' | Add 'Allow' }"
+            Get-Message $result 'BYL3083' | Should -BeLike "*Append adds '$($Prefix)networkAcls.ipRules``[``*``].action', but no Require checks it*"
+        }
+
         It 'adds an array' {
             $append = "Append { Field 'networkAcls.ipRules' | Add @(@{ value = '1.1.1.1' }, @{ value = '2.2.2.2' }) }"
             $requirements = "Require 'r' { Field networkAcls.ipRules | Must -Exist }"
@@ -183,10 +198,9 @@ Describe 'Append (ADR-0029)' {
     }
 
     Context 'validation' {
-        It 'reports BYL3080 for [*] before the end of the path' {
-            $result = Invoke-AppendCompile -Append "Append { Field 'networkAcls.ipRules[*].action' | Add 'Allow' }"
-            Get-Message $result 'BYL3080' | Should -BeLike "*only allowed at the end of the path*Field 'networkAcls.ipRules``[``*``]' | Add*"
-            $result.Codes | Should -Not -Contain 'BYL2005'
+        It 'reports BYL3080 for more than one array level' {
+            $result = Invoke-AppendCompile -Append "Append { Field 'networkAcls.ipRules[*].values[*]' -AllowUnknownAlias | Add 'x' }"
+            Get-Message $result 'BYL3080' | Should -BeLike "*one array level*Field 'networkAcls.ipRules``[``*``]' | Add*"
         }
 
         It 'reports BYL3081 for the same field twice, ignoring case' {
