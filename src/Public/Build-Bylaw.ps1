@@ -14,7 +14,8 @@ function Build-Bylaw {
         Each error and warning is shown as a block: where it is and its code, then the message and a
         link to its page in the wiki. A build ends with one line saying what it built, where, and how
         many files it wrote. Both go to the host, out of the pipeline: -InformationAction Ignore
-        hides them. The error itself, and -PassThru's results, are for scripts.
+        hides them. The error itself, and -PassThru's results, are for scripts. While it compiles, a
+        progress bar counts the files done; $ProgressPreference = 'SilentlyContinue' hides it.
 
         Compiling a policy file runs it: .bylaw.ps1 files are PowerShell scripts and run with your
         permissions. Don't build files you don't trust.

@@ -143,6 +143,8 @@ function Confirm-BylawConversion {
         $throttle = Get-BylawDefaultThrottleLimit
         # One compile per format and alias setting, so each batch runs in parallel.
         $groups = $pending | Group-Object -Property Format, UnknownType
+        # One progress count across the batches.
+        $proved = 0
         foreach ($group in $groups) {
             $files = for ($index = 0; $index -lt $group.Group.Count; $index++) {
                 $item = $group.Group[$index]
@@ -155,7 +157,8 @@ function Confirm-BylawConversion {
                 $file
             }
             $first = $group.Group[0]
-            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle)
+            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle -Activity 'Proving conversions' -Offset $proved -Total $pending.Count -Noun 'definitions')
+            $proved += $group.Group.Count
             for ($index = 0; $index -lt $group.Group.Count; $index++) {
                 Complete-BylawConversionProof -Result $group.Group[$index] -Compiled $compiled[$index]
             }

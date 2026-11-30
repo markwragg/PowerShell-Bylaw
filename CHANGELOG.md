@@ -4,6 +4,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 ## Unreleased
 
+* `Build-Bylaw` and `ConvertTo-Bylaw` show a progress bar while they work: the files compiled, or the definitions converted and then proved. Converting the Azure Landing Zones Library took about two minutes with nothing on screen.
 * `Build-Bylaw` ends with one line saying what it built, from where into where, how many files it wrote and how long it took, such as `Built 6 policies and 1 initiative from policies into Definitions: 2 written, 5 unchanged, with 1 warning, in 2.1s.`, and `ConvertTo-Bylaw` with how many definitions converted, and how many parts of definitions it skipped. It goes to the host, out of the pipeline, and `-InformationAction Ignore` hides it.
 * Fixed: `Build-Bylaw` failed with "The property 'OutputFile' cannot be found" when no file it was given had a policy or initiative, after reporting BYL5021.
 * Diagnostics are shown as a block each: a header with the file, line, keyword and code, then the message and its wiki link, indented below, each followed by a blank line, on the host, so they read the same at a prompt, in a script and in CI, where PowerShell's error view would join the lines of an error. The error itself then says where to look in one line, such as "Build failed with 2 errors, shown above." Files are shown relative to the current folder. A diagnostic's `ToString()` and a failed build's exception message keep one line per diagnostic, for logs and scripts (ADR-0037).
