@@ -36,6 +36,26 @@ function ConvertTo-BylawConversion {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', "The input isn't valid JSON: $($_.Exception.Message)", $location))
         return $result
     }
+    # Part of a definition, such as the files Community-Policy keeps beside each azurepolicy.json
+    # and azurepolicyset.json, or a deployment template, such as one ConvertTo-Bylaw writes to
+    # templates: skipped in a search, since the definition it comes from is converted; reported
+    # when given on its own.
+    $fragment = Get-BylawDefinitionFragment -Json $definition
+    if ($fragment) {
+        if ($Entry.Searched) {
+            $what = if ($fragment.Template) { $fragment.Description } else { "only $($fragment.Description)" }
+            Write-Verbose "Skipped: $($Entry.Source), which is $what, not a definition."
+            return
+        }
+        $message = if ($fragment.Template) {
+            "The input isn't a policy definition: it's an ARM deployment template, as a DeployIfNotExists policy deploys. Convert the policy instead; its template is converted with it."
+        }
+        else {
+            "The input isn't a policy definition: it's only $($fragment.Description), as in Community-Policy's $($fragment.Example). Convert the full definition instead, such as the $($fragment.Definition) beside it."
+        }
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', $message, $location))
+        return $result
+    }
     if ($definition -isnot [System.Collections.IDictionary]) {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', 'The input isn''t a policy definition: it must be a JSON object.', $location))
         return $result
@@ -65,12 +85,100 @@ function ConvertTo-BylawConversion {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6002', "$($converted.Problem)", $location))
         return $result
     }
+    if ($converted.ReferenceIds.Count -gt 0) {
+        # Members without a policyDefinitionReferenceId, named by the decompiler: the proof
+        # compares a copy of the input with those names filled in, leaving the input as it is.
+        $copy = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $definition)
+        $properties = Get-BylawDictionaryValue -Dictionary $copy -Key 'properties'
+        if ($properties -isnot [System.Collections.IDictionary]) {
+            $properties = $copy
+        }
+        $members = @((Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions') | Where-Object { $null -ne $_ })
+        foreach ($index in $converted.ReferenceIds.Keys) {
+            $members[[int] $index]['policyDefinitionReferenceId'] = $converted.ReferenceIds[$index]
+        }
+        $result.Definition = $copy
+        $names = @($converted.ReferenceIds.Values | ForEach-Object { "'$_'" }) -join ', '
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6010', "$($converted.ReferenceIds.Count) member(s) have no policyDefinitionReferenceId, so they are named after their policies: $names. Azure generates one for a member without it, so if the initiative is already deployed, set -ReferenceId to the ID Azure gave each member: assignments, exemptions and non-compliance messages refer to members by it.", $location))
+    }
     $result.Script = $converted.Script
     $result.EscapeHatch = $converted.EscapeHatch
     $result.UnknownType = $converted.UnknownType
     $result.Templates = $converted.Templates
     $result.Status = 'Pending'
     $result
+}
+
+function Get-BylawDefinitionFragment {
+    # What part of a definition the JSON is, with Description, Example (the Community-Policy file
+    # that holds it) and Definition (the file beside it that holds the whole): a bare policy rule
+    # ({ if, then }), a bare parameters map (every value an object with a type), or an
+    # initiative's members or groups as a list. An ARM deployment template or parameters file is
+    # one too, with Template set. $null for anything else, such as a definition.
+    param([AllowNull()] [object] $Json)
+
+    $parts = @{
+        Rule       = [pscustomobject]@{ Description = 'a policy''s rule'; Example = 'azurepolicy.rules.json'; Definition = 'azurepolicy.json'; Template = $false }
+        Parameters = [pscustomobject]@{ Description = 'a definition''s parameters'; Example = 'azurepolicy.parameters.json and azurepolicyset.parameters.json'; Definition = 'azurepolicy.json or azurepolicyset.json'; Template = $false }
+        Members    = [pscustomobject]@{ Description = 'an initiative''s members (policyDefinitions)'; Example = 'azurepolicyset.definitions.json'; Definition = 'azurepolicyset.json'; Template = $false }
+        Groups     = [pscustomobject]@{ Description = 'an initiative''s groups (policyDefinitionGroups)'; Example = 'azurepolicyset.groups.json'; Definition = 'azurepolicyset.json'; Template = $false }
+        Template   = [pscustomobject]@{ Description = 'an ARM deployment template'; Example = ''; Definition = ''; Template = $true }
+    }
+    # A member or group on its own: only its keys, and the one that identifies it.
+    $memberKeys = 'policyDefinitionReferenceId', 'policyDefinitionName', 'policyDefinitionId', 'definitionVersion', 'parameters', 'groupNames'
+    $groupKeys = 'name', 'displayName', 'category', 'description', 'additionalMetadataId'
+    $shape = {
+        param([object] $Item)
+        if ($Item -isnot [System.Collections.IDictionary] -or $Item.Count -eq 0) {
+            return $null
+        }
+        $keys = @($Item.Keys | ForEach-Object { [string] $_ })
+        if (@($keys | Where-Object { $_ -notin $memberKeys }).Count -eq 0 -and ($keys -contains 'policyDefinitionId' -or $keys -contains 'policyDefinitionName')) {
+            return 'Members'
+        }
+        if (@($keys | Where-Object { $_ -notin $groupKeys }).Count -eq 0 -and $keys -contains 'name' -and $keys.Count -gt 1) {
+            return 'Groups'
+        }
+        $null
+    }
+
+    # A list of members or groups; a member or group alone, as from the pipeline, is one too.
+    if ($Json -is [System.Collections.IList] -and $Json -isnot [System.Collections.IDictionary]) {
+        $shapes = @($Json | ForEach-Object { & $shape $_ } | Sort-Object -Unique)
+        if ($Json.Count -gt 0 -and $shapes.Count -eq 1 -and @($Json | Where-Object { $null -eq (& $shape $_) }).Count -eq 0) {
+            return $parts[$shapes[0]]
+        }
+        return $null
+    }
+    if ($Json -isnot [System.Collections.IDictionary] -or $Json.Count -eq 0) {
+        return $null
+    }
+    $schema = Get-BylawDictionaryValue -Dictionary $Json -Key '$schema'
+    # By its schema, or by the contentVersion and resources every template has, as a template
+    # whose $schema key is misspelt still has them.
+    $bySchema = $schema -is [string] -and $schema -match 'deployment(Template|Parameters)\.json'
+    $byShape = $null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'contentVersion') -and $null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'resources')
+    if ($bySchema -or $byShape) {
+        return $parts.Template
+    }
+    $single = & $shape $Json
+    if ($single) {
+        return $parts[$single]
+    }
+    foreach ($key in 'name', 'properties', 'policyRule', 'policyDefinitions', '$schema') {
+        if ($null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key $key)) {
+            return $null
+        }
+    }
+    if ($null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'if') -and $null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'then')) {
+        return $parts.Rule
+    }
+    foreach ($value in $Json.Values) {
+        if ($value -isnot [System.Collections.IDictionary] -or $null -eq (Get-BylawDictionaryValue -Dictionary $value -Key 'type')) {
+            return $null
+        }
+    }
+    $parts.Parameters
 }
 
 function Confirm-BylawConversion {
@@ -91,6 +199,8 @@ function Confirm-BylawConversion {
         $throttle = Get-BylawDefaultThrottleLimit
         # One compile per format and alias setting, so each batch runs in parallel.
         $groups = $pending | Group-Object -Property Format, UnknownType
+        # One progress count across the batches.
+        $proved = 0
         foreach ($group in $groups) {
             $files = for ($index = 0; $index -lt $group.Group.Count; $index++) {
                 $item = $group.Group[$index]
@@ -103,7 +213,8 @@ function Confirm-BylawConversion {
                 $file
             }
             $first = $group.Group[0]
-            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle)
+            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle -Activity 'Proving conversions' -Offset $proved -Total $pending.Count -Noun 'definitions')
+            $proved += $group.Group.Count
             for ($index = 0; $index -lt $group.Group.Count; $index++) {
                 Complete-BylawConversionProof -Result $group.Group[$index] -Compiled $compiled[$index]
             }

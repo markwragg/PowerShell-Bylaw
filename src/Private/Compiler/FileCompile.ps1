@@ -47,9 +47,20 @@ function Invoke-BylawFileInRunspace {
         [string] $Format = 'Epac',
         # The scope the build's policies are deployed at, for plain JSON initiatives (ADR-0035).
         [string] $DefinitionScope,
-        [ValidateRange(1, 64)] [int] $ThrottleLimit = 1
+        [ValidateRange(1, 64)] [int] $ThrottleLimit = 1,
+        # Progress, as each file finishes: the activity, and, when this is one of several batches,
+        # how many files came before it and how many there are in all.
+        [string] $Activity = 'Compiling',
+        [int] $Offset = 0,
+        [int] $Total = 0,
+        [string] $Noun = 'files'
     )
 
+    if ($Total -lt $Offset + $File.Count) {
+        $Total = $Offset + $File.Count
+    }
+    $finished = $Offset
+    Write-BylawProgress -Activity $Activity -Done $finished -Total $Total -Noun $Noun
     $manifest = Join-Path -Path $ExecutionContext.SessionState.Module.ModuleBase -ChildPath 'Bylaw.psd1'
     # Use the caller's effective policy, e.g. a -ExecutionPolicy Bypass process.
     $executionPolicy = if ($IsWindows) { Get-ExecutionPolicy } else { $null }
@@ -71,6 +82,8 @@ function Invoke-BylawFileInRunspace {
             $job = $running[$done]
             $running.RemoveAt($done)
             $results[$job.Index] = Complete-BylawFileJob -Job $job
+            $finished++
+            Write-BylawProgress -Activity $Activity -Done $finished -Total $Total -Noun $Noun
         }
     }
     finally {
@@ -84,6 +97,21 @@ function Invoke-BylawFileInRunspace {
     foreach ($result in $results) {
         $result
     }
+}
+
+function Write-BylawProgress {
+    # A progress bar for a long step, such as compiling many files: "12 of 40 files". It closes when
+    # the last one is done. $ProgressPreference or -ProgressAction SilentlyContinue hides it.
+    param([Parameter(Mandatory)] [string] $Activity, [Parameter(Mandatory)] [int] $Done, [Parameter(Mandatory)] [int] $Total, [string] $Noun = 'files')
+
+    if ($Total -le 0) {
+        return
+    }
+    if ($Done -ge $Total) {
+        Write-Progress -Id 1 -Activity $Activity -Completed
+        return
+    }
+    Write-Progress -Id 1 -Activity $Activity -Status "$Done of $Total $Noun" -PercentComplete ([int] (100 * $Done / $Total))
 }
 
 function Start-BylawFileJob {

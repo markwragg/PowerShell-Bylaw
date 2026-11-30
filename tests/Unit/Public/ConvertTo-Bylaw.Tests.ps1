@@ -2,6 +2,9 @@
 
 BeforeAll {
     Import-Module -Name (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -Force
+    # Bylaw's console report (errors as blocks, and the summary) isn't what these tests read (ADR-0037).
+    $PSDefaultParameterValues['Build-Bylaw:InformationAction'] = 'Ignore'
+    $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
 
     function Format-TestDefinition {
         # A plain JSON definition with the given if condition, parameters and effect.
@@ -30,7 +33,7 @@ BeforeAll {
         'resource-group-tag'     = Format-TestDefinition -Name 'resource-group-tag' -If "{ ""field"": ""tags['CostCenter']"", ""notEquals"": ""[resourceGroup().tags['CostCenter']]"" }"
         'json-name'              = Format-TestDefinition -Name 'json-name' -Parameters '"VMSku": { "type": "String", "defaultValue": "Standard_D2s_v5" }' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""[parameters('VMSku')]"" }"
         'effect-parameter'       = Format-TestDefinition -Name 'effect-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Audit", "Disabled" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" }"
-        'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""like"": ""TLS1_*"" }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""equals"": true } ] } }"
+        'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""greater"": ""TLS1_0"" } }"
         'not-field'              = Format-TestDefinition -Name 'not-field' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""equals"": ""TLS1_2"" } }"
         'not-negated'            = Format-TestDefinition -Name 'not-negated' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""notLike"": ""TLS1_*"" } }"
         'not-exists'             = Format-TestDefinition -Name 'not-exists' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true } }"
@@ -38,17 +41,22 @@ BeforeAll {
         'not-array'              = Format-TestDefinition -Name 'not-array' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } }"
         'not-array-element'      = Format-TestDefinition -Name 'not-array-element' -Type "$nsg/securityRules" -If "{ ""not"": { ""field"": ""$nsg/securityRules/destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
         'not-array-nested'       = Format-TestDefinition -Name 'not-array-nested' -Type $nsg -If "{ ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } }"
+        'not-any-group'          = Format-TestDefinition -Name 'not-any-group' -If "{ ""not"": { ""anyOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""equals"": ""TLS1_2"" }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""equals"": true } ] } }"
+        'not-all-group'          = Format-TestDefinition -Name 'not-all-group' -If "{ ""not"": { ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""equals"": ""TLS1_2"" }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""equals"": true } ] } }"
+        'current-element'        = Format-TestDefinition -Name 'current-element' -Type $nsg -Parameters '"allowed": { "type": "Array", "defaultValue": [] }' -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""value"": ""[current('$nsg/securityRules[*]')]"", ""notIn"": ""[parameters('allowed')]"" } }, ""greater"": 0 }"
+        'current-in-value-count' = Format-TestDefinition -Name 'current-in-value-count' -Type $nsg -Parameters '"allowed": { "type": "Array", "defaultValue": [] }' -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""count"": { ""value"": ""[parameters('allowed')]"", ""name"": ""item"", ""where"": { ""value"": ""[current('$nsg/securityRules[*]')]"", ""equals"": ""[current('item')]"" } }, ""greater"": 0 } }, ""greater"": 0 }"
+        'current-other-spelling' = Format-TestDefinition -Name 'current-other-spelling' -Type $nsg -Parameters '"allowed": { "type": "Array", "defaultValue": [] }' -If "{ ""count"": { ""field"": ""$nsg/SecurityRules[*]"", ""where"": { ""value"": ""[current('$nsg/SecurityRules[*]')]"", ""notIn"": ""[parameters('allowed')]"" } }, ""greater"": 0 }"
         'not-value-count'        = Format-TestDefinition -Name 'not-value-count' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "name": "tagcount", "value": "[parameters(''mandatoryTags'')]", "where": { "field": "tags", "containsKey": "[current(''tagcount'')]" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
         'not-rg-tag-count'       = Format-TestDefinition -Name 'not-rg-tag-count' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "name": "tagnullcount", "value": "[parameters(''mandatoryTags'')]", "where": { "value": "[resourceGroup().tags[current(''tagnullcount'')]]", "notMatch": "" } }, "equals": "[length(parameters(''mandatoryTags''))]" } }'
         'not-field-count'        = Format-TestDefinition -Name 'not-field-count' -Type $nsg -If "{ ""not"": { ""count"": { ""field"": ""$nsg/securityRules[*]"" }, ""greater"": 3 } }"
         'not-count-expression'   = Format-TestDefinition -Name 'not-count-expression' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "value": "[parameters(''mandatoryTags'')]" }, "greater": "[length(parameters(''mandatoryTags''))]" } }'
-        'unused-guard-or'        =Format-TestDefinition -Name 'unused-guard-or' -If "{ ""anyOf"": [ { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""exists"": false }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""notEquals"": true } ] }"
+        'unused-guard-or'        = Format-TestDefinition -Name 'unused-guard-or' -If "{ ""anyOf"": [ { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""exists"": false }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""notEquals"": true } ] }"
         'unused-guard-and'       = Format-TestDefinition -Name 'unused-guard-and' -If "{ ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true }, { ""field"": ""$storage/minimumTlsVersion"", ""less"": ""TLS1_2"" } ] }"
-        'array-equals'           =Format-TestDefinition -Name 'array-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }"
+        'array-equals'           = Format-TestDefinition -Name 'array-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }"
         'array-not-equals'       = Format-TestDefinition -Name 'array-not-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""notEquals"": ""Inbound"" }"
         'array-in-count'         = Format-TestDefinition -Name 'array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""equals"": ""*"" } }, ""greater"": 0 }"
         'array-greater'          = Format-TestDefinition -Name 'array-greater' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].priority"", ""greater"": 100 }"
-        'not-array-in-count'     =Format-TestDefinition -Name 'not-array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } } }, ""greater"": 0 }"
+        'not-array-in-count'     = Format-TestDefinition -Name 'not-array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""notEquals"": ""*"" } } }, ""greater"": 0 }"
         'any-type'               = Format-TestDefinition -Name 'any-type' -Type '' -If '{ "field": "location", "notIn": [ "westeurope", "northeurope" ] }'
         'when'                   = Format-TestDefinition -Name 'when' -If "{ ""allOf"": [ { ""field"": ""kind"", ""equals"": ""StorageV2"" }, { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" } ] }"
         'initiative'             = '{ "name": "initiative", "properties": { "displayName": "I", "parameters": { "tagName": { "type": "String", "defaultValue": "CostCenter" } }, "policyDefinitions": [ { "policyDefinitionReferenceId": "inherit", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "parameters": { "tagName": { "value": "[parameters(''tagName'')]" } }, "groupNames": [ "Tags" ] }, { "policyDefinitionReferenceId": "custom", "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name", "definitionVersion": "1.*.*" } ], "policyDefinitionGroups": [ { "name": "Tags", "displayName": "Tagging" } ] } }'
@@ -157,6 +165,33 @@ Describe 'ConvertTo-Bylaw' {
             $failed = "{ $schema""name"": ""epac-groups"", ""properties"": { ""displayName"": ""I"", ""metadata"": { ""version"": ""1.0.0"", ""category"": ""Tags"" }, $members, $groups } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
             $failed.Status | Should -Be 'Failed'
             "$($failed.Diagnostics)" | Should -BeLike "*definition group 'Tags' has category, which the EPAC schema doesn't allow*"
+        }
+
+        It 'names a member without a policyDefinitionReferenceId after its policy, with a warning (BYL6010)' {
+            # Two members of the same built-in policy, and a custom one whose name another member already uses as its reference ID.
+            $builtIn = '/providers/Microsoft.Authorization/policyDefinitions/cccc23c7-8427-4f53-ad12-b6a63eb452b3'
+            $custom = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/allowed-skus'
+            $members = "[ { ""policyDefinitionId"": ""$builtIn"", ""parameters"": { ""listOfAllowedSKUs"": { ""value"": [ ""Standard_D2s_v3"" ] } } }, { ""policyDefinitionId"": ""$builtIn"" }, { ""policyDefinitionReferenceId"": ""allowed-skus"", ""policyDefinitionId"": ""$builtIn"" }, { ""policyDefinitionId"": ""$custom"" } ]"
+            $definition = "{ ""name"": ""no-reference-ids"", ""properties"": { ""displayName"": ""I"", ""policyDefinitions"": $members } }"
+            $result = $definition | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -Parameters @{*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2'`n*-ReferenceId 'allowed-skus'`n*ReferenceId = 'allowed-skus-2'*"
+            $warning = @($result.Diagnostics | Where-Object Code -EQ 'BYL6010')
+            $warning.Count | Should -Be 1
+            $warning[0].Message | Should -BeLike "3 member(s) have no policyDefinitionReferenceId, so they are named after their policies: 'cccc23c7-8427-4f53-ad12-b6a63eb452b3', 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2', 'allowed-skus-2'.*set -ReferenceId to the ID Azure gave each member*"
+
+            # The input is left as it is: the proof fills the names into a copy.
+            $parsed = $definition | ConvertFrom-Json -AsHashtable
+            $null = $parsed | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            @($parsed.properties.policyDefinitions | Where-Object { $_.ContainsKey('policyDefinitionReferenceId') }).Count | Should -Be 1
+        }
+
+        It 'names an EPAC member without a policyDefinitionReferenceId by its policy name alone' {
+            $schema = '"$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-set-definition-schema.json", '
+            $result = "{ $schema""name"": ""epac-no-reference-ids"", ""properties"": { ""displayName"": ""I"", ""metadata"": { ""version"": ""1.0.0"", ""category"": ""Tags"" }, ""policyDefinitions"": [ { ""policyDefinitionName"": ""require-tag"" } ] } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*PolicyDefinition 'require-tag'`n*"
+            $result.Diagnostics.Code | Should -Contain 'BYL6010'
         }
 
         It 'turns the effect parameter EPAC output generates for a keyword back into the keyword alone' {
@@ -308,7 +343,7 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'not-array-nested'; Expected = "Each 'securityRules[*]' {*Each 'destinationPortRanges[*]' {*Element | Must -Not -Be '*'*}*}" }
             @{ Case = 'not-array-in-count'; Expected = "Each 'securityRules[*]' {*Each 'destinationPortRanges[*]' {*Element | Must -Not -Be '*'*}*}" }
             # a[*] equals is false on a missing array, so the array must exist (ADR-0041 step 6).
-            @{ Case = 'array-equals'; Expected = "When {*Field securityRules | Must -Exist*}*Count 'securityRules[*]' -Where {*Field direction | Must -Not -Be 'Inbound'*} | Must -Not -Be 0" }
+            @{ Case = 'array-equals'; Expected = "Require *AnyOf {*Field securityRules | Must -Not -Exist*Count 'securityRules[*]' -Where {*Field direction | Must -Not -Be 'Inbound'*} | Must -Not -Be 0*}*" }
             @{ Case = 'array-not-equals'; Expected = "Count 'securityRules[*]' -Where {*Field direction | Must -Be 'Inbound'*} | Must -Not -Be 0" }
             @{ Case = 'array-in-count'; Expected = "Each 'securityRules[*]' {*AnyOf {*Field destinationPortRanges | Must -Not -Exist*Count 'destinationPortRanges[*]' -Where {*Element | Must -Not -Be '*'*} | Must -Not -Be 0*}*}" }
         ) {
@@ -334,6 +369,28 @@ Describe 'ConvertTo-Bylaw' {
             $result = $Results['not-count-expression']
             $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
             $result.Script | Should -BeLike '*Condition -Violation ''{ "not": { "count": *'
+        }
+
+        It 'writes a not around a group by De Morgan''s laws, keeping it one Require: <Case>' -ForEach @(
+            # not(anyOf[ a, b ]), the violation, is allOf[ not a, not b ]: compliant when either holds.
+            @{ Case = 'not-any-group'; Expected = "Require *AnyOf {*Field minimumTlsVersion | Must -Be 'TLS1_2'*Field supportsHttpsTrafficOnly | Must -Be `$true*}" }
+            # not(allOf[ a, b ]) is anyOf[ not a, not b ]: at the top, a Require for each.
+            @{ Case = 'not-all-group'; Expected = "Require 'minimumTlsVersion is TLS1_2' {*}*Require 'supportsHttpsTrafficOnly is true' {*}" }
+        ) {
+            $result = $Results[$Case]
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*$Expected*"
+        }
+        It 'writes current() of a field count''s own array as Current, and other uses with Arm: <Case>' -ForEach @(
+            @{ Case = 'current-element'; Expected = 'Current | Must -Not -BeIn (Param Allowed)' }
+            # Inside a value count, Current with no name is the member, so the field count's element is Arm.
+            @{ Case = 'current-in-value-count'; Expected = "Arm '[current(''Microsoft.Network/networkSecurityGroups/securityRules[*]'')]' | Must -Be (Current item)" }
+            # Spelled otherwise than the snapshot spells the alias, Current would compile to other text.
+            @{ Case = 'current-other-spelling'; Expected = "Arm '[current(''Microsoft.Network/networkSecurityGroups/SecurityRules[*]'')]' | Must -Not -BeIn (Param Allowed)" }
+        ) {
+            $result = $Results[$Case]
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script.Contains($Expected) | Should -BeTrue -Because $result.Script
         }
 
         It 'writes the parts of a guard Bylaw never writes on their own: <Case>' -ForEach @(
@@ -407,6 +464,189 @@ Describe 'ConvertTo-Bylaw' {
             Get-Content -Raw $file | Should -BeLike "*Policy 'file-policy' {*"
         }
 
+        It 'shows progress while converting, then while proving, and closes it' {
+            Mock -ModuleName Bylaw Write-Progress { }
+            $null = ConvertTo-Bylaw -Path $In -PassThru -WarningAction SilentlyContinue
+            Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Converting' -and $Status -eq '0 of 1 definitions' }
+            Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Converting' -and $Completed }
+            Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Proving conversions' -and $Completed }
+        }
+
+        It 'ends with a one-line summary on the host' {
+            $output = @(ConvertTo-Bylaw -Path $In -PassThru -WarningAction SilentlyContinue -InformationAction Continue 6>&1)
+            $summary = @($output | Where-Object { $_ -is [System.Management.Automation.InformationRecord] })
+            $summary.Count | Should -Be 1
+            "$($summary[0].MessageData)" | Should -BeLike 'Converted 1 of 1 definition from *, in *s.'
+            @($output | Where-Object { $_ -isnot [System.Management.Automation.InformationRecord] }).Status | Should -Be 'Converted'
+        }
+
+        It 'converts the files and folders Get-ChildItem pipes in, as -Path would' {
+            $piped = Join-Path $TestDrive 'piped'
+            # The same file name in two folders, and a name with brackets, which -Path would read as a wildcard.
+            foreach ($folder in 'a', 'b[1]') {
+                $null = New-Item -ItemType Directory -Path (Join-Path $piped $folder) -Force
+                $definition = Format-TestDefinition -Name "piped-$($folder -replace '\W', '')" -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }'
+                [System.IO.File]::WriteAllText((Join-Path $piped "$folder/azurepolicy.json"), $definition)
+            }
+            $files = @(Get-ChildItem -LiteralPath $piped -Filter azurepolicy.json -Recurse)
+            $files.Count | Should -Be 2
+            $results = @($files | ConvertTo-Bylaw -PassThru -WarningAction SilentlyContinue)
+            @($results.Status) | Should -Be @('Converted', 'Converted')
+            @($results.Name | Sort-Object) | Should -Be @('piped-a', 'piped-b1')
+
+            # A piped folder converts its files, mirroring its folders, as -Path does.
+            $folderOut = Join-Path $TestDrive 'piped-out'
+            $null = Get-Item -LiteralPath $piped | ConvertTo-Bylaw -OutputPath $folderOut -WarningAction SilentlyContinue
+            Test-Path -LiteralPath (Join-Path $folderOut 'a/piped-a.bylaw.ps1') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $folderOut 'b[1]/piped-b1.bylaw.ps1') | Should -BeTrue
+        }
+
+        It 'skips the rule and parameters files beside a definition in a folder, as Community-Policy has' {
+            $folder = Join-Path $TestDrive 'community/storage-tls'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $rule = '{ "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" } ] }, "then": { "effect": "[parameters(''effect'')]" } }'
+            $parameters = '{ "effect": { "type": "String", "allowedValues": [ "Audit", "Deny", "Disabled" ], "defaultValue": "Audit" } }'
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicy.rules.json'), $rule)
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicy.parameters.json'), $parameters)
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicy.json'), "{ ""name"": ""community-tls"", ""properties"": { ""displayName"": ""TLS"", ""mode"": ""Indexed"", ""parameters"": $parameters, ""policyRule"": $rule } }")
+
+            $errors = $null
+            $verbose = ConvertTo-Bylaw -Path (Split-Path $folder) -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue -Verbose 4>&1
+            $results = @($verbose | Where-Object { $_ -isnot [System.Management.Automation.VerboseRecord] })
+            $errors | Should -BeNullOrEmpty
+            $results.Count | Should -Be 1
+            $results[0].Name | Should -Be 'community-tls'
+            $results[0].Status | Should -Be 'Converted'
+            $skipped = @($verbose | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] -and $_.Message -like 'Skipped:*' })
+            $skipped.Count | Should -Be 2
+            ($skipped.Message -join "`n") | Should -BeLike "*azurepolicy.parameters.json, which is only a definition's parameters*azurepolicy.rules.json, which is only a policy's rule*"
+        }
+
+        It 'skips them when piped from Get-ChildItem, which is a search too' {
+            $folder = Join-Path $TestDrive 'community/storage-tls'
+            $errors = $null
+            $results = @(Get-ChildItem -LiteralPath $folder -Filter *.json | ConvertTo-Bylaw -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            $errors | Should -BeNullOrEmpty
+            $results.Name | Should -Be @('community-tls')
+        }
+
+        It 'reports a rule or parameters file named with -Path as BYL6001, saying to convert the definition' {
+            $folder = Join-Path $TestDrive 'community/storage-tls'
+            foreach ($case in @{ File = 'azurepolicy.rules.json'; Part = "a policy's rule" }, @{ File = 'azurepolicy.parameters.json'; Part = "a definition's parameters" }) {
+                $result = ConvertTo-Bylaw -Path (Join-Path $folder $case.File) -PassThru -ErrorAction SilentlyContinue
+                $result.Status | Should -Be 'Failed'
+                $result.Diagnostics.Code | Should -Be 'BYL6001'
+                $result.Diagnostics.Message | Should -BeLike "*only $($case.Part)*Convert the full definition*azurepolicy.json*"
+            }
+        }
+
+        It 'skips the members, groups and parameters files beside an initiative in a folder, as Community-Policy has' {
+            $folder = Join-Path $TestDrive 'community-sets/billing-tags'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $members = '[ { "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1e30110a-5ceb-460c-a204-c1c3969c6d62", "parameters": { "tagName": { "value": "costCenter" } }, "groupNames": [ "Tags" ] }, { "policyDefinitionReferenceId": "owner", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1e30110a-5ceb-460c-a204-c1c3969c6d62", "parameters": { "tagName": { "value": "owner" } } } ]'
+            $groups = '[ { "name": "Tags", "category": "Tagging", "displayName": "Tags" } ]'
+            $parameters = '{ "costCenterValue": { "type": "String", "metadata": { "displayName": "Cost center" } } }'
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicyset.definitions.json'), $members)
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicyset.groups.json'), $groups)
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicyset.parameters.json'), $parameters)
+            # A list of one member is a fragment too.
+            [System.IO.File]::WriteAllText((Join-Path $folder 'one.definitions.json'), "[ $($members.Substring(1, $members.IndexOf(' }, {') + 3)) ]")
+            [System.IO.File]::WriteAllText((Join-Path $folder 'azurepolicyset.json'), "{ ""name"": ""billing-tags"", ""properties"": { ""displayName"": ""Billing tags"", ""parameters"": $parameters, ""policyDefinitions"": $members, ""policyDefinitionGroups"": $groups } }")
+
+            $errors = $null
+            $verbose = ConvertTo-Bylaw -Path (Split-Path $folder) -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue -Verbose 4>&1
+            $results = @($verbose | Where-Object { $_ -isnot [System.Management.Automation.VerboseRecord] })
+            $errors | Should -BeNullOrEmpty
+            $results.Name | Should -Be @('billing-tags')
+            $results[0].Status | Should -Be 'Converted' -Because (($results[0].Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $skipped = @($verbose | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] -and $_.Message -like 'Skipped:*' } | ForEach-Object Message)
+            $skipped.Count | Should -Be 4
+            ($skipped -join "`n") | Should -BeLike "*azurepolicyset.definitions.json, which is only an initiative's members (policyDefinitions)*azurepolicyset.groups.json, which is only an initiative's groups (policyDefinitionGroups)*azurepolicyset.parameters.json, which is only a definition's parameters*one.definitions.json, which is only an initiative's members*"
+
+            $result = ConvertTo-Bylaw -Path (Join-Path $folder 'azurepolicyset.groups.json') -PassThru -ErrorAction SilentlyContinue
+            $result.Diagnostics.Code | Should -Be 'BYL6001'
+            $result.Diagnostics.Message | Should -BeLike "*only an initiative's groups*azurepolicyset.groups.json*Convert the full definition*azurepolicyset.json beside it*"
+        }
+
+        It 'still reports a list that isn''t members or groups as BYL6001, not an object' -ForEach @(
+            @{ Json = '[ 1, 2 ]' }
+            @{ Json = '[ { "policyDefinitionId": "/providers/x" }, { "name": "Tags", "displayName": "Tags" } ]' }
+            @{ Json = '[ { "policyDefinitionId": "/providers/x", "unknown": true } ]' }
+        ) {
+            $result = $Json | ConvertTo-Bylaw -ErrorAction SilentlyContinue
+            $result.Diagnostics.Message | Should -BeLike '*it must be a JSON object*'
+        }
+
+        It 'skips deployment templates found in a search, and reports one named with -Path as BYL6001' {
+            $folder = Join-Path $TestDrive 'with-templates'
+            $null = New-Item -ItemType Directory -Path (Join-Path $folder 'templates') -Force
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'policy.jsonc')
+            # One by its schema, and one by its shape, as a template whose $schema key is misspelt.
+            [System.IO.File]::WriteAllText((Join-Path $folder 'templates/by-schema.json'), '{ "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "resources": [] }')
+            [System.IO.File]::WriteAllText((Join-Path $folder 'templates/by-shape.json'), '{ "`$schema": "x", "contentVersion": "1.0.0.0", "parameters": {}, "resources": [] }')
+            $errors = $null
+            $results = @(ConvertTo-Bylaw -Path $folder -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            $errors | Should -BeNullOrEmpty
+            $results.Name | Should -Be @('file-policy')
+
+            $result = ConvertTo-Bylaw -Path (Join-Path $folder 'templates/by-schema.json') -PassThru -ErrorAction SilentlyContinue
+            $result.Diagnostics.Code | Should -Be 'BYL6001'
+            $result.Diagnostics.Message | Should -BeLike '*ARM deployment template*Convert the policy instead*'
+        }
+
+        It 'writes to a relative -OutputPath under the current location, not the process''s folder' {
+            $folder = Join-Path $TestDrive 'relative'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $processFolder = [System.Environment]::CurrentDirectory
+            Push-Location -LiteralPath $folder
+            try {
+                [System.Environment]::CurrentDirectory = [System.IO.Path]::GetTempPath()
+                $result = ConvertTo-Bylaw -Path $In -OutputPath 'converted' -PassThru -WarningAction SilentlyContinue
+            }
+            finally {
+                Pop-Location
+                [System.Environment]::CurrentDirectory = $processFolder
+            }
+            $file = Join-Path $folder 'converted/storage/file-policy.bylaw.ps1'
+            $result.OutputFile | Should -Be $file
+            Test-Path -LiteralPath $file | Should -BeTrue
+        }
+
+        It 'leaves the output folder out of the search when it is inside the input' {
+            $folder = Join-Path $TestDrive 'output-inside'
+            $null = New-Item -ItemType Directory -Path (Join-Path $folder 'Bylaw') -Force
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'policy.jsonc')
+            # As an earlier run, or anything else, might leave there.
+            [System.IO.File]::WriteAllText((Join-Path $folder 'Bylaw/left-over.json'), 'not JSON')
+            $errors = $null
+            $results = @(ConvertTo-Bylaw -Path $folder -OutputPath (Join-Path $folder 'Bylaw') -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            $errors | Should -BeNullOrEmpty
+            $results.Name | Should -Be @('file-policy')
+        }
+
+        It 'reports two definitions that would write the same file (BYL6011), and writes the first' {
+            $folder = Join-Path $TestDrive 'same-name'
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'a.jsonc')
+            Copy-Item -Path (Join-Path $In 'storage/file-policy.jsonc') -Destination (Join-Path $folder 'b.jsonc')
+            $out = Join-Path $TestDrive 'same-name-out'
+            $errors = $null
+            $results = @(ConvertTo-Bylaw -Path $folder -OutputPath $out -PassThru -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue)
+            @($results.Status) | Should -Be @('Converted', 'Failed')
+            $results[0].OutputFile | Should -Be (Join-Path $out 'file-policy.bylaw.ps1')
+            $results[1].OutputFile | Should -BeNullOrEmpty
+            $results[1].Diagnostics.Code | Should -Be 'BYL6011'
+            $results[1].Diagnostics.Message | Should -BeLike '*file-policy would be written to *file-policy.bylaw.ps1, as *a.jsonc is*'
+            @($errors).Count | Should -Be 1
+        }
+
+        It 'fails before converting when -OutputPath is a file (BYL5041)' {
+            Mock -ModuleName Bylaw ConvertTo-BylawConversion { }
+            $file = Join-Path $In 'storage/file-policy.jsonc'
+            { ConvertTo-Bylaw -Path $In -OutputPath $file } | Should -Throw "*BYL5041*-OutputPath '$file' is a file*"
+            Should -Invoke -ModuleName Bylaw ConvertTo-BylawConversion -Times 0 -Exactly
+        }
+
         It 'leaves an existing file unless -Force is given (BYL6006)' {
             $file = Join-Path $Out 'storage/file-policy.bylaw.ps1'
             Set-Content -Path $file -Value 'edited' -Encoding utf8NoBOM
@@ -439,7 +679,7 @@ Describe 'ConvertTo-Bylaw' {
             $errors = $null
             $result = ConvertTo-Bylaw -Path $folder -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Failed'
-            "$($errors[0])" | Should -BeLike "*BYL6002: It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
+            $errors[0].Exception.Message | Should -BeLike "*BYL6002: It has no name, and its file name, 'storage&tls', contains '&'*Add a name, or rename the file.*"
         }
 
         It 'reports a failed definition as an error, and still converts the others' {
@@ -451,7 +691,7 @@ Describe 'ConvertTo-Bylaw' {
             $written = Join-Path $TestDrive 'mixed-out'
             ConvertTo-Bylaw -Path $folder -OutputPath $written -ErrorVariable errors -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             @($errors).Count | Should -Be 1
-            "$($errors[0])" | Should -BeLike '*BYL6002: Its DenyAction blocks write*'
+            $errors[0].Exception.Message | Should -BeLike '*BYL6002: Its DenyAction blocks write*'
             $errors[0].FullyQualifiedErrorId | Should -BeLike 'BylawBYL6002*'
             Test-Path (Join-Path $written 'file-policy.bylaw.ps1') | Should -BeTrue
         }

@@ -9,6 +9,8 @@ BeforeDiscovery {
 }
 
 BeforeAll {
+    # ConvertTo-Bylaw's console summary isn't what this test reads (ADR-0037).
+    $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
     # One call converts and proves every definition, in parallel batches.
     $script:Results = @{}
     foreach ($result in & (Join-Path $PSScriptRoot '../../build/alz/Get-AlzCoverage.ps1') -NoReport -PassThru) {

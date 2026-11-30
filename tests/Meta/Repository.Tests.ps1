@@ -93,7 +93,7 @@ Describe 'README' {
         try {
             $file = Join-Path $TestDrive 'readme-modify.bylaw.ps1'
             Set-Content -LiteralPath $file -Value $source[0] -Encoding utf8NoBOM
-            $compiled = Build-Bylaw -Path $file -PassThru -WarningAction SilentlyContinue
+            $compiled = Build-Bylaw -Path $file -PassThru -WarningAction SilentlyContinue -InformationAction Ignore
         }
         finally {
             Remove-Module -Name Bylaw -Force -ErrorAction SilentlyContinue
