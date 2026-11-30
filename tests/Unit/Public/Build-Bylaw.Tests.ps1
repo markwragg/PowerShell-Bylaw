@@ -109,7 +109,7 @@ Policy 'deploy-policy' {
         Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Compiling' -and $Status -eq '1 of 2 files' }
         Should -Invoke -ModuleName Bylaw Write-Progress -ParameterFilter { $Activity -eq 'Compiling' -and $Completed }
     }
-    
+
     It 'ends with a one-line summary on the host, out of the pipeline' {
         $project = New-TestProject @{ 'one.bylaw.ps1' = (Get-TestPolicyText -Name 'summary-one'); 'two.bylaw.ps1' = (Get-TestPolicyText -Name 'summary-two') }
         $out = Join-Path $project 'out'
@@ -120,13 +120,13 @@ Policy 'deploy-policy' {
         "$(@(Build-Bylaw -Path $project -OutputPath $out -InformationAction Continue 6>&1)[0].MessageData)" | Should -BeLike '*: 0 written, 2 unchanged, in *'
         @(Build-Bylaw -Path $project -OutputPath $out -InformationAction Ignore 6>&1).Count | Should -Be 0
     }
-    
+
     It 'finishes, with its warning, when no file has a policy' {
         $project = New-TestProject @{ 'empty.bylaw.ps1' = "# no policy`n" }
         $output = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -WarningAction SilentlyContinue -InformationAction Continue 6>&1)
         "$($output[-1].MessageData)" | Should -BeLike 'Built 0 policies from * into *: 0 written, 0 unchanged, with 1 warning, in *s.'
     }
-    
+
     It 'builds the files Get-ChildItem pipes in, including from a folder named with [ and ]' {
         # A name that exists as written is taken literally; otherwise -Path is a wildcard pattern.
         $root = Join-Path $TestDrive 'piped'
