@@ -72,4 +72,4 @@ Unit tests cover each disallowed character, the length limits, leading and trail
 ## More Information
 
 * An earlier version of this ADR used the kebab-case rule (`^[a-z0-9]+(-[a-z0-9]+)*$`, 3 to 64 characters). It was replaced before Bylaw was published, so existing definitions such as the Azure Landing Zones Library's can keep their names.
-* Related: [ADR-0011](0011-epac-default-output.md), [ADR-0013](0013-discovery-by-convention.md)
+* Related: [ADR-0011](0011-output-formats-and-layout.md), [ADR-0013](0013-discovery-by-convention.md)

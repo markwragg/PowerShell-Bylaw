@@ -14,7 +14,7 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0008](0008-bundled-alias-snapshot.md) | Resolve and validate aliases offline against a bundled snapshot | Accepted |
 | [0009](0009-deterministic-output.md) | Byte-identical output from a canonical JSON writer | Accepted |
 | [0010](0010-definition-name-stability.md) | The definition name comes only from Policy 'name', and can be any name Azure accepts that is also a safe file name | Accepted |
-| [0011](0011-epac-default-output.md) | EPAC policy definition files are the default output, one file per policy | Accepted |
+| [0011](0011-output-formats-and-layout.md) | Plain definition JSON is the default output, with EPAC one setting away, one file per policy | Accepted |
 | [0012](0012-language-versioning.md) | The language version is set in a bylaw.json project settings file, defaulting to 1.0 | Accepted |
 | [0013](0013-discovery-by-convention.md) | Build-Bylaw discovers *.bylaw.ps1 files recursively; names are unique across a build | Accepted |
 | [0014](0014-runspace-isolation.md) | Each source file is compiled in a fresh runspace | Accepted |

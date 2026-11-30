@@ -99,4 +99,4 @@ Unit tests cover both folders, the default, stale-output warnings in each, both 
 ## More Information
 
 * [EPAC policy set definitions](https://azure.github.io/enterprise-azure-policy-as-code/policy-set-definitions/), [initiative definition structure](https://learn.microsoft.com/azure/governance/policy/concepts/initiative-definition-structure)
-* Related: [ADR-0011](0011-epac-default-output.md), [ADR-0012](0012-language-versioning.md), [ADR-0023](0023-epac-schema-conformance.md), [ADR-0027](0027-plain-json-output.md), [ADR-0033](0033-initiatives.md)
+* Related: [ADR-0011](0011-output-formats-and-layout.md), [ADR-0012](0012-language-versioning.md), [ADR-0023](0023-epac-schema-conformance.md), [ADR-0027](0027-plain-json-output.md), [ADR-0033](0033-initiatives.md)

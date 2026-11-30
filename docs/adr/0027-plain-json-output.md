@@ -8,7 +8,7 @@ decision-makers: Bylaw maintainers
 
 ## Context and Problem Statement
 
-EPAC is the default output (ADR-0011). Other tools, such as `New-AzPolicyDefinition`, the Azure CLI, Bicep's `loadJsonContent()` and Terraform, take the plain definition JSON instead. What shape should the second format have, and which EPAC rules does it keep?
+EPAC was the default output when this was decided (ADR-0011); plain JSON has been the default since 0.6.0-alpha. Other tools, such as `New-AzPolicyDefinition`, the Azure CLI, Bicep's `loadJsonContent()` and Terraform, take the plain definition JSON instead. What shape should the second format have, and which EPAC rules does it keep?
 
 ## Decision Drivers
 

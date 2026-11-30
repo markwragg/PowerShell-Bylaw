@@ -29,7 +29,7 @@ Chosen option: "`languageVersion` in `bylaw.json`", defaulting to `1.0` when the
 }
 ```
 
-* Keys: `languageVersion`, `aliasCache` (ADR-0008) and `roleCache` (ADR-0022). Unknown keys are a build error, so typos aren't silently ignored.
+* Keys: `languageVersion`, `aliasCache` (ADR-0008), `roleCache` (ADR-0022), `initiativeOutputPath` and `definitionScope` (ADR-0035), and `format` (ADR-0011, added 2026-11-30). Unknown keys are a build error, so typos aren't silently ignored.
 * **Discovery:** `-Settings <path>` if given. Otherwise the file is searched for upward from `-Path`, stopping at the first folder that contains `.git`, or at the filesystem root.
 * An unsupported `languageVersion` is a build error that lists the supported versions.
 
