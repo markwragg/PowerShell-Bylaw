@@ -26,6 +26,9 @@ BeforeDiscovery {
 
 BeforeAll {
     Import-Module -Name (Join-Path $PSScriptRoot '../../src/Bylaw.psd1') -Force
+    # Bylaw's console report (errors as blocks, and the summary) isn't what these tests read (ADR-0037).
+    $PSDefaultParameterValues['Build-Bylaw:InformationAction'] = 'Ignore'
+    $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
     $script:Schema = Join-Path $PSScriptRoot '../Schemas/epac-policy-definition-schema.json'
     $script:SetSchema = Join-Path $PSScriptRoot '../Schemas/epac-policy-set-definition-schema.json'
 }

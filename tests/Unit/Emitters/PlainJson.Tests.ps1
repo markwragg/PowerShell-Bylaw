@@ -1,5 +1,8 @@
 BeforeAll {
     Import-Module -Name (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -Force
+    # Bylaw's console report (errors as blocks, and the summary) isn't what these tests read (ADR-0037).
+    $PSDefaultParameterValues['Build-Bylaw:InformationAction'] = 'Ignore'
+    $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
     . (Join-Path $PSScriptRoot '../../Helpers/BylawTestHelpers.ps1')
 
     function Invoke-PlainJsonCompile {

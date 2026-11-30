@@ -78,13 +78,35 @@ function New-BylawBuildErrorRecord {
     $record = [System.Management.Automation.ErrorRecord]::new($exception, 'BylawBuildFailed', [System.Management.Automation.ErrorCategory]::InvalidData, $null)
     $count = $Diagnostics.Count
     $noun = if ($count -eq 1) { 'error' } else { 'errors' }
-    $blocks = foreach ($diagnostic in $Diagnostics) { Format-BylawDiagnosticText -Diagnostic $diagnostic }
-    $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new("Build failed with $count ${noun}:`n`n$($blocks -join "`n`n")")
+    # The blocks are written to the host first (Write-BylawDiagnosticBlock): PowerShell's error view
+    # replaces line breaks with spaces for an error from a script, as in CI, so the record says
+    # where to look in one line.
+    $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new("Build failed with $count $noun, shown above.")
     $withLink = @($Diagnostics | Where-Object HelpUri)
     if ($withLink.Count -gt 0) {
         $exception.HelpLink = $withLink[0].HelpUri
     }
     $record
+}
+
+function Write-BylawDiagnosticBlock {
+    # Shows diagnostics as blocks (Format-BylawDiagnosticText), each followed by a blank line:
+    # errors in red on the host, and warnings with Write-Warning. Errors aren't left to the error
+    # view, which joins their lines for an error from a script, as in CI (ADR-0037). Write-Host, so
+    # -InformationAction Ignore or 6>$null hides them, as it does the summary.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'The report is for people reading the console, as Pester''s is; scripts read the objects and exceptions.')]
+    [CmdletBinding()]
+    param([Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Diagnostics)
+
+    foreach ($diagnostic in $Diagnostics) {
+        $text = (Format-BylawDiagnosticText -Diagnostic $diagnostic) + "`n"
+        if ($diagnostic.Severity -eq [BylawSeverity]::Warning) {
+            Write-Warning $text
+        }
+        else {
+            Write-Host $text -ForegroundColor Red
+        }
+    }
 }
 
 function Format-BylawDiagnosticText {

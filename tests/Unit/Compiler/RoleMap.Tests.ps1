@@ -3,6 +3,9 @@ param()
 
 BeforeAll {
     Import-Module -Name (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -Force
+    # Bylaw's console report (errors as blocks, and the summary) isn't what these tests read (ADR-0037).
+    $PSDefaultParameterValues['Build-Bylaw:InformationAction'] = 'Ignore'
+    $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
 
     function New-TestRoleMap {
         # Writes a role map file to TestDrive and returns its path.
