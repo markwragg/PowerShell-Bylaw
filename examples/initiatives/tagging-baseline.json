@@ -1,5 +1,4 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-set-definition-schema.json",
   "name": "tagging-baseline",
   "properties": {
     "displayName": "Tagging baseline",
@@ -11,7 +10,6 @@
       "requiredTag": {
         "type": "String",
         "metadata": {
-          "displayName": "Required tag",
           "description": "The tag every resource must have."
         },
         "defaultValue": "CostCenter"
@@ -20,7 +18,7 @@
     "policyDefinitions": [
       {
         "policyDefinitionReferenceId": "general-require-tag",
-        "policyDefinitionName": "general-require-tag",
+        "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/general-require-tag",
         "parameters": {
           "tagName": {
             "value": "[parameters('requiredTag')]"
@@ -29,7 +27,7 @@
       },
       {
         "policyDefinitionReferenceId": "inherit-cost-center",
-        "policyDefinitionName": "tags-inherit-from-resource-group",
+        "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/tags-inherit-from-resource-group",
         "parameters": {
           "tagName": {
             "value": "CostCenter"
@@ -38,7 +36,7 @@
       },
       {
         "policyDefinitionReferenceId": "inherit-owner",
-        "policyDefinitionName": "tags-inherit-from-resource-group",
+        "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/tags-inherit-from-resource-group",
         "parameters": {
           "tagName": {
             "value": "Owner"

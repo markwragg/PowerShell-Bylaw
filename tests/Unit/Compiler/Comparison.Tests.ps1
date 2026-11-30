@@ -3,7 +3,7 @@
 BeforeDiscovery {
     $root = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
     $script:GoldenFiles = @(Get-ChildItem -Path (Join-Path $root 'tests/Golden'), (Join-Path $root 'tests/GoldenPlainJson'), (Join-Path $root 'examples') -Recurse -Filter '*.json' |
-            Where-Object { $_.Directory.Name -ne 'templates' } | ForEach-Object { @{ Name = $_.Name; Path = $_.FullName } })
+            Where-Object { $_.Directory.Name -ne 'templates' -and $_.Name -ne 'bylaw.json' } | ForEach-Object { @{ Name = $_.Name; Path = $_.FullName } })
 }
 
 BeforeAll {

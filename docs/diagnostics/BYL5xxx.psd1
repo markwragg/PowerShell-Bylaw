@@ -56,6 +56,19 @@
             Adr         = '0035'
         }
         @{
+            Code        = 'BYL5007'
+            Severity    = 'Error'
+            Title       = 'Unknown output format'
+            Explanation = 'format in bylaw.json isn''t one of the output formats. It sets the format for every build that uses the settings file, as -Format does for one build (ADR-0011).'
+            Fix         = 'Set format to "PlainJson", the default, or "Epac", spelled as -Format spells it.'
+            Example     = @'
+{
+  "format": "Epac"
+}
+'@
+            Adr         = '0011'
+        }
+        @{
             Code        = 'BYL5010'
             Severity    = 'Error'
             Title       = 'The file failed'

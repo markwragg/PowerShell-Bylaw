@@ -16,8 +16,9 @@ BeforeDiscovery {
             Root            = $root
             Format          = $golden.Format
             DefinitionScope = if ($golden.ContainsKey('DefinitionScope')) { $golden.DefinitionScope } else { $null }
-            # Deployment templates (ADR-0031) are inputs, kept in templates folders, not golden files.
-            Golden          = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.json' | Where-Object { $_.Directory.Name -ne 'templates' } | ForEach-Object {
+            # Deployment templates (ADR-0031) are inputs, kept in templates folders, and bylaw.json is
+            # settings, so neither is a golden file.
+            Golden          = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.json' | Where-Object { $_.Directory.Name -ne 'templates' -and $_.Name -ne 'bylaw.json' } | ForEach-Object {
                     @{ Relative = [System.IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/'); File = $_.FullName; Format = $golden.Format }
                 })
         }
