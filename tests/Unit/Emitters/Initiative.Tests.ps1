@@ -56,8 +56,8 @@ Describe 'EPAC initiative output (ADR-0035)' {
         $Epac.Diagnostics | Should -BeNullOrEmpty
         $Document.Keys | Should -Be @('$schema', 'name', 'properties')
         $Document['$schema'] | Should -BeExactly 'https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-set-definition-schema.json'
-        $Document['properties'].Keys | Should -Be @('displayName', 'policyType', 'description', 'metadata', 'parameters', 'policyDefinitions', 'policyDefinitionGroups')
-        $Document['properties']['policyType'] | Should -BeExactly 'Custom'
+        $Document['properties'].Keys | Should -Be @('displayName', 'description', 'metadata', 'parameters', 'policyDefinitions', 'policyDefinitionGroups')
+        $Document['properties'].Contains('policyType') | Should -BeFalse -Because 'Azure sets it'
         $Document['properties']['metadata'].Keys | Should -Be @('version', 'category')
     }
 
@@ -86,7 +86,7 @@ Describe 'EPAC initiative output (ADR-0035)' {
 
     It 'always emits metadata and parameters, and leaves out empty member parameters and groups' {
         $document = (Invoke-InitiativeEmit -Script (Format-Initiative -Body "PolicyDefinition 'p'")).Document
-        $document['properties'].Keys | Should -Be @('displayName', 'policyType', 'description', 'metadata', 'parameters', 'policyDefinitions')
+        $document['properties'].Keys | Should -Be @('displayName', 'description', 'metadata', 'parameters', 'policyDefinitions')
         $document['properties']['parameters'].Count | Should -Be 0
         $document['properties']['policyDefinitions'][0].Keys | Should -Be @('policyDefinitionReferenceId', 'policyDefinitionName')
     }
@@ -122,7 +122,7 @@ Describe 'Plain JSON initiative output (ADR-0035)' {
     It 'emits name and properties, with no $schema' {
         $Plain.Diagnostics | Should -BeNullOrEmpty
         $Document.Keys | Should -Be @('name', 'properties')
-        $Document['properties'].Keys | Should -Be @('displayName', 'policyType', 'description', 'metadata', 'parameters', 'policyDefinitions', 'policyDefinitionGroups')
+        $Document['properties'].Keys | Should -Be @('displayName', 'description', 'metadata', 'parameters', 'policyDefinitions', 'policyDefinitionGroups')
     }
 
     It 'gives a member from the build a full ID at the definition scope' {
@@ -144,7 +144,7 @@ Describe 'Plain JSON initiative output (ADR-0035)' {
 
     It 'leaves out empty metadata and parameters' {
         $document = (Invoke-InitiativeEmit -Script (Format-Initiative -Properties "DisplayName = 'x'" -Body "PolicyDefinition -Id '$InheritTag' -ReferenceId r") -Format PlainJson).Document
-        $document['properties'].Keys | Should -Be @('displayName', 'policyType', 'policyDefinitions')
+        $document['properties'].Keys | Should -Be @('displayName', 'policyDefinitions')
     }
 
     It 'reports BYL4012 for a member from the build without a definition scope' {
