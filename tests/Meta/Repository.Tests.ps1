@@ -94,6 +94,7 @@ Describe 'README' {
             $file = Join-Path $TestDrive 'readme-quick-start.bylaw.ps1'
             Set-Content -LiteralPath $file -Value $source[0] -Encoding utf8NoBOM
             $compiled = Build-Bylaw -Path $file -PassThru -WarningAction SilentlyContinue -InformationAction Ignore
+            $epac = Build-Bylaw -Path $file -PassThru -Format Epac -WarningAction SilentlyContinue -InformationAction Ignore
         }
         finally {
             Remove-Module -Name Bylaw -Force -ErrorAction SilentlyContinue
@@ -101,8 +102,10 @@ Describe 'README' {
         $rule = ($compiled.Json | ConvertFrom-Json -AsHashtable)['properties']['policyRule'] | ConvertTo-Json -Depth 50 -Compress
         $readmeRule = ("{$($shown[0])}" | ConvertFrom-Json -AsHashtable)['policyRule'] | ConvertTo-Json -Depth 50 -Compress
         $rule | Should -BeExactly $readmeRule -Because 'the quick start in README.md must show what its example compiles to'
-        # The whole file, collapsed below it, is exactly the build's output.
-        @($readmeJson | Where-Object { $_ -match '"name": "storage-require-tls12"' -and $_.Contains('$schema') }) | Should -BeExactly @($compiled.Json)
+        # The whole files, collapsed below it, are exactly the build's output in each format.
+        $files = @($readmeJson | Where-Object { $_ -match '"name": "storage-require-tls12"' })
+        @($files | Where-Object { -not $_.Contains('$schema') }) | Should -BeExactly @($compiled.Json) -Because 'the plain JSON file is the default build'
+        @($files | Where-Object { $_.Contains('$schema') }) | Should -BeExactly @($epac.Json) -Because 'the EPAC file is the -Format Epac build'
     }
 
     It 'shows the policy rule the Modify example compiles to, which is the rule of examples/tags' {

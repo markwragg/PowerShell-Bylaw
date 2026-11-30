@@ -1,12 +1,14 @@
 # Examples
 
-Each `*.bylaw.ps1` file has the EPAC policy and initiative definitions it compiles to beside it. To build them all:
+Each `*.bylaw.ps1` file has the policy and initiative definitions it compiles to beside it, as plain definition JSON, the default format. To build them all:
 
 ```powershell
 Build-Bylaw ./examples -OutputPath ./out
 ```
 
-The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tests.ps1` checks that the build reproduces them byte for byte, and that they validate against the EPAC schema. To get plain definitions for other tools instead, add `-Format PlainJson`.
+[bylaw.json](bylaw.json) sets the scope the initiatives' members are deployed at, which plain JSON needs to give each member a full ID. For EPAC files instead, add `-Format Epac`.
+
+The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tests.ps1` checks that the build reproduces them byte for byte, and that they have the plain definition structure.
 
 | Example | Shows |
 |---|---|
@@ -62,8 +64,7 @@ Every JSON file here also converts back to Bylaw with `ConvertTo-Bylaw`, proven 
 ConvertTo-Bylaw -Path ./examples -OutputPath ./out/converted
 ```
 
-- `Require` blocks are named after their statement, or `Requirement <n>`, since the JSON has no descriptions.
-- EPAC's generated effect parameter comes back as the literal effect, such as `Effect Deny`, where the source declared `Parameter Effect` with the same values: the two build the same EPAC definition.
+- `Require` blocks are named after what they test, since the JSON has no descriptions.
 - [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.bylaw.ps1) comes back with its template written to `templates/key-vault-deploy-diagnostics.json`, and its roles as GUIDs, as the source has them.
 - The initiatives come back with their members splatted where an ID makes the line too long.
 

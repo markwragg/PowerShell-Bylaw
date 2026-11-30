@@ -7,7 +7,7 @@
 [![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/bylaw?label=PS%20Gallery)](https://www.powershellgallery.com/packages/bylaw)
 [![PowerShell Gallery Downloads](https://img.shields.io/powershellgallery/dt/bylaw?color=D3D3D3)](https://www.powershellgallery.com/packages/bylaw)
 
-Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. You describe what a *compliant* resource looks like, and Bylaw compiles that into Azure Policy definition JSON, in the [Enterprise Policy as Code (EPAC)](https://github.com/Azure/enterprise-azure-policy-as-code) format or as plain definitions for other tools.
+Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. You describe what a *compliant* resource looks like, and Bylaw compiles that into Azure Policy definition JSON, for any tool that deploys policy definitions, including [Enterprise Policy as Code (EPAC)](https://github.com/Azure/enterprise-azure-policy-as-code).
 
 A simple example:
 
@@ -72,14 +72,14 @@ Import-Module ./out/Bylaw/Bylaw.psd1
 Save the example above as `policies/storage-tls.bylaw.ps1`, then compile everything under `policies`:
 
 ```powershell
-Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions
+Build-Bylaw ./policies -OutputPath ./definitions
 ```
 
 ```text
-Built 1 policy from policies into Definitions/policyDefinitions: 1 written, 0 unchanged, in 1.2s.
+Built 1 policy from policies into definitions: 1 written, 0 unchanged, in 1.2s.
 ```
 
-This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule finds the storage accounts that break the requirement, including accounts that don't set `minimumTlsVersion` at all:
+This writes `definitions/storage-require-tls12.json`. Its rule finds the storage accounts that break the requirement, including accounts that don't set `minimumTlsVersion` at all:
 
 ```json
 "policyRule": {
@@ -89,14 +89,72 @@ This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule
       { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }
     ]
   },
-  "then": { "effect": "[parameters('effect')]" }
+  "then": { "effect": "Deny" }
 }
 ```
 
-`Effect Deny` became an `effect` parameter, with `Audit`, `Deny` and `Disabled` allowed and `Deny` as the default, so an assignment can change it.
+The file is a plain policy definition, in the layout Azure publishes built-in definitions in, so `New-AzPolicyDefinition`, the Azure CLI, Bicep, Terraform and the portal can all deploy it.
 
 <details>
 <summary>The whole file</summary>
+
+```json
+{
+  "name": "storage-require-tls12",
+  "properties": {
+    "displayName": "Storage accounts should require TLS 1.2",
+    "mode": "Indexed",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage"
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
+            "notEquals": "TLS1_2"
+          }
+        ]
+      },
+      "then": {
+        "effect": "Deny"
+      }
+    }
+  }
+}
+```
+
+</details>
+
+If something is wrong, the build writes nothing and reports each problem with its file, line and a link to a page that explains how to fix it:
+
+```text
+policies/storage-tls.bylaw.ps1:12 [Field] BYL2001
+  Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
+  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2001
+
+Build-Bylaw: Build failed with 1 error, shown above.
+```
+
+### Enterprise Policy as Code (EPAC)
+
+For an [EPAC](https://github.com/Azure/enterprise-azure-policy-as-code) project, set the format once in a `bylaw.json` file at the root of your policies (see [bylaw.json](#bylawjson)), or add `-Format Epac` to a build:
+
+```json
+{
+  "format": "Epac"
+}
+```
+
+EPAC files have a `$schema`, and Bylaw generates what EPAC's schema requires. A literal effect becomes an `effect` parameter, so `Effect Deny` allows `Audit`, `Deny` and `Disabled`, with `Deny` as the default, and every parameter gets a display name. EPAC also needs `Category` and `Version` in `Properties`.
+
+<details>
+<summary>The EPAC file</summary>
 
 ```json
 {
@@ -147,60 +205,6 @@ This writes `Definitions/policyDefinitions/storage-require-tls12.json`. Its rule
 
 </details>
 
-If something is wrong, the build writes nothing and reports each problem with its file, line and a link to a page that explains how to fix it:
-
-```text
-policies/storage-tls.bylaw.ps1:12 [Field] BYL2001
-  Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
-  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2001
-
-Build-Bylaw: Build failed with 1 error, shown above.
-```
-
-### Plain JSON instead of EPAC
-
-EPAC is the default format. For `New-AzPolicyDefinition`, the Azure CLI, Bicep or Terraform, add `-Format PlainJson`. That writes the layout Azure publishes built-in definitions in, with the policy exactly as written: a literal effect stays literal and nothing is generated.
-
-```powershell
-Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -Format PlainJson
-```
-
-<details>
-<summary>The plain JSON file</summary>
-
-```json
-{
-  "name": "storage-require-tls12",
-  "properties": {
-    "displayName": "Storage accounts should require TLS 1.2",
-    "mode": "Indexed",
-    "metadata": {
-      "version": "1.0.0",
-      "category": "Storage"
-    },
-    "policyRule": {
-      "if": {
-        "allOf": [
-          {
-            "field": "type",
-            "equals": "Microsoft.Storage/storageAccounts"
-          },
-          {
-            "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
-            "notEquals": "TLS1_2"
-          }
-        ]
-      },
-      "then": {
-        "effect": "Deny"
-      }
-    }
-  }
-}
-```
-
-</details>
-
 ## Next steps
 
 - **See a bigger example:** [Before and after](#before-and-after) shows a policy with several requirements, and what Bylaw turns it into.
@@ -208,6 +212,7 @@ Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -Format Plain
 - **Bring your existing policies:** [Converting existing policies](#converting-existing-policies).
 - **Browse more:** [examples/](examples/README.md) has policies for every effect, counts and initiatives, each with the JSON it compiles to.
 - **Look something up:** the [wiki](https://github.com/markwragg/PowerShell-Bylaw/wiki) has help for every command and keyword, and a page for every diagnostic code.
+
 ## Before and after
 
 A storage policy with two requirements: public network access must be disabled, and no IP rule may allow every address. It applies only to two kinds of storage account.
@@ -253,7 +258,6 @@ Policy 'storage-deny-public-network-access' {
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json",
   "name": "storage-deny-public-network-access",
   "properties": {
     "displayName": "Storage accounts should disable public network access",
@@ -266,10 +270,6 @@ Policy 'storage-deny-public-network-access' {
     "parameters": {
       "effect": {
         "type": "String",
-        "metadata": {
-          "displayName": "Effect",
-          "description": "Enable or disable the execution of the policy"
-        },
         "allowedValues": [
           "Audit",
           "Deny",
@@ -661,7 +661,7 @@ Its rule and `details` block:
     ]
   },
   "then": {
-    "effect": "[parameters('effect')]",
+    "effect": "Modify",
     "details": {
       "roleDefinitionIds": [
         "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f"
@@ -682,7 +682,7 @@ To add the tag only where it is missing, and keep any value a resource already h
 
 - **`-Role`** names the roles the assignment's managed identity needs, as built-in role names, GUIDs or full role definition IDs. See [Roles](#roles).
 - **`-ConflictEffect`** is `Audit`, `Deny` (Azure's default) or `Disabled`. When `Modify` changes an alias rather than a tag, Azure recommends `Audit`, so that requests using an API version where the property can't be modified aren't denied. Bylaw warns otherwise.
-- **`-Effect (Param Effect)`** makes the effect a parameter you declare, which can allow `Modify`, `Audit` and `Disabled`. `Audit` reports non-compliant resources without changing them. Without `-Effect`, EPAC output gets a generated `effect` parameter allowing `Modify` and `Disabled`, as built-in Modify policies do.
+- **`-Effect (Param Effect)`** makes the effect a parameter you declare, which can allow `Modify`, `Audit` and `Disabled`. `Audit` reports non-compliant resources without changing them. Without `-Effect`, the effect is `Modify`; EPAC output gets a generated `effect` parameter allowing `Modify` and `Disabled`, as built-in Modify policies do.
 - **`-Condition (Arm '[...]')`** on an operation applies it only when the expression is true, for example `[greaterOrEquals(requestContext().apiVersion, '2019-04-01')]`. `field()`, `resourceGroup()` and `subscription()` aren't supported there.
 - **What can be changed:** tags, `identity.type` on virtual machines and scale sets, and aliases marked Modifiable in the alias snapshot. Only tags can be removed. Anything else fails the build.
 - **Array elements** can be changed, [as Learn documents in preview](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays), with a warning: `Field 'securityRules[*]' | Add @{ ... }` adds a member, `AddOrReplace` on `x[*]` replaces every member with one, and `Field 'x[*].property' | AddOrReplace ...` sets the property in every member. One array level only.
@@ -885,7 +885,7 @@ Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath
             [-AllowUnknownAlias] [-ThrottleLimit <int>] [-WhatIf]
 ```
 
-- **Formats:** `Epac`, the default, writes EPAC policy definition files with a `$schema`, and generates what EPAC requires: an `effect` parameter for a literal effect, and parameter display names. EPAC also needs `Category` and `Version` in `Properties`. `PlainJson` writes `{ "name", "properties" }`, the layout Azure publishes built-in definitions in, for `New-AzPolicyDefinition`, the Azure CLI, Bicep or Terraform. It emits the policy as written: a literal effect stays literal, nothing is generated, and `Category` and `Version` are optional. The policy rule is the same in both.
+- **Formats:** `PlainJson`, the default, writes `{ "name", "properties" }`, the layout Azure publishes built-in definitions in, for `New-AzPolicyDefinition`, the Azure CLI, Bicep, Terraform or the portal. It emits the policy as written: a literal effect stays literal, nothing is generated, and `Category` and `Version` are optional. `Epac` writes EPAC policy definition files with a `$schema`, and generates what EPAC requires: an `effect` parameter for a literal effect, and parameter display names. EPAC also needs `Category` and `Version` in `Properties`. The policy rule is the same in both, apart from the effect. `-Format` chooses for one build, and `format` in `bylaw.json` for every build.
 - **Output layout:** one file per policy or initiative, named after it, in a folder structure that mirrors the sources. Initiatives go to `-InitiativeOutputPath` when it is set. Files whose content hasn't changed aren't rewritten.
 - **All or nothing:** every file is compiled and every error reported. If anything fails, nothing is written.
 - **No deletion:** Bylaw never deletes output. It warns about JSON files in the output folders that the build didn't produce, so you can remove policies and initiatives you've deleted. Deployment template files are inputs, so they're never reported.
@@ -925,6 +925,7 @@ An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at 
 ```json
 {
   "languageVersion": "1.0",
+  "format": "Epac",
   "aliasCache": "./aliases.json",
   "roleCache": "./roles.json",
   "initiativeOutputPath": "./Definitions/policySetDefinitions",
@@ -932,7 +933,7 @@ An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at 
 }
 ```
 
-`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. Command-line parameters take precedence over these settings, and unknown keys fail the build.
+`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. Command-line parameters take precedence over these settings, and unknown keys fail the build.
 
 ## Testing policies
 
