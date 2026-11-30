@@ -167,6 +167,33 @@ Describe 'ConvertTo-Bylaw' {
             "$($failed.Diagnostics)" | Should -BeLike "*definition group 'Tags' has category, which the EPAC schema doesn't allow*"
         }
 
+        It 'names a member without a policyDefinitionReferenceId after its policy, with a warning (BYL6010)' {
+            # Two members of the same built-in policy, and a custom one whose name another member already uses as its reference ID.
+            $builtIn = '/providers/Microsoft.Authorization/policyDefinitions/cccc23c7-8427-4f53-ad12-b6a63eb452b3'
+            $custom = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/allowed-skus'
+            $members = "[ { ""policyDefinitionId"": ""$builtIn"", ""parameters"": { ""listOfAllowedSKUs"": { ""value"": [ ""Standard_D2s_v3"" ] } } }, { ""policyDefinitionId"": ""$builtIn"" }, { ""policyDefinitionReferenceId"": ""allowed-skus"", ""policyDefinitionId"": ""$builtIn"" }, { ""policyDefinitionId"": ""$custom"" } ]"
+            $definition = "{ ""name"": ""no-reference-ids"", ""properties"": { ""displayName"": ""I"", ""policyDefinitions"": $members } }"
+            $result = $definition | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -Parameters @{*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2'`n*-ReferenceId 'allowed-skus'`n*ReferenceId = 'allowed-skus-2'*"
+            $warning = @($result.Diagnostics | Where-Object Code -EQ 'BYL6010')
+            $warning.Count | Should -Be 1
+            $warning[0].Message | Should -BeLike "3 member(s) have no policyDefinitionReferenceId, so they are named after their policies: 'cccc23c7-8427-4f53-ad12-b6a63eb452b3', 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2', 'allowed-skus-2'.*set -ReferenceId to the ID Azure gave each member*"
+
+            # The input is left as it is: the proof fills the names into a copy.
+            $parsed = $definition | ConvertFrom-Json -AsHashtable
+            $null = $parsed | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            @($parsed.properties.policyDefinitions | Where-Object { $_.ContainsKey('policyDefinitionReferenceId') }).Count | Should -Be 1
+        }
+
+        It 'names an EPAC member without a policyDefinitionReferenceId by its policy name alone' {
+            $schema = '"$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-set-definition-schema.json", '
+            $result = "{ $schema""name"": ""epac-no-reference-ids"", ""properties"": { ""displayName"": ""I"", ""metadata"": { ""version"": ""1.0.0"", ""category"": ""Tags"" }, ""policyDefinitions"": [ { ""policyDefinitionName"": ""require-tag"" } ] } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*PolicyDefinition 'require-tag'`n*"
+            $result.Diagnostics.Code | Should -Contain 'BYL6010'
+        }
+
         It 'turns the effect parameter EPAC output generates for a keyword back into the keyword alone' {
             $json = (Format-TestDefinition -Name 'epac-modify' -Parameters '"effect": { "type": "String", "metadata": { "displayName": "Effect", "description": "Enable or disable the execution of the policy" }, "allowedValues": [ "Modify", "Disabled" ], "defaultValue": "Modify" }' -Effect '"[parameters(''effect'')]", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f" ], "operations": [ { "operation": "addOrReplace", "field": "tags[''Environment'']", "value": "Production" } ] }' -If "{ ""field"": ""tags['Environment']"", ""notEquals"": ""Production"" }").Replace('{ "name"', '{ "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json", "name"').Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "version": "1.0.0", "category": "Tags" },')
             $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue

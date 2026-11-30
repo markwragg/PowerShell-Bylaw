@@ -77,6 +77,22 @@ function ConvertTo-BylawConversion {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6002', "$($converted.Problem)", $location))
         return $result
     }
+    if ($converted.ReferenceIds.Count -gt 0) {
+        # Members without a policyDefinitionReferenceId, named by the decompiler: the proof
+        # compares a copy of the input with those names filled in, leaving the input as it is.
+        $copy = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $definition)
+        $properties = Get-BylawDictionaryValue -Dictionary $copy -Key 'properties'
+        if ($properties -isnot [System.Collections.IDictionary]) {
+            $properties = $copy
+        }
+        $members = @((Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions') | Where-Object { $null -ne $_ })
+        foreach ($index in $converted.ReferenceIds.Keys) {
+            $members[[int] $index]['policyDefinitionReferenceId'] = $converted.ReferenceIds[$index]
+        }
+        $result.Definition = $copy
+        $names = @($converted.ReferenceIds.Values | ForEach-Object { "'$_'" }) -join ', '
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6010', "$($converted.ReferenceIds.Count) member(s) have no policyDefinitionReferenceId, so they are named after their policies: $names. Azure generates one for a member without it, so if the initiative is already deployed, set -ReferenceId to the ID Azure gave each member: assignments, exemptions and non-compliance messages refer to members by it.", $location))
+    }
     $result.Script = $converted.Script
     $result.EscapeHatch = $converted.EscapeHatch
     $result.UnknownType = $converted.UnknownType

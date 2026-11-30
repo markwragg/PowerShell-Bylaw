@@ -77,5 +77,13 @@
             Fix         = 'Look up the code the message names, and decide whether to change the definition. The conversion itself is correct.'
             Adr         = '0039'
         }
+        @{
+            Code        = 'BYL6010'
+            Severity    = 'Warning'
+            Title       = 'Initiative member named by ConvertTo-Bylaw'
+            Explanation = 'An initiative member has no policyDefinitionReferenceId. Azure generates one when it''s left out, but Bylaw always writes one, so the member is named after its policy: the policy''s name, or the last part of its definition ID (the GUID, for a built-in policy), with -2, -3 and so on when that is taken. The reference ID is how an assignment''s non-compliance messages, an exemption, and remediation refer to a member, so a different one in a deployed initiative breaks those references.'
+            Fix         = 'If the initiative isn''t deployed yet, keep the names or change -ReferenceId to something readable. If it is, set -ReferenceId to the ID Azure gave each member, from the deployed initiative''s policyDefinitions (Get-AzPolicySetDefinition, or az policy set-definition show).'
+            Adr         = '0039'
+        }
     )
 }
