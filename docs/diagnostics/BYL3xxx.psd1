@@ -451,9 +451,9 @@ Resource * {
         @{
             Code        = 'BYL3080'
             Severity    = 'Error'
-            Title       = '[*] in the middle of an Append path'
-            Explanation = 'Append can only use [*] at the end of a path, to add an element to an array.'
-            Fix         = 'Add to the outer array, with the element as a hashtable.'
+            Title       = 'Append on nested array elements'
+            Explanation = 'Learn documents Append on one array level: x[*] adds an element to the array, and x[*].property adds the property to every element. It doesn''t document arrays inside array elements, such as x[*].y[*].'
+            Fix         = 'Add to the outer array''s elements, with each element as a hashtable, or add the whole array.'
             Example     = @'
 Append {
     Field 'networkAcls.ipRules[*]' | Add @{ value = '203.0.113.0/24'; action = 'Allow' }

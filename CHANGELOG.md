@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `Append` adds to a property of every element of an array, as in `Field 'networkAcls.ipRules[*].action' | Add 'Allow'`, which [Learn documents](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays). It was an error, BYL3080, which now means more than one array level, as in `x[*].y[*]` (ADR-0029). `ConvertTo-Bylaw` converts such Append policies, instead of reporting that it can't write the field.
+
 ## [0.6.0-alpha] - 2026-11-30
 
 * **Breaking:** `Build-Bylaw` writes plain definition JSON by default, instead of EPAC files. Bylaw is for anyone writing Azure Policy, and the EPAC default put EPAC's schema rules on everyone: a policy without `Category` or `Version` failed the default build, though Azure needs neither, and a literal effect became a generated parameter. Plain JSON is the policy as written, in the layout Azure publishes built-in definitions in, for `New-AzPolicyDefinition`, the Azure CLI, Bicep, Terraform or the portal (ADR-0011).

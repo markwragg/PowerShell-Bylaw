@@ -283,7 +283,7 @@ ALZ still needs `Condition` for 1 condition in 1 policy definition (2026-11-29; 
 - Done: a guard Bylaw never writes, such as `anyOf[ exists: false, notEquals ]`, written as its parts, `Must -Exist` beside `Must -Be` (ADR-0039): 5 conditions.
 - Done: `not` around a count, as in ALZ's mandatory-tag policies, written as its comparison inverted, since a count is a number and never missing: `Count -Value (Param MandatoryTags) -Name tagcount -Where { ... } | Must -Be (Param MandatoryTags -Length)`: 3 conditions. `Current` already worked in `-Where` (ADR-0032); the `not` was what needed `Condition`. A resource group tag of the current member is written `ResourceGroupTag (Current name)`.
 - The 1 left compares a string that looks like an expression, `current(...)` without brackets, which Azure reads as text, in `Deploy-Sql-vulnerabilityAssessments_20230706`. ALZ itself would need to change, so it stays `Condition`, as written.
-- `Append` on `x[*].property`, which [Learn's array table](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays) documents, as `Modify` now allows.
+- Done: `Append` on `x[*].property`, which [Learn's array table](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays) documents, as `Modify` now allows.
 - For each: ConvertTo-Bylaw writes the new form, and the ALZ baseline records the improvement.
 
 ### Milestone 8: documentation site

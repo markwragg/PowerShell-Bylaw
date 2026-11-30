@@ -11,6 +11,13 @@ function Append {
             Field supportsHttpsTrafficOnly | Add $true
             Field 'networkAcls.ipRules[*]' | Add @{ value = '40.40.40.40'; action = 'Allow' }
         }
+
+    .EXAMPLE
+        Append {
+            Field 'networkAcls.ipRules[*].action' | Add 'Allow'
+        }
+
+        Adds the property to every element of the array.
     #>
     [CmdletBinding()]
     param(
