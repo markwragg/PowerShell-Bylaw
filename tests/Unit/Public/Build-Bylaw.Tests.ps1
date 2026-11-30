@@ -1,5 +1,8 @@
 BeforeAll {
     Import-Module -Name (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -Force
+    # Bylaw's console report (errors as blocks, and the summary) isn't what these tests read (ADR-0037).
+    $PSDefaultParameterValues['Build-Bylaw:InformationAction'] = 'Ignore'
+    $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
 
     function script:Get-TestPolicyText {
         # A valid, EPAC-ready policy. Body replaces the Require block.
@@ -195,8 +198,8 @@ Describe 'Build-Bylaw parallel compilation' {
     It 'reports errors in file order at any -ThrottleLimit' {
         $one = Get-BuildError { Build-Bylaw -Path $ParallelProject -PassThru -ThrottleLimit 1 }
         $many = Get-BuildError { Build-Bylaw -Path $ParallelProject -PassThru -ThrottleLimit 8 }
-        $many.ErrorDetails.Message | Should -Be $one.ErrorDetails.Message
-        $many.ErrorDetails.Message | Should -BeLike '*p5.bylaw.ps1*'
+        $many.Exception.Message | Should -Be $one.Exception.Message
+        $many.Exception.Message | Should -BeLike '*p5.bylaw.ps1*'
     }
 
     It 'rejects a -ThrottleLimit of <Value>' -ForEach @(@{ Value = 0 }, @{ Value = 65 }) {
@@ -233,7 +236,7 @@ Describe 'Build-Bylaw discovery' {
         $project = New-TestProject @{ 'a.bylaw.ps1' = Get-TestPolicyText -Name 'policy-a'; 'empty.bylaw.ps1' = '$x = 1' }
         $null = Build-Bylaw -Path $project -PassThru -WarningVariable warnings -WarningAction SilentlyContinue
         ($warnings -join "`n") | Should -BeLike '*empty.bylaw.ps1 BYL5021*'
-        ($warnings -join "`n") | Should -BeLike '*BYL5021: *. See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL5xxx#byl5021*'
+        ($warnings -join "`n") | Should -BeLike "*BYL5021`n  The file contains no Policy or Initiative blocks.`n  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL5xxx#byl5021*"
     }
 
     It 'warns when no files are found' {
@@ -257,14 +260,20 @@ Describe 'Build-Bylaw errors' {
             'c-bad.bylaw.ps1'  = Get-TestPolicyText -Name 'Bad:Name'
         }
         $out = Join-Path $project 'out'
-        $record = Get-BuildError { Build-Bylaw -Path $project -OutputPath $out }
+        # The host output too (6>&1), where each error is shown as a block.
+        $shown = [System.Collections.Generic.List[string]]::new()
+        $record = Get-BuildError { Build-Bylaw -Path $project -OutputPath $out -InformationAction Continue 6>&1 | ForEach-Object { $shown.Add("$($_.MessageData)") } }
         $record.FullyQualifiedErrorId | Should -BeLike 'BylawBuildFailed*'
         $record.Exception.Diagnostics.Code | Should -Be @('BYL2001', 'BYL3001')
-        $record.ErrorDetails.Message | Should -BeLike 'Build failed with 2 errors:*'
-        $record.ErrorDetails.Message | Should -BeLike '*b-bad.bylaw.ps1:5 `[Field`] BYL2001:*'
-        # Each code's wiki section once, after the list (ADR-0037).
+        # The error says where to look in one line, as the error view joins the lines of an error from a script.
+        $record.ErrorDetails.Message | Should -Be 'Build failed with 2 errors, shown above.'
+        # The exception keeps one line per diagnostic, for logs and scripts.
+        $record.Exception.Message | Should -BeLike "*b-bad.bylaw.ps1:5 ``[Field``] BYL2001: Field 'publicNetworkAcess'*"
+        # A block per error: the header, then the message and its wiki section, indented, and a blank line (ADR-0037).
         $wiki = 'https://github.com/markwragg/PowerShell-Bylaw/wiki'
-        $record.ErrorDetails.Message | Should -BeLike "*`nMore about these codes:`n  BYL2001: $wiki/Diagnostics-BYL2xxx#byl2001`n  BYL3001: $wiki/Diagnostics-BYL3xxx#byl3001"
+        $shown.Count | Should -Be 2
+        $shown[0] | Should -BeLike "*b-bad.bylaw.ps1:5 ``[Field``] BYL2001`n  Field 'publicNetworkAcess'*`n  See $wiki/Diagnostics-BYL2xxx#byl2001`n"
+        $shown[1] | Should -BeLike "*BYL3001`n*`n  See $wiki/Diagnostics-BYL3xxx#byl3001`n"
         $record.Exception.HelpLink | Should -Be "$wiki/Diagnostics-BYL2xxx#byl2001"
         Test-Path -LiteralPath $out | Should -BeFalse
     }
@@ -539,7 +548,7 @@ Initiative 'storage-baseline' {
         $out = Join-Path $project 'out'
         $record = Get-BuildError { Build-Bylaw -Path $project -OutputPath $out }
         @($record.Exception.Diagnostics.Code) | Should -Be @('BYL3113')
-        $record.ErrorDetails.Message | Should -BeLike '*a.bylaw.ps1:11 `[PolicyDefinition`] BYL3113*'
+        $record.Exception.Message | Should -BeLike '*a.bylaw.ps1:11 `[PolicyDefinition`] BYL3113*'
         Test-Path -LiteralPath $out | Should -BeFalse
     }
 

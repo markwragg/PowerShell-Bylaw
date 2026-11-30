@@ -10,6 +10,9 @@ BeforeDiscovery {
 
 BeforeAll {
     Import-Module -Name (Join-Path $PSScriptRoot '../../src/Bylaw.psd1') -Force
+    # Bylaw's console report (errors as blocks, and the summary) isn't what these tests read (ADR-0037).
+    $PSDefaultParameterValues['Build-Bylaw:InformationAction'] = 'Ignore'
+    $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
     $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
     $paths = @(Get-ChildItem -Path (Join-Path $root 'tests/Golden'), (Join-Path $root 'tests/GoldenPlainJson'), (Join-Path $root 'examples') -Recurse -Filter '*.json' |
             Where-Object { $_.Directory.Name -ne 'templates' } | ForEach-Object FullName)

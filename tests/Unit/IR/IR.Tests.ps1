@@ -23,6 +23,31 @@ Describe 'BylawDiagnostic' {
     }
 }
 
+Describe 'Format-BylawDiagnosticText' {
+    It 'writes a header with where and the code, then the message and its link, indented (ADR-0037)' {
+        InModuleScope Bylaw {
+            $here = (Get-Location -PSProvider FileSystem).ProviderPath
+            $file = Join-Path $here (Join-Path 'policies' 'storage.bylaw.ps1')
+            $diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL2005', 'The message.', [BylawSourceLocation]::new($file, 12, 5, 'Field'))
+            Format-BylawDiagnosticText -Diagnostic $diagnostic | Should -Be (@(
+                    "$(Join-Path 'policies' 'storage.bylaw.ps1'):12 [Field] BYL2005"
+                    '  The message.'
+                    '  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2005'
+                ) -join "`n")
+            # ToString keeps the one-line form, with the path as it is.
+            $diagnostic.ToString() | Should -Be "${file}:12 [Field] BYL2005: The message."
+        }
+    }
+
+    It 'shows a file outside the current folder in full, and takes a code and message inline' {
+        InModuleScope Bylaw {
+            $elsewhere = [System.IO.Path]::Combine([System.IO.Path]::GetPathRoot((Get-Location -PSProvider FileSystem).ProviderPath), 'bylaw-elsewhere', 'a.json')
+            (Format-BylawDiagnosticText -Code 'BYL6006' -File $elsewhere -Message 'Exists.') -split "`n" | Select-Object -First 1 | Should -Be "$elsewhere BYL6006"
+            (Format-BylawDiagnosticText -Code 'BYL5040' -Message "Path 'x' was not found.") -split "`n" | Should -Be @('BYL5040', "  Path 'x' was not found.", '  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL5xxx#byl5040')
+        }
+    }
+}
+
 Describe 'BylawSourceLocation' {
     It 'formats as file:line [Keyword]' {
         InModuleScope Bylaw {

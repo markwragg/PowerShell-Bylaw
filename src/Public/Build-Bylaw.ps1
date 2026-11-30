@@ -129,6 +129,7 @@ function Build-Bylaw {
         # Discovery (ADR-0013).
         $discovery = Find-BylawSourceFile -Path $paths.ToArray()
         if ($discovery.Diagnostics.Count -gt 0) {
+            Write-BylawDiagnosticBlock -Diagnostics $discovery.Diagnostics
             $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $discovery.Diagnostics))
         }
         $sources = $discovery.Files
@@ -142,6 +143,7 @@ function Build-Bylaw {
         $settingsPath = if ($Settings) { $Settings } else { Find-BylawSettingsFile -StartPath $sources[0].Root }
         $settingsResult = Read-BylawSettingsFile -Path $settingsPath
         if ($settingsResult.Diagnostics.Count -gt 0) {
+            Write-BylawDiagnosticBlock -Diagnostics $settingsResult.Diagnostics
             $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $settingsResult.Diagnostics))
         }
         if ($settingsResult.Settings.Path) {
@@ -169,7 +171,11 @@ function Build-Bylaw {
         if ($PSBoundParameters.ContainsKey('DefinitionScope')) {
             $problem = Get-BylawDefinitionScopeProblem -Scope $DefinitionScope
             if ($problem) {
-                $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message (Add-BylawHelpLink -Text "BYL5006: -DefinitionScope $problem" -Code 'BYL5006') -Id 'BylawDefinitionScope' -Category InvalidArgument))
+                $scopeError = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL5006', "-DefinitionScope $problem", $null)
+                Write-BylawDiagnosticBlock -Diagnostics $scopeError
+                $record = New-BylawErrorRecord -Message $scopeError.ToString() -Id 'BylawDefinitionScope' -Category InvalidArgument
+                $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new('Build failed with 1 error, shown above.')
+                $PSCmdlet.ThrowTerminatingError($record)
             }
             $scope = $DefinitionScope
         }
@@ -234,12 +240,11 @@ function Build-Bylaw {
             }
         }
 
-        foreach ($warning in $diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Warning)) {
-            Write-Warning (Add-BylawHelpLink -Text $warning.ToString() -Code $warning.Code)
-        }
+        Write-BylawDiagnosticBlock -Diagnostics @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Warning))
         $errors = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error))
         if ($errors.Count -gt 0) {
             # No partial output: nothing is written when any file fails.
+            Write-BylawDiagnosticBlock -Diagnostics $errors
             $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $errors))
         }
 
@@ -285,7 +290,7 @@ function Build-Bylaw {
             }
             foreach ($stale in $existing) {
                 if (-not $produced.Contains($stale)) {
-                    Write-Warning (Add-BylawHelpLink -Text "$stale BYL5030: This file was not produced by this build. Bylaw never deletes output; remove it if its policy or initiative is gone." -Code 'BYL5030')
+                    Write-BylawDiagnosticBlock -Diagnostics ([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL5030', 'This file was not produced by this build. Bylaw never deletes output; remove it if its policy or initiative is gone.', [BylawSourceLocation]::new($stale, 0, 0, $null)))
                 }
             }
             $encoding = [System.Text.UTF8Encoding]::new($false)

@@ -26,6 +26,9 @@ BeforeDiscovery {
 
 BeforeAll {
     Import-Module -Name (Join-Path $PSScriptRoot '../../src/Bylaw.psd1') -Force
+    # Bylaw's console report (errors as blocks, and the summary) isn't what these tests read (ADR-0037).
+    $PSDefaultParameterValues['Build-Bylaw:InformationAction'] = 'Ignore'
+    $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
     $script:Schema = Join-Path $PSScriptRoot '../Schemas/epac-policy-definition-schema.json'
     $script:SetSchema = Join-Path $PSScriptRoot '../Schemas/epac-policy-set-definition-schema.json'
 }
@@ -51,7 +54,7 @@ Describe 'Golden files in <Name> (<Format>)' -ForEach $GoldenRoots {
 
     It 'compiles without warnings, except BYL4010 for Append in EPAC' {
         # BYL4010 is expected: Append details are an array, which the EPAC schema doesn't allow.
-        @($BuildWarnings | Where-Object { "$_" -notmatch '\] BYL4010: ' }) | Should -BeNullOrEmpty
+        @($BuildWarnings | Where-Object { "$_" -notmatch '\] BYL4010\b' }) | Should -BeNullOrEmpty
     }
 
     It 'has a golden file for every policy, and a policy for every golden file' {

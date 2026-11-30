@@ -45,8 +45,8 @@ Chosen option: "Generated pages pushed to the wiki by the release job".
 Added 2026-11-29:
 
 * Each diagnostic has a `HelpUri`, its section on the wiki, such as `.../wiki/Diagnostics-BYL2xxx#byl2005`. It is on the diagnostic objects that `-PassThru` and `ConvertTo-Bylaw` return.
-* A failed build lists one line per error, as before, so the lines stay greppable. It then ends with "More about these codes:" and each code's link once, in the order the codes first appear, so 30 BYL1010 errors give one link. The exception's `HelpLink` is the first code's.
-* A warning, or an error written on its own, ends with "See <link>".
+* Each diagnostic is shown as a block: a header with where it is and its code, `policies/storage.bylaw.ps1:12 [Field] BYL2005`, then its message and `See <link>`, indented below. The file is relative to the current folder when it is under it. A failed build is "Build failed with N errors:", then a block per error, separated by blank lines; a warning is one block. Changed 2026-11-30 from one line per diagnostic, with the links in a footer: a long path and message on one line pushed the code out of sight, and a link reads better beside its error, even when a code repeats.
+* A diagnostic's `ToString()`, and the exception's message of a failed build, keep the one-line form, `file:line [Keyword] CODE: message`, with the full path, for logs and scripts that search them. Only what PowerShell shows is a block. The exception's `HelpLink` is the first diagnostic's link.
 * The ADR references in messages stay, for the reasoning. The link is for what the code means and how to fix it.
 * A test checks that each catalogued code's link names a generated page and a section on it, and that the wiki is the one at the module's `ProjectUri`. With the catalogue test, every code `src` emits links to a section that exists.
 
