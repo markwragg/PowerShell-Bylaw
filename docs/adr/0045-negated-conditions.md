@@ -43,7 +43,7 @@ One more finding. The semantic comparison that proves conversions (ADR-0041) tur
 
 ## Decision Outcome
 
-Chosen option: "Rewrite negated conditions in `ConvertTo-Bylaw`, and fix the comparison for `[*]` fields", accepted 2026-11-29. ALZ has no case a `Not` group would serve that the language can't already write, so it waits for one.
+Chosen option: "Rewrite negated conditions in `ConvertTo-Bylaw`, and fix the comparison for `[*]` fields", accepted 2026-11-29. ALZ has no case a `Not` group would serve that the language can't already write, so it waits for one. A `not` around a group, when one came up, needed no keyword either: see "A not around a group".
 
 In order, as separate pull requests:
 
@@ -53,6 +53,25 @@ In order, as separate pull requests:
 4. **Every `[*]` field condition**, at every array level, with or without `not`. See below. 5 of the 18, and 3 more conditions without a `not`. Done: all 8, leaving 9 `Condition`s in 5 policy definitions.
 
 After steps 1 to 3, ALZ's `Condition` count should fall from 27 to 17, and `Deny-MgmtPorts-From-Internet` from 10 to 5. After step 2 it was 24, in 9 policy definitions, and after step 3 it is 17, in 8. The 3 value counts were converted afterwards by inverting the count's comparison, which leaves 1 `Condition` in all of ALZ.
+
+### A not around a group
+
+Added 2026-11-30. ALZ has no `not` around a group, but a policy auditing VMs for BYOL licensing has one: `not(anyOf[ licenseType equals Windows_Server, imageOffer contains byos, imagePublisher in [...], imagePublisher in (parameter) ])`. `ConvertTo-Bylaw` wrote it with `Condition`. By De Morgan's laws it is `allOf` of the four `not`s, and each of those is a `not` around a single field, which step 2 writes as the complementary operator. So the decision stands: no `Not { }` keyword. `ConvertTo-Bylaw` rewrites `not(anyOf[ ... ])` as `allOf` of the `not`s, and `not(allOf[ ... ])` as `anyOf`, then rewrites each `not` as the other steps allow. A child they can't rewrite keeps its `not`, which is still exact. The comparison applies De Morgan's laws too (ADR-0041), so the proof is exact.
+
+The policy's violation becomes one `Require`, its compliant form:
+
+```powershell
+Require 'licenseType, imageOffer and imagePublisher are as required' {
+    AnyOf {
+        Field 'Microsoft.Compute/licenseType' | Must -Be 'Windows_Server'
+        Field 'Microsoft.Compute/imageOffer' | Must -ContainText 'byos'
+        Field 'Microsoft.Compute/imagePublisher' | Must -BeIn @('Canonical', 'Debian', 'OpenLogic')
+        Field 'Microsoft.Compute/imagePublisher' | Must -BeIn (Param AdditionalImages)
+    }
+}
+```
+
+To keep it one `Require`, the `if` condition is split into its conjuncts as the input writes them, the type, `When` and the violation, before any rewrite. Each conjunct is rewritten on its own, so a rewrite that makes an `allOf` doesn't spread it across `When`. The same applies to the guard of step 4: `allOf[ a exists true, count(...) equals 0 ]` stays in its `Require`, as an `AnyOf` of `Must -Not -Exist` and the count.
 
 ### Step 4: every `[*]` field condition
 
@@ -98,7 +117,7 @@ Count 'privateLinkServiceConnections[*]' -Where {
 * Good, because the conversions use the language people already write, and stay proven.
 * Good, because the comparison becomes sound for `[*]` fields, which matters whatever the decompiler does.
 * Neutral, because an author who thinks in `not` writes `Must -Not`, or De Morgan with `AnyOf` and `AllOf`, as today.
-* Bad, because a `not` around a whole group, if a definition has one, still needs `Condition` until a case justifies the keyword.
+* Neutral, because a `not` around a whole group needs no keyword either: see "A not around a group" below.
 * Good, because a converted `[*]` condition says what "every element" means, as a count of the elements that break it, with the array required to exist where Azure requires it. So the empty and missing cases are visible rather than implied.
 * Bad, because a converted `[*]` condition is longer than the input, especially when nested.
 
