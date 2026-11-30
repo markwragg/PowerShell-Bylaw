@@ -216,7 +216,23 @@ function ConvertTo-Bylaw {
         $results = @($results)
 
         # Prove every converted file in one batch: compile it in the input's format, then compare.
-        Confirm-BylawConversion -Result $results -SnapshotPath $snapshotPath
+        # An error in the proof itself stops it, whatever the caller's -ErrorAction, and every
+        # result it didn't decide fails: only a proved file is written (ADR-0039).
+        $proofError = $null
+        try {
+            & {
+                $ErrorActionPreference = 'Stop'
+                Confirm-BylawConversion -Result $results -SnapshotPath $snapshotPath
+            }
+        }
+        catch {
+            $proofError = $_
+        }
+        foreach ($result in @($results | Where-Object Status -EQ 'Pending')) {
+            $reason = if ($proofError) { $proofError.Exception.Message } else { 'the proof returned no result for it' }
+            $result.Status = 'Failed'
+            $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6003', "The converted file couldn't be proved, which is a ConvertTo-Bylaw bug, so it wasn't kept: $reason", [BylawSourceLocation]::new($result.Source, 0, 0, 'ConvertTo-Bylaw')))
+        }
 
         # Two definitions that would write the same file (BYL6011): the first is written, and the
         # others fail, rather than one replacing the other.
