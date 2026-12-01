@@ -96,6 +96,80 @@ Describe 'Get-BylawAliasSnapshot' {
     }
 }
 
+Describe 'Read-BylawAliasSnapshotData' {
+    BeforeAll {
+        # Every shape the reader handles: aliases with and without metadata, a modifiable flag
+        # that isn't true, a type with no aliases, and values that aren't objects.
+        $script:SampleSnapshot = @'
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "types": {
+    "A.B/c": { "aliases": { "A.B/c/x": {}, "A.B/c/y": { "modifiable": true, "type": "String" }, "A.B/c/z": { "modifiable": false } } },
+    "A.B/empty": { "aliases": {} },
+    "A.B/notObject": [],
+    "A.B/aliasesNotObject": { "aliases": [] },
+    "A.B/d": { "aliases": { "A.B/d/w": "not an object", "A.B/d/v": { "modifiable": "true" } } }
+  }
+}
+'@
+        function script:Read-SampleData([string] $Path, [bool] $Compiled) {
+            InModuleScope Bylaw -Parameters @{ Path = $Path; Compiled = $Compiled } {
+                param($Path, $Compiled)
+                $script:BylawUseCompiledSnapshotReader = $Compiled
+                $script:BylawAliasSnapshotDataCache = @{}
+                try {
+                    Read-BylawAliasSnapshotData -Path $Path
+                }
+                finally {
+                    $script:BylawUseCompiledSnapshotReader = $true
+                }
+            }
+        }
+    }
+
+    It 'reads the same data compiled as in PowerShell, from <Case>' -ForEach @(
+        @{ Case = 'a sample with every shape'; File = 'sample' }
+        @{ Case = 'the bundled snapshot'; File = 'bundled' }
+    ) {
+        $path = if ($File -eq 'bundled') { Join-Path $PSScriptRoot '../../../src/Data/aliases.json' } else { Join-Path $TestDrive 'sample.json' }
+        if ($File -eq 'sample') {
+            Set-Content -Path $path -Value $SampleSnapshot -Encoding utf8NoBOM
+        }
+        $compiled = Read-SampleData -Path $path -Compiled $true
+        $powerShell = Read-SampleData -Path $path -Compiled $false
+        InModuleScope Bylaw { ('Bylaw.AliasSnapshotReader' -as [type]) | Should -Not -BeNullOrEmpty -Because 'the reader compiles here' }
+        $compiled.Types.Count | Should -Be $powerShell.Types.Count
+        foreach ($type in $powerShell.Types.Keys) {
+            $compiled.Types[$type] | Should -Be $powerShell.Types[$type] -Because $type
+        }
+        $compiled.Modifiable | Should -Be $powerShell.Modifiable
+        $compiled.GeneratedAt | Should -Be $powerShell.GeneratedAt
+    }
+
+    It 'reads the sample''s aliases and modifiable flags' {
+        $path = Join-Path $TestDrive 'sample-values.json'
+        Set-Content -Path $path -Value $SampleSnapshot -Encoding utf8NoBOM
+        $data = Read-SampleData -Path $path -Compiled $true
+        $data.Types['A.B/c'] | Should -Be @('A.B/c/x', 'A.B/c/y', 'A.B/c/z')
+        $data.Types['A.B/empty'].Count | Should -Be 0
+        $data.Types['A.B/notObject'].Count | Should -Be 0
+        $data.Types['A.B/aliasesNotObject'].Count | Should -Be 0
+        $data.Types['A.B/d'] | Should -Be @('A.B/d/w', 'A.B/d/v')
+        $data.Modifiable | Should -Be @('A.B/c/y')
+    }
+
+    It 'reads a file saved as <Encoding>' -ForEach @(
+        @{ Encoding = 'UTF-8 with a byte order mark'; Name = 'utf8BOM' }
+        @{ Encoding = 'UTF-16'; Name = 'unicode' }
+    ) {
+        $path = Join-Path $TestDrive "sample-$Name.json"
+        Set-Content -Path $path -Value $SampleSnapshot -Encoding $Name
+        $data = Read-SampleData -Path $path -Compiled $true
+        $data.Types['A.B/c'] | Should -Be @('A.B/c/x', 'A.B/c/y', 'A.B/c/z')
+    }
+}
+
 Describe 'Resolve-BylawAliasSnapshotPath' {
     BeforeAll {
         $script:explicit = Join-Path $TestDrive 'explicit.json'
