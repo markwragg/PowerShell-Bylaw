@@ -527,6 +527,17 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script.Replace("`r`n", "`n").Contains($expected) | Should -BeTrue -Because $result.Script
         }
 
+        It 'keeps a multi-line <Case> as it is, without indenting the lines after the first' -ForEach @(
+            # Four Community Policy definitions failed BYL6004 when #109's layout indented them.
+            @{ Case = 'description'; Parameters = ''; Description = 'First line.\n\nAfter a blank line.\nLast line.' }
+            @{ Case = 'string in a parameter''s schema'; Parameters = '"window": { "type": "Object", "defaultValue": { }, "schema": { "type": "object", "properties": { "days": { "type": "integer", "description": "First line of a long description, long enough to lay out.\nSecond line." } } } }'; Description = 'One line.' }
+        ) {
+            $json = (Format-TestDefinition -Name 'multi-line' -Parameters $Parameters -Effect '"Audit"' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }').Replace('"displayName": "multi-line",', """displayName"": ""multi-line"", ""description"": ""$Description"",")
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script.Replace("`r`n", "`n") | Should -Not -Match "`n +(After a blank line|Last line|Second line)\."
+        }
+
         It 'converts AuditIfNotExists with roleDefinitionIds as -Role, reporting that it has no effect (BYL6009, BYL3096)' {
             $result = Format-TestDefinition -Name 'aine-roles' -Type 'Microsoft.Compute/virtualMachines' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/microsoft.authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" } }' -If '{ "field": "location", "notEquals": "global" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
@@ -858,5 +869,20 @@ Describe 'ConvertTo-Bylaw' {
             $null = ConvertTo-Bylaw -Path $In -OutputPath $other -WhatIf -WarningAction SilentlyContinue
             Test-Path $other | Should -BeFalse
         }
+    }
+}
+
+Describe 'Split-BylawSourceLine' {
+    It 'splits source at line breaks outside strings: <Case>' -ForEach @(
+        @{ Case = 'plain lines'; Text = "a = 1`nb = 2"; Expected = @('a = 1', 'b = 2') }
+        @{ Case = 'a single-quoted string'; Text = "Description = 'one`ntwo'`nVersion = '1'"; Expected = @("Description = 'one`ntwo'", "Version = '1'") }
+        @{ Case = 'a double-quoted string'; Text = "x = ""one`ntwo""`ny = 2"; Expected = @("x = ""one`ntwo""", 'y = 2') }
+        @{ Case = 'a here-string'; Text = "x = @'`none`n'@`ny = 2"; Expected = @("x = @'`none`n'@", 'y = 2') }
+        @{ Case = 'one line'; Text = 'x = 1'; Expected = @('x = 1') }
+    ) {
+        InModuleScope Bylaw -Parameters @{ Text = $Text } {
+            param($Text)
+            @(Split-BylawSourceLine -Text $Text)
+        } | Should -Be $Expected
     }
 }
