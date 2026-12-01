@@ -693,7 +693,7 @@
   <span class="md-ellipsis">
     
   
-  Gallery
+  Policy gallery
 
     
   </span>
@@ -4466,6 +4466,7 @@ An assignment of a Modify policy needs a managed identity with the roles in <cod
 <li><strong><code>-Scope Subscription</code></strong> deploys at subscription scope, and needs <code>-Location</code>. The deployment mode is always incremental.</li>
 <li><strong>Secrets</strong> come from Key Vault with <code>KeyVaultSecret</code>, so they're never in the policy: <code>domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')</code>. Resource Manager reads the secret when it deploys, so the vault must allow template deployment (<a href="../../decisions/0043-key-vault-secret/">ADR-0043</a>). <code>-SecretVersion</code> picks a version; without it, the current one is used.</li>
 <li><strong>The keyword sets the details, <code>-Effect</code> sets the effect.</strong> Azure can run a <code>deployIfNotExists</code> rule as <code>AuditIfNotExists</code>, which reports without deploying, or as <code>Disabled</code>. So the effect parameter may allow <code>DeployIfNotExists</code>, <code>AuditIfNotExists</code> and <code>Disabled</code>, and whoever assigns the policy chooses. You only need <code>-Effect (Param Effect)</code> to allow <code>AuditIfNotExists</code>: without it, EPAC output gets a generated parameter allowing <code>DeployIfNotExists</code> and <code>Disabled</code>. <code>AuditIfNotExists</code> works the same way, allowing <code>AuditIfNotExists</code> and <code>Disabled</code>.</li>
+<li><strong><code>AuditIfNotExists -Role</code></strong> is accepted, as Azure accepts <code>roleDefinitionIds</code> under <code>auditIfNotExists</code>, but it is a warning (BYL3096): an audit changes nothing, so Azure doesn't use the roles. It's there so a converted built-in that has them builds back exactly.</li>
 </ul>
 
 

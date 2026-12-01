@@ -611,7 +611,7 @@
   <span class="md-ellipsis">
     
   
-  Gallery
+  Policy gallery
 
     
   </span>
@@ -2447,6 +2447,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3036" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3036
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3040" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2803,6 +2814,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         BYL3095
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3096" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3096
       </span>
     </span>
   </a>
@@ -5480,6 +5502,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3036" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3036
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3040" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5836,6 +5869,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         BYL3095
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3096" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3096
       </span>
     </span>
   </a>
@@ -6230,6 +6274,11 @@
 <td>Empty allowed values</td>
 </tr>
 <tr>
+<td><a href="#byl3036">BYL3036</a></td>
+<td>Warning</td>
+<td>Schema on a parameter that isn't an Object</td>
+</tr>
+<tr>
 <td><a href="#byl3040">BYL3040</a></td>
 <td>Warning</td>
 <td>Tags or location checked with Mode All</td>
@@ -6393,6 +6442,11 @@
 <td><a href="#byl3095">BYL3095</a></td>
 <td>Error</td>
 <td>-EvaluationDelay parameter with values Azure doesn't accept</td>
+</tr>
+<tr>
+<td><a href="#byl3096">BYL3096</a></td>
+<td>Warning</td>
+<td>AuditIfNotExists with roles</td>
 </tr>
 <tr>
 <td><a href="#byl3100">BYL3100</a></td>
@@ -6657,6 +6711,11 @@
 <p>A parameter has -AllowedValues with no values. Azure treats an empty list as no restriction, so any value is allowed, which is probably not what was meant. Bylaw doesn't write it to the definition.</p>
 <p><strong>To fix it:</strong> List the values the parameter may take, or remove -AllowedValues.</p>
 <p>See <a href="../../decisions/0021-parameter-usage-validation/">ADR-0021</a>.</p>
+<h2 id="byl3036">BYL3036<a class="headerlink" href="#byl3036" title="Permanent link">&para;</a></h2>
+<p><strong>Schema on a parameter that isn't an Object</strong> (warning)</p>
+<p>A parameter's Schema is a JSON Schema that Azure checks the assigned value against. Azure documents it only for Object parameters, so on another type it may not be checked.</p>
+<p><strong>To fix it:</strong> Declare the parameter with -Type Object, or remove the Schema.</p>
+<p>See <a href="../../decisions/0021-parameter-usage-validation/">ADR-0021</a>.</p>
 <h2 id="byl3040">BYL3040<a class="headerlink" href="#byl3040" title="Permanent link">&para;</a></h2>
 <p><strong>Tags or location checked with Mode All</strong> (warning)</p>
 <p>With Mode All, the policy also evaluates resource types that don't support tags or location, which are then reported as non-compliant. Azure recommends Indexed for policies on tags and location.</p>
@@ -6840,6 +6899,11 @@
 <div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">EvaluationDelay</span> <span class="n">-Default</span> <span class="n">PT10M</span>
 <span class="n">DeployIfNotExists</span> <span class="s1">'Microsoft.Network/privateEndpoints/privateDnsZoneGroups'</span> <span class="n">-Role</span> <span class="s1">'Network Contributor'</span> <span class="n">-EvaluationDelay</span> <span class="p">(</span><span class="k">Param</span> <span class="n">EvaluationDelay</span><span class="p">)</span> <span class="p">{</span> <span class="p">...</span> <span class="p">}</span>
 </code></pre></div>
+<p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
+<h2 id="byl3096">BYL3096<a class="headerlink" href="#byl3096" title="Permanent link">&para;</a></h2>
+<p><strong>AuditIfNotExists with roles</strong> (warning)</p>
+<p>AuditIfNotExists only audits, so Azure doesn't use the roles it is given: roles are for the managed identity that DeployIfNotExists and Modify use to change resources. Azure accepts them, and some built-in policies, such as AADDisableLocalAuth_Linux_AINE, have them, so ConvertTo-Bylaw keeps them.</p>
+<p><strong>To fix it:</strong> Remove -Role, unless the definition must match one that has roleDefinitionIds.</p>
 <p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
 <h2 id="byl3100">BYL3100<a class="headerlink" href="#byl3100" title="Permanent link">&para;</a></h2>
 <p><strong>Count compared with something other than a whole number</strong> (error)</p>

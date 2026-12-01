@@ -611,7 +611,7 @@
   <span class="md-ellipsis">
     
   
-  Gallery
+  Policy gallery
 
     
   </span>
@@ -4702,6 +4702,7 @@
 <h3 id="the-effect">The effect<a class="headerlink" href="#the-effect" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>AuditIfNotExists</code> emits the effect <code>AuditIfNotExists</code>. <code>-Effect (Param Effect)</code> may allow <code>AuditIfNotExists</code> and <code>Disabled</code>.</li>
+<li><code>AuditIfNotExists</code> also takes <code>-Role</code>, which emits <code>roleDefinitionIds</code> after the existence condition, with a warning that it has no effect (BYL3096). Azure uses roles only for the managed identity that deploys or modifies, but it accepts them under <code>auditIfNotExists</code>, and some built-in policies have them, such as <code>AADDisableLocalAuth_Linux_AINE</code> and <code>AKS_Detect_Non_Fleet_Manager_Member_Audit</code>, whose effects can only be <code>AuditIfNotExists</code> or <code>Disabled</code>. Keeping them, rather than having the comparison ignore them, means <code>ConvertTo-Bylaw</code> writes a file that builds back to the definition exactly (ADR-0039). Added 2026-12-01 (#72).</li>
 <li><code>DeployIfNotExists</code> emits the effect <code>DeployIfNotExists</code>, and also takes <code>-Role</code> (ADR-0022) and a deployment (ADR-0031). <code>-Effect (Param Effect)</code> may allow <code>DeployIfNotExists</code>, <code>AuditIfNotExists</code> and <code>Disabled</code>. Two ALZ policies allow all three. The keyword sets the details and <code>-Effect</code> sets <code>then.effect</code>: under <code>AuditIfNotExists</code>, Azure ignores the roles and deployment and only reports.</li>
 <li>A literal effect gets a generated EPAC parameter: <code>AuditIfNotExists</code> and <code>Disabled</code>, or <code>DeployIfNotExists</code> and <code>Disabled</code>. These are the values built-in and ALZ policies use: 70 of the 74 ALZ DeployIfNotExists policies allow exactly those two.</li>
 </ul>
