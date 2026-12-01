@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.7/guide/writing-policies/">
+        <link rel="canonical" href="https://bylaw.cloud/0.8/guide/writing-policies/">
       
       
       
@@ -478,14 +478,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../counts/" class="md-nav__link">
+      <a href="../array-properties/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Counts
+  Array properties
 
     
   </span>
@@ -2390,6 +2390,8 @@
       
         
       
+        
+      
     
     
     
@@ -4110,6 +4112,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0049-each-where/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0049: Each takes a -Where block that selects the elements its requirement applies to
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4242,7 +4279,7 @@
 </tr>
 <tr>
 <td><code>Each path[*] { }</code></td>
-<td>A condition on every element of an array. Can be nested.</td>
+<td>A condition on every element of an array, or with <code>-Where { }</code> on the elements it chooses. Can be nested. A missing or empty array passes. See <a href="../array-properties/#every-element-each">Array properties</a>.</td>
 </tr>
 <tr>
 <td><code>AnyOf { }</code></td>
@@ -4294,7 +4331,7 @@
 </tr>
 <tr>
 <td><code>Count path[*]</code>, <code>Count -Value list</code></td>
-<td>The number of array elements, or list members, that match <code>-Where</code>, piped to <code>Must</code>. See <a href="../counts/#counts">Counts</a>.</td>
+<td>The number of array elements, or list members, that match <code>-Where</code>, piped to <code>Must</code>. See <a href="../array-properties/#how-many-count">Array properties</a>.</td>
 </tr>
 <tr>
 <td><code>Current [name]</code></td>
@@ -4367,26 +4404,15 @@
 </tbody>
 </table>
 </details>
-<p><code>Each</code> over objects uses the element's fields. Over plain values, it uses <code>Element</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'No access policy grants purge'</span> <span class="p">{</span>
-    <span class="n">Each</span> <span class="n">accessPolicies</span><span class="p">[*]</span> <span class="p">{</span>
-        <span class="n">Each</span> <span class="n">permissions</span><span class="p">.</span><span class="n">keys</span><span class="p">[*]</span> <span class="p">{</span>
-            <span class="n">Element</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'purge'</span>
-        <span class="p">}</span>
+<p>Statements combine with AND. For alternatives, use <code>AnyOf</code>. Here a storage account is acceptable if public network access is disabled, or its firewall denies by default:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'Not open to every network'</span> <span class="p">{</span>
+    <span class="n">AnyOf</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">publicNetworkAccess</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Disabled'</span>
+        <span class="n">Field</span> <span class="n">networkAcls</span><span class="p">.</span><span class="n">defaultAction</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Deny'</span>
     <span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Statements combine with AND. For alternatives, use <code>AnyOf</code>. Here a rule is acceptable if it is outbound, or denies traffic, or doesn't come from the internet:</p>
-<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'No rule allows inbound traffic from the internet'</span> <span class="p">{</span>
-    <span class="n">Each</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="p">{</span>
-        <span class="n">AnyOf</span> <span class="p">{</span>
-            <span class="n">Field</span> <span class="n">direction</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'Inbound'</span>
-            <span class="n">Field</span> <span class="n">access</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'Allow'</span>
-            <span class="n">Field</span> <span class="n">sourceAddressPrefix</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-BeIn</span> <span class="s1">'*'</span><span class="p">,</span> <span class="s1">'Internet'</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
+<p>For a requirement on some elements of an array, such as the inbound rules that allow traffic, use <code>Each -Where</code> rather than <code>AnyOf</code>. <a href="../array-properties/">Array properties</a> covers <code>Each</code>, <code>Each -Where</code> and <code>Count</code> in full: nested arrays, arrays of plain values, and what happens when an array is missing or empty.</p>
 <p>Keywords other than <code>Policy</code> and <code>Initiative</code> exist only inside those blocks, so they don't clash with commands of the same name, and calling them elsewhere gives a clear error. <code>Must</code> was chosen over <code>Should</code> so Bylaw and Pester can be used in the same session.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <p>A parameter with one or two options fits on one line. When it has more, give them as a hashtable after the name, one option per line. Bylaw files don't use backtick line continuation.</p>

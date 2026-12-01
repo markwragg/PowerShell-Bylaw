@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.7/reference/Each/">
+        <link rel="canonical" href="https://bylaw.cloud/0.8/reference/Each/">
       
       
       
@@ -407,14 +407,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../guide/counts/" class="md-nav__link">
+      <a href="../../guide/array-properties/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Counts
+  Array properties
 
     
   </span>
@@ -1528,6 +1528,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 3
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1561,6 +1572,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -Body
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-where" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Where
       </span>
     </span>
   </a>
@@ -2395,6 +2417,8 @@
   
     
     
+      
+        
       
         
       
@@ -4212,6 +4236,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0049-each-where/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0049: Each takes a -Where block that selects the elements its requirement applies to
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4347,6 +4406,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 3
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4386,6 +4456,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#-where" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Where
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4412,7 +4493,7 @@
 <h2 id="synopsis">SYNOPSIS<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
 <p>Every element of an array must satisfy the block. Compiles to count/where (ADR-0002).</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>Each [-Path] &lt;String&gt; [-Body] &lt;ScriptBlock&gt; [&lt;CommonParameters&gt;]
+<div class="highlight"><pre><span></span><code>Each [-Path] &lt;String&gt; [-Body] &lt;ScriptBlock&gt; [-Where &lt;ScriptBlock&gt;] [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>Field names inside Each are relative to the element, and Element is the element itself
@@ -4433,6 +4514,16 @@ Inside Each, a missing field on an element is compliant unless -Strict is used o
     <span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
+<h3 id="example-3">Example 3<a class="headerlink" href="#example-3" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">Each</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="n">-Where</span> <span class="p">{</span>
+    <span class="n">Field</span> <span class="n">direction</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Inbound'</span>
+    <span class="n">Field</span> <span class="n">access</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Allow'</span>
+<span class="p">}</span> <span class="p">{</span>
+    <span class="n">Field</span> <span class="n">sourceAddressPrefix</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-BeIn</span> <span class="s1">'*'</span><span class="p">,</span> <span class="s1">'Internet'</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Every inbound rule that allows traffic must not come from the internet. -Where selects the
+elements, as written, like Count -Where (ADR-0049).</p>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-path">-Path<a class="headerlink" href="#-path" title="Permanent link">&para;</a></h3>
 <p>The array, ending in [<em>], e.g. networkAcls.ipRules[</em>]. Inside another Each, it is
@@ -4447,6 +4538,14 @@ relative to that element.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ScriptBlock</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</code></pre></div>
+<h3 id="-where">-Where<a class="headerlink" href="#-where" title="Permanent link">&para;</a></h3>
+<p>Selects the elements the requirement applies to, emitted as written, like Count -Where.
+Without it, every element must meet the requirement.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ScriptBlock</span>
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 
