@@ -73,6 +73,7 @@ Describe 'Validation pass' {
         @{ Code = 'BYL3040'; Case = 'Mode All with a tag check'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field `"tags['env']`" | Must -Exist }") }
         @{ Code = 'BYL3029'; Case = 'a parameter that is never used'; Script = (Format-BylawTestPolicy -Extra 'Parameter Unused -Default x') }
         @{ Code = 'BYL3041'; Case = 'no Require block'; Script = (Format-BylawTestPolicy -Requirements "When { Field kind | Must -Be 'Storage' }") }
+        @{ Code = 'BYL3035'; Case = 'an empty -AllowedValues'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -Be (Param P) }" -Extra 'Parameter P @{ Type = ''String''; AllowedValues = @(); Default = ''x'' }') }
     ) {
         $result = Invoke-BylawTestCompile -Script $Script
         $result.Codes | Should -Contain $Code

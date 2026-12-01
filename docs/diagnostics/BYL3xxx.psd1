@@ -255,6 +255,14 @@ Effect (Param Effect)
             Adr         = '0020'
         }
         @{
+            Code        = 'BYL3035'
+            Severity    = 'Warning'
+            Title       = 'Empty allowed values'
+            Explanation = 'A parameter has -AllowedValues with no values. Azure treats an empty list as no restriction, so any value is allowed, which is probably not what was meant. Bylaw doesn''t write it to the definition.'
+            Fix         = 'List the values the parameter may take, or remove -AllowedValues.'
+            Adr         = '0021'
+        }
+        @{
             Code        = 'BYL3040'
             Severity    = 'Warning'
             Title       = 'Tags or location checked with Mode All'

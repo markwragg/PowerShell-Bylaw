@@ -213,6 +213,9 @@ function Test-BylawPolicyParameter {
                 & $Add 'BYL3021' "Parameter '$($parameter.Name)' has default '$($outside -join ', ')', which is not one of its allowed values ($($parameter.AllowedValues -join ', '))." $parameter.Location
             }
         }
+        if ($null -ne $parameter.AllowedValues -and $parameter.AllowedValues.Count -eq 0) {
+            & $Add 'BYL3035' "Parameter '$($parameter.Name)' has an empty -AllowedValues, which allows any value. Remove it, or list the values." $parameter.Location ([BylawSeverity]::Warning)
+        }
         if ($parameter.AllowedValues -and -not $isArray) {
             $wrong = @($parameter.AllowedValues | Where-Object { -not (Test-BylawParameterValueType -Value $_ -Type $parameter.Type) })
             if ($wrong.Count -gt 0) {

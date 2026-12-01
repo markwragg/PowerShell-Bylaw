@@ -1204,7 +1204,8 @@ function Get-BylawParameterSource {
     if ($Spec.Type -and -not ($Spec.Type -ceq 'String' -and $Spec.HasDefault -and $Spec.Default -is [string])) {
         $entries['Type'] = $Spec.Type
     }
-    if ($null -ne $Spec.AllowedValues) {
+    # An empty allowedValues restricts nothing, so it isn't written (ADR-0041).
+    if ($null -ne $Spec.AllowedValues -and @($Spec.AllowedValues).Count -gt 0) {
         $entries['AllowedValues'] = [object[]] @($Spec.AllowedValues)
     }
     if ($Spec.HasDefault) {
