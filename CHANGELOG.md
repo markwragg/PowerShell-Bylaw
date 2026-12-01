@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## Unreleased
+## !Deploy 0.8.0-alpha
 
 * `Each` takes a `-Where` block that chooses the elements its requirement applies to, as `Count -Where` does (ADR-0049). "Every inbound rule that allows traffic must not come from the internet" is now `Each securityRules[*] -Where { Field direction | Must -Be 'Inbound'; Field access | Must -Be 'Allow' } { Field sourceAddressPrefix | Must -Not -BeIn '*', 'Internet' }`, where it had to be an `AnyOf` of negated conditions. `-Where` is written as is, like `When`, and the block is an ordinary `Each` body. The policy JSON is unchanged. `-Where` is optional, so existing files build as before.
   * `ConvertTo-Bylaw` writes `-Where` when a count's conditions split into ones that choose elements and ones that state a requirement, such as the Azure Landing Zones Library's `Deny-MgmtPorts-From-Internet`. When every condition chooses, it writes `Count … -Where { … } | Must -Be 0`.
