@@ -432,7 +432,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-UserAssignedManagedIdentity-VMInsights.bylaw.ps1 &middot; 73 lines</span></div><pre><code># Converted from Deploy-UserAssignedManagedIdentity-VMInsights.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-UserAssignedManagedIdentity-VMInsights.bylaw.ps1 &middot; 78 lines</span></div><pre><code># Converted from Deploy-UserAssignedManagedIdentity-VMInsights.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deploy-UserAssignedManagedIdentity-VMInsights&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -493,7 +493,11 @@
                 }
             }
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/Deploy-UserAssignedManagedIdentity-VMInsights.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/Deploy-UserAssignedManagedIdentity-VMInsights.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;eastus&#39;</span>
+            Parameters   = [ordered]@{
                 bringYourOwnUserAssignedManagedIdentity = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
                 builtInIdentityResourceGroupLocation    = (<span class="k">Param</span> BuiltInIdentityResourceGroupLocation)
                 identityResourceGroup                   = (<span class="k">Arm</span> <span class="s">&#39;[if(parameters(&#39;&#39;bringYourOwnUserAssignedManagedIdentity&#39;&#39;), parameters(&#39;&#39;identityResourceGroup&#39;&#39;), &#39;&#39;Built-In-Identity-RG&#39;&#39;)]&#39;</span>)
@@ -502,7 +506,8 @@
                 uaName                                  = (<span class="k">Arm</span> <span class="s">&#39;[if(parameters(&#39;&#39;bringYourOwnUserAssignedManagedIdentity&#39;&#39;), parameters(&#39;&#39;userAssignedIdentityName&#39;&#39;), &#39;&#39;Built-In-Identity&#39;&#39;)]&#39;</span>)
                 vmName                                  = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
                 vmResourceGroup                         = (<span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span>)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -512,7 +517,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

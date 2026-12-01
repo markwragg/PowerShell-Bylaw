@@ -227,7 +227,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-CognitiveServices.bylaw.ps1 &middot; 141 lines</span></div><pre><code># Converted from Enforce-Guardrails-CognitiveServices.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-CognitiveServices.bylaw.ps1 &middot; 138 lines</span></div><pre><code># Converted from Enforce-Guardrails-CognitiveServices.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-CognitiveServices&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -284,11 +284,16 @@
         Default       = <span class="s">&#39;Modify&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a049bf77-880b-470f-ba6d-9f21c530cf83&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-CognitiveSearch-SKU&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> CognitiveSearchSku)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a049bf77-880b-470f-ba6d-9f21c530cf83&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-CognitiveSearch-SKU&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> CognitiveSearchSku)
+        }
     }
 
-    $denyCongitiveSearchLocalAuth = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;6300012e-e9a4-4649-b41f-a85f5c43be91&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-CongitiveSearch-LocalAuth&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -296,9 +301,8 @@
             effect = (<span class="k">Param</span> CognitiveSearchLocalAuth)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyCongitiveSearchLocalAuth
 
-    $modifyCogntiveSearchLocalAuth = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;4eb216f2-9dba-4979-86e6-5d7e63ce3b75&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-CogntiveSearch-LocalAuth&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -306,9 +310,8 @@
             effect = (<span class="k">Param</span> ModifyCognitiveSearchLocalAuth)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyCogntiveSearchLocalAuth
 
-    $modifyCogntiveSearchPublicEndpoint = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;9cee519f-d9c1-4fd9-9f79-24ec3449ed30&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-CogntiveSearch-PublicEndpoint&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -316,9 +319,8 @@
             effect = (<span class="k">Param</span> ModifyCognitiveSearchPublicEndpoint)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyCogntiveSearchPublicEndpoint
 
-    $modifyCognitiveServicesPublicNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;47ba1dd7-28d9-4b07-a8d5-9813bed64e0c&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Cognitive-Services-Public-Network-Access&#39;</span>
         Version     = <span class="s">&#39;3.*.*&#39;</span>
@@ -326,9 +328,8 @@
             effect = (<span class="k">Param</span> CognitiveServicesModifyPublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyCognitiveServicesPublicNetworkAccess
 
-    $denyCognitiveServicesManagedIdentity = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;fe3fd216-4f83-4fc1-8984-2bbec80a3418&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Cognitive-Services-Managed-Identity&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -336,9 +337,8 @@
             effect = (<span class="k">Param</span> CognitiveServicesManagedIdentity)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyCognitiveServicesManagedIdentity
 
-    $denyCognitiveServicesCustomerStorage = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;46aa9b05-0e60-4eae-a88b-1e9d374fa515&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Cognitive-Services-Customer-Storage&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -346,9 +346,8 @@
             effect = (<span class="k">Param</span> CognitiveServicesCustomerStorage)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyCognitiveServicesCustomerStorage
 
-    $modifyCognitiveServicesLocalAuth = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;14de9e63-1b31-492e-a5a3-c3f7fd57f555&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Cognitive-Services-Local-Auth&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -356,9 +355,8 @@
             effect = (<span class="k">Param</span> CognitiveServicesLocalAuth)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyCognitiveServicesLocalAuth
 
-    $aineCognitiveServicesResourceLogs = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;b4330a05-a843-4bc8-bf9a-cacce50c67f4&#39;</span>
         ReferenceId = <span class="s">&#39;Aine-Cognitive-Services-Resource-Logs&#39;</span>
         Version     = <span class="s">&#39;5.*.*&#39;</span>
@@ -366,7 +364,6 @@
             effect = (<span class="k">Param</span> CognitiveServicesResourceLogs)
         }
     }
-    <span class="k">PolicyDefinition</span> @aineCognitiveServicesResourceLogs
 }</code></pre></div>
 </div>
 <h2>Members (9)</h2><ul class="members">
@@ -385,7 +382,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

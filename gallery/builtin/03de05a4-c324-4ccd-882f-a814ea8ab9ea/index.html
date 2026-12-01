@@ -740,7 +740,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/03de05a4-c324-4ccd-882f-a814ea8ab9ea&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;03de05a4-c324-4ccd-882f-a814ea8ab9ea&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>03de05a4-c324-4ccd-882f-a814ea8ab9ea.bylaw.ps1 &middot; 264 lines</span></div><pre><code># Converted from MCfS_Sovereignty_Baseline_Confidential_Policies.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>03de05a4-c324-4ccd-882f-a814ea8ab9ea.bylaw.ps1 &middot; 248 lines</span></div><pre><code># Converted from MCfS_Sovereignty_Baseline_Confidential_Policies.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;03de05a4-c324-4ccd-882f-a814ea8ab9ea&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -781,11 +781,17 @@
         Metadata      = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
     }
 
-    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.1 - Data Residency&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.1&#39;</span>
-    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.3&#39;</span>
-    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.4 - Azure Confidential Computing&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.4&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.1 - Data Residency&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.4 - Azure Confidential Computing&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.4&#39;</span>
+    }
 
-    $allowedLocationsForResourceGroups = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;e765b5de-1225-4ba3-bd56-1ac6695af988&#39;</span>
         ReferenceId = <span class="s">&#39;AllowedLocationsForResourceGroups&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -794,9 +800,8 @@
             listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedLocationsForResourceGroups
 
-    $allowedLocations = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;e56962a6-4747-49cd-b67b-bf8b01975c4c&#39;</span>
         ReferenceId = <span class="s">&#39;AllowedLocations&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -805,9 +810,8 @@
             listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedLocations
 
-    $allowedLocationsForAzureCosmosDB = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0473574d-2d43-4217-aefe-941fcdf7e684&#39;</span>
         ReferenceId = <span class="s">&#39;AllowedLocationsForAzureCosmosDB&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -817,9 +821,8 @@
             policyEffect           = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedLocationsForAzureCosmosDB
 
-    $customerManagedKeysOnAzureRecoveryServicesForBackupData = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;2e94d99a-8a36-4563-bc77-810d8893b671&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnAzureRecoveryServicesForBackupData&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -828,9 +831,8 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureRecoveryServicesForBackupData
 
-    $customerAndPlatformManagedKeysOnManagedDisksForData = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;ca91455f-eace-4f96-be59-e6e2c35b4816&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerAndPlatformManagedKeysOnManagedDisksForData&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -839,9 +841,8 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @customerAndPlatformManagedKeysOnManagedDisksForData
 
-    $customerManagedKeysOnAzureKubernetesServiceClusterOperatingAndDataDisksForData = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;7d7be79c-23ba-4033-84dd-45e2a5ccdd67&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnAzureKubernetesServiceClusterOperatingAndDataDisksForData&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -850,9 +851,8 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureKubernetesServiceClusterOperatingAndDataDisksForData
 
-    $customerManagedKeysOnSQLServersForDataAtRest = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0a370ff3-6cab-4e85-8995-295fd854c5b8&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnSQLServersForDataAtRest&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -861,25 +861,22 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnSQLServersForDataAtRest
 
-    $customerManagedKeysOnPostgreSQLServersForDataAtRest = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;18adea5e-f416-4d0f-8aa8-d24321e3e274&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnPostgreSQLServersForDataAtRest&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnPostgreSQLServersForDataAtRest
 
-    $customerManagedKeysOnMySQLServersForDataAtRest = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;83cef61d-dbd1-4b20-a4fc-5fbc7da10833&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnMySQLServersForDataAtRest&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnMySQLServersForDataAtRest
 
-    $customerManagedKeysOnSQLManagedInstancesForDataAtRest = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;ac01ad65-10e5-46df-bdd9-6b0cad13e1d2&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnSQLManagedInstancesForDataAtRest&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -888,17 +885,15 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnSQLManagedInstancesForDataAtRest
 
-    $customerManagedKeysOnStorageAccountsForDataAtRest = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;6fac406b-40ca-413b-bf8e-0bf964659c25&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnStorageAccountsForDataAtRest&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnStorageAccountsForDataAtRest
 
-    $customerManagedKeysOnTableStorageForDataAtRest = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;7c322315-e26d-4174-a99e-f49d351b4688&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnTableStorageForDataAtRest&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -907,9 +902,8 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnTableStorageForDataAtRest
 
-    $customerManagedKeysOnHPCCacheAccountsForEncryption = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;970f84d8-71b6-4091-9979-ace7e3fb6dbb&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnHPCCacheAccountsForEncryption&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -918,9 +912,8 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnHPCCacheAccountsForEncryption
 
-    $customerManagedKeysOnStorageAccountEncryptionScopesForDataAtRest = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;b5ec538c-daa0-4006-8596-35468b9148e8&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnStorageAccountEncryptionScopesForDataAtRest&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -929,9 +922,8 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnStorageAccountEncryptionScopesForDataAtRest
 
-    $customerManagedKeysOnQueueStorageForData = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;f0e5abd0-2554-4736-b7c0-4ffef23475ef&#39;</span>
         ReferenceId = <span class="s">&#39;CustomerManagedKeysOnQueueStorageForData&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -940,9 +932,8 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @customerManagedKeysOnQueueStorageForData
 
-    $allowedResourceTypes = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a08ec900-254a-4555-9bf5-e42af04b5c5c&#39;</span>
         ReferenceId = <span class="s">&#39;AllowedResourceTypes&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -951,9 +942,8 @@
             listOfResourceTypesAllowed = (<span class="k">Param</span> AllowedResourceTypes)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedResourceTypes
 
-    $allowedVirtualMachineSizeSKUs = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;cccc23c7-8427-4f53-ad12-b6a63eb452b3&#39;</span>
         ReferenceId = <span class="s">&#39;AllowedVirtualMachineSizeSKUs&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -962,47 +952,41 @@
             listOfAllowedSKUs = (<span class="k">Param</span> AllowedVirtualMachineSKUs)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedVirtualMachineSizeSKUs
 
-    $sQLServersShouldUseCustomerManagedKeysToEncryptDataAtRest = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0a370ff3-6cab-4e85-8995-295fd854c5b8&#39;</span>
         ReferenceId = <span class="s">&#39;SQL servers should use customer-managed keys to encrypt data at rest&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @sQLServersShouldUseCustomerManagedKeysToEncryptDataAtRest
 
-    $azureContainerInstanceContainerGroupShouldUseCustomerManagedKeyForEncryption = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0aa61e00-0a01-4a3c-9945-e93cffedf0e6&#39;</span>
         ReferenceId = <span class="s">&#39;Azure Container Instance container group should use customer-managed key for encryption&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @azureContainerInstanceContainerGroupShouldUseCustomerManagedKeyForEncryption
 
-    $oSAndDataDisksShouldBeEncryptedWithACustomerManagedKey = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;702dd420-7fcc-42c5-afe8-4026edd20fe0&#39;</span>
         ReferenceId = <span class="s">&#39;OS and data disks should be encrypted with a customer-managed key&#39;</span>
         Version     = <span class="s">&#39;3.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @oSAndDataDisksShouldBeEncryptedWithACustomerManagedKey
 
-    $bothOperatingSystemsAndDataDisksInAzureKubernetesServiceClustersShouldBeEncryptedByCustomerManagedKeys = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;7d7be79c-23ba-4033-84dd-45e2a5ccdd67&#39;</span>
         ReferenceId = <span class="s">&#39;Both operating systems and data disks in Azure Kubernetes Service clusters should be encrypted by customer-managed keys&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @bothOperatingSystemsAndDataDisksInAzureKubernetesServiceClustersShouldBeEncryptedByCustomerManagedKeys
 
-    $managedDisksShouldBeDoubleEncryptedWithBothPlatformManagedAndCustomerManagedKeys = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;ca91455f-eace-4f96-be59-e6e2c35b4816&#39;</span>
         ReferenceId = <span class="s">&#39;Managed disks should be double encrypted with both platform-managed and customer-managed keys&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.3 - Customer-Managed Keys&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @managedDisksShouldBeDoubleEncryptedWithBothPlatformManagedAndCustomerManagedKeys
 }</code></pre></div>
 </div>
 <h2>Members (22)</h2><ul class="members">
@@ -1034,7 +1018,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

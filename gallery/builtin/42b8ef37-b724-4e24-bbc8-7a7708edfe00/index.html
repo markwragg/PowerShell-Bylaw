@@ -327,7 +327,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/42b8ef37-b724-4e24-bbc8-7a7708edfe00&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;42b8ef37-b724-4e24-bbc8-7a7708edfe00&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>42b8ef37-b724-4e24-bbc8-7a7708edfe00.bylaw.ps1 &middot; 111 lines</span></div><pre><code># Converted from PSPRestrictedStandard.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>42b8ef37-b724-4e24-bbc8-7a7708edfe00.bylaw.ps1 &middot; 145 lines</span></div><pre><code># Converted from PSPRestrictedStandard.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;42b8ef37-b724-4e24-bbc8-7a7708edfe00&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -369,28 +369,43 @@
         Description = <span class="s">&#39;The list of capabilities that must be dropped by a container.&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;95edb821-ddaf-4404-9732-666045e056b4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;NoPrivilegedContainers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;9.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;95edb821-ddaf-4404-9732-666045e056b4&#39;</span>
+        ReferenceId = <span class="s">&#39;NoPrivilegedContainers&#39;</span>
+        Version     = <span class="s">&#39;9.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect             = (<span class="k">Param</span> Effect)
             excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces)
             namespaces         = (<span class="k">Param</span> Namespaces)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;NoPrivilegeEscalation&#39;</span> <span class="p">-Version</span> <span class="s">&#39;7.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&#39;</span>
+        ReferenceId = <span class="s">&#39;NoPrivilegeEscalation&#39;</span>
+        Version     = <span class="s">&#39;7.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect             = (<span class="k">Param</span> Effect)
             excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces)
             namespaces         = (<span class="k">Param</span> Namespaces)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;82985f06-dc18-4a48-bc1c-b9f4f0098cfe&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;BlockUsingHostNetwork&#39;</span> <span class="p">-Version</span> <span class="s">&#39;6.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;82985f06-dc18-4a48-bc1c-b9f4f0098cfe&#39;</span>
+        ReferenceId = <span class="s">&#39;BlockUsingHostNetwork&#39;</span>
+        Version     = <span class="s">&#39;6.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect             = (<span class="k">Param</span> Effect)
             excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces)
             namespaces         = (<span class="k">Param</span> Namespaces)
             allowHostNetwork   = $false
             minPort            = <span class="l">0</span>
             maxPort            = <span class="l">0</span>
-        })
+        }
+    }
 
-    $blockUsingHostProcessIDAndIPC = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8&#39;</span>
         ReferenceId = <span class="s">&#39;BlockUsingHostProcessIDAndIPC&#39;</span>
         Version     = <span class="s">&#39;5.*.*&#39;</span>
@@ -400,24 +415,37 @@
             namespaces         = (<span class="k">Param</span> Namespaces)
         }
     }
-    <span class="k">PolicyDefinition</span> @blockUsingHostProcessIDAndIPC
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c26596ff-4d70-4e6a-9a30-c2506bd2f80c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ContainerCapabilities&#39;</span> <span class="p">-Version</span> <span class="s">&#39;6.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;c26596ff-4d70-4e6a-9a30-c2506bd2f80c&#39;</span>
+        ReferenceId = <span class="s">&#39;ContainerCapabilities&#39;</span>
+        Version     = <span class="s">&#39;6.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                   = (<span class="k">Param</span> Effect)
             excludedNamespaces       = (<span class="k">Param</span> ExcludedNamespaces)
             namespaces               = (<span class="k">Param</span> Namespaces)
             allowedCapabilities      = (<span class="k">Param</span> AllowedCapabilities)
             requiredDropCapabilities = (<span class="k">Param</span> RequiredDropCapabilities)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;16697877-1118-4fb1-9b65-9898ec2509ec&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AllowedVolumeTypes&#39;</span> <span class="p">-Version</span> <span class="s">&#39;5.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;16697877-1118-4fb1-9b65-9898ec2509ec&#39;</span>
+        ReferenceId = <span class="s">&#39;AllowedVolumeTypes&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect             = (<span class="k">Param</span> Effect)
             excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces)
             namespaces         = (<span class="k">Param</span> Namespaces)
             allowedVolumeTypes = @(<span class="s">&#39;configMap&#39;</span>, <span class="s">&#39;csi&#39;</span>, <span class="s">&#39;downwardAPI&#39;</span>, <span class="s">&#39;emptyDir&#39;</span>, <span class="s">&#39;ephemeral&#39;</span>, <span class="s">&#39;persistentVolumeClaim&#39;</span>, <span class="s">&#39;projected&#39;</span>, <span class="s">&#39;secret&#39;</span>)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f06ddb64-5fa3-4b77-b166-acb36f7f6042&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AllowedUsersGroups&#39;</span> <span class="p">-Version</span> <span class="s">&#39;6.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f06ddb64-5fa3-4b77-b166-acb36f7f6042&#39;</span>
+        ReferenceId = <span class="s">&#39;AllowedUsersGroups&#39;</span>
+        Version     = <span class="s">&#39;6.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                   = (<span class="k">Param</span> Effect)
             excludedNamespaces       = (<span class="k">Param</span> ExcludedNamespaces)
             namespaces               = (<span class="k">Param</span> Namespaces)
@@ -429,14 +457,20 @@
             supplementalGroupsRanges = [ordered]@{ ranges = @([ordered]@{ min = <span class="l">1</span>; max = <span class="l">65535</span> }) }
             fsGroupRule              = <span class="s">&#39;MustRunAs&#39;</span>
             fsGroupRanges            = [ordered]@{ ranges = @([ordered]@{ min = <span class="l">1</span>; max = <span class="l">65535</span> }) }
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;975ce327-682c-4f2e-aa46-b9598289b86c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AllowedSeccompProfiles&#39;</span> <span class="p">-Version</span> <span class="s">&#39;7.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;975ce327-682c-4f2e-aa46-b9598289b86c&#39;</span>
+        ReferenceId = <span class="s">&#39;AllowedSeccompProfiles&#39;</span>
+        Version     = <span class="s">&#39;7.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect             = (<span class="k">Param</span> Effect)
             excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces)
             namespaces         = (<span class="k">Param</span> Namespaces)
             allowedProfiles    = @(<span class="s">&#39;runtime/default&#39;</span>, <span class="s">&#39;docker/default&#39;</span>)
-        })
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (8)</h2><ul class="members">
@@ -454,7 +488,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

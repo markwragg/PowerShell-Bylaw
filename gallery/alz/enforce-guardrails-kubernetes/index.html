@@ -406,7 +406,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Kubernetes.bylaw.ps1 &middot; 201 lines</span></div><pre><code># Converted from Enforce-Guardrails-Kubernetes.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Kubernetes.bylaw.ps1 &middot; 240 lines</span></div><pre><code># Converted from Enforce-Guardrails-Kubernetes.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-Kubernetes&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -503,7 +503,7 @@
         Default       = <span class="s">&#39;Deny&#39;</span>
     }
 
-    $denyAksWindowsContainerAdministrator = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;5485eac0-7e8f-4964-998b-a44f4f0c1e75&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Aks-Windows-Container-Administrator&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -511,9 +511,8 @@
             effect = (<span class="k">Param</span> AksWindowsContainerAdministrator)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAksWindowsContainerAdministrator
 
-    $denyAksSharedHostProcessNamespace = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Aks-Shared-Host-Process-Namespace&#39;</span>
         Version     = <span class="s">&#39;5.*.*&#39;</span>
@@ -521,21 +520,35 @@
             effect = (<span class="k">Param</span> AksShareHostProcessAndNamespace)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAksSharedHostProcessNamespace
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;65280eef-c8b4-425e-9aec-af55e55bf581&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Naked-Pods&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AksNakedPods)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;65280eef-c8b4-425e-9aec-af55e55bf581&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Naked-Pods&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksNakedPods)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9f061a12-e40d-4183-a00e-171812443373&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Default-Namespace&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AksDefaultNamespace)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;9f061a12-e40d-4183-a00e-171812443373&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Default-Namespace&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksDefaultNamespace)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3fc4dc25-5baf-40d8-9b05-7fe74c1bc64e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Internal-Lb&#39;</span> <span class="p">-Version</span> <span class="s">&#39;8.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AksInternalLb)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;3fc4dc25-5baf-40d8-9b05-7fe74c1bc64e&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Internal-Lb&#39;</span>
+        Version     = <span class="s">&#39;8.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksInternalLb)
+        }
     }
 
-    $denyAksTempDiskEncryption = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;41425d9f-d1a5-499a-9932-f8ed8453932c&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Aks-Temp-Disk-Encryption&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -543,9 +556,8 @@
             effect = (<span class="k">Param</span> AksTempDisk)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAksTempDiskEncryption
 
-    $denyAksAllowedCapabilities = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;c26596ff-4d70-4e6a-9a30-c2506bd2f80c&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Aks-Allowed-Capabilities&#39;</span>
         Version     = <span class="s">&#39;6.*.*&#39;</span>
@@ -553,17 +565,26 @@
             effect = (<span class="k">Param</span> AksAllowedCapabilities)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAksAllowedCapabilities
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Priv-Escalation&#39;</span> <span class="p">-Version</span> <span class="s">&#39;7.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AksPrivEscalation)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Priv-Escalation&#39;</span>
+        Version     = <span class="s">&#39;7.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksPrivEscalation)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;95edb821-ddaf-4404-9732-666045e056b4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Priv-Containers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;9.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AksPrivContainers)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;95edb821-ddaf-4404-9732-666045e056b4&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Priv-Containers&#39;</span>
+        Version     = <span class="s">&#39;9.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksPrivContainers)
+        }
     }
 
-    $denyAksReadinessOrLivenessProbes = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;b1a9997f-2883-4f12-bdff-2280f99b5915&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Aks-ReadinessOrLiveness-Probes&#39;</span>
         Version     = <span class="s">&#39;3.*.*&#39;</span>
@@ -571,22 +592,41 @@
             effect = (<span class="k">Param</span> AksReadinessOrLivenessProbes)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAksReadinessOrLivenessProbes
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1b708b0a-3380-40e9-8b79-821f9fa224cc&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-Aks-Command-Invoke&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AksCommandInvoke)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1b708b0a-3380-40e9-8b79-821f9fa224cc&#39;</span>
+        ReferenceId = <span class="s">&#39;Dine-Aks-Command-Invoke&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksCommandInvoke)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a8eff44f-8c92-45c3-a3fb-9880802d67a7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-Aks-Policy&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AksPolicy)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a8eff44f-8c92-45c3-a3fb-9880802d67a7&#39;</span>
+        ReferenceId = <span class="s">&#39;Dine-Aks-Policy&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksPolicy)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;040732e8-d947-40b8-95d6-854c95024bf8&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Private-Cluster&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AksPrivateCluster)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;040732e8-d947-40b8-95d6-854c95024bf8&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Private-Cluster&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksPrivateCluster)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;993c2fcd-2b29-49d2-9eb0-df2c3a730c32&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Local-Auth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AksLocalAuth)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;993c2fcd-2b29-49d2-9eb0-df2c3a730c32&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Local-Auth&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksLocalAuth)
+        }
     }
 
     <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;dbbdc317-9734-4dd8-9074-993b29c69008&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Kms&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
@@ -597,7 +637,7 @@
         effect = (<span class="k">Param</span> AksCni)
     }
 
-    $auditAKSKubenet = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Audit-AKS-kubenet&#39;</span>
         ReferenceId = <span class="s">&#39;Audit-AKS-Kubenet&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -605,7 +645,6 @@
             effect = (<span class="k">Param</span> AksKubenetEffect)
         }
     }
-    <span class="k">PolicyDefinition</span> @auditAKSKubenet
 }</code></pre></div>
 </div>
 <h2>Members (17)</h2><ul class="members">
@@ -632,7 +671,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

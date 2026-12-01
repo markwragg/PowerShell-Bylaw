@@ -691,7 +691,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f40c7c00-b4e3-4068-a315-5fe81347a904&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f40c7c00-b4e3-4068-a315-5fe81347a904&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>f40c7c00-b4e3-4068-a315-5fe81347a904.bylaw.ps1 &middot; 145 lines</span></div><pre><code># Converted from AddUserIdentity_Prerequisite.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f40c7c00-b4e3-4068-a315-5fe81347a904.bylaw.ps1 &middot; 150 lines</span></div><pre><code># Converted from AddUserIdentity_Prerequisite.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;f40c7c00-b4e3-4068-a315-5fe81347a904&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -825,7 +825,11 @@
             <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;UserAssigned&#39;</span>
             <span class="k">Field</span> identity.userAssignedIdentities | <span class="k">Must</span> <span class="p">-ContainKey</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/Built-In-Identity-RG/providers/Microsoft.ManagedIdentity/userAssignedIdentities/Built-In-Identity-&#39;&#39;, field(&#39;&#39;location&#39;&#39;))]&#39;</span>)
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/f40c7c00-b4e3-4068-a315-5fe81347a904.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/f40c7c00-b4e3-4068-a315-5fe81347a904.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;eastus&#39;</span>
+            Parameters   = [ordered]@{
                 bringYourOwnUserAssignedManagedIdentity = $false
                 location                                = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
                 uaName                                  = <span class="s">&#39;Built-In-Identity&#39;</span>
@@ -833,7 +837,8 @@
                 vmName                                  = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
                 vmResourceGroup                         = (<span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span>)
                 resourceId                              = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;id&#39;&#39;)]&#39;</span>)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -843,7 +848,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

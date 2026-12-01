@@ -228,7 +228,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cfdc5972-75b3-4418-8ae1-7f5c36839390&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;cfdc5972-75b3-4418-8ae1-7f5c36839390&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>cfdc5972-75b3-4418-8ae1-7f5c36839390.bylaw.ps1 &middot; 62 lines</span></div><pre><code># Converted from MDC_Microsoft_Defender_For_Storage_Full_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>cfdc5972-75b3-4418-8ae1-7f5c36839390.bylaw.ps1 &middot; 67 lines</span></div><pre><code># Converted from MDC_Microsoft_Defender_For_Storage_Full_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;cfdc5972-75b3-4418-8ae1-7f5c36839390&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -283,11 +283,16 @@ Set to -1 for unlimited scanning&#39;</span>
                 <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> IsSensitiveDataDiscoveryEnabled)
             } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/cfdc5972-75b3-4418-8ae1-7f5c36839390.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/cfdc5972-75b3-4418-8ae1-7f5c36839390.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;westeurope&#39;</span>
+            Parameters   = [ordered]@{
                 isOnUploadMalwareScanningEnabled = (<span class="k">Param</span> IsOnUploadMalwareScanningEnabled)
                 capGBPerMonthPerStorageAccount   = (<span class="k">Param</span> CapGBPerMonthPerStorageAccount)
                 isSensitiveDataDiscoveryEnabled  = (<span class="k">Param</span> IsSensitiveDataDiscoveryEnabled)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -297,7 +302,7 @@ Set to -1 for unlimited scanning&#39;</span>
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

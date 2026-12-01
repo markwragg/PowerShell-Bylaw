@@ -436,7 +436,7 @@
       }
     }
   }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>7a38a53e-958c-50af-acca-fe2785e0cf7c.bylaw.ps1 &middot; 77 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>7a38a53e-958c-50af-acca-fe2785e0cf7c.bylaw.ps1 &middot; 82 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;7a38a53e-958c-50af-acca-fe2785e0cf7c&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -500,7 +500,11 @@
                 }
             }
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/7a38a53e-958c-50af-acca-fe2785e0cf7c.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/7a38a53e-958c-50af-acca-fe2785e0cf7c.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;eastus&#39;</span>
+            Parameters   = [ordered]@{
                 bringYourOwnUserAssignedManagedIdentity = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
                 location                                = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
                 uaName                                  = (<span class="k">Arm</span> <span class="s">&#39;[if(parameters(&#39;&#39;bringYourOwnUserAssignedManagedIdentity&#39;&#39;), parameters(&#39;&#39;userAssignedIdentityName&#39;&#39;), &#39;&#39;Built-In-Identity&#39;&#39;)]&#39;</span>)
@@ -510,7 +514,8 @@
                 vmName                                  = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
                 vmResourceGroup                         = (<span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span>)
                 resourceId                              = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;id&#39;&#39;)]&#39;</span>)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -520,7 +525,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

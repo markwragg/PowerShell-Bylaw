@@ -185,7 +185,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2465583e-4e78-4c15-b6be-a36cbc7c8b0f&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;2465583e-4e78-4c15-b6be-a36cbc7c8b0f&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>2465583e-4e78-4c15-b6be-a36cbc7c8b0f.bylaw.ps1 &middot; 44 lines</span></div><pre><code># Converted from DataConnectorsAzureActivity.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>2465583e-4e78-4c15-b6be-a36cbc7c8b0f.bylaw.ps1 &middot; 49 lines</span></div><pre><code># Converted from DataConnectorsAzureActivity.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;2465583e-4e78-4c15-b6be-a36cbc7c8b0f&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -223,10 +223,15 @@
             <span class="k">Field</span> logs.enabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> LogsEnabled)
             <span class="k">Field</span> workspaceId | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> LogAnalytics)
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/2465583e-4e78-4c15-b6be-a36cbc7c8b0f.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;northeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/2465583e-4e78-4c15-b6be-a36cbc7c8b0f.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;northeurope&#39;</span>
+            Parameters   = [ordered]@{
                 logAnalytics = (<span class="k">Param</span> LogAnalytics)
                 logsEnabled  = (<span class="k">Param</span> LogsEnabled)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -236,7 +241,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

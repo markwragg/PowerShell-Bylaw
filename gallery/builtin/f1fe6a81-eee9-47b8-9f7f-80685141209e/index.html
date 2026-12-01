@@ -485,7 +485,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/f1fe6a81-eee9-47b8-9f7f-80685141209e&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f1fe6a81-eee9-47b8-9f7f-80685141209e&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>f1fe6a81-eee9-47b8-9f7f-80685141209e.bylaw.ps1 &middot; 267 lines</span></div><pre><code># Converted from EnforceEncryptionInTransitTLS.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f1fe6a81-eee9-47b8-9f7f-80685141209e.bylaw.ps1 &middot; 346 lines</span></div><pre><code># Converted from EnforceEncryptionInTransitTLS.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;f1fe6a81-eee9-47b8-9f7f-80685141209e&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -564,7 +564,7 @@
         JsonName      = <span class="s">&#39;5752e6d6-1206-46d8-8ab1-ecc2f71a8112_minimumTLSVersion&#39;</span>
     }
 
-    $minTLSOnSynapseDedicatedSQLModify = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;8b5c654c-fb07-471b-aa8f-15fea733f140&#39;</span>
         ReferenceId = <span class="s">&#39;minTLSOnSynapseDedicatedSQLModify&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -572,29 +572,53 @@
             effect = (<span class="k">Param</span> Effect_modify)
         }
     }
-    <span class="k">PolicyDefinition</span> @minTLSOnSynapseDedicatedSQLModify
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;cb3738a6-82a2-4a18-b87b-15217b9deff4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnSynapseWorkspaceSQL&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;cb3738a6-82a2-4a18-b87b-15217b9deff4&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnSynapseWorkspaceSQL&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;014664e7-e348-41a3-aeb9-566e4ff6a9df&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnWebAppSlotDINE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;014664e7-e348-41a3-aeb9-566e4ff6a9df&#39;</span>
+        ReferenceId = <span class="s">&#39;latestTLSOnWebAppSlotDINE&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;4ee5b817-627a-435a-8932-116193268172&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnWebAppSlot&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;4ee5b817-627a-435a-8932-116193268172&#39;</span>
+        ReferenceId = <span class="s">&#39;latestTLSOnWebAppSlot&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnWebAppDINE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d&#39;</span>
+        ReferenceId = <span class="s">&#39;latestTLSOnWebAppDINE&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnWebApp&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span>
+        ReferenceId = <span class="s">&#39;latestTLSOnWebApp&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
     }
 
-    $latestTLSOnFunctionAppSlotDINE = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;fa3a6357-c6d6-4120-8429-855577ec0063&#39;</span>
         ReferenceId = <span class="s">&#39;latestTLSOnFunctionAppSlotDINE&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -602,38 +626,72 @@
             effect = (<span class="k">Param</span> Effect_deployIfNotExists)
         }
     }
-    <span class="k">PolicyDefinition</span> @latestTLSOnFunctionAppSlotDINE
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;deb528de-8f89-4101-881c-595899253102&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnFunctionAppSlot&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;deb528de-8f89-4101-881c-595899253102&#39;</span>
+        ReferenceId = <span class="s">&#39;latestTLSOnFunctionAppSlot&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnFunctionAppDINE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0&#39;</span>
+        ReferenceId = <span class="s">&#39;latestTLSOnFunctionAppDINE&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnFunctionApp&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span>
+        ReferenceId = <span class="s">&#39;latestTLSOnFunctionApp&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d6545c6b-dd9d-4265-91e6-0b451e2f1c50&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;disableTLS10And11OnASE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;d6545c6b-dd9d-4265-91e6-0b451e2f1c50&#39;</span>
+        ReferenceId = <span class="s">&#39;disableTLS10And11OnASE&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnStorageAccount&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnStorageAccount&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect            = (<span class="k">Param</span> Effect_deny)
             minimumTlsVersion = (<span class="k">Param</span> Fe83a0eb_a853_422d_aac2_1bffd182c5d0_minimumTlsVersion)
-        })
-
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3aa87b5a-7813-4b57-8a43-42dd9df5aaa7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;tlsOnAADDomainServices&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;32e6bbec-16b6-44c2-be37-c5b672d103cf&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnSQLServer&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;3aa87b5a-7813-4b57-8a43-42dd9df5aaa7&#39;</span>
+        ReferenceId = <span class="s">&#39;tlsOnAADDomainServices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    $minTLSOnPostgreSQLFlexibleServer = @{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;32e6bbec-16b6-44c2-be37-c5b672d103cf&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnSQLServer&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a43d5475-c569-45ce-a268-28fa79f4e87a&#39;</span>
         ReferenceId = <span class="s">&#39;minTLSOnPostgreSQLFlexibleServer&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -641,20 +699,29 @@
             effect = (<span class="k">Param</span> Effect_auditIfNotExists)
         }
     }
-    <span class="k">PolicyDefinition</span> @minTLSOnPostgreSQLFlexibleServer
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;679da822-78a7-4eff-8fff-a899454a9970&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnAzureFrontDoor&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;679da822-78a7-4eff-8fff-a899454a9970&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnAzureFrontDoor&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;828ba269-bf7f-4082-83dd-633417bc391d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;tlsOnWindowsMachines&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;828ba269-bf7f-4082-83dd-633417bc391d&#39;</span>
+        ReferenceId = <span class="s">&#39;tlsOnWindowsMachines&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                  = (<span class="k">Param</span> Effect_deployIfNotExists)
             MinimumClientTLSVersion = (<span class="k">Param</span> P828ba269_bf7f_4082_83dd_633417bc391d_minimumClientTLSVersion)
             MinimumServerTLSVersion = (<span class="k">Param</span> P828ba269_bf7f_4082_83dd_633417bc391d_minimumServerTLSVersion)
             IncludeArcMachines      = (<span class="k">Param</span> IncludeArcMachines)
-        })
+        }
+    }
 
-    $secureWebProtocolAINEGuestConfig = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;5752e6d6-1206-46d8-8ab1-ecc2f71a8112&#39;</span>
         ReferenceId = <span class="s">&#39;secureWebProtocolAINEGuestConfig&#39;</span>
         Version     = <span class="s">&#39;4.*.*&#39;</span>
@@ -664,21 +731,35 @@
             MinimumTLSVersion  = (<span class="k">Param</span> P5752e6d6_1206_46d8_8ab1_ecc2f71a8112_minimumTLSVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @secureWebProtocolAINEGuestConfig
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a8793640-60f7-487c-b5c3-1d37215905c4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnSQLManagedInstance&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_audit)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a8793640-60f7-487c-b5c3-1d37215905c4&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnSQLManagedInstance&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;bb3c7464-033e-41ee-81dc-480fde675b20&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;tlsOnArcSQLManagedInstance&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_audit)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;bb3c7464-033e-41ee-81dc-480fde675b20&#39;</span>
+        ReferenceId = <span class="s">&#39;tlsOnArcSQLManagedInstance&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f38646be-b908-491a-bc9b-fd507154f709&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnRedisCache&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*-preview&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f38646be-b908-491a-bc9b-fd507154f709&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnRedisCache&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    $minTLSOnEventGridDomain = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;c089a722-0fbf-4a16-ab4f-1f5065291844&#39;</span>
         ReferenceId = <span class="s">&#39;minTLSOnEventGridDomain&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -686,9 +767,8 @@
             effect = (<span class="k">Param</span> Effect_deny)
         }
     }
-    <span class="k">PolicyDefinition</span> @minTLSOnEventGridDomain
 
-    $minTLSOnEventGridNamespace = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;786761a8-5b7f-4b82-bfb1-df2d008c16fc&#39;</span>
         ReferenceId = <span class="s">&#39;minTLSOnEventGridNamespace&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -696,9 +776,8 @@
             effect = (<span class="k">Param</span> Effect_deny)
         }
     }
-    <span class="k">PolicyDefinition</span> @minTLSOnEventGridNamespace
 
-    $minTLSOnEventGridTopic = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;fd7fab04-d4f7-4991-aacd-b6bbd2557ff2&#39;</span>
         ReferenceId = <span class="s">&#39;minTLSOnEventGridTopic&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -706,13 +785,17 @@
             effect = (<span class="k">Param</span> Effect_deny)
         }
     }
-    <span class="k">PolicyDefinition</span> @minTLSOnEventGridTopic
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;74d00793-ec3a-4504-94e3-0ec66963833b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnIoTHub&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*-preview&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;74d00793-ec3a-4504-94e3-0ec66963833b&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnIoTHub&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    $minTLSOnAPIManagementGatewayHostnameConfig = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;c8656c68-eb4e-4f72-a90a-54b6bfbd3c33&#39;</span>
         ReferenceId = <span class="s">&#39;minTLSOnAPIManagementGatewayHostnameConfig&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -720,9 +803,8 @@
             effect = (<span class="k">Param</span> Effect_deny)
         }
     }
-    <span class="k">PolicyDefinition</span> @minTLSOnAPIManagementGatewayHostnameConfig
 
-    $minTLSOnServiceBusNamespace = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;403594a1-5989-4edd-8ea3-cac19a8cc43a&#39;</span>
         ReferenceId = <span class="s">&#39;minTLSOnServiceBusNamespace&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -730,9 +812,8 @@
             effect = (<span class="k">Param</span> Effect_deny)
         }
     }
-    <span class="k">PolicyDefinition</span> @minTLSOnServiceBusNamespace
 
-    $minTLSOnEventHubNamespace = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0ecbe514-db62-4284-992e-6dc3cde83d2b&#39;</span>
         ReferenceId = <span class="s">&#39;minTLSOnEventHubNamespace&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -740,9 +821,8 @@
             effect = (<span class="k">Param</span> Effect_deny)
         }
     }
-    <span class="k">PolicyDefinition</span> @minTLSOnEventHubNamespace
 
-    $minTLSOnApplicationGateway = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;6313cbe8-6fb7-451b-a9e3-3f23b59843ca&#39;</span>
         ReferenceId = <span class="s">&#39;minTLSOnApplicationGateway&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -750,7 +830,6 @@
             effect = (<span class="k">Param</span> Effect_deny)
         }
     }
-    <span class="k">PolicyDefinition</span> @minTLSOnApplicationGateway
 }</code></pre></div>
 </div>
 <h2>Members (29)</h2><ul class="members">
@@ -789,7 +868,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

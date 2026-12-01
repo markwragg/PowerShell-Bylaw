@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
 <h1>[Preview]: Configure Azure Arc enabled Kubernetes clusters to install Microsoft Defender for Cloud extension</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 7.3.0-preview</span> <span class="badge flag">Preview</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 7.3.0-preview</span> <span class="badge flag">Preview</span></p>
 <div class="description"><p>Microsoft Defender for Cloud extension for Azure Arc provides threat protection for your Arc enabled Kubernetes clusters. The extension collects data from all nodes in the cluster and sends it to the Azure Defender for Kubernetes backend in the cloud for further analysis. Learn more in https://docs.microsoft.com/azure/defender-for-cloud/defender-for-containers-enable?pivots=defender-for-container-arc.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL1012: Properties key &#39;Preview&#39; must be $true or $false.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_Azure_Defender_Arc_Extension_DINE.json &middot; 316 lines</span></div><pre><code>{
@@ -347,13 +345,70 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/708b60a6-d253-4fe0-9114-4be4c00f012c&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;708b60a6-d253-4fe0-9114-4be4c00f012c&quot;</span>
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>708b60a6-d253-4fe0-9114-4be4c00f012c.bylaw.ps1 &middot; 56 lines</span></div><pre><code># Converted from ASC_Azure_Defender_Arc_Extension_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;708b60a6-d253-4fe0-9114-4be4c00f012c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Configure Azure Arc enabled Kubernetes clusters to install Microsoft Defender for Cloud extension&#39;</span>
+        Description   = <span class="s">&#39;Microsoft Defender for Cloud extension for Azure Arc provides threat protection for your Arc enabled Kubernetes clusters. The extension collects data from all nodes in the cluster and sends it to the Azure Defender for Kubernetes backend in the cloud for further analysis. Learn more in https://docs.microsoft.com/azure/defender-for-cloud/defender-for-containers-enable?pivots=defender-for-container-arc.&#39;</span>
+        Version       = <span class="s">&#39;7.3.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;7.3.0-preview&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+        Metadata      = [ordered]@{ preview = <span class="s">&#39;true&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> LogAnalyticsWorkspaceResourceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;LogAnalyticsWorkspaceResourceId&#39;</span>
+        Description = <span class="s">&#39;Optional Log Analytics workspace resource id. If provided, will be used as part of the feature configuration. Otherwise, default workspace will be provisioned. Value format should be &#39;&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/{resourcegroup}/providers/Microsoft.OperationalInsights/workspaces/{logAnalyticsWorkspaceName}&#39;&#39;&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.OperationalInsights/workspaces&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> ExcludedDistributions @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;aks&#39;</span>, <span class="s">&#39;aks_management&#39;</span>, <span class="s">&#39;eks&#39;</span>, <span class="s">&#39;gke&#39;</span>)
+        DisplayName = <span class="s">&#39;ExcludedDistributions&#39;</span>
+        Description = <span class="s">&#39;Distributions to be excluded from the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Kubernetes/connectedClusters&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;distribution is one of the ExcludedDistributions parameter&#39;</span> {
+            <span class="k">Field</span> distribution | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ExcludedDistributions)
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.KubernetesConfiguration/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Defender Containers Sensor&#39;</span>, <span class="s">&#39;Defender Kubernetes Agent Operator&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;extensionType is microsoft.azuredefender.kubernetes and provisioningState is Succeeded&#39;</span> {
+            <span class="k">Field</span> extensionType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft.azuredefender.kubernetes&#39;</span>
+            <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Succeeded&#39;</span>
+        }
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/708b60a6-d253-4fe0-9114-4be4c00f012c.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;westeurope&#39;</span>
+            Parameters   = [ordered]@{
+                clusterRegion                   = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                clusterResourceId               = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;id&#39;&#39;)]&#39;</span>)
+                logAnalyticsWorkspaceResourceId = (<span class="k">Param</span> LogAnalyticsWorkspaceResourceId)
+            }
+        }
+    }
+}</code></pre></div>
 </div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/708b60a6-d253-4fe0-9114-4be4c00f012c.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/ASC_Azure_Defender_Arc_Extension_DINE.json">built-in-policies/policyDefinitions/Kubernetes/ASC_Azure_Defender_Arc_Extension_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

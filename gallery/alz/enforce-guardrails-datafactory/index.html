@@ -151,7 +151,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-DataFactory.bylaw.ps1 &middot; 69 lines</span></div><pre><code># Converted from Enforce-Guardrails-DataFactory.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-DataFactory.bylaw.ps1 &middot; 77 lines</span></div><pre><code># Converted from Enforce-Guardrails-DataFactory.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-DataFactory&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -188,15 +188,20 @@
         Default       = <span class="s">&#39;Deny&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f78ccdb4-7bf4-4106-8647-270491d2978a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Adf-Managed-Identity&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AdfManagedIdentity)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f78ccdb4-7bf4-4106-8647-270491d2978a&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Adf-Managed-Identity&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AdfManagedIdentity)
+        }
     }
 
     <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;77d40665-3120-4348-b539-3192ec808307&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Adf-Git&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
         effect = (<span class="k">Param</span> AdfGit)
     }
 
-    $denyAdfLinkedServiceKeyVault = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;127ef6d7-242f-43b3-9eef-947faf1725d0&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Adf-Linked-Service-Key-Vault&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -204,13 +209,17 @@
             effect = (<span class="k">Param</span> AdfLinkedServiceKeyVault)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAdfLinkedServiceKeyVault
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0088bc63-6dee-4a9c-9d29-91cfdc848952&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Adf-Sql-Integration&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AdfSqlIntegration)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0088bc63-6dee-4a9c-9d29-91cfdc848952&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Adf-Sql-Integration&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AdfSqlIntegration)
+        }
     }
 
-    $modifyAdfPublicNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;08b1442b-7789-4130-8506-4f99a97226a7&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Adf-Public-Network-Access&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -218,7 +227,6 @@
             effect = (<span class="k">Param</span> AdfModifyPublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyAdfPublicNetworkAccess
 }</code></pre></div>
 </div>
 <h2>Members (5)</h2><ul class="members">
@@ -233,7 +241,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

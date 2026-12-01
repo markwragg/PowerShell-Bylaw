@@ -194,7 +194,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/69f5d115-d282-4c1b-9c76-7f6640427d2e&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;69f5d115-d282-4c1b-9c76-7f6640427d2e&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>69f5d115-d282-4c1b-9c76-7f6640427d2e.bylaw.ps1 &middot; 43 lines</span></div><pre><code># Converted from VirtualNetwork_Flowlog_TrafficAnalytics_LogAnalytics_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>69f5d115-d282-4c1b-9c76-7f6640427d2e.bylaw.ps1 &middot; 48 lines</span></div><pre><code># Converted from VirtualNetwork_Flowlog_TrafficAnalytics_LogAnalytics_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;69f5d115-d282-4c1b-9c76-7f6640427d2e&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -231,10 +231,15 @@
             <span class="k">Field</span> id | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/&#39;&#39;, if(equals(parameters(&#39;&#39;resourceGroupName&#39;&#39;), &#39;&#39;nwtarg&#39;&#39;), concat(&#39;&#39;nwtarg-&#39;&#39;, subscription().subscriptionId), parameters(&#39;&#39;resourceGroupName&#39;&#39;)), &#39;&#39;/providers/Microsoft.OperationalInsights/workspaces/&#39;&#39;, toLower(concat(&#39;&#39;nwtaws&#39;&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;&#39;workspaceRegion&#39;&#39;))))))]&#39;</span>)
             <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> WorkspaceRegion)
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/69f5d115-d282-4c1b-9c76-7f6640427d2e.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/69f5d115-d282-4c1b-9c76-7f6640427d2e.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;eastus&#39;</span>
+            Parameters   = [ordered]@{
                 workspaceRegion   = (<span class="k">Param</span> WorkspaceRegion)
                 resourceGroupName = (<span class="k">Param</span> ResourceGroupName)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -244,7 +249,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

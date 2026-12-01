@@ -236,7 +236,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Synapse.bylaw.ps1 &middot; 104 lines</span></div><pre><code># Converted from Enforce-Guardrails-Synapse.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Synapse.bylaw.ps1 &middot; 143 lines</span></div><pre><code># Converted from Enforce-Guardrails-Synapse.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-Synapse&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -297,40 +297,80 @@
         Default       = <span class="s">&#39;Deny&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;951c1558-50a5-4ca3-abb6-a93e3e2367a6&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-Synapse-Defender&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SynapseDefender)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;951c1558-50a5-4ca3-abb6-a93e3e2367a6&#39;</span>
+        ReferenceId = <span class="s">&#39;Dine-Synapse-Defender&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SynapseDefender)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c3624673-d2ff-48e0-b28c-5de1c6767c3c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Modify-Synapse-Local-Auth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SynapseModifyLocalAuth)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;c3624673-d2ff-48e0-b28c-5de1c6767c3c&#39;</span>
+        ReferenceId = <span class="s">&#39;Modify-Synapse-Local-Auth&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SynapseModifyLocalAuth)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;56fd377d-098c-4f02-8406-81eb055902b8&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Synapse-Fw-Rules&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SynapseFwRules)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;56fd377d-098c-4f02-8406-81eb055902b8&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Synapse-Fw-Rules&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SynapseFwRules)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3a003702-13d2-4679-941b-937e58c443f0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Synapse-Tenant-Access&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;3a003702-13d2-4679-941b-937e58c443f0&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Synapse-Tenant-Access&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             allowedTenantIds = (<span class="k">Param</span> SynapseAllowedTenantIds)
             effect           = (<span class="k">Param</span> SynapseTenants)
-        })
-
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3484ce98-c0c5-4c83-994b-c5ac24785218&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Synapse-Data-Traffic&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SynapseDataTraffic)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;2d9dbfa3-927b-4cf0-9d0f-08747f971650&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Synapse-Managed-Vnet&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SynapseManagedVnet)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;3484ce98-c0c5-4c83-994b-c5ac24785218&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Synapse-Data-Traffic&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SynapseDataTraffic)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;2158ddbe-fefa-408e-b43f-d4faef8ff3b8&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Synapse-Local-Auth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SynapseLocalAuth)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2d9dbfa3-927b-4cf0-9d0f-08747f971650&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Synapse-Managed-Vnet&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SynapseManagedVnet)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;8b5c654c-fb07-471b-aa8f-15fea733f140&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Modify-Synapse-Tls-Version&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SynapseModifyTlsVersion)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2158ddbe-fefa-408e-b43f-d4faef8ff3b8&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Synapse-Local-Auth&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SynapseLocalAuth)
+        }
     }
 
-    $modifySynapsePublicNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;8b5c654c-fb07-471b-aa8f-15fea733f140&#39;</span>
+        ReferenceId = <span class="s">&#39;Modify-Synapse-Tls-Version&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SynapseModifyTlsVersion)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;5c8cad01-ef30-4891-b230-652dadb4876a&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Synapse-Public-Network-Access&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -338,7 +378,6 @@
             effect = (<span class="k">Param</span> SynapseModifyPublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifySynapsePublicNetworkAccess
 }</code></pre></div>
 </div>
 <h2>Members (9)</h2><ul class="members">
@@ -357,7 +396,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

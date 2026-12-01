@@ -267,7 +267,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-OpenAI.bylaw.ps1 &middot; 147 lines</span></div><pre><code># Converted from Enforce-Guardrails-OpenAI.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-OpenAI.bylaw.ps1 &middot; 166 lines</span></div><pre><code># Converted from Enforce-Guardrails-OpenAI.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-OpenAI&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -334,7 +334,7 @@
         Default       = <span class="s">&#39;Deny&#39;</span>
     }
 
-    $denyOpenAiOutboundNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-CognitiveServices-RestrictOutboundNetworkAccess&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-OpenAi-OutboundNetworkAccess&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -342,9 +342,8 @@
             effect = (<span class="k">Param</span> CognitiveServicesOutboundNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyOpenAiOutboundNetworkAccess
 
-    $denyOpenAiNetworkAcls = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-CognitiveServices-NetworkAcls&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-OpenAi-NetworkAcls&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -352,9 +351,8 @@
             effect = (<span class="k">Param</span> CognitiveServicesNetworkAcls)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyOpenAiNetworkAcls
 
-    $denyCognitiveServicesManagedIdentity = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;fe3fd216-4f83-4fc1-8984-2bbec80a3418&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Cognitive-Services-Managed-Identity&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -362,9 +360,8 @@
             effect = (<span class="k">Param</span> CognitiveServicesManagedIdentity)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyCognitiveServicesManagedIdentity
 
-    $denyCognitiveServicesLocalAuth = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;71ef260a-8f18-47b7-abcb-62d0673d94dc&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Cognitive-Services-Local-Auth&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -372,9 +369,8 @@
             effect = (<span class="k">Param</span> CognitiveServicesDisableLocalAuth)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyCognitiveServicesLocalAuth
 
-    $denyCognitiveServicesCustStorage = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;46aa9b05-0e60-4eae-a88b-1e9d374fa515&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Cognitive-Services-Cust-Storage&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -382,9 +378,8 @@
             effect = (<span class="k">Param</span> CognitiveServicesCustomerStorage)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyCognitiveServicesCustStorage
 
-    $modifyCognitiveServicesLocalAuth = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;14de9e63-1b31-492e-a5a3-c3f7fd57f555&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Cognitive-Services-Local-Auth&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -392,26 +387,50 @@
             effect = (<span class="k">Param</span> CognitiveServicesModifyDisableLocalAuth)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyCognitiveServicesLocalAuth
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;037eea7a-bd0a-46c5-9a66-03aea78705d3&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AzureAI-Network-Access&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AzureAiNetworkAccess)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;037eea7a-bd0a-46c5-9a66-03aea78705d3&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AzureAI-Network-Access&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AzureAiNetworkAccess)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d6759c02-b87f-42b7-892e-71b3f471d782&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Audit-AzureAI-Private-Link&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AzureAiPrivateLink)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;d6759c02-b87f-42b7-892e-71b3f471d782&#39;</span>
+        ReferenceId = <span class="s">&#39;Audit-AzureAI-Private-Link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AzureAiPrivateLink)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d45520cb-31ca-44ba-8da2-fcf914608544&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-AzureAI-Local-Key&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AzureAiDisableLocalKey)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;d45520cb-31ca-44ba-8da2-fcf914608544&#39;</span>
+        ReferenceId = <span class="s">&#39;Dine-AzureAI-Local-Key&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AzureAiDisableLocalKey)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;55eff01b-f2bd-4c32-9203-db285f709d30&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-AzureAI-Local-Key2&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AzureAiDisableLocalKey2)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;55eff01b-f2bd-4c32-9203-db285f709d30&#39;</span>
+        ReferenceId = <span class="s">&#39;Dine-AzureAI-Local-Key2&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AzureAiDisableLocalKey2)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1b4d1c4e-934c-4703-944c-27c82c06bebb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Aine-AzureAI-Diag-Settings&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AzureAiDiagSettings)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1b4d1c4e-934c-4703-944c-27c82c06bebb&#39;</span>
+        ReferenceId = <span class="s">&#39;Aine-AzureAI-Diag-Settings&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AzureAiDiagSettings)
+        }
     }
 }</code></pre></div>
 </div>
@@ -433,7 +452,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

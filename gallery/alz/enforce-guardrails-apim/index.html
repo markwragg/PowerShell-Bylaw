@@ -271,7 +271,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-APIM.bylaw.ps1 &middot; 123 lines</span></div><pre><code># Converted from Enforce-Guardrails-APIM.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-APIM.bylaw.ps1 &middot; 166 lines</span></div><pre><code># Converted from Enforce-Guardrails-APIM.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-APIM&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -338,15 +338,25 @@
         Default       = <span class="s">&#39;Deny&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f1cc7827-022c-473e-836e-5a51cae0b249&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Apim-without-Kv&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> ApimSecrets)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f1cc7827-022c-473e-836e-5a51cae0b249&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Apim-without-Kv&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ApimSecrets)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ef619a2c-cc4d-4d03-b2ba-8c94a834d85b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Apim-without-Vnet&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> ApimVnetUsage)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ef619a2c-cc4d-4d03-b2ba-8c94a834d85b&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Apim-without-Vnet&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ApimVnetUsage)
+        }
     }
 
-    $denyAPIMTLS = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-APIM-TLS&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-APIM-TLS&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -354,25 +364,44 @@
             effect = (<span class="k">Param</span> ApimTls)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAPIMTLS
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ee7495e7-3ba7-40b6-bfee-c29e22cc75d4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Apim-Protocols&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> ApimEncryptedProtocols)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ee7495e7-3ba7-40b6-bfee-c29e22cc75d4&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Apim-Protocols&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ApimEncryptedProtocols)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c15dcc82-b93c-4dcb-9332-fbf121685b54&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Apim-Authn&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> ApimCallApiAuthn)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;c15dcc82-b93c-4dcb-9332-fbf121685b54&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Apim-Authn&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ApimCallApiAuthn)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b741306c-968e-4b67-b916-5675e5c709f4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Apim-Direct-Endpoint&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> ApimDirectApiEndpoint)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;b741306c-968e-4b67-b916-5675e5c709f4&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Apim-Direct-Endpoint&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ApimDirectApiEndpoint)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;92bb331d-ac71-416a-8c91-02f2cb734ce4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Apim-Cert-Validation&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> ApimApiBackendCertValidation)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;92bb331d-ac71-416a-8c91-02f2cb734ce4&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Apim-Cert-Validation&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ApimApiBackendCertValidation)
+        }
     }
 
-    $dineApimPublicNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;7ca8c8ac-3a6e-493d-99ba-c5fa35347ff2&#39;</span>
         ReferenceId = <span class="s">&#39;Dine-Apim-Public-NetworkAccess&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -380,18 +409,32 @@
             effect = (<span class="k">Param</span> ApimDisablePublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @dineApimPublicNetworkAccess
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;73ef9241-5d81-4cd4-b483-8443d1730fe5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Apim-Sku-Vnet&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> ApimSkuVnet)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;73ef9241-5d81-4cd4-b483-8443d1730fe5&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Apim-Sku-Vnet&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ApimSkuVnet)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;549814b6-3212-4203-bdc8-1548d342fb67&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Apim-Version&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> MinimumApiVersion)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;549814b6-3212-4203-bdc8-1548d342fb67&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Apim-Version&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> MinimumApiVersion)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3aa03346-d8c5-4994-a5bc-7652c2a2aef1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Api-subscription-scope&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> ApiSubscriptionScope)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;3aa03346-d8c5-4994-a5bc-7652c2a2aef1&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Api-subscription-scope&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ApiSubscriptionScope)
+        }
     }
 }</code></pre></div>
 </div>
@@ -413,7 +456,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

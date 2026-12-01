@@ -480,7 +480,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Network_20250326.bylaw.ps1 &middot; 274 lines</span></div><pre><code># Converted from Enforce-Guardrails-Network_20250326.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Network_20250326.bylaw.ps1 &middot; 302 lines</span></div><pre><code># Converted from Enforce-Guardrails-Network_20250326.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-Network_20250326&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -635,42 +635,77 @@
 
     <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;35f9c03a-cc27-418e-9c0c-539ff999d010&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Nsg-GW-subnet&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;21a6bc25-125e-4d13-b82d-2e19b7208ab7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-VPN-AzureAD&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> VpnAzureAD)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;21a6bc25-125e-4d13-b82d-2e19b7208ab7&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-VPN-AzureAD&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> VpnAzureAD)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;055aa869-bc98-4af8-bafc-23f1ab6ffe2c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Waf-Afd-Enabled&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> WafAfdEnabled)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;055aa869-bc98-4af8-bafc-23f1ab6ffe2c&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Waf-Afd-Enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> WafAfdEnabled)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;12430be1-6cc8-4527-a9a8-e3d38f250096&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Waf-AppGw-mode&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;12430be1-6cc8-4527-a9a8-e3d38f250096&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Waf-AppGw-mode&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect          = (<span class="k">Param</span> WafModeAppGw)
             modeRequirement = (<span class="k">Param</span> WafModeAppGwRequirement)
-        })
-
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;564feb30-bf6a-4854-b4bb-0d2d2d1e6c66&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Waf-Fw-rules&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> WafFwRules)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;425bea59-a659-4cbb-8d31-34499bd030b8&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Waf-mode&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;564feb30-bf6a-4854-b4bb-0d2d2d1e6c66&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Waf-Fw-rules&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> WafFwRules)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;425bea59-a659-4cbb-8d31-34499bd030b8&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Waf-mode&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect          = (<span class="k">Param</span> WafMode)
             modeRequirement = (<span class="k">Param</span> WafModeRequirement)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;94de2ad3-e0c1-4caf-ad78-5d47bbc83d3d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Modify-vNet-DDoS&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;94de2ad3-e0c1-4caf-ad78-5d47bbc83d3d&#39;</span>
+        ReferenceId = <span class="s">&#39;Modify-vNet-DDoS&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             ddosPlan = (<span class="k">Param</span> DdosPlanResourceId)
             effect   = (<span class="k">Param</span> VnetModifyDdos)
-        })
+        }
+    }
 
     <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;88c0b9da-ce96-4b03-9635-f29a937e2900&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Ip-Forwarding&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
 
     <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;83a86a26-fd1f-447c-b59d-e51f44264114&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-vNic-Pip&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;564feb30-bf6a-4854-b4bb-0d2d2d1e6c66&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppGw-Without-Waf&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppGwWaf)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;564feb30-bf6a-4854-b4bb-0d2d2d1e6c66&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppGw-Without-Waf&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppGwWaf)
+        }
     }
 
-    $denySubnetWithoutUdr = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Subnet-Without-Udr&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Subnet-Without-Udr&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -678,9 +713,8 @@
             effect = (<span class="k">Param</span> SubnetUdr)
         }
     }
-    <span class="k">PolicyDefinition</span> @denySubnetWithoutUdr
 
-    $denySubnetWithoutNSG = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Subnet-Without-Nsg&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Subnet-Without-NSG&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -688,9 +722,8 @@
             effect = (<span class="k">Param</span> SubnetNsg)
         }
     }
-    <span class="k">PolicyDefinition</span> @denySubnetWithoutNSG
 
-    $denySubnetWithServiceEndpoints = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Service-Endpoints&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Subnet-with-Service-Endpoints&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -698,9 +731,8 @@
             effect = (<span class="k">Param</span> SubnetServiceEndpoint)
         }
     }
-    <span class="k">PolicyDefinition</span> @denySubnetWithServiceEndpoints
 
-    $denyMgmtFromInternet = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-MgmtPorts-From-Internet&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Mgmt-From-Internet&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -709,9 +741,8 @@
             ports  = (<span class="k">Param</span> DenyMgmtFromInternetPorts)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyMgmtFromInternet
 
-    $denyAppGwWithoutTls = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppGw-Without-Tls&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-AppGw-Without-Tls&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -719,9 +750,8 @@
             effect = (<span class="k">Param</span> AppGwTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAppGwWithoutTls
 
-    $modifyUdr = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Modify-UDR&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Udr&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -732,9 +762,8 @@
             nextHopType      = (<span class="k">Param</span> ModifyUdrNextHopType)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyUdr
 
-    $modifyNsg = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Modify-NSG&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Nsg&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -752,7 +781,6 @@
             nsgRuleSourcePortRange          = (<span class="k">Param</span> ModifyNsgRuleSourcePortRange)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyNsg
 }</code></pre></div>
 </div>
 <h2>Members (17)</h2><ul class="members">
@@ -779,7 +807,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

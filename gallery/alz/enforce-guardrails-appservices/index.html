@@ -412,7 +412,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-AppServices.bylaw.ps1 &middot; 226 lines</span></div><pre><code># Converted from Enforce-Guardrails-AppServices.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-AppServices.bylaw.ps1 &middot; 273 lines</span></div><pre><code># Converted from Enforce-Guardrails-AppServices.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-AppServices&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -514,7 +514,7 @@
         Default       = <span class="s">&#39;Modify&#39;</span>
     }
 
-    $denyAppServiceByoc = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppService-without-BYOC&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-AppService-Byoc&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -522,9 +522,8 @@
             effect = (<span class="k">Param</span> AppServiceByoc)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAppServiceByoc
 
-    $dineAppServiceAppsRemoteDebugging = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a5e3fe8f-f6cd-4f1d-bbf6-c749754a724b&#39;</span>
         ReferenceId = <span class="s">&#39;Dine-AppService-Apps-Remote-Debugging&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -532,9 +531,8 @@
             effect = (<span class="k">Param</span> AppServiceAppsRemoteDebugging)
         }
     }
-    <span class="k">PolicyDefinition</span> @dineAppServiceAppsRemoteDebugging
 
-    $denyAppServiceSlotsRemoteDebugging = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;cca5adfe-626b-4cc6-8522-f5b6ed2391bd&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-AppService-Slots-Remote-Debugging&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -542,9 +540,8 @@
             effect = (<span class="k">Param</span> AppServiceAppSlotsRemoteDebugging)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAppServiceSlotsRemoteDebugging
 
-    $denyAppServiceLatestVersion = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;eb4d34ab-0929-491c-bbf3-61e13da19f9a&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-AppService-Latest-Version&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -552,49 +549,98 @@
             effect = (<span class="k">Param</span> AppServiceEnvLatestVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyAppServiceLatestVersion
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;801543d1-1953-4a90-b8b0-8cf6d41473a5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppService-Vnet-Routing&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceAppsVnetRouting)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;801543d1-1953-4a90-b8b0-8cf6d41473a5&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppService-Vnet-Routing&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceAppsVnetRouting)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f5c0bfb3-acea-47b1-b477-b0edcdf6edc1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppService-Rfc&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceRfc)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f5c0bfb3-acea-47b1-b477-b0edcdf6edc1&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppService-Rfc&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceRfc)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a691eacb-474d-47e4-b287-b4813ca44222&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppServiceApps-Rfc&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceAppsRfc)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a691eacb-474d-47e4-b287-b4813ca44222&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppServiceApps-Rfc&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceAppsRfc)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;70adbb40-e092-42d5-a6f8-71c540a5efdb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;DINE-FuncApp-Debugging&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> FunctionAppDebugging)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;70adbb40-e092-42d5-a6f8-71c540a5efdb&#39;</span>
+        ReferenceId = <span class="s">&#39;DINE-FuncApp-Debugging&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> FunctionAppDebugging)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5e97b776-f380-4722-a9a3-e7f0be029e79&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;DINE-AppService-ScmAuth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceScmAuth)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5e97b776-f380-4722-a9a3-e7f0be029e79&#39;</span>
+        ReferenceId = <span class="s">&#39;DINE-AppService-ScmAuth&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceScmAuth)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5747353b-1ca9-42c1-a4dd-b874b894f3d4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppServ-Routing&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceRouting)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5747353b-1ca9-42c1-a4dd-b874b894f3d4&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppServ-Routing&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceRouting)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;572e342c-c920-4ef5-be2e-1ed3c6a51dc5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppServ-FtpAuth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceDisableLocalAuthFtp)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;572e342c-c920-4ef5-be2e-1ed3c6a51dc5&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppServ-FtpAuth&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceDisableLocalAuthFtp)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;546fe8d2-368d-4029-a418-6af48a7f61e5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppServ-SkuPl&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceSkuPl)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;546fe8d2-368d-4029-a418-6af48a7f61e5&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppServ-SkuPl&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceSkuPl)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;2c034a29-2a5f-4857-b120-f800fe5549ae&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;DINE-AppService-LocalAuth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceDisableLocalAuth)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2c034a29-2a5f-4857-b120-f800fe5549ae&#39;</span>
+        ReferenceId = <span class="s">&#39;DINE-AppService-LocalAuth&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceDisableLocalAuth)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;25a5046c-c423-4805-9235-e844ae9ef49b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;DINE-AppService-Debugging&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> FunctionAppDebugging)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;25a5046c-c423-4805-9235-e844ae9ef49b&#39;</span>
+        ReferenceId = <span class="s">&#39;DINE-AppService-Debugging&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> FunctionAppDebugging)
+        }
     }
 
-    $modifyFunctionAppsSlotsHttps = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;08cf2974-d178-48a0-b26d-f6b8e555748b&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Function-Apps-Slots-Https&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -602,13 +648,17 @@
             effect = (<span class="k">Param</span> FunctionAppSlotsModifyHttps)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyFunctionAppsSlotsHttps
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0f98368e-36bc-4716-8ac2-8f8067203b63&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Modify-AppService-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceAppHttps)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0f98368e-36bc-4716-8ac2-8f8067203b63&#39;</span>
+        ReferenceId = <span class="s">&#39;Modify-AppService-Https&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceAppHttps)
+        }
     }
 
-    $modifyFunctionAppsSlotsPublicNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;242222f3-4985-4e99-b5ef-086d6a6cb01c&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Function-Apps-Slots-Public-Network-Access&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -616,9 +666,8 @@
             effect = (<span class="k">Param</span> FunctionAppSlotsModifyPublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyFunctionAppsSlotsPublicNetworkAccess
 
-    $modifyAppServiceAppsPublicNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;2374605e-3e0b-492b-9046-229af202562c&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-AppService-Apps-Public-Network-Access&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -626,9 +675,8 @@
             effect = (<span class="k">Param</span> AppServiceAppsModifyPublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyAppServiceAppsPublicNetworkAccess
 
-    $modifyAppServiceAppPublicNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;c6c3e00e-d414-4ca4-914f-406699bb8eee&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-AppService-App-Public-Network-Access&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -636,7 +684,6 @@
             effect = (<span class="k">Param</span> AppServiceAppModifyPublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyAppServiceAppPublicNetworkAccess
 }</code></pre></div>
 </div>
 <h2>Members (19)</h2><ul class="members">
@@ -665,7 +712,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

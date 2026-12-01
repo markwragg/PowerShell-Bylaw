@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure built-in policies</p>
 <h1>A custom IPsec/IKE policy must be applied to all Azure virtual network gateway connections</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy ensures that all Azure virtual network gateway connections use a custom Internet Protocol Security(Ipsec)/Internet Key Exchange(IKE) policy. Supported algorithms and key strengths - https://aka.ms/AA62kb0</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3050: The compiled rule has 6 field count expressions on &#39;microsoft.network/connections/ipsecpolicies[*]&#39;; Azure allows at most 5 per array. Combine the Each blocks for this array.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>VPNGateways_CustomIpSecPolicies_Audit.json &middot; 115 lines</span></div><pre><code>{
@@ -146,13 +144,97 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/50b83b09-03da-41c1-b656-c293c914862b&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;50b83b09-03da-41c1-b656-c293c914862b&quot;</span>
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>50b83b09-03da-41c1-b656-c293c914862b.bylaw.ps1 &middot; 84 lines</span></div><pre><code># Converted from VPNGateways_CustomIpSecPolicies_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;50b83b09-03da-41c1-b656-c293c914862b&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;A custom IPsec/IKE policy must be applied to all Azure virtual network gateway connections&#39;</span>
+        Description   = <span class="s">&#39;This policy ensures that all Azure virtual network gateway connections use a custom Internet Protocol Security(Ipsec)/Internet Key Exchange(IKE) policy. Supported algorithms and key strengths - https://aka.ms/AA62kb0&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Network&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> IPsecEncryption @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;IPsec Encryption&#39;</span>
+        Description = <span class="s">&#39;IPsec Encryption&#39;</span>
+        JsonName    = <span class="s">&#39;IPsecEncryption&#39;</span>
+    }
+    <span class="k">Parameter</span> IPsecIntegrity @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;IPsec Integrity&#39;</span>
+        Description = <span class="s">&#39;IPsec Integrity&#39;</span>
+        JsonName    = <span class="s">&#39;IPsecIntegrity&#39;</span>
+    }
+    <span class="k">Parameter</span> IKEEncryption @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;IKE Encryption&#39;</span>
+        Description = <span class="s">&#39;IKE Encryption&#39;</span>
+        JsonName    = <span class="s">&#39;IKEEncryption&#39;</span>
+    }
+    <span class="k">Parameter</span> IKEIntegrity @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;IKE Integrity&#39;</span>
+        Description = <span class="s">&#39;IKE Integrity&#39;</span>
+        JsonName    = <span class="s">&#39;IKEIntegrity&#39;</span>
+    }
+    <span class="k">Parameter</span> DHGroup @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;DH Group&#39;</span>
+        Description = <span class="s">&#39;DH Group&#39;</span>
+        JsonName    = <span class="s">&#39;DHGroup&#39;</span>
+    }
+    <span class="k">Parameter</span> PFSGroup @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;PFS Group&#39;</span>
+        Description = <span class="s">&#39;PFS Group&#39;</span>
+        JsonName    = <span class="s">&#39;PFSGroup&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/connections&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;ipsecPolicies.ipsecEncryption is as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Network/connections/ipsecPolicies[*].ipsecEncryption&quot;, &quot;notIn&quot;: &quot;[parameters(&#39;&#39;IPsecEncryption&#39;&#39;)]&quot; }&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;ipsecPolicies.ipsecIntegrity is as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Network/connections/ipsecPolicies[*].ipsecIntegrity&quot;, &quot;notIn&quot;: &quot;[parameters(&#39;&#39;IPsecIntegrity&#39;&#39;)]&quot; }&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;ipsecPolicies.ikeEncryption is as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Network/connections/ipsecPolicies[*].ikeEncryption&quot;, &quot;notIn&quot;: &quot;[parameters(&#39;&#39;IKEEncryption&#39;&#39;)]&quot; }&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;ipsecPolicies.ikeIntegrity is as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Network/connections/ipsecPolicies[*].ikeIntegrity&quot;, &quot;notIn&quot;: &quot;[parameters(&#39;&#39;IKEIntegrity&#39;&#39;)]&quot; }&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;ipsecPolicies.dhGroup is as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Network/connections/ipsecPolicies[*].dhGroup&quot;, &quot;notIn&quot;: &quot;[parameters(&#39;&#39;DHGroup&#39;&#39;)]&quot; }&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;ipsecPolicies.pfsGroup is as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Network/connections/ipsecPolicies[*].pfsGroup&quot;, &quot;notIn&quot;: &quot;[parameters(&#39;&#39;PFSGroup&#39;&#39;)]&quot; }&#39;</span>
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Network/VPNGateways_CustomIpSecPolicies_Audit.json">built-in-policies/policyDefinitions/Network/VPNGateways_CustomIpSecPolicies_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

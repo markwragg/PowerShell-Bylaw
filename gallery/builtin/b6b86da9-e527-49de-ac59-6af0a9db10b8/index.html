@@ -3436,7 +3436,7 @@
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;b6b86da9-e527-49de-ac59-6af0a9db10b8&quot;</span>,
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/b6b86da9-e527-49de-ac59-6af0a9db10b8&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>b6b86da9-e527-49de-ac59-6af0a9db10b8.bylaw.ps1 &middot; 1473 lines</span></div><pre><code># Converted from AzureMonitor_DiagSettings_storage_allLogs.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>b6b86da9-e527-49de-ac59-6af0a9db10b8.bylaw.ps1 &middot; 1850 lines</span></div><pre><code># Converted from AzureMonitor_DiagSettings_storage_allLogs.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;b6b86da9-e527-49de-ac59-6af0a9db10b8&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -3479,47 +3479,72 @@
         Description   = <span class="s">&#39;List of Resource Types to be evaluated for diagnostic setting existence.&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9c79e60b-99f2-49f3-b08c-630d269bddc1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;aad-domainservices&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;9c79e60b-99f2-49f3-b08c-630d269bddc1&#39;</span>
+        ReferenceId = <span class="s">&#39;aad-domainservices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.aad/domainservices&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0f708273-cf83-4d29-b31b-ebaf8d0eb8c2&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;agfoodplatform-farmbeats&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0f708273-cf83-4d29-b31b-ebaf8d0eb8c2&#39;</span>
+        ReferenceId = <span class="s">&#39;agfoodplatform-farmbeats&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.agfoodplatform/farmbeats&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;434b25a4-5396-41ec-97aa-1f4ae3bf269d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;analysisservices-servers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;434b25a4-5396-41ec-97aa-1f4ae3bf269d&#39;</span>
+        ReferenceId = <span class="s">&#39;analysisservices-servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.analysisservices/servers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;6f3f5778-f809-4755-9d8f-bd5a5a7add85&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;apimanagement-service&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6f3f5778-f809-4755-9d8f-bd5a5a7add85&#39;</span>
+        ReferenceId = <span class="s">&#39;apimanagement-service&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.apimanagement/service&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a26c842f-bee7-4a1f-9ae1-a973d3a0075a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;app-managedenvironments&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a26c842f-bee7-4a1f-9ae1-a973d3a0075a&#39;</span>
+        ReferenceId = <span class="s">&#39;app-managedenvironments&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.app/managedenvironments&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $appconfigurationConfigurationstores = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;2e8a8853-917a-4d26-9c3a-c92a7fa031e8&#39;</span>
         ReferenceId = <span class="s">&#39;appconfiguration-configurationstores&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3531,17 +3556,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @appconfigurationConfigurationstores
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5b67d7f3-488f-42df-ab16-e38a913fcdba&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;appplatform-spring&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5b67d7f3-488f-42df-ab16-e38a913fcdba&#39;</span>
+        ReferenceId = <span class="s">&#39;appplatform-spring&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.appplatform/spring&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $attestationAttestationproviders = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;39741c6f-5e8b-4511-bba4-6662d0e0e2ac&#39;</span>
         ReferenceId = <span class="s">&#39;attestation-attestationproviders&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3553,9 +3582,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @attestationAttestationproviders
 
-    $automationAutomationaccounts = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;07c818eb-df75-4465-9233-6a8667e86670&#39;</span>
         ReferenceId = <span class="s">&#39;automation-automationaccounts&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3567,9 +3595,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @automationAutomationaccounts
 
-    $autonomousdevelopmentplatformWorkspaces = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;9df7e623-1f7c-47fa-9db6-777c9a3f2636&#39;</span>
         ReferenceId = <span class="s">&#39;autonomousdevelopmentplatform-workspaces&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3581,17 +3608,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @autonomousdevelopmentplatformWorkspaces
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;50cebe4c-8021-4f07-bcb2-6c80622444a9&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;avs-privateclouds&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;50cebe4c-8021-4f07-bcb2-6c80622444a9&#39;</span>
+        ReferenceId = <span class="s">&#39;avs-privateclouds&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.avs/privateclouds&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $azureplaywrightserviceAccounts = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;2e3285f9-ae82-4f69-b83f-5b6f1ee69f3a&#39;</span>
         ReferenceId = <span class="s">&#39;azureplaywrightservice-accounts&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3603,41 +3634,60 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @azureplaywrightserviceAccounts
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9b6f89db-876b-4156-9f9b-f29dcf302ad2&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;azuresphere-catalogs&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;9b6f89db-876b-4156-9f9b-f29dcf302ad2&#39;</span>
+        ReferenceId = <span class="s">&#39;azuresphere-catalogs&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.azuresphere/catalogs&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;40f0d036-d73d-45a9-8c3d-f3f84d227193&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;batch-batchaccounts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;40f0d036-d73d-45a9-8c3d-f3f84d227193&#39;</span>
+        ReferenceId = <span class="s">&#39;batch-batchaccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.batch/batchaccounts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e97f20f4-8bf0-4a35-a319-38f4144228f5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;botservice-botservices&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;e97f20f4-8bf0-4a35-a319-38f4144228f5&#39;</span>
+        ReferenceId = <span class="s">&#39;botservice-botservices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.botservice/botservices&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d3e11828-02c8-40d2-a518-ad01508bb4d7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;cache-redis&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;d3e11828-02c8-40d2-a518-ad01508bb4d7&#39;</span>
+        ReferenceId = <span class="s">&#39;cache-redis&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.cache/redis&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $cacheRedisenterpriseDatabases = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;e76ef589-c7d6-42cf-a61a-13471f6f50cd&#39;</span>
         ReferenceId = <span class="s">&#39;cache-redisenterprise-databases&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3649,9 +3699,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @cacheRedisenterpriseDatabases
 
-    $cdnCdnwebapplicationfirewallpolicies = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;4d46b9c1-0a86-41bf-aaf2-74d0ebf8ce66&#39;</span>
         ReferenceId = <span class="s">&#39;cdn-cdnwebapplicationfirewallpolicies&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3663,33 +3712,47 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @cdnCdnwebapplicationfirewallpolicies
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9f4e810a-899e-4e5e-8174-abfcf15739a3&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;cdn-profiles&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;9f4e810a-899e-4e5e-8174-abfcf15739a3&#39;</span>
+        ReferenceId = <span class="s">&#39;cdn-profiles&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.cdn/profiles&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ee64264d-f9e3-4a0e-bbe2-db4319aeaf42&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;cdn-profiles-endpoints&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ee64264d-f9e3-4a0e-bbe2-db4319aeaf42&#39;</span>
+        ReferenceId = <span class="s">&#39;cdn-profiles-endpoints&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.cdn/profiles/endpoints&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1cd30d13-d34c-4cb8-8f9d-4692f7d40d97&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;chaos-experiments&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1cd30d13-d34c-4cb8-8f9d-4692f7d40d97&#39;</span>
+        ReferenceId = <span class="s">&#39;chaos-experiments&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.chaos/experiments&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $classicnetworkNetworksecuritygroups = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;6f7fa8b1-4456-4d4c-94c2-1f1651b18235&#39;</span>
         ReferenceId = <span class="s">&#39;classicnetwork-networksecuritygroups&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3701,17 +3764,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @classicnetworkNetworksecuritygroups
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b15247e4-f83b-48b2-b34e-8ea6148a0f34&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;cloudtest-hostedpools&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;b15247e4-f83b-48b2-b34e-8ea6148a0f34&#39;</span>
+        ReferenceId = <span class="s">&#39;cloudtest-hostedpools&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.cloudtest/hostedpools&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $codesigningCodesigningaccounts = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;42e5ad1f-57fd-49a7-b0e4-c7a7ae25ba3d&#39;</span>
         ReferenceId = <span class="s">&#39;codesigning-codesigningaccounts&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3723,17 +3790,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @codesigningCodesigningaccounts
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;14e81583-c89c-47db-af0d-f9ddddcccd9f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;cognitiveservices-accounts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;14e81583-c89c-47db-af0d-f9ddddcccd9f&#39;</span>
+        ReferenceId = <span class="s">&#39;cognitiveservices-accounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.cognitiveservices/accounts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $communicationCommunicationservices = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;b9c8d1de-593f-472f-b32a-7e2fe0c2374a&#39;</span>
         ReferenceId = <span class="s">&#39;communication-communicationservices&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3745,17 +3816,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @communicationCommunicationservices
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;2eb903dd-4881-4284-a31d-4bae3f053946&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;community-communitytrainings&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2eb903dd-4881-4284-a31d-4bae3f053946&#39;</span>
+        ReferenceId = <span class="s">&#39;community-communitytrainings&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.community/communitytrainings&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $confidentialledgerManagedccfs = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0eb11858-8d9f-4525-b9ab-cc5eab07d27a&#39;</span>
         ReferenceId = <span class="s">&#39;confidentialledger-managedccfs&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3767,9 +3842,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @confidentialledgerManagedccfs
 
-    $connectedcacheEnterprisemcccustomers = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;b70d4e3a-b1d5-4432-b058-7ea0a4c02a4e&#39;</span>
         ReferenceId = <span class="s">&#39;connectedcache-enterprisemcccustomers&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3781,17 +3855,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @connectedcacheEnterprisemcccustomers
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;18009236-18d3-48e3-bd21-4e7630153611&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;connectedcache-ispcustomers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;18009236-18d3-48e3-bd21-4e7630153611&#39;</span>
+        ReferenceId = <span class="s">&#39;connectedcache-ispcustomers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.connectedcache/ispcustomers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $containerinstanceContainergroups = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;c600af08-49ff-4f7a-b5c9-0686749387b7&#39;</span>
         ReferenceId = <span class="s">&#39;containerinstance-containergroups&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3803,17 +3881,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @containerinstanceContainergroups
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;106cd3bd-50a1-466c-869f-f9c2d310477b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;containerregistry-registries&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;106cd3bd-50a1-466c-869f-f9c2d310477b&#39;</span>
+        ReferenceId = <span class="s">&#39;containerregistry-registries&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.containerregistry/registries&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $d365customerinsightsInstances = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;4c67a1c0-8e77-4f4b-b572-5c11695aae2d&#39;</span>
         ReferenceId = <span class="s">&#39;d365customerinsights-instances&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3825,89 +3907,138 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @d365customerinsightsInstances
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a78631da-8506-4113-96f4-2805de193083&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;dashboard-grafana&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a78631da-8506-4113-96f4-2805de193083&#39;</span>
+        ReferenceId = <span class="s">&#39;dashboard-grafana&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.dashboard/grafana&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;50ca36f4-5306-4275-ad42-a40ca2805c77&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;databricks-workspaces&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;50ca36f4-5306-4275-ad42-a40ca2805c77&#39;</span>
+        ReferenceId = <span class="s">&#39;databricks-workspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.databricks/workspaces&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;271ccc7b-8334-48c5-b90b-edf37dfb2d00&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;datafactory-factories&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;271ccc7b-8334-48c5-b90b-edf37dfb2d00&#39;</span>
+        ReferenceId = <span class="s">&#39;datafactory-factories&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.datafactory/factories&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1bd3a451-9f38-43e5-aed3-bede117c3055&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;datalakeanalytics-accounts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1bd3a451-9f38-43e5-aed3-bede117c3055&#39;</span>
+        ReferenceId = <span class="s">&#39;datalakeanalytics-accounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.datalakeanalytics/accounts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a5385dba-3caf-43da-8804-c68174d315a7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;datalakestore-accounts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a5385dba-3caf-43da-8804-c68174d315a7&#39;</span>
+        ReferenceId = <span class="s">&#39;datalakestore-accounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.datalakestore/accounts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;60af09fa-d167-44da-9bfc-21a49546a7b5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;dataprotection-backupvaults&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;60af09fa-d167-44da-9bfc-21a49546a7b5&#39;</span>
+        ReferenceId = <span class="s">&#39;dataprotection-backupvaults&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.dataprotection/backupvaults&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;852877d5-b61d-4741-b649-85a324bb3fd4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;datashare-accounts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;852877d5-b61d-4741-b649-85a324bb3fd4&#39;</span>
+        ReferenceId = <span class="s">&#39;datashare-accounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.datashare/accounts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;de5d5895-642e-4d19-a14e-08a67b2dd152&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;dbformariadb-servers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;de5d5895-642e-4d19-a14e-08a67b2dd152&#39;</span>
+        ReferenceId = <span class="s">&#39;dbformariadb-servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.dbformariadb/servers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;95f9d29c-defd-4387-b73b-5cdb4a982bf0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;dbformysql-flexibleservers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;95f9d29c-defd-4387-b73b-5cdb4a982bf0&#39;</span>
+        ReferenceId = <span class="s">&#39;dbformysql-flexibleservers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.dbformysql/flexibleservers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;605dd1c9-db6f-496f-ba7f-841ea3e246e0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;dbformysql-servers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;605dd1c9-db6f-496f-ba7f-841ea3e246e0&#39;</span>
+        ReferenceId = <span class="s">&#39;dbformysql-servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.dbformysql/servers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $dbforpostgresqlFlexibleservers = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;499b7900-f44e-40ea-b8d3-2f3cf75f2ca4&#39;</span>
         ReferenceId = <span class="s">&#39;dbforpostgresql-flexibleservers&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3919,9 +4050,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @dbforpostgresqlFlexibleservers
 
-    $dbforpostgresqlServergroupsv2 = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a972fe34-7882-4476-87cf-eb9631785fb5&#39;</span>
         ReferenceId = <span class="s">&#39;dbforpostgresql-servergroupsv2&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3933,17 +4063,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @dbforpostgresqlServergroupsv2
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;69d4fcec-8426-426a-ad48-439fd3b14e9e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;dbforpostgresql-servers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;69d4fcec-8426-426a-ad48-439fd3b14e9e&#39;</span>
+        ReferenceId = <span class="s">&#39;dbforpostgresql-servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.dbforpostgresql/servers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $desktopvirtualizationApplicationgroups = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;6af023b1-4841-4b54-8f3d-69caa4e558cb&#39;</span>
         ReferenceId = <span class="s">&#39;desktopvirtualization-applicationgroups&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3955,9 +4089,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @desktopvirtualizationApplicationgroups
 
-    $desktopvirtualizationHostpools = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;f55ffc18-72c5-479c-a998-dc6806a6fa89&#39;</span>
         ReferenceId = <span class="s">&#39;desktopvirtualization-hostpools&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3969,9 +4102,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @desktopvirtualizationHostpools
 
-    $desktopvirtualizationScalingplans = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;e9e99d63-621a-4a33-8799-0fb53e43f162&#39;</span>
         ReferenceId = <span class="s">&#39;desktopvirtualization-scalingplans&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3983,9 +4115,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @desktopvirtualizationScalingplans
 
-    $desktopvirtualizationWorkspaces = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;e6acdfc4-25e3-4b36-9b0c-5c5743edd1b7&#39;</span>
         ReferenceId = <span class="s">&#39;desktopvirtualization-workspaces&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -3997,33 +4128,47 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @desktopvirtualizationWorkspaces
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a474a6be-35da-4c8a-ae97-f97d03bbd213&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;devcenter-devcenters&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a474a6be-35da-4c8a-ae97-f97d03bbd213&#39;</span>
+        ReferenceId = <span class="s">&#39;devcenter-devcenters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.devcenter/devcenters&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;94d707a8-ce27-4851-9ce2-07dfe96a095b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;devices-iothubs&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;94d707a8-ce27-4851-9ce2-07dfe96a095b&#39;</span>
+        ReferenceId = <span class="s">&#39;devices-iothubs&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.devices/iothubs&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3534c358-8a1c-4601-b6ff-43d378d65efa&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;devices-provisioningservices&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;3534c358-8a1c-4601-b6ff-43d378d65efa&#39;</span>
+        ReferenceId = <span class="s">&#39;devices-provisioningservices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.devices/provisioningservices&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $digitaltwinsDigitaltwinsinstances = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;1d98c506-1460-4424-9006-84210fa5214a&#39;</span>
         ReferenceId = <span class="s">&#39;digitaltwins-digitaltwinsinstances&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4035,81 +4180,125 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @digitaltwinsDigitaltwinsinstances
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0bb5a1fb-b1ad-45fd-880e-a590f2ec8d1c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;documentdb-cassandraclusters&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0bb5a1fb-b1ad-45fd-880e-a590f2ec8d1c&#39;</span>
+        ReferenceId = <span class="s">&#39;documentdb-cassandraclusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.documentdb/cassandraclusters&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0fcf2d91-8951-43be-9505-ab43dee2f580&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;documentdb-databaseaccounts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0fcf2d91-8951-43be-9505-ab43dee2f580&#39;</span>
+        ReferenceId = <span class="s">&#39;documentdb-databaseaccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.documentdb/databaseaccounts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;10e8c93c-658d-47e8-aa6f-ed60f329c060&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;documentdb-mongoclusters&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;10e8c93c-658d-47e8-aa6f-ed60f329c060&#39;</span>
+        ReferenceId = <span class="s">&#39;documentdb-mongoclusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.documentdb/mongoclusters&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;03a087c0-b49f-4440-9ae5-013703eccc8c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;eventgrid-domains&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;03a087c0-b49f-4440-9ae5-013703eccc8c&#39;</span>
+        ReferenceId = <span class="s">&#39;eventgrid-domains&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.eventgrid/domains&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f873a711-0322-4744-8322-7e62950fbec2&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;eventgrid-partnernamespaces&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f873a711-0322-4744-8322-7e62950fbec2&#39;</span>
+        ReferenceId = <span class="s">&#39;eventgrid-partnernamespaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.eventgrid/partnernamespaces&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5edd2580-3272-4509-b121-57054b4c70c4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;eventgrid-partnertopics&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5edd2580-3272-4509-b121-57054b4c70c4&#39;</span>
+        ReferenceId = <span class="s">&#39;eventgrid-partnertopics&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.eventgrid/partnertopics&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;22c8a30b-c5c1-4434-b837-2772543d3c3c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;eventgrid-systemtopics&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;22c8a30b-c5c1-4434-b837-2772543d3c3c&#39;</span>
+        ReferenceId = <span class="s">&#39;eventgrid-systemtopics&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.eventgrid/systemtopics&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;fcfe6bfa-dd36-40ef-ab2b-ed46f7d4abdb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;eventgrid-topics&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;fcfe6bfa-dd36-40ef-ab2b-ed46f7d4abdb&#39;</span>
+        ReferenceId = <span class="s">&#39;eventgrid-topics&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.eventgrid/topics&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e20f31d7-6b6d-4644-962a-ae513a85ab0b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;eventhub-namespaces&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;e20f31d7-6b6d-4644-962a-ae513a85ab0b&#39;</span>
+        ReferenceId = <span class="s">&#39;eventhub-namespaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.eventhub/namespaces&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $experimentationExperimentworkspaces = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;bb7bbee6-718c-4a71-a474-9f9f0e2a55e4&#39;</span>
         ReferenceId = <span class="s">&#39;experimentation-experimentworkspaces&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4121,17 +4310,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @experimentationExperimentworkspaces
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5e23caa9-3cea-4f5b-a181-ba6a3bdb91ef&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;healthcareapis-services&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5e23caa9-3cea-4f5b-a181-ba6a3bdb91ef&#39;</span>
+        ReferenceId = <span class="s">&#39;healthcareapis-services&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.healthcareapis/services&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $healthcareapisWorkspacesDicomservices = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;3ce7ba9e-058f-4ce9-b4d6-22e6c1238904&#39;</span>
         ReferenceId = <span class="s">&#39;healthcareapis-workspaces-dicomservices&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4143,9 +4336,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @healthcareapisWorkspacesDicomservices
 
-    $healthcareapisWorkspacesFhirservices = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;1888f765-327a-4a8d-9816-968b34ea8b78&#39;</span>
         ReferenceId = <span class="s">&#39;healthcareapis-workspaces-fhirservices&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4157,9 +4349,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @healthcareapisWorkspacesFhirservices
 
-    $healthcareapisWorkspacesIotconnectors = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;5798b390-1b02-47b7-88fb-90adf07e8d1b&#39;</span>
         ReferenceId = <span class="s">&#39;healthcareapis-workspaces-iotconnectors&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4171,81 +4362,125 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @healthcareapisWorkspacesIotconnectors
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;7806c8b4-afc9-4a35-b9a9-3707413df35e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;insights-autoscalesettings&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;7806c8b4-afc9-4a35-b9a9-3707413df35e&#39;</span>
+        ReferenceId = <span class="s">&#39;insights-autoscalesettings&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.insights/autoscalesettings&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;140ad507-70f0-43cb-a7cb-a8964341aefa&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;insights-components&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;140ad507-70f0-43cb-a7cb-a8964341aefa&#39;</span>
+        ReferenceId = <span class="s">&#39;insights-components&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.insights/components&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;824142d3-eccb-4b7c-8403-319610811237&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;insights-datacollectionrules&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;824142d3-eccb-4b7c-8403-319610811237&#39;</span>
+        ReferenceId = <span class="s">&#39;insights-datacollectionrules&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.insights/datacollectionrules&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5a6186f9-04a4-4320-b6ed-a1c3f2ebbc3b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;keyvault-managedhsms&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5a6186f9-04a4-4320-b6ed-a1c3f2ebbc3b&#39;</span>
+        ReferenceId = <span class="s">&#39;keyvault-managedhsms&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.keyvault/managedhsms&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;edf35972-ed56-4c2f-a4a1-65f0471ba702&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;keyvault-vaults&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;edf35972-ed56-4c2f-a4a1-65f0471ba702&#39;</span>
+        ReferenceId = <span class="s">&#39;keyvault-vaults&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.keyvault/vaults&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;2137dd9f-94ac-413f-93a8-d068966308c9&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;kusto-clusters&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2137dd9f-94ac-413f-93a8-d068966308c9&#39;</span>
+        ReferenceId = <span class="s">&#39;kusto-clusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.kusto/clusters&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1c5187ed-9863-4961-bb92-c72bc3883e24&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;loadtestservice-loadtests&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1c5187ed-9863-4961-bb92-c72bc3883e24&#39;</span>
+        ReferenceId = <span class="s">&#39;loadtestservice-loadtests&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.loadtestservice/loadtests&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;8464ded4-af15-4319-950f-a30400d35247&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;logic-integrationaccounts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;8464ded4-af15-4319-950f-a30400d35247&#39;</span>
+        ReferenceId = <span class="s">&#39;logic-integrationaccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.logic/integrationaccounts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f9431f54-4c78-47ef-aac9-2b37cbaeae75&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;logic-workflows&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f9431f54-4c78-47ef-aac9-2b37cbaeae75&#39;</span>
+        ReferenceId = <span class="s">&#39;logic-workflows&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.logic/workflows&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $machinelearningservicesRegistries = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;84d8a69f-788a-4025-ba96-f36406cc9ee5&#39;</span>
         ReferenceId = <span class="s">&#39;machinelearningservices-registries&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4257,9 +4492,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @machinelearningservicesRegistries
 
-    $machinelearningservicesWorkspaces = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a8de4d0a-d637-4684-b70e-6df73b74d117&#39;</span>
         ReferenceId = <span class="s">&#39;machinelearningservices-workspaces&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4271,9 +4505,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @machinelearningservicesWorkspaces
 
-    $machinelearningservicesWorkspacesOnlineendpoints = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;315c965f-c0d7-4397-86d3-c05a0981437a&#39;</span>
         ReferenceId = <span class="s">&#39;machinelearningservices-workspaces-onlineendpoints&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4285,9 +4518,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @machinelearningservicesWorkspacesOnlineendpoints
 
-    $managednetworkfabricNetworkdevices = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a511ca63-0a10-46e3-960b-bb6431e9e1a3&#39;</span>
         ReferenceId = <span class="s">&#39;managednetworkfabric-networkdevices&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4299,25 +4531,34 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @managednetworkfabricNetworkdevices
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0925a080-ab8d-44a1-a39c-61e184b4d8f9&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;media-mediaservices&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0925a080-ab8d-44a1-a39c-61e184b4d8f9&#39;</span>
+        ReferenceId = <span class="s">&#39;media-mediaservices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.media/mediaservices&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f08edf17-5de2-4966-8c62-a50a3f4368ff&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;media-videoanalyzers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f08edf17-5de2-4966-8c62-a50a3f4368ff&#39;</span>
+        ReferenceId = <span class="s">&#39;media-videoanalyzers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.media/videoanalyzers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $mediaMediaservicesLiveevents = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;17f18067-406f-49b2-84ce-d1eb66c3fc75&#39;</span>
         ReferenceId = <span class="s">&#39;media-mediaservices-liveevents&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4329,9 +4570,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @mediaMediaservicesLiveevents
 
-    $mediaMediaservicesStreamingendpoints = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;f48e8ce0-91bd-4d51-8aba-8990d942f999&#39;</span>
         ReferenceId = <span class="s">&#39;media-mediaservices-streamingendpoints&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4343,9 +4583,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @mediaMediaservicesStreamingendpoints
 
-    $netappNetappaccountsCapacitypoolsVolumes = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;20f21bc7-b0b8-4d57-83df-5a8a0912b934&#39;</span>
         ReferenceId = <span class="s">&#39;netapp-netappaccounts-capacitypools-volumes&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4357,73 +4596,112 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @netappNetappaccountsCapacitypoolsVolumes
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;887d1795-3d3d-4859-9ef4-9447392db2ea&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-applicationgateways&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;887d1795-3d3d-4859-9ef4-9447392db2ea&#39;</span>
+        ReferenceId = <span class="s">&#39;network-applicationgateways&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/applicationgateways&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;50bdafe5-c7b6-4812-af5f-75dc00561aed&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-azurefirewalls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;50bdafe5-c7b6-4812-af5f-75dc00561aed&#39;</span>
+        ReferenceId = <span class="s">&#39;network-azurefirewalls&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/azurefirewalls&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;be9259e2-a221-4411-84fd-dd22c6691653&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-bastionhosts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;be9259e2-a221-4411-84fd-dd22c6691653&#39;</span>
+        ReferenceId = <span class="s">&#39;network-bastionhosts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/bastionhosts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b79bf56e-c296-4829-afea-6ac9263e7687&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-dnsresolverpolicies&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;b79bf56e-c296-4829-afea-6ac9263e7687&#39;</span>
+        ReferenceId = <span class="s">&#39;network-dnsresolverpolicies&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/dnsresolverpolicies&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;2cb215be-a09b-4623-ac2f-dfc5012b1a5b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-expressroutecircuits&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2cb215be-a09b-4623-ac2f-dfc5012b1a5b&#39;</span>
+        ReferenceId = <span class="s">&#39;network-expressroutecircuits&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/expressroutecircuits&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d147ba9f-3e17-40b1-9c23-3bca478ba804&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-frontdoors&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;d147ba9f-3e17-40b1-9c23-3bca478ba804&#39;</span>
+        ReferenceId = <span class="s">&#39;network-frontdoors&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/frontdoors&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3ca36b5c-2f29-41a0-9b1d-80e2cdf2d947&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-loadbalancers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;3ca36b5c-2f29-41a0-9b1d-80e2cdf2d947&#39;</span>
+        ReferenceId = <span class="s">&#39;network-loadbalancers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/loadbalancers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;82333640-495e-4249-92bb-2a5e2d07b964&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-networkmanagers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;82333640-495e-4249-92bb-2a5e2d07b964&#39;</span>
+        ReferenceId = <span class="s">&#39;network-networkmanagers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/networkmanagers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $networkNetworkmanagersIpampools = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;28e2d787-b5f4-43cf-8cb7-11b54773d379&#39;</span>
         ReferenceId = <span class="s">&#39;network-networkmanagers-ipampools&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4435,9 +4713,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @networkNetworkmanagersIpampools
 
-    $networkNetworksecuritygroups = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0120ef84-66e7-4faf-aad8-14c36389697e&#39;</span>
         ReferenceId = <span class="s">&#39;network-networksecuritygroups&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4449,9 +4726,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @networkNetworksecuritygroups
 
-    $networkNetworksecurityperimeters = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;83089e56-9675-4bc8-ae7d-ca4547dc764b&#39;</span>
         ReferenceId = <span class="s">&#39;network-networksecurityperimeters&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4463,33 +4739,47 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @networkNetworksecurityperimeters
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;00ec9865-beb6-4cfd-82ed-bd8f50756acd&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-p2svpngateways&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;00ec9865-beb6-4cfd-82ed-bd8f50756acd&#39;</span>
+        ReferenceId = <span class="s">&#39;network-p2svpngateways&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/p2svpngateways&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;39aa567d-69c2-4cc0-aaa9-76c6d4006b14&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-publicipaddresses&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;39aa567d-69c2-4cc0-aaa9-76c6d4006b14&#39;</span>
+        ReferenceId = <span class="s">&#39;network-publicipaddresses&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/publicipaddresses&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a2361fd4-721d-4be2-9910-53be250b99ad&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-publicipprefixes&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a2361fd4-721d-4be2-9910-53be250b99ad&#39;</span>
+        ReferenceId = <span class="s">&#39;network-publicipprefixes&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/publicipprefixes&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $networkTrafficmanagerprofiles = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;14681907-c749-4d60-8eae-1038537fb8a3&#39;</span>
         ReferenceId = <span class="s">&#39;network-trafficmanagerprofiles&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4501,9 +4791,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @networkTrafficmanagerprofiles
 
-    $networkVirtualnetworkgateways = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;b4a9c220-1d62-4163-a17b-30db7d5b7278&#39;</span>
         ReferenceId = <span class="s">&#39;network-virtualnetworkgateways&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4515,25 +4804,34 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @networkVirtualnetworkgateways
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;8d0e693f-1b54-41d1-880e-199c3caed23f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-virtualnetworks&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;8d0e693f-1b54-41d1-880e-199c3caed23f&#39;</span>
+        ReferenceId = <span class="s">&#39;network-virtualnetworks&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/virtualnetworks&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e0f5ec01-8979-49bf-9fd7-2a4eff9fa8e0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;network-vpngateways&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;e0f5ec01-8979-49bf-9fd7-2a4eff9fa8e0&#39;</span>
+        ReferenceId = <span class="s">&#39;network-vpngateways&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.network/vpngateways&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $networkanalyticsDataproducts = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;aa78af66-1659-40aa-90b0-b35b616adbdc&#39;</span>
         ReferenceId = <span class="s">&#39;networkanalytics-dataproducts&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4545,9 +4843,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @networkanalyticsDataproducts
 
-    $networkcloudBaremetalmachines = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;e6421995-539a-4ce3-854b-1c88534396cf&#39;</span>
         ReferenceId = <span class="s">&#39;networkcloud-baremetalmachines&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4559,17 +4856,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @networkcloudBaremetalmachines
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b9d3f759-4cda-43cf-8f64-5b01aeb1c21a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;networkcloud-clusters&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;b9d3f759-4cda-43cf-8f64-5b01aeb1c21a&#39;</span>
+        ReferenceId = <span class="s">&#39;networkcloud-clusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.networkcloud/clusters&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $networkcloudStorageappliances = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;005380e0-1f5b-467a-8ae8-8519938627f9&#39;</span>
         ReferenceId = <span class="s">&#39;networkcloud-storageappliances&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4581,9 +4882,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @networkcloudStorageappliances
 
-    $networkfunctionAzuretrafficcollectors = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;50d96640-65c9-42de-b79a-95c1890c6ec8&#39;</span>
         ReferenceId = <span class="s">&#39;networkfunction-azuretrafficcollectors&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4595,17 +4895,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @networkfunctionAzuretrafficcollectors
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0983eb33-77d7-47e5-9fa7-879f8cea012e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;notificationhubs-namespaces&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0983eb33-77d7-47e5-9fa7-879f8cea012e&#39;</span>
+        ReferenceId = <span class="s">&#39;notificationhubs-namespaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.notificationhubs/namespaces&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $notificationhubsNamespacesNotificationhubs = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;ebd6e41f-c33e-4e16-9249-cee4c68e6e8c&#39;</span>
         ReferenceId = <span class="s">&#39;notificationhubs-namespaces-notificationhubs&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4617,9 +4921,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @notificationhubsNamespacesNotificationhubs
 
-    $openenergyplatformEnergyservices = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;3c25d50c-bd5a-4f98-a0de-2495e000cfa7&#39;</span>
         ReferenceId = <span class="s">&#39;openenergyplatform-energyservices&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4631,9 +4934,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @openenergyplatformEnergyservices
 
-    $operationalinsightsWorkspaces = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;fe85de62-a656-4b79-9d94-d95c89319bd9&#39;</span>
         ReferenceId = <span class="s">&#39;operationalinsights-workspaces&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4645,65 +4947,99 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @operationalinsightsWorkspaces
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;819c6fd1-432a-4516-a9cb-0c4462af610f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;powerbi-tenants-workspaces&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;819c6fd1-432a-4516-a9cb-0c4462af610f&#39;</span>
+        ReferenceId = <span class="s">&#39;powerbi-tenants-workspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.powerbi/tenants/workspaces&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;116caf13-2666-4a2e-afca-9a5f1e671b11&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;powerbidedicated-capacities&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;116caf13-2666-4a2e-afca-9a5f1e671b11&#39;</span>
+        ReferenceId = <span class="s">&#39;powerbidedicated-capacities&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.powerbidedicated/capacities&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;fc66c506-9397-485e-9451-acc1525f0070&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;purview-accounts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;fc66c506-9397-485e-9451-acc1525f0070&#39;</span>
+        ReferenceId = <span class="s">&#39;purview-accounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.purview/accounts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b678d84d-9723-4df0-a131-82c730231f1e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;recoveryservices-vaults&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;b678d84d-9723-4df0-a131-82c730231f1e&#39;</span>
+        ReferenceId = <span class="s">&#39;recoveryservices-vaults&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.recoveryservices/vaults&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;2853b2ac-3ce0-4e51-a1e3-086591e7028a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;relay-namespaces&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2853b2ac-3ce0-4e51-a1e3-086591e7028a&#39;</span>
+        ReferenceId = <span class="s">&#39;relay-namespaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.relay/namespaces&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;480ee186-7504-48ac-b64e-af38673aa2c6&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;search-searchservices&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;480ee186-7504-48ac-b64e-af38673aa2c6&#39;</span>
+        ReferenceId = <span class="s">&#39;search-searchservices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.search/searchservices&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3dd58519-427e-42a4-8ffc-e415a3c716f1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;servicebus-namespaces&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;3dd58519-427e-42a4-8ffc-e415a3c716f1&#39;</span>
+        ReferenceId = <span class="s">&#39;servicebus-namespaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.servicebus/namespaces&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $servicenetworkingTrafficcontrollers = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;116b1633-30d0-4e9a-a665-8aea3dc906c6&#39;</span>
         ReferenceId = <span class="s">&#39;servicenetworking-trafficcontrollers&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4715,33 +5051,47 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @servicenetworkingTrafficcontrollers
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0e0c742d-5031-4e65-bf96-1bee7cf55740&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;signalrservice-signalr&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0e0c742d-5031-4e65-bf96-1bee7cf55740&#39;</span>
+        ReferenceId = <span class="s">&#39;signalrservice-signalr&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.signalrservice/signalr&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;bf6af3d2-fbd5-458f-8a40-2556cf539b45&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;signalrservice-webpubsub&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;bf6af3d2-fbd5-458f-8a40-2556cf539b45&#39;</span>
+        ReferenceId = <span class="s">&#39;signalrservice-webpubsub&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.signalrservice/webpubsub&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;40654dcd-0b26-49d6-aeaf-d12d7c1e8c4d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;sql-managedinstances&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;40654dcd-0b26-49d6-aeaf-d12d7c1e8c4d&#39;</span>
+        ReferenceId = <span class="s">&#39;sql-managedinstances&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.sql/managedinstances&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $sqlManagedinstancesDatabases = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;bd0965d6-9544-406a-90b5-dc2d566670b8&#39;</span>
         ReferenceId = <span class="s">&#39;sql-managedinstances-databases&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4753,33 +5103,47 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @sqlManagedinstancesDatabases
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;8656d368-0643-4374-a63f-ae0ed4da1d9a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;sql-servers-databases&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;8656d368-0643-4374-a63f-ae0ed4da1d9a&#39;</span>
+        ReferenceId = <span class="s">&#39;sql-servers-databases&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.sql/servers/databases&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b14e31e2-22d0-48bb-907e-cfb3487e2120&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;storagecache-caches&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;b14e31e2-22d0-48bb-907e-cfb3487e2120&#39;</span>
+        ReferenceId = <span class="s">&#39;storagecache-caches&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.storagecache/caches&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;efa9bf93-28f9-4f05-8e8c-31b8875e9713&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;storagemover-storagemovers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;efa9bf93-28f9-4f05-8e8c-31b8875e9713&#39;</span>
+        ReferenceId = <span class="s">&#39;storagemover-storagemovers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.storagemover/storagemovers&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $streamanalyticsStreamingjobs = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;9529ceaf-8c7e-4149-bcb6-f38f63c5e4bd&#39;</span>
         ReferenceId = <span class="s">&#39;streamanalytics-streamingjobs&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4791,17 +5155,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @streamanalyticsStreamingjobs
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;96abcdc6-3c5a-4b0f-b031-9a4c1f36c9a6&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;synapse-workspaces&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;96abcdc6-3c5a-4b0f-b031-9a4c1f36c9a6&#39;</span>
+        ReferenceId = <span class="s">&#39;synapse-workspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.synapse/workspaces&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $synapseWorkspacesBigdatapools = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a6d488fc-3520-4ec8-9cf6-c5e78d677651&#39;</span>
         ReferenceId = <span class="s">&#39;synapse-workspaces-bigdatapools&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4813,9 +5181,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @synapseWorkspacesBigdatapools
 
-    $synapseWorkspacesKustopools = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;5a1fa110-16bc-49d0-a045-29a552b67cef&#39;</span>
         ReferenceId = <span class="s">&#39;synapse-workspaces-kustopools&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4827,9 +5194,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @synapseWorkspacesKustopools
 
-    $synapseWorkspacesScopepools = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;9dbcaaa7-0c1b-4861-81c2-d340661b4382&#39;</span>
         ReferenceId = <span class="s">&#39;synapse-workspaces-scopepools&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4841,17 +5207,21 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @synapseWorkspacesScopepools
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f7407db8-e40d-4efd-9fff-c61298e01fd5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;synapse-workspaces-sqlpools&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f7407db8-e40d-4efd-9fff-c61298e01fd5&#39;</span>
+        ReferenceId = <span class="s">&#39;synapse-workspaces-sqlpools&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.synapse/workspaces/sqlpools&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $timeseriesinsightsEnvironments = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;20017523-2fd1-49a8-a766-79cbc572b827&#39;</span>
         ReferenceId = <span class="s">&#39;timeseriesinsights-environments&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4863,9 +5233,8 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @timeseriesinsightsEnvironments
 
-    $timeseriesinsightsEnvironmentsEventsources = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;8963c37c-1113-4f1b-ae2e-3a5dd960a7f1&#39;</span>
         ReferenceId = <span class="s">&#39;timeseriesinsights-environments-eventsources&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4877,25 +5246,34 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @timeseriesinsightsEnvironmentsEventsources
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;2f6556cb-a2da-4130-a0dd-e5d05dccf9bb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;videoindexer-accounts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2f6556cb-a2da-4130-a0dd-e5d05dccf9bb&#39;</span>
+        ReferenceId = <span class="s">&#39;videoindexer-accounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.videoindexer/accounts&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;bfc6b185-2af1-4998-a32e-c0144792eeb2&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;web-hostingenvironments&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;bfc6b185-2af1-4998-a32e-c0144792eeb2&#39;</span>
+        ReferenceId = <span class="s">&#39;web-hostingenvironments&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                = (<span class="k">Arm</span> <span class="s">&#39;[if(contains(parameters(&#39;&#39;resourceTypeList&#39;&#39;),&#39;&#39;microsoft.web/hostingenvironments&#39;&#39;),parameters(&#39;&#39;effect&#39;&#39;),&#39;&#39;Disabled&#39;&#39;)]&#39;</span>)
             diagnosticSettingName = (<span class="k">Param</span> DiagnosticSettingName)
             categoryGroup         = <span class="s">&#39;allLogs&#39;</span>
             resourceLocation      = (<span class="k">Param</span> ResourceLocation)
             storageAccount        = (<span class="k">Param</span> StorageAccount)
-        })
+        }
+    }
 
-    $workloadsSapvirtualinstances = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;5164fdc7-cfcd-4bd8-a3e9-f4be93166cde&#39;</span>
         ReferenceId = <span class="s">&#39;workloads-sapvirtualinstances&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -4907,7 +5285,6 @@
             storageAccount        = (<span class="k">Param</span> StorageAccount)
         }
     }
-    <span class="k">PolicyDefinition</span> @workloadsSapvirtualinstances
 }</code></pre></div>
 </div>
 <h2>Members (139)</h2><ul class="members">
@@ -5056,7 +5433,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

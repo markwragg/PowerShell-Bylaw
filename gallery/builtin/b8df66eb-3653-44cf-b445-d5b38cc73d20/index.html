@@ -145,7 +145,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/b8df66eb-3653-44cf-b445-d5b38cc73d20&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;b8df66eb-3653-44cf-b445-d5b38cc73d20&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>b8df66eb-3653-44cf-b445-d5b38cc73d20.bylaw.ps1 &middot; 61 lines</span></div><pre><code># Converted from VNETInitiative.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>b8df66eb-3653-44cf-b445-d5b38cc73d20.bylaw.ps1 &middot; 81 lines</span></div><pre><code># Converted from VNETInitiative.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;b8df66eb-3653-44cf-b445-d5b38cc73d20&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -187,23 +187,43 @@
         Description = <span class="s">&#39;List of subscription IDs exempt from private endpoint external restrictions&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;918dcd3f-28e6-4fa5-8373-44919b46c98e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETAllowedServiceEndPoints&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;918dcd3f-28e6-4fa5-8373-44919b46c98e&#39;</span>
+        ReferenceId = <span class="s">&#39;VNETAllowedServiceEndPoints&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             allowedServiceTypes        = (<span class="k">Param</span> SvcEndpoints_allowedServiceTypes)
             subnetDelegationsToExclude = (<span class="k">Param</span> SvcEndpoints_subnetDelegationsToExclude)
-        })
-
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;7ecf8dcc-8f39-4225-9ff8-06a8e75d778b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETAllowedServiceDelegation&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        allowedServiceNames = (<span class="k">Param</span> SvcDelegations_allowedServiceNames)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9de54b0f-202f-41c3-8c4f-c27a89bc3b57&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETAllowedPeers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        allowedVnetPeers = (<span class="k">Param</span> AllowedVnetPeers)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;7ecf8dcc-8f39-4225-9ff8-06a8e75d778b&#39;</span>
+        ReferenceId = <span class="s">&#39;VNETAllowedServiceDelegation&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            allowedServiceNames = (<span class="k">Param</span> SvcDelegations_allowedServiceNames)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;9de54b0f-202f-41c3-8c4f-c27a89bc3b57&#39;</span>
+        ReferenceId = <span class="s">&#39;VNETAllowedPeers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            allowedVnetPeers = (<span class="k">Param</span> AllowedVnetPeers)
+        }
     }
 
     <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a6d35950-ad6c-46f8-994d-0d236eae0699&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETRequirePrivateSubnet&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ee59ea13-92cf-4d3f-acf4-009bf9702aab&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETRestrictInternalPe&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        exemptPeExternalSubIds = (<span class="k">Param</span> ExemptPeExternalSubIds)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ee59ea13-92cf-4d3f-acf4-009bf9702aab&#39;</span>
+        ReferenceId = <span class="s">&#39;VNETRestrictInternalPe&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            exemptPeExternalSubIds = (<span class="k">Param</span> ExemptPeExternalSubIds)
+        }
     }
 }</code></pre></div>
 </div>
@@ -219,7 +239,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

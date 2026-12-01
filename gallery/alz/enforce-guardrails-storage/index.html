@@ -510,7 +510,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Storage.bylaw.ps1 &middot; 332 lines</span></div><pre><code># Converted from Enforce-Guardrails-Storage.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Storage.bylaw.ps1 &middot; 334 lines</span></div><pre><code># Converted from Enforce-Guardrails-Storage.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-Storage&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -644,7 +644,7 @@
         Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
     }
 
-    $denyStorageCopyScope = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-CopyScope&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-CopyScope&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -653,9 +653,8 @@
             effect           = (<span class="k">Param</span> StorageAccountsCopyScope)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageCopyScope
 
-    $denyStorageServicesEncryption = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-ServicesEncryption&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-ServicesEncryption&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -663,9 +662,8 @@
             effect = (<span class="k">Param</span> StorageServicesEncryption)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageServicesEncryption
 
-    $denyStorageLocalUser = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-LocalUser&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-LocalUser&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -673,18 +671,16 @@
             effect = (<span class="k">Param</span> StorageLocalUser)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageLocalUser
 
-    $denyStorageSFTP = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-SFTP&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-SFTP&#39;</span>
         Parameters  = @{
             effect = (<span class="k">Param</span> StorageSftp)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageSFTP
 
-    $denyStorageNetworkAclsBypass = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-NetworkAclsBypass&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-NetworkAclsBypass&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -693,9 +689,8 @@
             effect               = (<span class="k">Param</span> StorageNetworkAclsBypass)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageNetworkAclsBypass
 
-    $denyStorageResourceAccessRulesTenantId = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-ResourceAccessRulesTenantId&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-ResourceAccessRulesTenantId&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -703,9 +698,8 @@
             effect = (<span class="k">Param</span> StorageResourceAccessRulesTenantId)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageResourceAccessRulesTenantId
 
-    $denyStorageResourceAccessRulesResourceId = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-ResourceAccessRulesResourceId&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-ResourceAccessRulesResourceId&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -713,9 +707,8 @@
             effect = (<span class="k">Param</span> StorageResourceAccessRulesResourceId)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageResourceAccessRulesResourceId
 
-    $denyStorageNetworkAclsVirtualNetworkRules = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-NetworkAclsVirtualNetworkRules&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-NetworkAclsVirtualNetworkRules&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -723,9 +716,8 @@
             effect = (<span class="k">Param</span> StorageNetworkAclsVirtualNetworkRules)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageNetworkAclsVirtualNetworkRules
 
-    $denyStorageContainerDeleteRetentionPolicy = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-ContainerDeleteRetentionPolicy&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-ContainerDeleteRetentionPolicy&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -734,9 +726,8 @@
             minContainerDeleteRetentionInDays = (<span class="k">Param</span> StorageMinContainerDeleteRetentionInDays)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageContainerDeleteRetentionPolicy
 
-    $denyStorageCorsRules = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-CorsRules&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-CorsRules&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -744,9 +735,8 @@
             effect = (<span class="k">Param</span> StorageCorsRules)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageCorsRules
 
-    $denyStorageAccountEncryption = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;bfecdea6-31c4-4045-ad42-71b9dc87247d&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-Account-Encryption&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -754,17 +744,26 @@
             effect = (<span class="k">Param</span> StorageAccountsDoubleEncryption)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageAccountEncryption
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;92a89a79-6c52-4a7e-a03f-61306fc49312&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Storage-Cross-Tenant&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> StorageAccountsCrossTenant)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;92a89a79-6c52-4a7e-a03f-61306fc49312&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Storage-Cross-Tenant&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> StorageAccountsCrossTenant)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Storage-Shared-Key&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> StorageAccountSharedKey)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Storage-Shared-Key&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> StorageAccountSharedKey)
+        }
     }
 
-    $denyStorageInfraEncryption = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;4733ea7b-a883-42fe-8cac-97454c2a9e4a&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-Infra-Encryption&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -772,13 +771,17 @@
             effect = (<span class="k">Param</span> StorageAccountsInfraEncryption)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageInfraEncryption
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;37e0d2fe-28a5-43d6-a273-67d37d1f5606&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Storage-Classic&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> StorageClassicToArm)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;37e0d2fe-28a5-43d6-a273-67d37d1f5606&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Storage-Classic&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> StorageClassicToArm)
+        }
     }
 
-    $dineStorageThreatProtection = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;361c2074-3595-4e5d-8cab-4f21dffc835c&#39;</span>
         ReferenceId = <span class="s">&#39;Dine-Storage-Threat-Protection&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -786,9 +789,8 @@
             effect = (<span class="k">Param</span> StorageThreatProtection)
         }
     }
-    <span class="k">PolicyDefinition</span> @dineStorageThreatProtection
 
-    $denyStorageRestrictNetworkRules = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;34c877ad-507e-4c82-993e-3452a6e0ad3c&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-Restrict-NetworkRules&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -796,13 +798,17 @@
             effect = (<span class="k">Param</span> StorageAccountRestrictNetworkRules)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageRestrictNetworkRules
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;2a1a9cdf-e04d-429a-8416-3bfb72a1b26f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Storage-NetworkRules&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> StorageAccountNetworkRules)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2a1a9cdf-e04d-429a-8416-3bfb72a1b26f&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Storage-NetworkRules&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> StorageAccountNetworkRules)
+        }
     }
 
-    $denyStorageAccountKeysExpire = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;044985bb-afe1-42cd-8a36-9d5d42424537&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Storage-Account-Keys-Expire&#39;</span>
         Version     = <span class="s">&#39;3.*.*&#39;</span>
@@ -810,9 +816,8 @@
             effect = (<span class="k">Param</span> StorageKeysExpiration)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyStorageAccountKeysExpire
 
-    $modifyStorageFileSyncPublicEndpoint = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0e07b2e9-6cd9-4c40-9ccb-52817b95133b&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Storage-FileSync-PublicEndpoint&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -820,9 +825,8 @@
             effect = (<span class="k">Param</span> ModifyStorageFileSyncPublicEndpoint)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyStorageFileSyncPublicEndpoint
 
-    $modifyBlobStorageAccountPublicEndpoint = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;13502221-8df0-4414-9937-de9c5c4e396b&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Blob-Storage-Account-PublicEndpoint&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -830,9 +834,8 @@
             effect = (<span class="k">Param</span> ModifyStorageAccountPublicEndpoint)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyBlobStorageAccountPublicEndpoint
 
-    $modifyStorageAccountPublicEndpoint = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a06d0189-92e8-4dba-b0c4-08d7669fce7d&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Storage-Account-PublicEndpoint&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -840,7 +843,6 @@
             effect = (<span class="k">Param</span> StorageAccountsModifyDisablePublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyStorageAccountPublicEndpoint
 }</code></pre></div>
 </div>
 <h2>Members (22)</h2><ul class="members">
@@ -872,7 +874,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

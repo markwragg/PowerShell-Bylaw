@@ -357,7 +357,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>1a30544f-d89d-42ee-9e74-7f8176772c3d.bylaw.ps1 &middot; 100 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>1a30544f-d89d-42ee-9e74-7f8176772c3d.bylaw.ps1 &middot; 105 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;1a30544f-d89d-42ee-9e74-7f8176772c3d&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -446,7 +446,11 @@
                 } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
             }
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/1a30544f-d89d-42ee-9e74-7f8176772c3d.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/1a30544f-d89d-42ee-9e74-7f8176772c3d.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;eastus&#39;</span>
+            Parameters   = [ordered]@{
                 activityLogAlertName                  = (<span class="k">Arm</span> <span class="s">&#39;[trim(parameters(&#39;&#39;activityLogAlertName&#39;&#39;))]&#39;</span>)
                 actionGroupResourceId                 = (<span class="k">Arm</span> <span class="s">&#39;[trim(parameters(&#39;&#39;actionGroupResourceId&#39;&#39;))]&#39;</span>)
                 activityLogCategory                   = (<span class="k">Param</span> ActivityLogCategory)
@@ -454,7 +458,8 @@
                 appendSubscriptionNameAsPrefix        = (<span class="k">Param</span> AppendSubscriptionNameAsPrefix)
                 activityLogAlertResourceGroupName     = (<span class="k">Param</span> ActivityLogAlertResourceGroupName)
                 activityLogAlertResourceGroupLocation = (<span class="k">Param</span> ActivityLogAlertResourceGroupLocation)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -464,7 +469,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

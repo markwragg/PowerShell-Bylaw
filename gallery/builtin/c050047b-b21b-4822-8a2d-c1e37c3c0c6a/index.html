@@ -397,7 +397,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c050047b-b21b-4822-8a2d-c1e37c3c0c6a&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;c050047b-b21b-4822-8a2d-c1e37c3c0c6a&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>c050047b-b21b-4822-8a2d-c1e37c3c0c6a.bylaw.ps1 &middot; 128 lines</span></div><pre><code># Converted from Deploy-GitOps-to-Kubernetes-cluster-SSH-secrets_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c050047b-b21b-4822-8a2d-c1e37c3c0c6a.bylaw.ps1 &middot; 132 lines</span></div><pre><code># Converted from Deploy-GitOps-to-Kubernetes-cluster-SSH-secrets_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;c050047b-b21b-4822-8a2d-c1e37c3c0c6a&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -506,7 +506,10 @@
                 }
             }
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/c050047b-b21b-4822-8a2d-c1e37c3c0c6a.json&#39;</span> <span class="p">-Scope</span> ResourceGroup <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/c050047b-b21b-4822-8a2d-c1e37c3c0c6a.json&#39;</span>
+            Scope        = <span class="s">&#39;ResourceGroup&#39;</span>
+            Parameters   = [ordered]@{
                 clusterLocation           = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
                 clusterName               = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
                 configurationResourceName = (<span class="k">Param</span> ConfigurationResourceName)
@@ -522,7 +525,8 @@
                 sshKnownHostsContents     = (<span class="k">Param</span> SshKnownHostsContents)
                 sshPrivateKey             = (<span class="k">KeyVaultSecret</span> <span class="p">-VaultId</span> (<span class="k">Param</span> KeyVaultResourceId) <span class="p">-SecretName</span> (<span class="k">Param</span> SshPrivateKeyKeyVaultSecretName))
                 clusterResourceType       = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;type&#39;&#39;)]&#39;</span>)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -532,7 +536,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

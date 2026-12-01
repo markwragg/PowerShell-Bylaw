@@ -136,7 +136,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/bebfcba2-e789-4da6-9043-726ef3a00d02&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;bebfcba2-e789-4da6-9043-726ef3a00d02&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>bebfcba2-e789-4da6-9043-726ef3a00d02.bylaw.ps1 &middot; 68 lines</span></div><pre><code># Converted from EnforceDataResidency.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>bebfcba2-e789-4da6-9043-726ef3a00d02.bylaw.ps1 &middot; 75 lines</span></div><pre><code># Converted from EnforceDataResidency.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;bebfcba2-e789-4da6-9043-726ef3a00d02&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -162,12 +162,17 @@
         Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e56962a6-4747-49cd-b67b-bf8b01975c4c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;allowedLocations&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;e56962a6-4747-49cd-b67b-bf8b01975c4c&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedLocations&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                 = (<span class="k">Param</span> Effect)
             listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
-        })
+        }
+    }
 
-    $allowedLocationsResourceGroups = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;e765b5de-1225-4ba3-bd56-1ac6695af988&#39;</span>
         ReferenceId = <span class="s">&#39;allowedLocationsResourceGroups&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -176,9 +181,8 @@
             listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedLocationsResourceGroups
 
-    $allowedLocationsCommunicationsServices = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;93c45b74-42a1-4967-b25d-82c4dc630921&#39;</span>
         ReferenceId = <span class="s">&#39;allowedLocationsCommunicationsServices&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -187,14 +191,18 @@
             allowedDataLocations = (<span class="k">Param</span> ListOfAllowedLocations)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedLocationsCommunicationsServices
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c707daa0-b93b-454d-9e1e-8ac59866316c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;allowedLocationsMaps&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;c707daa0-b93b-454d-9e1e-8ac59866316c&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedLocationsMaps&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect                 = (<span class="k">Param</span> Effect)
             listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
-        })
+        }
+    }
 
-    $storageAccountCrossTenantReplication = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;92a89a79-6c52-4a7e-a03f-61306fc49312&#39;</span>
         ReferenceId = <span class="s">&#39;storageAccountCrossTenantReplication&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -202,7 +210,6 @@
             effect = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @storageAccountCrossTenantReplication
 }</code></pre></div>
 </div>
 <h2>Members (5)</h2><ul class="members">
@@ -217,7 +224,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -322,7 +322,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-MachineLearning.bylaw.ps1 &middot; 174 lines</span></div><pre><code># Converted from Enforce-Guardrails-MachineLearning.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-MachineLearning.bylaw.ps1 &middot; 208 lines</span></div><pre><code># Converted from Enforce-Guardrails-MachineLearning.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-MachineLearning&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -404,19 +404,34 @@
         Default       = <span class="s">&#39;Audit&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f110a506-2dcb-422e-bcea-d533fc8c35e2&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-ML-Outdated-Os&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effects = (<span class="k">Param</span> MlOutdatedOS)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f110a506-2dcb-422e-bcea-d533fc8c35e2&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-ML-Outdated-Os&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effects = (<span class="k">Param</span> MlOutdatedOS)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e96a9a5f-07ca-471b-9bc5-6a0f33cbd68f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-ML-Local-Auth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> MlLocalAuth)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;e96a9a5f-07ca-471b-9bc5-6a0f33cbd68f&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-ML-Local-Auth&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> MlLocalAuth)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a6f9a2d0-cff7-4855-83ad-4cd750666512&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Modify-ML-Local-Auth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> MlModifyLocalAuth)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a6f9a2d0-cff7-4855-83ad-4cd750666512&#39;</span>
+        ReferenceId = <span class="s">&#39;Modify-ML-Local-Auth&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> MlModifyLocalAuth)
+        }
     }
 
-    $denyMLUserAssignedIdentity = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;5f0c7d88-c7de-45b8-ac49-db49e72eaa78&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-ML-User-Assigned-Identity&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -424,9 +439,8 @@
             effect = (<span class="k">Param</span> MlUserAssignedIdentity)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyMLUserAssignedIdentity
 
-    $modifyMLPublicNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a10ee784-7409-4941-b091-663697637c0f&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-ML-Public-Network-Access&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -434,29 +448,53 @@
             effect = (<span class="k">Param</span> MlModifyPublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifyMLPublicNetworkAccess
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;679ddf89-ab8f-48a5-9029-e76054077449&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-ML-Idle-Shutdown&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> MlIdleShutdown)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;679ddf89-ab8f-48a5-9029-e76054077449&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-ML-Idle-Shutdown&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> MlIdleShutdown)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;7804b5c7-01dc-4723-969b-ae300cc07ff1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Audit-ML-Virtual-Network&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> MlVirtualNetwork)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;7804b5c7-01dc-4723-969b-ae300cc07ff1&#39;</span>
+        ReferenceId = <span class="s">&#39;Audit-ML-Virtual-Network&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> MlVirtualNetwork)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e413671a-dd10-4cc1-a943-45b598596cb7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-ML-Legacy-Mode&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> MlLegacyMode)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;e413671a-dd10-4cc1-a943-45b598596cb7&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-ML-Legacy-Mode&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> MlLegacyMode)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;45e05259-1eb5-4f70-9574-baf73e9d219b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Audit-ML-Private-Link&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> MlPrivateLink)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;45e05259-1eb5-4f70-9574-baf73e9d219b&#39;</span>
+        ReferenceId = <span class="s">&#39;Audit-ML-Private-Link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> MlPrivateLink)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;afe0c3be-ba3b-4544-ba52-0c99672a8ad6&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Aine-ML-Resource-Logs&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> MlResourceLogs)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;afe0c3be-ba3b-4544-ba52-0c99672a8ad6&#39;</span>
+        ReferenceId = <span class="s">&#39;Aine-ML-Resource-Logs&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> MlResourceLogs)
+        }
     }
 
-    $denyMLAllowedRegistryDeploy = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;19539b54-c61e-4196-9a38-67598701be90&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-ML-Allowed-Registry-Deploy&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -464,9 +502,8 @@
             effect = (<span class="k">Param</span> MlAllowedRegistryDeploy)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyMLAllowedRegistryDeploy
 
-    $denyMLAllowedModule = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;53c70b02-63dd-11ea-bc55-0242ac130003&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-ML-Allowed-Module&#39;</span>
         Version     = <span class="s">&#39;6.*.*-preview&#39;</span>
@@ -474,9 +511,8 @@
             effect = (<span class="k">Param</span> MlAllowedModule)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyMLAllowedModule
 
-    $denyMLAllowedPython = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;77eeea86-7e81-4a7d-9067-de844d096752&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-ML-Allowed-Python&#39;</span>
         Version     = <span class="s">&#39;5.*.*-preview&#39;</span>
@@ -484,9 +520,8 @@
             effect = (<span class="k">Param</span> MlAllowedPython)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyMLAllowedPython
 
-    $denyMLAllowedRegistries = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;5853517a-63de-11ea-bc55-0242ac130003&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-ML-Allowed-Registries&#39;</span>
         Version     = <span class="s">&#39;6.*.*-preview&#39;</span>
@@ -494,7 +529,6 @@
             effect = (<span class="k">Param</span> MlAllowedRegistries)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyMLAllowedRegistries
 }</code></pre></div>
 </div>
 <h2>Members (14)</h2><ul class="members">
@@ -518,7 +552,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

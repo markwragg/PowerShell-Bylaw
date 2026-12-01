@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
 <h1>Azure Monitor should collect activity logs from all regions</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 2.0.0</span></p>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 2.0.0</span></p>
 <div class="description"><p>This policy audits the Azure Monitor log profile which does not export activities from all Azure supported regions including global.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3050: The compiled rule has 44 field count expressions on &#39;microsoft.insights/logprofiles/locations[*]&#39;; Azure allows at most 5 per array. Combine the Each blocks for this array.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ActivityLog_CaptureAllRegions.json &middot; 312 lines</span></div><pre><code>{
@@ -343,13 +341,84 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/41388f1c-2db0-4c25-95b2-35d7f5ccbfa9&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;41388f1c-2db0-4c25-95b2-35d7f5ccbfa9&quot;</span>
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>41388f1c-2db0-4c25-95b2-35d7f5ccbfa9.bylaw.ps1 &middot; 71 lines</span></div><pre><code># Converted from ActivityLog_CaptureAllRegions.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;41388f1c-2db0-4c25-95b2-35d7f5ccbfa9&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Azure Monitor should collect activity logs from all regions&#39;</span>
+        Description   = <span class="s">&#39;This policy audits the Azure Monitor log profile which does not export activities from all Azure supported regions including global.&#39;</span>
+        Version       = <span class="s">&#39;2.0.0&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.0.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.Insights/logProfiles&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;locations is as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;australiacentral&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;australiacentral2&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;australiaeast&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;australiasoutheast&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;brazilsouth&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;brazilsoutheast&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;canadacentral&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;canadaeast&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;centralindia&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;centralus&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;eastasia&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;eastus&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;eastus2&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;francecentral&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;francesouth&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;germanynorth&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;germanywestcentral&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;japaneast&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;japanwest&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;jioindiawest&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;koreacentral&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;koreasouth&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;northcentralus&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;northeurope&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;norwayeast&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;norwaywest&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;southafricanorth&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;southafricawest&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;southcentralus&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;southeastasia&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;southindia&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;switzerlandnorth&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;switzerlandwest&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;uaecentral&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;uaenorth&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;uksouth&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;ukwest&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;westcentralus&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;westeurope&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;westindia&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;westus&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;westus2&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;westus3&quot; } }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/logProfiles/locations[*]&quot;, &quot;notEquals&quot;: &quot;global&quot; } }&#39;</span>
+        }
+    }
+}</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Monitoring/ActivityLog_CaptureAllRegions.json">built-in-policies/policyDefinitions/Monitoring/ActivityLog_CaptureAllRegions.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

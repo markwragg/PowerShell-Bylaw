@@ -544,7 +544,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/27ac9ca0-9bc7-4f82-be36-a9023a132e01&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;27ac9ca0-9bc7-4f82-be36-a9023a132e01&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>27ac9ca0-9bc7-4f82-be36-a9023a132e01.bylaw.ps1 &middot; 219 lines</span></div><pre><code># Converted from MDC_All_Plans_Batch_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>27ac9ca0-9bc7-4f82-be36-a9023a132e01.bylaw.ps1 &middot; 224 lines</span></div><pre><code># Converted from MDC_All_Plans_Batch_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;27ac9ca0-9bc7-4f82-be36-a9023a132e01&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -746,7 +746,11 @@
                 }
             } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[add(add(add(add(add(add(add(add(add(add(add(add(if(parameters(&#39;&#39;enableCloudPosture&#39;&#39;),1,0),if(parameters(&#39;&#39;enableContainers&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableAi&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableStorageAccounts&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableVirtualMachines&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableSqlServerVirtualMachines&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableAppServices&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableSqlServers&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableKeyVaults&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableArm&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableOpenSourceRelationalDatabases&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableCosmosDbs&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableApi&#39;&#39;),1,0))]&#39;</span>)
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/27ac9ca0-9bc7-4f82-be36-a9023a132e01.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/27ac9ca0-9bc7-4f82-be36-a9023a132e01.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;westeurope&#39;</span>
+            Parameters   = [ordered]@{
                 enableCloudPosture                  = (<span class="k">Param</span> EnableCloudPosture)
                 enableContainers                    = (<span class="k">Param</span> EnableContainers)
                 enableAi                            = (<span class="k">Param</span> EnableAi)
@@ -760,7 +764,8 @@
                 enableOpenSourceRelationalDatabases = (<span class="k">Param</span> EnableOpenSourceRelationalDatabases)
                 enableCosmosDbs                     = (<span class="k">Param</span> EnableCosmosDbs)
                 enableApi                           = (<span class="k">Param</span> EnableApi)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -770,7 +775,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

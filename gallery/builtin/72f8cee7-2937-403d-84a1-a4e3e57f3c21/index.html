@@ -313,7 +313,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/72f8cee7-2937-403d-84a1-a4e3e57f3c21&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;72f8cee7-2937-403d-84a1-a4e3e57f3c21&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>72f8cee7-2937-403d-84a1-a4e3e57f3c21.bylaw.ps1 &middot; 85 lines</span></div><pre><code># Converted from ASC_Azure_Defender_CSPM_Full_Features_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>72f8cee7-2937-403d-84a1-a4e3e57f3c21.bylaw.ps1 &middot; 90 lines</span></div><pre><code># Converted from ASC_Azure_Defender_CSPM_Full_Features_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;72f8cee7-2937-403d-84a1-a4e3e57f3c21&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -389,13 +389,18 @@
                 <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> IsEntraPermissionsManagementEnabled)
             } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/72f8cee7-2937-403d-84a1-a4e3e57f3c21.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/72f8cee7-2937-403d-84a1-a4e3e57f3c21.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;westeurope&#39;</span>
+            Parameters   = [ordered]@{
                 isSensitiveDataDiscoveryEnabled                      = (<span class="k">Param</span> IsSensitiveDataDiscoveryEnabled)
                 isContainerRegistriesVulnerabilityAssessmentsEnabled = (<span class="k">Param</span> IsContainerRegistriesVulnerabilityAssessmentsEnabled)
                 isAgentlessDiscoveryForKubernetesEnabled             = (<span class="k">Param</span> IsAgentlessDiscoveryForKubernetesEnabled)
                 isAgentlessVmScanningEnabled                         = (<span class="k">Param</span> IsAgentlessVmScanningEnabled)
                 isEntraPermissionsManagementEnabled                  = (<span class="k">Param</span> IsEntraPermissionsManagementEnabled)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -405,7 +410,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

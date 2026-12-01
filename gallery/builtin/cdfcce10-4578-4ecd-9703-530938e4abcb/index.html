@@ -662,7 +662,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cdfcce10-4578-4ecd-9703-530938e4abcb&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;cdfcce10-4578-4ecd-9703-530938e4abcb&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>cdfcce10-4578-4ecd-9703-530938e4abcb.bylaw.ps1 &middot; 151 lines</span></div><pre><code># Converted from ASC_ExportToEventHubASCAlertsAndRecommendations_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>cdfcce10-4578-4ecd-9703-530938e4abcb.bylaw.ps1 &middot; 156 lines</span></div><pre><code># Converted from ASC_ExportToEventHubASCAlertsAndRecommendations_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;cdfcce10-4578-4ecd-9703-530938e4abcb&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -798,7 +798,11 @@
                 } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
             } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ExportedDataTypes <span class="p">-Length</span>)
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/cdfcce10-4578-4ecd-9703-530938e4abcb.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/cdfcce10-4578-4ecd-9703-530938e4abcb.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;westeurope&#39;</span>
+            Parameters   = [ordered]@{
                 resourceGroupName                  = (<span class="k">Param</span> ResourceGroupName)
                 resourceGroupLocation              = (<span class="k">Param</span> ResourceGroupLocation)
                 createResourceGroup                = (<span class="k">Param</span> CreateResourceGroup)
@@ -810,7 +814,8 @@
                 alertSeverities                    = (<span class="k">Param</span> AlertSeverities)
                 regulatoryComplianceStandardsNames = (<span class="k">Param</span> RegulatoryComplianceStandardsNames)
                 eventHubDetails                    = (<span class="k">Param</span> EventHubDetails)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -820,7 +825,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

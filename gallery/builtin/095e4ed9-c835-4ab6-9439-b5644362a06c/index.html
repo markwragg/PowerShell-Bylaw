@@ -196,7 +196,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/095e4ed9-c835-4ab6-9439-b5644362a06c&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;095e4ed9-c835-4ab6-9439-b5644362a06c&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>095e4ed9-c835-4ab6-9439-b5644362a06c.bylaw.ps1 &middot; 100 lines</span></div><pre><code># Converted from WindowsPasswordSettingsAINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>095e4ed9-c835-4ab6-9439-b5644362a06c.bylaw.ps1 &middot; 133 lines</span></div><pre><code># Converted from WindowsPasswordSettingsAINE.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;095e4ed9-c835-4ab6-9439-b5644362a06c&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -244,17 +244,27 @@
         JsonName    = <span class="s">&#39;MinimumPasswordLength&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;4ceb8dc2-559c-478b-a15b-733fbf1e3738&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_MaximumPasswordAge&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;4ceb8dc2-559c-478b-a15b-733fbf1e3738&#39;</span>
+        ReferenceId = <span class="s">&#39;AINE_MaximumPasswordAge&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
             IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
             MaximumPasswordAge = (<span class="k">Param</span> MaximumPasswordAge)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;237b38db-ca4d-4259-9e47-7882441ca2c0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_MinimumPasswordAge&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;237b38db-ca4d-4259-9e47-7882441ca2c0&#39;</span>
+        ReferenceId = <span class="s">&#39;AINE_MinimumPasswordAge&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
             IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
             MinimumPasswordAge = (<span class="k">Param</span> MinimumPasswordAge)
-        })
+        }
+    }
 
-    $aINEPasswordMustMeetComplexityRequirements = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;bf16e0bb-31e1-4646-8202-60a235cc7e74&#39;</span>
         ReferenceId = <span class="s">&#39;AINE_PasswordMustMeetComplexityRequirements&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -262,9 +272,8 @@
             IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
         }
     }
-    <span class="k">PolicyDefinition</span> @aINEPasswordMustMeetComplexityRequirements
 
-    $aINEStorePasswordsUsingReversibleEncryption = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;da0f98fe-a24b-4ad5-af69-bd0400233661&#39;</span>
         ReferenceId = <span class="s">&#39;AINE_StorePasswordsUsingReversibleEncryption&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -272,28 +281,52 @@
             IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
         }
     }
-    <span class="k">PolicyDefinition</span> @aINEStorePasswordsUsingReversibleEncryption
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5b054a0d-39e2-4d53-bea3-9734cad2c69b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_EnforcePasswordHistory&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5b054a0d-39e2-4d53-bea3-9734cad2c69b&#39;</span>
+        ReferenceId = <span class="s">&#39;AINE_EnforcePasswordHistory&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
             IncludeArcMachines     = (<span class="k">Param</span> IncludeArcMachines)
             EnforcePasswordHistory = (<span class="k">Param</span> EnforcePasswordHistory)
-        })
+        }
+    }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a2d0e922-65d0-40c4-8f87-ea6da2d307a2&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_MinimumPasswordLength&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a2d0e922-65d0-40c4-8f87-ea6da2d307a2&#39;</span>
+        ReferenceId = <span class="s">&#39;AINE_MinimumPasswordLength&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
             IncludeArcMachines    = (<span class="k">Param</span> IncludeArcMachines)
             MinimumPasswordLength = (<span class="k">Param</span> MinimumPasswordLength)
-        })
-
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ea53dbee-c6c9-4f0e-9f9e-de0039b78023&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_PasswordPolicy_msid110&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e6955644-301c-44b5-a4c4-528577de6861&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_PasswordPolicy_msid121&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ea53dbee-c6c9-4f0e-9f9e-de0039b78023&#39;</span>
+        ReferenceId = <span class="s">&#39;AINE_PasswordPolicy_msid110&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f6ec09a3-78bf-4f8f-99dc-6c77182d0f99&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_PasswordPolicy_msid232&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;e6955644-301c-44b5-a4c4-528577de6861&#39;</span>
+        ReferenceId = <span class="s">&#39;AINE_PasswordPolicy_msid121&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f6ec09a3-78bf-4f8f-99dc-6c77182d0f99&#39;</span>
+        ReferenceId = <span class="s">&#39;AINE_PasswordPolicy_msid232&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+        }
     }
 }</code></pre></div>
 </div>
@@ -313,7 +346,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -159,7 +159,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-SQL.bylaw.ps1 &middot; 70 lines</span></div><pre><code># Converted from Enforce-Guardrails-SQL.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-SQL.bylaw.ps1 &middot; 88 lines</span></div><pre><code># Converted from Enforce-Guardrails-SQL.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-SQL&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -191,23 +191,43 @@
         Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c5a62eb0-c65a-4220-8a4d-f70dd4ca95dd&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-Sql-Managed-Defender&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SqlManagedDefender)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;c5a62eb0-c65a-4220-8a4d-f70dd4ca95dd&#39;</span>
+        ReferenceId = <span class="s">&#39;Dine-Sql-Managed-Defender&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlManagedDefender)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;abda6d70-9778-44e7-84a8-06713e6db027&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Sql-Aad-Only&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SqlAadOnly)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;abda6d70-9778-44e7-84a8-06713e6db027&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Sql-Aad-Only&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlAadOnly)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b3a22bc9-66de-45fb-98fa-00f5df42f41a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Sql-Entra-Required&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SqlAadOnly)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;b3a22bc9-66de-45fb-98fa-00f5df42f41a&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Sql-Entra-Required&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlAadOnly)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;78215662-041e-49ed-a9dd-5385911b3a1f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Sql-Managed-Aad-Only&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SqlManagedAadOnly)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;78215662-041e-49ed-a9dd-5385911b3a1f&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Sql-Managed-Aad-Only&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlManagedAadOnly)
+        }
     }
 
-    $denySqlManagedEntraRequired = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0c28c3fb-c244-42d5-a9bf-f35f2999577b&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-Sql-Managed-Entra-Required&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -215,11 +235,10 @@
             effect = (<span class="k">Param</span> SqlManagedAadOnly)
         }
     }
-    <span class="k">PolicyDefinition</span> @denySqlManagedEntraRequired
 
     <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;6134c3db-786f-471e-87bc-8f479dc890f6&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-Sql-Adv-Data&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
 
-    $modifySqlPublicNetworkAccess = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;28b0b1e5-17ba-4963-a7a4-5a1ab4400a0b&#39;</span>
         ReferenceId = <span class="s">&#39;Modify-Sql-PublicNetworkAccess&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -227,7 +246,6 @@
             effect = (<span class="k">Param</span> ModifySqlPublicNetworkAccess)
         }
     }
-    <span class="k">PolicyDefinition</span> @modifySqlPublicNetworkAccess
 }</code></pre></div>
 </div>
 <h2>Members (7)</h2><ul class="members">
@@ -244,7 +262,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

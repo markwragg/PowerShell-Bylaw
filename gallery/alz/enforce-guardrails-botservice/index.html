@@ -137,7 +137,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-BotService.bylaw.ps1 &middot; 60 lines</span></div><pre><code># Converted from Enforce-Guardrails-BotService.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-BotService.bylaw.ps1 &middot; 68 lines</span></div><pre><code># Converted from Enforce-Guardrails-BotService.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-BotService&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -169,11 +169,16 @@
         Default       = <span class="s">&#39;Deny&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;6164527b-e1ee-4882-8673-572f425f5e0a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-BotService-Valid-Uri&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> BotServiceValidUri)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6164527b-e1ee-4882-8673-572f425f5e0a&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-BotService-Valid-Uri&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> BotServiceValidUri)
+        }
     }
 
-    $denyBotServiceIsolatedMode = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;52152f42-0dda-40d9-976e-abb1acdd611e&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-BotService-Isolated-Mode&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -181,13 +186,17 @@
             effect = (<span class="k">Param</span> BotServiceIsolatedMode)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyBotServiceIsolatedMode
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ffea632e-4e3a-4424-bf78-10e179bb2e1a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-BotService-Local-Auth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> BotServiceLocalAuth)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ffea632e-4e3a-4424-bf78-10e179bb2e1a&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-BotService-Local-Auth&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> BotServiceLocalAuth)
+        }
     }
 
-    $auditBotServicePrivateLink = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;ad5621d6-a877-4407-aa93-a950b428315e&#39;</span>
         ReferenceId = <span class="s">&#39;Audit-BotService-Private-Link&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -195,7 +204,6 @@
             effect = (<span class="k">Param</span> BotServicePrivateLink)
         }
     }
-    <span class="k">PolicyDefinition</span> @auditBotServicePrivateLink
 }</code></pre></div>
 </div>
 <h2>Members (4)</h2><ul class="members">
@@ -209,7 +217,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

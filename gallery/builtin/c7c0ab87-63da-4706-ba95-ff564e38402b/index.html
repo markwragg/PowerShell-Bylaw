@@ -408,7 +408,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/c7c0ab87-63da-4706-ba95-ff564e38402b&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;c7c0ab87-63da-4706-ba95-ff564e38402b&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>c7c0ab87-63da-4706-ba95-ff564e38402b.bylaw.ps1 &middot; 241 lines</span></div><pre><code># Converted from EnforceEncryptionInTransitHTTPS.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c7c0ab87-63da-4706-ba95-ff564e38402b.bylaw.ps1 &middot; 288 lines</span></div><pre><code># Converted from EnforceEncryptionInTransitHTTPS.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;c7c0ab87-63da-4706-ba95-ff564e38402b&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -520,7 +520,7 @@
         }
     }
 
-    $secureTransferInStorageAccounts = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;404c3081-a854-4457-ae30-26a93ef643f9&#39;</span>
         ReferenceId = <span class="s">&#39;secureTransferInStorageAccounts&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -528,9 +528,8 @@
             effect = (<span class="k">Param</span> Effect_deny)
         }
     }
-    <span class="k">PolicyDefinition</span> @secureTransferInStorageAccounts
 
-    $secureTransferInStorageAccountsModify = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;f81e3117-0093-4b17-8a60-82363134f0eb&#39;</span>
         ReferenceId = <span class="s">&#39;secureTransferInStorageAccountsModify&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -538,13 +537,17 @@
             effect = (<span class="k">Param</span> Effect_modify)
         }
     }
-    <span class="k">PolicyDefinition</span> @secureTransferInStorageAccountsModify
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;httpsOnlyOnAppServiceApps&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span>
+        ReferenceId = <span class="s">&#39;httpsOnlyOnAppServiceApps&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    $httpsOnlyOnAppServiceAppsModify = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0f98368e-36bc-4716-8ac2-8f8067203b63&#39;</span>
         ReferenceId = <span class="s">&#39;httpsOnlyOnAppServiceAppsModify&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -552,13 +555,17 @@
             effect = (<span class="k">Param</span> Effect_modify)
         }
     }
-    <span class="k">PolicyDefinition</span> @httpsOnlyOnAppServiceAppsModify
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ae1b9a8c-dfce-4605-bd91-69213b4a26fc&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;httpsOnlyOnAppServiceSlots&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ae1b9a8c-dfce-4605-bd91-69213b4a26fc&#39;</span>
+        ReferenceId = <span class="s">&#39;httpsOnlyOnAppServiceSlots&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    $httpsOnlyOnAppServiceSlotsModify = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;a18c77f2-3d6d-497a-9f61-849a7e8a3b79&#39;</span>
         ReferenceId = <span class="s">&#39;httpsOnlyOnAppServiceSlotsModify&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -566,21 +573,35 @@
             effect = (<span class="k">Param</span> Effect_modify)
         }
     }
-    <span class="k">PolicyDefinition</span> @httpsOnlyOnAppServiceSlotsModify
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;httpsOnlyOnFunctionApp&#39;</span> <span class="p">-Version</span> <span class="s">&#39;5.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span>
+        ReferenceId = <span class="s">&#39;httpsOnlyOnFunctionApp&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a096cbd0-4693-432f-9374-682f485f23f3&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;httpsOnlyOnFunctionAppModify&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_modify)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a096cbd0-4693-432f-9374-682f485f23f3&#39;</span>
+        ReferenceId = <span class="s">&#39;httpsOnlyOnFunctionAppModify&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_modify)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;httpsOnlyOnFunctionAppSlots&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71&#39;</span>
+        ReferenceId = <span class="s">&#39;httpsOnlyOnFunctionAppSlots&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    $httpsOnlyOnFunctionAppSlotsModify = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;08cf2974-d178-48a0-b26d-f6b8e555748b&#39;</span>
         ReferenceId = <span class="s">&#39;httpsOnlyOnFunctionAppSlotsModify&#39;</span>
         Version     = <span class="s">&#39;2.*.*&#39;</span>
@@ -588,9 +609,8 @@
             effect = (<span class="k">Param</span> Effect_modify)
         }
     }
-    <span class="k">PolicyDefinition</span> @httpsOnlyOnFunctionAppSlotsModify
 
-    $sslOnPostgreSQLFlexibleServers = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;c29c38cb-74a7-4505-9a06-e588ab86620a&#39;</span>
         ReferenceId = <span class="s">&#39;sslOnPostgreSQLFlexibleServers&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -598,13 +618,17 @@
             effect = (<span class="k">Param</span> Effect_auditIfNotExists)
         }
     }
-    <span class="k">PolicyDefinition</span> @sslOnPostgreSQLFlexibleServers
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;22bee202-a82f-4305-9a2a-6d7f44d4dedb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;sslPortOnRedisCache&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;22bee202-a82f-4305-9a2a-6d7f44d4dedb&#39;</span>
+        ReferenceId = <span class="s">&#39;sslPortOnRedisCache&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    $disableNonSSLOnRedisCacheModify = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;766f5de3-c6c0-4327-9f4d-042ab8ae846c&#39;</span>
         ReferenceId = <span class="s">&#39;disableNonSSLOnRedisCacheModify&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -612,22 +636,31 @@
             effect = (<span class="k">Param</span> Effect_modify)
         }
     }
-    <span class="k">PolicyDefinition</span> @disableNonSSLOnRedisCacheModify
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0e80e269-43a4-4ae9-b5bc-178126b8a5cb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;httpsOnContainerApps&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0e80e269-43a4-4ae9-b5bc-178126b8a5cb&#39;</span>
+        ReferenceId = <span class="s">&#39;httpsOnContainerApps&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;httpsOnlyOnKubernetesIngress&#39;</span> <span class="p">-Version</span> <span class="s">&#39;8.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d&#39;</span>
+        ReferenceId = <span class="s">&#39;httpsOnlyOnKubernetesIngress&#39;</span>
+        Version     = <span class="s">&#39;8.*.*&#39;</span>
+        Parameters  = [ordered]@{
             effect             = (<span class="k">Param</span> Effect_deny)
             source             = (<span class="k">Param</span> P1a5b4dca_0b6f_4cf5_907c_56316bc1bf3d_source)
             warn               = (<span class="k">Param</span> P1a5b4dca_0b6f_4cf5_907c_56316bc1bf3d_warn)
             excludedNamespaces = (<span class="k">Param</span> P1a5b4dca_0b6f_4cf5_907c_56316bc1bf3d_excludedNamespaces)
             namespaces         = (<span class="k">Param</span> P1a5b4dca_0b6f_4cf5_907c_56316bc1bf3d_namespaces)
             labelSelector      = (<span class="k">Param</span> P1a5b4dca_0b6f_4cf5_907c_56316bc1bf3d_labelSelector)
-        })
+        }
+    }
 
-    $validHTTPSEndpointOnBotService = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;6164527b-e1ee-4882-8673-572f425f5e0a&#39;</span>
         ReferenceId = <span class="s">&#39;validHTTPSEndpointOnBotService&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -635,18 +668,32 @@
             effect = (<span class="k">Param</span> Effect_deny)
         }
     }
-    <span class="k">PolicyDefinition</span> @validHTTPSEndpointOnBotService
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ee7495e7-3ba7-40b6-bfee-c29e22cc75d4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;validHTTPSForAPIManagement&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_deny)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ee7495e7-3ba7-40b6-bfee-c29e22cc75d4&#39;</span>
+        ReferenceId = <span class="s">&#39;validHTTPSForAPIManagement&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d158790f-bfb0-486c-8631-2dc6b4e8e6af&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;sslOnPostgreSQLServers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_audit)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;d158790f-bfb0-486c-8631-2dc6b4e8e6af&#39;</span>
+        ReferenceId = <span class="s">&#39;sslOnPostgreSQLServers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e802a67a-daf5-4436-9ea6-f6d821dd0c5d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;sslOnMySQLServers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_audit)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;e802a67a-daf5-4436-9ea6-f6d821dd0c5d&#39;</span>
+        ReferenceId = <span class="s">&#39;sslOnMySQLServers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
     }
 }</code></pre></div>
 </div>
@@ -676,7 +723,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -342,7 +342,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1d61c4d2-aef2-432b-87fc-7f96b019b7e1&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;1d61c4d2-aef2-432b-87fc-7f96b019b7e1&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>1d61c4d2-aef2-432b-87fc-7f96b019b7e1.bylaw.ps1 &middot; 109 lines</span></div><pre><code># Converted from Deploy-GitOps-to-Kubernetes-cluster-no-secrets_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>1d61c4d2-aef2-432b-87fc-7f96b019b7e1.bylaw.ps1 &middot; 113 lines</span></div><pre><code># Converted from Deploy-GitOps-to-Kubernetes-cluster-no-secrets_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;1d61c4d2-aef2-432b-87fc-7f96b019b7e1&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -434,7 +434,10 @@
                 }
             }
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/1d61c4d2-aef2-432b-87fc-7f96b019b7e1.json&#39;</span> <span class="p">-Scope</span> ResourceGroup <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/1d61c4d2-aef2-432b-87fc-7f96b019b7e1.json&#39;</span>
+            Scope        = <span class="s">&#39;ResourceGroup&#39;</span>
+            Parameters   = [ordered]@{
                 clusterLocation           = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
                 clusterName               = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
                 configurationResourceName = (<span class="k">Param</span> ConfigurationResourceName)
@@ -448,7 +451,8 @@
                 chartVersion              = (<span class="k">Param</span> ChartVersion)
                 chartValues               = (<span class="k">Param</span> ChartValues)
                 clusterResourceType       = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;type&#39;&#39;)]&#39;</span>)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -458,7 +462,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

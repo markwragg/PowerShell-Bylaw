@@ -182,7 +182,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/af28bf8b-c669-4dd3-9137-1e68fdc61bd6&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;af28bf8b-c669-4dd3-9137-1e68fdc61bd6&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>af28bf8b-c669-4dd3-9137-1e68fdc61bd6.bylaw.ps1 &middot; 103 lines</span></div><pre><code># Converted from AKS_ImageIntegrity.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>af28bf8b-c669-4dd3-9137-1e68fdc61bd6.bylaw.ps1 &middot; 106 lines</span></div><pre><code># Converted from AKS_ImageIntegrity.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;af28bf8b-c669-4dd3-9137-1e68fdc61bd6&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -258,7 +258,7 @@
         }
     }
 
-    $deployAKSImageIntegrity = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;5dc99dae-cfb2-42cc-8762-9aae02b74e27&#39;</span>
         ReferenceId = <span class="s">&#39;deployAKSImageIntegrity&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -266,13 +266,17 @@
             effect = (<span class="k">Arm</span> <span class="s">&#39;[if(equals(parameters(&#39;&#39;effect&#39;&#39;), &#39;&#39;Disabled&#39;&#39;), &#39;&#39;Disabled&#39;&#39;, &#39;&#39;DeployIfNotExists&#39;&#39;)]&#39;</span>)
         }
     }
-    <span class="k">PolicyDefinition</span> @deployAKSImageIntegrity
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a8eff44f-8c92-45c3-a3fb-9880802d67a7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;deployAKSPolicyAddOn&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Arm</span> <span class="s">&#39;[if(equals(parameters(&#39;&#39;effect&#39;&#39;), &#39;&#39;Disabled&#39;&#39;), &#39;&#39;Disabled&#39;&#39;, &#39;&#39;DeployIfNotExists&#39;&#39;)]&#39;</span>)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a8eff44f-8c92-45c3-a3fb-9880802d67a7&#39;</span>
+        ReferenceId = <span class="s">&#39;deployAKSPolicyAddOn&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Arm</span> <span class="s">&#39;[if(equals(parameters(&#39;&#39;effect&#39;&#39;), &#39;&#39;Disabled&#39;&#39;), &#39;&#39;Disabled&#39;&#39;, &#39;&#39;DeployIfNotExists&#39;&#39;)]&#39;</span>)
+        }
     }
 
-    $imageIntegrityNotationVerification = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;cf426bb8-b320-4321-8545-1b784a5df3a4&#39;</span>
         ReferenceId = <span class="s">&#39;imageIntegrityNotationVerification&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -283,7 +287,6 @@
             labelSelector      = (<span class="k">Param</span> LabelSelector)
         }
     }
-    <span class="k">PolicyDefinition</span> @imageIntegrityNotationVerification
 }</code></pre></div>
 </div>
 <h2>Members (3)</h2><ul class="members">
@@ -296,7 +299,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -421,7 +421,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/7a76da03-ec94-45ea-a4fd-496c350c2a63&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;7a76da03-ec94-45ea-a4fd-496c350c2a63&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>7a76da03-ec94-45ea-a4fd-496c350c2a63.bylaw.ps1 &middot; 62 lines</span></div><pre><code># Converted from EnforceEncryptionInUse.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>7a76da03-ec94-45ea-a4fd-496c350c2a63.bylaw.ps1 &middot; 70 lines</span></div><pre><code># Converted from EnforceEncryptionInUse.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;7a76da03-ec94-45ea-a4fd-496c350c2a63&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -455,11 +455,16 @@
         Metadata    = [ordered]@{ strongType = <span class="s">&#39;resourceTypes&#39;</span> }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c95b54ad-0614-4633-ab29-104b01235cbf&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;trustedLaunchForVM&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> Effect_audit)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;c95b54ad-0614-4633-ab29-104b01235cbf&#39;</span>
+        ReferenceId = <span class="s">&#39;trustedLaunchForVM&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
     }
 
-    $trustedLaunchForDiskAndOSImage = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;b03bb370-5249-4ea4-9fce-2552e87e45fa&#39;</span>
         ReferenceId = <span class="s">&#39;trustedLaunchForDiskAndOSImage&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -467,9 +472,8 @@
             effect = (<span class="k">Param</span> Effect_audit)
         }
     }
-    <span class="k">PolicyDefinition</span> @trustedLaunchForDiskAndOSImage
 
-    $allowedVirtualMachineSizeSKUs = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;cccc23c7-8427-4f53-ad12-b6a63eb452b3&#39;</span>
         ReferenceId = <span class="s">&#39;allowedVirtualMachineSizeSKUs&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -477,10 +481,14 @@
             listOfAllowedSKUs = (<span class="k">Param</span> AllowedVirtualMachineSKUs)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedVirtualMachineSizeSKUs
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a08ec900-254a-4555-9bf5-e42af04b5c5c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;allowedResourceTypes&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        listOfResourceTypesAllowed = (<span class="k">Param</span> AllowedResourceTypes)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a08ec900-254a-4555-9bf5-e42af04b5c5c&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedResourceTypes&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            listOfResourceTypesAllowed = (<span class="k">Param</span> AllowedResourceTypes)
+        }
     }
 }</code></pre></div>
 </div>
@@ -495,7 +503,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

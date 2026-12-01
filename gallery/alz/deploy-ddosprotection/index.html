@@ -177,7 +177,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-DDoSProtection.bylaw.ps1 &middot; 45 lines</span></div><pre><code># Converted from Deploy-DDoSProtection.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-DDoSProtection.bylaw.ps1 &middot; 50 lines</span></div><pre><code># Converted from Deploy-DDoSProtection.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deploy-DDoSProtection&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -215,11 +215,16 @@
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
 
     <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Network/ddosProtectionPlans&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Network Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> DdosName) <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> RgName) <span class="p">-ExistenceScope</span> ResourceGroup <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/Deploy-DDoSProtection.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;northeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/Deploy-DDoSProtection.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;northeurope&#39;</span>
+            Parameters   = [ordered]@{
                 ddosname   = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;ddosname&#39;&#39;)]&#39;</span>)
                 ddosregion = (<span class="k">Param</span> DdosRegion)
                 rgName     = (<span class="k">Param</span> RgName)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -229,7 +234,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

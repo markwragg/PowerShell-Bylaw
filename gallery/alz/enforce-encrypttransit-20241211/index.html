@@ -982,7 +982,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-EncryptTransit_20241211.bylaw.ps1 &middot; 565 lines</span></div><pre><code># Converted from Enforce-EncryptTransit_20241211.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-EncryptTransit_20241211.bylaw.ps1 &middot; 630 lines</span></div><pre><code># Converted from Enforce-EncryptTransit_20241211.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-EncryptTransit_20241211&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -1267,7 +1267,7 @@
         Default       = <span class="s">&#39;Deny&#39;</span>
     }
 
-    $appServiceHttpEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-AppService-httpsonly&#39;</span>
         ReferenceId = <span class="s">&#39;AppServiceHttpEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1275,9 +1275,8 @@
             effect = (<span class="k">Param</span> AppServiceHttpEffect)
         }
     }
-    <span class="k">PolicyDefinition</span> @appServiceHttpEffect
 
-    $appServiceminTlsVersion = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-AppService-latestTLS&#39;</span>
         ReferenceId = <span class="s">&#39;AppServiceminTlsVersion&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1286,17 +1285,26 @@
             minTlsVersion = (<span class="k">Param</span> AppServiceminTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @appServiceminTlsVersion
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;FunctionLatestTlsEffect&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> FunctionLatestTlsEffect)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span>
+        ReferenceId = <span class="s">&#39;FunctionLatestTlsEffect&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> FunctionLatestTlsEffect)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;WebAppServiceLatestTlsEffect&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> WebAppServiceLatestTlsEffect)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span>
+        ReferenceId = <span class="s">&#39;WebAppServiceLatestTlsEffect&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> WebAppServiceLatestTlsEffect)
+        }
     }
 
-    $aPIAppServiceHttpsEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceApiApp-http&#39;</span>
         ReferenceId = <span class="s">&#39;APIAppServiceHttpsEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1304,9 +1312,8 @@
             effect = (<span class="k">Param</span> APIAppServiceHttpsEffect)
         }
     }
-    <span class="k">PolicyDefinition</span> @aPIAppServiceHttpsEffect
 
-    $functionServiceHttpsEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceFunctionApp-http&#39;</span>
         ReferenceId = <span class="s">&#39;FunctionServiceHttpsEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1314,9 +1321,8 @@
             effect = (<span class="k">Param</span> FunctionServiceHttpsEffect)
         }
     }
-    <span class="k">PolicyDefinition</span> @functionServiceHttpsEffect
 
-    $webAppServiceHttpsEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceWebApp-http&#39;</span>
         ReferenceId = <span class="s">&#39;WebAppServiceHttpsEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1324,13 +1330,17 @@
             effect = (<span class="k">Param</span> WebAppServiceHttpsEffect)
         }
     }
-    <span class="k">PolicyDefinition</span> @webAppServiceHttpsEffect
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AKSIngressHttpsOnlyEffect&#39;</span> <span class="p">-Version</span> <span class="s">&#39;9.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AKSIngressHttpsOnlyEffect)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d&#39;</span>
+        ReferenceId = <span class="s">&#39;AKSIngressHttpsOnlyEffect&#39;</span>
+        Version     = <span class="s">&#39;9.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSIngressHttpsOnlyEffect)
+        }
     }
 
-    $mySQLEnableSSLDeployEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-MySQL-sslEnforcement&#39;</span>
         ReferenceId = <span class="s">&#39;MySQLEnableSSLDeployEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1339,9 +1349,8 @@
             minimalTlsVersion = (<span class="k">Param</span> MySQLminimalTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @mySQLEnableSSLDeployEffect
 
-    $mySQLEnableSSLEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-MySql-http&#39;</span>
         ReferenceId = <span class="s">&#39;MySQLEnableSSLEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1350,9 +1359,8 @@
             minimalTlsVersion = (<span class="k">Param</span> MySQLminimalTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @mySQLEnableSSLEffect
 
-    $postgreSQLEnableSSLDeployEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-PostgreSQL-sslEnforcement&#39;</span>
         ReferenceId = <span class="s">&#39;PostgreSQLEnableSSLDeployEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1361,9 +1369,8 @@
             minimalTlsVersion = (<span class="k">Param</span> PostgreSQLminimalTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @postgreSQLEnableSSLDeployEffect
 
-    $postgreSQLEnableSSLEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-PostgreSql-http&#39;</span>
         ReferenceId = <span class="s">&#39;PostgreSQLEnableSSLEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1372,9 +1379,8 @@
             minimalTlsVersion = (<span class="k">Param</span> PostgreSQLminimalTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @postgreSQLEnableSSLEffect
 
-    $redisTLSDeployEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-Redis-sslEnforcement&#39;</span>
         ReferenceId = <span class="s">&#39;RedisTLSDeployEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1383,9 +1389,8 @@
             minimumTlsVersion = (<span class="k">Param</span> RedisMinTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @redisTLSDeployEffect
 
-    $redisdisableNonSslPort = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-Redis-disableNonSslPort&#39;</span>
         ReferenceId = <span class="s">&#39;RedisdisableNonSslPort&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1393,9 +1398,8 @@
             effect = (<span class="k">Param</span> RedisTLSDeployEffect)
         }
     }
-    <span class="k">PolicyDefinition</span> @redisdisableNonSslPort
 
-    $redisDenyhttps = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Redis-http&#39;</span>
         ReferenceId = <span class="s">&#39;RedisDenyhttps&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1404,9 +1408,8 @@
             minimumTlsVersion = (<span class="k">Param</span> RedisMinTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @redisDenyhttps
 
-    $sQLManagedInstanceTLSDeployEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-SqlMi-minTLS&#39;</span>
         ReferenceId = <span class="s">&#39;SQLManagedInstanceTLSDeployEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1415,9 +1418,8 @@
             minimalTlsVersion = (<span class="k">Param</span> SQLManagedInstanceMinTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @sQLManagedInstanceTLSDeployEffect
 
-    $sQLManagedInstanceTLSEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-SqlMi-minTLS&#39;</span>
         ReferenceId = <span class="s">&#39;SQLManagedInstanceTLSEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1426,9 +1428,8 @@
             minimalTlsVersion = (<span class="k">Param</span> SQLManagedInstanceMinTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @sQLManagedInstanceTLSEffect
 
-    $sQLServerTLSDeployEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-SQL-minTLS&#39;</span>
         ReferenceId = <span class="s">&#39;SQLServerTLSDeployEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1437,9 +1438,8 @@
             minimalTlsVersion = (<span class="k">Param</span> SQLServerminTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @sQLServerTLSDeployEffect
 
-    $sQLServerTLSEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Sql-minTLS&#39;</span>
         ReferenceId = <span class="s">&#39;SQLServerTLSEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1448,9 +1448,8 @@
             minimalTlsVersion = (<span class="k">Param</span> SQLServerminTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @sQLServerTLSEffect
 
-    $storageDeployHttpsEnabledEffect = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Storage-sslEnforcement&#39;</span>
         ReferenceId = <span class="s">&#39;StorageDeployHttpsEnabledEffect&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1459,17 +1458,26 @@
             minimumTlsVersion = (<span class="k">Param</span> StorageMinimumTlsVersion)
         }
     }
-    <span class="k">PolicyDefinition</span> @storageDeployHttpsEnabledEffect
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0e80e269-43a4-4ae9-b5bc-178126b8a5cb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ContainerAppsHttpsOnlyEffect&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> ContainerAppsHttpsOnlyEffect)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0e80e269-43a4-4ae9-b5bc-178126b8a5cb&#39;</span>
+        ReferenceId = <span class="s">&#39;ContainerAppsHttpsOnlyEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ContainerAppsHttpsOnlyEffect)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-FunctionApp-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> FunctionAppTlsEffect)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0&#39;</span>
+        ReferenceId = <span class="s">&#39;Dine-FunctionApp-Tls&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> FunctionAppTlsEffect)
+        }
     }
 
-    $deployLogicAppTLS = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-LogicApp-TLS&#39;</span>
         ReferenceId = <span class="s">&#39;Deploy-LogicApp-TLS&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1477,9 +1485,8 @@
             effect = (<span class="k">Param</span> LogicAppTlsEffect)
         }
     }
-    <span class="k">PolicyDefinition</span> @deployLogicAppTLS
 
-    $denyLogicAppWithoutHttps = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-LogicApps-Without-Https&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-LogicApp-Without-Https&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1487,41 +1494,80 @@
             effect = (<span class="k">Param</span> LogicAppHttpsEffect)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyLogicAppWithoutHttps
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;fa3a6357-c6d6-4120-8429-855577ec0063&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-Function-Apps-Slots-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> FunctionAppSlotsTls)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;fa3a6357-c6d6-4120-8429-855577ec0063&#39;</span>
+        ReferenceId = <span class="s">&#39;Dine-Function-Apps-Slots-Tls&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> FunctionAppSlotsTls)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-AppService-Apps-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceAppsTls)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d&#39;</span>
+        ReferenceId = <span class="s">&#39;Dine-AppService-Apps-Tls&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceAppsTls)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppService-Apps-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceAppsHttps)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppService-Apps-Https&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceAppsHttps)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d6545c6b-dd9d-4265-91e6-0b451e2f1c50&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppService-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceTls)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;d6545c6b-dd9d-4265-91e6-0b451e2f1c50&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppService-Tls&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceTls)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;014664e7-e348-41a3-aeb9-566e4ff6a9df&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;DINE-AppService-AppSlotTls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceAppSlotTls)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;014664e7-e348-41a3-aeb9-566e4ff6a9df&#39;</span>
+        ReferenceId = <span class="s">&#39;DINE-AppService-AppSlotTls&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceAppSlotTls)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-FuncAppSlots-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> FunctionAppSlotsHttps)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-FuncAppSlots-Https&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> FunctionAppSlotsHttps)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-FunctionApp-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;5.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> FunctionAppHttps)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-FunctionApp-Https&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> FunctionAppHttps)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ae1b9a8c-dfce-4605-bd91-69213b4a26fc&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppService-Slots-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AppServiceAppSlotsHttps)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ae1b9a8c-dfce-4605-bd91-69213b4a26fc&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-AppService-Slots-Https&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceAppSlotsHttps)
+        }
     }
 
-    $denyEHMinTLS = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-EH-minTLS&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-EH-minTLS&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -1529,22 +1575,41 @@
             effect = (<span class="k">Param</span> EventHubMinTls)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyEHMinTLS
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a8793640-60f7-487c-b5c3-1d37215905c4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Sql-Managed-Tls-Version&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SqlManagedTlsVersion)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a8793640-60f7-487c-b5c3-1d37215905c4&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Sql-Managed-Tls-Version&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlManagedTlsVersion)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;32e6bbec-16b6-44c2-be37-c5b672d103cf&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Sql-Db-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SqlDbTls)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;32e6bbec-16b6-44c2-be37-c5b672d103cf&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Sql-Db-Tls&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlDbTls)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Storage-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> StorageAccountsTls)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Storage-Tls&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> StorageAccountsTls)
+        }
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;cb3738a6-82a2-4a18-b87b-15217b9deff4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Synapse-Tls-Version&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> SynapseTlsVersion)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;cb3738a6-82a2-4a18-b87b-15217b9deff4&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Synapse-Tls-Version&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SynapseTlsVersion)
+        }
     }
 }</code></pre></div>
 </div>
@@ -1592,7 +1657,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

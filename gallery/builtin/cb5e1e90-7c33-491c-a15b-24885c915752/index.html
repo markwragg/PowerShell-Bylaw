@@ -88,7 +88,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/cb5e1e90-7c33-491c-a15b-24885c915752&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;cb5e1e90-7c33-491c-a15b-24885c915752&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>cb5e1e90-7c33-491c-a15b-24885c915752.bylaw.ps1 &middot; 35 lines</span></div><pre><code># Converted from Cosmos_Throughput.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>cb5e1e90-7c33-491c-a15b-24885c915752.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from Cosmos_Throughput.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;cb5e1e90-7c33-491c-a15b-24885c915752&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -111,17 +111,21 @@
         Description   = <span class="s">&#39;The desired effect of the throughput limit policy. The key based metadata write access policy is always enforced.&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0b7ef78e-a035-4f23-b9bd-aff122a1b1cf&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Cosmos_MaxThroughput_Deny&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0b7ef78e-a035-4f23-b9bd-aff122a1b1cf&#39;</span>
+        ReferenceId = <span class="s">&#39;Cosmos_MaxThroughput_Deny&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
             throughputMax = (<span class="k">Param</span> ThroughputMax)
             effect        = (<span class="k">Param</span> Effect)
-        })
+        }
+    }
 
-    $cosmosDisableMetadataAppend = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;4750c32b-89c0-46af-bfcb-2e4541a818d5&#39;</span>
         ReferenceId = <span class="s">&#39;Cosmos_DisableMetadata_Append&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @cosmosDisableMetadataAppend
 }</code></pre></div>
 </div>
 <h2>Members (2)</h2><ul class="members">
@@ -133,7 +137,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

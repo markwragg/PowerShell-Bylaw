@@ -112,7 +112,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Compute.bylaw.ps1 &middot; 45 lines</span></div><pre><code># Converted from Enforce-Guardrails-Compute.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Compute.bylaw.ps1 &middot; 54 lines</span></div><pre><code># Converted from Enforce-Guardrails-Compute.alz_policy_set_definition.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-Compute&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -139,11 +139,16 @@
         Default       = <span class="s">&#39;Deny&#39;</span>
     }
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;6d02d2f7-e38b-4bdc-96f3-adc0a8726abc&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Windows-Vm-HotPatch&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> AutoHotPatch)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6d02d2f7-e38b-4bdc-96f3-adc0a8726abc&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Windows-Vm-HotPatch&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AutoHotPatch)
+        }
     }
 
-    $denyVmAndVmssEncryptionHost = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;fc4d8e41-e223-45ea-9bf5-eada37891d87&#39;</span>
         ReferenceId = <span class="s">&#39;Deny-VmAndVmss-Encryption-Host&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -151,10 +156,14 @@
             effect = (<span class="k">Param</span> VmAndVmssEncryptionHost)
         }
     }
-    <span class="k">PolicyDefinition</span> @denyVmAndVmssEncryptionHost
 
-    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ca91455f-eace-4f96-be59-e6e2c35b4816&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Disk-Double-Encryption&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
-        effect = (<span class="k">Param</span> DiskDoubleEncryption)
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;ca91455f-eace-4f96-be59-e6e2c35b4816&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Disk-Double-Encryption&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> DiskDoubleEncryption)
+        }
     }
 }</code></pre></div>
 </div>
@@ -168,7 +177,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

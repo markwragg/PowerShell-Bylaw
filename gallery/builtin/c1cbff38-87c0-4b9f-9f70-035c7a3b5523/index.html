@@ -224,7 +224,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/c1cbff38-87c0-4b9f-9f70-035c7a3b5523&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;c1cbff38-87c0-4b9f-9f70-035c7a3b5523&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>c1cbff38-87c0-4b9f-9f70-035c7a3b5523.bylaw.ps1 &middot; 80 lines</span></div><pre><code># Converted from MCfS_Sovereignty_Baseline_Global_Policies.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c1cbff38-87c0-4b9f-9f70-035c7a3b5523.bylaw.ps1 &middot; 79 lines</span></div><pre><code># Converted from MCfS_Sovereignty_Baseline_Global_Policies.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;c1cbff38-87c0-4b9f-9f70-035c7a3b5523&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -251,10 +251,14 @@
         Metadata      = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
     }
 
-    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.1 - Data Residency&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.1&#39;</span>
-    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.5 - Trusted Launch&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.5&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.1 - Data Residency&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;SO.5 - Trusted Launch&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/MCfS_Sovereignty_Baseline_Policy_SO.5&#39;</span>
+    }
 
-    $allowedLocationsForResourceGroups = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;e765b5de-1225-4ba3-bd56-1ac6695af988&#39;</span>
         ReferenceId = <span class="s">&#39;AllowedLocationsForResourceGroups&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -263,9 +267,8 @@
             listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedLocationsForResourceGroups
 
-    $allowedLocations = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;e56962a6-4747-49cd-b67b-bf8b01975c4c&#39;</span>
         ReferenceId = <span class="s">&#39;AllowedLocations&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -274,9 +277,8 @@
             listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedLocations
 
-    $allowedLocationsForAzureCosmosDB = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;0473574d-2d43-4217-aefe-941fcdf7e684&#39;</span>
         ReferenceId = <span class="s">&#39;AllowedLocationsForAzureCosmosDB&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -286,23 +288,20 @@
             policyEffect           = (<span class="k">Param</span> Effect)
         }
     }
-    <span class="k">PolicyDefinition</span> @allowedLocationsForAzureCosmosDB
 
-    $supportTrustedLaunchVmImages = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;b03bb370-5249-4ea4-9fce-2552e87e45fa&#39;</span>
         ReferenceId = <span class="s">&#39;SupportTrustedLaunchVmImages&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.5 - Trusted Launch&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @supportTrustedLaunchVmImages
 
-    $enableTrustedLaunchVmImages = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;c95b54ad-0614-4633-ab29-104b01235cbf&#39;</span>
         ReferenceId = <span class="s">&#39;EnableTrustedLaunchVmImages&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
         Group       = <span class="s">&#39;SO.5 - Trusted Launch&#39;</span>
     }
-    <span class="k">PolicyDefinition</span> @enableTrustedLaunchVmImages
 }</code></pre></div>
 </div>
 <h2>Members (5)</h2><ul class="members">
@@ -317,7 +316,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

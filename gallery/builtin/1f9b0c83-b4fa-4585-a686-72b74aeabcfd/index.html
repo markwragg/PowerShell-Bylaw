@@ -272,7 +272,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/1f9b0c83-b4fa-4585-a686-72b74aeabcfd&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;1f9b0c83-b4fa-4585-a686-72b74aeabcfd&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>1f9b0c83-b4fa-4585-a686-72b74aeabcfd.bylaw.ps1 &middot; 154 lines</span></div><pre><code># Converted from AzureMonitor_VMSS_AMA.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>1f9b0c83-b4fa-4585-a686-72b74aeabcfd.bylaw.ps1 &middot; 148 lines</span></div><pre><code># Converted from AzureMonitor_VMSS_AMA.json by ConvertTo-Bylaw.
 <span class="k">Initiative</span> <span class="s">&#39;1f9b0c83-b4fa-4585-a686-72b74aeabcfd&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -344,7 +344,7 @@
         Description   = <span class="s">&#39;If set to true, the policy will apply only to virtual machines with supported operating systems. Otherwise, the policy will apply to all virtual machine resources in the assignment scope. For supported operating systems, see https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-dependency-agent-maintenance&#39;</span>
     }
 
-    $addUserAssignedManagedIdentityVMSS = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;516187d4-ef64-4a1b-ad6b-a7348502976c&#39;</span>
         ReferenceId = <span class="s">&#39;AddUserAssignedManagedIdentity_VMSS&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -355,9 +355,8 @@
             identityResourceGroup                   = (<span class="k">Param</span> UserAssignedManagedIdentityResourceGroup)
         }
     }
-    <span class="k">PolicyDefinition</span> @addUserAssignedManagedIdentityVMSS
 
-    $deployAzureMonitorAgentLinuxVMSSWithUAI = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;59c3d93f-900b-4827-a8bd-562e7b956e7c&#39;</span>
         ReferenceId = <span class="s">&#39;DeployAzureMonitorAgentLinuxVMSSWithUAI&#39;</span>
         Version     = <span class="s">&#39;3.*.*&#39;</span>
@@ -370,9 +369,8 @@
             scopeToSupportedImages                   = (<span class="k">Param</span> ScopeToSupportedImages)
         }
     }
-    <span class="k">PolicyDefinition</span> @deployAzureMonitorAgentLinuxVMSSWithUAI
 
-    $deployAzureMonitorAgentWindowsVMSSWithUAI = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;98569e20-8f32-4f31-bf34-0e91590ae9d3&#39;</span>
         ReferenceId = <span class="s">&#39;deployAzureMonitorAgentWindowsVMSSWithUAI&#39;</span>
         Version     = <span class="s">&#39;1.*.*&#39;</span>
@@ -385,9 +383,8 @@
             scopeToSupportedImages                   = (<span class="k">Param</span> ScopeToSupportedImages)
         }
     }
-    <span class="k">PolicyDefinition</span> @deployAzureMonitorAgentWindowsVMSSWithUAI
 
-    $dependencyAgentExtensionWindowsVMSSAMADeploy = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;af0082fd-fa58-4349-b916-b0e47abb0935&#39;</span>
         ReferenceId = <span class="s">&#39;DependencyAgentExtension_Windows_VMSS_AMA_Deploy&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -398,9 +395,8 @@
             scopeToSupportedImages         = (<span class="k">Param</span> ScopeToSupportedImages)
         }
     }
-    <span class="k">PolicyDefinition</span> @dependencyAgentExtensionWindowsVMSSAMADeploy
 
-    $dependencyAgentExtensionLinuxVMSSAMADeploy = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;2fea0c12-e7d4-4e03-b7bf-c34b2b8d787d&#39;</span>
         ReferenceId = <span class="s">&#39;DependencyAgentExtension_Linux_VMSS_AMA_Deploy&#39;</span>
         Version     = <span class="s">&#39;3.*.*-preview&#39;</span>
@@ -411,9 +407,8 @@
             scopeToSupportedImages         = (<span class="k">Param</span> ScopeToSupportedImages)
         }
     }
-    <span class="k">PolicyDefinition</span> @dependencyAgentExtensionLinuxVMSSAMADeploy
 
-    $vMInsightsDCRDCRAVMSSDeploy = @{
+    <span class="k">PolicyDefinition</span> @{
         Id          = <span class="s">&#39;c7f3bf36-b807-4f18-82dc-f480ad713635&#39;</span>
         ReferenceId = <span class="s">&#39;VMInsightsDCR_DCRA_VMSS_Deploy&#39;</span>
         Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
@@ -424,7 +419,6 @@
             enableProcessesAndDependencies = (<span class="k">Param</span> EnableProcessesAndDependencies)
         }
     }
-    <span class="k">PolicyDefinition</span> @vMInsightsDCRDCRAVMSSDeploy
 }</code></pre></div>
 </div>
 <h2>Members (6)</h2><ul class="members">
@@ -440,7 +434,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

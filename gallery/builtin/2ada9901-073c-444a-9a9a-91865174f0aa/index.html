@@ -468,7 +468,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2ada9901-073c-444a-9a9a-91865174f0aa&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;2ada9901-073c-444a-9a9a-91865174f0aa&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>2ada9901-073c-444a-9a9a-91865174f0aa.bylaw.ps1 &middot; 61 lines</span></div><pre><code># Converted from ASC_AzureDefenderForSql_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>2ada9901-073c-444a-9a9a-91865174f0aa.bylaw.ps1 &middot; 66 lines</span></div><pre><code># Converted from ASC_AzureDefenderForSql_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;2ada9901-073c-444a-9a9a-91865174f0aa&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -520,13 +520,18 @@
             <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Azure.AzureDefenderForSQL&#39;</span>
             <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Succeeded&#39;</span>, <span class="s">&#39;Provisioning succeeded&#39;</span>)
         }
-        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/2ada9901-073c-444a-9a9a-91865174f0aa.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/2ada9901-073c-444a-9a9a-91865174f0aa.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;eastus&#39;</span>
+            Parameters   = [ordered]@{
                 resourceGroup                                   = (<span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span>)
                 location                                        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
                 vmName                                          = (<span class="k">Arm</span> <span class="s">&#39;[first(split(field(&#39;&#39;fullName&#39;&#39;), &#39;&#39;/&#39;&#39;))]&#39;</span>)
                 enableCollectionOfSqlQueriesForSecurityResearch = (<span class="k">Param</span> EnableCollectionOfSqlQueriesForSecurityResearch)
                 azureDefenderForSqlExtensionTypeToInstall       = (<span class="k">Param</span> AzureDefenderForSqlExtensionTypeToInstall)
-            })
+            }
+        }
     }
 }</code></pre></div>
 </div>
@@ -536,7 +541,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.9.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>
