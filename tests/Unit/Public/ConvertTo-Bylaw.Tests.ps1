@@ -486,6 +486,19 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -Not -BeLike '*versions*'
         }
 
+        It 'converts a parameter with an empty allowedValues, which restricts nothing, without it' {
+            $result = Format-TestDefinition -Name 'empty-allowed' -Parameters '"members": { "type": "String", "allowedValues": [] }' -Effect '"Audit"' -If "{ ""field"": ""Microsoft.Storage/storageAccounts/minimumTlsVersion"", ""notEquals"": ""[parameters('members')]"" }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -Not -BeLike '*AllowedValues*'
+        }
+
+        It 'converts a deployment with an empty parameters object' {
+            $result = Format-TestDefinition -Name 'empty-deployment-parameters' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] }, "parameters": {} } } }' -If '{ "field": "location", "notEquals": "global" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Deployment -TemplateFile './templates/empty-deployment-parameters.json'*"
+            $result.Script | Should -Not -BeLike '*-Parameters *'
+        }
+
         It 'reports JSON it can''t read as BYL6001' {
             $Results['not-json'].Status | Should -Be 'Failed'
             $Results['not-json'].Diagnostics.Code | Should -Contain 'BYL6001'

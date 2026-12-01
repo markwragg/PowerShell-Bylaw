@@ -63,12 +63,17 @@ function Compare-BylawDefinition {
     }
     # No parameters and an empty parameters object are the same; EPAC output always writes one.
     # An empty displayName or description is the same as none, as the portal shows nothing for
-    # either, and so is a parameter's empty metadata: Bylaw writes neither (ADR-0041).
+    # either, and so is a parameter's empty metadata: Bylaw writes neither (ADR-0041). So is an empty
+    # allowedValues, which restricts nothing: built-ins such as AdministratorsGroupMembers_AINE have
+    # one on a parameter that assignments set.
     foreach ($rest in $leftRest, $rightRest) {
         Remove-BylawEmptyDisplayText -Dictionary $rest
         $parameters = $rest['parameters']
         if ($parameters -is [System.Collections.IDictionary]) {
             foreach ($parameter in @($parameters.Values | Where-Object { $_ -is [System.Collections.IDictionary] })) {
+                if ($parameter.Contains('allowedvalues') -and $parameter['allowedvalues'] -is [System.Collections.IList] -and $parameter['allowedvalues'].Count -eq 0) {
+                    $parameter.Remove('allowedvalues')
+                }
                 $metadata = $parameter['metadata']
                 if ($metadata -is [System.Collections.IDictionary]) {
                     Remove-BylawEmptyDisplayText -Dictionary $metadata
@@ -103,6 +108,13 @@ function Compare-BylawDefinition {
         foreach ($thenValue in $leftThenValue, $rightThenValue) {
             if ($thenValue -is [System.Collections.IDictionary] -and $thenValue.Contains('details') -and $thenValue['details'] -is [System.Collections.IDictionary]) {
                 $thenValue['details'].Remove('existencecondition')
+                # A deployment with an empty parameters object passes the template nothing, as one
+                # without parameters does (ADR-0041). Defender for Cloud's plan policies have one.
+                $deployment = $thenValue['details']['deployment']
+                $deploymentProperties = if ($deployment -is [System.Collections.IDictionary]) { $deployment['properties'] }
+                if ($deploymentProperties -is [System.Collections.IDictionary] -and $deploymentProperties['parameters'] -is [System.Collections.IDictionary] -and $deploymentProperties['parameters'].Count -eq 0) {
+                    $deploymentProperties.Remove('parameters')
+                }
             }
         }
         foreach ($found in Find-BylawValueDifference -Left $leftThenValue -Right $rightThenValue -Path 'properties.policyRule.then') {

@@ -265,6 +265,24 @@ Describe 'Compare-BylawDefinition' {
             (Compare-TestDefinition -Left "{ ""properties"": { $Empty $members } }" -Right "{ ""properties"": { $None $members } }").Result | Should -Be 'Equivalent'
         }
 
+        It 'treats a parameter''s empty allowedValues as none, as it restricts nothing' {
+            $members = '"policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ]'
+            $empty = "{ ""properties"": { ""displayName"": ""I"", ""parameters"": { ""x"": { ""type"": ""String"", ""allowedValues"": [ ] } }, $members } }"
+            $none = "{ ""properties"": { ""displayName"": ""I"", ""parameters"": { ""x"": { ""type"": ""String"" } }, $members } }"
+            (Compare-TestDefinition -Left $empty -Right $none).Result | Should -Be 'Equivalent'
+            (Compare-TestDefinition -Left $empty -Right $empty.Replace('[ ]', '[ "a" ]')).Result | Should -Be 'Different'
+        }
+
+        It 'treats a deployment''s empty parameters object as none, as it passes the template nothing' {
+            $then = '"then": { "effect": "DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] }PARAMETERS } } } }'
+            $policy = '{ "properties": { "displayName": "P", "mode": "Indexed", "policyRule": { "if": { "field": "type", "equals": "Microsoft.Compute/virtualMachines" }, THEN } } }'.Replace('THEN', $then)
+            $none = $policy.Replace('PARAMETERS', '')
+            (Compare-TestDefinition -Left $policy.Replace('PARAMETERS', ', "parameters": { }') -Right $none).Result | Should -Be 'Equivalent'
+            $one = Compare-TestDefinition -Left $policy.Replace('PARAMETERS', ', "parameters": { "vmName": { "value": "x" } }') -Right $none
+            $one.Result | Should -Be 'Different'
+            $one.Differences.Path | Should -Contain 'properties.policyRule.then.details.deployment.properties.parameters'
+        }
+
         It 'still compares a description that isn''t empty, and a parameter''s other metadata' {
             $members = '"policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ]'
             (Compare-TestDefinition -Left "{ ""properties"": { ""displayName"": ""I"", ""description"": "" "", $members } }" -Right "{ ""properties"": { ""displayName"": ""I"", $members } }").Result | Should -Be 'Different'
