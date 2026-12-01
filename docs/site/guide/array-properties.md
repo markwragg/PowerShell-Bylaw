@@ -121,6 +121,34 @@ To test the tags' values, check each tag with its own `Tag`.
 
 `Each path[*] { P }` is the same as `Count path[*] -Where { <violation of P> } | Must -Be 0`, which is what Bylaw emits for it. Use `Each` for "every element": it's shorter, and Bylaw handles the missing fields inside it for you.
 
+"No element meets P" can be written either way, and when P combines several conditions the `Count` form is often easier to read. A security rule is a problem when it is inbound **and** allows traffic **and** comes from the internet. As an `Each`, you describe a rule that is fine, which is the opposite: outbound, **or** denying, **or** from elsewhere, so the statements go in an `AnyOf`:
+
+```powershell
+Require 'No rule allows inbound traffic from the internet' {
+    Each securityRules[*] {
+        AnyOf {
+            Field direction | Must -Not -Be 'Inbound'
+            Field access | Must -Not -Be 'Allow'
+            Field sourceAddressPrefix | Must -Not -BeIn '*', 'Internet'
+        }
+    }
+}
+```
+
+As a `Count`, you describe the problem rule as it is, and require none. Statements in `-Where` combine with AND and aren't inverted:
+
+```powershell
+Require 'No rule allows inbound traffic from the internet' {
+    Count securityRules[*] -Where {
+        Field direction | Must -Be 'Inbound'
+        Field access | Must -Be 'Allow'
+        Field sourceAddressPrefix | Must -BeIn '*', 'Internet'
+    } | Must -Be 0
+}
+```
+
+Both compile to the same rule. Using `AllOf` in the `Each` version would be a mistake: it would require every rule to be outbound **and** deny **and** not come from the internet, which almost no network security group meets.
+
 ## Limits
 
 Azure allows at most 5 field counts per array, 10 value counts per rule, and 100 iterations over literal lists. Each `Each` compiles to a count, so it counts towards the first limit. The build checks all three: if it reports too many counts on one array (BYL3050), combine the `Each` blocks for that array into one.
