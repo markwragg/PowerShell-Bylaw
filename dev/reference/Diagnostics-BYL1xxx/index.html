@@ -5903,7 +5903,7 @@
 </code></pre></div>
 <h2 id="byl1010">BYL1010<a class="headerlink" href="#byl1010" title="Permanent link">&para;</a></h2>
 <p><strong>-IfPresent or -Strict where it doesn't apply</strong> (error)</p>
-<p>-IfPresent makes a missing field compliant, and -Strict makes a missing field on an array element a violation. They only mean something where Bylaw adds missing-field checks: -IfPresent in Require, and -Strict inside Each. They can't be used together, and When and Count -Where are emitted as written, so neither applies there.</p>
+<p>-IfPresent makes a missing field compliant, and -Strict makes a missing field on an array element a violation. They only mean something where Bylaw adds missing-field checks: -IfPresent in Require, and -Strict inside Each. They can't be used together, and When and -Where (of Each or Count) are emitted as written, so neither applies there.</p>
 <p><strong>To fix it:</strong> Remove the switch, or move the statement to where it applies. In When, write the missing-field case out with -Exist if you need it.</p>
 <p>See <a href="../../decisions/0004-strict-missing-field-behaviour/">ADR-0004</a>.</p>
 <h2 id="byl1011">BYL1011<a class="headerlink" href="#byl1011" title="Permanent link">&para;</a></h2>
@@ -5916,8 +5916,8 @@
 <p><strong>To fix it:</strong> Give the key a value of the type the message names, e.g. Version = '1.0.0' in quotes, or Preview = $true.</p>
 <h2 id="byl1013">BYL1013<a class="headerlink" href="#byl1013" title="Permanent link">&para;</a></h2>
 <p><strong>Empty block</strong> (error)</p>
-<p>A block that should hold statements is missing or has none: When, Require, Each, AnyOf or AllOf without a Must, Modify or Append without an operation, or Count -Where without a condition. An empty block would emit an empty condition, which Azure rejects or which matches everything.</p>
-<p><strong>To fix it:</strong> Add the statements the block needs, or remove it. For Count, leave out -Where to count every element.</p>
+<p>A block that should hold statements is missing or has none: When, Require, Each, AnyOf or AllOf without a Must, Modify or Append without an operation, or a -Where (of Each or Count) without a condition. An empty block would emit an empty condition, which Azure rejects or which matches everything.</p>
+<p><strong>To fix it:</strong> Add the statements the block needs, or remove it. Leave out an empty -Where: Count then counts every element, and Each applies to every element.</p>
 <h2 id="byl1014">BYL1014<a class="headerlink" href="#byl1014" title="Permanent link">&para;</a></h2>
 <p><strong>Policy or Initiative stopped by an error</strong> (error)</p>
 <p>PowerShell raised an error while the block ran, for example a mistyped command, a failing expression or a throw in your own code. Bylaw reports it with the block's name and stops compiling that definition.</p>

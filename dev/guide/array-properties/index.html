@@ -479,6 +479,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#some-elements-each-where" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Some elements: Each -Where
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#missing-and-empty-arrays" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4260,6 +4271,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#some-elements-each-where" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Some elements: Each -Where
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#missing-and-empty-arrays" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4334,22 +4356,19 @@
 <h1 id="array-properties">Array properties<a class="headerlink" href="#array-properties" title="Permanent link">&para;</a></h1>
 <p>Many resource properties are arrays: a network security group's rules, a storage account's IP rules, a key vault's access policies. Bylaw has two ways to make a statement about them:</p>
 <ul>
-<li><strong><code>Each</code></strong> says that every element meets a condition.</li>
-<li><strong><code>Count</code></strong> says how many elements do, and is tested like any number.</li>
+<li><strong><code>Each</code></strong> says what every element must be.</li>
+<li><strong><code>Count</code></strong> says how many elements match, and is tested like any number.</li>
 </ul>
+<p>Both take a <code>-Where</code> block that chooses the elements, in the same way. <code>Each</code> then states a requirement for the chosen elements, and <code>Count</code> counts them.</p>
 <h2 id="every-element-each">Every element: Each<a class="headerlink" href="#every-element-each" title="Permanent link">&para;</a></h2>
 <p><code>Each</code> takes the array's path, ending in <code>[*]</code>, and a block of statements that every element must meet. Inside it, field names are relative to the element:</p>
-<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'No rule allows inbound traffic from the internet'</span> <span class="p">{</span>
-    <span class="n">Each</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="p">{</span>
-        <span class="n">AnyOf</span> <span class="p">{</span>
-            <span class="n">Field</span> <span class="n">direction</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'Inbound'</span>
-            <span class="n">Field</span> <span class="n">access</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'Allow'</span>
-            <span class="n">Field</span> <span class="n">sourceAddressPrefix</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-BeIn</span> <span class="s1">'*'</span><span class="p">,</span> <span class="s1">'Internet'</span>
-        <span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'No IP rule allows every address'</span> <span class="p">{</span>
+    <span class="n">Each</span> <span class="n">networkAcls</span><span class="p">.</span><span class="n">ipRules</span><span class="p">[*]</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">value</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'0.0.0.0/0'</span>
     <span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Statements in an <code>Each</code> combine with AND, as they do in <code>Require</code>, and <code>AnyOf</code> gives alternatives. Here a rule is acceptable if it is outbound, or denies traffic, or doesn't come from the internet.</p>
+<p>Statements in an <code>Each</code> combine with AND, as they do in <code>Require</code>, and <code>AnyOf</code> gives alternatives.</p>
 <p>Over an array of plain values, such as strings, <code>Element</code> is the element itself. <code>Each</code> blocks nest, one per array level:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'No access policy grants purge'</span> <span class="p">{</span>
     <span class="n">Each</span> <span class="n">accessPolicies</span><span class="p">[*]</span> <span class="p">{</span>
@@ -4359,6 +4378,24 @@
     <span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
+<h2 id="some-elements-each-where">Some elements: Each -Where<a class="headerlink" href="#some-elements-each-where" title="Permanent link">&para;</a></h2>
+<p>Often a requirement is about some of the elements: every <strong>inbound rule that allows traffic</strong> must not come from the internet. <code>-Where</code> chooses those elements, and the block says what they must be:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'No rule allows inbound traffic from the internet'</span> <span class="p">{</span>
+    <span class="n">Each</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="n">-Where</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">direction</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Inbound'</span>
+        <span class="n">Field</span> <span class="n">access</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Allow'</span>
+    <span class="p">}</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">sourceAddressPrefix</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-BeIn</span> <span class="s1">'*'</span><span class="p">,</span> <span class="s1">'Internet'</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong><code>-Where</code> is written as is,</strong> like <code>When</code> and <code>Count -Where</code>: you write the elements you mean, and it isn't inverted or given missing-field checks. A missing field is tested as Azure tests it, so a rule with no <code>direction</code> doesn't match <code>Must -Be 'Inbound'</code>.</li>
+<li><strong>The block is an ordinary <code>Each</code> body:</strong> the compliant state, inverted by Bylaw, with the missing-field rules below.</li>
+<li><strong>Elements <code>-Where</code> doesn't choose are compliant,</strong> and so is an array with no elements at all.</li>
+<li><code>-Where</code> is optional. Without it, every element must meet the block.</li>
+</ul>
+<p>The same requirement can be written without <code>-Where</code>, by describing a rule that is fine, <code>Each securityRules[*] { AnyOf { … } }</code>: outbound, <strong>or</strong> denying, <strong>or</strong> from elsewhere. That form is correct but easy to get wrong, since <code>AllOf</code> looks just as natural and rejects almost every network security group. Prefer <code>-Where</code>. <code>ConvertTo-Bylaw</code> writes it for policies with this pattern.</p>
 <h2 id="missing-and-empty-arrays">Missing and empty arrays<a class="headerlink" href="#missing-and-empty-arrays" title="Permanent link">&para;</a></h2>
 <p>An <code>Each</code> passes when the array is <strong>missing or empty</strong>: there are no elements to break the condition. That is how Azure evaluates it, and it's the behaviour authors most often don't expect. A storage account with no IP rules passes "every IP rule is from an allowed range".</p>
 <p>To require the array as well, say so in the same <code>Require</code>:</p>
@@ -4370,7 +4407,7 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>The count requires at least one element, so a missing or empty array is a violation. <code>Field networkAcls.ipRules | Must -Exist</code> only requires the property to be set.</p>
-<p>A <strong>missing field inside an element</strong> is compliant too, unlike in <code>Require</code>. Add <code>-Strict</code> to <code>Must</code> to make it a violation. <code>-IfPresent</code> isn't valid inside <code>Each</code>, since a missing field is already compliant there. <a href="../operators/#missing-fields">Operators and missing fields</a> has the full table.</p>
+<p>A <strong>missing field inside an element</strong> is compliant too, unlike in <code>Require</code>. Add <code>-Strict</code> to <code>Must</code> to make it a violation. <code>-IfPresent</code> isn't valid inside <code>Each</code>, since a missing field is already compliant there. Neither is valid in <code>-Where</code>, which is written as is. <a href="../operators/#missing-fields">Operators and missing fields</a> has the full table.</p>
 <h2 id="how-many-count">How many: Count<a class="headerlink" href="#how-many-count" title="Permanent link">&para;</a></h2>
 <p><code>Count</code> gives the number of elements that match its <code>-Where</code> block, or all of them without one. Pipe it to <code>Must</code> with <code>-Be</code>, <code>-BeIn</code> or the four comparisons:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'At least one IP rule'</span> <span class="p">{</span>
@@ -4385,7 +4422,7 @@
 <span class="p">}</span>
 </code></pre></div>
 <ul>
-<li><strong><code>-Where</code> selects what to count.</strong> It's emitted as written, like <code>When</code>: it isn't inverted and gets no missing-field checks. Field names are relative to the element, <code>Element</code> is the element itself, and <code>AnyOf</code>, <code>AllOf</code> and nested counts work inside.</li>
+<li><strong><code>-Where</code> chooses what to count,</strong> as in <code>Each</code>: written as is, with field names relative to the element, <code>Element</code> for the element itself, and <code>AnyOf</code>, <code>AllOf</code> and nested counts inside.</li>
 <li><strong>In <code>Require</code></strong>, the comparison is inverted like any other: <code>-BeGreaterThan 0</code> emits <code>lessOrEquals 0</code>. A count is never missing, so it gets no guard.</li>
 </ul>
 <h2 id="counting-a-list-of-values">Counting a list of values<a class="headerlink" href="#counting-a-list-of-values" title="Permanent link">&para;</a></h2>
@@ -4425,16 +4462,20 @@
 <td><code>Each path[*] { P }</code></td>
 </tr>
 <tr>
-<td>No element meets P</td>
-<td><code>Each path[*] { &lt;the opposite of P&gt; }</code>, or <code>Count path[*] -Where { P } | Must -Be 0</code></td>
+<td>Every element that matches S meets P</td>
+<td><code>Each path[*] -Where { S } { P }</code></td>
 </tr>
 <tr>
-<td>At least one element meets P</td>
-<td><code>Count path[*] -Where { P } | Must -BeGreaterThan 0</code></td>
+<td>No element matches S</td>
+<td><code>Count path[*] -Where { S } | Must -Be 0</code></td>
 </tr>
 <tr>
-<td>At most, at least or exactly N elements meet P</td>
-<td><code>Count path[*] -Where { P }</code> with the comparison</td>
+<td>At least one element matches S</td>
+<td><code>Count path[*] -Where { S } | Must -BeGreaterThan 0</code></td>
+</tr>
+<tr>
+<td>At most, at least or exactly N elements match S</td>
+<td><code>Count path[*] -Where { S }</code> with the comparison</td>
 </tr>
 <tr>
 <td>The array has elements</td>
@@ -4446,19 +4487,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>Each path[*] { P }</code> is the same as <code>Count path[*] -Where { &lt;violation of P&gt; } | Must -Be 0</code>, which is what Bylaw emits for it. Use <code>Each</code> for "every element": it's shorter, and Bylaw handles the missing fields inside it for you.</p>
-<p>"No element meets P" can be written either way, and when P combines several conditions the <code>Count</code> form is often easier to read. A security rule is a problem when it is inbound <strong>and</strong> allows traffic <strong>and</strong> comes from the internet. As an <code>Each</code>, you describe a rule that is fine, which is the opposite: outbound, <strong>or</strong> denying, <strong>or</strong> from elsewhere, so the statements go in an <code>AnyOf</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'No rule allows inbound traffic from the internet'</span> <span class="p">{</span>
-    <span class="n">Each</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="p">{</span>
-        <span class="n">AnyOf</span> <span class="p">{</span>
-            <span class="n">Field</span> <span class="n">direction</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'Inbound'</span>
-            <span class="n">Field</span> <span class="n">access</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'Allow'</span>
-            <span class="n">Field</span> <span class="n">sourceAddressPrefix</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-BeIn</span> <span class="s1">'*'</span><span class="p">,</span> <span class="s1">'Internet'</span>
-        <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>As a <code>Count</code>, you describe the problem rule as it is, and require none. Statements in <code>-Where</code> combine with AND and aren't inverted:</p>
+<p><code>Each path[*] -Where { S } { P }</code> is the same as <code>Count path[*] -Where { S, and the violation of P } | Must -Be 0</code>, which is what Bylaw emits for it. So "no inbound Allow rule comes from the internet" can also be written by describing the forbidden rule and requiring none:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'No rule allows inbound traffic from the internet'</span> <span class="p">{</span>
     <span class="n">Count</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="n">-Where</span> <span class="p">{</span>
         <span class="n">Field</span> <span class="n">direction</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Inbound'</span>
@@ -4467,9 +4496,9 @@
     <span class="p">}</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="n">0</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Both compile to the same rule. Using <code>AllOf</code> in the <code>Each</code> version would be a mistake: it would require every rule to be outbound <strong>and</strong> deny <strong>and</strong> not come from the internet, which almost no network security group meets.</p>
+<p>Both compile to the same rule. Use <code>Each -Where</code> when the requirement is a property every chosen element must have, especially one with several statements, a nested <code>Each</code> or <code>-Strict</code>. Use <code>Count</code> when you're counting.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
-<p>Azure allows at most 5 field counts per array, 10 value counts per rule, and 100 iterations over literal lists. Each <code>Each</code> compiles to a count, so it counts towards the first limit. The build checks all three: if it reports too many counts on one array (BYL3050), combine the <code>Each</code> blocks for that array into one.</p>
+<p>Azure allows at most 5 field counts per array, 10 value counts per rule, and 100 iterations over literal lists. Each <code>Each</code> compiles to one count, with or without <code>-Where</code>, so it counts towards the first limit. The build checks all three: if it reports too many counts on one array (BYL3050), combine the <code>Each</code> blocks for that array into one.</p>
 
 
 

@@ -4671,10 +4671,12 @@
 <h3 id="convertto-bylaw">ConvertTo-Bylaw<a class="headerlink" href="#convertto-bylaw" title="Permanent link">&para;</a></h3>
 <p>Where the decompiler writes an <code>Each</code> for a violation <code>count(a[*] where W) greater 0</code> today (ADR-0039, ADR-0045), and <code>W</code> is an <code>allOf</code>, it splits the conjuncts:</p>
 <ul>
-<li><strong>Selection:</strong> conjuncts that are a field or value condition with a positive operator (<code>equals</code>, <code>in</code>, <code>like</code>, <code>match</code>, <code>matchInsensitively</code>, <code>contains</code>, <code>containsKey</code>, or <code>exists: true</code>), written into <code>-Where</code> as they are.</li>
+<li><strong>Selection:</strong> conjuncts that are a field or value condition with a positive operator (<code>equals</code>, <code>in</code>, <code>like</code>, <code>match</code>, <code>matchInsensitively</code>, <code>contains</code> or <code>containsKey</code>), written into <code>-Where</code> as they are.</li>
 <li><strong>Requirement:</strong> the other conjuncts, inverted into the block, as the whole <code>where</code> is today.</li>
+<li><code>exists</code> stays in the requirement, since in a flattened <code>where</code> it is usually part of a missing-field guard, and so does a condition on a field the requirement also tests, so that a field's conditions stay together. Without this, a guarded requirement would be split into <code>-Where { Field x | Must -Exist } { Field x | Must -Be … -Strict }</code>, which is equivalent but harder to read. (Amended 2026-12-01, during implementation: the first draft listed <code>exists: true</code> as a selection.)</li>
 </ul>
-<p>It writes <code>-Where</code> only when both parts are non-empty. When every conjunct is a selection, it writes <code>Count a[*] -Where { ... } | Must -Be 0</code>, which reads as written. Every conversion is still proven equivalent (ADR-0041), so the split can only change how the file reads, not what it means: a split that doesn't compile back to the same rule fails the proof, and the decompiler falls back to today's form.</p>
+<p>It writes <code>-Where</code> only when both parts are non-empty, and both can be written without <code>Condition</code>; otherwise it writes the <code>Each</code> as before. When every conjunct is a selection, it writes <code>Count a[*] -Where { ... } | Must -Be 0</code>, which reads as written. Every conversion is still proven equivalent (ADR-0041), so the split can only change how the file reads, not what it means.</p>
+<p>A count compared with "at most 0" or "less than 1" is written <code>| Must -Be 0</code>, since a count is never negative (ADR-0041 step 5). This applies to every converted count, not only those from this split: 15 counts in the Azure Landing Zones Library read <code>| Must -Be 0</code> instead of <code>| Must -BeLessOrEqual 0</code> or <code>| Must -BeLessThan 1</code>.</p>
 <h3 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Front end: BYL1010 (<code>-IfPresent</code> or <code>-Strict</code> in <code>-Where</code>), BYL1013 (empty <code>-Where</code>), BYL1002 (<code>Each</code> in <code>-Where</code>), as for <code>Count -Where</code>. <code>Current</code> keeps its rules: <code>-Where</code> on <code>Each</code> is a field count's <code>-Where</code>, so <code>Current</code> with no name is the element, as in <code>Count</code>.</li>
@@ -4686,7 +4688,7 @@
 <li>Good, because <code>-Where</code> means the same in <code>Each</code> and <code>Count</code>, and <code>When</code> and <code>Require</code> already teach the as-written and inverted split.</li>
 <li>Good, because the output and the proof are unchanged, so there is no new risk in what Azure evaluates.</li>
 <li>Bad, because there are three ways to say "no element matches": <code>Each</code> with negated statements, <code>Each -Where</code> with a requirement, and <code>Count -Where | Must -Be 0</code>. The Array properties guide shows which to use.</li>
-<li>Bad, because the selection and the requirement differ on missing fields: a missing field in <code>-Where</code> doesn't match, and a missing field in the block is compliant. Both lead to compliant, but the guide must say why.</li>
+<li>Bad, because the selection and the requirement differ on missing fields: a missing field in <code>-Where</code> is tested as Azure tests it, so it doesn't match a positive selection, and a missing field in the block is compliant unless <code>-Strict</code>. Both usually lead to compliant, but the guide must say why.</li>
 </ul>
 <h3 id="confirmation">Confirmation<a class="headerlink" href="#confirmation" title="Permanent link">&para;</a></h3>
 <ul>
