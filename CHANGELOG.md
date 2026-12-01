@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## Unreleased
+## !Deploy 0.7.0-alpha
 
 * Fixed: `ConvertTo-Bylaw` failed on every Azure built-in policy, and on definitions read from Azure, because of `versions`, the list of versions Azure has published. It's set by Azure, like `policyType`, so conversion now ignores it (#68).
 * `ConvertTo-Bylaw` converts a policy without a `mode`, as `Mode = 'Indexed'`, with a warning (BYL6012). Azure documents that a missing mode is the same as Indexed, and Bylaw's own default is All, so the converted file says so. 832 built-in policies have no mode, such as the Microsoft Managed Control policies that regulatory compliance initiatives use. `New-AzPolicyDefinition` deploys a definition without a mode as All, so for one deployed that way, set `Mode = 'All'` (#69).
