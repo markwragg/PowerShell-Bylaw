@@ -575,7 +575,9 @@ function Get-BylawInitiativeBodySource {
     }
     foreach ($group in @($groups | Where-Object { $null -ne $_ })) {
         $groupName = [string] (Get-BylawDictionaryValue -Dictionary $group -Key 'name')
-        $line = "DefinitionGroup $(ConvertTo-BylawSourceString -Text $groupName)"
+        $header = "DefinitionGroup $(ConvertTo-BylawSourceString -Text $groupName)"
+        $line = $header
+        $entries = [ordered]@{}
         foreach ($key in @($group.Keys)) {
             $option = @('displayName', 'category', 'description', 'additionalMetadataId') | Where-Object { $_ -eq [string] $key } | Select-Object -First 1
             if ([string] $key -eq 'name') {
@@ -589,9 +591,18 @@ function Get-BylawInitiativeBodySource {
                 $result.Problem = "Its definition group '$groupName' has $option, which the EPAC schema doesn't allow. Convert it as plain JSON, without `$schema, to keep it."
                 return $result
             }
-            $line += " -$($option.Substring(0, 1).ToUpperInvariant() + $option.Substring(1)) $(ConvertTo-BylawSourceString -Text ([string] $group[$key]))"
+            $optionName = $option.Substring(0, 1).ToUpperInvariant() + $option.Substring(1)
+            $entries[$optionName] = ConvertTo-BylawSourceString -Text ([string] $group[$key])
+            $line += " -$optionName $($entries[$optionName])"
         }
-        $result.Lines.Add($line)
+        if ($line.Length -le 120) {
+            $result.Lines.Add($line)
+            continue
+        }
+        # Too long for one line: the options in a hashtable after the name, one per line (ADR-0033).
+        foreach ($sourceLine in ConvertTo-BylawSourceHashtable -Name $header -Entries $entries -Verbatim @($entries.Keys)) {
+            $result.Lines.Add($sourceLine)
+        }
     }
 
     # A member without a policyDefinitionReferenceId, which Azure generates when it's left out, is
@@ -626,7 +637,6 @@ function Get-BylawInitiativeBodySource {
         $result.ReferenceIds["$index"] = $candidate
     }
 
-    $splatNames = @{}
     for ($index = 0; $index -lt $members.Count; $index++) {
         $member = $members[$index]
         if ($member -isnot [System.Collections.IDictionary]) {
@@ -693,35 +703,21 @@ function Get-BylawInitiativeBodySource {
         foreach ($key in $options.Keys) {
             $inline += " -$key $(ConvertTo-BylawMemberOptionSource -Value $options[$key])"
         }
-        if ($inline.Length -le 120) {
-            # PolicyDefinition 'name' -Group G -Parameters @{ one per line }.
-            if ($values.Count -eq 0) {
-                $result.Lines.Add($inline)
-            }
-            else {
-                foreach ($line in Format-BylawMemberParameterBlock -Header "$inline -Parameters" -Values $values) {
-                    $result.Lines.Add($line)
-                }
+        # PolicyDefinition 'name' -Group G -Parameters @{ one per line }, when its first line fits.
+        $oneLine = @(if ($values.Count -eq 0) { $inline } else { Format-BylawMemberParameterBlock -Header "$inline -Parameters" -Values $values })
+        if ($oneLine[0].Length -le 120 -or ($options.Count -eq 0 -and $values.Count -eq 0)) {
+            foreach ($line in $oneLine) {
+                $result.Lines.Add($line)
             }
             continue
         }
-        # Too long for one line, as IDs are: the options splatted from a hashtable.
-        $variable = ($referenceId -replace '[^A-Za-z0-9]+(.)?', { "$($_.Groups[1].Value)".ToUpperInvariant() })
-        if ($variable -notmatch '^[A-Za-z]') {
-            $variable = "member$variable"
-        }
-        $variable = $variable.Substring(0, 1).ToLowerInvariant() + $variable.Substring(1)
-        $base = $variable
-        $count = 1
-        while ($splatNames.ContainsKey($variable)) {
-            $count++
-            $variable = "$base$count"
-        }
-        $splatNames[$variable] = $true
-        $entries = [ordered]@{}
+        # Too long for one line, as IDs often are: the options in a hashtable after the name, one
+        # per line, or with Id, which has no name, all in the hashtable (ADR-0033).
+        $header = 'PolicyDefinition'
         if ($policyName) {
-            $entries['Name'] = ConvertTo-BylawSourceString -Text $policyName
+            $header += " $(ConvertTo-BylawSourceString -Text $policyName)"
         }
+        $entries = [ordered]@{}
         foreach ($key in $options.Keys) {
             $entries[$key] = ConvertTo-BylawMemberOptionSource -Value $options[$key] -Expression
         }
@@ -729,7 +725,7 @@ function Get-BylawInitiativeBodySource {
             $entries['Parameters'] = $null
         }
         $width = ($entries.Keys | ForEach-Object Length | Measure-Object -Maximum).Maximum
-        $result.Lines.Add("`$$variable = @{")
+        $result.Lines.Add("$header @{")
         foreach ($key in $entries.Keys) {
             if ($key -eq 'Parameters') {
                 foreach ($line in Format-BylawMemberParameterBlock -Header "    $($key.PadRight($width)) =" -Values $values -Expression) {
@@ -741,7 +737,6 @@ function Get-BylawInitiativeBodySource {
             }
         }
         $result.Lines.Add('}')
-        $result.Lines.Add("PolicyDefinition @$variable")
     }
     $result
 }

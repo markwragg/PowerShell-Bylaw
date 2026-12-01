@@ -132,7 +132,7 @@ Initiative 'Enforce-Guardrails-Storage' {
         Default       = 'DeployIfNotExists'
     }
 
-    $denyStorageCopyScope = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-CopyScope'
         ReferenceId = 'Deny-Storage-CopyScope'
         Version     = '1.*.*'
@@ -141,9 +141,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect           = (Param StorageAccountsCopyScope)
         }
     }
-    PolicyDefinition @denyStorageCopyScope
 
-    $denyStorageServicesEncryption = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-ServicesEncryption'
         ReferenceId = 'Deny-Storage-ServicesEncryption'
         Version     = '1.*.*'
@@ -151,9 +150,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageServicesEncryption)
         }
     }
-    PolicyDefinition @denyStorageServicesEncryption
 
-    $denyStorageLocalUser = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-LocalUser'
         ReferenceId = 'Deny-Storage-LocalUser'
         Version     = '1.*.*'
@@ -161,18 +159,16 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageLocalUser)
         }
     }
-    PolicyDefinition @denyStorageLocalUser
 
-    $denyStorageSFTP = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-SFTP'
         ReferenceId = 'Deny-Storage-SFTP'
         Parameters  = @{
             effect = (Param StorageSftp)
         }
     }
-    PolicyDefinition @denyStorageSFTP
 
-    $denyStorageNetworkAclsBypass = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-NetworkAclsBypass'
         ReferenceId = 'Deny-Storage-NetworkAclsBypass'
         Version     = '1.*.*'
@@ -181,9 +177,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect               = (Param StorageNetworkAclsBypass)
         }
     }
-    PolicyDefinition @denyStorageNetworkAclsBypass
 
-    $denyStorageResourceAccessRulesTenantId = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-ResourceAccessRulesTenantId'
         ReferenceId = 'Deny-Storage-ResourceAccessRulesTenantId'
         Version     = '1.*.*'
@@ -191,9 +186,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageResourceAccessRulesTenantId)
         }
     }
-    PolicyDefinition @denyStorageResourceAccessRulesTenantId
 
-    $denyStorageResourceAccessRulesResourceId = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-ResourceAccessRulesResourceId'
         ReferenceId = 'Deny-Storage-ResourceAccessRulesResourceId'
         Version     = '1.*.*'
@@ -201,9 +195,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageResourceAccessRulesResourceId)
         }
     }
-    PolicyDefinition @denyStorageResourceAccessRulesResourceId
 
-    $denyStorageNetworkAclsVirtualNetworkRules = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-NetworkAclsVirtualNetworkRules'
         ReferenceId = 'Deny-Storage-NetworkAclsVirtualNetworkRules'
         Version     = '1.*.*'
@@ -211,9 +204,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageNetworkAclsVirtualNetworkRules)
         }
     }
-    PolicyDefinition @denyStorageNetworkAclsVirtualNetworkRules
 
-    $denyStorageContainerDeleteRetentionPolicy = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-ContainerDeleteRetentionPolicy'
         ReferenceId = 'Deny-Storage-ContainerDeleteRetentionPolicy'
         Version     = '1.*.*'
@@ -222,9 +214,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             minContainerDeleteRetentionInDays = (Param StorageMinContainerDeleteRetentionInDays)
         }
     }
-    PolicyDefinition @denyStorageContainerDeleteRetentionPolicy
 
-    $denyStorageCorsRules = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Storage-CorsRules'
         ReferenceId = 'Deny-Storage-CorsRules'
         Version     = '1.*.*'
@@ -232,9 +223,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageCorsRules)
         }
     }
-    PolicyDefinition @denyStorageCorsRules
 
-    $denyStorageAccountEncryption = @{
+    PolicyDefinition @{
         Id          = 'bfecdea6-31c4-4045-ad42-71b9dc87247d'
         ReferenceId = 'Deny-Storage-Account-Encryption'
         Version     = '1.*.*'
@@ -242,17 +232,26 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageAccountsDoubleEncryption)
         }
     }
-    PolicyDefinition @denyStorageAccountEncryption
 
-    PolicyDefinition -Id '92a89a79-6c52-4a7e-a03f-61306fc49312' -ReferenceId 'Deny-Storage-Cross-Tenant' -Version '1.*.*' -Parameters @{
-        effect = (Param StorageAccountsCrossTenant)
+    PolicyDefinition @{
+        Id          = '92a89a79-6c52-4a7e-a03f-61306fc49312'
+        ReferenceId = 'Deny-Storage-Cross-Tenant'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param StorageAccountsCrossTenant)
+        }
     }
 
-    PolicyDefinition -Id '8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54' -ReferenceId 'Deny-Storage-Shared-Key' -Version '2.*.*' -Parameters @{
-        effect = (Param StorageAccountSharedKey)
+    PolicyDefinition @{
+        Id          = '8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54'
+        ReferenceId = 'Deny-Storage-Shared-Key'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param StorageAccountSharedKey)
+        }
     }
 
-    $denyStorageInfraEncryption = @{
+    PolicyDefinition @{
         Id          = '4733ea7b-a883-42fe-8cac-97454c2a9e4a'
         ReferenceId = 'Deny-Storage-Infra-Encryption'
         Version     = '1.*.*'
@@ -260,13 +259,17 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageAccountsInfraEncryption)
         }
     }
-    PolicyDefinition @denyStorageInfraEncryption
 
-    PolicyDefinition -Id '37e0d2fe-28a5-43d6-a273-67d37d1f5606' -ReferenceId 'Deny-Storage-Classic' -Version '1.*.*' -Parameters @{
-        effect = (Param StorageClassicToArm)
+    PolicyDefinition @{
+        Id          = '37e0d2fe-28a5-43d6-a273-67d37d1f5606'
+        ReferenceId = 'Deny-Storage-Classic'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param StorageClassicToArm)
+        }
     }
 
-    $dineStorageThreatProtection = @{
+    PolicyDefinition @{
         Id          = '361c2074-3595-4e5d-8cab-4f21dffc835c'
         ReferenceId = 'Dine-Storage-Threat-Protection'
         Version     = '1.*.*'
@@ -274,9 +277,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageThreatProtection)
         }
     }
-    PolicyDefinition @dineStorageThreatProtection
 
-    $denyStorageRestrictNetworkRules = @{
+    PolicyDefinition @{
         Id          = '34c877ad-507e-4c82-993e-3452a6e0ad3c'
         ReferenceId = 'Deny-Storage-Restrict-NetworkRules'
         Version     = '1.*.*'
@@ -284,13 +286,17 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageAccountRestrictNetworkRules)
         }
     }
-    PolicyDefinition @denyStorageRestrictNetworkRules
 
-    PolicyDefinition -Id '2a1a9cdf-e04d-429a-8416-3bfb72a1b26f' -ReferenceId 'Deny-Storage-NetworkRules' -Version '1.*.*' -Parameters @{
-        effect = (Param StorageAccountNetworkRules)
+    PolicyDefinition @{
+        Id          = '2a1a9cdf-e04d-429a-8416-3bfb72a1b26f'
+        ReferenceId = 'Deny-Storage-NetworkRules'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param StorageAccountNetworkRules)
+        }
     }
 
-    $denyStorageAccountKeysExpire = @{
+    PolicyDefinition @{
         Id          = '044985bb-afe1-42cd-8a36-9d5d42424537'
         ReferenceId = 'Deny-Storage-Account-Keys-Expire'
         Version     = '3.*.*'
@@ -298,9 +304,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageKeysExpiration)
         }
     }
-    PolicyDefinition @denyStorageAccountKeysExpire
 
-    $modifyStorageFileSyncPublicEndpoint = @{
+    PolicyDefinition @{
         Id          = '0e07b2e9-6cd9-4c40-9ccb-52817b95133b'
         ReferenceId = 'Modify-Storage-FileSync-PublicEndpoint'
         Version     = '1.*.*'
@@ -308,9 +313,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param ModifyStorageFileSyncPublicEndpoint)
         }
     }
-    PolicyDefinition @modifyStorageFileSyncPublicEndpoint
 
-    $modifyBlobStorageAccountPublicEndpoint = @{
+    PolicyDefinition @{
         Id          = '13502221-8df0-4414-9937-de9c5c4e396b'
         ReferenceId = 'Modify-Blob-Storage-Account-PublicEndpoint'
         Version     = '1.*.*'
@@ -318,9 +322,8 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param ModifyStorageAccountPublicEndpoint)
         }
     }
-    PolicyDefinition @modifyBlobStorageAccountPublicEndpoint
 
-    $modifyStorageAccountPublicEndpoint = @{
+    PolicyDefinition @{
         Id          = 'a06d0189-92e8-4dba-b0c4-08d7669fce7d'
         ReferenceId = 'Modify-Storage-Account-PublicEndpoint'
         Version     = '1.*.*'
@@ -328,5 +331,4 @@ Initiative 'Enforce-Guardrails-Storage' {
             effect = (Param StorageAccountsModifyDisablePublicNetworkAccess)
         }
     }
-    PolicyDefinition @modifyStorageAccountPublicEndpoint
 }

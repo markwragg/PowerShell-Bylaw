@@ -153,6 +153,88 @@ function Test-BylawParent {
     $frame
 }
 
+function Resolve-BylawOptionTable {
+    # A keyword's options in the hashtable form (ADR-0021, ADR-0033): Keyword 'name' @{ Key = ... },
+    # or Keyword @{ Name = 'name'; Key = ... }. Returns the options by their canonical names, with
+    # Name when one is given, or $null after a diagnostic. Without a hashtable, it returns the bound
+    # parameters as they are, so a keyword reads its options from one place in every form.
+    param(
+        [Parameter(Mandatory)] [string] $Keyword,
+        [Parameter(Mandatory)] [string] $Code,
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Bound,
+        # The option names, without Name, in the order the keyword's help gives them.
+        [Parameter(Mandatory)] [string[]] $ValidKeys,
+        # A short example of the hashtable form, for the messages.
+        [Parameter(Mandatory)] [string] $Example,
+        [BylawSourceLocation] $Location
+    )
+
+    $nameIsTable = $Bound['Name'] -is [System.Collections.IDictionary]
+    # $PSBoundParameters is a generic dictionary, which has ContainsKey but not Contains.
+    $hasOptions = @($Bound.Keys) -contains 'Options'
+    $options = [ordered]@{}
+    if (-not $nameIsTable -and -not $hasOptions) {
+        foreach ($key in $Bound.Keys) {
+            $options[$key] = $Bound[$key]
+        }
+        return $options
+    }
+
+    $table = $null
+    $form = if ($nameIsTable) { 'Name' } else { 'Options' }
+    $extra = @($Bound.Keys | Where-Object { $_ -notin 'Name', $form })
+    $message = if ($nameIsTable -and $hasOptions) {
+        "$Keyword takes one hashtable: give the name before it, or inside it as Name, e.g. $Example."
+    }
+    elseif ($hasOptions -and $Bound['Options'] -isnot [System.Collections.IDictionary]) {
+        "$Keyword takes its options as named parameters or as one hashtable after the name, e.g. $Example."
+    }
+    elseif ($extra.Count -gt 0) {
+        "$Keyword takes its options either as a hashtable or as named parameters, not both (found -$($extra -join ', -'))."
+    }
+    else {
+        $table = $Bound[$form]
+        $null
+    }
+
+    $allowed = @('Name') + $ValidKeys
+    if ($null -ne $table) {
+        foreach ($key in $table.Keys) {
+            $canonical = $allowed | Where-Object { $_ -eq [string] $key } | Select-Object -First 1
+            if (-not $canonical) {
+                $message = "Unknown $Keyword key '$key'. Valid keys: $($allowed -join ', ')."
+                break
+            }
+            if ($hasOptions -and $canonical -eq 'Name') {
+                $message = "$Keyword '$($Bound['Name'])' has its name twice. Give it before the hashtable or as the Name key, not both."
+                break
+            }
+            $options[$canonical] = $table[$key]
+        }
+    }
+    if ($message) {
+        Add-BylawDiagnostic -Severity Error -Code $Code -Location $Location -Message $message
+        return $null
+    }
+    if ($hasOptions) {
+        $options['Name'] = $Bound['Name']
+    }
+    $options
+}
+
+function ConvertTo-BylawOptionString {
+    # An option that is a string, as a [string] parameter would bind it: a string or a number, not a
+    # hashtable, block or list. Hashtable values aren't bound by PowerShell, so the keyword checks
+    # them. Returns $true and sets $Result.Value, or returns $false.
+    param([AllowNull()] [object] $Value, [Parameter(Mandatory)] [ref] $Result)
+
+    if ($null -eq $Value -or $Value -is [string] -or $Value -is [ValueType]) {
+        $Result.Value = [string] $Value
+        return $true
+    }
+    $false
+}
+
 function Get-BylawConditionContext {
     # The keyword of the innermost When, Require or Each block, looking through AnyOf and AllOf
     # groups (ADR-0026). Missing-field switches and Element follow the rules of that block.

@@ -41,27 +41,52 @@ Initiative 'Enforce-Guardrails-Automation' {
         Default       = 'Deny'
     }
 
-    PolicyDefinition -Id '6d02d2f7-e38b-4bdc-96f3-adc0a8726abc' -ReferenceId 'Deny-Windows-Vm-HotPatch' -Version '1.*.*' -Parameters @{
-        effect = (Param AutoHotPatch)
+    PolicyDefinition @{
+        Id          = '6d02d2f7-e38b-4bdc-96f3-adc0a8726abc'
+        ReferenceId = 'Deny-Windows-Vm-HotPatch'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AutoHotPatch)
+        }
     }
 
-    PolicyDefinition -Id 'dea83a72-443c-4292-83d5-54a2f98749c0' -ReferenceId 'Deny-Aa-Managed-Identity' -Version '1.*.*' -Parameters @{
-        effect = (Param AaManagedIdentity)
+    PolicyDefinition @{
+        Id          = 'dea83a72-443c-4292-83d5-54a2f98749c0'
+        ReferenceId = 'Deny-Aa-Managed-Identity'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AaManagedIdentity)
+        }
     }
 
-    PolicyDefinition -Id '48c5f1cb-14ad-4797-8e3b-f78ab3f8d700' -ReferenceId 'Deny-Aa-Local-Auth' -Version '1.*.*' -Parameters @{
-        effect = (Param AaLocalAuth)
+    PolicyDefinition @{
+        Id          = '48c5f1cb-14ad-4797-8e3b-f78ab3f8d700'
+        ReferenceId = 'Deny-Aa-Local-Auth'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AaLocalAuth)
+        }
     }
 
-    PolicyDefinition -Id '3657f5a0-770e-44a3-b44e-9431ba1e9735' -ReferenceId 'Deny-Aa-Variables-Encrypt' -Version '1.*.*' -Parameters @{
-        effect = (Param AaVariablesEncryption)
+    PolicyDefinition @{
+        Id          = '3657f5a0-770e-44a3-b44e-9431ba1e9735'
+        ReferenceId = 'Deny-Aa-Variables-Encrypt'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AaVariablesEncryption)
+        }
     }
 
-    PolicyDefinition -Id '30d1d58e-8f96-47a5-8564-499a3f3cca81' -ReferenceId 'Modify-Aa-Local-Auth' -Version '1.*.*' -Parameters @{
-        effect = (Param AaModifyLocalAuth)
+    PolicyDefinition @{
+        Id          = '30d1d58e-8f96-47a5-8564-499a3f3cca81'
+        ReferenceId = 'Modify-Aa-Local-Auth'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AaModifyLocalAuth)
+        }
     }
 
-    $modifyAaPublicNetworkAccess = @{
+    PolicyDefinition @{
         Id          = '23b36a7c-9d26-4288-a8fd-c1d2fa284d8c'
         ReferenceId = 'Modify-Aa-Public-Network-Access'
         Version     = '1.*.*'
@@ -69,5 +94,4 @@ Initiative 'Enforce-Guardrails-Automation' {
             effect = (Param AaModifyPublicNetworkAccess)
         }
     }
-    PolicyDefinition @modifyAaPublicNetworkAccess
 }

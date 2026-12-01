@@ -30,19 +30,39 @@ Initiative 'Enforce-Guardrails-EventHub' {
         Default       = 'Modify'
     }
 
-    PolicyDefinition -Id '836cd60e-87f3-4e6a-a27c-29d687f01a4c' -ReferenceId 'Deny-EH-Double-Encryption' -Version '1.*.*' -Parameters @{
-        effect = (Param EventHubNamespacesDoubleEncryption)
+    PolicyDefinition @{
+        Id          = '836cd60e-87f3-4e6a-a27c-29d687f01a4c'
+        ReferenceId = 'Deny-EH-Double-Encryption'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param EventHubNamespacesDoubleEncryption)
+        }
     }
 
-    PolicyDefinition -Id '57f35901-8389-40bb-ac49-3ba4f86d889d' -ReferenceId 'Modify-EH-Local-Auth' -Version '1.*.*' -Parameters @{
-        effect = (Param EventHubNamespacesModifyLocalAuth)
+    PolicyDefinition @{
+        Id          = '57f35901-8389-40bb-ac49-3ba4f86d889d'
+        ReferenceId = 'Modify-EH-Local-Auth'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param EventHubNamespacesModifyLocalAuth)
+        }
     }
 
-    PolicyDefinition -Id '5d4e3c65-4873-47be-94f3-6f8b953a3598' -ReferenceId 'Deny-EH-Local-Auth' -Version '1.*.*' -Parameters @{
-        effect = (Param EventHubNamespacesLocalAuth)
+    PolicyDefinition @{
+        Id          = '5d4e3c65-4873-47be-94f3-6f8b953a3598'
+        ReferenceId = 'Deny-EH-Local-Auth'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param EventHubNamespacesLocalAuth)
+        }
     }
 
-    PolicyDefinition -Id 'b278e460-7cfc-4451-8294-cccc40a940d7' -ReferenceId 'Deny-EH-Auth-Rules' -Version '1.*.*' -Parameters @{
-        effect = (Param EventHubAuthRules)
+    PolicyDefinition @{
+        Id          = 'b278e460-7cfc-4451-8294-cccc40a940d7'
+        ReferenceId = 'Deny-EH-Auth-Rules'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param EventHubAuthRules)
+        }
     }
 }
