@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `ConvertTo-Bylaw` converts a `not` around a `value` condition, such as `not(value [resourceGroup().name] like 'FL_*')`, as the opposite operator, `Arm '[resourceGroup().name]' | Must -BeLike 'FL_*'`, instead of writing it with `Condition`. A value has no missing case, so the two are always equivalent. This converts 70 conditions in 11 of Azure's built-in policies, such as the API Management base policy and the App Service access restriction policies. A `not` around an ordering operator, such as `greaterOrEquals`, still needs `Condition` (#91).
+
 ## [0.7.0-alpha] - 2026-12-01
 
 * Fixed: `ConvertTo-Bylaw` failed on every Azure built-in policy, and on definitions read from Azure, because of `versions`, the list of versions Azure has published. It's set by Azure, like `policyType`, so conversion now ignores it (#68).
