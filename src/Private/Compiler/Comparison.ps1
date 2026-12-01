@@ -49,10 +49,18 @@ function Compare-BylawDefinition {
     }
 
     # Everything but the rule and an initiative's members, exactly after normalising.
-    # policyType is BuiltIn or Custom, set by Azure, so it isn't part of a definition's meaning.
-    $special = @('policyrule', 'policydefinitions', 'policydefinitiongroups', 'policytype')
+    # policyType (BuiltIn or Custom) and versions (the versions Azure has published, on built-in and
+    # deployed definitions) are set by Azure, so they aren't part of a definition's meaning.
+    $special = @('policyrule', 'policydefinitions', 'policydefinitiongroups', 'policytype', 'versions')
     $leftRest = ConvertTo-BylawComparableValue -Value $left.Properties -Exclude $special
     $rightRest = ConvertTo-BylawComparableValue -Value $right.Properties -Exclude $special
+    # A policy without a mode is the same as one with mode Indexed: Azure documents that a null mode
+    # is the same as indexed. An initiative has no mode.
+    foreach ($pair in @{ Properties = $left.Properties; Rest = $leftRest }, @{ Properties = $right.Properties; Rest = $rightRest }) {
+        if ($null -ne (Get-BylawDictionaryValue -Dictionary $pair.Properties -Key 'policyRule') -and -not $pair.Rest.Contains('mode')) {
+            $pair.Rest['mode'] = 'indexed'
+        }
+    }
     # No parameters and an empty parameters object are the same; EPAC output always writes one.
     # An empty displayName or description is the same as none, as the portal shows nothing for
     # either, and so is a parameter's empty metadata: Bylaw writes neither (ADR-0041).
