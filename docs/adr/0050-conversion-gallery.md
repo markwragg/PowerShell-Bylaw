@@ -131,7 +131,7 @@ Accepting them is a separate decision, for when there is demand. It rests on the
 * Good, because Community Policy shows Bylaw against definitions written the way people write their own, not only Microsoft's.
 * Good, because the sources are a list, so contributed Bylaw files can join later as one more source, without redesigning the gallery.
 * Bad, because a release's gallery job takes about half an hour on a GitHub runner, at a guess, as the measurement was on 12 processors. It runs beside the release, not before it.
-* Bad, because the gallery adds several thousand files to `gh-pages`, about 45 MB at first.
+* Bad, because the gallery adds several thousand files to `gh-pages`. Measured on the first full build, 2026-12-01: 3,998 files, 111 MB, of which 31 MB is the highlighting's markup, and 14.5 MB compressed, as Pages serves them and git stores them. The full build took 23 minutes on 12 processors.
 * Bad, because the gallery describes the newest release only. A gallery per version would multiply its size for little use.
 * Neutral, because built-ins named by GUID make unfriendly addresses. The page titles and the index use display names.
 

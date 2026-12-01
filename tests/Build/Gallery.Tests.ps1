@@ -113,6 +113,21 @@ Describe 'New-GallerySite' {
     }
 }
 
+Describe 'Get-GallerySourceRoot' {
+    It 'uses a remote source''s finished download, without downloading it again' {
+        $source = @{ Name = 'remote'; Repository = 'example/remote'; Commit = 'abcdef0123456789abcdef0123456789abcdef01'; Folders = @('defs') }
+        $cache = Join-Path $TestDrive 'remote-cache'
+        $folder = Join-Path $cache 'remote-abcdef012345'
+        $null = New-Item -ItemType Directory -Path $folder -Force
+        Set-Content -LiteralPath (Join-Path $folder '.complete') -Value ''
+        Get-GallerySourceRoot -Source $source -RepositoryRoot $RepoRoot -CachePath $cache | Should -Be $folder
+    }
+
+    It 'uses a source in this repository where it is' {
+        Get-GallerySourceRoot -Source @{ Name = 'alz'; Path = 'tests/Alz' } -RepositoryRoot $RepoRoot -CachePath $TestDrive | Should -Be (Join-Path $RepoRoot 'tests/Alz')
+    }
+}
+
 Describe 'Test-GalleryPlaceholder' {
     It 'finds a rule that can never match: <Case>' -ForEach @(
         @{ Case = 'inside allOf'; Rule = @{ allOf = @(@{ field = 'type'; equals = 'x' }, @{ value = 'false'; equals = 'true' }) }; Expected = $true }

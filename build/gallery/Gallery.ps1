@@ -59,11 +59,11 @@ function Get-GallerySourceRoot {
         [Parameter(Mandatory)] [string] $CachePath
     )
 
-    if ($Source.Path) {
-        if ([System.IO.Path]::IsPathRooted($Source.Path)) {
-            return $Source.Path
+    if ($Source['Path']) {
+        if ([System.IO.Path]::IsPathRooted($Source['Path'])) {
+            return $Source['Path']
         }
-        return (Join-Path $RepositoryRoot $Source.Path)
+        return (Join-Path $RepositoryRoot $Source['Path'])
     }
     $target = Join-Path $CachePath "$($Source.Name)-$($Source.Commit.Substring(0, 12))"
     $complete = Join-Path $target '.complete'
@@ -385,7 +385,7 @@ function New-GallerySite {
             $definition | Add-Member -NotePropertyName Slug -NotePropertyValue $slug
             $entries.Add($definition)
         }
-        $licence = if ($source.Path) {
+        $licence = if ($source['Path']) {
             [System.IO.File]::ReadAllText((Join-Path $root 'THIRD-PARTY-NOTICES.md')) -replace '(?s)^.*?## Licence\s*', ''
         }
         else {
