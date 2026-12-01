@@ -23,13 +23,11 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/compute/">Compute</a> &rsaquo; Azure Community Policy</p>
 <h1>Activate Azure Benefits for Windows Arc Machines</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>Activate Azure benefits for Windows ARC Machines</p>
 <p>For 2025 server, if license type is Pay-as-you-go, then this will check Pay-as-you-go box in license menu.  If 2025 and not Pay-as-you-go license or not 2025 server then check Software Assurance box.  This policy only checks Windows Server resources and will NOT check unlicensed servers</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.description: The values differ: &quot;Activate Azure benefits for Windows ARC Machines\n\nFor 2025 server, if license type is Pay-as-you-go, then this wil... and &quot;Activate Azure benefits for Windows ARC Machines\n \n For 2025 server, if license type is Pay-as-you-go, then this w....</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 198 lines</span></div><pre><code>{
@@ -230,7 +228,76 @@
     }
   }
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>8afa5ca1-7115-489a-8b1f-209602402816.bylaw.ps1 &middot; 68 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;8afa5ca1-7115-489a-8b1f-209602402816&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Activate Azure Benefits for Windows Arc Machines&#39;</span>
+        Description = <span class="s">&#39;Activate Azure benefits for Windows ARC Machines
+
+For 2025 server, if license type is Pay-as-you-go, then this will check Pay-as-you-go box in license menu.  If 2025 and not Pay-as-you-go license or not 2025 server then check Software Assurance box.  This policy only checks Windows Server resources and will NOT check unlicensed servers&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Compute&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> osType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;windows&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;licenseProfile.licenseStatus is not Licensed&#39;</span> {
+            <span class="k">Field</span> licenseProfile.licenseStatus | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Licensed&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;osSku, licenseProfile.licenseChannel, licenseProfile.productProfile.subscriptionStatus and 3 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> osSku | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;2025&#39;</span>
+                    <span class="k">Field</span> licenseProfile.licenseChannel | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;PGS&#39;</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> licenseProfile.productProfile.subscriptionStatus | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Enabled&#39;</span>
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> licenseProfile.productProfile.productFeatures | <span class="k">Must</span> <span class="p">-Exist</span>
+                            <span class="k">Each</span> <span class="s">&#39;licenseProfile.productProfile.productFeatures[*]&#39;</span> {
+                                <span class="k">Field</span> subscriptionStatus | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Enabled&#39;</span> <span class="p">-Strict</span>
+                            }
+                        }
+                    }
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> osSku | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;2025&#39;</span>
+                    <span class="k">Field</span> licenseProfile.licenseChannel | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;PGS&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> licenseProfile.softwareAssurance.softwareAssuranceCustomer | <span class="k">Must</span> <span class="p">-Be</span> $true
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> osSku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;2025&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> licenseProfile.softwareAssurance.softwareAssuranceCustomer | <span class="k">Must</span> <span class="p">-Be</span> $true
+                }
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/8afa5ca1-7115-489a-8b1f-209602402816.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName         = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location       = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                osSku          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.HybridCompute/machines/osSku&#39;&#39;)]&#39;</span>)
+                licenseChannel = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.HybridCompute/machines/licenseProfile.licenseChannel&#39;&#39;)]&#39;</span>)
+                status         = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.HybridCompute/machines/status&#39;&#39;)]&#39;</span>)
+                productType    = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.HybridCompute/machines/licenseProfile.productProfile.productType&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
 </div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/8afa5ca1-7115-489a-8b1f-209602402816.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Compute/activate-azure-benefits-for-windows-arc-machines/azurepolicy.json">policyDefinitions/Compute/activate-azure-benefits-for-windows-arc-machines/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>

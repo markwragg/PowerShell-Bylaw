@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
 <h1>Deny NSG rule inbound from internet - Network Security Group</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This Policy will detect if an NSG rule would allow a port or set of ports to be accessed from outside of an IP whitelist. This will check Service Tags as well as Port Ranges. Example, if you specify port 22 in the parameter for this Policy, and only allow communications from 10.0.0.0/8, and someone creates a rule that allows ports 20-30 inbound from 20.x.x.x, this would be denied as 22 falls within that port range and 20.x.x.x is not on the IP whitelist. This Policy is part of a set of policies. Both must b</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.allowedipranges.metadata.description: Only the first has description. properties.parameters.destinationport.metadata.description: Only the first has description.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 138 lines</span></div><pre><code>{
@@ -168,6 +166,67 @@
       }
     }
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>125e78be-b7cd-4fa9-a269-729e6ef27d49.bylaw.ps1 &middot; 61 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;125e78be-b7cd-4fa9-a269-729e6ef27d49&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deny NSG rule inbound from internet - Network Security Group&#39;</span>
+        Description = <span class="s">&#39;This Policy will detect if an NSG rule would allow a port or set of ports to be accessed from outside of an IP whitelist. This will check Service Tags as well as Port Ranges. Example, if you specify port 22 in the parameter for this Policy, and only allow communications from 10.0.0.0/8, and someone creates a rule that allows ports 20-30 inbound from 20.x.x.x, this would be denied as 22 falls within that port range and 20.x.x.x is not on the IP whitelist. This Policy is part of a set of policies. Both must b&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Network&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> DestinationPort @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;destinationPort&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedIPRanges @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;allowedIPRanges&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;securityRules, access, direction and 5 more are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;securityRules[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> access | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Allow&#39;</span>
+                <span class="k">Field</span> direction | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Inbound&#39;</span>
+            } {
+                <span class="k">AnyOf</span> {
+                    <span class="k">AllOf</span> {
+                        <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AllowedIPRanges) <span class="p">-Name</span> allowedIPRanges <span class="p">-Where</span> {
+                            <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;allowedIPRanges&#39;&#39;), if(or(or(greaterOrEquals(first(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix&#39;&#39;)), &#39;&#39;a&#39;&#39;), equals(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix&#39;&#39;), &#39;&#39;*&#39;&#39;)), empty(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix&#39;&#39;))), current(&#39;&#39;allowedIPRanges&#39;&#39;), current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                        } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
+                        <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
+                            <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AllowedIPRanges) <span class="p">-Name</span> allowedIPRanges <span class="p">-Where</span> {
+                                <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;allowedIPRanges&#39;&#39;), if(empty(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes[*]&#39;&#39;)), current(&#39;&#39;allowedIPRanges&#39;&#39;), current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes[*]&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                            } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
+                        }
+                        <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
+                        <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span>
+                    }
+                    <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> DestinationPort) <span class="p">-Name</span> destinationPort <span class="p">-Where</span> {
+                        <span class="k">AnyOf</span> {
+                            <span class="k">Arm</span> <span class="s">&#39;[if(empty(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;)), bool(&#39;&#39;false&#39;&#39;), if(contains(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;)), &#39;&#39;*&#39;&#39;), bool(&#39;&#39;true&#39;&#39;), and(greaterOrEquals(int(current(&#39;&#39;destinationPort&#39;&#39;)), int(first(split(substring(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;)), 2, sub(length(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;))), 4)), &#39;&#39;-&#39;&#39;)))), lessOrEquals(int(current(&#39;&#39;destinationPort&#39;&#39;)), int(last(split(substring(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;)), 2, sub(length(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;))), 4)), &#39;&#39;-&#39;&#39;)))))))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                            <span class="k">Count</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> <span class="p">-Where</span> {
+                                <span class="k">Arm</span> <span class="s">&#39;[if(empty(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;)), bool(&#39;&#39;false&#39;&#39;), if(contains(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;)), &#39;&#39;*&#39;&#39;), bool(&#39;&#39;true&#39;&#39;), and(greaterOrEquals(int(current(&#39;&#39;destinationPort&#39;&#39;)), int(first(split(substring(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;)), 2, sub(length(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;))), 4)), &#39;&#39;-&#39;&#39;)))), lessOrEquals(int(current(&#39;&#39;destinationPort&#39;&#39;)), int(last(split(substring(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;)), 2, sub(length(string(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;))), 4)), &#39;&#39;-&#39;&#39;)))))))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                            } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+                        }
+                    } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+                }
+            }
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Network/deny-nsg-rule-inbound-from-internet-network-security-group/azurepolicy.json">policyDefinitions/Network/deny-nsg-rule-inbound-from-internet-network-security-group/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
