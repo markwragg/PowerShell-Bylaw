@@ -1002,6 +1002,7 @@ Sandbox tests are slow and need Azure access, so they suit the rules that matter
 ./build/build.ps1 -Task Test -Coverage            # test, writing code coverage to out/coverage.xml
 ./build/build.ps1 -Task Test -ExcludeTag Alz      # everything but the ALZ test, about 3 minutes quicker; -Tag Alz runs only it
 ./build/build.ps1 -Task Docs                      # generate the wiki pages into out/wiki
+./build/build.ps1 -Task Site                      # build the documentation site into out/site-src/site, after pip install -r build/requirements-site.txt
 ./build/alz/Get-AlzCoverage.ps1                   # convert the pinned ALZ copy, writing out/alz-coverage.md
 ./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline   # record results in tests/Alz/baseline.json and tests/Alz/converted
 ./build/alz/Update-AlzSnapshot.ps1 -Commit <sha>  # pin another ALZ commit, then update the baseline
@@ -1009,7 +1010,7 @@ Sandbox tests are slow and need Azure access, so they suit the rules that matter
 ./build/data/Sync-BylawData.ps1                   # add Azure's new roles and aliases to src/Data, after Connect-AzAccount; -AllowRemoval also applies removals (weekly in CI, as a pull request)
 ```
 
-Releases are driven by [CHANGELOG.md](CHANGELOG.md): add your changes under a `## !Deploy` heading, optionally with a version such as `## !Deploy 0.2.0`, and when it reaches `main` the build publishes to the PowerShell Gallery, dates the changelog and creates a GitHub release. Every build of `main` also updates the coverage badge ([ADR-0036](docs/adr/0036-release-process.md)), and publishes the command and keyword reference to the [wiki](https://github.com/markwragg/PowerShell-Bylaw/wiki) ([ADR-0037](docs/adr/0037-wiki-documentation.md)).
+Releases are driven by [CHANGELOG.md](CHANGELOG.md): add your changes under a `## !Deploy` heading, optionally with a version such as `## !Deploy 0.2.0`, and when it reaches `main` the build publishes to the PowerShell Gallery, dates the changelog and creates a GitHub release. Every build of `main` also updates the coverage badge ([ADR-0036](docs/adr/0036-release-process.md)), publishes the command and keyword reference to the [wiki](https://github.com/markwragg/PowerShell-Bylaw/wiki) ([ADR-0037](docs/adr/0037-wiki-documentation.md)), and deploys the documentation site as `dev`. A release also deploys its minor version of the site as `latest` ([ADR-0048](docs/adr/0048-documentation-site.md)).
 
 The tests include golden files: [examples/](examples/), [tests/Golden/](tests/Golden/) and [tests/GoldenPlainJson/](tests/GoldenPlainJson/) hold each policy source next to the exact JSON it must compile to. [tests/Golden/GoldenRoots.psd1](tests/Golden/GoldenRoots.psd1) lists the folders and the format each is built in.
 

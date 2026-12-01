@@ -172,3 +172,73 @@ Describe 'Sync-WikiPageSet' {
         Get-Content (Join-Path $Wiki 'Field.md') | Should -Be 'written by hand'
     }
 }
+
+Describe 'The documentation site (ADR-0048)' {
+    BeforeAll {
+        $script:SiteOut = Join-Path $TestDrive 'site-src'
+        $script:Config = New-SiteSource -SourceRoot $SourceRoot -OutputPath $SiteOut
+        $script:SiteDocs = Join-Path $SiteOut 'docs'
+        $script:ConfigText = [System.IO.File]::ReadAllText($Config)
+        $script:SitePages = @(Get-ChildItem -Path $SiteDocs -Filter '*.md' -File -Recurse | ForEach-Object { [System.IO.Path]::GetRelativePath($SiteDocs, $_.FullName).Replace('\', '/') })
+    }
+
+    It 'has every wiki page in the reference, and no sidebar' {
+        foreach ($page in @($Pages | Where-Object { $_ -ne '_Sidebar' })) {
+            $SitePages | Should -Contain "reference/$page.md"
+        }
+        $SitePages | Should -Not -Contain 'reference/_Sidebar.md'
+    }
+
+    It 'has the hand-written pages, every ADR, and the ADR index as the decisions'' index' {
+        $SitePages | Should -Contain 'index.md'
+        $SitePages | Should -Contain 'decisions/index.md'
+        $SitePages | Should -Not -Contain 'decisions/README.md'
+        foreach ($adr in @(Get-ChildItem -Path (Join-Path $SourceRoot '../docs/adr') -Filter '0*.md' -File)) {
+            $SitePages | Should -Contain "decisions/$($adr.Name)"
+        }
+    }
+
+    It 'lists every page in the nav, except the ADR template and the ADRs'' appendices' {
+        foreach ($page in @($SitePages | Where-Object { $_ -ne 'decisions/adr-template.md' -and $_ -notlike 'decisions/assets/*' })) {
+            $ConfigText | Should -Match ": $([regex]::Escape($page))\r?\n" -Because "$page should be in the nav"
+        }
+    }
+
+    It 'keeps the base configuration, with the version selector' {
+        $ConfigText | Should -Match '(?m)^site_url: https://'
+        $ConfigText | Should -Match '(?ms)^extra:\s+version:\s+provider: mike'
+    }
+
+    It 'links the reference pages and ADRs to each other on the site, not by wiki name or on GitHub' {
+        $index = [System.IO.File]::ReadAllText((Join-Path $SiteDocs 'reference/Diagnostics.md'))
+        $index | Should -Match '\]\(Diagnostics-BYL1xxx\.md\)'
+        $range = [System.IO.File]::ReadAllText((Join-Path $SiteDocs 'reference/Diagnostics-BYL3xxx.md'))
+        $range | Should -Match '\]\(\.\./decisions/0\d{3}-[^)]+\.md\)'
+        $range | Should -Not -Match 'blob/main/docs/adr/'
+    }
+
+    It 'links what is outside docs/adr from an ADR to GitHub' {
+        $adr = [System.IO.File]::ReadAllText((Join-Path $SiteDocs 'decisions/0004-strict-missing-field-behaviour.md'))
+        $adr | Should -Match '\]\(https://github\.com/markwragg/PowerShell-Bylaw/blob/main/build/verify-missing-field/README\.md\)'
+        $adr | Should -Not -Match '\]\(\.\./\.\./'
+    }
+}
+
+Describe 'ConvertTo-SiteLink' {
+    It 'rewrites <Case>' -ForEach @(
+        @{ Case = 'a relative link'; Text = 'See [a](Field).'; Expected = 'See [a](Field.md).' }
+        @{ Case = 'a link with an anchor'; Text = '[a](Field#x)'; Expected = '[a](Field.md#x)' }
+    ) {
+        ConvertTo-SiteLink -Text $Text -Resolve { param($Target) $name, $anchor = $Target -split '#', 2; "$name.md$(if ($anchor) { "#$anchor" })" } | Should -BeExactly $Expected
+    }
+
+    It 'leaves <Case> alone' -ForEach @(
+        @{ Case = 'a web address'; Text = '[a](https://example.com/Field)' }
+        @{ Case = 'an anchor on the same page'; Text = '[a](#byl2005)' }
+        @{ Case = 'a link in a code span'; Text = 'Write `[a](Field)` like this.' }
+        @{ Case = 'a link in a code block'; Text = "Text`n``````powershell`n[a](Field)`n```````nmore" }
+        @{ Case = 'a link the resolver keeps'; Text = '[a](Keep)' }
+    ) {
+        ConvertTo-SiteLink -Text $Text -Resolve { param($Target) if ($Target -ne 'Keep') { 'changed' } } | Should -BeExactly $Text
+    }
+}

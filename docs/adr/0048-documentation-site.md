@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-01
 decision-makers: Bylaw maintainers
 ---
@@ -56,7 +56,7 @@ Generated pages are never committed (ADR-0037).
 
 ### Links from diagnostics
 
-* `[BylawDiagnostic]::HelpUri` becomes the site's page for the installed version: `<site>/<major>.<minor>/reference/diagnostics/byl2xxx/#byl2005`. The version comes from the module's manifest at run time, so a build of `main` links to `dev`.
+* `[BylawDiagnostic]::HelpUri` becomes the site's page for the installed version: `<site>/<major>.<minor>/reference/Diagnostics-BYL2xxx/#byl2005`, the wiki's page and anchor names. The version comes from the module's manifest at run time, so a build of `main` links to `dev`.
 * The wiki keeps being published from `main` with the same generator, so the links in 0.5 to 0.7 keep working and stay current. Its `Home` page and sidebar say that the site has the documentation for each version.
 * A test checks that each catalogued code's link names a generated page and section on the site, as ADR-0037's test does for the wiki.
 
@@ -69,7 +69,7 @@ Generated pages are never committed (ADR-0037).
 
 ### Address
 
-To decide before the first release that links to the site, since every release after that carries the address:
+To decide before the first release that links to the site, since every release after that carries the address. Until then, the site is built for `https://markwragg.github.io/PowerShell-Bylaw/`, the repository's own GitHub Pages address, set once as `site_url` in `docs/site/mkdocs.yml`. The options:
 
 * `https://markwragg.github.io/PowerShell-Bylaw/`, with no setup. If the repository later moves to an organisation, GitHub doesn't redirect Pages, so released links would break unless the old site is kept as redirects.
 * `https://<org>.github.io/<repo>/`, after moving the repository to its own organisation first.

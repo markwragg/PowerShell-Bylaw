@@ -1,6 +1,7 @@
 # Wiki pages for build/build.ps1 (ADR-0037): a page per exported command (PlatyPS), a page per
 # keyword (from its comment-based help, read inside the module), and the sidebar. Diagnostics pages
 # are added from the catalogue in docs/diagnostics. tests/Build/Docs.Tests.ps1 generates every page.
+# The same pages are the reference of the documentation site (ADR-0048), at the end of this file.
 
 # The name of the file in the wiki repository that lists the pages the build generated last time,
 # so it only ever replaces or removes its own pages.
@@ -438,4 +439,183 @@ function Sync-WikiPageSet {
         [System.IO.File]::WriteAllText($listPath, (($pages -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
     }
     [string[]] $pages
+}
+
+# The documentation site (ADR-0048). Its sources are assembled in out/site-src: the hand-written
+# pages in docs/site, the wiki's generated pages as the reference, and the ADRs as the decisions.
+# Zensical then builds them, or mike deploys them as a version.
+
+function ConvertTo-SiteLink {
+    # Rewrites the relative links in one page of Markdown. Each link target goes to $Resolve, which
+    # returns the new target, or $null to keep it. Links to web addresses, mail and anchors on the
+    # same page are left alone, as are links inside code.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text, [Parameter(Mandatory)] [scriptblock] $Resolve)
+
+    # The match evaluator below is a script block of its own, so it takes the resolver from here.
+    $resolver = $Resolve
+    $parts = [regex]::Split($Text, '(?ms)(^```.*?^```|`[^`\n]*`)')
+    $result = for ($index = 0; $index -lt $parts.Count; $index++) {
+        if ($index % 2 -eq 1) {
+            # A code block or code span, kept as it is.
+            $parts[$index]
+            continue
+        }
+        [regex]::Replace($parts[$index], '\]\((?<target>[^)\s]+)\)', {
+                param($match)
+                $target = $match.Groups['target'].Value
+                if ($target -match '^([a-z][a-z0-9+.-]*:|#)') {
+                    return $match.Value
+                }
+                $new = & $resolver $target
+                if ($null -eq $new) { $match.Value } else { "]($new)" }
+            })
+    }
+    $result -join ''
+}
+
+function ConvertFrom-WikiSidebar {
+    # The navigation of the reference, from the wiki's generated sidebar, so the site lists the
+    # pages in the same order and sections: Commands, Keywords and Diagnostics, each a list of
+    # @{ Title; Page }.
+    param([Parameter(Mandatory)] [string] $Path)
+
+    $sections = [ordered]@{}
+    $current = $null
+    foreach ($line in [System.IO.File]::ReadAllLines($Path)) {
+        if ($line -match '^\*\*(\[\[)?(?<name>[^\]|]+?)(\]\])?\*\*$') {
+            $name = $Matches['name']
+            if ($name -eq 'Home') {
+                $current = $null
+                continue
+            }
+            $current = [System.Collections.Generic.List[object]]::new()
+            $sections[$name] = $current
+            if ($line.Contains('[[')) {
+                # A section that is a page itself, such as Diagnostics: its overview comes first.
+                $current.Add(@{ Title = 'Overview'; Page = $name })
+            }
+        }
+        elseif ($null -ne $current -and $line -match '^\* \[\[(?<label>[^\]|]+)(\|(?<page>[^\]]+))?\]\]$') {
+            $page = if ($Matches['page']) { $Matches['page'] } else { $Matches['label'] }
+            $current.Add(@{ Title = $Matches['label']; Page = $page })
+        }
+    }
+    $sections
+}
+
+function ConvertTo-YamlString {
+    # A YAML single-quoted scalar.
+    param([Parameter(Mandatory)] [string] $Text)
+
+    "'$($Text.Replace("'", "''"))'"
+}
+
+function New-SiteSource {
+    # Assembles the site's sources in OutputPath: docs/ with every page, and mkdocs.yml, the base
+    # configuration from SitePath with the generated nav added. Returns the configuration's path.
+    [CmdletBinding(SupportsShouldProcess)]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)] [string] $SourceRoot,
+        [Parameter(Mandatory)] [string] $OutputPath,
+
+        # The hand-written pages and base configuration, the ADRs and the diagnostics catalogue.
+        # Default: docs/ beside SourceRoot.
+        [string] $SitePath = (Join-Path (Split-Path -Parent $SourceRoot) 'docs/site'),
+        [string] $AdrPath = (Join-Path (Split-Path -Parent $SourceRoot) 'docs/adr'),
+        [string] $DiagnosticsPath = (Join-Path (Split-Path -Parent $SourceRoot) 'docs/diagnostics'),
+        [string] $RepositoryUrl = 'https://github.com/markwragg/PowerShell-Bylaw'
+    )
+
+    if (-not $PSCmdlet.ShouldProcess($OutputPath, 'Assemble the documentation site')) {
+        return
+    }
+    if (Test-Path $OutputPath) {
+        Remove-Item -Path $OutputPath -Recurse -Force
+    }
+    $docs = Join-Path $OutputPath 'docs'
+    $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+    $repositoryRoot = Split-Path -Parent $SourceRoot
+
+    # The hand-written pages, as they are.
+    $null = New-Item -ItemType Directory -Path $docs -Force
+    foreach ($item in @(Get-ChildItem -Path $SitePath -Exclude 'mkdocs.yml')) {
+        Copy-Item -Path $item.FullName -Destination $docs -Recurse
+    }
+
+    # The reference: the wiki's pages. A wiki links its pages by name, and the diagnostics pages
+    # link the ADRs on GitHub; on the site, both are pages beside them.
+    $reference = Join-Path $docs 'reference'
+    $pages = @(New-WikiPageSet -SourceRoot $SourceRoot -OutputPath $reference -DiagnosticsPath $DiagnosticsPath -AdrPath $AdrPath -RepositoryUrl $RepositoryUrl)
+    $sidebarPath = Join-Path $reference '_Sidebar.md'
+    $navigation = ConvertFrom-WikiSidebar -Path $sidebarPath
+    Remove-Item -Path $sidebarPath
+    $adrPrefix = "$RepositoryUrl/blob/main/docs/adr/"
+    foreach ($page in @($pages | Where-Object { $_ -ne '_Sidebar' })) {
+        $path = Join-Path $reference "$page.md"
+        $text = [System.IO.File]::ReadAllText($path)
+        $text = $text.Replace("]($adrPrefix", '](../decisions/')
+        $text = ConvertTo-SiteLink -Text $text -Resolve {
+            param($Target)
+            $name, $anchor = $Target -split '#', 2
+            if ($name -in $pages -and -not $name.EndsWith('.md')) {
+                "$name.md$(if ($anchor) { "#$anchor" })"
+            }
+        }
+        [System.IO.File]::WriteAllText($path, $text, $utf8NoBom)
+    }
+
+    # The decisions: every ADR and its assets. The index is the folder's README. A link out of
+    # docs/adr, such as to a script's README, goes to the file on GitHub.
+    $decisions = Join-Path $docs 'decisions'
+    $adrRoot = (Resolve-Path $AdrPath).Path
+    $adrs = [System.Collections.Generic.List[object]]::new()
+    foreach ($file in @(Get-ChildItem -Path $AdrPath -Filter '*.md' -File -Recurse)) {
+        $relative = [System.IO.Path]::GetRelativePath($adrRoot, $file.FullName).Replace('\', '/')
+        $isIndex = $relative -eq 'README.md'
+        $target = Join-Path $decisions $(if ($isIndex) { 'index.md' } else { $relative })
+        $null = New-Item -ItemType Directory -Path ([System.IO.Path]::GetDirectoryName($target)) -Force
+        $folder = $file.DirectoryName
+        $text = ConvertTo-SiteLink -Text ([System.IO.File]::ReadAllText($file.FullName)) -Resolve {
+            param($Target)
+            $name, $anchor = $Target -split '#', 2
+            $full = [System.IO.Path]::GetFullPath((Join-Path $folder $name))
+            $suffix = if ($anchor) { "#$anchor" } else { '' }
+            $inside = [System.IO.Path]::GetRelativePath($adrRoot, $full)
+            if ($inside.StartsWith('..')) {
+                $fromRoot = [System.IO.Path]::GetRelativePath($repositoryRoot, $full).Replace('\', '/')
+                "$RepositoryUrl/blob/main/$fromRoot$suffix"
+            }
+            elseif ($inside.Replace('\', '/') -eq 'README.md') {
+                $fromHere = [System.IO.Path]::GetRelativePath($folder, (Join-Path $adrRoot 'index.md')).Replace('\', '/')
+                "$fromHere$suffix"
+            }
+        }
+        [System.IO.File]::WriteAllText($target, $text, $utf8NoBom)
+        if ($relative -match '^(?<number>\d{4})-[^/]+\.md$') {
+            $title = ([regex]::Match($text, '(?m)^# (?<title>.+)$')).Groups['title'].Value
+            $adrs.Add(@{ Title = "$($Matches['number']): $title"; Page = "decisions/$relative" })
+        }
+    }
+
+    # The configuration: the base file, then the nav.
+    $nav = [System.Collections.Generic.List[string]]::new()
+    $nav.Add('nav:')
+    $nav.Add('  - Home: index.md')
+    $nav.Add('  - Reference:')
+    foreach ($section in $navigation.Keys) {
+        $nav.Add("      - $(ConvertTo-YamlString $section):")
+        foreach ($entry in $navigation[$section]) {
+            $nav.Add("          - $(ConvertTo-YamlString $entry.Title): reference/$($entry.Page).md")
+        }
+    }
+    $nav.Add('  - Decisions:')
+    $nav.Add('      - Overview: decisions/index.md')
+    foreach ($adr in $adrs | Sort-Object { $_.Page }) {
+        $nav.Add("      - $(ConvertTo-YamlString $adr.Title): $($adr.Page)")
+    }
+    $configuration = [System.IO.File]::ReadAllText((Join-Path $SitePath 'mkdocs.yml')).TrimEnd() + "`n`n" + ($nav -join "`n") + "`n"
+    $configPath = Join-Path $OutputPath 'mkdocs.yml'
+    [System.IO.File]::WriteAllText($configPath, $configuration, $utf8NoBom)
+    $configPath
 }
