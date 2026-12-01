@@ -60,7 +60,8 @@ function Parameter {
         [System.Collections.IDictionary] $Metadata,
 
         # A JSON Schema that Azure validates an Object parameter's value against at assignment,
-        # emitted as written. Use [ordered]@{ } to keep its keys in order.
+        # emitted after the default. Use [ordered]@{ } to keep its keys in the order written: a plain
+        # @{ } has them sorted.
         [System.Collections.IDictionary] $Schema
     )
 

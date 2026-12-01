@@ -81,7 +81,7 @@ Describe 'Parameter' {
         $parameter.HasDefault | Should -BeFalse
     }
 
-    It 'takes a JSON Schema for an Object parameter, in either form, and emits it as written after the default' -ForEach @(
+    It 'takes a JSON Schema for an Object parameter, in either form, and emits it in order after the default' -ForEach @(
         @{ Form = "Parameter Window @{ Type = 'Object'; Default = @{ days = 1 }; Schema = [ordered]@{ type = 'object'; required = @('days'); properties = [ordered]@{ days = [ordered]@{ type = 'integer'; minimum = 1 } } } }" }
         @{ Form = "Parameter Window -Type Object -Default @{ days = 1 } -Schema ([ordered]@{ type = 'object'; required = @('days'); properties = [ordered]@{ days = [ordered]@{ type = 'integer'; minimum = 1 } } })" }
     ) {
@@ -90,6 +90,14 @@ Describe 'Parameter' {
         $result.Policy.Parameters[0].Schema['type'] | Should -Be 'object'
         $json = InModuleScope Bylaw -Parameters @{ Policy = $result.Policy } { param($Policy) (Invoke-BylawEmitter -Policy $Policy -Format PlainJson).Text }
         $json -replace '\s+', '' | Should -BeLike '*"defaultValue":{"days":1},"schema":{"type":"object","required":`["days"`],"properties":{"days":{"type":"integer","minimum":1}}}*'
+    }
+
+    It 'emits a plain hashtable Schema with its keys sorted, as its written order is already lost' {
+        $form = "Parameter Window @{ Type = 'Object'; Schema = @{ type = 'object'; required = @('days'); properties = @{ days = @{ type = 'integer'; minimum = 1 } } } }"
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Extra $form -Requirements "Require 'r' { Field publicNetworkAccess | Must -Be (Arm `"[string(parameters('window').days)]`") }")
+        $result.Diagnostics | Should -BeNullOrEmpty
+        $json = InModuleScope Bylaw -Parameters @{ Policy = $result.Policy } { param($Policy) (Invoke-BylawEmitter -Policy $Policy -Format PlainJson).Text }
+        $json -replace '\s+', '' | Should -BeLike '*"schema":{"properties":{"days":{"minimum":1,"type":"integer"}},"required":`["days"`],"type":"object"}*'
     }
 
     It 'rejects a Schema that isn''t a hashtable' {

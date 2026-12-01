@@ -76,7 +76,7 @@ Parameter AllowedValues @{
 
 The keys are the option names: `Type`, `AllowedValues`, `Default`, `DisplayName`, `Description`, `JsonName`, `Metadata` and `Schema`. An unknown key fails the build, and so does mixing the hashtable with `-Type` and the other options. The name can also go inside the hashtable as `Name`, as in `Parameter @{ Name = 'AllowedValues'; ... }`. When `Type` is left out, it is inferred from `Default` or `AllowedValues`.
 
-`Schema` is a [JSON Schema](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-parameters) that Azure checks an `Object` parameter's value against when the policy is assigned. It is emitted as written, so give it as `[ordered]@{ }` to keep its keys in order. Azure documents it only for `Object` parameters, so on any other type it is a warning (BYL3036).
+`Schema` is a [JSON Schema](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-parameters) that Azure checks an `Object` parameter's value against when the policy is assigned. Give it as `[ordered]@{ }` to keep its keys in the order you write them: a plain `@{ }` has them sorted, as for `Metadata`, which Azure doesn't mind, but which may read less naturally. Azure documents it only for `Object` parameters, so on any other type it is a warning (BYL3036).
 
 ```powershell
 Parameter MaintenanceWindow @{
