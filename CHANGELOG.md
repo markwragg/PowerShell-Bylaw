@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `Update-BylawAliasCache` includes resource types with no aliases, such as `Microsoft.Resources/subscriptions` and `resourceGroups`, so a policy on them builds without `-AllowUnknownAlias`. It used to skip every type without aliases, and BYL2003 reported them as unknown: 634 of Azure's built-in policies needed `-AllowUnknownAlias` for `subscriptions` alone. API endpoints with no aliases, such as `.../operations` and `.../checkNameAvailability`, are still left out, so BYL2003 catches them. The bundled snapshot gets these types at the next data refresh (#80).
+
 ## [0.7.0-alpha] - 2026-12-01
 
 * Fixed: `ConvertTo-Bylaw` failed on every Azure built-in policy, and on definitions read from Azure, because of `versions`, the list of versions Azure has published. It's set by Azure, like `policyType`, so conversion now ignores it (#68).
