@@ -88,6 +88,18 @@ Describe 'Validation pass' {
         $result.Policy.Rule | Should -Not -BeNullOrEmpty
     }
 
+    It 'keeps a generated metadata key of a type Properties can''t take, such as preview = ''true''' {
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Version = '1.0.0'; Category = 'Storage'; Metadata = @{ preview = 'true'; deprecated = 'no' }")
+        $result.Codes | Should -Not -Contain 'BYL3006'
+        $result.Errors | Should -BeNullOrEmpty
+        $result.Emitted.Text | Should -BeLike '*"preview": "true"*' -Because (($result.Emitted.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+        # Of the type Properties takes, or set by Properties too, it is still an error.
+        $preview = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ preview = `$true }")
+        $preview.Errors | Should -Be @('BYL3006')
+        $both = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Version = '1.0.0'; Metadata = @{ version = 2 }")
+        $both.Errors | Should -Be @('BYL3006')
+    }
+
     It 'does not warn about Mode for tags when Mode is Indexed' {
         $script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field `"tags['env']`" | Must -Exist }").Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Mode = 'Indexed'")
         $result = Invoke-BylawTestCompile -Script $script

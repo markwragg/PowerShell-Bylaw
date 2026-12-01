@@ -169,7 +169,15 @@ function Test-BylawPolicyProperty {
     }
     if ($properties.Metadata) {
         foreach ($key in $properties.Metadata.Keys) {
-            if ([string] $key -in 'version', 'category', 'preview', 'deprecated') {
+            # A value of the type Properties takes belongs there. One of another type, such as
+            # preview = 'true', can't be set from Properties, so it is kept as written (#115),
+            # unless Properties sets the key too, which would overwrite it.
+            $value = $properties.Metadata[$key]
+            $propertyName = (Get-Culture).TextInfo.ToTitleCase(([string] $key).ToLowerInvariant())
+            $generated = [string] $key -in 'version', 'category', 'preview', 'deprecated'
+            $sameType = ([string] $key -in 'version', 'category' -and $value -is [string]) -or ([string] $key -in 'preview', 'deprecated' -and $value -is [bool])
+            $set = if ($generated) { $properties.$propertyName }
+            if ($generated -and ($sameType -or $set -is [bool] -or [string] $set)) {
                 & $Add 'BYL3006' "Metadata key '$key' is set from Properties; use Properties @{ $((Get-Culture).TextInfo.ToTitleCase([string] $key)) = ... } instead." $location
                 continue
             }
