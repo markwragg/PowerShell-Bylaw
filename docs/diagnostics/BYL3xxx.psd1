@@ -633,6 +633,14 @@ PolicyDefinition 'tags-inherit-from-resource-group' -ReferenceId 'inherit-owner'
             Adr         = '0033'
         }
         @{
+            Code        = 'BYL3116'
+            Severity    = 'Warning'
+            Title       = '-Version fixes the patch'
+            Explanation = 'Azure always takes the newest patch version of a definition: Learn says "All patch changes must be autoingested". An assignment whose definitionVersion fixes the patch, such as 1.1.1, fails. Learn doesn''t say what a member of an initiative does with one, so it''s a warning, but the pin can''t hold either way.'
+            Fix         = 'Use * for the patch, e.g. -Version ''1.1.*'' to pin the minor version, or ''1.*.*'' to take every minor version of major version 1.'
+            Adr         = '0033'
+        }
+        @{
             Code        = 'BYL3120'
             Severity    = 'Error'
             Title       = 'Member policy not in the build'

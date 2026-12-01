@@ -2,8 +2,9 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## Unreleased
+## !Deploy 0.9.0-alpha
 
+* `PolicyDefinition -Version` with a fixed patch, such as `1.1.1`, is a warning (BYL3116), which suggests `1.1.*`. Azure always takes the newest patch version of a definition, and an assignment whose `definitionVersion` fixes the patch fails, so the pin can't hold. Learn doesn't say what an initiative member does with one, so it isn't an error (#120).
 * Diagnostics show a parameter's value as JSON: BYL3021, BYL3027 and BYL3028, and BYL3123, BYL3125 and BYL3128 for initiative members. An empty array default read as `''`, so BYL3027 on a `String` parameter that defaults to `[]`, as in the built-in `CMMC_L3` initiative, looked like a false positive. It now reads `its default [] is not`, and a number `5` reads `5`, not `'5'` (#117).
 * Fixed: `ConvertTo-Bylaw` wrote files that failed its own checks (BYL6003) for 5 of Azure's built-in policies (#115):
   * When rewriting `[*]` field conditions as counts would put more than 5 field counts on one array, which Azure doesn't allow (BYL3050), it keeps those conditions as written, with `Condition`. A `[*]` field condition isn't a count, so the source was valid, but conditions on one array can rarely be combined into one count exactly. `ActivityLog_CaptureAllRegions`, with 44 such conditions, and two others now convert, with `Condition`.

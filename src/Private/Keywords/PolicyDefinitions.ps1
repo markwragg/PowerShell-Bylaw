@@ -39,7 +39,8 @@ function PolicyDefinition {
         # Values for the member's parameters: a literal, Param, Arm or ResourceGroupTag.
         [System.Collections.IDictionary] $Parameters,
 
-        # The definition version to use, e.g. '1.*.*'.
+        # The definition version to use, e.g. '1.*.*', or '1.2.*' to pin the minor version. Leave the
+        # patch as *: Azure always takes the newest patch (BYL3116).
         [string] $Version,
 
         # The definition groups the member belongs to.

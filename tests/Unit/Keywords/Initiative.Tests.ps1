@@ -202,9 +202,18 @@ $(Format-Initiative -Body "PolicyDefinition 'p'")
         }
 
         It 'accepts -Version <Version>' -ForEach @(
-            @{ Version = '1.*.*' }, @{ Version = '2.1.*' }, @{ Version = '1.0.3' }, @{ Version = '6.*.*-preview' }
+            @{ Version = '1.*.*' }, @{ Version = '2.1.*' }, @{ Version = '6.*.*-preview' }, @{ Version = '6.2.*-preview' }
         ) {
             (Invoke-InitiativeScript -Script (Format-Initiative -Body "PolicyDefinition 'p' -Version '$Version'")).Diagnostics | Should -BeNullOrEmpty
+        }
+
+        It 'warns (BYL3116) for -Version <Version>, which fixes the patch, and suggests <Suggested>' -ForEach @(
+            @{ Version = '1.0.3'; Suggested = '1.0.*' }, @{ Version = '1.*.2'; Suggested = '1.*.*' }, @{ Version = '6.2.1-preview'; Suggested = '6.2.*-preview' }
+        ) {
+            $result = Invoke-InitiativeScript -Script (Format-Initiative -Body "PolicyDefinition 'p' -Version '$Version'")
+            $result.Errors | Should -BeNullOrEmpty
+            $result.Codes | Should -Be @('BYL3116')
+            Get-Message $result 'BYL3116' | Should -BeExactly "PolicyDefinition 'p' pins version $Version, which fixes the patch. Azure always takes the newest patch, and rejects an assignment whose definitionVersion fixes one. Use -Version '$Suggested'."
         }
 
         It 'reports <Code> for <Case>' -ForEach @(
