@@ -40,3 +40,4 @@ These pages describe the version of Bylaw shown at the top of the page; choose a
 - **[Guide](guide/writing-policies.md)**: writing policies, operators and missing fields, counts, effects, initiatives, converting existing policies, building and testing.
 - **[Reference](reference/Build-Bylaw.md)**: the commands, every keyword, and every diagnostic code with what it means and how to fix it.
 - **[Decisions](decisions/index.md)**: the architecture decision records, with the reasoning behind the language and the compiler.
+- **[Gallery](https://bylaw.cloud/gallery/)**: Azure's built-in policies, Community Policy and the Azure Landing Zones Library, each beside the bylaw `ConvertTo-Bylaw` writes for it.

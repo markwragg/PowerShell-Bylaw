@@ -21,6 +21,8 @@
       Gallery    Convert the gallery's sources (build/gallery/sources.psd1) and write the conversion
                  gallery into out/gallery (ADR-0050). Downloads the pinned remote sources into
                  out/gallery-sources once. -GallerySource limits it to some sources, such as alz.
+      DeployGallery  Publish out/gallery, built from every source, at gallery/ in the root of the
+                 gh-pages branch, replacing what was there, and push it.
       UpdateCoverageBadge  Set README.md's coverage badge from out/coverage.xml, written by
                  Test -Coverage.
       Publish    If CHANGELOG.md has a '## !Deploy' line: set the version, package, publish to the
@@ -43,7 +45,7 @@
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Parameters are used inside nested functions via script scope; PSSA does not track that.')]
 [CmdletBinding()]
 param(
-    [ValidateSet('Bootstrap', 'Analyze', 'Test', 'Package', 'UpdateGolden', 'UpdateCoverageBadge', 'Publish', 'Docs', 'UpdateWiki', 'Site', 'DeploySite', 'Gallery')]
+    [ValidateSet('Bootstrap', 'Analyze', 'Test', 'Package', 'UpdateGolden', 'UpdateCoverageBadge', 'Publish', 'Docs', 'UpdateWiki', 'Site', 'DeploySite', 'Gallery', 'DeployGallery')]
     [string[]] $Task = @('Analyze', 'Test'),
 
     # Pester paths to run. Defaults to the whole tests folder.
@@ -477,6 +479,61 @@ function Invoke-Gallery {
     }
 }
 
+function Invoke-DeployGallery {
+    # Publishes the gallery at gallery/ in the root of gh-pages, beside the landing page and the
+    # versions, and pushes it (ADR-0050). The folder is replaced as a whole, so a definition that
+    # has gone doesn't linger. Only a gallery built from every source is published.
+    $gallery = Join-Path $outRoot 'gallery'
+    $indexPath = Join-Path $gallery 'index.json'
+    if (-not (Test-Path -LiteralPath $indexPath)) {
+        throw 'There is no gallery to publish. Build it first, with -Task Gallery.'
+    }
+    $built = @((Get-Content -Raw -LiteralPath $indexPath | ConvertFrom-Json).sources.name)
+    $expected = @(Get-GallerySourceList -Path (Join-Path $PSScriptRoot 'gallery/sources.psd1') | ForEach-Object { $_.Name })
+    $missing = @($expected | Where-Object { $_ -notin $built })
+    if ($missing.Count -gt 0) {
+        throw "The gallery in out/gallery wasn't built from every source; it lacks $($missing -join ', '). Build it with -Task Gallery and no -GallerySource."
+    }
+    git -C $repoRoot fetch --quiet origin gh-pages
+    if ($LASTEXITCODE -ne 0) {
+        throw "Couldn't fetch the gh-pages branch."
+    }
+    $worktree = Join-Path $outRoot "gh-pages-gallery-$([datetime]::UtcNow.ToString('yyyyMMddHHmmss'))"
+    # Some entries' paths are long, from Community Policy's folder names; Windows needs longpaths.
+    git -C $repoRoot -c core.longpaths=true worktree add --quiet --detach $worktree origin/gh-pages
+    if ($LASTEXITCODE -ne 0) {
+        throw "Couldn't check out the gh-pages branch to publish the gallery."
+    }
+    try {
+        $target = Join-Path $worktree 'gallery'
+        if (Test-Path -LiteralPath $target) {
+            Remove-Item -LiteralPath $target -Recurse -Force
+        }
+        Copy-Item -LiteralPath $gallery -Destination $target -Recurse
+        git -C $worktree -c core.longpaths=true add --all -- gallery
+        if ($LASTEXITCODE -ne 0) {
+            throw "Couldn't stage the gallery in gh-pages. Nothing was published."
+        }
+        $changed = @(git -C $worktree -c core.longpaths=true diff --cached --name-only -- gallery).Count
+        if ($changed -eq 0) {
+            Write-Information 'The gallery is up to date.' -InformationAction Continue
+            return
+        }
+        git -C $worktree -c core.longpaths=true commit --quiet -m "Update the conversion gallery from $(git -C $repoRoot rev-parse --short HEAD) ($changed files)"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Couldn't commit the gallery to gh-pages. Nothing was published."
+        }
+        git -C $worktree push --quiet origin HEAD:gh-pages
+        if ($LASTEXITCODE -ne 0) {
+            throw "Couldn't push the gallery to gh-pages."
+        }
+        Write-Information "Published the conversion gallery: $changed files changed." -InformationAction Continue
+    }
+    finally {
+        git -C $repoRoot -c core.longpaths=true worktree remove --force $worktree
+    }
+}
+
 foreach ($name in $Task) {
     Write-Information "== $name" -InformationAction Continue
     switch ($name) {
@@ -492,5 +549,6 @@ foreach ($name in $Task) {
         'Site' { Invoke-Site }
         'DeploySite' { Invoke-DeploySite }
         'Gallery' { Invoke-Gallery }
+        'DeployGallery' { Invoke-DeployGallery }
     }
 }

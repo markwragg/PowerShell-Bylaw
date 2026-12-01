@@ -13,6 +13,10 @@ on:
         description: 'Make it latest, the site''s default'
         type: boolean
         default: false
+      gallery:
+        description: 'Also build the conversion gallery from every source, and publish it (about half an hour)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -50,3 +54,10 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           $alias = if ($env:SITE_LATEST -eq 'true') { @('latest') } else { @() }
           ./build/build.ps1 -Task Bootstrap, Site, DeploySite -SiteVersion $env:SITE_VERSION -SiteAlias $alias -SiteTitle $env:SITE_VERSION
+
+      - name: Build and publish the conversion gallery
+        if: inputs.gallery
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./build/build.ps1 -Task Gallery, DeployGallery
