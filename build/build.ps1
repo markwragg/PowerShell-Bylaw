@@ -13,10 +13,11 @@
       Docs       Generate the wiki pages into out/wiki: commands, keywords and the sidebar (ADR-0037).
       UpdateWiki Generate the pages and push them to the GitHub wiki with $env:GH_PAT.
       Site       Assemble the documentation site in out/site-src and build it into out/site-src/site
-                 with Zensical, failing on any broken link (ADR-0048). Needs the packages in
-                 build/requirements-site.txt.
+                 with Zensical, failing on any broken link (ADR-0048), and the landing page into
+                 out/site-src/landing. Needs the packages in build/requirements-site.txt.
       DeploySite Assemble the site and deploy it to the gh-pages branch as -SiteVersion, with
-                 -SiteAlias, through mike. Pushes to origin.
+                 -SiteAlias, through mike. With the alias latest, also publishes the landing page
+                 at the root. Pushes to origin.
       UpdateCoverageBadge  Set README.md's coverage badge from out/coverage.xml, written by
                  Test -Coverage.
       Publish    If CHANGELOG.md has a '## !Deploy' line: set the version, package, publish to the
@@ -403,7 +404,38 @@ function Invoke-Site {
     if ($LASTEXITCODE -ne 0) {
         throw 'The documentation site has broken links or pages, listed above.'
     }
-    Write-Information "Built the documentation site in $(Join-Path $siteSourcePath 'site')." -InformationAction Continue
+    $landing = New-LandingPage -SourceRoot $sourceRoot -OutputPath (Join-Path $siteSourcePath 'landing')
+    Write-Information "Built the documentation site in $(Join-Path $siteSourcePath 'site'), and its landing page in $(Split-Path -Parent $landing)." -InformationAction Continue
+}
+
+function Publish-LandingPage {
+    # Commits the landing page to the root of the gh-pages branch, above the versions, and pushes
+    # it. mike's deploy has just updated the local gh-pages branch.
+    $landing = Split-Path -Parent (New-LandingPage -SourceRoot $sourceRoot -OutputPath (Join-Path $siteSourcePath 'landing'))
+    $worktree = Join-Path $outRoot "gh-pages-$([datetime]::UtcNow.ToString('yyyyMMddHHmmss'))"
+    git -C $repoRoot worktree add --quiet $worktree gh-pages
+    if ($LASTEXITCODE -ne 0) {
+        throw "Couldn't check out the gh-pages branch to publish the landing page."
+    }
+    try {
+        foreach ($file in @(Get-ChildItem -Path $landing -File)) {
+            Copy-Item -Path $file.FullName -Destination $worktree -Force
+            git -C $worktree add -- $file.Name
+        }
+        if (-not (git -C $worktree status --porcelain)) {
+            Write-Information 'The landing page is up to date.' -InformationAction Continue
+            return
+        }
+        git -C $worktree commit --quiet -m "Update the landing page from $(git -C $repoRoot rev-parse --short HEAD)"
+        git -C $worktree push --quiet origin gh-pages
+        if ($LASTEXITCODE -ne 0) {
+            throw "Couldn't push the landing page to gh-pages."
+        }
+        Write-Information 'Published the landing page.' -InformationAction Continue
+    }
+    finally {
+        git -C $repoRoot worktree remove --force $worktree
+    }
 }
 
 function Invoke-DeploySite {
@@ -422,11 +454,10 @@ function Invoke-DeploySite {
     if ($LASTEXITCODE -ne 0) {
         throw "mike couldn't deploy version $SiteVersion."
     }
+    # The site's root is the landing page, which links to latest, rather than mike's redirect to
+    # it. It describes the newest release, so it changes only when latest does.
     if ($SiteAlias -contains 'latest') {
-        & $mike set-default --push --config-file $config latest
-        if ($LASTEXITCODE -ne 0) {
-            throw "mike couldn't make latest the site's default."
-        }
+        Publish-LandingPage
     }
     Write-Information "Deployed the documentation site as $SiteVersion$(if ($SiteAlias) { " ($($SiteAlias -join ', '))" })." -InformationAction Continue
 }

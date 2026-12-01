@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bylaw: Azure Policy you can read</title>
+<meta name="description" content="Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language, compiled to Azure Policy definition JSON.">
+<link rel="canonical" href="{{SITE_URL}}">
+<link rel="icon" type="image/png" href="bylaw-logo.png">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f5f7fa;
+    --text: #1d232b;
+    --muted: #5a6472;
+    --border: #dde2e8;
+    --accent: #1f5fbf;
+    --accent-text: #ffffff;
+    --code-bg: #f7f8fa;
+    --tok-keyword: #1f5fbf;
+    --tok-string: #a2461f;
+    --tok-param: #6f42c1;
+    --tok-key: #0b6b55;
+    --tok-literal: #8a5a00;
+    --tok-punct: #6b7480;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c;
+      --bg-soft: #181d24;
+      --text: #e4e8ee;
+      --muted: #9aa4b2;
+      --border: #2a313b;
+      --accent: #5b9cf5;
+      --accent-text: #0d1117;
+      --code-bg: #0e1217;
+      --tok-keyword: #79b0ff;
+      --tok-string: #f0a77a;
+      --tok-param: #c3a6ff;
+      --tok-key: #5fd4b0;
+      --tok-literal: #e6c06a;
+      --tok-punct: #8b95a3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+  header.top { border-bottom: 1px solid var(--border); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 650; font-size: 1.15rem; }
+  .brand img { width: 32px; height: 32px; }
+  nav.links { display: flex; gap: 22px; font-size: 0.95rem; }
+  nav.links a { color: var(--muted); text-decoration: none; }
+  nav.links a:hover { color: var(--text); }
+  .hero { padding: 72px 0 44px; text-align: center; }
+  .eyebrow { display: inline-block; margin: 0 0 18px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-soft); color: var(--muted); font-size: 0.88rem; text-decoration: none; }
+  .eyebrow:hover { color: var(--text); border-color: var(--accent); }
+  .hero h1 { font-size: clamp(2rem, 4.2vw, 2.9rem); line-height: 1.15; margin: 0 auto 18px; letter-spacing: -0.02em; max-width: 17em; text-wrap: balance; }
+  .hero p.lede { font-size: 1.15rem; color: var(--muted); max-width: 40em; margin: 0 auto 30px; text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+  .button { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--border); color: var(--text); }
+  .button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .install { font: 0.92rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); white-space: nowrap; overflow-x: auto; max-width: 100%; }
+  section.compare { padding: 24px 0 56px; }
+  /* Equal widths while both fit. The JSON panel never narrows below its longest line, the full
+     alias that matters; when the window is too narrow for equal halves, the Bylaw panel gives way. */
+  .panels { display: flex; gap: 20px; align-items: stretch; }
+  .panels .panel { flex: 1 1 0; }
+  .panels .panel.output { min-width: max-content; }
+  .panel { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--code-bg); display: flex; flex-direction: column; min-width: 0; }
+  .panel .label { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--bg-soft); font-size: 0.9rem; }
+  .panel .label strong { font-weight: 650; }
+  .panel .label span { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .panel pre { margin: 0; padding: 16px; overflow: auto; font: 0.8rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; flex: 1; }
+  .note { color: var(--muted); margin: 16px 0 0; max-width: 52em; }
+  .note code, .why code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+  .k { color: var(--tok-keyword); font-weight: 600; }
+  .s { color: var(--tok-string); }
+  .p { color: var(--tok-param); }
+  .y { color: var(--tok-key); }
+  .l { color: var(--tok-literal); }
+  .u { color: var(--tok-punct); }
+  section.why { padding: 48px 0 56px; border-top: 1px solid var(--border); background: var(--bg-soft); }
+  section.why h2, section.next h2 { font-size: 1.6rem; margin: 0 0 24px; letter-spacing: -0.01em; }
+  .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px 28px; }
+  .point h3 { font-size: 1.02rem; margin: 0 0 6px; }
+  .point p { margin: 0; color: var(--muted); }
+  .why .aside { margin: 28px 0 0; color: var(--muted); }
+  section.next { padding: 48px 0 64px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .card { display: block; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; text-decoration: none; color: var(--text); }
+  .card:hover { border-color: var(--accent); }
+  .card strong { display: block; margin-bottom: 4px; }
+  .card span { color: var(--muted); font-size: 0.95rem; }
+  footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--muted); font-size: 0.9rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  /* Below this, the two can't both show their longest lines, so they stack. */
+  @media (max-width: 1100px) {
+    .panels { flex-direction: column; }
+    .panels .panel.output { min-width: 0; }
+  }
+  @media (max-width: 860px) {
+    nav.links { gap: 14px; }
+  }
+  @media (max-width: 520px) {
+    nav.links a.optional { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="latest/">Documentation</a>
+      <a class="optional" href="https://github.com/markwragg/PowerShell-Bylaw">GitHub</a>
+      <a class="optional" href="https://www.powershellgallery.com/packages/Bylaw">PowerShell Gallery</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <a class="eyebrow" href="https://github.com/markwragg/PowerShell-Bylaw">Free and open source · MIT licence</a>
+      <h1>Azure Policy you can read.</h1>
+      <p class="lede">Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. You describe what a compliant resource looks like, and Bylaw compiles it into Azure Policy definition JSON, for any tool that deploys policy definitions.</p>
+      <div class="actions">
+        <a class="button primary" href="latest/guide/writing-policies/">Get started</a>
+        <a class="button" href="latest/">Read the documentation</a>
+        <code class="install">Install-PSResource -Name Bylaw -Prerelease</code>
+      </div>
+    </div>
+  </section>
+
+  <section class="compare" aria-label="An example">
+    <div class="wrap">
+      <div class="panels">
+        <div class="panel">
+          <div class="label"><strong>You write</strong><span>{{BYLAW_FILE}}</span></div>
+          <pre><code>{{BYLAW}}</code></pre>
+        </div>
+        <div class="panel output">
+          <div class="label"><strong>Bylaw compiles</strong><span>{{JSON_FILE}}</span></div>
+          <pre><code>{{JSON}}</code></pre>
+        </div>
+      </div>
+      <p class="note">You say what a compliant storage account has: <code>minimumTlsVersion</code> of <code>TLS1_2</code>. Bylaw writes the <code>if</code> that finds the accounts breaking it, with the field's full alias, checked against Azure's aliases when you build. In Azure, <code>notEquals</code> also matches an account without the setting, so that one is denied too.</p>
+    </div>
+  </section>
+
+  <section class="why">
+    <div class="wrap">
+      <h2>Why Bylaw</h2>
+      <div class="points">
+        <div class="point">
+          <h3>You write what must be true</h3>
+          <p>Bylaw works out the <code>if</code> condition that finds resources breaking your rule, including the negations and missing properties that are easy to get wrong by hand.</p>
+        </div>
+        <div class="point">
+          <h3>Short field names, checked when you build</h3>
+          <p><code>minimumTlsVersion</code> becomes its full alias, and a misspelling fails the build instead of producing a policy that never matches.</p>
+        </div>
+        <div class="point">
+          <h3>Checks across the whole definition</h3>
+          <p>Arrays, remediation, related resources and initiatives are checked against the rule and the policies they use, before anything is deployed.</p>
+        </div>
+        <div class="point">
+          <h3>The same input, the same files</h3>
+          <p>Output is deterministic, so a pull request's diff shows only real changes to your policies.</p>
+        </div>
+        <div class="point">
+          <h3>Existing policies convert</h3>
+          <p><code>ConvertTo-Bylaw</code> turns your current JSON into Bylaw files, and proves that each one compiles back to the same rule.</p>
+        </div>
+        <div class="point">
+          <h3>It's PowerShell</h3>
+          <p>Loops, data files and helper functions can generate policies, and every Azure Policy effect, count and initiative is covered.</p>
+        </div>
+      </div>
+      <p class="aside">Bylaw only compiles. Deploy its output with <a href="https://github.com/Azure/enterprise-azure-policy-as-code">Enterprise Policy as Code</a>, Bicep, Terraform, the Azure CLI, or any tool that takes policy definition files.</p>
+    </div>
+  </section>
+
+  <section class="next">
+    <div class="wrap">
+      <h2>Documentation</h2>
+      <div class="cards">
+        <a class="card" href="latest/guide/writing-policies/"><strong>Guide</strong><span>Writing policies, effects, initiatives, converting, building and testing.</span></a>
+        <a class="card" href="latest/reference/Build-Bylaw/"><strong>Reference</strong><span>Every command and keyword, and every diagnostic with how to fix it.</span></a>
+        <a class="card" href="latest/guide/converting/"><strong>Converting</strong><span>Bring existing policy definitions, proven to match.</span></a>
+        <a class="card" href="latest/decisions/"><strong>Decisions</strong><span>The reasoning behind the language and the compiler.</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Bylaw is free and open source under the MIT licence. It is a preview: its keywords may still change before 1.0.</span>
+    <span><a href="https://github.com/markwragg/PowerShell-Bylaw/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/markwragg/PowerShell-Bylaw/issues">Issues</a></span>
+  </div>
+</footer>
+</body>
+</html>

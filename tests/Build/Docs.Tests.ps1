@@ -256,3 +256,61 @@ Describe 'ConvertTo-SiteLink' {
         ConvertTo-SiteLink -Text $Text -Resolve { param($Target) if ($Target -ne 'Keep') { 'changed' } } | Should -BeExactly $Text
     }
 }
+
+Describe 'The landing page (ADR-0048)' {
+    BeforeAll {
+        $script:LandingOut = Join-Path $TestDrive 'landing'
+        $script:LandingPath = New-LandingPage -SourceRoot $SourceRoot -OutputPath $LandingOut
+        $script:Landing = [System.IO.File]::ReadAllText($LandingPath)
+        $script:Example = @(Get-ChildItem -Path (Join-Path $SourceRoot '../docs/landing') -Filter '*.bylaw.ps1' -File)[0]
+        $script:Compiled = @(Build-Bylaw -Path $Example.FullName -Format PlainJson -PassThru -InformationAction Ignore -WarningAction SilentlyContinue)[0]
+        function script:Get-CodeBlock([int] $Index) {
+            $block = @([regex]::Matches($Landing, '(?s)<pre><code>(?<code>.*?)</code></pre>'))[$Index].Groups['code'].Value
+            [System.Net.WebUtility]::HtmlDecode(($block -replace '<[^>]+>', ''))
+        }
+    }
+
+    It 'shows the example as it is in docs/landing' {
+        Get-CodeBlock 0 | Should -BeExactly ([System.IO.File]::ReadAllText($Example.FullName) -replace "`r`n", "`n").TrimEnd()
+    }
+
+    It 'shows the plain JSON the example compiles to' {
+        Get-CodeBlock 1 | Should -BeExactly ($Compiled.Json -replace "`r`n", "`n").TrimEnd()
+    }
+
+    It 'colours the keywords and the JSON keys' {
+        $Landing | Should -Match '<span class="k">Must</span>'
+        $Landing | Should -Match '<span class="y">&quot;policyRule&quot;</span>'
+    }
+
+    It 'fills every placeholder, and sets the canonical address from the site''s configuration' {
+        $Landing | Should -Not -Match '\{\{[A-Z_]+\}\}'
+        $Landing | Should -Match '<link rel="canonical" href="https://[^"]+/">'
+    }
+
+    It 'has the logo beside it' {
+        Test-Path (Join-Path $LandingOut 'bylaw-logo.png') | Should -BeTrue
+    }
+
+    It 'links only to pages the site has, under latest' {
+        $siteDocs = Join-Path $TestDrive 'landing-site/docs'
+        $null = New-SiteSource -SourceRoot $SourceRoot -OutputPath (Split-Path -Parent $siteDocs)
+        $links = @([regex]::Matches($Landing, 'href="latest/(?<path>[^"#]*)"') | ForEach-Object { $_.Groups['path'].Value } | Sort-Object -Unique)
+        $links.Count | Should -BeGreaterThan 3
+        foreach ($link in $links) {
+            $page = if ($link -eq '') { 'index.md' } elseif (Test-Path (Join-Path $siteDocs "$($link.TrimEnd('/')).md")) { "$($link.TrimEnd('/')).md" } else { "$($link.TrimEnd('/'))/index.md" }
+            Test-Path (Join-Path $siteDocs $page) | Should -BeTrue -Because "latest/$link should be a page on the site"
+        }
+    }
+}
+
+Describe 'Highlighting' {
+    It 'only adds markup to <Kind>' -ForEach @(
+        @{ Kind = 'PowerShell'; Function = 'ConvertTo-HighlightedPowerShell'; Text = "Policy 'a' {`n    Field x | Must -Be 'b<c>&d' # note`n    Count -Value @(1, 2)`n}" }
+        @{ Kind = 'JSON'; Function = 'ConvertTo-HighlightedJson'; Text = "{`n  `"a`": `"b \`"q\`" <x>`",`n  `"n`": -1.5,`n  `"t`": [true, false, null]`n}" }
+    ) {
+        $html = & $Function -Text $Text
+        [System.Net.WebUtility]::HtmlDecode(($html -replace '<[^>]+>', '')) | Should -BeExactly $Text
+        $html | Should -Not -Match '<(?!/?span\b)'
+    }
+}
