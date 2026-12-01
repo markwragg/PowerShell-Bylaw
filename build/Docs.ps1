@@ -542,6 +542,10 @@ function New-SiteSource {
     foreach ($item in @(Get-ChildItem -Path $SitePath -Exclude 'mkdocs.yml')) {
         Copy-Item -Path $item.FullName -Destination $docs -Recurse
     }
+    # The logo, for the header and the favicon.
+    $assets = Join-Path $docs 'assets'
+    $null = New-Item -ItemType Directory -Path $assets -Force
+    Copy-Item -Path (Join-Path $repositoryRoot 'bylaw-logo.png') -Destination $assets
 
     # The reference: the wiki's pages. A wiki links its pages by name, and the diagnostics pages
     # link the ADRs on GitHub; on the site, both are pages beside them.
@@ -598,6 +602,15 @@ function New-SiteSource {
         }
     }
 
+    # Every page, as the site's Markdown reads tables rather than GitHub's.
+    foreach ($file in @(Get-ChildItem -Path $docs -Filter '*.md' -File -Recurse)) {
+        $text = [System.IO.File]::ReadAllText($file.FullName)
+        $site = ConvertTo-SiteTableText -Text $text
+        if ($site -cne $text) {
+            [System.IO.File]::WriteAllText($file.FullName, $site, $utf8NoBom)
+        }
+    }
+
     # The configuration: the base file, whose nav of hand-written pages comes last, then the
     # generated sections of the nav.
     $base = [System.IO.File]::ReadAllText((Join-Path $SitePath 'mkdocs.yml')).Replace("`r`n", "`n").TrimEnd()
@@ -614,8 +627,11 @@ function New-SiteSource {
     }
     $nav.Add('  - Decisions:')
     $nav.Add('      - Overview: decisions/index.md')
+    # The ADRs in a group of their own, which the sidebar shows collapsed until one is open: a top-
+    # level section is always expanded, and there are nearly 50 of them.
+    $nav.Add('      - All decisions:')
     foreach ($adr in $adrs | Sort-Object { $_.Page }) {
-        $nav.Add("      - $(ConvertTo-YamlString $adr.Title): $($adr.Page)")
+        $nav.Add("          - $(ConvertTo-YamlString $adr.Title): $($adr.Page)")
     }
     $configuration = $base + "`n" + ($nav -join "`n") + "`n"
     $configPath = Join-Path $OutputPath 'mkdocs.yml'
@@ -736,4 +752,25 @@ function New-LandingPage {
         [System.IO.File]::WriteAllText((Join-Path $OutputPath 'CNAME'), "$($address.Host)`n", [System.Text.UTF8Encoding]::new($false))
     }
     $path
+}
+
+function ConvertTo-SiteTableText {
+    # GitHub needs a | inside a table cell escaped as \|, even in code. The site's Markdown already
+    # ignores a | inside code, and would show the backslash, so the site's copy drops it there.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
+
+    $lines = $Text -split "`n"
+    $fence = $false
+    for ($index = 0; $index -lt $lines.Count; $index++) {
+        $line = $lines[$index]
+        if ($line -match '^\s*```') {
+            $fence = -not $fence
+            continue
+        }
+        if ($fence -or $line -notmatch '^\s*\|') {
+            continue
+        }
+        $lines[$index] = [regex]::Replace($line, '`[^`]*`', { param($match) $match.Value.Replace('\|', '|') })
+    }
+    $lines -join "`n"
 }

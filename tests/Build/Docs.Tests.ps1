@@ -218,9 +218,21 @@ Describe 'The documentation site (ADR-0048)' {
         { New-SiteSource -SourceRoot $SourceRoot -OutputPath (Join-Path $TestDrive 'bad-out') -SitePath $sitePath } | Should -Throw '*must end with its nav*'
     }
 
+    It 'has the logo in the header, linking with the site name to the landing page' {
+        Test-Path (Join-Path $SiteDocs 'assets/bylaw-logo.png') | Should -BeTrue
+        Test-Path (Join-Path $SiteDocs 'assets/home-link.js') | Should -BeTrue
+        $ConfigText | Should -Match '(?m)^  logo: assets/bylaw-logo\.png$'
+        $ConfigText | Should -Match '(?m)^  homepage: https://'
+        $ConfigText | Should -Match '(?m)^  - assets/home-link\.js$'
+    }
+
+    It 'lists the ADRs in a group of their own under Decisions, after its overview' {
+        $ConfigText | Should -Match '(?m)^  - Decisions:\n      - Overview: decisions/index\.md\n      - All decisions:\n          - ''0001: '
+    }
+
     It 'keeps the base configuration, with the version selector' {
         $ConfigText | Should -Match '(?m)^site_url: https://'
-        $ConfigText | Should -Match '(?ms)^extra:\s+version:\s+provider: mike'
+        $ConfigText | Should -Match '(?m)^extra:\n(  [^\n]*\n)*?  version:\n    provider: mike'
     }
 
     It 'links the reference pages and ADRs to each other on the site, not by wiki name or on GitHub' {
@@ -326,5 +338,18 @@ Describe 'Highlighting' {
         $html = & $Function -Text $Text
         [System.Net.WebUtility]::HtmlDecode(($html -replace '<[^>]+>', '')) | Should -BeExactly $Text
         $html | Should -Not -Match '<(?!/?span\b)'
+    }
+}
+
+Describe 'ConvertTo-SiteTableText' {
+    It 'drops the escape from a | in code in a table row' {
+        ConvertTo-SiteTableText -Text '| `a \| b` | c \| d |' | Should -BeExactly '| `a | b` | c \| d |'
+    }
+
+    It 'leaves <Case> alone' -ForEach @(
+        @{ Case = 'a line that is not a table row'; Text = 'Text with `a \| b` in it.' }
+        @{ Case = 'a table row in a code block'; Text = "``````text`n| ``a \| b`` |`n``````" }
+    ) {
+        ConvertTo-SiteTableText -Text $Text | Should -BeExactly $Text
     }
 }

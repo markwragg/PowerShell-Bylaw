@@ -35,6 +35,10 @@ BeforeAll {
         'effect-parameter'       = Format-TestDefinition -Name 'effect-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Audit", "Disabled" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" }"
         'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""greater"": ""TLS1_0"" } }"
         'not-field'              = Format-TestDefinition -Name 'not-field' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""equals"": ""TLS1_2"" } }"
+        'not-value-like'         = Format-TestDefinition -Name 'not-value-like' -If '{ "not": { "value": "[resourceGroup().name]", "like": "FL_*" } }'
+        'not-value-contains'     = Format-TestDefinition -Name 'not-value-contains' -If "{ ""not"": { ""value"": ""[replace(field('$storage/minimumTlsVersion'), ' ', '')]"", ""contains"": ""TLS"" } }"
+        'not-value-current'      = Format-TestDefinition -Name 'not-value-current' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""value"": ""[current('$nsg/securityRules[*].access')]"", ""equals"": ""Deny"" } } }, ""greater"": 0 }"
+        'not-value-ordering'     = Format-TestDefinition -Name 'not-value-ordering' -If '{ "not": { "value": "[requestContext().apiVersion]", "greaterOrEquals": "2020-09-01" } }'
         'not-negated'            = Format-TestDefinition -Name 'not-negated' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""notLike"": ""TLS1_*"" } }"
         'not-exists'             = Format-TestDefinition -Name 'not-exists' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true } }"
         'not-element'            = Format-TestDefinition -Name 'not-element' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } } }, ""greater"": 0 }"
@@ -133,6 +137,9 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'exists-string'; Expected = 'Field minimumTlsVersion | Must -Exist' }
             @{ Case = 'not-field'; Expected = "Field minimumTlsVersion | Must -Be 'TLS1_2'`n" }
             @{ Case = 'not-negated'; Expected = "Field minimumTlsVersion | Must -Not -BeLike 'TLS1_*' -IfPresent" }
+            @{ Case = 'not-value-like'; Expected = "Arm '[resourceGroup().name]' | Must -BeLike 'FL_*'" }
+            @{ Case = 'not-value-contains'; Expected = "| Must -ContainText 'TLS'" }
+            @{ Case = 'not-value-current'; Expected = "Arm '[current(''Microsoft.Network/networkSecurityGroups/securityRules[*].access'')]' | Must -Not -Be 'Deny'" }
             @{ Case = 'not-exists'; Expected = "Field minimumTlsVersion | Must -Exist`n" }
             @{ Case = 'not-element'; Expected = "Each 'securityRules[*]' {*Field direction | Must -Be 'Inbound' -Strict*}" }
             @{ Case = 'not-array'; Expected = "Require 'securityRules exists' {*Field securityRules | Must -Exist*}*Each 'securityRules[*]' {*Field direction | Must -Be 'Inbound' -Strict*}" }
@@ -332,6 +339,12 @@ Describe 'ConvertTo-Bylaw' {
             $result.Status | Should -Be 'EscapeHatch'
             $result.Script | Should -BeLike '*Condition -Violation ''{ "not": *'
             $result.Diagnostics.Code | Should -Contain 'BYL6005'
+        }
+
+        It 'keeps a not around a value condition with an ordering operator, whose complement isn''t folded' {
+            $result = $Results['not-value-ordering']
+            $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike '*Condition -Violation ''{ "not": { "value": "`[requestContext().apiVersion`]"*'
         }
 
         It 'requires the array to exist only when the condition''s operator is false on a missing field, as a missing array is' {

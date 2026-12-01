@@ -5,6 +5,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 ## Unreleased
 
 * `Update-BylawAliasCache` includes resource types with no aliases, such as `Microsoft.Resources/subscriptions` and `resourceGroups`, so a policy on them builds without `-AllowUnknownAlias`. It used to skip every type without aliases, and BYL2003 reported them as unknown: 634 of Azure's built-in policies needed `-AllowUnknownAlias` for `subscriptions` alone. API endpoints with no aliases, such as `.../operations` and `.../checkNameAvailability`, are still left out, so BYL2003 catches them. The bundled snapshot gets these types at the next data refresh (#80).
+* `ConvertTo-Bylaw` converts a `not` around a `value` condition, such as `not(value [resourceGroup().name] like 'FL_*')`, as the opposite operator, `Arm '[resourceGroup().name]' | Must -BeLike 'FL_*'`, instead of writing it with `Condition`. A value has no missing case, so the two are always equivalent. This converts 70 conditions in 11 of Azure's built-in policies, such as the API Management base policy and the App Service access restriction policies. A `not` around an ordering operator, such as `greaterOrEquals`, still needs `Condition` (#91).
 
 ## [0.7.0-alpha] - 2026-12-01
 
