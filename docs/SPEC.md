@@ -326,6 +326,7 @@ To be scheduled. The design is proposed in ADR-0044, to be revisited and accepte
 - Bicep emitter
 - YAML: output if a consumer needs it, and possibly reading YAML definitions in `ConvertTo-Bylaw`
 - VS Code syntax support and argument completers for `Field` driven by the enclosing `Resource` type
+- Help for AI agents writing bylaw files (#102), in this order: an `llms.txt` and a one-page DSL reference on the site; an Agent Skill that teaches the DSL and requires compiling and fixing every BYL diagnostic before finishing; an MCP server (alias lookup, compile, diagnose, convert) only if the skill isn't enough. An MCP server that compiles bylaw a user supplies runs arbitrary script, so that needs settling first.
 - A provenance marker, when there's demand (ADR-0019, proposed). With `"provenance": true` in `bylaw.json`, the compiler writes a static `metadata.generatedBy: "bylaw"`, so generated definitions can be told apart in Azure. It is off by default, so adding it later changes no one's output. Before building it, its review needs to settle three things:
   - Whether to add `metadata.source`. I'd leave it out, since it changes the output when a file moves (ADR-0009).
   - `ConvertTo-Bylaw` and the comparison ignoring `generatedBy`, as they ignore EPAC's `deployedBy`.
