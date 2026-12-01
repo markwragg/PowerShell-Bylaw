@@ -396,8 +396,8 @@ function ConvertTo-BylawPositiveCount {
 }
 
 function ConvertTo-BylawPositiveLeaf {
-    # A field condition, with a not around it when Negated, in a form the language can write; or
-    # $null to keep it as written (ADR-0045).
+    # A field or value condition, with a not around it when Negated, in a form the language can
+    # write; or $null to keep it as written (ADR-0045).
     #
     # On a single value, not(f equals v) is f notEquals v, and not(f exists true) is f exists
     # false: each pair is exact, missing fields included (ADR-0004). Without a not, a single value
@@ -422,13 +422,22 @@ function ConvertTo-BylawPositiveLeaf {
         [string[]] $CountArrays = @()
     )
 
+    $inverses = @('equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey')
+    if ($Leaf.Subject -eq 'value') {
+        # A value has no missing case, so not(v equals x) is v notEquals x, and so on for each
+        # operator with a complement (#91). The ordering operators are kept as written, as for fields.
+        if ($Negated -and $Leaf.Operator -in $inverses) {
+            return [ordered]@{ value = $Leaf.Target; (Get-BylawInverseOperator -Operator $Leaf.Operator) = $Leaf.Value }
+        }
+        return $null
+    }
     if ($Leaf.Subject -ne 'field') {
         return $null
     }
     $complement = if ($Leaf.Operator -eq 'exists' -and $Leaf.Value -is [bool]) {
         [ordered]@{ field = $Leaf.Target; exists = -not $Leaf.Value }
     }
-    elseif ($Leaf.Operator -in 'equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey') {
+    elseif ($Leaf.Operator -in $inverses) {
         [ordered]@{ field = $Leaf.Target; (Get-BylawInverseOperator -Operator $Leaf.Operator) = $Leaf.Value }
     }
     if ($null -eq $complement) {
