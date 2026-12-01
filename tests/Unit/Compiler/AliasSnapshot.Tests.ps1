@@ -183,8 +183,47 @@ Describe 'Update-BylawAliasCache' {
             Mock Assert-BylawAzContext {}
             Mock Get-BylawAzPolicyAlias { $Providers }
             $summary = Update-BylawAliasCache -Namespace 'Microsoft.Storage' -OutputPath $Path -PassThru
-            $summary.TypeCount | Should -Be 1 -Because 'Microsoft.StorageSync is not Microsoft.Storage, and types without aliases are skipped'
+            $summary.TypeCount | Should -Be 2 -Because 'Microsoft.StorageSync is not Microsoft.Storage; blobServices has no aliases, but is a resource type'
         }
+    }
+
+    It 'keeps resource types with no aliases, and leaves out API endpoints (#80)' {
+        $path = Join-Path $TestDrive 'alias-less.json'
+        $providers = @(
+            foreach ($type in 'subscriptions', 'resourceGroups', 'subscriptions/resourceGroups', 'operations', 'locations', 'locations/deploymentStatuses', 'deployments/operations', 'operationresults', 'checkresourcename', 'checkZonePeers', 'bulkDelete', 'tags') {
+                [pscustomobject]@{ Namespace = 'Microsoft.Resources'; ResourceType = $type; Aliases = @() }
+            }
+            # A type with aliases is kept whatever its name.
+            [pscustomobject]@{ Namespace = 'Microsoft.Resources'; ResourceType = 'deployments'; Aliases = @([pscustomobject]@{ Name = 'Microsoft.Resources/deployments/mode'; DefaultMetadata = $null }) }
+        )
+        InModuleScope Bylaw -Parameters @{ Path = $path; Providers = $providers } {
+            param($Path, $Providers)
+            Mock Assert-BylawAzContext {}
+            Mock Get-BylawAzPolicyAlias { $Providers }
+            Update-BylawAliasCache -Namespace 'Microsoft.Resources' -OutputPath $Path
+
+            $data = ConvertFrom-BylawJson -Json (Get-Content -Path $Path -Raw)
+            @($data.types.Keys | Sort-Object) | Should -Be @('Microsoft.Resources/bulkDelete', 'Microsoft.Resources/deployments', 'Microsoft.Resources/resourceGroups', 'Microsoft.Resources/subscriptions', 'Microsoft.Resources/subscriptions/resourceGroups', 'Microsoft.Resources/tags')
+            $data.types['Microsoft.Resources/subscriptions'].aliases.Count | Should -Be 0
+
+            $snapshot = Get-BylawAliasSnapshot -Path $Path
+            $snapshot.GetTypeName('microsoft.resources/subscriptions') | Should -Be 'Microsoft.Resources/subscriptions'
+            $snapshot.GetTypeName('Microsoft.Resources/operations') | Should -BeNullOrEmpty
+        }
+    }
+
+    It 'tells API endpoints from resource types: <Type> is <Endpoint>' -ForEach @(
+        @{ Type = 'operations'; Endpoint = $true }
+        @{ Type = 'locations/operationStatuses'; Endpoint = $true }
+        @{ Type = 'batchOperationResults'; Endpoint = $true }
+        @{ Type = 'checkNameAvailability'; Endpoint = $true }
+        @{ Type = 'checknameavailability'; Endpoint = $true }
+        @{ Type = 'usages'; Endpoint = $true }
+        @{ Type = 'subscriptions/resourceGroups'; Endpoint = $false }
+        @{ Type = 'checkpoints'; Endpoint = $false }
+        @{ Type = 'backupInstances'; Endpoint = $false }
+    ) {
+        InModuleScope Bylaw -Parameters @{ Type = $Type } { param($Type) Test-BylawAliasEndpointType -ResourceType $Type } | Should -Be $Endpoint
     }
 
     It 'writes nothing with -WhatIf' {
@@ -204,7 +243,7 @@ Describe 'Update-BylawAliasCache' {
             param($Path, $Providers)
             Mock Assert-BylawAzContext {}
             Mock Get-BylawAzPolicyAlias { $Providers }
-            { Update-BylawAliasCache -ResourceType 'Microsoft.Nope/things' -OutputPath $Path } | Should -Throw '*returned no aliases*'
+            { Update-BylawAliasCache -ResourceType 'Microsoft.Nope/things' -OutputPath $Path } | Should -Throw '*returned no resource types*'
             Test-Path -Path $Path | Should -BeFalse
         }
     }

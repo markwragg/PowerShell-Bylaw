@@ -4,7 +4,10 @@ function Update-BylawAliasCache {
         Refreshes the Azure Policy alias snapshot that Bylaw validates field names against.
 
     .DESCRIPTION
-        Reads alias metadata with Get-AzPolicyAlias (read-only) and writes a Bylaw alias snapshot.
+        Reads alias metadata with Get-AzPolicyAlias -ListAvailable (read-only) and writes a Bylaw
+        alias snapshot. Resource types with no aliases, such as Microsoft.Resources/subscriptions and
+        resourceGroups, are included with none, so policies can target them; API endpoints with no
+        aliases, such as .../operations and .../checkNameAvailability, are left out.
         Requires Az.Resources and a signed-in context (Connect-AzAccount). Compiling policies never
         needs Az; it uses the snapshot offline (ADR-0008).
 
@@ -69,12 +72,14 @@ function Update-BylawAliasCache {
         if ($filtered -and -not ($wantedNamespaces.Contains($provider.Namespace) -or $wantedTypes.Contains($typeName))) {
             continue
         }
-        if (-not $provider.Aliases) {
+        # A type with no aliases, such as Microsoft.Resources/subscriptions, is kept with none, so
+        # Resource and Type accept it; API endpoints such as .../operations are left out (#80).
+        if (-not $provider.Aliases -and (Test-BylawAliasEndpointType -ResourceType ([string] $provider.ResourceType))) {
             continue
         }
 
         $aliases = @{}
-        foreach ($alias in $provider.Aliases) {
+        foreach ($alias in @($provider.Aliases | Where-Object { $null -ne $_ })) {
             $entry = [ordered]@{}
             $metadata = $alias.DefaultMetadata
             if ($metadata) {
@@ -93,7 +98,7 @@ function Update-BylawAliasCache {
     }
 
     if ($types.Count -eq 0) {
-        throw [System.InvalidOperationException]::new('Get-AzPolicyAlias returned no aliases for the requested types or namespaces. Nothing was written.')
+        throw [System.InvalidOperationException]::new('Get-AzPolicyAlias returned no resource types for the requested types or namespaces. Nothing was written.')
     }
 
     $snapshot = [ordered]@{
