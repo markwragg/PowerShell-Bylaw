@@ -49,10 +49,15 @@ Policy 'Deploy-ASC-SecurityContacts' {
                 Field AttackPath.minimalRiskLevel | Must -Be (Param AttackPathSeverity)
             } | Must -BeGreaterOrEqual 1
         }
-        Deployment -TemplateFile './templates/Deploy-ASC-SecurityContacts.json' -Scope Subscription -Location 'northeurope' -Parameters ([ordered]@{
+        Deployment @{
+            TemplateFile = './templates/Deploy-ASC-SecurityContacts.json'
+            Scope        = 'Subscription'
+            Location     = 'northeurope'
+            Parameters   = [ordered]@{
                 attackPathSeverity   = (Param AttackPathSeverity)
                 emailSecurityContact = (Param EmailSecurityContact)
                 minimalSeverity      = (Param MinimalSeverity)
-            })
+            }
+        }
     }
 }

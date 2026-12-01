@@ -157,7 +157,9 @@ function Resolve-BylawOptionTable {
     # A keyword's options in the hashtable form (ADR-0021, ADR-0033): Keyword 'name' @{ Key = ... },
     # or Keyword @{ Name = 'name'; Key = ... }. Returns the options by their canonical names, with
     # Name when one is given, or $null after a diagnostic. Without a hashtable, it returns the bound
-    # parameters as they are, so a keyword reads its options from one place in every form.
+    # parameters as they are, so a keyword reads its options from one place in every form. With
+    # -NoName, for a keyword that has no name, such as Deployment, the hashtable is its only
+    # argument: Keyword @{ Key = ... }.
     param(
         [Parameter(Mandatory)] [string] $Keyword,
         [Parameter(Mandatory)] [string] $Code,
@@ -166,7 +168,8 @@ function Resolve-BylawOptionTable {
         [Parameter(Mandatory)] [string[]] $ValidKeys,
         # A short example of the hashtable form, for the messages.
         [Parameter(Mandatory)] [string] $Example,
-        [BylawSourceLocation] $Location
+        [BylawSourceLocation] $Location,
+        [switch] $NoName
     )
 
     $nameIsTable = $Bound['Name'] -is [System.Collections.IDictionary]
@@ -183,11 +186,12 @@ function Resolve-BylawOptionTable {
     $table = $null
     $form = if ($nameIsTable) { 'Name' } else { 'Options' }
     $extra = @($Bound.Keys | Where-Object { $_ -notin 'Name', $form })
+    $after = if ($NoName) { '' } else { ' after the name' }
     $message = if ($nameIsTable -and $hasOptions) {
         "$Keyword takes one hashtable: give the name before it, or inside it as Name, e.g. $Example."
     }
     elseif ($hasOptions -and $Bound['Options'] -isnot [System.Collections.IDictionary]) {
-        "$Keyword takes its options as named parameters or as one hashtable after the name, e.g. $Example."
+        "$Keyword takes its options as named parameters or as one hashtable$after, e.g. $Example."
     }
     elseif ($extra.Count -gt 0) {
         "$Keyword takes its options either as a hashtable or as named parameters, not both (found -$($extra -join ', -'))."
@@ -197,7 +201,7 @@ function Resolve-BylawOptionTable {
         $null
     }
 
-    $allowed = @('Name') + $ValidKeys
+    $allowed = if ($NoName) { @($ValidKeys) } else { @('Name') + $ValidKeys }
     if ($null -ne $table) {
         foreach ($key in $table.Keys) {
             $canonical = $allowed | Where-Object { $_ -eq [string] $key } | Select-Object -First 1
@@ -216,7 +220,7 @@ function Resolve-BylawOptionTable {
         Add-BylawDiagnostic -Severity Error -Code $Code -Location $Location -Message $message
         return $null
     }
-    if ($hasOptions) {
+    if ($hasOptions -and -not $NoName) {
         $options['Name'] = $Bound['Name']
     }
     $options

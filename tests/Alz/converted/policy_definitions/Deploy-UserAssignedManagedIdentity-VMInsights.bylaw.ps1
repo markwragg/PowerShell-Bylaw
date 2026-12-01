@@ -59,7 +59,11 @@ Policy 'Deploy-UserAssignedManagedIdentity-VMInsights' {
                 }
             }
         }
-        Deployment -TemplateFile './templates/Deploy-UserAssignedManagedIdentity-VMInsights.json' -Scope Subscription -Location 'eastus' -Parameters ([ordered]@{
+        Deployment @{
+            TemplateFile = './templates/Deploy-UserAssignedManagedIdentity-VMInsights.json'
+            Scope        = 'Subscription'
+            Location     = 'eastus'
+            Parameters   = [ordered]@{
                 bringYourOwnUserAssignedManagedIdentity = (Param BringYourOwnUserAssignedManagedIdentity)
                 builtInIdentityResourceGroupLocation    = (Param BuiltInIdentityResourceGroupLocation)
                 identityResourceGroup                   = (Arm '[if(parameters(''bringYourOwnUserAssignedManagedIdentity''), parameters(''identityResourceGroup''), ''Built-In-Identity-RG'')]')
@@ -68,6 +72,7 @@ Policy 'Deploy-UserAssignedManagedIdentity-VMInsights' {
                 uaName                                  = (Arm '[if(parameters(''bringYourOwnUserAssignedManagedIdentity''), parameters(''userAssignedIdentityName''), ''Built-In-Identity'')]')
                 vmName                                  = (Arm '[field(''name'')]')
                 vmResourceGroup                         = (Arm '[resourceGroup().name]')
-            })
+            }
+        }
     }
 }

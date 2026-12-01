@@ -586,9 +586,9 @@ Deployment -TemplateFile ./templates/domain-join.json -Parameters @{
         @{
             Code        = 'BYL1064'
             Severity    = 'Error'
-            Title       = 'Invalid PolicyDefinition or DefinitionGroup hashtable'
-            Explanation = 'PolicyDefinition and DefinitionGroup take their options as named parameters, or as one hashtable with the same names as keys. The hashtable had an unknown key, a value of the wrong kind, the name twice, or came with named options or a second hashtable.'
-            Fix         = 'Give the options either as named parameters or as one hashtable, after the name or with Name as a key. Use the keys the message lists.'
+            Title       = 'Invalid PolicyDefinition, DefinitionGroup or Deployment hashtable'
+            Explanation = 'PolicyDefinition, DefinitionGroup and Deployment take their options as named parameters, or as one hashtable with the same names as keys. The hashtable had an unknown key, a value of the wrong kind, the name twice, or came with named options or a second hashtable.'
+            Fix         = 'Give the options either as named parameters or as one hashtable: after the name, or with Name as a key, for PolicyDefinition and DefinitionGroup, and on its own for Deployment. Use the keys the message lists.'
             Example     = @'
 DefinitionGroup 'AC-2' @{
     DisplayName = 'Account Management'

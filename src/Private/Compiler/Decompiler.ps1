@@ -1059,17 +1059,43 @@ function Get-BylawDeploymentSource {
             $index++
         }
     }
+    # The options as hashtable values too, for the hashtable form.
+    $entries = [ordered]@{ TemplateFile = ConvertTo-BylawSourceString -Text "./$path" }
     $scope = Get-BylawDictionaryValue -Dictionary $Details -Key 'deploymentScope'
     if ($scope) {
-        $line += " -Scope $(ConvertTo-BylawScopeSource -Scope $scope)"
+        $scopeName = ConvertTo-BylawScopeSource -Scope $scope
+        $line += " -Scope $scopeName"
+        $entries['Scope'] = ConvertTo-BylawSourceString -Text $scopeName
     }
     $location = Get-BylawDictionaryValue -Dictionary $deployment -Key 'location'
     if ($null -ne $location) {
         $line += " -Location $(ConvertTo-BylawArgumentSource -Value $location -Context $Context)"
+        $entries['Location'] = ConvertTo-BylawSourceValue -Value $location -Context $Context -InWhere $false
     }
-    # The hashtable is inside parentheses, so its entries are two levels in and the closing line
-    # one, as PSScriptAnalyzer's consistent indentation rule and the README's examples have it.
-    $result.Lines = if ($pairs.Count -gt 0) { @("$line -Parameters ([ordered]@{") + $pairs + @('    })') } else { @($line) }
+    $first = if ($pairs.Count -gt 0) { "$line -Parameters ([ordered]@{" } else { $line }
+    if ($first.Length -le 120) {
+        # The hashtable is inside parentheses, so its entries are two levels in and the closing
+        # line one, as PSScriptAnalyzer's consistent indentation rule and the README's examples have it.
+        $result.Lines = if ($pairs.Count -gt 0) { @($first) + $pairs + @('    })') } else { @($line) }
+        return $result
+    }
+    # Too long for one line: the options in a hashtable, one per line (ADR-0031). The template
+    # parameters are a hashtable inside it, so their entries are two levels in, as above.
+    if ($pairs.Count -gt 0) {
+        $entries['Parameters'] = '[ordered]@{'
+    }
+    $width = ($entries.Keys | ForEach-Object Length | Measure-Object -Maximum).Maximum
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $lines.Add('Deployment @{')
+    foreach ($key in $entries.Keys) {
+        $lines.Add("    $($key.PadRight($width)) = $($entries[$key])")
+    }
+    if ($pairs.Count -gt 0) {
+        $lines.AddRange([string[]] $pairs)
+        $lines.Add('    }')
+    }
+    $lines.Add('}')
+    $result.Lines = $lines.ToArray()
     $result
 }
 
