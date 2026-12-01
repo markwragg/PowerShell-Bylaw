@@ -729,5 +729,11 @@ function New-LandingPage {
     $path = Join-Path $OutputPath 'index.html'
     [System.IO.File]::WriteAllText($path, $page, [System.Text.UTF8Encoding]::new($false))
     Copy-Item -Path (Join-Path (Split-Path -Parent $SourceRoot) 'bylaw-logo.png') -Destination $OutputPath -Force
+    # A site at the root of its own domain is a GitHub Pages custom domain, which Pages reads from a
+    # CNAME file at the root of gh-pages. Published with the page, so a deploy can't drop it.
+    $address = [uri] $siteUrl
+    if ($address.AbsolutePath -eq '/' -and $address.Host -notlike '*.github.io') {
+        [System.IO.File]::WriteAllText((Join-Path $OutputPath 'CNAME'), "$($address.Host)`n", [System.Text.UTF8Encoding]::new($false))
+    }
     $path
 }
