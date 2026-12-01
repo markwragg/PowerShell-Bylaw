@@ -60,7 +60,11 @@ Policy 'Deploy-Budget' {
             Field timeGrain | Must -Be (Param TimeGrain)
             Field category | Must -Be 'Cost'
         }
-        Deployment -TemplateFile './templates/Deploy-Budget.json' -Scope Subscription -Location 'northeurope' -Parameters ([ordered]@{
+        Deployment @{
+            TemplateFile = './templates/Deploy-Budget.json'
+            Scope        = 'Subscription'
+            Location     = 'northeurope'
+            Parameters   = [ordered]@{
                 amount          = (Param Amount)
                 budgetName      = (Param BudgetName)
                 contactEmails   = (Param ContactEmails)
@@ -69,6 +73,7 @@ Policy 'Deploy-Budget' {
                 firstThreshold  = (Param FirstThreshold)
                 secondThreshold = (Param SecondThreshold)
                 timeGrain       = (Param TimeGrain)
-            })
+            }
+        }
     }
 }

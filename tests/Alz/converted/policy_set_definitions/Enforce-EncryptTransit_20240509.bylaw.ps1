@@ -289,7 +289,7 @@ Initiative 'Enforce-EncryptTransit_20240509' {
         Default       = 'Deny'
     }
 
-    $appServiceHttpEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-AppService-httpsonly'
         ReferenceId = 'AppServiceHttpEffect'
         Version     = '1.*.*'
@@ -297,9 +297,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             effect = (Param AppServiceHttpEffect)
         }
     }
-    PolicyDefinition @appServiceHttpEffect
 
-    $appServiceminTlsVersion = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-AppService-latestTLS'
         ReferenceId = 'AppServiceminTlsVersion'
         Version     = '1.*.*'
@@ -308,17 +307,26 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minTlsVersion = (Param AppServiceminTlsVersion)
         }
     }
-    PolicyDefinition @appServiceminTlsVersion
 
-    PolicyDefinition -Id 'f9d614c5-c173-4d56-95a7-b4437057d193' -ReferenceId 'FunctionLatestTlsEffect' -Version '2.*.*' -Parameters @{
-        effect = (Param FunctionLatestTlsEffect)
+    PolicyDefinition @{
+        Id          = 'f9d614c5-c173-4d56-95a7-b4437057d193'
+        ReferenceId = 'FunctionLatestTlsEffect'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param FunctionLatestTlsEffect)
+        }
     }
 
-    PolicyDefinition -Id 'f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b' -ReferenceId 'WebAppServiceLatestTlsEffect' -Version '2.*.*' -Parameters @{
-        effect = (Param WebAppServiceLatestTlsEffect)
+    PolicyDefinition @{
+        Id          = 'f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b'
+        ReferenceId = 'WebAppServiceLatestTlsEffect'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param WebAppServiceLatestTlsEffect)
+        }
     }
 
-    $aPIAppServiceHttpsEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceApiApp-http'
         ReferenceId = 'APIAppServiceHttpsEffect'
         Version     = '1.*.*'
@@ -326,9 +334,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             effect = (Param APIAppServiceHttpsEffect)
         }
     }
-    PolicyDefinition @aPIAppServiceHttpsEffect
 
-    $functionServiceHttpsEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceFunctionApp-http'
         ReferenceId = 'FunctionServiceHttpsEffect'
         Version     = '1.*.*'
@@ -336,9 +343,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             effect = (Param FunctionServiceHttpsEffect)
         }
     }
-    PolicyDefinition @functionServiceHttpsEffect
 
-    $webAppServiceHttpsEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceWebApp-http'
         ReferenceId = 'WebAppServiceHttpsEffect'
         Version     = '1.*.*'
@@ -346,13 +352,17 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             effect = (Param WebAppServiceHttpsEffect)
         }
     }
-    PolicyDefinition @webAppServiceHttpsEffect
 
-    PolicyDefinition -Id '1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d' -ReferenceId 'AKSIngressHttpsOnlyEffect' -Version '8.*.*' -Parameters @{
-        effect = (Param AKSIngressHttpsOnlyEffect)
+    PolicyDefinition @{
+        Id          = '1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d'
+        ReferenceId = 'AKSIngressHttpsOnlyEffect'
+        Version     = '8.*.*'
+        Parameters  = @{
+            effect = (Param AKSIngressHttpsOnlyEffect)
+        }
     }
 
-    $mySQLEnableSSLDeployEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-MySQL-sslEnforcement'
         ReferenceId = 'MySQLEnableSSLDeployEffect'
         Version     = '1.*.*'
@@ -361,9 +371,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimalTlsVersion = (Param MySQLminimalTlsVersion)
         }
     }
-    PolicyDefinition @mySQLEnableSSLDeployEffect
 
-    $mySQLEnableSSLEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-MySql-http'
         ReferenceId = 'MySQLEnableSSLEffect'
         Version     = '1.*.*'
@@ -372,9 +381,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimalTlsVersion = (Param MySQLminimalTlsVersion)
         }
     }
-    PolicyDefinition @mySQLEnableSSLEffect
 
-    $postgreSQLEnableSSLDeployEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-PostgreSQL-sslEnforcement'
         ReferenceId = 'PostgreSQLEnableSSLDeployEffect'
         Version     = '1.*.*'
@@ -383,9 +391,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimalTlsVersion = (Param PostgreSQLminimalTlsVersion)
         }
     }
-    PolicyDefinition @postgreSQLEnableSSLDeployEffect
 
-    $postgreSQLEnableSSLEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-PostgreSql-http'
         ReferenceId = 'PostgreSQLEnableSSLEffect'
         Version     = '1.*.*'
@@ -394,9 +401,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimalTlsVersion = (Param PostgreSQLminimalTlsVersion)
         }
     }
-    PolicyDefinition @postgreSQLEnableSSLEffect
 
-    $redisTLSDeployEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-Redis-sslEnforcement'
         ReferenceId = 'RedisTLSDeployEffect'
         Version     = '1.*.*'
@@ -405,9 +411,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimumTlsVersion = (Param RedisMinTlsVersion)
         }
     }
-    PolicyDefinition @redisTLSDeployEffect
 
-    $redisdisableNonSslPort = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-Redis-disableNonSslPort'
         ReferenceId = 'RedisdisableNonSslPort'
         Version     = '1.*.*'
@@ -415,9 +420,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             effect = (Param RedisTLSDeployEffect)
         }
     }
-    PolicyDefinition @redisdisableNonSslPort
 
-    $redisDenyhttps = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Redis-http'
         ReferenceId = 'RedisDenyhttps'
         Version     = '1.*.*'
@@ -426,9 +430,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimumTlsVersion = (Param RedisMinTlsVersion)
         }
     }
-    PolicyDefinition @redisDenyhttps
 
-    $sQLManagedInstanceTLSDeployEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-SqlMi-minTLS'
         ReferenceId = 'SQLManagedInstanceTLSDeployEffect'
         Version     = '1.*.*'
@@ -437,9 +440,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimalTlsVersion = (Param SQLManagedInstanceMinTlsVersion)
         }
     }
-    PolicyDefinition @sQLManagedInstanceTLSDeployEffect
 
-    $sQLManagedInstanceTLSEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-SqlMi-minTLS'
         ReferenceId = 'SQLManagedInstanceTLSEffect'
         Version     = '1.*.*'
@@ -448,9 +450,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimalTlsVersion = (Param SQLManagedInstanceMinTlsVersion)
         }
     }
-    PolicyDefinition @sQLManagedInstanceTLSEffect
 
-    $sQLServerTLSDeployEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-SQL-minTLS'
         ReferenceId = 'SQLServerTLSDeployEffect'
         Version     = '1.*.*'
@@ -459,9 +460,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimalTlsVersion = (Param SQLServerminTlsVersion)
         }
     }
-    PolicyDefinition @sQLServerTLSDeployEffect
 
-    $sQLServerTLSEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Sql-minTLS'
         ReferenceId = 'SQLServerTLSEffect'
         Version     = '1.*.*'
@@ -470,9 +470,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimalTlsVersion = (Param SQLServerminTlsVersion)
         }
     }
-    PolicyDefinition @sQLServerTLSEffect
 
-    $storageDeployHttpsEnabledEffect = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Storage-sslEnforcement'
         ReferenceId = 'StorageDeployHttpsEnabledEffect'
         Version     = '1.*.*'
@@ -481,17 +480,26 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             minimumTlsVersion = (Param StorageMinimumTlsVersion)
         }
     }
-    PolicyDefinition @storageDeployHttpsEnabledEffect
 
-    PolicyDefinition -Id '0e80e269-43a4-4ae9-b5bc-178126b8a5cb' -ReferenceId 'ContainerAppsHttpsOnlyEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param ContainerAppsHttpsOnlyEffect)
+    PolicyDefinition @{
+        Id          = '0e80e269-43a4-4ae9-b5bc-178126b8a5cb'
+        ReferenceId = 'ContainerAppsHttpsOnlyEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param ContainerAppsHttpsOnlyEffect)
+        }
     }
 
-    PolicyDefinition -Id '1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0' -ReferenceId 'Dine-FunctionApp-Tls' -Version '1.*.*' -Parameters @{
-        effect = (Param FunctionAppTlsEffect)
+    PolicyDefinition @{
+        Id          = '1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0'
+        ReferenceId = 'Dine-FunctionApp-Tls'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param FunctionAppTlsEffect)
+        }
     }
 
-    $deployLogicAppTLS = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-LogicApp-TLS'
         ReferenceId = 'Deploy-LogicApp-TLS'
         Version     = '1.*.*'
@@ -499,9 +507,8 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             effect = (Param LogicAppTlsEffect)
         }
     }
-    PolicyDefinition @deployLogicAppTLS
 
-    $denyLogicAppWithoutHttps = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-LogicApps-Without-Https'
         ReferenceId = 'Deny-LogicApp-Without-Https'
         Version     = '1.*.*'
@@ -509,45 +516,89 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             effect = (Param LogicAppHttpsEffect)
         }
     }
-    PolicyDefinition @denyLogicAppWithoutHttps
 
-    PolicyDefinition -Id 'fa3a6357-c6d6-4120-8429-855577ec0063' -ReferenceId 'Dine-Function-Apps-Slots-Tls' -Version '1.*.*' -Parameters @{
-        effect = (Param FunctionAppSlotsTls)
+    PolicyDefinition @{
+        Id          = 'fa3a6357-c6d6-4120-8429-855577ec0063'
+        ReferenceId = 'Dine-Function-Apps-Slots-Tls'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param FunctionAppSlotsTls)
+        }
     }
 
-    PolicyDefinition -Id 'ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d' -ReferenceId 'Dine-AppService-Apps-Tls' -Version '1.*.*' -Parameters @{
-        effect = (Param AppServiceAppsTls)
+    PolicyDefinition @{
+        Id          = 'ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d'
+        ReferenceId = 'Dine-AppService-Apps-Tls'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AppServiceAppsTls)
+        }
     }
 
-    PolicyDefinition -Id 'a4af4a39-4135-47fb-b175-47fbdf85311d' -ReferenceId 'Deny-AppService-Apps-Https' -Version '4.*.*' -Parameters @{
-        effect = (Param AppServiceAppsHttps)
+    PolicyDefinition @{
+        Id          = 'a4af4a39-4135-47fb-b175-47fbdf85311d'
+        ReferenceId = 'Deny-AppService-Apps-Https'
+        Version     = '4.*.*'
+        Parameters  = @{
+            effect = (Param AppServiceAppsHttps)
+        }
     }
 
-    PolicyDefinition -Id 'd6545c6b-dd9d-4265-91e6-0b451e2f1c50' -ReferenceId 'Deny-AppService-Tls' -Version '2.*.*' -Parameters @{
-        effect = (Param AppServiceTls)
+    PolicyDefinition @{
+        Id          = 'd6545c6b-dd9d-4265-91e6-0b451e2f1c50'
+        ReferenceId = 'Deny-AppService-Tls'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param AppServiceTls)
+        }
     }
 
-    PolicyDefinition -Id '014664e7-e348-41a3-aeb9-566e4ff6a9df' -ReferenceId 'DINE-AppService-AppSlotTls' -Version '1.*.*' -Parameters @{
-        effect = (Param AppServiceAppSlotTls)
+    PolicyDefinition @{
+        Id          = '014664e7-e348-41a3-aeb9-566e4ff6a9df'
+        ReferenceId = 'DINE-AppService-AppSlotTls'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AppServiceAppSlotTls)
+        }
     }
 
-    PolicyDefinition -Id '5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71' -ReferenceId 'Deny-FuncAppSlots-Https' -Version '2.*.*' -Parameters @{
-        effect = (Param FunctionAppSlotsHttps)
+    PolicyDefinition @{
+        Id          = '5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71'
+        ReferenceId = 'Deny-FuncAppSlots-Https'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param FunctionAppSlotsHttps)
+        }
     }
 
-    PolicyDefinition -Id '6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab' -ReferenceId 'Deny-FunctionApp-Https' -Version '5.*.*' -Parameters @{
-        effect = (Param FunctionAppHttps)
+    PolicyDefinition @{
+        Id          = '6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab'
+        ReferenceId = 'Deny-FunctionApp-Https'
+        Version     = '5.*.*'
+        Parameters  = @{
+            effect = (Param FunctionAppHttps)
+        }
     }
 
-    PolicyDefinition -Id 'ae1b9a8c-dfce-4605-bd91-69213b4a26fc' -ReferenceId 'Deny-AppService-Slots-Https' -Version '2.*.*' -Parameters @{
-        effect = (Param AppServiceAppSlotsHttps)
+    PolicyDefinition @{
+        Id          = 'ae1b9a8c-dfce-4605-bd91-69213b4a26fc'
+        ReferenceId = 'Deny-AppService-Slots-Https'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param AppServiceAppSlotsHttps)
+        }
     }
 
-    PolicyDefinition -Id '0e80e269-43a4-4ae9-b5bc-178126b8a5cb' -ReferenceId 'Deny-ContainerApps-Https' -Version '1.*.*' -Parameters @{
-        effect = (Param ContainerAppsHttps)
+    PolicyDefinition @{
+        Id          = '0e80e269-43a4-4ae9-b5bc-178126b8a5cb'
+        ReferenceId = 'Deny-ContainerApps-Https'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param ContainerAppsHttps)
+        }
     }
 
-    $denyEHMinTLS = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-EH-minTLS'
         ReferenceId = 'Deny-EH-minTLS'
         Version     = '1.*.*'
@@ -555,21 +606,40 @@ Initiative 'Enforce-EncryptTransit_20240509' {
             effect = (Param EventHubMinTls)
         }
     }
-    PolicyDefinition @denyEHMinTLS
 
-    PolicyDefinition -Id 'a8793640-60f7-487c-b5c3-1d37215905c4' -ReferenceId 'Deny-Sql-Managed-Tls-Version' -Version '1.*.*' -Parameters @{
-        effect = (Param SqlManagedTlsVersion)
+    PolicyDefinition @{
+        Id          = 'a8793640-60f7-487c-b5c3-1d37215905c4'
+        ReferenceId = 'Deny-Sql-Managed-Tls-Version'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param SqlManagedTlsVersion)
+        }
     }
 
-    PolicyDefinition -Id '32e6bbec-16b6-44c2-be37-c5b672d103cf' -ReferenceId 'Deny-Sql-Db-Tls' -Version '2.*.*' -Parameters @{
-        effect = (Param SqlDbTls)
+    PolicyDefinition @{
+        Id          = '32e6bbec-16b6-44c2-be37-c5b672d103cf'
+        ReferenceId = 'Deny-Sql-Db-Tls'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param SqlDbTls)
+        }
     }
 
-    PolicyDefinition -Id 'fe83a0eb-a853-422d-aac2-1bffd182c5d0' -ReferenceId 'Deny-Storage-Tls' -Version '1.*.*' -Parameters @{
-        effect = (Param StorageAccountsTls)
+    PolicyDefinition @{
+        Id          = 'fe83a0eb-a853-422d-aac2-1bffd182c5d0'
+        ReferenceId = 'Deny-Storage-Tls'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param StorageAccountsTls)
+        }
     }
 
-    PolicyDefinition -Id 'cb3738a6-82a2-4a18-b87b-15217b9deff4' -ReferenceId 'Deny-Synapse-Tls-Version' -Version '1.*.*' -Parameters @{
-        effect = (Param SynapseTlsVersion)
+    PolicyDefinition @{
+        Id          = 'cb3738a6-82a2-4a18-b87b-15217b9deff4'
+        ReferenceId = 'Deny-Synapse-Tls-Version'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param SynapseTlsVersion)
+        }
     }
 }

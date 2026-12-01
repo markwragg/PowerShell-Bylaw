@@ -28,7 +28,7 @@ Initiative 'Audit-UnusedResourcesCostOptimization' {
         Description   = 'Enable or disable the execution of the policy for Microsoft.Web/serverfarms'
     }
 
-    $auditDisksUnusedResourcesCostOptimization = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Audit-Disks-UnusedResourcesCostOptimization'
         ReferenceId = 'AuditDisksUnusedResourcesCostOptimization'
         Version     = '1.*.*'
@@ -36,9 +36,8 @@ Initiative 'Audit-UnusedResourcesCostOptimization' {
             effect = (Param EffectDisks)
         }
     }
-    PolicyDefinition @auditDisksUnusedResourcesCostOptimization
 
-    $auditPublicIpAddressesUnusedResourcesCostOptimization = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Audit-PublicIpAddresses-UnusedResourcesCostOptimization'
         ReferenceId = 'AuditPublicIpAddressesUnusedResourcesCostOptimization'
         Version     = '1.*.*'
@@ -46,9 +45,8 @@ Initiative 'Audit-UnusedResourcesCostOptimization' {
             effect = (Param EffectPublicIpAddresses)
         }
     }
-    PolicyDefinition @auditPublicIpAddressesUnusedResourcesCostOptimization
 
-    $auditServerFarmsUnusedResourcesCostOptimization = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Audit-ServerFarms-UnusedResourcesCostOptimization'
         ReferenceId = 'AuditServerFarmsUnusedResourcesCostOptimization'
         Version     = '1.*.*'
@@ -56,9 +54,8 @@ Initiative 'Audit-UnusedResourcesCostOptimization' {
             effect = (Param EffectServerFarms)
         }
     }
-    PolicyDefinition @auditServerFarmsUnusedResourcesCostOptimization
 
-    $auditAzureHybridBenefitUnusedResourcesCostOptimization = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Audit-AzureHybridBenefit'
         ReferenceId = 'AuditAzureHybridBenefitUnusedResourcesCostOptimization'
         Version     = '1.*.*'
@@ -66,5 +63,4 @@ Initiative 'Audit-UnusedResourcesCostOptimization' {
             effect = 'Audit'
         }
     }
-    PolicyDefinition @auditAzureHybridBenefitUnusedResourcesCostOptimization
 }

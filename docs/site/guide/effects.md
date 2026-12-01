@@ -151,6 +151,19 @@ DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Contributor' -E
 - **`-TemplateFile`** is an ARM template JSON file, relative to the `.bylaw.ps1` file. `-Template` takes the template as a hashtable instead. Bicep isn't supported yet: build it to JSON first.
 - **`-Parameters` is checked against the template:** every name must be a template parameter, and every template parameter without a default must be given. A misspelled parameter fails the build, not the remediation task.
 - **`-Scope Subscription`** deploys at subscription scope, and needs `-Location`. The deployment mode is always incremental.
+- **Long lines:** the options can go in a hashtable, one per line, with the option names as keys, as `Parameter` and `PolicyDefinition` take them. A misspelled key is an error that lists the valid ones (BYL1064):
+
+  ```powershell
+  Deployment @{
+      TemplateFile = './templates/budget.json'
+      Scope        = 'Subscription'
+      Location     = (Param Location)
+      Parameters   = [ordered]@{
+          amount     = Param Amount
+          budgetName = Param BudgetName
+      }
+  }
+  ```
 - **Secrets** come from Key Vault with `KeyVaultSecret`, so they're never in the policy: `domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')`. Resource Manager reads the secret when it deploys, so the vault must allow template deployment ([ADR-0043](../decisions/0043-key-vault-secret.md)). `-SecretVersion` picks a version; without it, the current one is used.
 - **The keyword sets the details, `-Effect` sets the effect.** Azure can run a `deployIfNotExists` rule as `AuditIfNotExists`, which reports without deploying, or as `Disabled`. So the effect parameter may allow `DeployIfNotExists`, `AuditIfNotExists` and `Disabled`, and whoever assigns the policy chooses. You only need `-Effect (Param Effect)` to allow `AuditIfNotExists`: without it, EPAC output gets a generated parameter allowing `DeployIfNotExists` and `Disabled`. `AuditIfNotExists` works the same way, allowing `AuditIfNotExists` and `Disabled`.
 - **`AuditIfNotExists -Role`** is accepted, as Azure accepts `roleDefinitionIds` under `auditIfNotExists`, but it is a warning (BYL3096): an audit changes nothing, so Azure doesn't use the roles. It's there so a converted built-in that has them builds back exactly.

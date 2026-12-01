@@ -35,7 +35,7 @@ Initiative 'Deploy-AUM-CheckUpdates' {
         Description = 'The list of tags that need to matched for getting target machines.'
     }
 
-    $azureUpdateManagerVmCheckUpdateWindows = @{
+    PolicyDefinition @{
         Id          = '59efceea-0c96-497e-a4a1-4eb2290dac15'
         ReferenceId = 'azureUpdateManagerVmCheckUpdateWindows'
         Version     = '4.*.*'
@@ -47,9 +47,8 @@ Initiative 'Deploy-AUM-CheckUpdates' {
             tagValues      = (Param TagValues)
         }
     }
-    PolicyDefinition @azureUpdateManagerVmCheckUpdateWindows
 
-    $azureUpdateManagerVmCheckUpdateLinux = @{
+    PolicyDefinition @{
         Id          = '59efceea-0c96-497e-a4a1-4eb2290dac15'
         ReferenceId = 'azureUpdateManagerVmCheckUpdateLinux'
         Version     = '4.*.*'
@@ -61,9 +60,8 @@ Initiative 'Deploy-AUM-CheckUpdates' {
             tagValues      = (Param TagValues)
         }
     }
-    PolicyDefinition @azureUpdateManagerVmCheckUpdateLinux
 
-    $azureUpdateManagerVmArcCheckUpdateWindows = @{
+    PolicyDefinition @{
         Id          = 'bfea026e-043f-4ff4-9d1b-bf301ca7ff46'
         ReferenceId = 'azureUpdateManagerVmArcCheckUpdateWindows'
         Version     = '2.*.*'
@@ -75,9 +73,8 @@ Initiative 'Deploy-AUM-CheckUpdates' {
             tagValues      = (Param TagValues)
         }
     }
-    PolicyDefinition @azureUpdateManagerVmArcCheckUpdateWindows
 
-    $azureUpdateManagerVmArcCheckUpdateLinux = @{
+    PolicyDefinition @{
         Id          = 'bfea026e-043f-4ff4-9d1b-bf301ca7ff46'
         ReferenceId = 'azureUpdateManagerVmArcCheckUpdateLinux'
         Version     = '2.*.*'
@@ -89,5 +86,4 @@ Initiative 'Deploy-AUM-CheckUpdates' {
             tagValues      = (Param TagValues)
         }
     }
-    PolicyDefinition @azureUpdateManagerVmArcCheckUpdateLinux
 }

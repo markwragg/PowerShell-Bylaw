@@ -278,6 +278,43 @@ $(Format-Initiative -Body "PolicyDefinition 'p'")
             $member.Parameters['tagName'].Value | Should -BeExactly 'CostCenter'
         }
 
+        It 'takes its options as a hashtable <Case>' -ForEach @(
+            @{ Case = 'with -Id, which has no name'; Body = "PolicyDefinition @{ Id = 'cd3aa116-8754-49c9-a813-ad46512ece54'; ReferenceId = 'InheritCostCenter'; Version = '1.*.*'; Group = 'A', 'B'; Parameters = [ordered]@{ tagName = 'CostCenter'; other = 1 } }" }
+            @{ Case = 'after a name'; Body = "PolicyDefinition 'p' @{ ReferenceId = 'InheritCostCenter'; Version = '1.*.*'; Group = 'A', 'B'; Parameters = [ordered]@{ tagName = 'CostCenter'; other = 1 } }" }
+            @{ Case = 'with Name inside it, in any case'; Body = "PolicyDefinition @{ name = 'p'; referenceid = 'InheritCostCenter'; VERSION = '1.*.*'; group = 'A', 'B'; parameters = [ordered]@{ tagName = 'CostCenter'; other = 1 } }" }
+        ) {
+            $result = Invoke-InitiativeScript -Script (Format-Initiative -Body "DefinitionGroup A; DefinitionGroup B; $Body")
+            $result.Diagnostics | Should -BeNullOrEmpty
+            $member = $result.Initiative.Members[0]
+            if ($Body -like 'PolicyDefinition @{ Id =*') { $member.DefinitionId | Should -BeExactly $InheritTag } else { $member.PolicyName | Should -BeExactly 'p' }
+            $member.ReferenceId | Should -BeExactly 'InheritCostCenter'
+            $member.Version | Should -BeExactly '1.*.*'
+            $member.GroupNames | Should -Be @('A', 'B')
+            @($member.Parameters.Keys) | Should -Be @('tagName', 'other')
+        }
+
+        It 'checks a hashtable''s values as its named parameters are checked' {
+            $result = Invoke-InitiativeScript -Script (Format-Initiative -Body "PolicyDefinition 'p' @{ Version = '1'; ReferenceId = '' }")
+            $result.Codes | Should -Contain 'BYL1053'
+            $result.Codes | Should -Contain 'BYL1056'
+            (Invoke-InitiativeScript -Script (Format-Initiative -Body "PolicyDefinition @{ Id = 'cd3aa116-8754-49c9-a813-ad46512ece54' }")).Codes | Should -Contain 'BYL1056'
+            (Invoke-InitiativeScript -Script (Format-Initiative -Body "PolicyDefinition @{ ReferenceId = 'r' }")).Codes | Should -Contain 'BYL1055'
+        }
+
+        It 'reports BYL1064 for <Case>' -ForEach @(
+            @{ Case = 'an unknown key'; Body = "PolicyDefinition 'p' @{ Versions = '1.*.*' }"; Message = "Unknown PolicyDefinition key 'Versions'. Valid keys: Name, Id, ReferenceId, Parameters, Version, Group." }
+            @{ Case = 'a hashtable and named options'; Body = "PolicyDefinition 'p' @{ Version = '1.*.*' } -Group A"; Message = '*either as a hashtable or as named parameters, not both (found -Group)*' }
+            @{ Case = 'a name before the hashtable and in it'; Body = "PolicyDefinition 'p' @{ Name = 'q' }"; Message = "PolicyDefinition 'p' has its name twice*" }
+            @{ Case = 'two hashtables'; Body = "PolicyDefinition @{ Name = 'p' } @{ Version = '1.*.*' }"; Message = 'PolicyDefinition takes one hashtable*' }
+            @{ Case = 'a second argument that isn''t a hashtable'; Body = "PolicyDefinition 'p' 'q'"; Message = '*as named parameters or as one hashtable after the name*' }
+            @{ Case = 'Parameters that isn''t a hashtable'; Body = "PolicyDefinition 'p' @{ Parameters = 'x' }"; Message = "PolicyDefinition's Parameters is a String*" }
+            @{ Case = 'a Version that isn''t a string'; Body = "PolicyDefinition 'p' @{ Version = @{ } }"; Message = "PolicyDefinition's Version is a Hashtable*" }
+            @{ Case = 'a Group that isn''t names'; Body = "PolicyDefinition 'p' @{ Group = @{ } }"; Message = "PolicyDefinition's Group has a Hashtable*" }
+        ) {
+            $result = Invoke-InitiativeScript -Script (Format-Initiative -Body "$Body; PolicyDefinition 'ok'")
+            Get-Message $result 'BYL1064' | Should -BeLike $Message
+        }
+
         It 'reports BYL3111 for -Id <Case>' -ForEach @(
             @{ Case = 'that is an initiative'; Id = '/providers/Microsoft.Authorization/policySetDefinitions/x'; Message = "*is an initiative. An initiative can't include another initiative*" }
             @{ Case = 'that is a bare name, not a GUID'; Id = 'my-policy'; Message = '*is not a policy definition ID*a built-in policy''s GUID*' }
@@ -307,6 +344,33 @@ $(Format-Initiative -Body "PolicyDefinition 'p'")
             $group.Category | Should -BeExactly 'Access Control'
             $group.Description | Should -BeExactly 'd'
             $group.AdditionalMetadataId | Should -BeExactly '/providers/Microsoft.PolicyInsights/policyMetadata/x'
+        }
+
+        It 'takes its options as a hashtable <Case>' -ForEach @(
+            @{ Case = 'after the name'; Group = "DefinitionGroup 'AC-2' @{ DisplayName = 'Account Management'; Category = 'Access Control'; Description = 'd'; AdditionalMetadataId = 'm' }" }
+            @{ Case = 'with Name inside it, in any case'; Group = "DefinitionGroup @{ NAME = 'AC-2'; displayname = 'Account Management'; Category = 'Access Control'; Description = 'd'; AdditionalMetadataId = 'm' }" }
+        ) {
+            $result = Invoke-InitiativeScript -Script (Format-Initiative -Body "$Group; PolicyDefinition 'p' -Group 'AC-2'")
+            $result.Diagnostics | Should -BeNullOrEmpty
+            $group = $result.Initiative.Groups[0]
+            $group.Name | Should -BeExactly 'AC-2'
+            $group.DisplayName | Should -BeExactly 'Account Management'
+            $group.Category | Should -BeExactly 'Access Control'
+            $group.Description | Should -BeExactly 'd'
+            $group.AdditionalMetadataId | Should -BeExactly 'm'
+        }
+
+        It 'reports BYL1064 for <Case>' -ForEach @(
+            @{ Case = 'an unknown key'; Group = "DefinitionGroup 'A' @{ Title = 'x' }"; Message = "Unknown DefinitionGroup key 'Title'. Valid keys: Name, DisplayName, Category, Description, AdditionalMetadataId." }
+            @{ Case = 'a hashtable and named options'; Group = "DefinitionGroup 'A' @{ Category = 'x' } -DisplayName y"; Message = '*not both (found -DisplayName)*' }
+            @{ Case = 'a name that isn''t a string'; Group = 'DefinitionGroup @{ Name = @{ } }'; Message = "DefinitionGroup's Name is a Hashtable*" }
+        ) {
+            $result = Invoke-InitiativeScript -Script (Format-Initiative -Body "$Group; PolicyDefinition 'p'")
+            Get-Message $result 'BYL1064' | Should -BeLike $Message
+        }
+
+        It 'reports BYL1057 for a hashtable without a name' {
+            (Invoke-InitiativeScript -Script (Format-Initiative -Body "DefinitionGroup @{ Category = 'x' }; PolicyDefinition 'p'")).Codes | Should -Contain 'BYL1057'
         }
 
         It 'puts a member in several groups' {
