@@ -128,7 +128,7 @@ function Get-BylawDefinitionFragment {
         Template   = [pscustomobject]@{ Description = 'an ARM deployment template'; Example = ''; Definition = ''; Template = $true }
     }
     # A member or group on its own: only its keys, and the one that identifies it.
-    $memberKeys = 'policyDefinitionReferenceId', 'policyDefinitionName', 'policyDefinitionId', 'definitionVersion', 'parameters', 'groupNames'
+    $memberKeys = 'policyDefinitionReferenceId', 'policyDefinitionName', 'policyDefinitionId', 'definitionVersion', 'parameters', 'groupNames', 'effectiveDefinitionVersion', 'latestDefinitionVersion'
     $groupKeys = 'name', 'displayName', 'category', 'description', 'additionalMetadataId'
     $shape = {
         param([object] $Item)

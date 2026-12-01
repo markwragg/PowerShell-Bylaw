@@ -584,7 +584,9 @@ function Get-BylawInitiativeBodySource {
             $result.Problem = 'Its policyDefinitions has an entry that isn''t an object.'
             return $result
         }
-        $unknown = @($member.Keys | Where-Object { [string] $_ -notin 'policyDefinitionReferenceId', 'policyDefinitionName', 'policyDefinitionId', 'definitionVersion', 'parameters', 'groupNames' })
+        # effectiveDefinitionVersion and latestDefinitionVersion are set by Azure, on built-in and
+        # deployed initiatives, to report the version it resolved: they're ignored, like versions.
+        $unknown = @($member.Keys | Where-Object { [string] $_ -notin 'policyDefinitionReferenceId', 'policyDefinitionName', 'policyDefinitionId', 'definitionVersion', 'parameters', 'groupNames', 'effectiveDefinitionVersion', 'latestDefinitionVersion' })
         if ($unknown.Count -gt 0) {
             $result.Problem = "Its member $(Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionReferenceId') has $($unknown -join ', '), which Bylaw can't write."
             return $result

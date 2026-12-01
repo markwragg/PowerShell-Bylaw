@@ -304,6 +304,14 @@ Describe 'Compare-BylawDefinition' {
             $right = $left.Replace('"policyDefinitionName": "a"', '"policyDefinitionName": "a", "groupNames": [], "parameters": {}')
             (Compare-TestDefinition -Left $left -Right $right).Result | Should -Be 'Equivalent'
         }
+
+        It 'ignores a member''s effectiveDefinitionVersion and latestDefinitionVersion, which Azure sets' {
+            $left = '{ "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a", "definitionVersion": "1.*.*" } ] } }'
+            $right = $left.Replace('"definitionVersion": "1.*.*"', '"definitionVersion": "1.*.*", "effectiveDefinitionVersion": "1.0.0", "latestDefinitionVersion": "1.2.0"')
+            (Compare-TestDefinition -Left $left -Right $right).Result | Should -Be 'Equivalent'
+            # The pin itself still counts.
+            (Compare-TestDefinition -Left $left -Right $left.Replace('1.*.*', '2.*.*')).Result | Should -Be 'Different'
+        }
     }
 
     Context 'golden files' {
