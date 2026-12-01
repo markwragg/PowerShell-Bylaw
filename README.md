@@ -337,7 +337,7 @@ The guide is on the [documentation site](https://bylaw.cloud/latest/), with the 
 
 - [Writing policies](https://bylaw.cloud/latest/guide/writing-policies/)
 - [Operators and missing fields](https://bylaw.cloud/latest/guide/operators/)
-- [Counts](https://bylaw.cloud/latest/guide/counts/)
+- [Array properties](https://bylaw.cloud/latest/guide/array-properties/)
 - [Raw conditions](https://bylaw.cloud/latest/guide/raw-conditions/)
 - [Effects](https://bylaw.cloud/latest/guide/effects/)
 - [Initiatives](https://bylaw.cloud/latest/guide/initiatives/)
