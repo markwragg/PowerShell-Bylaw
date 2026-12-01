@@ -69,9 +69,9 @@ Generated pages are never committed (ADR-0037).
 
 ### Address
 
-To decide before the first release that links to the site, since every release after that carries the address. Until then, the site is built for `https://markwragg.github.io/PowerShell-Bylaw/`, the repository's own GitHub Pages address, set once as `site_url` in `docs/site/mkdocs.yml`. The options:
+To decide before the first release that links to the site, since every release after that carries the address. Until then, the site is built for `https://wragg.io/PowerShell-Bylaw/`, the repository's own GitHub Pages address, set once as `site_url` in `docs/site/mkdocs.yml`. GitHub serves it under the maintainer's user site domain, and `markwragg.github.io/PowerShell-Bylaw/` redirects there. The options:
 
-* `https://markwragg.github.io/PowerShell-Bylaw/`, with no setup. If the repository later moves to an organisation, GitHub doesn't redirect Pages, so released links would break unless the old site is kept as redirects.
+* `https://wragg.io/PowerShell-Bylaw/`, with no setup: the repository's Pages address, under the maintainer's user site domain. If the repository later moves to an organisation, GitHub doesn't redirect Pages, so released links would break unless the old site is kept as redirects. It also ties the project's links to a personal domain.
 * `https://<org>.github.io/<repo>/`, after moving the repository to its own organisation first.
 * A custom domain, such as `bylaw.dev`, which survives any move of the repository. It costs a domain registration each year.
 
