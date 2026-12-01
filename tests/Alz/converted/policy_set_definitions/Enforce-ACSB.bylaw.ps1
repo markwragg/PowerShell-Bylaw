@@ -28,13 +28,23 @@ Initiative 'Enforce-ACSB' {
 
     PolicyDefinition -Id '385f5831-96d4-41db-9a3c-cd3af78aaae6' -ReferenceId 'GcWindows' -Version '1.*.*'
 
-    PolicyDefinition -Id '72650e9f-97bc-4b2a-ab5f-9781a9fcecbc' -ReferenceId 'WinAcsb' -Version '2.*.*' -Parameters ([ordered]@{
+    PolicyDefinition @{
+        Id          = '72650e9f-97bc-4b2a-ab5f-9781a9fcecbc'
+        ReferenceId = 'WinAcsb'
+        Version     = '2.*.*'
+        Parameters  = [ordered]@{
             IncludeArcMachines = (Param IncludeArcMachines)
             effect             = (Param Effect)
-        })
+        }
+    }
 
-    PolicyDefinition -Id 'fc9b3da7-8347-4380-8e70-0a0361d8dedd' -ReferenceId 'LinAcsb' -Version '2.*.*' -Parameters ([ordered]@{
+    PolicyDefinition @{
+        Id          = 'fc9b3da7-8347-4380-8e70-0a0361d8dedd'
+        ReferenceId = 'LinAcsb'
+        Version     = '2.*.*'
+        Parameters  = [ordered]@{
             IncludeArcMachines = (Param IncludeArcMachines)
             effect             = (Param Effect)
-        })
+        }
+    }
 }

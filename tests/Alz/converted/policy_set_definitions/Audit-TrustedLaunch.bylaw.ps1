@@ -17,11 +17,21 @@ Initiative 'Audit-TrustedLaunch' {
         Description   = 'Enable or disable the execution of the policy'
     }
 
-    PolicyDefinition -Id 'b03bb370-5249-4ea4-9fce-2552e87e45fa' -ReferenceId 'AuditDisksOsTrustedLaunch' -Version '1.*.*' -Parameters @{
-        effect = (Param Effect)
+    PolicyDefinition @{
+        Id          = 'b03bb370-5249-4ea4-9fce-2552e87e45fa'
+        ReferenceId = 'AuditDisksOsTrustedLaunch'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param Effect)
+        }
     }
 
-    PolicyDefinition -Id 'c95b54ad-0614-4633-ab29-104b01235cbf' -ReferenceId 'AuditTrustedLaunchEnabled' -Version '1.*.*' -Parameters @{
-        effect = (Param Effect)
+    PolicyDefinition @{
+        Id          = 'c95b54ad-0614-4633-ab29-104b01235cbf'
+        ReferenceId = 'AuditTrustedLaunchEnabled'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param Effect)
+        }
     }
 }

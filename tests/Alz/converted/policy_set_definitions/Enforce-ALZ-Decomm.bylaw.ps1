@@ -17,14 +17,18 @@ Initiative 'Enforce-ALZ-Decomm' {
         Metadata    = [ordered]@{ strongType = 'resourceTypes' }
     }
 
-    PolicyDefinition -Id 'a08ec900-254a-4555-9bf5-e42af04b5c5c' -ReferenceId 'DecomDenyResources' -Version '1.*.*' -Parameters @{
-        listOfResourceTypesAllowed = (Param ListOfResourceTypesAllowed)
+    PolicyDefinition @{
+        Id          = 'a08ec900-254a-4555-9bf5-e42af04b5c5c'
+        ReferenceId = 'DecomDenyResources'
+        Version     = '1.*.*'
+        Parameters  = @{
+            listOfResourceTypesAllowed = (Param ListOfResourceTypesAllowed)
+        }
     }
 
-    $decomShutdownMachines = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Vm-autoShutdown'
         ReferenceId = 'DecomShutdownMachines'
         Version     = '1.*.*'
     }
-    PolicyDefinition @decomShutdownMachines
 }

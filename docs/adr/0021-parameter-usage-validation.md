@@ -64,6 +64,7 @@ Parameter @{ Name = 'Sku'; Type = 'String'; AllowedValues = 'a', 'b'; Default = 
 * The one-line form suits a short declaration. A long one would need backtick line continuation, which Bylaw files don't use, so it goes in a hashtable after the name, one option per line. That keeps the name first, as in the one-line form and in `Policy 'name' { }`.
 * The hashtable keys are the option names `Type`, `AllowedValues`, `Default`, `DisplayName`, `Description`, `JsonName`, `Metadata` and `Schema`, matched ignoring case. The form with `Name` inside the hashtable also suits declarations built as data.
 * These are BYL1015: an unknown key, a hashtable together with named options such as `-Type`, a `Name` key in a hashtable after a name, two hashtables, a second argument that isn't a hashtable, and a missing or empty name.
+* `PolicyDefinition` and `DefinitionGroup` take the same forms, since 2026-12-01 (ADR-0033).
 * Splatting (`Parameter Sku @options`) also works, because `Parameter` is a PowerShell function. It isn't the documented form, because the options sit away from the declaration, and a misspelled key is a PowerShell binding error, not a Bylaw diagnostic that lists the valid keys.
 
 ### Parameter schema

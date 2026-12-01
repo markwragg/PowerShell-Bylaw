@@ -31,7 +31,7 @@ Initiative 'Enforce-Backup' {
         Description   = 'Enable or disable the execution of the policy.'
     }
 
-    $backupBVaultImmutability = @{
+    PolicyDefinition @{
         Id          = '2514263b-bc0d-4b06-ac3e-f262c0979018'
         ReferenceId = 'BackupBVault-Immutability'
         Version     = '1.*.*-preview'
@@ -40,9 +40,8 @@ Initiative 'Enforce-Backup' {
             effect                     = (Param Effect)
         }
     }
-    PolicyDefinition @backupBVaultImmutability
 
-    $backupRVaultImmutability = @{
+    PolicyDefinition @{
         Id          = 'd6f6f560-14b7-49a4-9fc8-d2c3a9807868'
         ReferenceId = 'BackupRVault-Immutability'
         Version     = '1.*.*-preview'
@@ -51,9 +50,8 @@ Initiative 'Enforce-Backup' {
             effect                      = (Param Effect)
         }
     }
-    PolicyDefinition @backupRVaultImmutability
 
-    $backupBVaultSoftDelete = @{
+    PolicyDefinition @{
         Id          = '9798d31d-6028-4dee-8643-46102185c016'
         ReferenceId = 'BackupBVault-SoftDelete'
         Version     = '1.*.*-preview'
@@ -62,9 +60,8 @@ Initiative 'Enforce-Backup' {
             effect                      = (Param Effect)
         }
     }
-    PolicyDefinition @backupBVaultSoftDelete
 
-    $backupRVaultSoftDelete = @{
+    PolicyDefinition @{
         Id          = '31b8092a-36b8-434b-9af7-5ec844364148'
         ReferenceId = 'BackupRVault-SoftDelete'
         Version     = '1.*.*-preview'
@@ -73,13 +70,22 @@ Initiative 'Enforce-Backup' {
             effect                      = (Param Effect)
         }
     }
-    PolicyDefinition @backupRVaultSoftDelete
 
-    PolicyDefinition -Id 'c58e083e-7982-4e24-afdc-be14d312389e' -ReferenceId 'BackupBVault-MUA' -Version '1.*.*-preview' -Parameters @{
-        effect = (Param Effect)
+    PolicyDefinition @{
+        Id          = 'c58e083e-7982-4e24-afdc-be14d312389e'
+        ReferenceId = 'BackupBVault-MUA'
+        Version     = '1.*.*-preview'
+        Parameters  = @{
+            effect = (Param Effect)
+        }
     }
 
-    PolicyDefinition -Id 'c7031eab-0fc0-4cd9-acd0-4497bd66d91a' -ReferenceId 'BackupRVault-MUA' -Version '1.*.*-preview' -Parameters @{
-        effect = (Param Effect)
+    PolicyDefinition @{
+        Id          = 'c7031eab-0fc0-4cd9-acd0-4497bd66d91a'
+        ReferenceId = 'BackupRVault-MUA'
+        Version     = '1.*.*-preview'
+        Parameters  = @{
+            effect = (Param Effect)
+        }
     }
 }

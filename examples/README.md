@@ -32,7 +32,7 @@ The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tes
 | [general-name-matches-a-pattern](general/general-name-matches-a-pattern.bylaw.ps1) | A value count over a parameter, with `Current` as the value each name is compared with |
 | [network-limit-inbound-allow-rules](network/network-limit-inbound-allow-rules.bylaw.ps1) | A field count with `-Where`, compared with an `Integer` parameter |
 | [storage-baseline](initiatives/storage-baseline.bylaw.ps1) | An initiative of storage policies from other files, with one `Effect` passed to all of them, and a member that needs no parameters |
-| [tagging-baseline](initiatives/tagging-baseline.bylaw.ps1) | An initiative that passes its own parameter to a policy, includes one policy twice with different reference IDs, and includes a built-in policy by its GUID with `-Version`, splatting its arguments |
+| [tagging-baseline](initiatives/tagging-baseline.bylaw.ps1) | An initiative that passes its own parameter to a policy, includes one policy twice with different reference IDs, and includes a built-in policy by its GUID with `-Version`, its options in a hashtable |
 
 Template files live in `templates` folders. They are inputs, not golden files.
 
@@ -66,7 +66,7 @@ ConvertTo-Bylaw -Path ./examples -OutputPath ./out/converted
 
 - `Require` blocks are named after what they test, since the JSON has no descriptions.
 - [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.bylaw.ps1) comes back with its template written to `templates/key-vault-deploy-diagnostics.json`, and its roles as GUIDs, as the source has them.
-- The initiatives come back with their members splatted where an ID makes the line too long.
+- The initiatives come back with a member's options in a hashtable, one per line, where an ID makes the line too long.
 
 `tests/Golden/` has more cases, written to cover the compiler rather than as policies to use: every operator in its strict, negated and `-IfPresent` forms, `-Strict` inside `Each`, `AnyOf` and `AllOf` in `When` and `Require`, values from parameters and ARM expressions, tags and value conditions, every `Modify` operation and option, the other effects with their options (`effects/`), the count patterns of the Azure Landing Zones Library (`count/`), raw conditions with `Condition` (`conditions/`), and initiatives (`initiatives/`). `tests/GoldenPlainJson/` has the same kind of cases built with `-Format PlainJson`.
 

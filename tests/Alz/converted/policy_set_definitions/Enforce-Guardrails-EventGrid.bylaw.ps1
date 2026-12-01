@@ -50,7 +50,7 @@ Initiative 'Enforce-Guardrails-EventGrid' {
         Default       = 'Modify'
     }
 
-    $modifyEventGridPartnerNamespaceLocalAuth = @{
+    PolicyDefinition @{
         Id          = '2dd0e8b9-4289-4bb0-b813-1883298e9924'
         ReferenceId = 'Modify-EventGrid-Partner-Namespace-Local-Auth'
         Version     = '1.*.*'
@@ -58,9 +58,8 @@ Initiative 'Enforce-Guardrails-EventGrid' {
             effect = (Param EventGridPartnerNamespaceModifyLocalAuth)
         }
     }
-    PolicyDefinition @modifyEventGridPartnerNamespaceLocalAuth
 
-    $modifyEventGridDomainLocalAuth = @{
+    PolicyDefinition @{
         Id          = '8ac2748f-3bf1-4c02-a3b6-92ae68cf75b1'
         ReferenceId = 'Modify-EventGrid-Domain-Local-Auth'
         Version     = '1.*.*'
@@ -68,9 +67,8 @@ Initiative 'Enforce-Guardrails-EventGrid' {
             effect = (Param EventGridDomainModifyLocalAuth)
         }
     }
-    PolicyDefinition @modifyEventGridDomainLocalAuth
 
-    $denyEventGridTopicLocalAuth = @{
+    PolicyDefinition @{
         Id          = 'ae9fb87f-8a17-4428-94a4-8135d431055c'
         ReferenceId = 'Deny-EventGrid-Topic-Local-Auth'
         Version     = '1.*.*'
@@ -78,9 +76,8 @@ Initiative 'Enforce-Guardrails-EventGrid' {
             effect = (Param EventGridTopicLocalAuth)
         }
     }
-    PolicyDefinition @denyEventGridTopicLocalAuth
 
-    $modifyEventGridTopicLocalAuth = @{
+    PolicyDefinition @{
         Id          = '1c8144d9-746a-4501-b08c-093c8d29ad04'
         ReferenceId = 'Modify-EventGrid-Topic-Local-Auth'
         Version     = '1.*.*'
@@ -88,9 +85,8 @@ Initiative 'Enforce-Guardrails-EventGrid' {
             effect = (Param EventGridTopicModifyLocalAuth)
         }
     }
-    PolicyDefinition @modifyEventGridTopicLocalAuth
 
-    $denyEventGridPartnerNamespaceLocalAuth = @{
+    PolicyDefinition @{
         Id          = '8632b003-3545-4b29-85e6-b2b96773df1e'
         ReferenceId = 'Deny-EventGrid-Partner-Namespace-Local-Auth'
         Version     = '1.*.*'
@@ -98,13 +94,17 @@ Initiative 'Enforce-Guardrails-EventGrid' {
             effect = (Param EventGridPartnerNamespaceLocalAuth)
         }
     }
-    PolicyDefinition @denyEventGridPartnerNamespaceLocalAuth
 
-    PolicyDefinition -Id '8bfadddb-ee1c-4639-8911-a38cb8e0b3bd' -ReferenceId 'Deny-EventGrid-Local-Auth' -Version '1.*.*' -Parameters @{
-        effect = (Param EventGridLocalAuth)
+    PolicyDefinition @{
+        Id          = '8bfadddb-ee1c-4639-8911-a38cb8e0b3bd'
+        ReferenceId = 'Deny-EventGrid-Local-Auth'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param EventGridLocalAuth)
+        }
     }
 
-    $modifyEventGridDomainPublicNetworkAccess = @{
+    PolicyDefinition @{
         Id          = '898e9824-104c-4965-8e0e-5197588fa5d4'
         ReferenceId = 'Modify-EventGrid-Domain-Public-Network-Access'
         Version     = '1.*.*'
@@ -112,9 +112,8 @@ Initiative 'Enforce-Guardrails-EventGrid' {
             effect = (Param EventGridDomainModifyPublicNetworkAccess)
         }
     }
-    PolicyDefinition @modifyEventGridDomainPublicNetworkAccess
 
-    $modifyEventGridTopicPublicNetworkAccess = @{
+    PolicyDefinition @{
         Id          = '36ea4b4b-0f7f-4a54-89fa-ab18f555a172'
         ReferenceId = 'Modify-EventGrid-Topic-Public-Network-Access'
         Version     = '1.*.*'
@@ -122,5 +121,4 @@ Initiative 'Enforce-Guardrails-EventGrid' {
             effect = (Param EventGridTopicModifyPublicNetworkAccess)
         }
     }
-    PolicyDefinition @modifyEventGridTopicPublicNetworkAccess
 }

@@ -29,12 +29,17 @@ Initiative 'Enforce-ALZ-Sandbox' {
         Metadata    = [ordered]@{ strongType = 'resourceTypes' }
     }
 
-    PolicyDefinition -Id '6c112d4e-5bc7-47ae-a041-ea2d9dccd749' -ReferenceId 'SandboxNotAllowed' -Version '2.*.*' -Parameters ([ordered]@{
+    PolicyDefinition @{
+        Id          = '6c112d4e-5bc7-47ae-a041-ea2d9dccd749'
+        ReferenceId = 'SandboxNotAllowed'
+        Version     = '2.*.*'
+        Parameters  = [ordered]@{
             effect                        = (Param EffectNotAllowedResources)
             listOfResourceTypesNotAllowed = (Param ListOfResourceTypesNotAllowed)
-        })
+        }
+    }
 
-    $sandboxDenyVnetPeering = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-VNET-Peer-Cross-Sub'
         ReferenceId = 'SandboxDenyVnetPeering'
         Version     = '1.*.*'
@@ -42,5 +47,4 @@ Initiative 'Enforce-ALZ-Sandbox' {
             effect = (Param EffectDenyVnetPeering)
         }
     }
-    PolicyDefinition @sandboxDenyVnetPeering
 }

@@ -20,7 +20,7 @@ Initiative 'Enforce-Guardrails-KeyVault-Sup' {
         Default       = 'Modify'
     }
 
-    $modifyKVPublicNetworkAccess = @{
+    PolicyDefinition @{
         Id          = '84d327c3-164a-4685-b453-900478614456'
         ReferenceId = 'Modify-KV-PublicNetworkAccess'
         Version     = '2.*.*-preview'
@@ -28,7 +28,6 @@ Initiative 'Enforce-Guardrails-KeyVault-Sup' {
             effect = (Param KeyVaultManagedHsmDisablePublicNetworkModify)
         }
     }
-    PolicyDefinition @modifyKVPublicNetworkAccess
 
     PolicyDefinition -Id 'ac673a9a-f77d-4846-b2d8-a57f8e1c01dc' -ReferenceId 'Modify-KV-Fw' -Version '1.*.*' -Parameters @{
         effect = (Param KeyVaultModifyFw)
