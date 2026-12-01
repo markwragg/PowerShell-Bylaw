@@ -598,10 +598,13 @@ function New-SiteSource {
         }
     }
 
-    # The configuration: the base file, then the nav.
+    # The configuration: the base file, whose nav of hand-written pages comes last, then the
+    # generated sections of the nav.
+    $base = [System.IO.File]::ReadAllText((Join-Path $SitePath 'mkdocs.yml')).Replace("`r`n", "`n").TrimEnd()
+    if ($base -notmatch '(?m)^nav:\n(  [^\n]*\n?)+\z') {
+        throw "$(Join-Path $SitePath 'mkdocs.yml') must end with its nav, so the build can add the reference and decisions to it."
+    }
     $nav = [System.Collections.Generic.List[string]]::new()
-    $nav.Add('nav:')
-    $nav.Add('  - Home: index.md')
     $nav.Add('  - Reference:')
     foreach ($section in $navigation.Keys) {
         $nav.Add("      - $(ConvertTo-YamlString $section):")
@@ -614,7 +617,7 @@ function New-SiteSource {
     foreach ($adr in $adrs | Sort-Object { $_.Page }) {
         $nav.Add("      - $(ConvertTo-YamlString $adr.Title): $($adr.Page)")
     }
-    $configuration = [System.IO.File]::ReadAllText((Join-Path $SitePath 'mkdocs.yml')).TrimEnd() + "`n`n" + ($nav -join "`n") + "`n"
+    $configuration = $base + "`n" + ($nav -join "`n") + "`n"
     $configPath = Join-Path $OutputPath 'mkdocs.yml'
     [System.IO.File]::WriteAllText($configPath, $configuration, $utf8NoBom)
     $configPath
