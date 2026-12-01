@@ -57,8 +57,8 @@ Generated pages are never committed (ADR-0037).
 
 ### Links from diagnostics
 
-* `[BylawDiagnostic]::HelpUri` becomes the site's page for the installed version: `<site>/<major>.<minor>/reference/Diagnostics-BYL2xxx/#byl2005`, the wiki's page and anchor names. The version comes from the module's manifest at run time, so a build of `main` links to `dev`.
-* The wiki keeps being published from `main` with the same generator, so the links in 0.5 to 0.7 keep working and stay current. Its `Home` page and sidebar say that the site has the documentation for each version.
+* `[BylawDiagnostic]::HelpUri` becomes the site's page for the installed version: `<site>/<major>.<minor>/reference/Diagnostics-BYL2xxx/#byl2005`, the wiki's page and anchor names. The version comes from the module's manifest when it is imported. Done 2026-12-01, first released in 0.8. From source, the manifest has the last release's version, so `main` links to that release's pages; a diagnostic added since then is on `dev`, and its link reaches the right page without the section.
+* The wiki keeps being published from `main` with the same generator, so the links in 0.5 to 0.7 keep working and stay current. Its generated sidebar says that the site has the documentation for each version; its `Home` page, written by hand, should say so too.
 * A test checks that each catalogued code's link names a generated page and section on the site, as ADR-0037's test does for the wiki.
 
 ### Build and publishing

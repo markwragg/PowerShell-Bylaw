@@ -916,11 +916,16 @@ class BylawDiagnostic {
     [string] $Code
     [string] $Message
     [BylawSourceLocation] $Location
-    # The code's section in the diagnostics pages on the wiki (ADR-0037), which explain it and how
-    # to fix it, e.g. .../wiki/Diagnostics-BYL2xxx#byl2005.
+    # The code's section in the diagnostics pages of the documentation site, for the installed
+    # version (ADR-0037, ADR-0048), which explain it and how to fix it, e.g.
+    # https://bylaw.cloud/0.8/reference/Diagnostics-BYL2xxx/#byl2005.
     [string] $HelpUri
 
-    static [string] $WikiUrl = 'https://github.com/markwragg/PowerShell-Bylaw/wiki'
+    # The documentation site, the site_url of docs/site/mkdocs.yml without its final slash.
+    static [string] $SiteUrl = 'https://bylaw.cloud'
+    # The site version that matches this module, <major>.<minor>, set when the module is imported
+    # (ModuleInit.ps1). latest when it isn't known.
+    static [string] $SiteVersion = 'latest'
 
     BylawDiagnostic() {}
 
@@ -933,11 +938,12 @@ class BylawDiagnostic {
     }
 
     static [string] GetHelpUri([string] $code) {
-        # The page is named after the code's range, BYL2xxx, and the section after the code.
+        # The page is named after the code's range, BYL2xxx, and the section after the code, as on
+        # the wiki, which keeps the same pages for the links in 0.5 to 0.7.
         if ($code -cnotmatch '^BYL\d{4}$') {
             return ''
         }
-        return '{0}/Diagnostics-{1}xxx#{2}' -f [BylawDiagnostic]::WikiUrl, $code.Substring(0, 4), $code.ToLowerInvariant()
+        return '{0}/{1}/reference/Diagnostics-{2}xxx/#{3}' -f [BylawDiagnostic]::SiteUrl, [BylawDiagnostic]::SiteVersion, $code.Substring(0, 4), $code.ToLowerInvariant()
     }
 
     [string] ToString() {

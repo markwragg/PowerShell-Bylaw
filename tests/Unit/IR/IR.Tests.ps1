@@ -7,10 +7,12 @@ AfterAll {
 }
 
 Describe 'BylawDiagnostic' {
-    It 'links its code''s section in the diagnostics pages on the wiki (ADR-0037)' {
+    It 'links its code''s section in the diagnostics pages on the documentation site, for this version (ADR-0048)' {
         InModuleScope Bylaw {
+            $version = (Get-Module -Name Bylaw).Version
+            [BylawDiagnostic]::SiteVersion | Should -Be "$($version.Major).$($version.Minor)"
             $diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL2005', 'm', $null)
-            $diagnostic.HelpUri | Should -Be 'https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2005'
+            $diagnostic.HelpUri | Should -Be "https://bylaw.cloud/$($version.Major).$($version.Minor)/reference/Diagnostics-BYL2xxx/#byl2005"
             $diagnostic.ToString() | Should -Not -BeLike '*https*' -Because 'the line stays one diagnostic, greppable; the link is written beside it'
         }
     }
@@ -32,7 +34,7 @@ Describe 'Format-BylawDiagnosticText' {
             Format-BylawDiagnosticText -Diagnostic $diagnostic | Should -Be (@(
                     "$(Join-Path 'policies' 'storage.bylaw.ps1'):12 [Field] BYL2005"
                     '  The message.'
-                    '  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2005'
+                    "  See $([BylawDiagnostic]::SiteUrl)/$([BylawDiagnostic]::SiteVersion)/reference/Diagnostics-BYL2xxx/#byl2005"
                 ) -join "`n")
             # ToString keeps the one-line form, with the path as it is.
             $diagnostic.ToString() | Should -Be "${file}:12 [Field] BYL2005: The message."
@@ -43,7 +45,7 @@ Describe 'Format-BylawDiagnosticText' {
         InModuleScope Bylaw {
             $elsewhere = [System.IO.Path]::Combine([System.IO.Path]::GetPathRoot((Get-Location -PSProvider FileSystem).ProviderPath), 'bylaw-elsewhere', 'a.json')
             (Format-BylawDiagnosticText -Code 'BYL6006' -File $elsewhere -Message 'Exists.') -split "`n" | Select-Object -First 1 | Should -Be "$elsewhere BYL6006"
-            (Format-BylawDiagnosticText -Code 'BYL5040' -Message "Path 'x' was not found.") -split "`n" | Should -Be @('BYL5040', "  Path 'x' was not found.", '  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL5xxx#byl5040')
+            (Format-BylawDiagnosticText -Code 'BYL5040' -Message "Path 'x' was not found.") -split "`n" | Should -Be @('BYL5040', "  Path 'x' was not found.", "  See $([BylawDiagnostic]::SiteUrl)/$([BylawDiagnostic]::SiteVersion)/reference/Diagnostics-BYL5xxx/#byl5040")
         }
     }
 }
