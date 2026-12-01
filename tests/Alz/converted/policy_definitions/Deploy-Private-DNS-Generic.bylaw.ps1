@@ -57,7 +57,7 @@ Policy 'Deploy-Private-DNS-Generic' {
                 Count 'groupIds[*]' -Where {
                     Element | Must -Not -Be (Param GroupId)
                 } | Must -Be 0
-            } | Must -BeLessThan 1
+            } | Must -Be 0
         }
 
         Require 'manualPrivateLinkServiceConnections, privateLinkServiceId and groupIds are as required' {
@@ -67,7 +67,7 @@ Policy 'Deploy-Private-DNS-Generic' {
                 Count 'groupIds[*]' -Where {
                     Element | Must -Not -Be (Param GroupId)
                 } | Must -Be 0
-            } | Must -BeLessThan 1
+            } | Must -Be 0
         }
     }
 

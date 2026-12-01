@@ -1,4 +1,5 @@
-# AnyOf and AllOf: a rule is acceptable if any one of the alternatives holds.
+# Each -Where: a requirement on some elements of an array. -Where selects the inbound rules that
+# allow traffic, as written; the block says what those rules must be (ADR-0049).
 # Rules can also be created as separate Microsoft.Network/networkSecurityGroups/securityRules
 # resources. A complete policy needs a second Policy for that type.
 Policy 'network-deny-inbound-from-internet' {
@@ -16,16 +17,13 @@ Policy 'network-deny-inbound-from-internet' {
     Resource 'Microsoft.Network/networkSecurityGroups' {
 
         Require 'No rule allows inbound traffic from the internet' {
-            Each securityRules[*] {
-                AnyOf {
-                    Field direction | Must -Not -Be 'Inbound'
-                    Field access | Must -Not -Be 'Allow'
-                    AllOf {
-                        Field sourceAddressPrefix | Must -Not -BeIn '*', 'Internet'
-                        Each sourceAddressPrefixes[*] {
-                            Element | Must -Not -BeIn '*', 'Internet'
-                        }
-                    }
+            Each securityRules[*] -Where {
+                Field direction | Must -Be 'Inbound'
+                Field access | Must -Be 'Allow'
+            } {
+                Field sourceAddressPrefix | Must -Not -BeIn '*', 'Internet'
+                Each sourceAddressPrefixes[*] {
+                    Element | Must -Not -BeIn '*', 'Internet'
                 }
             }
         }
