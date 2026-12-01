@@ -2722,6 +2722,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl1064" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1064
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5567,6 +5578,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl1064" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1064
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5894,6 +5916,11 @@
 <td><a href="#byl1063">BYL1063</a></td>
 <td>Error</td>
 <td>KeyVaultSecret outside Deployment -Parameters</td>
+</tr>
+<tr>
+<td><a href="#byl1064">BYL1064</a></td>
+<td>Error</td>
+<td>Invalid PolicyDefinition, DefinitionGroup or Deployment hashtable</td>
 </tr>
 </tbody>
 </table>
@@ -6294,6 +6321,22 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0043-key-vault-secret/">ADR-0043</a>.</p>
+<h2 id="byl1064">BYL1064<a class="headerlink" href="#byl1064" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid PolicyDefinition, DefinitionGroup or Deployment hashtable</strong> (error)</p>
+<p>PolicyDefinition, DefinitionGroup and Deployment take their options as named parameters, or as one hashtable with the same names as keys. The hashtable had an unknown key, a value of the wrong kind, the name twice, or came with named options or a second hashtable.</p>
+<p><strong>To fix it:</strong> Give the options either as named parameters or as one hashtable: after the name, or with Name as a key, for PolicyDefinition and DefinitionGroup, and on its own for Deployment. Use the keys the message lists.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">DefinitionGroup</span> <span class="s1">'AC-2'</span> <span class="p">@{</span>
+    <span class="n">DisplayName</span> <span class="p">=</span> <span class="s1">'Account Management'</span>
+    <span class="n">Category</span>    <span class="p">=</span> <span class="s1">'Access Control'</span>
+<span class="p">}</span>
+<span class="n">PolicyDefinition</span> <span class="p">@{</span>
+    <span class="n">Id</span>          <span class="p">=</span> <span class="s1">'cd3aa116-8754-49c9-a813-ad46512ece54'</span>
+    <span class="n">ReferenceId</span> <span class="p">=</span> <span class="s1">'InheritCostCenter'</span>
+    <span class="nb">Group </span>      <span class="p">=</span> <span class="s1">'AC-2'</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
 
 
 

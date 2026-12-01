@@ -1391,6 +1391,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#description" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DESCRIPTION
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#used-in" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1424,6 +1435,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 2
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1446,6 +1468,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -Name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Options
       </span>
     </span>
   </a>
@@ -4403,6 +4436,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#description" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DESCRIPTION
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#used-in" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4436,6 +4480,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 2
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4458,6 +4513,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -Name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Options
       </span>
     </span>
   </a>
@@ -4534,20 +4600,41 @@
 <h2 id="synopsis">SYNOPSIS<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
 <p>A policy definition group in an initiative, such as a regulatory compliance control.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>DefinitionGroup [-Name] &lt;String&gt; [-DisplayName &lt;String&gt;] [-Category &lt;String&gt;] [-Description &lt;String&gt;] [-AdditionalMetadataId &lt;String&gt;] [&lt;CommonParameters&gt;]
+<div class="highlight"><pre><span></span><code>DefinitionGroup [-Name] &lt;Object&gt; [[-Options] &lt;Object&gt;] [-DisplayName &lt;String&gt;] [-Category &lt;String&gt;] [-Description &lt;String&gt;] [-AdditionalMetadataId &lt;String&gt;] [&lt;CommonParameters&gt;]
 </code></pre></div>
+<h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
+<p>One-line form:  DefinitionGroup 'AC-2' -DisplayName 'Account Management' -Category 'Access Control'
+Hashtable form: DefinitionGroup 'AC-2' @{ DisplayName = 'Account Management'; Category = 'Access Control' }
+                DefinitionGroup @{ Name = 'AC-2'; DisplayName = 'Account Management' }</p>
+<p>The hashtable form takes the same options as keys, one per line, for a group too long for
+one line (ADR-0033).</p>
 <h2 id="used-in">USED IN<a class="headerlink" href="#used-in" title="Permanent link">&para;</a></h2>
 <p>Initiative</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="example-1">Example 1<a class="headerlink" href="#example-1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">DefinitionGroup</span> <span class="s1">'AC-2'</span> <span class="n">-DisplayName</span> <span class="s1">'Account Management'</span> <span class="n">-Category</span> <span class="s1">'Access Control'</span>
 </code></pre></div>
+<h3 id="example-2">Example 2<a class="headerlink" href="#example-2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">DefinitionGroup</span> <span class="s1">'Compute &amp; VM Security'</span> <span class="p">@{</span>
+    <span class="n">Category</span>    <span class="p">=</span> <span class="s1">'Compute &amp; VM Security'</span>
+    <span class="n">DisplayName</span> <span class="p">=</span> <span class="s1">'Compute &amp; VM Security'</span>
+    <span class="n">Description</span> <span class="p">=</span> <span class="s1">'The policies that cover compute and VM security'</span>
+<span class="p">}</span>
+</code></pre></div>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-name">-Name<a class="headerlink" href="#-name" title="Permanent link">&para;</a></h3>
-<p>The group's name, which PolicyDefinition -Group refers to.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
+<p>The group's name, which PolicyDefinition -Group refers to, or a hashtable with the keys
+Name, DisplayName, Category, Description and AdditionalMetadataId.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</code></pre></div>
+<h3 id="-options">-Options<a class="headerlink" href="#-options" title="Permanent link">&para;</a></h3>
+<p>The options as a hashtable, after the name: the same keys as above, without Name.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-displayname">-DisplayName<a class="headerlink" href="#-displayname" title="Permanent link">&para;</a></h3>

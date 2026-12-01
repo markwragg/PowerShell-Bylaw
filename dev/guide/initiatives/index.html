@@ -4242,16 +4242,23 @@
 <li><strong><code>PolicyDefinition</code></strong> takes <code>-ReferenceId</code> (the member's <code>policyDefinitionReferenceId</code>, defaulting to the policy name and required with <code>-Id</code>), <code>-Parameters</code>, <code>-Version</code> (a <code>definitionVersion</code> such as <code>1.*.*</code>) and <code>-Group</code>. Values passed are literals, <code>Param</code> (an initiative parameter), <code>Arm</code> or <code>ResourceGroupTag</code>.</li>
 <li><strong><code>DefinitionGroup 'name'</code></strong> declares a group, with <code>-DisplayName</code>, <code>-Category</code>, <code>-Description</code> and <code>-AdditionalMetadataId</code>. Members join it with <code>-Group</code>. EPAC's schema only allows a group's name and <code>-AdditionalMetadataId</code>, so the other options are an EPAC error.</li>
 <li><strong>Checked when the build runs:</strong> once every file has compiled, each member from the build is checked against the policy it names. The policy must exist, every value must go to one of its parameters, every parameter without a default must be given one, and values must fit the parameter's type and allowed values. An initiative parameter passed to a policy can't allow values the policy doesn't. The checks use the parameters each format emits, so in EPAC output you can pass <code>effect</code> to a policy with a literal effect, whose generated parameter has a default.</li>
-<li><strong><code>-Id</code></strong> takes a definition ID, or a built-in policy's GUID on its own, which is short for <code>/providers/Microsoft.Authorization/policyDefinitions/&lt;guid&gt;</code>. When a member's arguments make a long line, splat them from a hashtable, without backticks:</li>
+<li><strong><code>-Id</code></strong> takes a definition ID, or a built-in policy's GUID on its own, which is short for <code>/providers/Microsoft.Authorization/policyDefinitions/&lt;guid&gt;</code>.</li>
+<li><strong>Long lines:</strong> when a member's or group's options make a long line, give them as a hashtable, one per line, with the option names as keys. A name goes before the hashtable. A member by <code>-Id</code> has no name, so all its options go in the hashtable:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="nv">$requireEnvironment</span> <span class="p">=</span> <span class="p">@{</span>
+<div class="highlight"><pre><span></span><code><span class="n">PolicyDefinition</span> <span class="p">@{</span>
     <span class="n">Id</span>          <span class="p">=</span> <span class="s1">'96670d01-0a4d-4649-9c89-2d3abc0a5025'</span>
     <span class="n">ReferenceId</span> <span class="p">=</span> <span class="s1">'require-environment'</span>
     <span class="n">Version</span>     <span class="p">=</span> <span class="s1">'1.*.*'</span>
     <span class="n">Parameters</span>  <span class="p">=</span> <span class="p">@{</span> <span class="n">tagName</span> <span class="p">=</span> <span class="s1">'Environment'</span> <span class="p">}</span>
 <span class="p">}</span>
-<span class="n">PolicyDefinition</span> <span class="nv">@requireEnvironment</span>
+
+<span class="n">DefinitionGroup</span> <span class="s1">'AC-2'</span> <span class="p">@{</span>
+    <span class="n">DisplayName</span> <span class="p">=</span> <span class="s1">'Account Management'</span>
+    <span class="n">Category</span>    <span class="p">=</span> <span class="s1">'Access Control'</span>
+    <span class="n">Description</span> <span class="p">=</span> <span class="s1">'Controls for creating, changing and removing accounts.'</span>
+<span class="p">}</span>
 </code></pre></div>
+<p>This is the form <code>Parameter</code> takes too. The keys are checked: a misspelled one is an error that lists the valid keys (BYL1064).</p>
 <ul>
 <li><strong>Not checked:</strong> members by <code>-Id</code>. Bylaw has no copy of the built-in definitions, so only the shape of the ID is checked.</li>
 <li><strong><code>-Version</code></strong> on a member from the build must match the policy's <code>PolicyVersion</code> if it has one, which is the top-level <code>version</code> Azure matches it against. Otherwise it must match the policy's <code>Version</code>, and the build warns that the pin may not select the version you expect, since the policy has no top-level <code>version</code>.</li>

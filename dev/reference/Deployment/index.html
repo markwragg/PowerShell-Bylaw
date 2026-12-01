@@ -1472,6 +1472,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#description" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DESCRIPTION
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#used-in" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1505,6 +1516,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 2
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1521,6 +1543,17 @@
   
     <nav class="md-nav" aria-label="PARAMETERS">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Options
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#-templatefile" class="md-nav__link">
@@ -4403,6 +4436,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#description" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DESCRIPTION
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#used-in" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4436,6 +4480,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 2
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4452,6 +4507,17 @@
   
     <nav class="md-nav" aria-label="PARAMETERS">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Options
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#-templatefile" class="md-nav__link">
@@ -4535,8 +4601,13 @@
 <p>The template DeployIfNotExists deploys, and the values it passes to the template's
 parameters. Use inside DeployIfNotExists.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>Deployment [[-TemplateFile] &lt;String&gt;] [[-Template] &lt;IDictionary&gt;] [[-Parameters] &lt;IDictionary&gt;] [[-Scope] &lt;String&gt;] [[-Location] &lt;Object&gt;] [&lt;CommonParameters&gt;]
+<div class="highlight"><pre><span></span><code>Deployment [[-Options] &lt;Object&gt;] [-TemplateFile &lt;String&gt;] [-Template &lt;IDictionary&gt;] [-Parameters &lt;IDictionary&gt;] [-Scope &lt;String&gt;] [-Location &lt;Object&gt;] [&lt;CommonParameters&gt;]
 </code></pre></div>
+<h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
+<p>One-line form:  Deployment -TemplateFile ./templates/sql-tde.json -Scope Subscription -Location (Param Location)
+Hashtable form: Deployment @{ TemplateFile = './templates/sql-tde.json'; Scope = 'Subscription'; Location = (Param Location) }</p>
+<p>The hashtable form takes the same options as keys, one per line, for a deployment too long
+for one line (ADR-0031).</p>
 <h2 id="used-in">USED IN<a class="headerlink" href="#used-in" title="Permanent link">&para;</a></h2>
 <p>DeployIfNotExists</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
@@ -4545,40 +4616,59 @@ parameters. Use inside DeployIfNotExists.</p>
     <span class="n">fullDbName</span> <span class="p">=</span> <span class="n">Arm</span> <span class="s2">"[field('fullName')]"</span>
 <span class="p">}</span>
 </code></pre></div>
+<h3 id="example-2">Example 2<a class="headerlink" href="#example-2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">Deployment</span> <span class="p">@{</span>
+    <span class="n">TemplateFile</span> <span class="p">=</span> <span class="s1">'./templates/security-contacts.json'</span>
+    <span class="n">Scope</span>        <span class="p">=</span> <span class="s1">'Subscription'</span>
+    <span class="n">Location</span>     <span class="p">=</span> <span class="s1">'northeurope'</span>
+    <span class="n">Parameters</span>   <span class="p">=</span> <span class="no">[ordered]</span><span class="p">@{</span>
+        <span class="n">emailAddress</span>    <span class="p">=</span> <span class="k">Param</span> <span class="n">EmailAddress</span>
+        <span class="n">minimalSeverity</span> <span class="p">=</span> <span class="k">Param</span> <span class="n">MinimalSeverity</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<h3 id="-options">-Options<a class="headerlink" href="#-options" title="Permanent link">&para;</a></h3>
+<p>The options as a hashtable, with the keys TemplateFile, Template, Parameters, Scope and
+Location.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</code></pre></div>
 <h3 id="-templatefile">-TemplateFile<a class="headerlink" href="#-templatefile" title="Permanent link">&para;</a></h3>
 <p>An ARM template JSON file, relative to the .bylaw.ps1 file's folder.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-template">-Template<a class="headerlink" href="#-template" title="Permanent link">&para;</a></h3>
 <p>The ARM template as a hashtable. Use [ordered] to keep its key order.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IDictionary</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-parameters">-Parameters<a class="headerlink" href="#-parameters" title="Permanent link">&para;</a></h3>
 <p>Template parameter name -&gt; value: a literal, Param, Arm or ResourceGroupTag.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IDictionary</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-scope">-Scope<a class="headerlink" href="#-scope" title="Permanent link">&para;</a></h3>
 <p>Where to deploy: ResourceGroup (Azure's default) or Subscription.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-location">-Location<a class="headerlink" href="#-location" title="Permanent link">&para;</a></h3>
 <p>The deployment's location: a literal, Param or Arm. Required with -Scope Subscription.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 
