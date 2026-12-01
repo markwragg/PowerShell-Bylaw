@@ -542,6 +542,10 @@ function New-SiteSource {
     foreach ($item in @(Get-ChildItem -Path $SitePath -Exclude 'mkdocs.yml')) {
         Copy-Item -Path $item.FullName -Destination $docs -Recurse
     }
+    # The logo, for the header and the favicon.
+    $assets = Join-Path $docs 'assets'
+    $null = New-Item -ItemType Directory -Path $assets -Force
+    Copy-Item -Path (Join-Path $repositoryRoot 'bylaw-logo.png') -Destination $assets
 
     # The reference: the wiki's pages. A wiki links its pages by name, and the diagnostics pages
     # link the ADRs on GitHub; on the site, both are pages beside them.

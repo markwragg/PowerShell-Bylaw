@@ -218,9 +218,17 @@ Describe 'The documentation site (ADR-0048)' {
         { New-SiteSource -SourceRoot $SourceRoot -OutputPath (Join-Path $TestDrive 'bad-out') -SitePath $sitePath } | Should -Throw '*must end with its nav*'
     }
 
+    It 'has the logo in the header, linking with the site name to the landing page' {
+        Test-Path (Join-Path $SiteDocs 'assets/bylaw-logo.png') | Should -BeTrue
+        Test-Path (Join-Path $SiteDocs 'assets/home-link.js') | Should -BeTrue
+        $ConfigText | Should -Match '(?m)^  logo: assets/bylaw-logo\.png$'
+        $ConfigText | Should -Match '(?m)^  homepage: https://'
+        $ConfigText | Should -Match '(?m)^  - assets/home-link\.js$'
+    }
+
     It 'keeps the base configuration, with the version selector' {
         $ConfigText | Should -Match '(?m)^site_url: https://'
-        $ConfigText | Should -Match '(?ms)^extra:\s+version:\s+provider: mike'
+        $ConfigText | Should -Match '(?m)^extra:\n(  [^\n]*\n)*?  version:\n    provider: mike'
     }
 
     It 'links the reference pages and ADRs to each other on the site, not by wiki name or on GitHub' {
