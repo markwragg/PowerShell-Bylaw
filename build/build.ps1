@@ -12,6 +12,11 @@
       Package    Produce out/Bylaw: the manifest, data files and a single merged Bylaw.psm1.
       Docs       Generate the wiki pages into out/wiki: commands, keywords and the sidebar (ADR-0037).
       UpdateWiki Generate the pages and push them to the GitHub wiki with $env:GH_PAT.
+      Site       Assemble the documentation site in out/site-src and build it into out/site-src/site
+                 with Zensical, failing on any broken link (ADR-0048). Needs the packages in
+                 build/requirements-site.txt.
+      DeploySite Assemble the site and deploy it to the gh-pages branch as -SiteVersion, with
+                 -SiteAlias, through mike. Pushes to origin.
       UpdateCoverageBadge  Set README.md's coverage badge from out/coverage.xml, written by
                  Test -Coverage.
       Publish    If CHANGELOG.md has a '## !Deploy' line: set the version, package, publish to the
@@ -34,7 +39,7 @@
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Parameters are used inside nested functions via script scope; PSSA does not track that.')]
 [CmdletBinding()]
 param(
-    [ValidateSet('Bootstrap', 'Analyze', 'Test', 'Package', 'UpdateGolden', 'UpdateCoverageBadge', 'Publish', 'Docs', 'UpdateWiki')]
+    [ValidateSet('Bootstrap', 'Analyze', 'Test', 'Package', 'UpdateGolden', 'UpdateCoverageBadge', 'Publish', 'Docs', 'UpdateWiki', 'Site', 'DeploySite')]
     [string[]] $Task = @('Analyze', 'Test'),
 
     # Pester paths to run. Defaults to the whole tests folder.
@@ -50,7 +55,13 @@ param(
     [switch] $CI,
 
     # Test with code coverage of src, written to out/coverage.xml (JaCoCo). Takes about twice as long.
-    [switch] $Coverage
+    [switch] $Coverage,
+
+    # DeploySite: the site version to deploy, such as 0.7 or dev, its aliases, such as latest, and
+    # its title in the version selector. An alias named latest also becomes the site's default.
+    [string] $SiteVersion,
+    [string[]] $SiteAlias,
+    [string] $SiteTitle
 )
 
 Set-StrictMode -Version Latest
@@ -64,6 +75,7 @@ $coveragePath = Join-Path $outRoot 'coverage.xml'
 . (Join-Path $PSScriptRoot 'Release.ps1')
 . (Join-Path $PSScriptRoot 'Docs.ps1')
 $wikiPagesPath = Join-Path $outRoot 'wiki'
+$siteSourcePath = Join-Path $outRoot 'site-src'
 
 function Import-PinnedModule {
     param([Parameter(Mandatory)] [string] $Name)
@@ -370,6 +382,55 @@ function Invoke-UpdateWiki {
     Write-Information "Published $($pages.Count) pages to $wikiUrl." -InformationAction Continue
 }
 
+function Get-SiteTool {
+    # The path of a site tool from build/requirements-site.txt, or a clear error.
+    param([Parameter(Mandatory)] [string] $Name)
+
+    $command = Get-Command -Name $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $command) {
+        throw "$Name isn't installed. Install the site's tools with: pip install -r build/requirements-site.txt"
+    }
+    $command.Source
+}
+
+function Invoke-Site {
+    # Assembles the site and builds it, failing on a link to a missing page or anchor (ADR-0048).
+    $zensical = Get-SiteTool -Name 'zensical'
+    Import-PinnedModule -Name 'platyPS'
+    $config = New-SiteSource -SourceRoot $sourceRoot -OutputPath $siteSourcePath
+    $env:NO_COLOR = '1'
+    & $zensical build --clean --strict --config-file $config
+    if ($LASTEXITCODE -ne 0) {
+        throw 'The documentation site has broken links or pages, listed above.'
+    }
+    Write-Information "Built the documentation site in $(Join-Path $siteSourcePath 'site')." -InformationAction Continue
+}
+
+function Invoke-DeploySite {
+    # Deploys the site as a version on the gh-pages branch, and pushes it (ADR-0048). mike builds
+    # it with Zensical, and commits as the current git user.
+    if (-not $SiteVersion) {
+        throw 'DeploySite needs -SiteVersion, such as 0.7 or dev.'
+    }
+    $mike = Get-SiteTool -Name 'mike'
+    $null = Get-SiteTool -Name 'zensical'
+    Import-PinnedModule -Name 'platyPS'
+    $config = New-SiteSource -SourceRoot $sourceRoot -OutputPath $siteSourcePath
+    $env:NO_COLOR = '1'
+    $title = if ($SiteTitle) { @('--title', $SiteTitle) } else { @() }
+    & $mike deploy --push --update-aliases --alias-type copy --config-file $config @title $SiteVersion @($SiteAlias | Where-Object { $_ })
+    if ($LASTEXITCODE -ne 0) {
+        throw "mike couldn't deploy version $SiteVersion."
+    }
+    if ($SiteAlias -contains 'latest') {
+        & $mike set-default --push --config-file $config latest
+        if ($LASTEXITCODE -ne 0) {
+            throw "mike couldn't make latest the site's default."
+        }
+    }
+    Write-Information "Deployed the documentation site as $SiteVersion$(if ($SiteAlias) { " ($($SiteAlias -join ', '))" })." -InformationAction Continue
+}
+
 foreach ($name in $Task) {
     Write-Information "== $name" -InformationAction Continue
     switch ($name) {
@@ -382,5 +443,7 @@ foreach ($name in $Task) {
         'Publish' { Invoke-Publish }
         'Docs' { $null = Invoke-Documentation }
         'UpdateWiki' { Invoke-UpdateWiki }
+        'Site' { Invoke-Site }
+        'DeploySite' { Invoke-DeploySite }
     }
 }

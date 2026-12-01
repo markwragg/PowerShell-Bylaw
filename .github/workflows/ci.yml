@@ -77,6 +77,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+      version: ${{ steps.publish.outputs.version }}
+      sha: ${{ steps.commit.outputs.sha }}
     concurrency:
       group: release-main
       cancel-in-progress: false
@@ -155,3 +159,77 @@ jobs:
         env:
           GH_PAT: ${{ secrets.GH_PAT }}
         run: ./build/build.ps1 -Task UpdateWiki
+
+  # The documentation site (ADR-0048). Every run builds it, failing on a broken link, and uploads it
+  # to download and open. On main, it is deployed as dev, the unreleased version.
+  site:
+    name: Documentation site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/main' && 'gh-pages' || format('site-{0}', github.ref) }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install the site's tools
+        run: pip install -r build/requirements-site.txt
+
+      - name: Build the site
+        shell: pwsh
+        run: ./build/build.ps1 -Task Bootstrap, Site
+
+      - name: Upload the site
+        uses: actions/upload-artifact@v7
+        with:
+          name: documentation-site
+          path: out/site-src/site
+
+      - name: Deploy as dev
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        shell: pwsh
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          ./build/build.ps1 -Task DeploySite -SiteVersion dev -SiteTitle 'dev (unreleased)'
+
+  # When the release job publishes, the release's minor version of the site, built from the
+  # release commit, which becomes latest, the site's default.
+  site-release:
+    name: Documentation site for the release
+    needs: [release]
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install the site's tools
+        run: pip install -r build/requirements-site.txt
+
+      - name: Deploy the release's version as latest
+        shell: pwsh
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          $version = [version] ('${{ needs.release.outputs.version }}' -replace '-.*$', '')
+          $minor = "$($version.Major).$($version.Minor)"
+          ./build/build.ps1 -Task Bootstrap, DeploySite -SiteVersion $minor -SiteAlias latest -SiteTitle $minor

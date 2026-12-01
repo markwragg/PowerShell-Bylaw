@@ -1,0 +1,52 @@
+name: Documentation site
+
+# By hand from the Actions tab: deploy the documentation site from the chosen branch or tag as a
+# version (ADR-0048). CI deploys dev from main and each release's version itself; this is for
+# anything else, such as a version released before the site existed.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Site version, such as 0.7'
+        required: true
+      latest:
+        description: 'Make it latest, the site''s default'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy a version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install the site's tools
+        run: pip install -r build/requirements-site.txt
+
+      - name: Deploy
+        shell: pwsh
+        env:
+          SITE_VERSION: ${{ inputs.version }}
+          SITE_LATEST: ${{ inputs.latest }}
+        run: |
+          if ($env:SITE_VERSION -notmatch '^\d+\.\d+$') {
+              throw "The version should be major.minor, such as 0.7, not '$env:SITE_VERSION'."
+          }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          $alias = if ($env:SITE_LATEST -eq 'true') { @('latest') } else { @() }
+          ./build/build.ps1 -Task Bootstrap, Site, DeploySite -SiteVersion $env:SITE_VERSION -SiteAlias $alias -SiteTitle $env:SITE_VERSION
