@@ -185,6 +185,15 @@ Describe 'ConvertTo-Bylaw' {
             "$($failed.Diagnostics)" | Should -BeLike "*definition group 'Tags' has category, which the EPAC schema doesn't allow*"
         }
 
+        It 'converts an initiative read from Azure, ignoring its members'' effectiveDefinitionVersion and latestDefinitionVersion' {
+            $member = '{ "policyDefinitionReferenceId": "soft-delete", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "definitionVersion": "1.*.*", "effectiveDefinitionVersion": "1.0.0", "latestDefinitionVersion": "1.0.0" }'
+            $result = "{ ""name"": ""from-azure"", ""properties"": { ""displayName"": ""I"", ""policyDefinitions"": [ $member ] } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*-Version '1.*.*'*"
+            $result.Script | Should -Not -BeLike '*effective*'
+            $result.Script | Should -Not -BeLike '*latest*'
+        }
+
         It 'names a member without a policyDefinitionReferenceId after its policy, with a warning (BYL6010)' {
             # Two members of the same built-in policy, and a custom one whose name another member already uses as its reference ID.
             $builtIn = '/providers/Microsoft.Authorization/policyDefinitions/cccc23c7-8427-4f53-ad12-b6a63eb452b3'
@@ -650,6 +659,12 @@ Describe 'ConvertTo-Bylaw' {
             $result = ConvertTo-Bylaw -Path (Join-Path $folder 'azurepolicyset.groups.json') -PassThru -ErrorAction SilentlyContinue
             $result.Diagnostics.Code | Should -Be 'BYL6001'
             $result.Diagnostics.Message | Should -BeLike "*only an initiative's groups*azurepolicyset.groups.json*Convert the full definition*azurepolicyset.json beside it*"
+        }
+
+        It 'reports a list of members read from Azure as BYL6001, an initiative''s members' {
+            $result = '[ { "policyDefinitionReferenceId": "a", "policyDefinitionId": "/providers/x", "effectiveDefinitionVersion": "1.0.0", "latestDefinitionVersion": "1.0.0" } ]' | ConvertTo-Bylaw -ErrorAction SilentlyContinue
+            $result.Diagnostics.Code | Should -Be 'BYL6001'
+            $result.Diagnostics.Message | Should -BeLike "*only an initiative's members*"
         }
 
         It 'still reports a list that isn''t members or groups as BYL6001, not an object' -ForEach @(

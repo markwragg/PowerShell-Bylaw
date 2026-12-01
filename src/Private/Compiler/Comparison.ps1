@@ -335,6 +335,9 @@ function ConvertTo-BylawComparableMember {
     if ($value.Contains('groupnames')) {
         $value['groupnames'] = [object[]] @($value['groupnames'] | ForEach-Object { ([string] $_).ToLowerInvariant() } | Sort-Object)
     }
+    # Set by Azure, on built-in and deployed initiatives, to report the version it resolved.
+    $value.Remove('effectivedefinitionversion')
+    $value.Remove('latestdefinitionversion')
     # No groups and no parameters are the same as empty ones, which ALZ writes.
     foreach ($key in 'groupnames', 'parameters') {
         if ($value.Contains($key) -and @(if ($value[$key] -is [System.Collections.IDictionary]) { $value[$key].Keys } else { $value[$key] }).Count -eq 0) {
