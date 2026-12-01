@@ -45,7 +45,12 @@ function ConvertTo-BylawPolicySource {
         [string] $Source = '',
 
         # The name to use when the definition has none, such as its file's name.
-        [string] $FallbackName = ''
+        [string] $FallbackName = '',
+
+        # Arrays whose [*] field conditions are kept as written, for Condition, rather than
+        # rewritten as counts: set on the second try, when the rewrite would go over Azure's limit
+        # of 5 field counts per array (#115).
+        [string[]] $KeepArrays = @()
     )
 
     $name = [string] (Get-BylawDictionaryValue -Dictionary $Definition -Key 'name')
@@ -71,7 +76,7 @@ function ConvertTo-BylawPolicySource {
             }
             foreach ($key in @($owner[0].Keys)) {
                 if ([string]::Equals([string] $key, $owner[1], [System.StringComparison]::OrdinalIgnoreCase)) {
-                    $owner[0][$key] = ConvertTo-BylawPositiveCondition -Condition $owner[0][$key] -Snapshot $Snapshot
+                    $owner[0][$key] = ConvertTo-BylawPositiveCondition -Condition $owner[0][$key] -Snapshot $Snapshot -KeepArrays $KeepArrays
                 }
             }
         }
@@ -180,7 +185,25 @@ function ConvertTo-BylawPolicySource {
     # Each conjunct in forms the language can write, after the split, so a rewrite that makes a
     # group, such as not(anyOf[ ... ]) becoming allOf[ ... ], stays one conjunct, as in the input.
     for ($i = 0; $i -lt $conjuncts.Count; $i++) {
-        $conjuncts[$i] = ConvertTo-BylawPositiveCondition -Condition $conjuncts[$i] -Snapshot $Snapshot
+        $conjuncts[$i] = ConvertTo-BylawPositiveCondition -Condition $conjuncts[$i] -Snapshot $Snapshot -KeepArrays $KeepArrays
+    }
+    # Azure allows at most 5 field counts on one array in a rule, existence condition included.
+    # The rewrite writes one count per [*] condition, and conditions on one array can rarely be
+    # combined into one count exactly: anyOf of "every element" isn't "every element" of an anyOf.
+    # A [*] field condition isn't a count, so on an array that would go over, they are kept as
+    # written instead, and convert with Condition (#115).
+    if ($KeepArrays.Count -eq 0) {
+        $counts = @{}
+        Measure-BylawJsonFieldCount -Condition @($conjuncts) -Counts $counts
+        foreach ($owner in @(, @($details, 'existenceCondition'))) {
+            if ($owner[0] -is [System.Collections.IDictionary]) {
+                Measure-BylawJsonFieldCount -Condition (Get-BylawDictionaryValue -Dictionary $owner[0] -Key $owner[1]) -Counts $counts
+            }
+        }
+        $over = @($counts.Keys | Where-Object { $counts[$_] -gt 5 })
+        if ($over.Count -gt 0) {
+            return ConvertTo-BylawPolicySource -Definition $Definition -Snapshot $Snapshot -Format $Format -Source $Source -FallbackName $FallbackName -KeepArrays $over
+        }
     }
     if ($type) {
         # The type keeps the input's spelling, as the compiler keeps the author's (ADR-0008).
@@ -290,12 +313,36 @@ function Repair-BylawDecompileCondition {
     }
 }
 
+function Measure-BylawJsonFieldCount {
+    # Adds the field counts in policy JSON conditions to Counts, by array, lower-cased, as
+    # Test-BylawRuleLimit counts them in the compiled rule (BYL3050).
+    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [hashtable] $Counts)
+
+    if ($Condition -is [System.Collections.IDictionary]) {
+        foreach ($key in @($Condition.Keys)) {
+            $item = $Condition[$key]
+            if ([string] $key -eq 'count' -and $item -is [System.Collections.IDictionary]) {
+                $field = Get-BylawDictionaryValue -Dictionary $item -Key 'field'
+                if ($field -is [string]) {
+                    $Counts[$field.ToLowerInvariant()] = 1 + [int] $Counts[$field.ToLowerInvariant()]
+                }
+            }
+            Measure-BylawJsonFieldCount -Condition $item -Counts $Counts
+        }
+    }
+    elseif ($Condition -is [System.Collections.IList]) {
+        foreach ($item in $Condition) {
+            Measure-BylawJsonFieldCount -Condition $item -Counts $Counts
+        }
+    }
+}
+
 function ConvertTo-BylawPositiveCondition {
     # A condition with each field condition that needs Condition written in a form the language
     # can write (ADR-0045), where one is exact: a not around a single field, and a [*] field that
     # no enclosing count iterates. See ConvertTo-BylawPositiveLeaf. CountArrays: the arrays
     # enclosing counts iterate.
-    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [object] $Snapshot, [string[]] $CountArrays = @())
+    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [object] $Snapshot, [string[]] $CountArrays = @(), [string[]] $KeepArrays = @())
 
     if ($Condition -isnot [System.Collections.IDictionary]) {
         return , $Condition
@@ -306,7 +353,7 @@ function ConvertTo-BylawPositiveCondition {
         # one count, where not(count ...) would need Condition.
         $leaf = Get-BylawLeafCondition -Condition $Condition[$keys[0]]
         if ($null -ne $leaf) {
-            $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $true -Snapshot $Snapshot -CountArrays $CountArrays
+            $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $true -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
             if ($null -ne $rewritten) {
                 return $rewritten
             }
@@ -314,7 +361,7 @@ function ConvertTo-BylawPositiveCondition {
         }
         $count = ConvertTo-BylawPositiveCount -Condition $Condition[$keys[0]]
         if ($null -ne $count) {
-            return ConvertTo-BylawPositiveCondition -Condition $count -Snapshot $Snapshot -CountArrays $CountArrays
+            return ConvertTo-BylawPositiveCondition -Condition $count -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
         }
         # not(anyOf[ a, b ]) is allOf[ not a, not b ], and not(allOf[ ... ]) anyOf of the nots, by De
         # Morgan's laws; each not is then rewritten as the rules above allow. A child they can't
@@ -322,14 +369,14 @@ function ConvertTo-BylawPositiveCondition {
         # Condition on its own account (ADR-0045).
         $group = ConvertTo-BylawNegatedGroup -Condition $Condition[$keys[0]]
         if ($null -ne $group) {
-            return ConvertTo-BylawPositiveCondition -Condition $group -Snapshot $Snapshot -CountArrays $CountArrays
+            return ConvertTo-BylawPositiveCondition -Condition $group -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
         }
-        $Condition[$keys[0]] = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays
+        $Condition[$keys[0]] = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
         return , $Condition
     }
     $leaf = Get-BylawLeafCondition -Condition $Condition
     if ($null -ne $leaf) {
-        $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $false -Snapshot $Snapshot -CountArrays $CountArrays
+        $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $false -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
         if ($null -ne $rewritten) {
             return $rewritten
         }
@@ -337,7 +384,7 @@ function ConvertTo-BylawPositiveCondition {
     }
     foreach ($key in $keys) {
         if ([string] $key -in 'allOf', 'anyOf' -and $Condition[$key] -is [System.Collections.IList]) {
-            $Condition[$key] = @(foreach ($child in $Condition[$key]) { ConvertTo-BylawPositiveCondition -Condition $child -Snapshot $Snapshot -CountArrays $CountArrays })
+            $Condition[$key] = @(foreach ($child in $Condition[$key]) { ConvertTo-BylawPositiveCondition -Condition $child -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays })
         }
         elseif ([string] $key -eq 'count' -and $Condition[$key] -is [System.Collections.IDictionary]) {
             $count = $Condition[$key]
@@ -345,7 +392,7 @@ function ConvertTo-BylawPositiveCondition {
             $arrays = if ($field -is [string]) { @($CountArrays) + $field } else { $CountArrays }
             foreach ($countKey in @($count.Keys)) {
                 if ([string] $countKey -eq 'where') {
-                    $count[$countKey] = ConvertTo-BylawPositiveCondition -Condition $count[$countKey] -Snapshot $Snapshot -CountArrays $arrays
+                    $count[$countKey] = ConvertTo-BylawPositiveCondition -Condition $count[$countKey] -Snapshot $Snapshot -CountArrays $arrays -KeepArrays $KeepArrays
                 }
             }
         }
@@ -419,7 +466,9 @@ function ConvertTo-BylawPositiveLeaf {
         [Parameter(Mandatory)] [object] $Leaf,
         [Parameter(Mandatory)] [bool] $Negated,
         [Parameter(Mandatory)] [object] $Snapshot,
-        [string[]] $CountArrays = @()
+        [string[]] $CountArrays = @(),
+        # Arrays to keep [*] conditions on as written, as the rule limit requires (#115).
+        [string[]] $KeepArrays = @()
     )
 
     $inverses = @('equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey')
@@ -451,13 +500,13 @@ function ConvertTo-BylawPositiveLeaf {
         return $null
     }
     $arrayField = $array.Substring(0, $array.Length - 3)
-    if (-not $Snapshot.FindAlias($array) -or -not $Snapshot.FindAlias($arrayField)) {
+    if (-not $Snapshot.FindAlias($array) -or -not $Snapshot.FindAlias($arrayField) -or $array -in $KeepArrays) {
         return $null
     }
     # The elements that break cond: not(cond) on one element of a[*]. When the field is under
     # another array, that is still a [*] condition, so it is rewritten again, one level in: the
     # complementary operator would be "every element breaks it", not "some does".
-    $where = ConvertTo-BylawPositiveLeaf -Leaf $Leaf -Negated $true -Snapshot $Snapshot -CountArrays (@($CountArrays) + $array)
+    $where = ConvertTo-BylawPositiveLeaf -Leaf $Leaf -Negated $true -Snapshot $Snapshot -CountArrays (@($CountArrays) + $array) -KeepArrays $KeepArrays
     if ($null -eq $where) {
         return $null
     }
@@ -1169,10 +1218,12 @@ function Get-BylawPropertiesSource {
         foreach ($key in $metadata.Keys) {
             $lower = ([string] $key).ToLowerInvariant()
             switch ($lower) {
-                'category' { $entries['Category'] = $metadata[$key] }
-                'version' { $entries['Version'] = $metadata[$key] }
-                'preview' { $entries['Preview'] = $metadata[$key] }
-                'deprecated' { $entries['Deprecated'] = $metadata[$key] }
+                # Properties takes a string Category and Version and a boolean Preview and
+                # Deprecated. A value of another type, such as the "preview": "true" of some
+                # built-ins, stays in Metadata as it is (ADR-0016, #115).
+                { $_ -in 'category', 'version' -and $metadata[$key] -is [string] } { $entries[(Get-Culture).TextInfo.ToTitleCase($lower)] = $metadata[$key]; break }
+                { $_ -in 'preview', 'deprecated' -and $metadata[$key] -is [bool] } { $entries[(Get-Culture).TextInfo.ToTitleCase($lower)] = $metadata[$key]; break }
+                { $_ -in 'category', 'version', 'preview', 'deprecated' } { $other[[string] $key] = $metadata[$key]; break }
                 default {
                     if ($lower -notin $script:BylawIgnoredMetadataKeys) {
                         $other[[string] $key] = $metadata[$key]

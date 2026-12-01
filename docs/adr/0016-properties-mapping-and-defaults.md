@@ -30,7 +30,7 @@ Chosen option: "`Version` maps to `metadata.version` only, and `Mode` defaults t
 | `Category` | `metadata.category` | no | string |
 | `Preview` | `metadata.preview` | no | boolean |
 | `Deprecated` | `metadata.deprecated` | no | boolean |
-| `Metadata` | merged into `metadata` | no | hashtable. A key that clashes with a generated key (`version`, `category`, `preview`, `deprecated`) is an error, and so is `deployedBy` (ADR-0011). Each value is at most 1024 characters once serialised. |
+| `Metadata` | merged into `metadata` | no | hashtable. A key that clashes with a generated key (`version`, `category`, `preview`, `deprecated`) is an error, and so is `deployedBy` (ADR-0011). A value of a type its `Properties` key can't take, such as `preview = 'true'`, a string, is kept in `metadata` as written instead (added 2026-12-01, #115: two built-ins have `"preview": "true"`). Each value is at most 1024 characters once serialised. |
 
 * Unknown keys fail the build. The error lists the valid keys and suggests the closest match.
 * Resource provider modes (such as `Microsoft.Kubernetes.Data`) are not supported in language version 1.0. They have different rule and effect requirements and would need their own ADR.

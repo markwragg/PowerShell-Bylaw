@@ -495,6 +495,27 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -Not -BeLike '*versions*'
         }
 
+        It 'keeps [*] conditions as written when rewriting them would put more than 5 field counts on one array (BYL3050)' {
+            $conditions = (1..6 | ForEach-Object { "{ ""field"": ""Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value"", ""notEquals"": ""10.0.0.$_"" }" }) -join ', '
+            $result = Format-TestDefinition -Name 'six-counts' -Effect '"Audit"' -If "{ ""anyOf"": [ $conditions ] }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Diagnostics.Code | Should -Not -Contain 'BYL6003'
+            $result.Script | Should -BeLike '*Condition*ipRules`[`*`].value*'
+            $result.Script | Should -Not -BeLike '*Each*'
+
+            # Five still fit, so they are rewritten as counts.
+            $five = (1..5 | ForEach-Object { "{ ""field"": ""Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value"", ""notEquals"": ""10.0.0.$_"" }" }) -join ', '
+            $fits = Format-TestDefinition -Name 'five-counts' -Effect '"Audit"' -If "{ ""anyOf"": [ $five ] }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $fits.Status | Should -Be 'Converted' -Because (($fits.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+        }
+
+        It 'keeps a preview, deprecated, version or category of a type Properties can''t take in Metadata, as written' {
+            $result = (Format-TestDefinition -Name 'string-preview' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" }").Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "category": "Storage", "preview": "true", "deprecated": false },') | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Category*= 'Storage'*Deprecated*= `$false*Metadata*preview = 'true'*"
+            $result.Script | Should -Not -BeLikeExactly '*Preview *=*'
+        }
+
         It 'converts a parameter with an empty allowedValues, which restricts nothing, without it' {
             $result = Format-TestDefinition -Name 'empty-allowed' -Parameters '"members": { "type": "String", "allowedValues": [] }' -Effect '"Audit"' -If "{ ""field"": ""Microsoft.Storage/storageAccounts/minimumTlsVersion"", ""notEquals"": ""[parameters('members')]"" }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
