@@ -18,6 +18,9 @@
       DeploySite Assemble the site and deploy it to the gh-pages branch as -SiteVersion, with
                  -SiteAlias, through mike. With the alias latest, also publishes the landing page
                  at the root. Pushes to origin.
+      Gallery    Convert the gallery's sources (build/gallery/sources.psd1) and write the conversion
+                 gallery into out/gallery (ADR-0050). Downloads the pinned remote sources into
+                 out/gallery-sources once. -GallerySource limits it to some sources, such as alz.
       UpdateCoverageBadge  Set README.md's coverage badge from out/coverage.xml, written by
                  Test -Coverage.
       Publish    If CHANGELOG.md has a '## !Deploy' line: set the version, package, publish to the
@@ -40,7 +43,7 @@
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Parameters are used inside nested functions via script scope; PSSA does not track that.')]
 [CmdletBinding()]
 param(
-    [ValidateSet('Bootstrap', 'Analyze', 'Test', 'Package', 'UpdateGolden', 'UpdateCoverageBadge', 'Publish', 'Docs', 'UpdateWiki', 'Site', 'DeploySite')]
+    [ValidateSet('Bootstrap', 'Analyze', 'Test', 'Package', 'UpdateGolden', 'UpdateCoverageBadge', 'Publish', 'Docs', 'UpdateWiki', 'Site', 'DeploySite', 'Gallery')]
     [string[]] $Task = @('Analyze', 'Test'),
 
     # Pester paths to run. Defaults to the whole tests folder.
@@ -62,7 +65,10 @@ param(
     # its title in the version selector. An alias named latest also becomes the site's default.
     [string] $SiteVersion,
     [string[]] $SiteAlias,
-    [string] $SiteTitle
+    [string] $SiteTitle,
+
+    # Gallery: the sources to convert, by name (build/gallery/sources.psd1). All of them by default.
+    [string[]] $GallerySource
 )
 
 Set-StrictMode -Version Latest
@@ -75,6 +81,7 @@ $requirements = Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'requir
 $coveragePath = Join-Path $outRoot 'coverage.xml'
 . (Join-Path $PSScriptRoot 'Release.ps1')
 . (Join-Path $PSScriptRoot 'Docs.ps1')
+. (Join-Path $PSScriptRoot 'gallery/Gallery.ps1')
 $wikiPagesPath = Join-Path $outRoot 'wiki'
 $siteSourcePath = Join-Path $outRoot 'site-src'
 
@@ -462,6 +469,14 @@ function Invoke-DeploySite {
     Write-Information "Deployed the documentation site as $SiteVersion$(if ($SiteAlias) { " ($($SiteAlias -join ', '))" })." -InformationAction Continue
 }
 
+function Invoke-Gallery {
+    # Converts the gallery's sources and writes the gallery into out/gallery (ADR-0050).
+    $summary = New-GallerySite -RepositoryRoot $repoRoot -OutputPath (Join-Path $outRoot 'gallery') -CachePath (Join-Path $outRoot 'gallery-sources') -SourceName $GallerySource
+    foreach ($source in $summary) {
+        Write-Information ("Gallery: {0}: {1} converted, {2} use Condition, {3} don't convert yet." -f $source.Source.Title, $source.Converted, $source.EscapeHatch, $source.Failed) -InformationAction Continue
+    }
+}
+
 foreach ($name in $Task) {
     Write-Information "== $name" -InformationAction Continue
     switch ($name) {
@@ -476,5 +491,6 @@ foreach ($name in $Task) {
         'UpdateWiki' { Invoke-UpdateWiki }
         'Site' { Invoke-Site }
         'DeploySite' { Invoke-DeploySite }
+        'Gallery' { Invoke-Gallery }
     }
 }

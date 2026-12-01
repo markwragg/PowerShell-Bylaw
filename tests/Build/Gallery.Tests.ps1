@@ -1,0 +1,139 @@
+# The conversion gallery's generator (ADR-0050), on a small source of its own: a definition that
+# converts, one that doesn't, an initiative, a placeholder, a left-out folder, and text that would
+# be markup if it weren't encoded.
+
+BeforeAll {
+    Set-StrictMode -Version Latest
+    $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+    . (Join-Path $RepoRoot 'build/Docs.ps1')
+    . (Join-Path $RepoRoot 'build/gallery/Gallery.ps1')
+
+    $script:SourceRoot = Join-Path $TestDrive 'source'
+    $definitions = Join-Path $SourceRoot 'defs'
+    $null = New-Item -ItemType Directory -Path (Join-Path $definitions 'excluded') -Force
+    function script:Write-Definition([string] $Name, [string] $Json) {
+        Set-Content -LiteralPath (Join-Path $definitions $Name) -Value $Json -Encoding utf8NoBOM
+    }
+    $rule = '"policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" } ] }, "then": { "effect": "Deny" } }'
+    Write-Definition 'tls.json' "{ `"name`": `"fixture-tls`", `"properties`": { `"displayName`": `"Fixture TLS`", `"description`": `"Requires TLS 1.2.`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
+    Write-Definition 'markup.json' "{ `"name`": `"fixture-markup`", `"properties`": { `"displayName`": `"<script>alert(1)</script> & co`", `"description`": `"<img src=x onerror=alert(2)>`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
+    Write-Definition 'kubernetes.json' '{ "name": "fixture-kubernetes", "properties": { "displayName": "Fixture Kubernetes", "description": "A resource provider mode.", "mode": "Microsoft.Kubernetes.Data", "metadata": { "category": "Kubernetes", "version": "1.0.0" }, "policyRule": { "if": { "field": "type", "equals": "Microsoft.ContainerService/managedClusters" }, "then": { "effect": "Audit" } } } }'
+    Write-Definition 'placeholder.json' '{ "name": "fixture-placeholder", "properties": { "displayName": "Fixture placeholder", "description": "Never matches.", "metadata": { "category": "Regulatory Compliance", "version": "1.0.0" }, "policyRule": { "if": { "allOf": [ { "field": "type", "in": [ "Microsoft.Resources/subscriptions" ] }, { "value": "false", "equals": "true" } ] }, "then": { "effect": "audit" } } } }'
+    Write-Definition 'excluded/copy.json' "{ `"name`": `"fixture-copy`", `"properties`": { `"displayName`": `"Fixture copy`", `"description`": `"Left out.`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
+    Write-Definition 'set.json' '{ "name": "fixture-set", "properties": { "displayName": "Fixture set", "description": "An initiative.", "metadata": { "category": "Storage", "version": "1.0.0" }, "policyDefinitions": [ { "policyDefinitionReferenceId": "tls", "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/fixture-tls" } ] } }'
+    Set-Content -LiteralPath (Join-Path $SourceRoot 'THIRD-PARTY-NOTICES.md') -Value "# Notices`n`n## Licence`n`nMIT License`n`nCopyright (c) Fixture" -Encoding utf8NoBOM
+
+    $sources = Join-Path $TestDrive 'sources.psd1'
+    Set-Content -LiteralPath $sources -Encoding utf8NoBOM -Value @"
+@{ Sources = @( @{ Name = 'fixture'; Title = 'Fixture source'; Repository = 'example/fixture'; Commit = '0123456789abcdef0123456789abcdef01234567'; Path = '$($SourceRoot.Replace("'", "''"))'; Folders = @('defs'); Layout = 'Files'; Exclude = @('/excluded/'); Url = 'https://example.test/{path}' } ) }
+"@
+    $script:Out = Join-Path $TestDrive 'gallery'
+    $script:Summary = @(New-GallerySite -RepositoryRoot $RepoRoot -OutputPath $Out -CachePath (Join-Path $TestDrive 'cache') -SourcesPath $sources -InformationAction Ignore)
+    $script:Index = Get-Content -Raw (Join-Path $Out 'index.json') | ConvertFrom-Json
+    function script:Get-Entry([string] $Title) {
+        $record = @($Index.entries | Where-Object t -EQ $Title)[0]
+        [System.IO.File]::ReadAllText((Join-Path $Out "$($record.p)index.html"))
+    }
+}
+
+AfterAll {
+    Remove-Module -Name Bylaw -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'New-GallerySite' {
+    It 'converts what it shows, and counts what it leaves out' {
+        $Summary.Count | Should -Be 1
+        $Summary[0].Converted | Should -Be 3 -Because 'both policies and the initiative convert'
+        $Summary[0].Failed | Should -Be 1
+        $Summary[0].Initiatives | Should -Be 1
+        $Summary[0].LeftOut.Path | Should -Be 1
+        $Summary[0].LeftOut.Placeholder | Should -Be 1
+        @($Index.entries).Count | Should -Be 4
+        $Index.entries.t | Should -Not -Contain 'Fixture placeholder'
+        $Index.entries.t | Should -Not -Contain 'Fixture copy'
+    }
+
+    It 'records each entry for the search and filters' {
+        $tls = @($Index.entries | Where-Object t -EQ 'Fixture TLS')[0]
+        $tls.s | Should -Be 'fixture'
+        $tls.k | Should -Be 'Policy'
+        $tls.c | Should -Be 'Storage'
+        $tls.e | Should -Be @('Deny')
+        $tls.r | Should -Be 'Converted'
+        $tls.p | Should -Be 'fixture/fixture-tls/'
+    }
+
+    It 'shows a converted definition''s JSON beside its bylaw, and links its source' {
+        $page = Get-Entry 'Fixture TLS'
+        $page | Should -Match 'Azure Policy JSON'
+        $page | Should -Match '<strong>Bylaw</strong>'
+        $page | Should -Match '<span class="k">Must</span>'
+        $page | Should -Match 'href="https://example.test/defs/tls.json"'
+        $page | Should -Match 'Converted by Bylaw \d+\.\d+\.\d+'
+    }
+
+    It 'shows why a definition doesn''t convert, with the diagnostic''s link' {
+        $page = Get-Entry 'Fixture Kubernetes'
+        $page | Should -Match "Doesn&#39;t convert yet|Doesn't convert yet"
+        $page | Should -Match '<a href="https://bylaw\.cloud/[^"]+#byl6002">BYL6002</a>'
+        $page | Should -Not -Match '<strong>Bylaw</strong>'
+    }
+
+    It 'links an initiative''s members to their entries' {
+        Get-Entry 'Fixture set' | Should -Match '<a href="\.\./\.\./fixture/fixture-tls/">Fixture TLS</a>'
+    }
+
+    It 'encodes text from definitions, so none of it is markup' {
+        $page = Get-Entry '<script>alert(1)</script> & co'
+        $page | Should -Not -Match '<script>alert'
+        $page | Should -Not -Match '<img src=x'
+        $page | Should -Match '&lt;script&gt;alert\(1\)&lt;/script&gt; &amp; co'
+    }
+
+    It 'loads only its own script and style, under a content security policy' {
+        foreach ($file in Get-ChildItem -Path $Out -Recurse -Filter '*.html') {
+            $html = [System.IO.File]::ReadAllText($file.FullName)
+            $html | Should -Match "Content-Security-Policy"" content=""default-src 'none'; script-src 'self'" -Because $file.FullName
+            $html | Should -Not -Match '<script>' -Because "$($file.FullName) has no inline script"
+            $html | Should -Not -Match '<style' -Because "$($file.FullName) has no inline style"
+            $html | Should -Not -Match ' style="' -Because "$($file.FullName) has no inline style"
+        }
+    }
+
+    It 'has a coverage page, category pages, notices and the index''s files' {
+        $coverage = [System.IO.File]::ReadAllText((Join-Path $Out 'coverage/index.html'))
+        $coverage | Should -Match '<td>Fixture source</td><td>3</td><td>1</td>'
+        $coverage | Should -Match 'BYL6002'
+        $coverage | Should -Match '1 placeholders whose rule can never match'
+        Test-Path (Join-Path $Out 'categories/storage/index.html') | Should -BeTrue
+        [System.IO.File]::ReadAllText((Join-Path $Out 'notices/index.html')) | Should -Match 'Copyright \(c\) Fixture'
+        foreach ($file in 'index.html', 'gallery.js', 'gallery.css', 'bylaw-logo.png') {
+            Test-Path (Join-Path $Out $file) | Should -BeTrue -Because $file
+        }
+    }
+}
+
+Describe 'Get-GallerySourceRoot' {
+    It 'uses a remote source''s finished download, without downloading it again' {
+        $source = @{ Name = 'remote'; Repository = 'example/remote'; Commit = 'abcdef0123456789abcdef0123456789abcdef01'; Folders = @('defs') }
+        $cache = Join-Path $TestDrive 'remote-cache'
+        $folder = Join-Path $cache 'remote-abcdef012345'
+        $null = New-Item -ItemType Directory -Path $folder -Force
+        Set-Content -LiteralPath (Join-Path $folder '.complete') -Value ''
+        Get-GallerySourceRoot -Source $source -RepositoryRoot $RepoRoot -CachePath $cache | Should -Be $folder
+    }
+
+    It 'uses a source in this repository where it is' {
+        Get-GallerySourceRoot -Source @{ Name = 'alz'; Path = 'tests/Alz' } -RepositoryRoot $RepoRoot -CachePath $TestDrive | Should -Be (Join-Path $RepoRoot 'tests/Alz')
+    }
+}
+
+Describe 'Test-GalleryPlaceholder' {
+    It 'finds a rule that can never match: <Case>' -ForEach @(
+        @{ Case = 'inside allOf'; Rule = @{ allOf = @(@{ field = 'type'; equals = 'x' }, @{ value = 'false'; equals = 'true' }) }; Expected = $true }
+        @{ Case = 'a real value condition'; Rule = @{ value = '[field(''x'')]'; equals = 'true' }; Expected = $false }
+        @{ Case = 'an ordinary rule'; Rule = @{ field = 'type'; equals = 'x' }; Expected = $false }
+    ) {
+        Test-GalleryPlaceholder -Node $Rule | Should -Be $Expected
+    }
+}
