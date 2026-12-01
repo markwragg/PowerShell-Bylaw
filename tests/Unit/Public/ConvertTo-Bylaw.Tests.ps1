@@ -527,6 +527,13 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script.Replace("`r`n", "`n").Contains($expected) | Should -BeTrue -Because $result.Script
         }
 
+        It 'converts AuditIfNotExists with roleDefinitionIds as -Role, reporting that it has no effect (BYL6009, BYL3096)' {
+            $result = Format-TestDefinition -Name 'aine-roles' -Type 'Microsoft.Compute/virtualMachines' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/microsoft.authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" } }' -If '{ "field": "location", "notEquals": "global" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*"
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6009').Message | Should -BeLike '*BYL3096*'
+        }
+
         It 'converts a deployment with an empty parameters object' {
             $result = Format-TestDefinition -Name 'empty-deployment-parameters' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] }, "parameters": {} } } }' -If '{ "field": "location", "notEquals": "global" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')

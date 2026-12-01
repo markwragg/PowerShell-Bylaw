@@ -257,6 +257,10 @@ function ConvertTo-BylawIfNotExistsDetailsObject {
     if ($null -ne $Effect.ExistenceCondition) {
         $details['existenceCondition'] = ConvertTo-BylawConditionObject -Condition $Effect.ExistenceCondition -Policy $Policy
     }
+    if ($Effect -is [BylawAuditIfNotExists] -and $Effect.RoleDefinitionIds.Count -gt 0) {
+        # Only when -Role is given, which Azure doesn't use for AuditIfNotExists (BYL3096).
+        $details['roleDefinitionIds'] = [object[]] @($Effect.RoleDefinitionIds)
+    }
     if ($Effect -is [BylawDeployIfNotExists]) {
         # roleDefinitionIds, deploymentScope?, deployment { location?, properties { mode, template,
         # parameters } } (ADR-0031).

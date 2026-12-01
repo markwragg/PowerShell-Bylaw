@@ -886,8 +886,11 @@ function Get-BylawEffectSource {
             $related = [pscustomobject]@{ Snapshot = $Context.Snapshot; Type = $type; TypeKnown = [bool] $Context.Snapshot.GetTypeName($type); ParameterMap = $Context.ParameterMap; EscapeHatch = 0 }
             # The related type is the first positional parameter, like Resource's (ADR-0030).
             $header = "$keyword $(ConvertTo-BylawSourceString -Text $related.Type)"
-            if ($keyword -eq 'DeployIfNotExists') {
-                $header += " -Role $(ConvertTo-BylawRoleSource -Ids (Get-BylawDictionaryValue -Dictionary $details -Key 'roleDefinitionIds'))"
+            # AuditIfNotExists only has -Role when its details have roleDefinitionIds, which Azure
+            # doesn't use for it, but some built-in policies have (BYL3096).
+            $roleIds = @((Get-BylawDictionaryValue -Dictionary $details -Key 'roleDefinitionIds') | Where-Object { $_ })
+            if ($keyword -eq 'DeployIfNotExists' -or $roleIds.Count -gt 0) {
+                $header += " -Role $(ConvertTo-BylawRoleSource -Ids $roleIds)"
             }
             foreach ($option in @(@('name', 'Name'), @('resourceGroupName', 'ResourceGroupName'))) {
                 $value = Get-BylawDictionaryValue -Dictionary $details -Key $option[0]

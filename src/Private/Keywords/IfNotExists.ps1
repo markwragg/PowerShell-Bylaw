@@ -29,6 +29,11 @@ function AuditIfNotExists {
         [Parameter(Position = 0)]
         [object] $Type,
 
+        # Roles, as DeployIfNotExists takes them. Azure doesn't use them for AuditIfNotExists, so
+        # they are a warning (BYL3096), but some built-in policies have them.
+        [AllowEmptyCollection()] [AllowEmptyString()]
+        [string[]] $Role,
+
         # The related resource's name: a literal, Param or Arm.
         [object] $Name,
 
@@ -61,6 +66,7 @@ function AuditIfNotExists {
     $effectValue = Get-BylawKeywordEffectValue -Keyword 'AuditIfNotExists' -Bound $PSBoundParameters -Location $location
     $node = [BylawAuditIfNotExists]::new($effectValue)
     $node.Location = $location
+    $node.Roles = [string[]] @($Role | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
     $valid = ($null -ne $effectValue) -and (Set-BylawIfNotExistsDetail -Keyword 'AuditIfNotExists' -Node $node -Bound $PSBoundParameters -Location $location)
     if (Invoke-BylawIfNotExistsBody -Keyword 'AuditIfNotExists' -Node $node -Body $Body) {
         if ($valid) {

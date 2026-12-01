@@ -98,8 +98,8 @@ function Test-BylawModify {
 }
 
 function Resolve-BylawEffectRole {
-    # Sets RoleDefinitionIds from -Role (ADR-0022), in the order written, for Modify and
-    # DeployIfNotExists.
+    # Sets RoleDefinitionIds from -Role (ADR-0022), in the order written, for Modify,
+    # DeployIfNotExists and AuditIfNotExists.
     param([Parameter(Mandatory)] [BylawEffect] $Effect, [Parameter(Mandatory)] [scriptblock] $Add)
 
     $roleData = $script:BylawRoleData
