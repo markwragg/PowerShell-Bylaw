@@ -204,6 +204,20 @@ Describe 'The documentation site (ADR-0048)' {
         }
     }
 
+    It 'has the guide in the nav, before the reference and decisions it adds' {
+        $ConfigText | Should -Match '(?ms)^nav:
+  - Home: index\.md
+  - Guide:
+.*?guide/writing-policies\.md.*?^  - Reference:.*^  - Decisions:'
+    }
+
+    It 'refuses a base configuration that doesn''t end with its nav' {
+        $sitePath = Join-Path $TestDrive 'bad-site'
+        $null = New-Item -ItemType Directory -Path $sitePath -Force
+        Set-Content -Path (Join-Path $sitePath 'mkdocs.yml') -Value "nav:`n  - Home: index.md`nextra: {}"
+        { New-SiteSource -SourceRoot $SourceRoot -OutputPath (Join-Path $TestDrive 'bad-out') -SitePath $sitePath } | Should -Throw '*must end with its nav*'
+    }
+
     It 'keeps the base configuration, with the version selector' {
         $ConfigText | Should -Match '(?m)^site_url: https://'
         $ConfigText | Should -Match '(?ms)^extra:\s+version:\s+provider: mike'

@@ -35,8 +35,8 @@ Install-PSResource -Name Bylaw -Prerelease
 
 ## This documentation
 
-These pages describe the version of Bylaw shown at the top of the page; choose another there. A diagnostic's link leads to the page for the version that reported it.
+These pages describe the version of Bylaw shown at the top of the page; choose another there.
 
+- **[Guide](guide/writing-policies.md)**: writing policies, operators and missing fields, counts, effects, initiatives, converting existing policies, building and testing.
 - **[Reference](reference/Build-Bylaw.md)**: the commands, every keyword, and every diagnostic code with what it means and how to fix it.
 - **[Decisions](decisions/index.md)**: the architecture decision records, with the reasoning behind the language and the compiler.
-- **Guide**: until it moves here, the [README](https://github.com/markwragg/PowerShell-Bylaw#readme) is the guide to writing, building, converting and testing policies.
