@@ -393,6 +393,9 @@ function New-WikiPageSet {
     $sidebar = [System.Collections.Generic.List[string]]::new()
     $sidebar.Add('**[[Home]]**')
     $sidebar.Add('')
+    # The wiki describes main; the documentation site has the pages for each version (ADR-0048).
+    $sidebar.Add("These pages describe ``main``. For the version you have installed, see the [documentation site]($(& $module { [BylawDiagnostic]::SiteUrl })/).")
+    $sidebar.Add('')
     $sidebar.Add('**Commands**')
     foreach ($command in $commands) { $sidebar.Add("* [[$command]]") }
     $sidebar.Add('')

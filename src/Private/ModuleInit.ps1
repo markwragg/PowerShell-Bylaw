@@ -94,6 +94,17 @@ function Register-BylawKeywordLookup {
 $script:BylawKeywordLookup = $null
 $null = Register-BylawKeywordLookup
 
+# Diagnostics link the documentation for this version: each minor release has its own site version
+# (ADR-0048). The module's version isn't set while it loads, so it comes from the manifest beside
+# it, in the source and in the package. From source, that is the last release's version.
+$bylawManifest = Join-Path -Path $ExecutionContext.SessionState.Module.ModuleBase -ChildPath 'Bylaw.psd1'
+if (Test-Path -LiteralPath $bylawManifest) {
+    $bylawVersion = [version] (Import-PowerShellDataFile -LiteralPath $bylawManifest).ModuleVersion
+    [BylawDiagnostic]::SiteVersion = '{0}.{1}' -f $bylawVersion.Major, $bylawVersion.Minor
+    Remove-Variable -Name bylawVersion
+}
+Remove-Variable -Name bylawManifest
+
 $ExecutionContext.SessionState.Module.OnRemove = {
     if ($null -ne $script:BylawKeywordLookup) {
         $ExecutionContext.InvokeCommand.CommandNotFoundAction = $script:BylawKeywordLookup.Previous

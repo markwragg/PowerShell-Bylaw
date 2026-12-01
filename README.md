@@ -136,7 +136,7 @@ If something is wrong, the build writes nothing and reports each problem with it
 ```text
 policies/storage-tls.bylaw.ps1:12 [Field] BYL2001
   Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
-  See https://github.com/markwragg/PowerShell-Bylaw/wiki/Diagnostics-BYL2xxx#byl2001
+  See https://bylaw.cloud/0.8/reference/Diagnostics-BYL2xxx/#byl2001
 
 Build-Bylaw: Build failed with 1 error, shown above.
 ```
