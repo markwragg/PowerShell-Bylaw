@@ -1255,10 +1255,38 @@ function ConvertTo-BylawSourceHashtable {
     "$Name @{"
     foreach ($key in $Entries.Keys) {
         $text = if ([string] $key -in $Verbatim) { $Entries[$key] } else { ConvertTo-BylawSourceLiteral -Value $Entries[$key] }
-        # A value over several lines is returned as lines, so the caller indents each of them.
-        "    $(([string] $key).PadRight($width)) = $text" -split "`n"
+        # A value over several lines, such as a Schema, is returned as lines, so the caller indents
+        # each of them; a line break inside a string stays in its line, as part of the value.
+        Split-BylawSourceLine -Text "    $(([string] $key).PadRight($width)) = $text"
     }
     '}'
+}
+
+function Split-BylawSourceLine {
+    # PowerShell source as lines for a caller to indent, split only at line breaks outside strings. A
+    # line break inside a string is part of its value: indenting the line after it would change the
+    # string, as it did to multi-line descriptions (#109's layout of Schema split them).
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
+
+    if (-not $Text.Contains("`n")) {
+        return $Text
+    }
+    $tokens = $null
+    $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseInput($Text, [ref] $tokens, [ref] $errors)
+    $strings = @($tokens | Where-Object { $_.Kind -in 'StringLiteral', 'StringExpandable', 'HereStringLiteral', 'HereStringExpandable' })
+    $start = 0
+    for ($index = 0; $index -lt $Text.Length; $index++) {
+        if ($Text[$index] -ne "`n") {
+            continue
+        }
+        $insideString = @($strings | Where-Object { $_.Extent.StartOffset -lt $index -and $index -lt $_.Extent.EndOffset }).Count -gt 0
+        if (-not $insideString) {
+            $Text.Substring($start, $index - $start)
+            $start = $index + 1
+        }
+    }
+    $Text.Substring($start)
 }
 
 function Test-BylawTypeCondition {
