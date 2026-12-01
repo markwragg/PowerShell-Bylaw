@@ -52,4 +52,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0046](0046-data-refresh.md) | The bundled role map and alias snapshot are refreshed weekly from a sandbox, signed in by OIDC, through a reviewed pull request | Accepted |
 | [0047](0047-restricted-mode.md) | A restricted mode compiles only policy files made of keywords and literals, checked before they run | Proposed |
 | [0048](0048-documentation-site.md) | A versioned documentation site, built with Zensical and published to GitHub Pages, beside the wiki | Accepted |
-| [0049](0049-each-where.md) | Each takes a -Where block that selects the elements its requirement applies to | Proposed |
+| [0049](0049-each-where.md) | Each takes a -Where block that selects the elements its requirement applies to | Accepted |
