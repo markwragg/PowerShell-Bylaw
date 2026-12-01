@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Control the use of Key Vault in a Virtual Enclave · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative deploys Azure policies for Key Vaults ensuring boundary protection of this resource while it operates within the logically separated structure of Azure Virtual Enclaves. https://aka.ms/VirtualEnclaves">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/virtualenclaves/">VirtualEnclaves</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Control the use of Key Vault in a Virtual Enclave</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>This initiative deploys Azure policies for Key Vaults ensuring boundary protection of this resource while it operates within the logically separated structure of Azure Virtual Enclaves. https://aka.ms/VirtualEnclaves</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>KeyVaultInitiative.json &middot; 30 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Control the use of Key Vault in a Virtual Enclave&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative deploys Azure policies for Key Vaults ensuring boundary protection of this resource while it operates within the logically separated structure of Azure Virtual Enclaves. https://aka.ms/VirtualEnclaves&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;VirtualEnclaves&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/405c5871-3e91-4644-8a63-58e19d68ff5b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KeyVaultShouldDisablePublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KeyVaultShouldEnableSoftDelete&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/4f4dba0f-a5ee-494b-8df7-f9727dea6f37&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;4f4dba0f-a5ee-494b-8df7-f9727dea6f37&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>4f4dba0f-a5ee-494b-8df7-f9727dea6f37.bylaw.ps1 &middot; 26 lines</span></div><pre><code># Converted from KeyVaultInitiative.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;4f4dba0f-a5ee-494b-8df7-f9727dea6f37&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Control the use of Key Vault in a Virtual Enclave&#39;</span>
+        Description   = <span class="s">&#39;This initiative deploys Azure policies for Key Vaults ensuring boundary protection of this resource while it operates within the logically separated structure of Azure Virtual Enclaves. https://aka.ms/VirtualEnclaves&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Category      = <span class="s">&#39;VirtualEnclaves&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+    }
+
+    $keyVaultShouldDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;405c5871-3e91-4644-8a63-58e19d68ff5b&#39;</span>
+        ReferenceId = <span class="s">&#39;KeyVaultShouldDisablePublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @keyVaultShouldDisablePublicNetworkAccess
+
+    $keyVaultShouldEnableSoftDelete = @{
+        Id          = <span class="s">&#39;1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d&#39;</span>
+        ReferenceId = <span class="s">&#39;KeyVaultShouldEnableSoftDelete&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @keyVaultShouldEnableSoftDelete
+}</code></pre></div>
+</div>
+<h2>Members (2)</h2><ul class="members">
+<li><a href="../../builtin/405c5871-3e91-4644-8a63-58e19d68ff5b/">Azure Key Vault should disable public network access</a></li>
+<li><a href="../../builtin/1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d/">Key vaults should have soft delete enabled</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/VirtualEnclaves/KeyVaultInitiative.json">built-in-policies/policySetDefinitions/VirtualEnclaves/KeyVaultInitiative.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

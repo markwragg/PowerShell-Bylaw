@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Assess workload readiness for continuity on Azure Local · Bylaw conversion gallery</title>
+<meta name="description" content="Assess whether the Azure resource types used by a workload are supported on connected Azure Local to help determine continuity readiness if Azure Public access is disrupted. Use Audit to report unsupported resource types, Deny to prevent their creation, or Disabled to turn off the assessment.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Assess workload readiness for continuity on Azure Local</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Assess whether the Azure resource types used by a workload are supported on connected Azure Local to help determine continuity readiness if Azure Public access is disrupted. Use Audit to report unsupported resource types, Deny to prevent their creation, or Disabled to turn off the assessment.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>BusinessContinuityAzureLocal.json &middot; 45 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Assess workload readiness for continuity on Azure Local&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Assess whether the Azure resource types used by a workload are supported on connected Azure Local to help determine continuity readiness if Azure Public access is disrupted. Use Audit to report unsupported resource types, Deny to prevent their creation, or Disabled to turn off the assessment.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Sovereignty&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the assessment of the workload against connected Azure Local. Use Audit to report unsupported resource types, Deny to prevent their creation, or Disabled to turn off the assessment.&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;azureLocal&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9d35b50d-a1a5-4d67-a7ab-5115442bbfbb&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/24da7f6e-ca7a-4ede-bef4-25f158872a36&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;24da7f6e-ca7a-4ede-bef4-25f158872a36&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>24da7f6e-ca7a-4ede-bef4-25f158872a36.bylaw.ps1 &middot; 23 lines</span></div><pre><code># Converted from BusinessContinuityAzureLocal.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;24da7f6e-ca7a-4ede-bef4-25f158872a36&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Assess workload readiness for continuity on Azure Local&#39;</span>
+        Description   = <span class="s">&#39;Assess whether the Azure resource types used by a workload are supported on connected Azure Local to help determine continuity readiness if Azure Public access is disrupted. Use Audit to report unsupported resource types, Deny to prevent their creation, or Disabled to turn off the assessment.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Sovereignty&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Controls the assessment of the workload against connected Azure Local. Use Audit to report unsupported resource types, Deny to prevent their creation, or Disabled to turn off the assessment.&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9d35b50d-a1a5-4d67-a7ab-5115442bbfbb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;azureLocal&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*-preview&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect)
+    }
+}</code></pre></div>
+</div>
+<h2>Members (1)</h2><ul class="members">
+<li><a href="../../builtin/9d35b50d-a1a5-4d67-a7ab-5115442bbfbb/">[Preview]: Restrict resource types to Azure services supported in Azure Local</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Sovereignty/BusinessContinuityAzureLocal.json">built-in-policies/policySetDefinitions/Sovereignty/BusinessContinuityAzureLocal.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

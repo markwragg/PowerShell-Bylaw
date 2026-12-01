@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Enforce recommended guardrails for Kubernetes · Bylaw conversion gallery</title>
+<meta name="description" content="This policy initiative is a group of policies that ensures Kubernetes is compliant per regulated Landing Zones.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>Enforce recommended guardrails for Kubernetes</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 2.0.0</span></p>
+<div class="description"><p>This policy initiative is a group of policies that ensures Kubernetes is compliant per regulated Landing Zones.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Enforce-Guardrails-Kubernetes.alz_policy_set_definition.json &middot; 377 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Enforce-Guardrails-Kubernetes&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy initiative is a group of policies that ensures Kubernetes is compliant per regulated Landing Zones.&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enforce recommended guardrails for Kubernetes&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>,
+        <span class="s">&quot;AzureChinaCloud&quot;</span>,
+        <span class="s">&quot;AzureUSGovernment&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.0.0&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;aksAllowedCapabilities&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksCni&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksCommandInvoke&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksDefaultNamespace&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksInternalLb&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksKms&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksKubenetEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksLocalAuth&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksNakedPods&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksPolicy&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksPrivContainers&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksPrivEscalation&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksPrivateCluster&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksReadinessOrLivenessProbes&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksShareHostProcessAndNamespace&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksTempDisk&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;aksWindowsContainerAdministrator&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksWindowsContainerAdministrator&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5485eac0-7e8f-4964-998b-a44f4f0c1e75&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Windows-Container-Administrator&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksShareHostProcessAndNamespace&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Shared-Host-Process-Namespace&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksNakedPods&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/65280eef-c8b4-425e-9aec-af55e55bf581&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Naked-Pods&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksDefaultNamespace&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9f061a12-e40d-4183-a00e-171812443373&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Default-Namespace&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;8.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksInternalLb&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3fc4dc25-5baf-40d8-9b05-7fe74c1bc64e&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Internal-Lb&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksTempDisk&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/41425d9f-d1a5-499a-9932-f8ed8453932c&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Temp-Disk-Encryption&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksAllowedCapabilities&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c26596ff-4d70-4e6a-9a30-c2506bd2f80c&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Allowed-Capabilities&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;7.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksPrivEscalation&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Priv-Escalation&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;9.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksPrivContainers&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/95edb821-ddaf-4404-9732-666045e056b4&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Priv-Containers&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksReadinessOrLivenessProbes&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b1a9997f-2883-4f12-bdff-2280f99b5915&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-ReadinessOrLiveness-Probes&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksCommandInvoke&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1b708b0a-3380-40e9-8b79-821f9fa224cc&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Dine-Aks-Command-Invoke&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksPolicy&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a8eff44f-8c92-45c3-a3fb-9880802d67a7&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Dine-Aks-Policy&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksPrivateCluster&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/040732e8-d947-40b8-95d6-854c95024bf8&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Private-Cluster&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksLocalAuth&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/993c2fcd-2b29-49d2-9eb0-df2c3a730c32&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Local-Auth&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksKms&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/dbbdc317-9734-4dd8-9074-993b29c69008&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Kms&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksCni&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/46238e2f-3f6f-4589-9f3f-77bed4116e67&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Aks-Cni&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;aksKubenetEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Audit-AKS-kubenet&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Audit-AKS-Kubenet&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-Kubernetes.bylaw.ps1 &middot; 201 lines</span></div><pre><code># Converted from Enforce-Guardrails-Kubernetes.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-Kubernetes&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Enforce recommended guardrails for Kubernetes&#39;</span>
+        Description = <span class="s">&#39;This policy initiative is a group of policies that ensures Kubernetes is compliant per regulated Landing Zones.&#39;</span>
+        Category    = <span class="s">&#39;Kubernetes&#39;</span>
+        Version     = <span class="s">&#39;2.0.0&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> AksAllowedCapabilities @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksCni @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+    }
+    <span class="k">Parameter</span> AksCommandInvoke @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+    }
+    <span class="k">Parameter</span> AksDefaultNamespace @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksInternalLb @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksKms @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+    }
+    <span class="k">Parameter</span> AksKubenetEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+    }
+    <span class="k">Parameter</span> AksLocalAuth @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksNakedPods @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksPolicy @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+    }
+    <span class="k">Parameter</span> AksPrivContainers @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksPrivEscalation @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksPrivateCluster @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksReadinessOrLivenessProbes @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksShareHostProcessAndNamespace @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksTempDisk @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AksWindowsContainerAdministrator @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+
+    $denyAksWindowsContainerAdministrator = @{
+        Id          = <span class="s">&#39;5485eac0-7e8f-4964-998b-a44f4f0c1e75&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Windows-Container-Administrator&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksWindowsContainerAdministrator)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyAksWindowsContainerAdministrator
+
+    $denyAksSharedHostProcessNamespace = @{
+        Id          = <span class="s">&#39;47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Shared-Host-Process-Namespace&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksShareHostProcessAndNamespace)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyAksSharedHostProcessNamespace
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;65280eef-c8b4-425e-9aec-af55e55bf581&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Naked-Pods&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksNakedPods)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9f061a12-e40d-4183-a00e-171812443373&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Default-Namespace&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksDefaultNamespace)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3fc4dc25-5baf-40d8-9b05-7fe74c1bc64e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Internal-Lb&#39;</span> <span class="p">-Version</span> <span class="s">&#39;8.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksInternalLb)
+    }
+
+    $denyAksTempDiskEncryption = @{
+        Id          = <span class="s">&#39;41425d9f-d1a5-499a-9932-f8ed8453932c&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Temp-Disk-Encryption&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksTempDisk)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyAksTempDiskEncryption
+
+    $denyAksAllowedCapabilities = @{
+        Id          = <span class="s">&#39;c26596ff-4d70-4e6a-9a30-c2506bd2f80c&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-Allowed-Capabilities&#39;</span>
+        Version     = <span class="s">&#39;6.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksAllowedCapabilities)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyAksAllowedCapabilities
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Priv-Escalation&#39;</span> <span class="p">-Version</span> <span class="s">&#39;7.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksPrivEscalation)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;95edb821-ddaf-4404-9732-666045e056b4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Priv-Containers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;9.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksPrivContainers)
+    }
+
+    $denyAksReadinessOrLivenessProbes = @{
+        Id          = <span class="s">&#39;b1a9997f-2883-4f12-bdff-2280f99b5915&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Aks-ReadinessOrLiveness-Probes&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksReadinessOrLivenessProbes)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyAksReadinessOrLivenessProbes
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1b708b0a-3380-40e9-8b79-821f9fa224cc&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-Aks-Command-Invoke&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksCommandInvoke)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a8eff44f-8c92-45c3-a3fb-9880802d67a7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-Aks-Policy&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksPolicy)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;040732e8-d947-40b8-95d6-854c95024bf8&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Private-Cluster&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksPrivateCluster)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;993c2fcd-2b29-49d2-9eb0-df2c3a730c32&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Local-Auth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksLocalAuth)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;dbbdc317-9734-4dd8-9074-993b29c69008&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Kms&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksKms)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;46238e2f-3f6f-4589-9f3f-77bed4116e67&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Aks-Cni&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AksCni)
+    }
+
+    $auditAKSKubenet = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Audit-AKS-kubenet&#39;</span>
+        ReferenceId = <span class="s">&#39;Audit-AKS-Kubenet&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AksKubenetEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @auditAKSKubenet
+}</code></pre></div>
+</div>
+<h2>Members (17)</h2><ul class="members">
+<li><a href="../../builtin/5485eac0-7e8f-4964-998b-a44f4f0c1e75/">Kubernetes cluster Windows containers should not run as ContainerAdministrator</a></li>
+<li><a href="../../builtin/47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8/">[Preview]: Kubernetes cluster containers should not share host namespaces</a></li>
+<li><a href="../../builtin/65280eef-c8b4-425e-9aec-af55e55bf581/">[Preview]: Kubernetes cluster should not use naked pods</a></li>
+<li><a href="../../builtin/9f061a12-e40d-4183-a00e-171812443373/">[Preview]: Kubernetes clusters should not use the default namespace</a></li>
+<li><a href="../../builtin/3fc4dc25-5baf-40d8-9b05-7fe74c1bc64e/">[Preview]: Kubernetes clusters should use internal load balancers</a></li>
+<li><a href="../../builtin/41425d9f-d1a5-499a-9932-f8ed8453932c/">Temp disks and cache for agent node pools in Azure Kubernetes Service clusters should be encrypted at host</a></li>
+<li><a href="../../builtin/c26596ff-4d70-4e6a-9a30-c2506bd2f80c/">Kubernetes cluster containers should only use allowed capabilities</a></li>
+<li><a href="../../builtin/1c6e92c9-99f0-4e55-9cf2-0c234dc48f99/">Kubernetes clusters should not allow container privilege escalation</a></li>
+<li><a href="../../builtin/95edb821-ddaf-4404-9732-666045e056b4/">Kubernetes cluster should not allow privileged containers</a></li>
+<li><a href="../../builtin/b1a9997f-2883-4f12-bdff-2280f99b5915/">Ensure cluster containers have readiness or liveness probes configured</a></li>
+<li><a href="../../builtin/1b708b0a-3380-40e9-8b79-821f9fa224cc/">Disable Command Invoke on Azure Kubernetes Service clusters</a></li>
+<li><a href="../../builtin/a8eff44f-8c92-45c3-a3fb-9880802d67a7/">Deploy Azure Policy Add-on to Azure Kubernetes Service clusters</a></li>
+<li><a href="../../builtin/040732e8-d947-40b8-95d6-854c95024bf8/">Azure Kubernetes Service Private Clusters should be enabled</a></li>
+<li><a href="../../builtin/993c2fcd-2b29-49d2-9eb0-df2c3a730c32/">Azure Kubernetes Service Clusters should have local authentication methods disabled</a></li>
+<li><a href="../../builtin/dbbdc317-9734-4dd8-9074-993b29c69008/">Azure Kubernetes Clusters should enable Key Management Service (KMS)</a></li>
+<li><a href="../../builtin/46238e2f-3f6f-4589-9f3f-77bed4116e67/">Azure Kubernetes Clusters should use Azure CNI</a></li>
+<li><a href="../../alz/audit-aks-kubenet/">Detect AKS clusters using kubenet network plugin</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_set_definitions/Enforce-Guardrails-Kubernetes.alz_policy_set_definition.json">policy_set_definitions/Enforce-Guardrails-Kubernetes.alz_policy_set_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

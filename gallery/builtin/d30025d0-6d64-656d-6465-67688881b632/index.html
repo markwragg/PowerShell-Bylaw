@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Deploy Microsoft Defender for Endpoint agent on Linux virtual machines · Bylaw conversion gallery</title>
+<meta name="description" content="Deploys Microsoft Defender for Endpoint agent on applicable Linux VM images.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Deploy Microsoft Defender for Endpoint agent on Linux virtual machines</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Deploys Microsoft Defender for Endpoint agent on applicable Linux VM images.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_MicrosoftDefenderForEndpoint_LinuxAgent_VM_DINE.json &middot; 339 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Deploy Microsoft Defender for Endpoint agent on Linux virtual machines&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploys Microsoft Defender for Endpoint agent on applicable Linux VM images.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.0.0-preview&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;PublishersToExclude&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Optional: List Of Image Publishers to exclude&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Linux image Publishers to exclude from MDE provision&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;ImageIdsToExclude&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Optional: List of virtual machine images to exclude&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Example value: &#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoImage&#39;&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&quot;</span>,
+            <span class="y">&quot;like&quot;</span>: <span class="s">&quot;linux*&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/imagePublisher&quot;</span>,
+                  <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;PublishersToExclude&#39;)]&quot;</span>
+                }
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;PublishersToExclude&#39;))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+              }
+            ]
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/storageProfile.imageReference.id&quot;</span>,
+                  <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;ImageIdsToExclude&#39;)]&quot;</span>
+                }
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;ImageIdsToExclude&#39;))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+              }
+            ]
+          },
+          {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                  <span class="y">&quot;in&quot;</span>: [
+                    <span class="s">&quot;AzureDatabricks&quot;</span>,
+                    <span class="s">&quot;azureopenshift&quot;</span>,
+                    <span class="s">&quot;cisco&quot;</span>,
+                    <span class="s">&quot;fortinet&quot;</span>,
+                    <span class="s">&quot;juniper-networks&quot;</span>,
+                    <span class="s">&quot;barracudanetworks&quot;</span>,
+                    <span class="s">&quot;checkpoint&quot;</span>,
+                    <span class="s">&quot;imperva&quot;</span>,
+                    <span class="s">&quot;qualysguard&quot;</span>,
+                    <span class="s">&quot;f5-networks&quot;</span>,
+                    <span class="s">&quot;paloaltonetworks&quot;</span>,
+                    <span class="s">&quot;rohdeschwarzcybersecuritysas&quot;</span>,
+                    <span class="s">&quot;sonicwall-inc&quot;</span>,
+                    <span class="s">&quot;esdenera&quot;</span>,
+                    <span class="s">&quot;brocade_communications&quot;</span>,
+                    <span class="s">&quot;5nine-software-inc&quot;</span>,
+                    <span class="s">&quot;forcepoint-llc&quot;</span>,
+                    <span class="s">&quot;hillstone-networks&quot;</span>,
+                    <span class="s">&quot;netgate&quot;</span>,
+                    <span class="s">&quot;microsoft-aks&quot;</span>
+                  ]
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                  <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;firewall&quot;</span>
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                  <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;centos-6*&quot;</span>
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                      <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;cloudera&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                      <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;6&quot;</span>
+                    }
+                  ]
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                      <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;CentOS&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;6*&quot;</span>
+                    }
+                  ]
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;RHEL&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;6*&quot;</span>
+                    }
+                  ]
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;UbuntuServer&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;12*&quot;</span>
+                    }
+                  ]
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;UbuntuServer&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;14*&quot;</span>
+                    }
+                  ]
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;RightImage-Ubuntu&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;14*&quot;</span>
+                    }
+                  ]
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;RightImage-Ubuntu&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;12*&quot;</span>
+                    }
+                  ]
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;Debian*&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;8*&quot;</span>
+                    }
+                  ]
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                      <span class="y">&quot;Like&quot;</span>: <span class="s">&quot;Oracle-Linux*&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                      <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;6&quot;</span>
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;MDE.Linux&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/publisher&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Azure.AzureDefenderForServers&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MDE.Linux&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/provisioningState&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Succeeded&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;azureResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/&#39;, resourceGroup().name, &#39;/providers/Microsoft.Compute/virtualMachines/&#39;,field(&#39;name&#39;))]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;azureResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/MDE.Linux&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="l">true</span>,
+                      <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;Microsoft.Azure.AzureDefenderForServers&quot;</span>,
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;MDE.Linux&quot;</span>,
+                      <span class="y">&quot;typeHandlerVersion&quot;</span>: <span class="s">&quot;1.0&quot;</span>,
+                      <span class="y">&quot;settings&quot;</span>: {
+                        <span class="y">&quot;azureResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;azureResourceId&#39;)]&quot;</span>,
+                        <span class="y">&quot;installedBy&quot;</span>: <span class="s">&quot;Policy&quot;</span>
+                      },
+                      <span class="y">&quot;protectedSettings&quot;</span>: {
+                        <span class="y">&quot;defenderForEndpointOnboardingScript&quot;</span>: <span class="s">&quot;[reference(subscriptionResourceId(&#39;Microsoft.Security/mdeOnboardings&#39;, &#39;Linux&#39;), &#39;2021-10-01-preview&#39;, &#39;full&#39;).properties.onboardingPackageLinux]&quot;</span>
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;3.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d30025d0-6d64-656d-6465-67688881b632&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;d30025d0-6d64-656d-6465-67688881b632&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>d30025d0-6d64-656d-6465-67688881b632.bylaw.ps1 &middot; 105 lines</span></div><pre><code># Converted from ASC_MicrosoftDefenderForEndpoint_LinuxAgent_VM_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;d30025d0-6d64-656d-6465-67688881b632&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Deploy Microsoft Defender for Endpoint agent on Linux virtual machines&#39;</span>
+        Description   = <span class="s">&#39;Deploys Microsoft Defender for Endpoint agent on applicable Linux VM images.&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        Version       = <span class="s">&#39;3.0.0-preview&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;3.0.0-preview&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> PublishersToExclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Optional: List Of Image Publishers to exclude&#39;</span>
+        Description = <span class="s">&#39;List of Linux image Publishers to exclude from MDE provision&#39;</span>
+        JsonName    = <span class="s">&#39;PublishersToExclude&#39;</span>
+    }
+    <span class="k">Parameter</span> ImageIdsToExclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Optional: List of virtual machine images to exclude&#39;</span>
+        Description = <span class="s">&#39;Example value: &#39;&#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoImage&#39;&#39;&#39;</span>
+        JsonName    = <span class="s">&#39;ImageIdsToExclude&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> storageProfile.osDisk.osType | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span>
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> imagePublisher | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> PublishersToExclude)
+                <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;PublishersToExclude&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+            }
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> storageProfile.imageReference.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ImageIdsToExclude)
+                <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;ImageIdsToExclude&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+            }
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;AzureDatabricks&#39;</span>, <span class="s">&#39;azureopenshift&#39;</span>, <span class="s">&#39;cisco&#39;</span>, <span class="s">&#39;fortinet&#39;</span>, <span class="s">&#39;juniper-networks&#39;</span>, <span class="s">&#39;barracudanetworks&#39;</span>, <span class="s">&#39;checkpoint&#39;</span>, <span class="s">&#39;imperva&#39;</span>, <span class="s">&#39;qualysguard&#39;</span>, <span class="s">&#39;f5-networks&#39;</span>, <span class="s">&#39;paloaltonetworks&#39;</span>, <span class="s">&#39;rohdeschwarzcybersecuritysas&#39;</span>, <span class="s">&#39;sonicwall-inc&#39;</span>, <span class="s">&#39;esdenera&#39;</span>, <span class="s">&#39;brocade_communications&#39;</span>, <span class="s">&#39;5nine-software-inc&#39;</span>, <span class="s">&#39;forcepoint-llc&#39;</span>, <span class="s">&#39;hillstone-networks&#39;</span>, <span class="s">&#39;netgate&#39;</span>, <span class="s">&#39;microsoft-aks&#39;</span>)
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;firewall&#39;</span>
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;centos-6*&#39;</span>
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;6&#39;</span>
+            }
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;CentOS&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+            }
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;RHEL&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+            }
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;UbuntuServer&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span>
+            }
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;UbuntuServer&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;14*&#39;</span>
+            }
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;RightImage-Ubuntu&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;14*&#39;</span>
+            }
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;RightImage-Ubuntu&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span>
+            }
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Debian*&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;8*&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imageOffer is like Oracle-Linux*&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Oracle-Linux*&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imageSKU contains 6&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;6&#39;</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> <span class="s">&#39;MDE.Linux&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;publisher, type and provisioningState are as required&#39;</span> {
+            <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Azure.AzureDefenderForServers&#39;</span>
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;MDE.Linux&#39;</span>
+            <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Succeeded&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/d30025d0-6d64-656d-6465-67688881b632.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                azureResourceId = (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/&#39;&#39;, resourceGroup().name, &#39;&#39;/providers/Microsoft.Compute/virtualMachines/&#39;&#39;,field(&#39;&#39;name&#39;&#39;))]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/d30025d0-6d64-656d-6465-67688881b632.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/ASC_MicrosoftDefenderForEndpoint_LinuxAgent_VM_DINE.json">built-in-policies/policyDefinitions/Security Center/ASC_MicrosoftDefenderForEndpoint_LinuxAgent_VM_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: [Preview]: Managed Identity Federated Credentials from GitHub should be from trusted repository owners · Bylaw conversion gallery</title>
+<meta name="description" content="This policy limits federation with GitHub repos to only approved repository owners.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/managed-identity/">Managed Identity</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: [Preview]: Managed Identity Federated Credentials from GitHub should be from trusted repository owners</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.1-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>This policy limits federation with GitHub repos to only approved repository owners.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>FIC_LimitToGitHubIssuer.json &middot; 98 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: [Preview]: Managed Identity Federated Credentials from GitHub should be from trusted repository owners&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy limits federation with GitHub repos to only approved repository owners.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Managed Identity&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;allowedRepoOwners&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Repo Owners&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of allowed owners. Empty to allow all owners.&quot;</span>
+        }
+      },
+      <span class="y">&quot;allowedRepoExceptions&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Repo Exception&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of specific repo names (including owner) that are exempt from the above repo ownership rules.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials&quot;</span>
+          },
+          {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;https://token.actions.githubusercontent.com&quot;</span>
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;anyOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;allOf&quot;</span>: [
+                        {
+                          <span class="y">&quot;anyOf&quot;</span>: [
+                            {
+                              <span class="y">&quot;count&quot;</span>: {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedRepoOwners&#39;)]&quot;</span>
+                              },
+                              <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+                            },
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(greaterOrEquals(length(split(if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;),&#39;:&#39;)),2),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;:&#39;)[1],&#39;&#39;), &#39;/&#39;)),2),split(if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;),&#39;:&#39;)),2),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;),&#39;:&#39;)[1],&#39;&#39;), &#39;/&#39;)[0],&#39;&#39;)]&quot;</span>,
+                              <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedRepoOwners&#39;)]&quot;</span>
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;),&#39;:&#39;)),2),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;),&#39;:&#39;)[1],&#39;&#39;)]&quot;</span>,
+                      <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedRepoExceptions&#39;)]&quot;</span>
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.1-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fd1a8e20-2c4f-4a6c-9354-b58d786d9a1f&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;fd1a8e20-2c4f-4a6c-9354-b58d786d9a1f&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>fd1a8e20-2c4f-4a6c-9354-b58d786d9a1f.bylaw.ps1 &middot; 52 lines</span></div><pre><code># Converted from FIC_LimitToGitHubIssuer.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;fd1a8e20-2c4f-4a6c-9354-b58d786d9a1f&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: [Preview]: Managed Identity Federated Credentials from GitHub should be from trusted repository owners&#39;</span>
+        Description   = <span class="s">&#39;This policy limits federation with GitHub repos to only approved repository owners.&#39;</span>
+        Version       = <span class="s">&#39;1.0.1-preview&#39;</span>
+        Category      = <span class="s">&#39;Managed Identity&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.1-preview&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> AllowedRepoOwners @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Allowed Repo Owners&#39;</span>
+        Description = <span class="s">&#39;The list of allowed owners. Empty to allow all owners.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedRepoExceptions @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed Repo Exception&#39;</span>
+        Description = <span class="s">&#39;The list of specific repo names (including owner) that are exempt from the above repo ownership rules.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> issuer | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;https://token.actions.githubusercontent.com&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;subject and issuer are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AllowedRepoOwners) | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+                        <span class="k">Arm</span> <span class="s">&#39;[if(greaterOrEquals(length(split(if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;&#39;),&#39;&#39;:&#39;&#39;)),2),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;:&#39;&#39;)[1],&#39;&#39;&#39;&#39;), &#39;&#39;/&#39;&#39;)),2),split(if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;&#39;),&#39;&#39;:&#39;&#39;)),2),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;&#39;),&#39;&#39;:&#39;&#39;)[1],&#39;&#39;&#39;&#39;), &#39;&#39;/&#39;&#39;)[0],&#39;&#39;&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedRepoOwners)
+                    }
+                }
+                <span class="k">Arm</span> <span class="s">&#39;[if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;&#39;),&#39;&#39;:&#39;&#39;)),2),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/subject&#39;&#39;),&#39;&#39;:&#39;&#39;)[1],&#39;&#39;&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedRepoExceptions)
+            }
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Managed%20Identity/FIC_LimitToGitHubIssuer.json">built-in-policies/policyDefinitions/Managed Identity/FIC_LimitToGitHubIssuer.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Inherit A Tag From Resource Group And Overwrite Existing · Bylaw conversion gallery</title>
+<meta name="description" content="This policy inherits the specified tag from the resource group to the resource overwriting the existing tag value. If the tag value on the resource group matches those specified in the array parameter &#39;tagValuesToIgnore&#39; then no tag inheritance occurs.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/tags/">Tags</a> &rsaquo; Azure Community Policy</p>
+<h1>Inherit A Tag From Resource Group And Overwrite Existing</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy inherits the specified tag from the resource group to the resource overwriting the existing tag value. If the tag value on the resource group matches those specified in the array parameter &#39;tagValuesToIgnore&#39; then no tag inheritance occurs.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3062: Effect parameter &#39;Effect&#39; of a Modify policy allows &#39;Deny&#39;. Allowed values: Modify, Audit, Disabled. A Modify policy changes the request, so it never denies it.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 87 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;af5fbf60-30e8-4ed6-96bf-18a76124d7fb&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Inherit A Tag From Resource Group And Overwrite Existing&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy inherits the specified tag from the resource group to the resource overwriting the existing tag value. If the tag value on the resource group matches those specified in the array parameter &#39;tagValuesToIgnore&#39; then no tag inheritance occurs.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Tags&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;tagName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the tag to inherit from RG&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;tagName&quot;</span>
+        }
+      },
+      <span class="y">&quot;tagValuesToIgnore&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;An array of possible tag values to ignore when evaluating tag inheritance&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;tagValuesToIgnore&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;tbc&quot;</span>,
+          <span class="s">&quot;&#39;tbc&#39;&quot;</span>,
+          <span class="s">&quot;TBC&quot;</span>,
+          <span class="s">&quot;to_be_confirmed&quot;</span>,
+          <span class="s">&quot;to be confirmed&quot;</span>
+        ]
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Modify, Deny, Audit or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Modify&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Modify&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>,
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;tagName&#39;), &#39;]&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;&quot;</span>,
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceGroup().tags[parameters(&#39;tagName&#39;)]]&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;tagName&#39;), &#39;]&#39;)]&quot;</span>,
+            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;[resourceGroup().tags[parameters(&#39;tagName&#39;)]]&quot;</span>
+          },
+          {
+            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;tagValuesToIgnore&#39;)]&quot;</span>,
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceGroup().tags[parameters(&#39;tagName&#39;)]]&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;operations&quot;</span>: [
+            {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;tagName&#39;), &#39;]&#39;)]&quot;</span>,
+              <span class="y">&quot;operation&quot;</span>: <span class="s">&quot;addOrReplace&quot;</span>,
+              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceGroup().tags[parameters(&#39;tagName&#39;)]]&quot;</span>
+            }
+          ],
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ]
+        },
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    }
+  }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Tags/inherit-a-tag-from-resource-group-and-overwrite-existing/azurepolicy.json">policyDefinitions/Tags/inherit-a-tag-from-resource-group-and-overwrite-existing/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

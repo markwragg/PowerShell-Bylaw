@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Microsoft Foundry hosted agents should only use allowed container images · Bylaw conversion gallery</title>
+<meta name="description" content="Helps organizations govern hosted agent supply-chain sources by restricting container images to allowed image references or registry patterns.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/cognitive-services/">Cognitive Services</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Microsoft Foundry hosted agents should only use allowed container images</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Microsoft.CognitiveServices.Data</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Helps organizations govern hosted agent supply-chain sources by restricting container images to allowed image references or registry patterns.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6002">BYL6002</a> Its mode, Microsoft.CognitiveServices.Data, is a resource provider mode, which language version 1.0 doesn&#39;t support.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AllowHostedAgentContainerImages_Audit.json &middot; 86 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Microsoft Foundry hosted agents should only use allowed container images&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Microsoft.CognitiveServices.Data&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Helps organizations govern hosted agent supply-chain sources by restricting container images to allowed image references or registry patterns.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Cognitive Services&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        }
+      },
+      <span class="y">&quot;allowedContainerImages&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: [],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Container Images&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of full container image references or case-insensitive patterns that hosted agents are allowed to use. Use a registry hostname followed by &#39;/*&#39;, such as &#39;contoso.azurecr.io/*&#39;, to allow images from that registry.&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.CognitiveServices.Data/accounts/projects/agents&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.CognitiveServices.Data/accounts/projects/agents/agentKind&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;hosted&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.CognitiveServices.Data/accounts/projects/agents/hostedAgent.sourceType&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;container&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.CognitiveServices.Data/accounts/projects/agents/hostedAgent.containerImage&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="l">false</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.CognitiveServices.Data/accounts/projects/agents/hostedAgent.containerImage&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedContainerImages&#39;)]&quot;</span>,
+                  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;imagePattern&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.CognitiveServices.Data/accounts/projects/agents/hostedAgent.containerImage&quot;</span>,
+                    <span class="y">&quot;like&quot;</span>: <span class="s">&quot;[current(&#39;imagePattern&#39;)]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d0d9ac6c-628b-46c1-a177-eb22b12ce588&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;d0d9ac6c-628b-46c1-a177-eb22b12ce588&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Cognitive%20Services/AllowHostedAgentContainerImages_Audit.json">built-in-policies/policyDefinitions/Cognitive Services/AllowHostedAgentContainerImages_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

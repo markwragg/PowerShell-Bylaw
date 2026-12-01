@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Enforce recommended guardrails for Azure Key Vault · Bylaw conversion gallery</title>
+<meta name="description" content="Enforce recommended guardrails for Azure Key Vault.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/key-vault/">Key Vault</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>Enforce recommended guardrails for Azure Key Vault</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Enforce recommended guardrails for Azure Key Vault.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Enforce-Guardrails-KeyVault_20260203.alz_policy_set_definition.json &middot; 822 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Enforce-Guardrails-KeyVault_20260203&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enforce recommended guardrails for Azure Key Vault.&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enforce recommended guardrails for Azure Key Vault&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>,
+        <span class="s">&quot;AzureChinaCloud&quot;</span>,
+        <span class="s">&quot;AzureUSGovernment&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Key Vault&quot;</span>,
+      <span class="y">&quot;replacesPolicy&quot;</span>: <span class="s">&quot;Enforce-Guardrails-KeyVault&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effectKvCertLifetime&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect - KV Certificate Lifetime&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;effectKvFirewallEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect - KV Firewall Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;effectKvKeysExpire&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect - KV Keys Expiry&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;effectKvKeysLifetime&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect - KV Keys Lifetime&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;effectKvPurgeProtection&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect - KV Purge Protection&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;effectKvSecretsExpire&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect - KV Secrets Expiry&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;effectKvSecretsLifetime&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect - KV Secrets Lifetime&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;effectKvSoftDelete&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect - KV Soft Delete&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;keyVaultArmRbac&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultCertKeyTypes&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultCertValidPeriod&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">12</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="y">&quot;keyVaultCertificateNotExpireWithinSpecifiedNumberOfDays&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultCertificateNotExpireWithinSpecifiedNumberOfDaysValue&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="y">&quot;keyVaultCertificatesPeriod&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultCheckMinimumRSACertificateSize&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultCheckMinimumRSAKeySize&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultCryptographicType&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultEllipticCurve&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultHsmCurveNames&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultHsmCurveNamesValue&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;P-256&quot;</span>,
+          <span class="s">&quot;P-256K&quot;</span>,
+          <span class="s">&quot;P-384&quot;</span>,
+          <span class="s">&quot;P-521&quot;</span>
+        ],
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+      },
+      <span class="y">&quot;keyVaultHsmKeysExpiration&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultHsmMinimumDaysBeforeExpiration&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultHsmMinimumDaysBeforeExpirationValue&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="y">&quot;keyVaultHsmPurgeProtection&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultIntegratedCa&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultIntegratedCaValue&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;DigiCert&quot;</span>,
+          <span class="s">&quot;GlobalSign&quot;</span>
+        ],
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+      },
+      <span class="y">&quot;keyVaultManagedHsmCheckMinimumRSAKeySize&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultManagedHsmMinimumRSAKeySizeValue&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">2048</span>,
+          <span class="l">3072</span>,
+          <span class="l">4096</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">2048</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="y">&quot;keyVaultMinimumRSACertificateSizeValue&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">2048</span>,
+          <span class="l">3072</span>,
+          <span class="l">4096</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">2048</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="y">&quot;keyVaultMinimumRSAKeySizeValue&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">2048</span>,
+          <span class="l">3072</span>,
+          <span class="l">4096</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">2048</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="y">&quot;keyVaultNonIntegratedCa&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultNonIntegratedCaValue&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The common name (CN) of the Certificate Authority (CA) provider. For example, for an issuer CN = Contoso, OU = .., DC = .., you can specify Contoso&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;The common name of the certificate authority&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keyVaultSecretContentType&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keysActive&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keysActiveInDays&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="y">&quot;keysCurveNames&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keysValidPeriod&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;keysValidityInDays&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="y">&quot;maximumCertLifePercentageLife&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">80</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enter the percentage of lifetime of the certificate when you want to trigger the policy action. For example, to trigger a policy action at 80% of the certificate&#39;s valid life, enter &#39;80&#39;.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;The maximum lifetime percentage&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>
+      },
+      <span class="y">&quot;minimumCertLifeDaysBeforeExpiry&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enter the days before expiration of the certificate when you want to trigger the policy action. For example, to trigger a policy action 90 days before the certificate&#39;s expiration, enter &#39;90&#39;.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;The minimum days before expiry&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>
+      },
+      <span class="y">&quot;minimumKeysLifeDaysBeforeExpiry&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enter the days before expiration of the certificate when you want to trigger the policy action. For example, to trigger a policy action 90 days before the certificate&#39;s expiration, enter &#39;90&#39;.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;The minimum days before expiry&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>
+      },
+      <span class="y">&quot;minimumSecretsLifeDaysBeforeExpiry&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enter the days before expiration of the certificate when you want to trigger the policy action. For example, to trigger a policy action 90 days before the certificate&#39;s expiration, enter &#39;90&#39;.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;The minimum days before expiry&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>
+      },
+      <span class="y">&quot;secretsActive&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;secretsActiveInDays&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="y">&quot;secretsValidPeriod&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;secretsValidityInDays&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effectKvSoftDelete&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KvSoftDelete&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effectKvPurgeProtection&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0b60c0b2-2dc2-4e1c-b5c9-abbed971de53&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KvPurgeProtection&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effectKvSecretsExpire&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/98728c90-32c7-4049-8429-847dc0f4fe37&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KvSecretsExpire&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effectKvKeysExpire&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/152b15f7-8e1f-4c1f-ab71-8c010ba5dbc0&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KvKeysExpire&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effectKvFirewallEnabled&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/55615ac9-af46-4a59-874e-391cc3dfb490&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KvFirewallEnabled&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effectKvCertLifetime&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;maximumPercentageLife&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;maximumCertLifePercentageLife&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumDaysBeforeExpiry&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;minimumCertLifeDaysBeforeExpiry&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/12ef42cb-9903-4e39-9c26-422d29570417&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KvCertLifetime&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effectKvKeysLifetime&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumDaysBeforeExpiration&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;minimumKeysLifeDaysBeforeExpiry&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5ff38825-c5d8-47c5-b70e-069a21955146&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KvKeysLifetime&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effectKvSecretsLifetime&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumDaysBeforeExpiration&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;minimumSecretsLifeDaysBeforeExpiry&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b0eb591a-5e70-4534-a8bf-04b9c489584a&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;KvSecretsLifetime&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultCheckMinimumRSACertificateSize&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumRSAKeySize&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultMinimumRSACertificateSizeValue&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cee51871-e572-4576-855c-047c820360f0&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-RSA-Keys-without-MinCertSize&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultManagedHsmCheckMinimumRSAKeySize&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumRSAKeySize&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultManagedHsmMinimumRSAKeySizeValue&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/86810a98-8e91-4a44-8386-ec66d0de5d57&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-keyVaultManagedHsm-RSA-Keys-without-MinKeySize&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultCheckMinimumRSAKeySize&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumRSAKeySize&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultMinimumRSAKeySizeValue&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/82067dbb-e53b-4e06-b631-546d197452d9&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-RSA-Keys-without-MinKeySize&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultArmRbac&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/12d4fa5e-1f9f-4c21-97a9-b99b3c6611b5&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-without-ArmRbac&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultHsmPurgeProtection&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c39ba22d-4428-4149-b981-70acb31fc383&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Hsm-PurgeProtection&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultCertificatesPeriod&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;maximumValidityInMonths&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultCertValidPeriod&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0a075868-4c26-42ef-914c-5bc007359560&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Cert-Period&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultHsmKeysExpiration&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1d478a74-21ba-4b9f-9d8f-8e6fced0eec5&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Hsm-Key-Expire&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keysValidPeriod&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;maximumValidityInDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keysValidityInDays&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/49a22571-d204-4c91-a7b6-09b1a586fbc9&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Keys-Expire&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;secretsValidPeriod&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;maximumValidityInDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;secretsValidityInDays&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/342e8053-e12e-4c44-be01-c3c2f318400f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Secrets-ValidityDays&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultCertKeyTypes&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1151cede-290b-4ba0-8b38-0ad145ac888f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Key-Types&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultEllipticCurve&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bd78111f-4953-4367-9fd5-7e08808b54bf&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Elliptic-Curve&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultCryptographicType&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/75c4f823-d65c-4f29-a733-01d0077fdbcb&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Cryptographic-Type&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keysActive&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;maximumValidityInDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keysActiveInDays&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c26e4b24-cf98-4c67-b48b-5a25c4c69eb9&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Key-Active&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keysCurveNames&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ff25f3c8-b739-4538-9d07-3d6d25cfb255&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Curve-Names&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;secretsActive&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;maximumValidityInDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;secretsActiveInDays&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e8d99835-8a06-45ae-a8e0-87a91941ccfe&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-KV-Secret-ActiveDays&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultSecretContentType&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/75262d3e-ba4a-4f43-85f8-9f72c090e5e3&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Kv-Secret-Content-Type&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;caCommonName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultNonIntegratedCaValue&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultNonIntegratedCa&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a22f4a40-01d3-4c7d-8071-da157eeff341&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Kv-Non-Integrated-Ca&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedCAs&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultIntegratedCaValue&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultIntegratedCa&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8e826246-c976-48f6-b03e-619bb92b3d82&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Kv-Integrated-Ca&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultHsmMinimumDaysBeforeExpiration&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumDaysBeforeExpiration&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultHsmMinimumDaysBeforeExpirationValue&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ad27588c-0198-4c84-81ef-08efd0274653&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Kv-Hsm-MinimumDays-Before-Expiration&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedECNames&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultHsmCurveNamesValue&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultHsmCurveNames&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e58fd0c1-feac-4d12-92db-0a7e9421f53e&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Kv-Hsm-Curve-Names&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;daysToExpire&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultCertificateNotExpireWithinSpecifiedNumberOfDaysValue&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultCertificateNotExpireWithinSpecifiedNumberOfDays&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f772fb64-8e40-40ad-87bc-7706e1949427&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Kv-Cert-Expiration-Within-Specific-Number-Days&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Guardrails-KeyVault_20260203.bylaw.ps1 &middot; 421 lines</span></div><pre><code># Converted from Enforce-Guardrails-KeyVault_20260203.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;Enforce-Guardrails-KeyVault_20260203&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Enforce recommended guardrails for Azure Key Vault&#39;</span>
+        Description = <span class="s">&#39;Enforce recommended guardrails for Azure Key Vault.&#39;</span>
+        Category    = <span class="s">&#39;Key Vault&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); replacesPolicy = <span class="s">&#39;Enforce-Guardrails-KeyVault&#39;</span>; source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> EffectKvCertLifetime @{
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect - KV Certificate Lifetime&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EffectKvFirewallEnabled @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect - KV Firewall Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EffectKvKeysExpire @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect - KV Keys Expiry&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EffectKvKeysLifetime @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect - KV Keys Lifetime&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EffectKvPurgeProtection @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect - KV Purge Protection&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EffectKvSecretsExpire @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect - KV Secrets Expiry&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EffectKvSecretsLifetime @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect - KV Secrets Lifetime&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EffectKvSoftDelete @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect - KV Soft Delete&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultArmRbac @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultCertKeyTypes @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultCertValidPeriod @{
+        Type    = <span class="s">&#39;integer&#39;</span>
+        Default = <span class="l">12</span>
+    }
+    <span class="k">Parameter</span> KeyVaultCertificateNotExpireWithinSpecifiedNumberOfDays @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultCertificateNotExpireWithinSpecifiedNumberOfDaysValue @{
+        Type    = <span class="s">&#39;integer&#39;</span>
+        Default = <span class="l">90</span>
+    }
+    <span class="k">Parameter</span> KeyVaultCertificatesPeriod @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultCheckMinimumRSACertificateSize @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultCheckMinimumRSAKeySize @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultCryptographicType @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultEllipticCurve @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultHsmCurveNames @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultHsmCurveNamesValue @{
+        Type    = <span class="s">&#39;array&#39;</span>
+        Default = @(<span class="s">&#39;P-256&#39;</span>, <span class="s">&#39;P-256K&#39;</span>, <span class="s">&#39;P-384&#39;</span>, <span class="s">&#39;P-521&#39;</span>)
+    }
+    <span class="k">Parameter</span> KeyVaultHsmKeysExpiration @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultHsmMinimumDaysBeforeExpiration @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultHsmMinimumDaysBeforeExpirationValue @{
+        Type    = <span class="s">&#39;integer&#39;</span>
+        Default = <span class="l">90</span>
+    }
+    <span class="k">Parameter</span> KeyVaultHsmPurgeProtection @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultIntegratedCa @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultIntegratedCaValue @{
+        Type    = <span class="s">&#39;array&#39;</span>
+        Default = @(<span class="s">&#39;DigiCert&#39;</span>, <span class="s">&#39;GlobalSign&#39;</span>)
+    }
+    <span class="k">Parameter</span> KeyVaultManagedHsmCheckMinimumRSAKeySize @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultManagedHsmMinimumRSAKeySizeValue @{
+        Type          = <span class="s">&#39;integer&#39;</span>
+        AllowedValues = @(<span class="l">2048</span>, <span class="l">3072</span>, <span class="l">4096</span>)
+        Default       = <span class="l">2048</span>
+    }
+    <span class="k">Parameter</span> KeyVaultMinimumRSACertificateSizeValue @{
+        Type          = <span class="s">&#39;integer&#39;</span>
+        AllowedValues = @(<span class="l">2048</span>, <span class="l">3072</span>, <span class="l">4096</span>)
+        Default       = <span class="l">2048</span>
+    }
+    <span class="k">Parameter</span> KeyVaultMinimumRSAKeySizeValue @{
+        Type          = <span class="s">&#39;integer&#39;</span>
+        AllowedValues = @(<span class="l">2048</span>, <span class="l">3072</span>, <span class="l">4096</span>)
+        Default       = <span class="l">2048</span>
+    }
+    <span class="k">Parameter</span> KeyVaultNonIntegratedCa @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultNonIntegratedCaValue @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;The common name of the certificate authority&#39;</span>
+        Description = <span class="s">&#39;The common name (CN) of the Certificate Authority (CA) provider. For example, for an issuer CN = Contoso, OU = .., DC = .., you can specify Contoso&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultSecretContentType @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeysActive @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+    }
+    <span class="k">Parameter</span> KeysActiveInDays @{
+        Type    = <span class="s">&#39;integer&#39;</span>
+        Default = <span class="l">90</span>
+    }
+    <span class="k">Parameter</span> KeysCurveNames @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> KeysValidPeriod @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+    }
+    <span class="k">Parameter</span> KeysValidityInDays @{
+        Type    = <span class="s">&#39;integer&#39;</span>
+        Default = <span class="l">90</span>
+    }
+    <span class="k">Parameter</span> MaximumCertLifePercentageLife @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">80</span>
+        DisplayName = <span class="s">&#39;The maximum lifetime percentage&#39;</span>
+        Description = <span class="s">&#39;Enter the percentage of lifetime of the certificate when you want to trigger the policy action. For example, to trigger a policy action at 80% of the certificate&#39;&#39;s valid life, enter &#39;&#39;80&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> MinimumCertLifeDaysBeforeExpiry @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">90</span>
+        DisplayName = <span class="s">&#39;The minimum days before expiry&#39;</span>
+        Description = <span class="s">&#39;Enter the days before expiration of the certificate when you want to trigger the policy action. For example, to trigger a policy action 90 days before the certificate&#39;&#39;s expiration, enter &#39;&#39;90&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> MinimumKeysLifeDaysBeforeExpiry @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">90</span>
+        DisplayName = <span class="s">&#39;The minimum days before expiry&#39;</span>
+        Description = <span class="s">&#39;Enter the days before expiration of the certificate when you want to trigger the policy action. For example, to trigger a policy action 90 days before the certificate&#39;&#39;s expiration, enter &#39;&#39;90&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> MinimumSecretsLifeDaysBeforeExpiry @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">90</span>
+        DisplayName = <span class="s">&#39;The minimum days before expiry&#39;</span>
+        Description = <span class="s">&#39;Enter the days before expiration of the certificate when you want to trigger the policy action. For example, to trigger a policy action 90 days before the certificate&#39;&#39;s expiration, enter &#39;&#39;90&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> SecretsActive @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+    }
+    <span class="k">Parameter</span> SecretsActiveInDays @{
+        Type    = <span class="s">&#39;integer&#39;</span>
+        Default = <span class="l">90</span>
+    }
+    <span class="k">Parameter</span> SecretsValidPeriod @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> SecretsValidityInDays @{
+        Type    = <span class="s">&#39;integer&#39;</span>
+        Default = <span class="l">90</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KvSoftDelete&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EffectKvSoftDelete)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0b60c0b2-2dc2-4e1c-b5c9-abbed971de53&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KvPurgeProtection&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EffectKvPurgeProtection)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;98728c90-32c7-4049-8429-847dc0f4fe37&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KvSecretsExpire&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EffectKvSecretsExpire)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;152b15f7-8e1f-4c1f-ab71-8c010ba5dbc0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KvKeysExpire&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EffectKvKeysExpire)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;55615ac9-af46-4a59-874e-391cc3dfb490&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KvFirewallEnabled&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EffectKvFirewallEnabled)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;12ef42cb-9903-4e39-9c26-422d29570417&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KvCertLifetime&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                  = (<span class="k">Param</span> EffectKvCertLifetime)
+            maximumPercentageLife   = (<span class="k">Param</span> MaximumCertLifePercentageLife)
+            minimumDaysBeforeExpiry = (<span class="k">Param</span> MinimumCertLifeDaysBeforeExpiry)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5ff38825-c5d8-47c5-b70e-069a21955146&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KvKeysLifetime&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                      = (<span class="k">Param</span> EffectKvKeysLifetime)
+            minimumDaysBeforeExpiration = (<span class="k">Param</span> MinimumKeysLifeDaysBeforeExpiry)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b0eb591a-5e70-4534-a8bf-04b9c489584a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KvSecretsLifetime&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                      = (<span class="k">Param</span> EffectKvSecretsLifetime)
+            minimumDaysBeforeExpiration = (<span class="k">Param</span> MinimumSecretsLifeDaysBeforeExpiry)
+        })
+
+    $denyKVRSAKeysWithoutMinCertSize = @{
+        Id          = <span class="s">&#39;cee51871-e572-4576-855c-047c820360f0&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-KV-RSA-Keys-without-MinCertSize&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> KeyVaultCheckMinimumRSACertificateSize)
+            minimumRSAKeySize = (<span class="k">Param</span> KeyVaultMinimumRSACertificateSizeValue)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyKVRSAKeysWithoutMinCertSize
+
+    $denyKeyVaultManagedHsmRSAKeysWithoutMinKeySize = @{
+        Id          = <span class="s">&#39;86810a98-8e91-4a44-8386-ec66d0de5d57&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-keyVaultManagedHsm-RSA-Keys-without-MinKeySize&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> KeyVaultManagedHsmCheckMinimumRSAKeySize)
+            minimumRSAKeySize = (<span class="k">Param</span> KeyVaultManagedHsmMinimumRSAKeySizeValue)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyKeyVaultManagedHsmRSAKeysWithoutMinKeySize
+
+    $denyKVRSAKeysWithoutMinKeySize = @{
+        Id          = <span class="s">&#39;82067dbb-e53b-4e06-b631-546d197452d9&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-KV-RSA-Keys-without-MinKeySize&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> KeyVaultCheckMinimumRSAKeySize)
+            minimumRSAKeySize = (<span class="k">Param</span> KeyVaultMinimumRSAKeySizeValue)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyKVRSAKeysWithoutMinKeySize
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;12d4fa5e-1f9f-4c21-97a9-b99b3c6611b5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-without-ArmRbac&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> KeyVaultArmRbac)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c39ba22d-4428-4149-b981-70acb31fc383&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Hsm-PurgeProtection&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> KeyVaultHsmPurgeProtection)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0a075868-4c26-42ef-914c-5bc007359560&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Cert-Period&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                  = (<span class="k">Param</span> KeyVaultCertificatesPeriod)
+            maximumValidityInMonths = (<span class="k">Param</span> KeyVaultCertValidPeriod)
+        })
+
+    $denyKVHsmKeyExpire = @{
+        Id          = <span class="s">&#39;1d478a74-21ba-4b9f-9d8f-8e6fced0eec5&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-KV-Hsm-Key-Expire&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> KeyVaultHsmKeysExpiration)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyKVHsmKeyExpire
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;49a22571-d204-4c91-a7b6-09b1a586fbc9&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Keys-Expire&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                = (<span class="k">Param</span> KeysValidPeriod)
+            maximumValidityInDays = (<span class="k">Param</span> KeysValidityInDays)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;342e8053-e12e-4c44-be01-c3c2f318400f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Secrets-ValidityDays&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                = (<span class="k">Param</span> SecretsValidPeriod)
+            maximumValidityInDays = (<span class="k">Param</span> SecretsValidityInDays)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1151cede-290b-4ba0-8b38-0ad145ac888f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Key-Types&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> KeyVaultCertKeyTypes)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;bd78111f-4953-4367-9fd5-7e08808b54bf&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Elliptic-Curve&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> KeyVaultEllipticCurve)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;75c4f823-d65c-4f29-a733-01d0077fdbcb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Cryptographic-Type&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> KeyVaultCryptographicType)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c26e4b24-cf98-4c67-b48b-5a25c4c69eb9&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Key-Active&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                = (<span class="k">Param</span> KeysActive)
+            maximumValidityInDays = (<span class="k">Param</span> KeysActiveInDays)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ff25f3c8-b739-4538-9d07-3d6d25cfb255&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Curve-Names&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> KeysCurveNames)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e8d99835-8a06-45ae-a8e0-87a91941ccfe&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-KV-Secret-ActiveDays&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                = (<span class="k">Param</span> SecretsActive)
+            maximumValidityInDays = (<span class="k">Param</span> SecretsActiveInDays)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;75262d3e-ba4a-4f43-85f8-9f72c090e5e3&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Kv-Secret-Content-Type&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> KeyVaultSecretContentType)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a22f4a40-01d3-4c7d-8071-da157eeff341&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Kv-Non-Integrated-Ca&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            caCommonName = (<span class="k">Param</span> KeyVaultNonIntegratedCaValue)
+            effect       = (<span class="k">Param</span> KeyVaultNonIntegratedCa)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;8e826246-c976-48f6-b03e-619bb92b3d82&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Kv-Integrated-Ca&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            allowedCAs = (<span class="k">Param</span> KeyVaultIntegratedCaValue)
+            effect     = (<span class="k">Param</span> KeyVaultIntegratedCa)
+        })
+
+    $denyKvHsmMinimumDaysBeforeExpiration = @{
+        Id          = <span class="s">&#39;ad27588c-0198-4c84-81ef-08efd0274653&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Kv-Hsm-MinimumDays-Before-Expiration&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                      = (<span class="k">Param</span> KeyVaultHsmMinimumDaysBeforeExpiration)
+            minimumDaysBeforeExpiration = (<span class="k">Param</span> KeyVaultHsmMinimumDaysBeforeExpirationValue)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyKvHsmMinimumDaysBeforeExpiration
+
+    $denyKvHsmCurveNames = @{
+        Id          = <span class="s">&#39;e58fd0c1-feac-4d12-92db-0a7e9421f53e&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Kv-Hsm-Curve-Names&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            allowedECNames = (<span class="k">Param</span> KeyVaultHsmCurveNamesValue)
+            effect         = (<span class="k">Param</span> KeyVaultHsmCurveNames)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyKvHsmCurveNames
+
+    $denyKvCertExpirationWithinSpecificNumberDays = @{
+        Id          = <span class="s">&#39;f772fb64-8e40-40ad-87bc-7706e1949427&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-Kv-Cert-Expiration-Within-Specific-Number-Days&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            daysToExpire = (<span class="k">Param</span> KeyVaultCertificateNotExpireWithinSpecifiedNumberOfDaysValue)
+            effect       = (<span class="k">Param</span> KeyVaultCertificateNotExpireWithinSpecifiedNumberOfDays)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyKvCertExpirationWithinSpecificNumberDays
+}</code></pre></div>
+</div>
+<h2>Members (29)</h2><ul class="members">
+<li><a href="../../builtin/1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d/">Key vaults should have soft delete enabled</a></li>
+<li><a href="../../builtin/0b60c0b2-2dc2-4e1c-b5c9-abbed971de53/">Key vaults should have deletion protection enabled</a></li>
+<li><a href="../../builtin/98728c90-32c7-4049-8429-847dc0f4fe37/">Key Vault secrets should have an expiration date</a></li>
+<li><a href="../../builtin/152b15f7-8e1f-4c1f-ab71-8c010ba5dbc0/">Key Vault keys should have an expiration date</a></li>
+<li><a href="../../builtin/55615ac9-af46-4a59-874e-391cc3dfb490/">Azure Key Vault should have firewall enabled or public network access disabled</a></li>
+<li><a href="../../builtin/12ef42cb-9903-4e39-9c26-422d29570417/">Certificates should have the specified lifetime action triggers</a></li>
+<li><a href="../../builtin/5ff38825-c5d8-47c5-b70e-069a21955146/">Keys should have more than the specified number of days before expiration</a></li>
+<li><a href="../../builtin/b0eb591a-5e70-4534-a8bf-04b9c489584a/">Secrets should have more than the specified number of days before expiration</a></li>
+<li><a href="../../builtin/cee51871-e572-4576-855c-047c820360f0/">Certificates using RSA cryptography should have the specified minimum key size</a></li>
+<li><a href="../../builtin/86810a98-8e91-4a44-8386-ec66d0de5d57/">[Preview]: Azure Key Vault Managed HSM keys using RSA cryptography should have a specified minimum key size</a></li>
+<li><a href="../../builtin/82067dbb-e53b-4e06-b631-546d197452d9/">Keys using RSA cryptography should have a specified minimum key size</a></li>
+<li><a href="../../builtin/12d4fa5e-1f9f-4c21-97a9-b99b3c6611b5/">Azure Key Vault should use RBAC permission model</a></li>
+<li><a href="../../builtin/c39ba22d-4428-4149-b981-70acb31fc383/">Azure Key Vault Managed HSM should have purge protection enabled</a></li>
+<li><a href="../../builtin/0a075868-4c26-42ef-914c-5bc007359560/">Certificates should have the specified maximum validity period</a></li>
+<li><a href="../../builtin/1d478a74-21ba-4b9f-9d8f-8e6fced0eec5/">[Preview]: Azure Key Vault Managed HSM keys should have an expiration date</a></li>
+<li><a href="../../builtin/49a22571-d204-4c91-a7b6-09b1a586fbc9/">Keys should have the specified maximum validity period</a></li>
+<li><a href="../../builtin/342e8053-e12e-4c44-be01-c3c2f318400f/">Secrets should have the specified maximum validity period</a></li>
+<li><a href="../../builtin/1151cede-290b-4ba0-8b38-0ad145ac888f/">Certificates should use allowed key types</a></li>
+<li><a href="../../builtin/bd78111f-4953-4367-9fd5-7e08808b54bf/">Certificates using elliptic curve cryptography should have allowed curve names</a></li>
+<li><a href="../../builtin/75c4f823-d65c-4f29-a733-01d0077fdbcb/">Keys should be the specified cryptographic type RSA or EC</a></li>
+<li><a href="../../builtin/c26e4b24-cf98-4c67-b48b-5a25c4c69eb9/">Keys should not be active for longer than the specified number of days</a></li>
+<li><a href="../../builtin/ff25f3c8-b739-4538-9d07-3d6d25cfb255/">Keys using elliptic curve cryptography should have the specified curve names</a></li>
+<li><a href="../../builtin/e8d99835-8a06-45ae-a8e0-87a91941ccfe/">Secrets should not be active for longer than the specified number of days</a></li>
+<li><a href="../../builtin/75262d3e-ba4a-4f43-85f8-9f72c090e5e3/">Secrets should have content type set</a></li>
+<li><a href="../../builtin/a22f4a40-01d3-4c7d-8071-da157eeff341/">Certificates should be issued by the specified non-integrated certificate authority</a></li>
+<li><a href="../../builtin/8e826246-c976-48f6-b03e-619bb92b3d82/">Certificates should be issued by the specified integrated certificate authority</a></li>
+<li><a href="../../builtin/ad27588c-0198-4c84-81ef-08efd0274653/">[Preview]: Azure Key Vault Managed HSM Keys should have more than the specified number of days before expiration</a></li>
+<li><a href="../../builtin/e58fd0c1-feac-4d12-92db-0a7e9421f53e/">[Preview]: Azure Key Vault Managed HSM keys using elliptic curve cryptography should have the specified curve names</a></li>
+<li><a href="../../builtin/f772fb64-8e40-40ad-87bc-7706e1949427/">Certificates should not expire within the specified number of days</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_set_definitions/Enforce-Guardrails-KeyVault_20260203.alz_policy_set_definition.json">policy_set_definitions/Enforce-Guardrails-KeyVault_20260203.alz_policy_set_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

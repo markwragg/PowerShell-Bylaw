@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Azure Monitor Private Link Scopes with private endpoints · Bylaw conversion gallery</title>
+<meta name="description" content="Private endpoints connect your virtual networks to Azure services without a public IP address at the source or destination. By mapping private endpoints to Azure Monitor Private Link Scopes, you can reduce data leakage risks. Learn more about private links at: https://docs.microsoft.com/azure/azure-">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure Azure Monitor Private Link Scopes with private endpoints</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Private endpoints connect your virtual networks to Azure services without a public IP address at the source or destination. By mapping private endpoints to Azure Monitor Private Link Scopes, you can reduce data leakage risks. Learn more about private links at: https://docs.microsoft.com/azure/azure-monitor/logs/private-link-security.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AzureMonitorPrivateLinkScopes_PrivateEndpoints_DINE.json &middot; 162 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Azure Monitor Private Link Scopes with private endpoints&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Private endpoints connect your virtual networks to Azure services without a public IP address at the source or destination. By mapping private endpoints to Azure Monitor Private Link Scopes, you can reduce data leakage risks. Learn more about private links at: https://docs.microsoft.com/azure/azure-monitor/logs/private-link-security.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;privateEndpointSubnetId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Private endpoint subnet ID&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A subnet with private endpoint network policies disabled.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Insights/privateLinkScopes&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/privateLinkScopes/privateEndpointConnections&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/privateLinkScopes/privateEndpointConnections/privateLinkServiceConnectionState.status&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Approved&quot;</span>
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;name&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;serviceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;privateEndpointSubnetId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;privateEndpointSubnetId&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;name&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;serviceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;privateEndpointSubnetId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;privateEndpointName&quot;</span>: <span class="s">&quot;[concat(&#39;pe-&#39;,substring(parameters(&#39;name&#39;),0,min(length(parameters(&#39;name&#39;)),50)),&#39;-&#39;,uniquestring(deployment().name))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;privateEndpointName&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;serviceId&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;privateEndpointSubnetId&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;subnetLocation&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;variables&quot;</span>: {
+                          <span class="y">&quot;privateEndpointName&quot;</span>: <span class="s">&quot;[deployment().name]&quot;</span>
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;privateEndpointName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-07-01&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;subnetLocation&#39;)]&quot;</span>,
+                            <span class="y">&quot;tags&quot;</span>: {},
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;subnet&quot;</span>: {
+                                <span class="y">&quot;id&quot;</span>: <span class="s">&quot;[parameters(&#39;privateEndpointSubnetId&#39;)]&quot;</span>
+                              },
+                              <span class="y">&quot;privateLinkServiceConnections&quot;</span>: [
+                                {
+                                  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;privateEndpointName&#39;)]&quot;</span>,
+                                  <span class="y">&quot;properties&quot;</span>: {
+                                    <span class="y">&quot;privateLinkServiceId&quot;</span>: <span class="s">&quot;[parameters(&#39;serviceId&#39;)]&quot;</span>,
+                                    <span class="y">&quot;groupIds&quot;</span>: [
+                                      <span class="s">&quot;azuremonitor&quot;</span>
+                                    ],
+                                    <span class="y">&quot;requestMessage&quot;</span>: <span class="s">&quot;autoapprove&quot;</span>
+                                  }
+                                }
+                              ],
+                              <span class="y">&quot;manualPrivateLinkServiceConnections&quot;</span>: []
+                            }
+                          }
+                        ]
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;serviceId&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;serviceId&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;privateEndpointSubnetId&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;privateEndpointSubnetId&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;subnetLocation&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[reference(first(take(split(parameters(&#39;privateEndpointSubnetId&#39;),&#39;/subnets&#39;),1)),&#39;2020-07-01&#39;,&#39;Full&#39;).location]&quot;</span>
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e8185402-357b-4768-8058-f620bc0ae6b5&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;e8185402-357b-4768-8058-f620bc0ae6b5&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>e8185402-357b-4768-8058-f620bc0ae6b5.bylaw.ps1 &middot; 38 lines</span></div><pre><code># Converted from AzureMonitorPrivateLinkScopes_PrivateEndpoints_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;e8185402-357b-4768-8058-f620bc0ae6b5&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure Azure Monitor Private Link Scopes with private endpoints&#39;</span>
+        Description   = <span class="s">&#39;Private endpoints connect your virtual networks to Azure services without a public IP address at the source or destination. By mapping private endpoints to Azure Monitor Private Link Scopes, you can reduce data leakage risks. Learn more about private links at: https://docs.microsoft.com/azure/azure-monitor/logs/private-link-security.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> PrivateEndpointSubnetId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Private endpoint subnet ID&#39;</span>
+        Description = <span class="s">&#39;A subnet with private endpoint network policies disabled.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span> }
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Insights/privateLinkScopes&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Insights/privateLinkScopes/privateEndpointConnections&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;privateLinkServiceConnectionState.status is Approved&#39;</span> {
+            <span class="k">Field</span> privateLinkServiceConnectionState.status | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Approved&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/e8185402-357b-4768-8058-f620bc0ae6b5.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                name                    = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                serviceId               = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;id&#39;&#39;)]&#39;</span>)
+                privateEndpointSubnetId = (<span class="k">Param</span> PrivateEndpointSubnetId)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/e8185402-357b-4768-8058-f620bc0ae6b5.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Monitoring/AzureMonitorPrivateLinkScopes_PrivateEndpoints_DINE.json">built-in-policies/policyDefinitions/Monitoring/AzureMonitorPrivateLinkScopes_PrivateEndpoints_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Kubernetes clusters with specified GitOps configuration using HTTPS secrets · Bylaw conversion gallery</title>
+<meta name="description" content="Deploy a &#39;sourceControlConfiguration&#39; to Kubernetes clusters to assure that the clusters get their source of truth for workloads and configurations from the defined git repo. This definition requires HTTPS user and key secrets stored in Key Vault. For instructions, visit https://aka.ms/K8sGitOpsPoli">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure Kubernetes clusters with specified GitOps configuration using HTTPS secrets</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Deploy a &#39;sourceControlConfiguration&#39; to Kubernetes clusters to assure that the clusters get their source of truth for workloads and configurations from the defined git repo. This definition requires HTTPS user and key secrets stored in Key Vault. For instructions, visit https://aka.ms/K8sGitOpsPolicy.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-GitOps-to-Kubernetes-cluster-HTTPS-secrets_DINE.json &middot; 369 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Kubernetes clusters with specified GitOps configuration using HTTPS secrets&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy a &#39;sourceControlConfiguration&#39; to Kubernetes clusters to assure that the clusters get their source of truth for workloads and configurations from the defined git repo. This definition requires HTTPS user and key secrets stored in Key Vault. For instructions, visit https://aka.ms/K8sGitOpsPolicy.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;configurationResourceName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configuration resource name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name for the sourceControlConfiguration.  Learn more about setting up GitOps configuration: https://aka.ms/AzureArcK8sUsingGitOps.&quot;</span>
+        }
+      },
+      <span class="y">&quot;operatorInstanceName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Operator instance name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name used in the operator instances. Maximum of 23 lowercase alphanumeric characters or hyphen. Must start and end with an alphanumeric character.&quot;</span>
+        }
+      },
+      <span class="y">&quot;operatorNamespace&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Operator namespace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Namespace within which the operators will be installed. Maximum of 23 lowercase alphanumeric characters or hyphen. Must start and end with an alphanumeric character.&quot;</span>
+        }
+      },
+      <span class="y">&quot;operatorScope&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Operator scope&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The permission scope for the operator. Possible values are &#39;cluster&#39; (full access) or &#39;namespace&#39; (restricted access).&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;cluster&quot;</span>,
+          <span class="s">&quot;namespace&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;namespace&quot;</span>
+      },
+      <span class="y">&quot;operatorType&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Operator type&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The type of operator to install. Currently, &#39;Flux&#39; is supported.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Flux&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Flux&quot;</span>
+      },
+      <span class="y">&quot;operatorParams&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Operator parameters&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Parameters to set on the Flux operator, separated by spaces.  For example, --git-readonly --sync-garbage-collection.  Learn more: http://aka.ms/AzureArcK8sFluxOperatorParams.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;repositoryUrl&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Repository Url&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The URL for the source control repository. Learn more about URL formats: https://aka.ms/GitOpsRepoUrlParameters&quot;</span>
+        }
+      },
+      <span class="y">&quot;enableHelmOperator&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Helm&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Indicate whether to enable Helm for this instance of Flux. Learn more: http://aka.ms/AzureArcK8sGitOpsWithHelm.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;chartVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Helm chart version for installing Flux Helm&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The version of the Helm chart for installing Flux Helm. For example, 1.2.0&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2.0&quot;</span>
+      },
+      <span class="y">&quot;chartValues&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Helm chart parameters for installing Flux Helm&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Parameters for the Helm chart for installing Flux Helm, separated by spaces. For example, --set helm.versions=v3&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;keyVaultResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Key Vault resource id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource id for the Key Vault that holds the SSH or HTTPS secrets. For example: &#39;/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group-name&gt;/providers/Microsoft.KeyVault/vaults/&lt;key-vault-name&gt;&#39;&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;httpsUserKeyVaultSecretName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;HTTPS user name Key Vault secret&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the Key Vault secret that holds the base64-encoded HTTPS user name.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;httpsKeyKeyVaultSecretName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;HTTPS key Key Vault secret&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the Key Vault secret that holds the base64-encoded HTTPS key.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;auditIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;deployIfNotExists&quot;</span>,
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;in&quot;</span>: [
+          <span class="s">&quot;Microsoft.Kubernetes/connectedClusters&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/sourceControlConfigurations&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationResourceName&#39;)]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;ResourceGroup&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/sourceControlConfigurations/operatorParams&quot;</span>,
+                <span class="y">&quot;in&quot;</span>: [
+                  <span class="s">&quot;[parameters(&#39;operatorParams&#39;)]&quot;</span>,
+                  <span class="s">&quot;[concat(&#39;--git-readonly &#39;,parameters(&#39;operatorParams&#39;))]&quot;</span>
+                ]
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/sourceControlConfigurations/repositoryUrl&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;repositoryUrl&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;anyOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/sourceControlConfigurations/enableHelmOperator&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;false&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/sourceControlConfigurations/enableHelmOperator&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/sourceControlConfigurations/helmOperatorProperties.chartVersion&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;chartVersion&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/sourceControlConfigurations/helmOperatorProperties.chartValues&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;chartValues&#39;)]&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;configurationResourceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;clusterLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;clusterName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;operatorInstanceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;operatorNamespace&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;operatorScope&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;operatorType&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;operatorParams&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;repositoryUrl&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;enableHelmOperator&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;chartVersion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;chartValues&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;httpsUser&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;securestring&quot;</span>
+                  },
+                  <span class="y">&quot;httpsKey&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;securestring&quot;</span>
+                  },
+                  <span class="y">&quot;clusterResourceType&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[contains(toLower(parameters(&#39;clusterResourceType&#39;)), toLower(&#39;connectedclusters&#39;))]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Kubernetes/connectedClusters/providers/sourceControlConfigurations&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;clusterName&#39;), &#39;/Microsoft.KubernetesConfiguration/&#39;, parameters(&#39;configurationResourceName&#39;))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-03-01&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;operatorInstanceName&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorInstanceName&#39;)]&quot;</span>,
+                      <span class="y">&quot;operatorNamespace&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorNamespace&#39;)]&quot;</span>,
+                      <span class="y">&quot;operatorScope&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorScope&#39;)]&quot;</span>,
+                      <span class="y">&quot;operatorType&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorType&#39;)]&quot;</span>,
+                      <span class="y">&quot;operatorParams&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorParams&#39;)]&quot;</span>,
+                      <span class="y">&quot;repositoryUrl&quot;</span>: <span class="s">&quot;[parameters(&#39;repositoryUrl&#39;)]&quot;</span>,
+                      <span class="y">&quot;enableHelmOperator&quot;</span>: <span class="s">&quot;[parameters(&#39;enableHelmOperator&#39;)]&quot;</span>,
+                      <span class="y">&quot;helmOperatorProperties&quot;</span>: {
+                        <span class="y">&quot;chartVersion&quot;</span>: <span class="s">&quot;[parameters(&#39;chartVersion&#39;)]&quot;</span>,
+                        <span class="y">&quot;chartValues&quot;</span>: <span class="s">&quot;[parameters(&#39;chartValues&#39;)]&quot;</span>
+                      },
+                      <span class="y">&quot;configurationProtectedSettings&quot;</span>: {
+                        <span class="y">&quot;httpsUser&quot;</span>: <span class="s">&quot;[parameters(&#39;httpsUser&#39;)]&quot;</span>,
+                        <span class="y">&quot;httpsKey&quot;</span>: <span class="s">&quot;[parameters(&#39;httpsKey&#39;)]&quot;</span>
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[contains(toLower(parameters(&#39;clusterResourceType&#39;)), toLower(&#39;managedclusters&#39;))]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/providers/sourceControlConfigurations&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;clusterName&#39;), &#39;/Microsoft.KubernetesConfiguration/&#39;, parameters(&#39;configurationResourceName&#39;))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-03-01&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;operatorInstanceName&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorInstanceName&#39;)]&quot;</span>,
+                      <span class="y">&quot;operatorNamespace&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorNamespace&#39;)]&quot;</span>,
+                      <span class="y">&quot;operatorScope&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorScope&#39;)]&quot;</span>,
+                      <span class="y">&quot;operatorType&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorType&#39;)]&quot;</span>,
+                      <span class="y">&quot;operatorParams&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorParams&#39;)]&quot;</span>,
+                      <span class="y">&quot;repositoryUrl&quot;</span>: <span class="s">&quot;[parameters(&#39;repositoryUrl&#39;)]&quot;</span>,
+                      <span class="y">&quot;enableHelmOperator&quot;</span>: <span class="s">&quot;[parameters(&#39;enableHelmOperator&#39;)]&quot;</span>,
+                      <span class="y">&quot;helmOperatorProperties&quot;</span>: {
+                        <span class="y">&quot;chartVersion&quot;</span>: <span class="s">&quot;[parameters(&#39;chartVersion&#39;)]&quot;</span>,
+                        <span class="y">&quot;chartValues&quot;</span>: <span class="s">&quot;[parameters(&#39;chartValues&#39;)]&quot;</span>
+                      },
+                      <span class="y">&quot;configurationProtectedSettings&quot;</span>: {
+                        <span class="y">&quot;httpsUser&quot;</span>: <span class="s">&quot;[parameters(&#39;httpsUser&#39;)]&quot;</span>,
+                        <span class="y">&quot;httpsKey&quot;</span>: <span class="s">&quot;[parameters(&#39;httpsKey&#39;)]&quot;</span>
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;clusterLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;clusterName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;configurationResourceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationResourceName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;operatorInstanceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorInstanceName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;operatorNamespace&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorNamespace&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;operatorScope&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorScope&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;operatorType&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorType&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;operatorParams&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;operatorParams&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;repositoryUrl&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;repositoryUrl&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableHelmOperator&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableHelmOperator&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;chartVersion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;chartVersion&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;chartValues&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;chartValues&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;httpsUser&quot;</span>: {
+                  <span class="y">&quot;reference&quot;</span>: {
+                    <span class="y">&quot;keyVault&quot;</span>: {
+                      <span class="y">&quot;id&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultResourceId&#39;)]&quot;</span>
+                    },
+                    <span class="y">&quot;secretName&quot;</span>: <span class="s">&quot;[parameters(&#39;httpsUserKeyVaultSecretName&#39;)]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;httpsKey&quot;</span>: {
+                  <span class="y">&quot;reference&quot;</span>: {
+                    <span class="y">&quot;keyVault&quot;</span>: {
+                      <span class="y">&quot;id&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultResourceId&#39;)]&quot;</span>
+                    },
+                    <span class="y">&quot;secretName&quot;</span>: <span class="s">&quot;[parameters(&#39;httpsKeyKeyVaultSecretName&#39;)]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;clusterResourceType&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;type&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a6f560f4-f582-4b67-b123-a37dcd1bf7ea&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;a6f560f4-f582-4b67-b123-a37dcd1bf7ea&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>a6f560f4-f582-4b67-b123-a37dcd1bf7ea.bylaw.ps1 &middot; 127 lines</span></div><pre><code># Converted from Deploy-GitOps-to-Kubernetes-cluster-HTTPS-secrets_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;a6f560f4-f582-4b67-b123-a37dcd1bf7ea&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure Kubernetes clusters with specified GitOps configuration using HTTPS secrets&#39;</span>
+        Description   = <span class="s">&#39;Deploy a &#39;&#39;sourceControlConfiguration&#39;&#39; to Kubernetes clusters to assure that the clusters get their source of truth for workloads and configurations from the defined git repo. This definition requires HTTPS user and key secrets stored in Key Vault. For instructions, visit https://aka.ms/K8sGitOpsPolicy.&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> ConfigurationResourceName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Configuration resource name&#39;</span>
+        Description = <span class="s">&#39;The name for the sourceControlConfiguration.  Learn more about setting up GitOps configuration: https://aka.ms/AzureArcK8sUsingGitOps.&#39;</span>
+    }
+    <span class="k">Parameter</span> OperatorInstanceName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Operator instance name&#39;</span>
+        Description = <span class="s">&#39;Name used in the operator instances. Maximum of 23 lowercase alphanumeric characters or hyphen. Must start and end with an alphanumeric character.&#39;</span>
+    }
+    <span class="k">Parameter</span> OperatorNamespace @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Operator namespace&#39;</span>
+        Description = <span class="s">&#39;Namespace within which the operators will be installed. Maximum of 23 lowercase alphanumeric characters or hyphen. Must start and end with an alphanumeric character.&#39;</span>
+    }
+    <span class="k">Parameter</span> OperatorScope @{
+        AllowedValues = @(<span class="s">&#39;cluster&#39;</span>, <span class="s">&#39;namespace&#39;</span>)
+        Default       = <span class="s">&#39;namespace&#39;</span>
+        DisplayName   = <span class="s">&#39;Operator scope&#39;</span>
+        Description   = <span class="s">&#39;The permission scope for the operator. Possible values are &#39;&#39;cluster&#39;&#39; (full access) or &#39;&#39;namespace&#39;&#39; (restricted access).&#39;</span>
+    }
+    <span class="k">Parameter</span> OperatorType @{
+        AllowedValues = @(<span class="s">&#39;Flux&#39;</span>)
+        Default       = <span class="s">&#39;Flux&#39;</span>
+        DisplayName   = <span class="s">&#39;Operator type&#39;</span>
+        Description   = <span class="s">&#39;The type of operator to install. Currently, &#39;&#39;Flux&#39;&#39; is supported.&#39;</span>
+    }
+    <span class="k">Parameter</span> OperatorParams @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Operator parameters&#39;</span>
+        Description = <span class="s">&#39;Parameters to set on the Flux operator, separated by spaces.  For example, --git-readonly --sync-garbage-collection.  Learn more: http://aka.ms/AzureArcK8sFluxOperatorParams.&#39;</span>
+    }
+    <span class="k">Parameter</span> RepositoryUrl @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Repository Url&#39;</span>
+        Description = <span class="s">&#39;The URL for the source control repository. Learn more about URL formats: https://aka.ms/GitOpsRepoUrlParameters&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableHelmOperator @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Enable Helm&#39;</span>
+        Description   = <span class="s">&#39;Indicate whether to enable Helm for this instance of Flux. Learn more: http://aka.ms/AzureArcK8sGitOpsWithHelm.&#39;</span>
+    }
+    <span class="k">Parameter</span> ChartVersion @{
+        Default     = <span class="s">&#39;1.2.0&#39;</span>
+        DisplayName = <span class="s">&#39;Helm chart version for installing Flux Helm&#39;</span>
+        Description = <span class="s">&#39;The version of the Helm chart for installing Flux Helm. For example, 1.2.0&#39;</span>
+    }
+    <span class="k">Parameter</span> ChartValues @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Helm chart parameters for installing Flux Helm&#39;</span>
+        Description = <span class="s">&#39;Parameters for the Helm chart for installing Flux Helm, separated by spaces. For example, --set helm.versions=v3&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultResourceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Key Vault resource id&#39;</span>
+        Description = <span class="s">&#39;The resource id for the Key Vault that holds the SSH or HTTPS secrets. For example: &#39;&#39;/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group-name&gt;/providers/Microsoft.KeyVault/vaults/&lt;key-vault-name&gt;&#39;&#39;&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.KeyVault/vaults&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> HttpsUserKeyVaultSecretName @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;HTTPS user name Key Vault secret&#39;</span>
+        Description = <span class="s">&#39;The name of the Key Vault secret that holds the base64-encoded HTTPS user name.&#39;</span>
+    }
+    <span class="k">Parameter</span> HttpsKeyKeyVaultSecretName @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;HTTPS key Key Vault secret&#39;</span>
+        Description = <span class="s">&#39;The name of the Key Vault secret that holds the base64-encoded HTTPS key.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;auditIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;deployIfNotExists&#39;</span>, <span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type is not one of 2 values&#39;</span> {
+            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Kubernetes/connectedClusters&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.KubernetesConfiguration/sourceControlConfigurations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> ConfigurationResourceName) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;operatorParams, repositoryUrl, enableHelmOperator and 2 more are as required&#39;</span> {
+            <span class="k">Field</span> operatorParams | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;[parameters(&#39;&#39;operatorParams&#39;&#39;)]&#39;</span>, <span class="s">&#39;[concat(&#39;&#39;--git-readonly &#39;&#39;,parameters(&#39;&#39;operatorParams&#39;&#39;))]&#39;</span>)
+            <span class="k">Field</span> repositoryUrl | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> RepositoryUrl)
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> enableHelmOperator | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> enableHelmOperator | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                    <span class="k">Field</span> helmOperatorProperties.chartVersion | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ChartVersion)
+                    <span class="k">Field</span> helmOperatorProperties.chartValues | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ChartValues)
+                }
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/a6f560f4-f582-4b67-b123-a37dcd1bf7ea.json&#39;</span> <span class="p">-Scope</span> ResourceGroup <span class="p">-Parameters</span> ([ordered]@{
+                clusterLocation           = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                clusterName               = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                configurationResourceName = (<span class="k">Param</span> ConfigurationResourceName)
+                operatorInstanceName      = (<span class="k">Param</span> OperatorInstanceName)
+                operatorNamespace         = (<span class="k">Param</span> OperatorNamespace)
+                operatorScope             = (<span class="k">Param</span> OperatorScope)
+                operatorType              = (<span class="k">Param</span> OperatorType)
+                operatorParams            = (<span class="k">Param</span> OperatorParams)
+                repositoryUrl             = (<span class="k">Param</span> RepositoryUrl)
+                enableHelmOperator        = (<span class="k">Param</span> EnableHelmOperator)
+                chartVersion              = (<span class="k">Param</span> ChartVersion)
+                chartValues               = (<span class="k">Param</span> ChartValues)
+                httpsUser                 = (<span class="k">KeyVaultSecret</span> <span class="p">-VaultId</span> (<span class="k">Param</span> KeyVaultResourceId) <span class="p">-SecretName</span> (<span class="k">Param</span> HttpsUserKeyVaultSecretName))
+                httpsKey                  = (<span class="k">KeyVaultSecret</span> <span class="p">-VaultId</span> (<span class="k">Param</span> KeyVaultResourceId) <span class="p">-SecretName</span> (<span class="k">Param</span> HttpsKeyKeyVaultSecretName))
+                clusterResourceType       = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;type&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/a6f560f4-f582-4b67-b123-a37dcd1bf7ea.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/Deploy-GitOps-to-Kubernetes-cluster-HTTPS-secrets_DINE.json">built-in-policies/policyDefinitions/Kubernetes/Deploy-GitOps-to-Kubernetes-cluster-HTTPS-secrets_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Application Insights table data retention (analytics and total retention) · Bylaw conversion gallery</title>
+<meta name="description" content="Configures analytics (retentionInDays) and total (totalRetentionInDays) retention for the workspace-based Application Insights App* tables via DeployIfNotExists; create a remediation task to fix existing tables. Requires a managed identity with Log Analytics Contributor. Part of the Log Analytics da">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure Community Policy</p>
+<h1>Configure Application Insights table data retention (analytics and total retention)</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Configures analytics (retentionInDays) and total (totalRetentionInDays) retention for the workspace-based Application Insights App* tables via DeployIfNotExists; create a remediation task to fix existing tables. Requires a managed identity with Log Analytics Contributor. Part of the Log Analytics data retention guardrails set (workspace, table, and App Insights policies); initiative and one-click deploy: https://github.com/claestom/law-retention-guardrails</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 135 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;e9c3f6a5-5f67-4a1e-b1c2-7d0e1f2a3b45&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Application Insights table data retention (analytics and total retention)&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configures analytics (retentionInDays) and total (totalRetentionInDays) retention for the workspace-based Application Insights App* tables via DeployIfNotExists; create a remediation task to fix existing tables. Requires a managed identity with Log Analytics Contributor. Part of the Log Analytics data retention guardrails set (workspace, table, and App Insights policies); initiative and one-click deploy: https://github.com/claestom/law-retention-guardrails&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://learn.microsoft.com/azure/azure-monitor/app/data-model-complete&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The policy effect. DeployIfNotExists remediates non-compliant tables, AuditIfNotExists only reports them, Disabled turns the policy off.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;tableRetentionInDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Table analytics retention (days)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Analytics (interactive) retention in days for the Application Insights tables. Allowed range is 4-730. Defaults to 90 (free with workspace-based Application Insights).&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>
+      },
+      <span class="y">&quot;tableTotalRetentionInDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Table total retention (days)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Total retention in days (analytics + long-term) for the Application Insights tables. Valid values are 4-730, or 1095, 1460, 1826, 2191, 2556, 2922, 3288, 3653, 4018, 4383. Defaults to 90.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">90</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces/tables&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: [
+              <span class="s">&quot;AppAvailabilityResults&quot;</span>,
+              <span class="s">&quot;AppBrowserTimings&quot;</span>,
+              <span class="s">&quot;AppDependencies&quot;</span>,
+              <span class="s">&quot;AppEvents&quot;</span>,
+              <span class="s">&quot;AppExceptions&quot;</span>,
+              <span class="s">&quot;AppMetrics&quot;</span>,
+              <span class="s">&quot;AppPageViews&quot;</span>,
+              <span class="s">&quot;AppPerformanceCounters&quot;</span>,
+              <span class="s">&quot;AppRequests&quot;</span>,
+              <span class="s">&quot;AppSystemEvents&quot;</span>,
+              <span class="s">&quot;AppTraces&quot;</span>
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces/tables&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[field(&#39;fullName&#39;)]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces/tables/retentionInDays&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;tableRetentionInDays&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces/tables/totalRetentionInDays&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;tableTotalRetentionInDays&#39;)]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;tableFullName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;fullName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;retentionInDays&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tableRetentionInDays&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;totalRetentionInDays&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tableTotalRetentionInDays&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;tableFullName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;retentionInDays&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                  },
+                  <span class="y">&quot;totalRetentionInDays&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces/tables&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-10-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;tableFullName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;retentionInDays&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionInDays&#39;)]&quot;</span>,
+                      <span class="y">&quot;totalRetentionInDays&quot;</span>: <span class="s">&quot;[parameters(&#39;totalRetentionInDays&#39;)]&quot;</span>
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>e9c3f6a5-5f67-4a1e-b1c2-7d0e1f2a3b45.bylaw.ps1 &middot; 50 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;e9c3f6a5-5f67-4a1e-b1c2-7d0e1f2a3b45&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Configure Application Insights table data retention (analytics and total retention)&#39;</span>
+        Description = <span class="s">&#39;Configures analytics (retentionInDays) and total (totalRetentionInDays) retention for the workspace-based Application Insights App* tables via DeployIfNotExists; create a remediation task to fix existing tables. Requires a managed identity with Log Analytics Contributor. Part of the Log Analytics data retention guardrails set (workspace, table, and App Insights policies); initiative and one-click deploy: https://github.com/claestom/law-retention-guardrails&#39;</span>
+        Category    = <span class="s">&#39;Monitoring&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+        Metadata    = [ordered]@{ source = <span class="s">&#39;https://learn.microsoft.com/azure/azure-monitor/app/data-model-complete&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;The policy effect. DeployIfNotExists remediates non-compliant tables, AuditIfNotExists only reports them, Disabled turns the policy off.&#39;</span>
+    }
+    <span class="k">Parameter</span> TableRetentionInDays @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">90</span>
+        DisplayName = <span class="s">&#39;Table analytics retention (days)&#39;</span>
+        Description = <span class="s">&#39;Analytics (interactive) retention in days for the Application Insights tables. Allowed range is 4-730. Defaults to 90 (free with workspace-based Application Insights).&#39;</span>
+    }
+    <span class="k">Parameter</span> TableTotalRetentionInDays @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">90</span>
+        DisplayName = <span class="s">&#39;Table total retention (days)&#39;</span>
+        Description = <span class="s">&#39;Total retention in days (analytics + long-term) for the Application Insights tables. Valid values are 4-730, or 1095, 1460, 1826, 2191, 2556, 2922, 3288, 3653, 4018, 4383. Defaults to 90.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.OperationalInsights/workspaces/tables&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;name is not one of 11 values&#39;</span> {
+            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;AppAvailabilityResults&#39;</span>, <span class="s">&#39;AppBrowserTimings&#39;</span>, <span class="s">&#39;AppDependencies&#39;</span>, <span class="s">&#39;AppEvents&#39;</span>, <span class="s">&#39;AppExceptions&#39;</span>, <span class="s">&#39;AppMetrics&#39;</span>, <span class="s">&#39;AppPageViews&#39;</span>, <span class="s">&#39;AppPerformanceCounters&#39;</span>, <span class="s">&#39;AppRequests&#39;</span>, <span class="s">&#39;AppSystemEvents&#39;</span>, <span class="s">&#39;AppTraces&#39;</span>) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.OperationalInsights/workspaces/tables&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Log Analytics Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;fullName&#39;&#39;)]&#39;</span>) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;retentionInDays and totalRetentionInDays are as required&#39;</span> {
+            <span class="k">Field</span> retentionInDays | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> TableRetentionInDays)
+            <span class="k">Field</span> totalRetentionInDays | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> TableTotalRetentionInDays)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/e9c3f6a5-5f67-4a1e-b1c2-7d0e1f2a3b45.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                tableFullName        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;fullName&#39;&#39;)]&#39;</span>)
+                retentionInDays      = (<span class="k">Param</span> TableRetentionInDays)
+                totalRetentionInDays = (<span class="k">Param</span> TableTotalRetentionInDays)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/e9c3f6a5-5f67-4a1e-b1c2-7d0e1f2a3b45.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Monitoring/configure-appinsights-table-retention/azurepolicy.json">policyDefinitions/Monitoring/configure-appinsights-table-retention/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

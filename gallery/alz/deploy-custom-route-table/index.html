@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy a route table with specific user defined routes · Bylaw conversion gallery</title>
+<meta name="description" content="Deploys a route table with specific user defined routes when one does not exist. The route table deployed by the policy must be manually associated to subnet(s)">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>Deploy a route table with specific user defined routes</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Deploys a route table with specific user defined routes when one does not exist. The route table deployed by the policy must be manually associated to subnet(s)</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-Custom-Route-Table.alz_policy_definition.json &middot; 211 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Deploy-Custom-Route-Table&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploys a route table with specific user defined routes when one does not exist. The route table deployed by the policy must be manually associated to subnet(s)&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy a route table with specific user defined routes&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>,
+        <span class="s">&quot;AzureChinaCloud&quot;</span>,
+        <span class="s">&quot;AzureUSGovernment&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Network&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;disableBgpPropagation&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Disable BGP Propagation&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DisableBgpPropagation&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;requiredRoutes&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Routes that must exist in compliant route tables deployed by this policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;requiredRoutes&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+      },
+      <span class="y">&quot;routeTableName&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the route table automatically deployed by this policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;routeTableName&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;vnetRegion&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Only VNets in this region will be evaluated against this policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;vnetRegion&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks&quot;</span>,
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>
+          },
+          {
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;vnetRegion&#39;)]&quot;</span>,
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;disableBgpPropagation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;disableBgpPropagation&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;requiredRoutes&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;requiredRoutes&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;routeTableName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;routeTableName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vnetRegion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vnetRegion&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;disableBgpPropagation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;requiredRoutes&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;routeTableName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;vnetRegion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;routeTableDepl&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;disableBgpPropagation&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;disableBgpPropagation&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;requiredRoutes&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;requiredRoutes&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;routeTableName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;routeTableName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;vnetRegion&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vnetRegion&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;disableBgpPropagation&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                          },
+                          <span class="y">&quot;requiredRoutes&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                          },
+                          <span class="y">&quot;routeTableName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;vnetRegion&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-02-01&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[[parameters(&#39;vnetRegion&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[[parameters(&#39;routeTableName&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;copy&quot;</span>: <span class="s">&quot;[variables(&#39;copyLoop&#39;)]&quot;</span>,
+                              <span class="y">&quot;disableBgpRoutePropagation&quot;</span>: <span class="s">&quot;[[parameters(&#39;disableBgpPropagation&#39;)]&quot;</span>
+                            },
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/routeTables&quot;</span>
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>
+                  }
+                ],
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;copyLoop&quot;</span>: [
+                    {
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[[length(parameters(&#39;requiredRoutes&#39;))]&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[[concat(&#39;route-&#39;,copyIndex(&#39;routes&#39;))]&quot;</span>,
+                        <span class="y">&quot;properties&quot;</span>: {
+                          <span class="y">&quot;addressPrefix&quot;</span>: <span class="s">&quot;[[split(parameters(&#39;requiredRoutes&#39;)[copyIndex(&#39;routes&#39;)], &#39;;&#39;)[0]]&quot;</span>,
+                          <span class="y">&quot;nextHopIpAddress&quot;</span>: <span class="s">&quot;[[if(equals(toLower(split(parameters(&#39;requiredRoutes&#39;)[copyIndex(&#39;routes&#39;)], &#39;;&#39;)[1]),&#39;virtualappliance&#39;),split(parameters(&#39;requiredRoutes&#39;)[copyIndex(&#39;routes&#39;)], &#39;;&#39;)[2], null())]&quot;</span>,
+                          <span class="y">&quot;nextHopType&quot;</span>: <span class="s">&quot;[[split(parameters(&#39;requiredRoutes&#39;)[copyIndex(&#39;routes&#39;)], &#39;;&#39;)[1]]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;routes&quot;</span>
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;routeTableName&#39;)]&quot;</span>,
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/routeTables/routes[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;requiredRoutes&#39;)]&quot;</span>,
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(current(&#39;Microsoft.Network/routeTables/routes[*].addressPrefix&#39;), &#39;;&#39;, current(&#39;Microsoft.Network/routeTables/routes[*].nextHopType&#39;), if(equals(toLower(current(&#39;Microsoft.Network/routeTables/routes[*].nextHopType&#39;)),&#39;virtualappliance&#39;), concat(&#39;;&#39;, current(&#39;Microsoft.Network/routeTables/routes[*].nextHopIpAddress&#39;)), &#39;&#39;))]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(parameters(&#39;requiredRoutes&#39;))]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/subscriptions/e867a45d-e513-44ac-931e-4741cef80b24/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7&quot;</span>
+          ],
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/routeTables&quot;</span>
+        },
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-Custom-Route-Table.bylaw.ps1 &middot; 62 lines</span></div><pre><code># Converted from Deploy-Custom-Route-Table.alz_policy_definition.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;Deploy-Custom-Route-Table&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy a route table with specific user defined routes&#39;</span>
+        Description = <span class="s">&#39;Deploys a route table with specific user defined routes when one does not exist. The route table deployed by the policy must be manually associated to subnet(s)&#39;</span>
+        Category    = <span class="s">&#39;Network&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> DisableBgpPropagation @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;DisableBgpPropagation&#39;</span>
+        Description = <span class="s">&#39;Disable BGP Propagation&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> RequiredRoutes @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;requiredRoutes&#39;</span>
+        Description = <span class="s">&#39;Routes that must exist in compliant route tables deployed by this policy&#39;</span>
+    }
+    <span class="k">Parameter</span> RouteTableName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;routeTableName&#39;</span>
+        Description = <span class="s">&#39;Name of the route table automatically deployed by this policy&#39;</span>
+    }
+    <span class="k">Parameter</span> VnetRegion @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;vnetRegion&#39;</span>
+        Description = <span class="s">&#39;Only VNets in this region will be evaluated against this policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;location is not the VnetRegion parameter&#39;</span> {
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> VnetRegion) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Network/routeTables&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Network Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;name and routes are as required&#39;</span> {
+            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> RouteTableName)
+            <span class="k">Count</span> <span class="s">&#39;routes[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[concat(current(&#39;&#39;Microsoft.Network/routeTables/routes[*].addressPrefix&#39;&#39;), &#39;&#39;;&#39;&#39;, current(&#39;&#39;Microsoft.Network/routeTables/routes[*].nextHopType&#39;&#39;), if(equals(toLower(current(&#39;&#39;Microsoft.Network/routeTables/routes[*].nextHopType&#39;&#39;)),&#39;&#39;virtualappliance&#39;&#39;), concat(&#39;&#39;;&#39;&#39;, current(&#39;&#39;Microsoft.Network/routeTables/routes[*].nextHopIpAddress&#39;&#39;)), &#39;&#39;&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> RequiredRoutes)
+            } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> RequiredRoutes <span class="p">-Length</span>)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/Deploy-Custom-Route-Table.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                disableBgpPropagation = (<span class="k">Param</span> DisableBgpPropagation)
+                requiredRoutes        = (<span class="k">Param</span> RequiredRoutes)
+                routeTableName        = (<span class="k">Param</span> RouteTableName)
+                vnetRegion            = (<span class="k">Param</span> VnetRegion)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/Deploy-Custom-Route-Table.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_definitions/Deploy-Custom-Route-Table.alz_policy_definition.json">policy_definitions/Deploy-Custom-Route-Table.alz_policy_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

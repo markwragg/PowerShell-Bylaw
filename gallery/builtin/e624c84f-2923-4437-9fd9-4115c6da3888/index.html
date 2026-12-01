@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure subscriptions to set up preview features · Bylaw conversion gallery</title>
+<meta name="description" content="This policy evaluates existing subscription&#39;s preview features. Subscriptions can be remediated to register to a new preview feature. New subscriptions will not be automatically registered.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/general/">General</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure subscriptions to set up preview features</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.1</span></p>
+<div class="description"><p>This policy evaluates existing subscription&#39;s preview features. Subscriptions can be remediated to register to a new preview feature. New subscriptions will not be automatically registered.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>subscriptionFeatureRegistration-DINE.json &middot; 106 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure subscriptions to set up preview features&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy evaluates existing subscription&#39;s preview features. Subscriptions can be remediated to register to a new preview feature. New subscriptions will not be automatically registered.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;General&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;featureName&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Feature Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;An example is AzureSQLDatabaseBlockGeoRedundantBackupStorage&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;resourceProviderName&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource Provider Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;An example is Microsoft.Sql&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Features/featureProviders/subscriptionFeatureRegistrations&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;resourceProviderName&#39;), &#39;/&#39;, parameters(&#39;featureName&#39;))]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Features/featureProviders/subscriptionFeatureRegistrations/state&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Registered&quot;</span>
+          },
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;featureName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;featureName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceProviderName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceProviderName&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;FeatureName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceProviderName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Features/featureProviders/subscriptionFeatureRegistrations&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;featureName&quot;</span>: <span class="s">&quot;[parameters(&#39;featureName&#39;)]&quot;</span>,
+                      <span class="y">&quot;state&quot;</span>: <span class="s">&quot;Registered&quot;</span>,
+                      <span class="y">&quot;providerNamespace&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceProviderName&#39;)]&quot;</span>
+                    },
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;resourceProviderName&#39;), &#39;/&#39;, parameters(&#39;featureName&#39;))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-07-01&quot;</span>
+                  }
+                ],
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>
+              }
+            },
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;West Central US&quot;</span>
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.1&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e624c84f-2923-4437-9fd9-4115c6da3888&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;e624c84f-2923-4437-9fd9-4115c6da3888&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>e624c84f-2923-4437-9fd9-4115c6da3888.bylaw.ps1 &middot; 42 lines</span></div><pre><code># Converted from subscriptionFeatureRegistration-DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;e624c84f-2923-4437-9fd9-4115c6da3888&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure subscriptions to set up preview features&#39;</span>
+        Description   = <span class="s">&#39;This policy evaluates existing subscription&#39;&#39;s preview features. Subscriptions can be remediated to register to a new preview feature. New subscriptions will not be automatically registered.&#39;</span>
+        Version       = <span class="s">&#39;1.0.1&#39;</span>
+        Category      = <span class="s">&#39;General&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.1&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> FeatureName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Feature Name&#39;</span>
+        Description = <span class="s">&#39;An example is AzureSQLDatabaseBlockGeoRedundantBackupStorage&#39;</span>
+    }
+    <span class="k">Parameter</span> ResourceProviderName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Resource Provider Name&#39;</span>
+        Description = <span class="s">&#39;An example is Microsoft.Sql&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Features/featureProviders/subscriptionFeatureRegistrations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;resourceProviderName&#39;&#39;), &#39;&#39;/&#39;&#39;, parameters(&#39;&#39;featureName&#39;&#39;))]&#39;</span>) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;state is Registered&#39;</span> {
+            <span class="k">Field</span> state | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Registered&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/e624c84f-2923-4437-9fd9-4115c6da3888.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;West Central US&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                featureName          = (<span class="k">Param</span> FeatureName)
+                resourceProviderName = (<span class="k">Param</span> ResourceProviderName)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/e624c84f-2923-4437-9fd9-4115c6da3888.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/General/subscriptionFeatureRegistration-DINE.json">built-in-policies/policyDefinitions/General/subscriptionFeatureRegistration-DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

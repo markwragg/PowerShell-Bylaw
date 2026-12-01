@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Configure Azure Defender for SQL agents on virtual machines · Bylaw conversion gallery</title>
+<meta name="description" content="Configure virtual machines to automatically install the Azure Defender for SQL agents where the Azure Monitor Agent is installed. Security Center collects events from the agents and uses them to provide security alerts and tailored hardening tasks (recommendations). Creates a resource group and Log ">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Configure Azure Defender for SQL agents on virtual machines</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Configure virtual machines to automatically install the Azure Defender for SQL agents where the Azure Monitor Agent is installed. Security Center collects events from the agents and uses them to provide security alerts and tailored hardening tasks (recommendations). Creates a resource group and Log Analytics workspace in the same region as the machine. This policy only applies to VMs in a few regions.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AzureDefenderForSql.json &middot; 78 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Configure Azure Defender for SQL agents on virtual machines&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure virtual machines to automatically install the Azure Defender for SQL agents where the Azure Monitor Agent is installed. Security Center collects events from the agents and uses them to provide security alerts and tailored hardening tasks (recommendations). Creates a resource group and Log Analytics workspace in the same region as the machine. This policy only applies to VMs in a few regions.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable collection of SQL queries for security research&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the collection of SQL queries for security research.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the initiative.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2ada9901-073c-444a-9a9a-91865174f0aa&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ASC_DeployAzureDefenderForSqlAdvancedThreatProtectionWindowsAgent&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCollectionOfSqlQueriesForSecurityResearch&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;azureDefenderForSqlExtensionTypeToInstall&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;AdvancedThreatProtection.Windows&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2ada9901-073c-444a-9a9a-91865174f0aa&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ASC_DeployAzureDefenderForSqlVulnerabilityAssessmentWindowsAgent&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCollectionOfSqlQueriesForSecurityResearch&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;azureDefenderForSqlExtensionTypeToInstall&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;VulnerabilityAssessment.Windows&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/39a366e6-fdde-4f41-bbf8-3757f46d1611&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;39a366e6-fdde-4f41-bbf8-3757f46d1611&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>39a366e6-fdde-4f41-bbf8-3757f46d1611.bylaw.ps1 &middot; 51 lines</span></div><pre><code># Converted from AzureDefenderForSql.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;39a366e6-fdde-4f41-bbf8-3757f46d1611&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Configure Azure Defender for SQL agents on virtual machines&#39;</span>
+        Description   = <span class="s">&#39;Configure virtual machines to automatically install the Azure Defender for SQL agents where the Azure Monitor Agent is installed. Security Center collects events from the agents and uses them to provide security alerts and tailored hardening tasks (recommendations). Creates a resource group and Log Analytics workspace in the same region as the machine. This policy only applies to VMs in a few regions.&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> EnableCollectionOfSqlQueriesForSecurityResearch @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $true
+        DisplayName   = <span class="s">&#39;Enable collection of SQL queries for security research&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the collection of SQL queries for security research.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the initiative.&#39;</span>
+    }
+
+    $aSCDeployAzureDefenderForSqlAdvancedThreatProtectionWindowsAgent = @{
+        Id          = <span class="s">&#39;2ada9901-073c-444a-9a9a-91865174f0aa&#39;</span>
+        ReferenceId = <span class="s">&#39;ASC_DeployAzureDefenderForSqlAdvancedThreatProtectionWindowsAgent&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            enableCollectionOfSqlQueriesForSecurityResearch = (<span class="k">Param</span> EnableCollectionOfSqlQueriesForSecurityResearch)
+            azureDefenderForSqlExtensionTypeToInstall       = <span class="s">&#39;AdvancedThreatProtection.Windows&#39;</span>
+            effect                                          = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @aSCDeployAzureDefenderForSqlAdvancedThreatProtectionWindowsAgent
+
+    $aSCDeployAzureDefenderForSqlVulnerabilityAssessmentWindowsAgent = @{
+        Id          = <span class="s">&#39;2ada9901-073c-444a-9a9a-91865174f0aa&#39;</span>
+        ReferenceId = <span class="s">&#39;ASC_DeployAzureDefenderForSqlVulnerabilityAssessmentWindowsAgent&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            enableCollectionOfSqlQueriesForSecurityResearch = (<span class="k">Param</span> EnableCollectionOfSqlQueriesForSecurityResearch)
+            azureDefenderForSqlExtensionTypeToInstall       = <span class="s">&#39;VulnerabilityAssessment.Windows&#39;</span>
+            effect                                          = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @aSCDeployAzureDefenderForSqlVulnerabilityAssessmentWindowsAgent
+}</code></pre></div>
+</div>
+<h2>Members (2)</h2><ul class="members">
+<li><a href="../../builtin/2ada9901-073c-444a-9a9a-91865174f0aa/">[Preview]: Configure Azure Defender for SQL agent on virtual machine</a></li>
+<li><a href="../../builtin/2ada9901-073c-444a-9a9a-91865174f0aa/">[Preview]: Configure Azure Defender for SQL agent on virtual machine</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Monitoring/AzureDefenderForSql.json">built-in-policies/policySetDefinitions/Monitoring/AzureDefenderForSql.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

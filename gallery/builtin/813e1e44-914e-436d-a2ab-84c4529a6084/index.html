@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Assign System Assigned identity to SQL Virtual Machines · Bylaw conversion gallery</title>
+<meta name="description" content="Assign System Assigned identity at scale to Windows SQL virtual machines.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Assign System Assigned identity to SQL Virtual Machines</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Assign System Assigned identity at scale to Windows SQL virtual machines.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>MDC_DfSQL_AssignSAI_VM_DINE.json &middot; 197 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Assign System Assigned identity to SQL Virtual Machines&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Assign System Assigned identity at scale to Windows SQL virtual machines.&quot;</span>,
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Policy Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The effect determines what happens when the policy rule is evaluated to match.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.SqlVirtualMachine/SqlVirtualMachines&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[last(split(field(&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;), &#39;/&#39;))]&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&quot;</span>,
+                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;Linux*&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;identity.type&quot;</span>,
+                <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;SystemAssigned&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/f1a07417-d97a-45cb-824c-7a7467783830&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[last(split(field(&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;), &#39;/&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;vmResourceGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceGroup().name]&quot;</span>
+                },
+                <span class="y">&quot;resourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.1&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;vmResourceGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;deployGetResourceProperties&quot;</span>: <span class="s">&quot;[concat(&#39;deployGetResourceProperties-&#39;, uniqueString(deployment().name))]&quot;</span>,
+                  <span class="y">&quot;deployAssignSystemAssignedName&quot;</span>: <span class="s">&quot;[concat(&#39;deployAssignSystemAssigned-&#39;, uniqueString(deployment().name))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-09-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;deployGetResourceProperties&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;resources&quot;</span>: [],
+                        <span class="y">&quot;outputs&quot;</span>: {
+                          <span class="y">&quot;resource&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[reference(parameters(&#39;resourceId&#39;), &#39;2019-07-01&#39;, &#39;Full&#39;)]&quot;</span>
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-09-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(variables(&#39;deployAssignSystemAssignedName&#39;))]&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;vmResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[variables(&#39;deployGetResourceProperties&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;vmName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vmName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;location&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;identityType&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(contains(reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value, &#39;identity&#39;), reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value.identity.type, &#39;&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;userAssignedIdentities&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(and(contains(reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value, &#39;identity&#39;), contains(reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value.identity, &#39;userAssignedIdentities&#39;)), reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value.identity.userAssignedIdentities, createObject())]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;vmName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;location&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;identityType&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;userAssignedIdentities&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;variables&quot;</span>: {
+                          <span class="y">&quot;identityTypeValue&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;identityType&#39;), &#39;UserAssigned&#39;), &#39;SystemAssigned,UserAssigned&#39;, &#39;SystemAssigned&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[contains(variables(&#39;identityTypeValue&#39;), &#39;UserAssigned&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2023-03-01&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;vmName&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;identity&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;identityTypeValue&#39;)]&quot;</span>,
+                              <span class="y">&quot;userAssignedIdentities&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedIdentities&#39;)]&quot;</span>
+                            }
+                          },
+                          {
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[not(contains(variables(&#39;identityTypeValue&#39;), &#39;UserAssigned&#39;))]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2023-03-01&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;vmName&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;identity&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;identityTypeValue&#39;)]&quot;</span>
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/813e1e44-914e-436d-a2ab-84c4529a6084&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;813e1e44-914e-436d-a2ab-84c4529a6084&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>813e1e44-914e-436d-a2ab-84c4529a6084.bylaw.ps1 &middot; 36 lines</span></div><pre><code># Converted from MDC_DfSQL_AssignSAI_VM_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;813e1e44-914e-436d-a2ab-84c4529a6084&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Assign System Assigned identity to SQL Virtual Machines&#39;</span>
+        Description   = <span class="s">&#39;Assign System Assigned identity at scale to Windows SQL virtual machines.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Policy Effect&#39;</span>
+        Description   = <span class="s">&#39;The effect determines what happens when the policy rule is evaluated to match.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Virtual Machine Contributor&#39;</span>, <span class="s">&#39;Managed Identity Operator&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[last(split(field(&#39;&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;&#39;), &#39;&#39;/&#39;&#39;))]&#39;</span>) <span class="p">-EvaluationDelay</span> AfterProvisioning <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;storageProfile.osDisk.osType and identity.type are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> storageProfile.osDisk.osType | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Linux*&#39;</span>
+                <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;SystemAssigned&#39;</span>
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/813e1e44-914e-436d-a2ab-84c4529a6084.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                location        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                vmName          = (<span class="k">Arm</span> <span class="s">&#39;[last(split(field(&#39;&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;&#39;), &#39;&#39;/&#39;&#39;))]&#39;</span>)
+                vmResourceGroup = (<span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span>)
+                resourceId      = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/813e1e44-914e-436d-a2ab-84c4529a6084.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/MDC_DfSQL_AssignSAI_VM_DINE.json">built-in-policies/policyDefinitions/Security Center/MDC_DfSQL_AssignSAI_VM_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Data Residency for Replication across Azure Services · Bylaw conversion gallery</title>
+<meta name="description" content="Help restrict replication, replicated backups, and data processing to approved locations and security boundaries across supported Azure services.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Data Residency for Replication across Azure Services</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.2.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Help restrict replication, replicated backups, and data processing to approved locations and security boundaries across supported Azure services.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>DataResidencyReplication.json &middot; 251 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Data Residency for Replication across Azure Services&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Help restrict replication, replicated backups, and data processing to approved locations and security boundaries across supported Azure services.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Sovereignty&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect_deny&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Deny&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Deny or Audit effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;effect_audit&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Audit&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that only support Audit effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;effect_auditIfNotExists&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-AuditIfNotExists&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support AuditIfNotExists effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;listOfAllowedLocations&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed replication locations&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of Azure regions where replicated data and service data processing are allowed.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedReplicationLocationsCosmosDB&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0473574d-2d43-4217-aefe-941fcdf7e684&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;policyEffect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfAllowedLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedDefaultSecondaryLocationSqlDatabase&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4778c705-6ec3-4a0e-86bb-01b7da8a5bf4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedDefaultSecondaryLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedGeoReplicationLocationsServiceBus&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9bf20ff2-0f28-47ea-ab41-0d070cf1d73b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedGeoReplicationLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedGeoReplicationLocationsEventHubs&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/28db9b68-6637-453e-afc5-1dbb3b16df1b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedGeoReplicationLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedReplicaLocationsAPIManagement&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a2713d30-18dc-48a3-8e2f-0966c2133989&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedReplicaLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedDefaultSecondaryLocationSqlManagedInstanceDatabase&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/25ff226b-1747-454d-8ae2-0c11e0935753&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedDefaultSecondaryLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedReplicaLocationsIoTDps&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/92af37fe-f8ff-4ebd-883d-2f80cd765f8f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedReplicaLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedSecondaryLocationsIoTHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/93fc07ef-f4b9-418a-9190-6e2628e72856&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedSecondaryLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedReplicaLocationsManagedHsm&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0eb02880-8961-46b2-a106-107bb2058f00&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedReplicaLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedReplicaLocationsAMLRegistry&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c58f681b-52c4-4935-820b-e2ced188a98c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedReplicaLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedFailoverGroupPartnerLocationsSqlManagedDatabase&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/99645d66-5f63-4f02-b947-46de4e9a040e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfAllowedLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedReplicaLocationsLogAnalyticsWorkspace&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1ab7fa8d-5574-4983-97ed-2a184ca9526e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedReplicaLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedReplicaLocationsNetAppVolume&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9860282b-3c80-4538-8bd7-dbc8cf012c6e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedReplicaLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedPartnerLocationsSqlFailoverGroup&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e4bff06e-8af8-455b-8bec-58515205f65b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedPartnerLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.2.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/35877bcb-9bd2-49fc-8a00-4614b3a0e73a&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;35877bcb-9bd2-49fc-8a00-4614b3a0e73a&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>35877bcb-9bd2-49fc-8a00-4614b3a0e73a.bylaw.ps1 &middot; 191 lines</span></div><pre><code># Converted from DataResidencyReplication.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;35877bcb-9bd2-49fc-8a00-4614b3a0e73a&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Data Residency for Replication across Azure Services&#39;</span>
+        Description   = <span class="s">&#39;Help restrict replication, replicated backups, and data processing to approved locations and security boundaries across supported Azure services.&#39;</span>
+        Version       = <span class="s">&#39;1.2.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Sovereignty&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.2.0-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect_deny @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Deny&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Deny or Audit effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_audit @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Audit&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that only support Audit effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_auditIfNotExists @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-AuditIfNotExists&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support AuditIfNotExists effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> ListOfAllowedLocations @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Allowed replication locations&#39;</span>
+        Description = <span class="s">&#39;The list of Azure regions where replicated data and service data processing are allowed.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+
+    $allowedReplicationLocationsCosmosDB = @{
+        Id          = <span class="s">&#39;0473574d-2d43-4217-aefe-941fcdf7e684&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedReplicationLocationsCosmosDB&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            policyEffect           = (<span class="k">Param</span> Effect_deny)
+            listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedReplicationLocationsCosmosDB
+
+    $allowedDefaultSecondaryLocationSqlDatabase = @{
+        Id          = <span class="s">&#39;4778c705-6ec3-4a0e-86bb-01b7da8a5bf4&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedDefaultSecondaryLocationSqlDatabase&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                           = (<span class="k">Param</span> Effect_audit)
+            allowedDefaultSecondaryLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedDefaultSecondaryLocationSqlDatabase
+
+    $allowedGeoReplicationLocationsServiceBus = @{
+        Id          = <span class="s">&#39;9bf20ff2-0f28-47ea-ab41-0d070cf1d73b&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedGeoReplicationLocationsServiceBus&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> Effect_audit)
+            allowedGeoReplicationLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedGeoReplicationLocationsServiceBus
+
+    $allowedGeoReplicationLocationsEventHubs = @{
+        Id          = <span class="s">&#39;28db9b68-6637-453e-afc5-1dbb3b16df1b&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedGeoReplicationLocationsEventHubs&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> Effect_audit)
+            allowedGeoReplicationLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedGeoReplicationLocationsEventHubs
+
+    $allowedReplicaLocationsAPIManagement = @{
+        Id          = <span class="s">&#39;a2713d30-18dc-48a3-8e2f-0966c2133989&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedReplicaLocationsAPIManagement&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                  = (<span class="k">Param</span> Effect_audit)
+            allowedReplicaLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedReplicaLocationsAPIManagement
+
+    $allowedDefaultSecondaryLocationSqlManagedInstanceDatabase = @{
+        Id          = <span class="s">&#39;25ff226b-1747-454d-8ae2-0c11e0935753&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedDefaultSecondaryLocationSqlManagedInstanceDatabase&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                           = (<span class="k">Param</span> Effect_audit)
+            allowedDefaultSecondaryLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedDefaultSecondaryLocationSqlManagedInstanceDatabase
+
+    $allowedReplicaLocationsIoTDps = @{
+        Id          = <span class="s">&#39;92af37fe-f8ff-4ebd-883d-2f80cd765f8f&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedReplicaLocationsIoTDps&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                  = (<span class="k">Param</span> Effect_audit)
+            allowedReplicaLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedReplicaLocationsIoTDps
+
+    $allowedSecondaryLocationsIoTHub = @{
+        Id          = <span class="s">&#39;93fc07ef-f4b9-418a-9190-6e2628e72856&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedSecondaryLocationsIoTHub&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                    = (<span class="k">Param</span> Effect_audit)
+            allowedSecondaryLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedSecondaryLocationsIoTHub
+
+    $allowedReplicaLocationsManagedHsm = @{
+        Id          = <span class="s">&#39;0eb02880-8961-46b2-a106-107bb2058f00&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedReplicaLocationsManagedHsm&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                  = (<span class="k">Param</span> Effect_audit)
+            allowedReplicaLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedReplicaLocationsManagedHsm
+
+    $allowedReplicaLocationsAMLRegistry = @{
+        Id          = <span class="s">&#39;c58f681b-52c4-4935-820b-e2ced188a98c&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedReplicaLocationsAMLRegistry&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                  = (<span class="k">Param</span> Effect_audit)
+            allowedReplicaLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedReplicaLocationsAMLRegistry
+
+    $allowedFailoverGroupPartnerLocationsSqlManagedDatabase = @{
+        Id          = <span class="s">&#39;99645d66-5f63-4f02-b947-46de4e9a040e&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedFailoverGroupPartnerLocationsSqlManagedDatabase&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                 = (<span class="k">Param</span> Effect_auditIfNotExists)
+            listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedFailoverGroupPartnerLocationsSqlManagedDatabase
+
+    $allowedReplicaLocationsLogAnalyticsWorkspace = @{
+        Id          = <span class="s">&#39;1ab7fa8d-5574-4983-97ed-2a184ca9526e&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedReplicaLocationsLogAnalyticsWorkspace&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                  = (<span class="k">Param</span> Effect_audit)
+            allowedReplicaLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedReplicaLocationsLogAnalyticsWorkspace
+
+    $allowedReplicaLocationsNetAppVolume = @{
+        Id          = <span class="s">&#39;9860282b-3c80-4538-8bd7-dbc8cf012c6e&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedReplicaLocationsNetAppVolume&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                  = (<span class="k">Param</span> Effect_audit)
+            allowedReplicaLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedReplicaLocationsNetAppVolume
+
+    $allowedPartnerLocationsSqlFailoverGroup = @{
+        Id          = <span class="s">&#39;e4bff06e-8af8-455b-8bec-58515205f65b&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedPartnerLocationsSqlFailoverGroup&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                  = (<span class="k">Param</span> Effect_audit)
+            allowedPartnerLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedPartnerLocationsSqlFailoverGroup
+}</code></pre></div>
+</div>
+<h2>Members (14)</h2><ul class="members">
+<li><a href="../../builtin/0473574d-2d43-4217-aefe-941fcdf7e684/">Azure Cosmos DB allowed locations</a></li>
+<li><a href="../../builtin/4778c705-6ec3-4a0e-86bb-01b7da8a5bf4/">[Preview]: Azure SQL databases with a default secondary location should use an allowed location</a></li>
+<li><a href="../../builtin/9bf20ff2-0f28-47ea-ab41-0d070cf1d73b/">[Preview]: Azure Service Bus geo-replication locations should use allowed regions</a></li>
+<li><a href="../../builtin/28db9b68-6637-453e-afc5-1dbb3b16df1b/">[Preview]: Azure Event Hubs geo-replication locations should use allowed regions</a></li>
+<li><a href="../../builtin/a2713d30-18dc-48a3-8e2f-0966c2133989/">[Preview]: Azure API Management additional gateway locations should use allowed locations</a></li>
+<li><a href="../../builtin/25ff226b-1747-454d-8ae2-0c11e0935753/">[Preview]: Azure SQL Managed Instance databases with a default secondary location should use an allowed location</a></li>
+<li><a href="../../builtin/92af37fe-f8ff-4ebd-883d-2f80cd765f8f/">[Preview]: IoT Hub Device Provisioning Service linked IoT Hub locations should use allowed locations</a></li>
+<li><a href="../../builtin/93fc07ef-f4b9-418a-9190-6e2628e72856/">[Preview]: Azure IoT Hub disaster recovery secondary locations should use allowed locations</a></li>
+<li><a href="../../builtin/0eb02880-8961-46b2-a106-107bb2058f00/">[Preview]: Azure Key Vault Managed HSM extended regions should use allowed locations</a></li>
+<li><a href="../../builtin/c58f681b-52c4-4935-820b-e2ced188a98c/">[Preview]: Azure Machine Learning registry replica locations should use allowed locations</a></li>
+<li><a href="../../builtin/99645d66-5f63-4f02-b947-46de4e9a040e/">[Preview]: SQL Managed Instance databases should use failover groups with partner regions in allowed locations</a></li>
+<li><a href="../../builtin/1ab7fa8d-5574-4983-97ed-2a184ca9526e/">[Preview]: Log Analytics workspace replicas should use allowed locations</a></li>
+<li><a href="../../builtin/9860282b-3c80-4538-8bd7-dbc8cf012c6e/">[Preview]: Azure NetApp Files volumes should replicate only with volumes in allowed locations</a></li>
+<li><a href="../../builtin/e4bff06e-8af8-455b-8bec-58515205f65b/">[Preview]: Azure SQL Database failover groups should use allowed partner locations</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Sovereignty/DataResidencyReplication.json">built-in-policies/policySetDefinitions/Sovereignty/DataResidencyReplication.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

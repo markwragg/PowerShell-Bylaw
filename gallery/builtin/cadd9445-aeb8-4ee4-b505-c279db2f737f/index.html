@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure AKS clusters to automatically join the specified Azure Kubernetes Fleet Manager · Bylaw conversion gallery</title>
+<meta name="description" content="Detect and ensure that AKS clusters join a given Azure Kubernetes Fleet Manager. Optionally, select a look-up tag to specify what fleet update group to join. To learn more, visit https://aka.ms/kubernetes-fleet/policy">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure AKS clusters to automatically join the specified Azure Kubernetes Fleet Manager</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Detect and ensure that AKS clusters join a given Azure Kubernetes Fleet Manager. Optionally, select a look-up tag to specify what fleet update group to join. To learn more, visit https://aka.ms/kubernetes-fleet/policy</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AKS_Autojoin_Fleet_Manager_DINE.json &middot; 199 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure AKS clusters to automatically join the specified Azure Kubernetes Fleet Manager&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Detect and ensure that AKS clusters join a given Azure Kubernetes Fleet Manager. Optionally, select a look-up tag to specify what fleet update group to join. To learn more, visit https://aka.ms/kubernetes-fleet/policy&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        }
+      },
+      <span class="y">&quot;fleet-subscription-id&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Kubernetes Fleet Manager subscription ID.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Fleet Subscription ID&quot;</span>
+        }
+      },
+      <span class="y">&quot;fleet-resource-group&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Kubernetes Fleet Manager resource group.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Fleet resource group&quot;</span>
+        }
+      },
+      <span class="y">&quot;fleet-name&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Kubernetes Fleet Manager name that the clusters will join.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Fleet name&quot;</span>
+        }
+      },
+      <span class="y">&quot;fleet-group-tag&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Optional. The tag on the AKS cluster whose value will be resolved and used as the fleet member group name at join time. A valid fleet member group name must: 1. be an empty string; or 2. contain 1 to 50 lowercase alphanumeric characters or &#39;-&#39;, and start and end with an alphanumeric character.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;UpdateRun group tag&quot;</span>
+        }
+      },
+      <span class="y">&quot;skip-cluster-tag&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Optional. The resource tag to put on any AKS cluster in scope you intend to skip from being evaluated by this policy. The tag value must be set to &#39;true&#39;.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Skip cluster tag&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;identity.type&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: [
+              <span class="s">&quot;UserAssigned&quot;</span>,
+              <span class="s">&quot;SystemAssigned&quot;</span>
+            ]
+          },
+          {
+            <span class="y">&quot;not&quot;</span>: {
+              <span class="y">&quot;allOf&quot;</span>: [
+                {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceGroup().name]&quot;</span>,
+                  <span class="y">&quot;like&quot;</span>: <span class="s">&quot;FL_*&quot;</span>
+                },
+                {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                  <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;hub&quot;</span>
+                }
+              ]
+            }
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;skip-cluster-tag&#39;), &#39;]&#39;)]&quot;</span>,
+            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;true&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/fleetMemberships&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;default&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/63bb64ad-9799-4770-b5c3-24ed299a07bf&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/ed7f3fbd-7b88-4dd4-9017-9adb7ce333f8&quot;</span>
+          ],
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;resourceGroup&quot;</span>,
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;member-name&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;fleet-name&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;fleet-resource-group&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;fleet-subscription-id&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;cluster-resource-id&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;cluster-name&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;fleet-group&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(take(parameters(&#39;cluster-name&#39;), 39), &#39;-join-fleet-&#39;, uniqueString(parameters(&#39;fleet-subscription-id&#39;), parameters(&#39;fleet-resource-group&#39;), parameters(&#39;fleet-name&#39;), parameters(&#39;cluster-resource-id&#39;)))]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-09-01&quot;</span>,
+                    <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[parameters(&#39;fleet-subscription-id&#39;)]&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;fleet-resource-group&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/fleets/members&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2024-04-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;fleet-name&#39;), &#39;/&#39;, parameters(&#39;member-name&#39;))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;clusterResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;cluster-resource-id&#39;)]&quot;</span>,
+                              <span class="y">&quot;group&quot;</span>: <span class="s">&quot;[parameters(&#39;fleet-group&#39;)]&quot;</span>
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;member-name&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(take(field(&#39;name&#39;), 36), &#39;-&#39;, uniqueString(field(&#39;id&#39;)))]&quot;</span>
+                },
+                <span class="y">&quot;fleet-name&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;fleet-name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;fleet-resource-group&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;fleet-resource-group&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;fleet-subscription-id&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;fleet-subscription-id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;cluster-resource-id&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;cluster-name&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;fleet-group&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(concat(&#39;tags[&#39;, parameters(&#39;fleet-group-tag&#39;), &#39;]&#39;))]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cadd9445-aeb8-4ee4-b505-c279db2f737f&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;cadd9445-aeb8-4ee4-b505-c279db2f737f&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>cadd9445-aeb8-4ee4-b505-c279db2f737f.bylaw.ps1 &middot; 78 lines</span></div><pre><code># Converted from AKS_Autojoin_Fleet_Manager_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;cadd9445-aeb8-4ee4-b505-c279db2f737f&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure AKS clusters to automatically join the specified Azure Kubernetes Fleet Manager&#39;</span>
+        Description   = <span class="s">&#39;Detect and ensure that AKS clusters join a given Azure Kubernetes Fleet Manager. Optionally, select a look-up tag to specify what fleet update group to join. To learn more, visit https://aka.ms/kubernetes-fleet/policy&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> Fleet_subscription_id @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Fleet Subscription ID&#39;</span>
+        Description = <span class="s">&#39;The Kubernetes Fleet Manager subscription ID.&#39;</span>
+        JsonName    = <span class="s">&#39;fleet-subscription-id&#39;</span>
+    }
+    <span class="k">Parameter</span> Fleet_resource_group @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Fleet resource group&#39;</span>
+        Description = <span class="s">&#39;The Kubernetes Fleet Manager resource group.&#39;</span>
+        JsonName    = <span class="s">&#39;fleet-resource-group&#39;</span>
+    }
+    <span class="k">Parameter</span> Fleet_name @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Fleet name&#39;</span>
+        Description = <span class="s">&#39;The Kubernetes Fleet Manager name that the clusters will join.&#39;</span>
+        JsonName    = <span class="s">&#39;fleet-name&#39;</span>
+    }
+    <span class="k">Parameter</span> Fleet_group_tag @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;UpdateRun group tag&#39;</span>
+        Description = <span class="s">&#39;Optional. The tag on the AKS cluster whose value will be resolved and used as the fleet member group name at join time. A valid fleet member group name must: 1. be an empty string; or 2. contain 1 to 50 lowercase alphanumeric characters or &#39;&#39;-&#39;&#39;, and start and end with an alphanumeric character.&#39;</span>
+        JsonName    = <span class="s">&#39;fleet-group-tag&#39;</span>
+    }
+    <span class="k">Parameter</span> Skip_cluster_tag @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Skip cluster tag&#39;</span>
+        Description = <span class="s">&#39;Optional. The resource tag to put on any AKS cluster in scope you intend to skip from being evaluated by this policy. The tag value must be set to &#39;&#39;true&#39;&#39;.&#39;</span>
+        JsonName    = <span class="s">&#39;skip-cluster-tag&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;UserAssigned&#39;</span>, <span class="s">&#39;SystemAssigned&#39;</span>)
+            <span class="k">AnyOf</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;FL_*&#39;</span>
+                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;hub&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;tag (Param Skip_cluster_tag) is true&#39;</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> Skip_cluster_tag) | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.ContainerService/fleetMemberships&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Azure Kubernetes Fleet Manager Contributor Role&#39;</span>, <span class="s">&#39;Azure Kubernetes Service Contributor Role&#39;</span> <span class="p">-Name</span> <span class="s">&#39;default&#39;</span> <span class="p">-ExistenceScope</span> ResourceGroup <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/cadd9445-aeb8-4ee4-b505-c279db2f737f.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                <span class="s">&#39;member-name&#39;</span>           = (<span class="k">Arm</span> <span class="s">&#39;[concat(take(field(&#39;&#39;name&#39;&#39;), 36), &#39;&#39;-&#39;&#39;, uniqueString(field(&#39;&#39;id&#39;&#39;)))]&#39;</span>)
+                <span class="s">&#39;fleet-name&#39;</span>            = (<span class="k">Param</span> Fleet_name)
+                <span class="s">&#39;fleet-resource-group&#39;</span>  = (<span class="k">Param</span> Fleet_resource_group)
+                <span class="s">&#39;fleet-subscription-id&#39;</span> = (<span class="k">Param</span> Fleet_subscription_id)
+                <span class="s">&#39;cluster-resource-id&#39;</span>   = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;id&#39;&#39;)]&#39;</span>)
+                <span class="s">&#39;cluster-name&#39;</span>          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                <span class="s">&#39;fleet-group&#39;</span>           = (<span class="k">Arm</span> <span class="s">&#39;[field(concat(&#39;&#39;tags[&#39;&#39;, parameters(&#39;&#39;fleet-group-tag&#39;&#39;), &#39;&#39;]&#39;&#39;))]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/cadd9445-aeb8-4ee4-b505-c279db2f737f.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/AKS_Autojoin_Fleet_Manager_DINE.json">built-in-policies/policyDefinitions/Kubernetes/AKS_Autojoin_Fleet_Manager_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Arc-enabled Servers with SQL Server extension installed to enable or disable SQL best practices assessment. · Bylaw conversion gallery</title>
+<meta name="description" content="Enable or disable SQL best practices assessment on the SQL server instances on your Arc-enabled servers to evaluate best practices. Learn more at https://aka.ms/azureArcBestPracticesAssessment.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sql-server/">SQL Server</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure Arc-enabled Servers with SQL Server extension installed to enable or disable SQL best practices assessment.</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span></p>
+<div class="description"><p>Enable or disable SQL best practices assessment on the SQL server instances on your Arc-enabled servers to evaluate best practices. Learn more at https://aka.ms/azureArcBestPracticesAssessment.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ArcEnabledSQLServer_EnableBestPracticesAssessment.json &middot; 381 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Arc-enabled Servers with SQL Server extension installed to enable or disable SQL best practices assessment.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable SQL best practices assessment on the SQL server instances on your Arc-enabled servers to evaluate best practices. Learn more at https://aka.ms/azureArcBestPracticesAssessment.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;SQL Server&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;laWorkspaceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the LA workspace that needs to be linked to collect the results of the assessment.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>
+        }
+      },
+      <span class="y">&quot;laWorkspaceLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location of the Log Analytics workspace. E.g eastus, westus.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      },
+      <span class="y">&quot;isEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enablement&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Should be true to enable the assessment for the selected scope, false otherwise.&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;WindowsAgent.SqlServer&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if (empty(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;)), 0, length(intersection(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;), createObject(&#39;LicenseType&#39;, &#39;PAYG&#39;))))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if (empty(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;)), 0, length(intersection(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;), createObject(&#39;LicenseType&#39;, &#39;Paid&#39;))))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/749f88d5-cbae-40b8-bcfc-e573ddc772fa&quot;</span>
+          ],
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[field(&#39;fullName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if (empty(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;)), false(), contains(intersection(union(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;), createObject(&#39;AssessmentSettings&#39;, createObject(&#39;Enable&#39;, parameters(&#39;isEnabled&#39;)))), field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;)), &#39;AssessmentSettings&#39;)) ]&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;AfterProvisioningSuccess&quot;</span>,
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;laWorkspaceLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location of the LA workspace.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;extensionName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Resource name of the Arc server extension.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;laWorkspaceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Log Analytics workspace Resource ID.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;isEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Indicates the enablement/disablement of assessment.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;currentEpoch&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The current epoch.&quot;</span>
+                    },
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;[dateTimeToEpoch(utcNow())]&quot;</span>
+                  },
+                  <span class="y">&quot;vmLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location of the Arc server.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;agentName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the agent, i.e. WindowsAgent.SQLServer.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;existingSettings&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Existing settings on the extension.&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;functions&quot;</span>: [],
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;laWorkspaceRg&quot;</span>: <span class="s">&quot;[split(parameters(&#39;laWorkspaceId&#39;), &#39;/&#39;)[4]]&quot;</span>,
+                  <span class="y">&quot;laWorkspaceName&quot;</span>: <span class="s">&quot;[split(parameters(&#39;laWorkspaceId&#39;), &#39;/&#39;)[8]]&quot;</span>,
+                  <span class="y">&quot;arcServerName&quot;</span>: <span class="s">&quot;[split(parameters(&#39;extensionName&#39;), &#39;/&#39;)[0]]&quot;</span>,
+                  <span class="y">&quot;arcLaWorkspaceHash&quot;</span>: <span class="s">&quot;[uniqueString(toLower(parameters(&#39;extensionName&#39;)), toLower(parameters(&#39;laWorkspaceId&#39;)))]&quot;</span>,
+                  <span class="y">&quot;dataCollectionEndpointName&quot;</span>: <span class="s">&quot;[concat(&#39;sql-bpa-dce-&#39;, toLower(variables(&#39;arcServerName&#39;)), &#39;-&#39;, variables(&#39;arcLaWorkspaceHash&#39;))]&quot;</span>,
+                  <span class="y">&quot;dataCollectionEndpointResourceId&quot;</span>: <span class="s">&quot;[concat(resourceGroup().id,  &#39;/providers/Microsoft.Insights/dataCollectionEndpoints/&#39;, variables(&#39;dataCollectionEndpointName&#39;))]&quot;</span>,
+                  <span class="y">&quot;dataCollectionRuleName&quot;</span>: <span class="s">&quot;[concat(&#39;sql-bpa-dcr-&#39;, toLower(variables(&#39;arcServerName&#39;)), &#39;-&#39;,  variables(&#39;arcLaWorkspaceHash&#39;))]&quot;</span>,
+                  <span class="y">&quot;dataCollectionRuleResourceId&quot;</span>: <span class="s">&quot;[concat(resourceGroup().id,  &#39;/providers/Microsoft.Insights/dataCollectionRules/&#39;, variables(&#39;dataCollectionRuleName&#39;))]&quot;</span>,
+                  <span class="y">&quot;tableName&quot;</span>: <span class="s">&quot;SqlAssessment_CL&quot;</span>,
+                  <span class="y">&quot;customTableFullName&quot;</span>: <span class="s">&quot;[concat(variables(&#39;laWorkspaceName&#39;), &#39;/&#39;,  variables(&#39;tableName&#39;))]&quot;</span>,
+                  <span class="y">&quot;customTableName&quot;</span>: <span class="s">&quot;[concat(&#39;Custom-&#39;, variables(&#39;tableName&#39;))]&quot;</span>,
+                  <span class="y">&quot;filePattern&quot;</span>: <span class="s">&quot;C:\\Windows\\System32\\config\\systemprofile\\AppData\\Local\\Microsoft SQL Server Extension Agent\\Assessment\\*.csv&quot;</span>,
+                  <span class="y">&quot;vmExtensionPublisher&quot;</span>: <span class="s">&quot;Microsoft.AzureData&quot;</span>,
+                  <span class="y">&quot;assessmentSettings&quot;</span>: {
+                    <span class="y">&quot;AssessmentSettings&quot;</span>: {
+                      <span class="y">&quot;Enable&quot;</span>: <span class="s">&quot;[parameters(&#39;isEnabled&#39;)]&quot;</span>,
+                      <span class="y">&quot;RunImmediately&quot;</span>: <span class="l">false</span>,
+                      <span class="y">&quot;schedule&quot;</span>: {
+                        <span class="y">&quot;dayOfWeek&quot;</span>: <span class="s">&quot;Sunday&quot;</span>,
+                        <span class="y">&quot;Enable&quot;</span>: <span class="l">true</span>,
+                        <span class="y">&quot;monthlyOccurrence&quot;</span>: <span class="l">null</span>,
+                        <span class="y">&quot;StartDate&quot;</span>: <span class="l">null</span>,
+                        <span class="y">&quot;startTime&quot;</span>: <span class="s">&quot;[concat(&#39;00:&#39;, padLeft(mod(parameters(&#39;currentEpoch&#39;), 60), 2, &#39;0&#39;))]&quot;</span>,
+                        <span class="y">&quot;WeeklyInterval&quot;</span>: <span class="l">1</span>
+                      },
+                      <span class="y">&quot;WorkspaceResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;laWorkspaceId&#39;)]&quot;</span>,
+                      <span class="y">&quot;WorkspaceLocation&quot;</span>: <span class="s">&quot;[parameters(&#39;laWorkspaceLocation&#39;)]&quot;</span>,
+                      <span class="y">&quot;ResourceNamePrefix&quot;</span>: <span class="s">&quot;[variables(&#39;arcServerName&#39;)]&quot;</span>,
+                      <span class="y">&quot;settingsSaveTime&quot;</span>: <span class="s">&quot;[parameters(&#39;currentEpoch&#39;)]&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;LogAnalyticsWorkspaceTableCreation-&#39;, uniqueString(deployment().name))]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;isEnabled&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[subscription().subscriptionId]&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[variables(&#39;laWorkspaceRg&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;outer&quot;</span>
+                      },
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces/tables&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-10-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;customTableFullName&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;schema&quot;</span>: {
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;tableName&#39;)]&quot;</span>,
+                                <span class="y">&quot;columns&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;TimeGenerated&quot;</span>,
+                                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;DateTime&quot;</span>
+                                  },
+                                  {
+                                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;RawData&quot;</span>,
+                                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/dataCollectionEndpoints&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;dataCollectionEndpointName&#39;)]&quot;</span>,
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;isEnabled&#39;)]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;laWorkspaceLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;networkAcls&quot;</span>: {
+                        <span class="y">&quot;publicNetworkAccess&quot;</span>: <span class="s">&quot;Enabled&quot;</span>
+                      }
+                    },
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Resources/deployments/&#39;, concat(&#39;LogAnalyticsWorkspaceTableCreation-&#39;, uniqueString(deployment().name)))]&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/dataCollectionRules&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;dataCollectionRuleName&#39;)]&quot;</span>,
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;isEnabled&#39;)]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;laWorkspaceLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-09-01-preview&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Insights/dataCollectionEndpoints/&#39;, variables(&#39;dataCollectionEndpointName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;dataCollectionEndpointId&quot;</span>: <span class="s">&quot;[variables(&#39;dataCollectionEndpointResourceId&#39;)]&quot;</span>,
+                      <span class="y">&quot;streamDeclarations&quot;</span>: {
+                        <span class="y">&quot;[variables(&#39;customTableName&#39;)]&quot;</span>: {
+                          <span class="y">&quot;columns&quot;</span>: [
+                            {
+                              <span class="y">&quot;name&quot;</span>: <span class="s">&quot;TimeGenerated&quot;</span>,
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;datetime&quot;</span>
+                            },
+                            {
+                              <span class="y">&quot;name&quot;</span>: <span class="s">&quot;RawData&quot;</span>,
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                            }
+                          ]
+                        }
+                      },
+                      <span class="y">&quot;dataSources&quot;</span>: {
+                        <span class="y">&quot;logFiles&quot;</span>: [
+                          {
+                            <span class="y">&quot;streams&quot;</span>: [
+                              <span class="s">&quot;[variables(&#39;customTableName&#39;)]&quot;</span>
+                            ],
+                            <span class="y">&quot;filePatterns&quot;</span>: [
+                              <span class="s">&quot;[variables(&#39;filePattern&#39;)]&quot;</span>
+                            ],
+                            <span class="y">&quot;format&quot;</span>: <span class="s">&quot;text&quot;</span>,
+                            <span class="y">&quot;settings&quot;</span>: {
+                              <span class="y">&quot;text&quot;</span>: {
+                                <span class="y">&quot;recordStartTimestampFormat&quot;</span>: <span class="s">&quot;ISO 8601&quot;</span>
+                              }
+                            },
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;customTableName&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      <span class="y">&quot;destinations&quot;</span>: {
+                        <span class="y">&quot;logAnalytics&quot;</span>: [
+                          {
+                            <span class="y">&quot;workspaceResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;laWorkspaceId&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;laWorkspaceName&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      <span class="y">&quot;dataFlows&quot;</span>: [
+                        {
+                          <span class="y">&quot;streams&quot;</span>: [
+                            <span class="s">&quot;[variables(&#39;customTableName&#39;)]&quot;</span>
+                          ],
+                          <span class="y">&quot;destinations&quot;</span>: [
+                            <span class="s">&quot;[variables(&#39;laWorkspaceName&#39;)]&quot;</span>
+                          ],
+                          <span class="y">&quot;transformKql&quot;</span>: <span class="s">&quot;source&quot;</span>,
+                          <span class="y">&quot;outputStream&quot;</span>: <span class="s">&quot;[variables(&#39;customTableName&#39;)]&quot;</span>
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>,
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;isEnabled&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-12-10-preview&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[format(&#39;{0}/AzureMonitorWindowsAgent&#39;, variables(&#39;arcServerName&#39;))]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;vmLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Insights/dataCollectionRules/&#39;, variables(&#39;dataCollectionRuleName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;Microsoft.Azure.Monitor&quot;</span>,
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;AzureMonitorWindowsAgent&quot;</span>,
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="l">true</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/dataCollectionRuleAssociations&quot;</span>,
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;isEnabled&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-09-01-preview&quot;</span>,
+                    <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;[format(&#39;Microsoft.HybridCompute/machines/{0}&#39;, variables(&#39;arcServerName&#39;))]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Insights/dataCollectionRules/&#39;, variables(&#39;dataCollectionRuleName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(variables(&#39;arcServerName&#39;), variables(&#39;arcLaWorkspaceHash&#39;), &#39;-linkage&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Association of data collection rule. Deleting this association will break the data collection for this Arc server.&quot;</span>,
+                      <span class="y">&quot;dataCollectionRuleId&quot;</span>: <span class="s">&quot;[variables(&#39;dataCollectionRuleResourceId&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;extensionName&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;vmLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-12-12&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionPublisher&#39;)]&quot;</span>,
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[parameters(&#39;agentName&#39;)]&quot;</span>,
+                      <span class="y">&quot;settings&quot;</span>: <span class="s">&quot;[union(parameters(&#39;existingSettings&#39;), variables(&#39;assessmentSettings&#39;))]&quot;</span>
+                    },
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.HybridCompute/machines/extensions&#39;, variables(&#39;arcServerName&#39;), &#39;AzureMonitorWindowsAgent&#39;)]&quot;</span>
+                    ]
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;laWorkspaceLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;laWorkspaceLocation&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;extensionName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;fullName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;laWorkspaceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;laWorkspaceId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vmLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;agentName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;existingSettings&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isEnabled&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.1&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f36de009-cacb-47b3-b936-9c4c9120d064&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f36de009-cacb-47b3-b936-9c4c9120d064&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f36de009-cacb-47b3-b936-9c4c9120d064.bylaw.ps1 &middot; 66 lines</span></div><pre><code># Converted from ArcEnabledSQLServer_EnableBestPracticesAssessment.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;f36de009-cacb-47b3-b936-9c4c9120d064&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure Arc-enabled Servers with SQL Server extension installed to enable or disable SQL best practices assessment.&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable SQL best practices assessment on the SQL server instances on your Arc-enabled servers to evaluate best practices. Learn more at https://aka.ms/azureArcBestPracticesAssessment.&#39;</span>
+        Version       = <span class="s">&#39;1.0.1&#39;</span>
+        Category      = <span class="s">&#39;SQL Server&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.1&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> LaWorkspaceId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace name&#39;</span>
+        Description = <span class="s">&#39;The name of the LA workspace that needs to be linked to collect the results of the assessment.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.OperationalInsights/workspaces&#39;</span> }
+    }
+    <span class="k">Parameter</span> LaWorkspaceLocation @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace location&#39;</span>
+        Description = <span class="s">&#39;The location of the Log Analytics workspace. E.g eastus, westus.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> IsEnabled @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        DisplayName = <span class="s">&#39;Enablement&#39;</span>
+        Description = <span class="s">&#39;Should be true to enable the assessment for the selected scope, false otherwise.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;WindowsAgent.SqlServer&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;settings is as required&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[if (empty(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;)), 0, length(intersection(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;), createObject(&#39;&#39;LicenseType&#39;&#39;, &#39;&#39;PAYG&#39;&#39;))))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">1</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;settings is as required&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[if (empty(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;)), 0, length(intersection(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;), createObject(&#39;&#39;LicenseType&#39;&#39;, &#39;&#39;Paid&#39;&#39;))))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">1</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Log Analytics Contributor&#39;</span>, <span class="s">&#39;Monitoring Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;fullName&#39;&#39;)]&#39;</span>) <span class="p">-EvaluationDelay</span> AfterProvisioningSuccess <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;settings is as required&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[if (empty(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;)), false(), contains(intersection(union(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;), createObject(&#39;&#39;AssessmentSettings&#39;&#39;, createObject(&#39;&#39;Enable&#39;&#39;, parameters(&#39;&#39;isEnabled&#39;&#39;)))), field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;)), &#39;&#39;AssessmentSettings&#39;&#39;)) ]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/f36de009-cacb-47b3-b936-9c4c9120d064.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                laWorkspaceLocation = (<span class="k">Param</span> LaWorkspaceLocation)
+                extensionName       = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;fullName&#39;&#39;)]&#39;</span>)
+                laWorkspaceId       = (<span class="k">Param</span> LaWorkspaceId)
+                vmLocation          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                agentName           = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                existingSettings    = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;)]&#39;</span>)
+                isEnabled           = (<span class="k">Param</span> IsEnabled)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/f36de009-cacb-47b3-b936-9c4c9120d064.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/SQL%20Server/ArcEnabledSQLServer_EnableBestPracticesAssessment.json">built-in-policies/policyDefinitions/SQL Server/ArcEnabledSQLServer_EnableBestPracticesAssessment.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

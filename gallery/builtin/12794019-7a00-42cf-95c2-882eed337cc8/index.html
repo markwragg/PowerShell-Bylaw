@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy prerequisites to enable Guest Configuration policies on virtual machines · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative adds a system-assigned managed identity and deploys the platform-appropriate Guest Configuration extension to virtual machines that are eligible to be monitored by Guest Configuration policies. This is a prerequisite for all Guest Configuration policies and must be assigned to the po">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy prerequisites to enable Guest Configuration policies on virtual machines</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This initiative adds a system-assigned managed identity and deploys the platform-appropriate Guest Configuration extension to virtual machines that are eligible to be monitored by Guest Configuration policies. This is a prerequisite for all Guest Configuration policies and must be assigned to the policy assignment scope before using any Guest Configuration policy. For more information on Guest Configuration, visit https://aka.ms/gcpol.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Prerequisites.json &middot; 39 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy prerequisites to enable Guest Configuration policies on virtual machines&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative adds a system-assigned managed identity and deploys the platform-appropriate Guest Configuration extension to virtual machines that are eligible to be monitored by Guest Configuration policies. This is a prerequisite for all Guest Configuration policies and must be assigned to the policy assignment scope before using any Guest Configuration policy. For more information on Guest Configuration, visit https://aka.ms/gcpol.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Guest Configuration&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3cf2ab00-13f1-4d0c-8971-2ac904541a7e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_AddSystemIdentityWhenNone&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/497dff13-db2a-4c0f-8603-28fa3b331ab6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_AddSystemIdentityWhenUser&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/385f5831-96d4-41db-9a3c-cd3af78aaae6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_DeployExtensionWindows&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/331e8ea8-378a-410f-a2e5-ae22f38bb0da&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_DeployExtensionLinux&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/12794019-7a00-42cf-95c2-882eed337cc8&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;12794019-7a00-42cf-95c2-882eed337cc8&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>12794019-7a00-42cf-95c2-882eed337cc8.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from Prerequisites.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;12794019-7a00-42cf-95c2-882eed337cc8&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy prerequisites to enable Guest Configuration policies on virtual machines&#39;</span>
+        Description   = <span class="s">&#39;This initiative adds a system-assigned managed identity and deploys the platform-appropriate Guest Configuration extension to virtual machines that are eligible to be monitored by Guest Configuration policies. This is a prerequisite for all Guest Configuration policies and must be assigned to the policy assignment scope before using any Guest Configuration policy. For more information on Guest Configuration, visit https://aka.ms/gcpol.&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    $prerequisiteAddSystemIdentityWhenNone = @{
+        Id          = <span class="s">&#39;3cf2ab00-13f1-4d0c-8971-2ac904541a7e&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_AddSystemIdentityWhenNone&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteAddSystemIdentityWhenNone
+
+    $prerequisiteAddSystemIdentityWhenUser = @{
+        Id          = <span class="s">&#39;497dff13-db2a-4c0f-8603-28fa3b331ab6&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_AddSystemIdentityWhenUser&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteAddSystemIdentityWhenUser
+
+    $prerequisiteDeployExtensionWindows = @{
+        Id          = <span class="s">&#39;385f5831-96d4-41db-9a3c-cd3af78aaae6&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_DeployExtensionWindows&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteDeployExtensionWindows
+
+    $prerequisiteDeployExtensionLinux = @{
+        Id          = <span class="s">&#39;331e8ea8-378a-410f-a2e5-ae22f38bb0da&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_DeployExtensionLinux&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteDeployExtensionLinux
+}</code></pre></div>
+</div>
+<h2>Members (4)</h2><ul class="members">
+<li><a href="../../builtin/3cf2ab00-13f1-4d0c-8971-2ac904541a7e/">Add system-assigned managed identity to enable Guest Configuration assignments on virtual machines with no identities</a></li>
+<li><a href="../../builtin/497dff13-db2a-4c0f-8603-28fa3b331ab6/">Add system-assigned managed identity to enable Guest Configuration assignments on VMs with a user-assigned identity</a></li>
+<li><a href="../../builtin/385f5831-96d4-41db-9a3c-cd3af78aaae6/">Deploy the Windows Guest Configuration extension to enable Guest Configuration assignments on Windows VMs</a></li>
+<li><a href="../../builtin/331e8ea8-378a-410f-a2e5-ae22f38bb0da/">Deploy the Linux Guest Configuration extension to enable Guest Configuration assignments on Linux VMs</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Guest%20Configuration/Prerequisites.json">built-in-policies/policySetDefinitions/Guest Configuration/Prerequisites.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

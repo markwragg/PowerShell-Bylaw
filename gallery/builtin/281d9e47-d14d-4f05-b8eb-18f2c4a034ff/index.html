@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Configure prerequisites to enable Guest Attestation on Trusted Launch enabled VMs · Bylaw conversion gallery</title>
+<meta name="description" content="Configure the Trusted Launch enabled virtual machines to automatically install the Guest Attestation extension and enable system-assigned managed identity to allow Azure Security Center to proactively attest and monitor the boot integrity. Boot integrity is attested via Remote Attestation. For more ">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/trusted-launch/">Trusted Launch</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Configure prerequisites to enable Guest Attestation on Trusted Launch enabled VMs</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 3.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Configure the Trusted Launch enabled virtual machines to automatically install the Guest Attestation extension and enable system-assigned managed identity to allow Azure Security Center to proactively attest and monitor the boot integrity. Boot integrity is attested via Remote Attestation. For more details, please refer to the following link - https://aka.ms/trustedlaunch</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>GuestAttestationPrerequisites.json &middot; 95 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Configure prerequisites to enable Guest Attestation on Trusted Launch enabled VMs&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure the Trusted Launch enabled virtual machines to automatically install the Guest Attestation extension and enable system-assigned managed identity to allow Azure Security Center to proactively attest and monitor the boot integrity. Boot integrity is attested via Remote Attestation. For more details, please refer to the following link - https://aka.ms/trustedlaunch&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Trusted Launch&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.0.0-preview&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;attestationEndpoint&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Guest attestation tenant URL&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Microsoft Azure Attestation (MAA) custom tenant URL.&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6074e9a3-c711-4856-976d-24d51f9e065b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;7.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;TrustedLaunch_DeployLinuxExtensionVM&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;attestationEndpoint&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;attestationEndpoint&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/98ea2fc7-6fc6-4fd1-9d8d-6331154da071&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;TrustedLaunch_DeployWindowsExtensionVM&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;attestationEndpoint&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;attestationEndpoint&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/17b3de92-f710-4cf4-aa55-0e7859f1ed7b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;TrustedLaunch_EnableSystemId&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/57c2e3f0-98cf-4c3b-aa6b-e8f70726e74e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;TrustedLaunch_DeployLinuxExtensionVMSS&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;attestationEndpoint&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;attestationEndpoint&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c9b2ae08-09e2-4f0e-bb43-b60bf0135bdf&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;TrustedLaunch_DeployWindowsExtensionVMSS&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;attestationEndpoint&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;attestationEndpoint&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/496e010e-fa91-4c00-be4b-92b481f67b58&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;TrustedLaunch_DeployExtensionSigVM&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;attestationEndpoint&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;attestationEndpoint&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/009259b0-12e8-42c9-94e7-7af86aa58d13&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;TrustedLaunch_DeployExtensionSigVMSS&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;attestationEndpoint&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;attestationEndpoint&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;3.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/281d9e47-d14d-4f05-b8eb-18f2c4a034ff&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;281d9e47-d14d-4f05-b8eb-18f2c4a034ff&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>281d9e47-d14d-4f05-b8eb-18f2c4a034ff.bylaw.ps1 &middot; 86 lines</span></div><pre><code># Converted from GuestAttestationPrerequisites.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;281d9e47-d14d-4f05-b8eb-18f2c4a034ff&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Configure prerequisites to enable Guest Attestation on Trusted Launch enabled VMs&#39;</span>
+        Description   = <span class="s">&#39;Configure the Trusted Launch enabled virtual machines to automatically install the Guest Attestation extension and enable system-assigned managed identity to allow Azure Security Center to proactively attest and monitor the boot integrity. Boot integrity is attested via Remote Attestation. For more details, please refer to the following link - https://aka.ms/trustedlaunch&#39;</span>
+        Category      = <span class="s">&#39;Trusted Launch&#39;</span>
+        Version       = <span class="s">&#39;3.0.0-preview&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;3.0.0-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> AttestationEndpoint @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Guest attestation tenant URL&#39;</span>
+        Description = <span class="s">&#39;The Microsoft Azure Attestation (MAA) custom tenant URL.&#39;</span>
+    }
+
+    $trustedLaunchDeployLinuxExtensionVM = @{
+        Id          = <span class="s">&#39;6074e9a3-c711-4856-976d-24d51f9e065b&#39;</span>
+        ReferenceId = <span class="s">&#39;TrustedLaunch_DeployLinuxExtensionVM&#39;</span>
+        Version     = <span class="s">&#39;7.*.*-preview&#39;</span>
+        Parameters  = @{
+            attestationEndpoint = (<span class="k">Param</span> AttestationEndpoint)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @trustedLaunchDeployLinuxExtensionVM
+
+    $trustedLaunchDeployWindowsExtensionVM = @{
+        Id          = <span class="s">&#39;98ea2fc7-6fc6-4fd1-9d8d-6331154da071&#39;</span>
+        ReferenceId = <span class="s">&#39;TrustedLaunch_DeployWindowsExtensionVM&#39;</span>
+        Version     = <span class="s">&#39;5.*.*-preview&#39;</span>
+        Parameters  = @{
+            attestationEndpoint = (<span class="k">Param</span> AttestationEndpoint)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @trustedLaunchDeployWindowsExtensionVM
+
+    $trustedLaunchEnableSystemId = @{
+        Id          = <span class="s">&#39;17b3de92-f710-4cf4-aa55-0e7859f1ed7b&#39;</span>
+        ReferenceId = <span class="s">&#39;TrustedLaunch_EnableSystemId&#39;</span>
+        Version     = <span class="s">&#39;6.*.*-preview&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @trustedLaunchEnableSystemId
+
+    $trustedLaunchDeployLinuxExtensionVMSS = @{
+        Id          = <span class="s">&#39;57c2e3f0-98cf-4c3b-aa6b-e8f70726e74e&#39;</span>
+        ReferenceId = <span class="s">&#39;TrustedLaunch_DeployLinuxExtensionVMSS&#39;</span>
+        Version     = <span class="s">&#39;6.*.*-preview&#39;</span>
+        Parameters  = @{
+            attestationEndpoint = (<span class="k">Param</span> AttestationEndpoint)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @trustedLaunchDeployLinuxExtensionVMSS
+
+    $trustedLaunchDeployWindowsExtensionVMSS = @{
+        Id          = <span class="s">&#39;c9b2ae08-09e2-4f0e-bb43-b60bf0135bdf&#39;</span>
+        ReferenceId = <span class="s">&#39;TrustedLaunch_DeployWindowsExtensionVMSS&#39;</span>
+        Version     = <span class="s">&#39;4.*.*-preview&#39;</span>
+        Parameters  = @{
+            attestationEndpoint = (<span class="k">Param</span> AttestationEndpoint)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @trustedLaunchDeployWindowsExtensionVMSS
+
+    $trustedLaunchDeployExtensionSigVM = @{
+        Id          = <span class="s">&#39;496e010e-fa91-4c00-be4b-92b481f67b58&#39;</span>
+        ReferenceId = <span class="s">&#39;TrustedLaunch_DeployExtensionSigVM&#39;</span>
+        Version     = <span class="s">&#39;2.*.*-preview&#39;</span>
+        Parameters  = @{
+            attestationEndpoint = (<span class="k">Param</span> AttestationEndpoint)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @trustedLaunchDeployExtensionSigVM
+
+    $trustedLaunchDeployExtensionSigVMSS = @{
+        Id          = <span class="s">&#39;009259b0-12e8-42c9-94e7-7af86aa58d13&#39;</span>
+        ReferenceId = <span class="s">&#39;TrustedLaunch_DeployExtensionSigVMSS&#39;</span>
+        Version     = <span class="s">&#39;2.*.*-preview&#39;</span>
+        Parameters  = @{
+            attestationEndpoint = (<span class="k">Param</span> AttestationEndpoint)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @trustedLaunchDeployExtensionSigVMSS
+}</code></pre></div>
+</div>
+<h2>Members (7)</h2><ul class="members">
+<li><a href="../../builtin/6074e9a3-c711-4856-976d-24d51f9e065b/">Configure supported Linux virtual machines to automatically install the Guest Attestation extension</a></li>
+<li><a href="../../builtin/98ea2fc7-6fc6-4fd1-9d8d-6331154da071/">Configure supported Windows virtual machines to automatically install the Guest Attestation extension</a></li>
+<li><a href="../../builtin/17b3de92-f710-4cf4-aa55-0e7859f1ed7b/">[Preview]: Configure system-assigned managed identity to enable Azure Monitor assignments on VMs</a></li>
+<li><a href="../../builtin/57c2e3f0-98cf-4c3b-aa6b-e8f70726e74e/">Configure supported Linux virtual machine scale sets to automatically install the Guest Attestation extension</a></li>
+<li><a href="../../builtin/c9b2ae08-09e2-4f0e-bb43-b60bf0135bdf/">Configure supported Windows virtual machine scale sets to automatically install the Guest Attestation extension</a></li>
+<li><a href="../../builtin/496e010e-fa91-4c00-be4b-92b481f67b58/">Configure VMs created with Shared Image Gallery images to install the Guest Attestation extension</a></li>
+<li><a href="../../builtin/009259b0-12e8-42c9-94e7-7af86aa58d13/">Configure VMSS created with Shared Image Gallery images to install the Guest Attestation extension</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Trusted%20Launch/GuestAttestationPrerequisites.json">built-in-policies/policySetDefinitions/Trusted Launch/GuestAttestationPrerequisites.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

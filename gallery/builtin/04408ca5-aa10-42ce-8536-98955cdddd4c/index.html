@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Kubernetes Service Clusters should enable node os auto-upgrade · Bylaw conversion gallery</title>
+<meta name="description" content="AKS node OS auto-upgrade controls node-level OS security updates. Learn more at: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-image.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Azure Kubernetes Service Clusters should enable node os auto-upgrade</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>AKS node OS auto-upgrade controls node-level OS security updates. Learn more at: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-image.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AKS_Autoupgrade_NodeOS_Audit.json &middot; 91 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Kubernetes Service Clusters should enable node os auto-upgrade&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;AKS node OS auto-upgrade controls node-level OS security updates. Learn more at: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-image.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        }
+      },
+      <span class="y">&quot;allowedNodeOsUpgradeChannels&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Node OS Upgrade Channels&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;None&quot;</span>,
+          <span class="s">&quot;Unmanaged&quot;</span>,
+          <span class="s">&quot;NodeImage&quot;</span>,
+          <span class="s">&quot;SecurityPatch&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;NodeImage&quot;</span>,
+          <span class="s">&quot;SecurityPatch&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+          },
+          {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;anyOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/autoUpgradeProfile.upgradeChannel&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;false&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/autoUpgradeProfile.upgradeChannel&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;node-image&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;anyOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/autoUpgradeProfile.nodeOSUpgradeChannel&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="l">false</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/autoUpgradeProfile.nodeOSUpgradeChannel&quot;</span>,
+                    <span class="y">&quot;notin&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedNodeOsUpgradeChannels&#39;)]&quot;</span>
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/04408ca5-aa10-42ce-8536-98955cdddd4c&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;04408ca5-aa10-42ce-8536-98955cdddd4c&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>04408ca5-aa10-42ce-8536-98955cdddd4c.bylaw.ps1 &middot; 47 lines</span></div><pre><code># Converted from AKS_Autoupgrade_NodeOS_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;04408ca5-aa10-42ce-8536-98955cdddd4c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Azure Kubernetes Service Clusters should enable node os auto-upgrade&#39;</span>
+        Description   = <span class="s">&#39;AKS node OS auto-upgrade controls node-level OS security updates. Learn more at: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-image.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedNodeOsUpgradeChannels @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;None&#39;</span>, <span class="s">&#39;Unmanaged&#39;</span>, <span class="s">&#39;NodeImage&#39;</span>, <span class="s">&#39;SecurityPatch&#39;</span>)
+        Default       = @(<span class="s">&#39;NodeImage&#39;</span>, <span class="s">&#39;SecurityPatch&#39;</span>)
+        DisplayName   = <span class="s">&#39;Allowed Node OS Upgrade Channels&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        Metadata      = [ordered]@{ portalReview = $true }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> autoUpgradeProfile.upgradeChannel | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Field</span> autoUpgradeProfile.upgradeChannel | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;node-image&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;autoUpgradeProfile.nodeOSUpgradeChannel exists&#39;</span> {
+            <span class="k">Field</span> autoUpgradeProfile.nodeOSUpgradeChannel | <span class="k">Must</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;autoUpgradeProfile.nodeOSUpgradeChannel is one of the AllowedNodeOsUpgradeChannels parameter&#39;</span> {
+            <span class="k">Field</span> autoUpgradeProfile.nodeOSUpgradeChannel | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedNodeOsUpgradeChannels)
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/AKS_Autoupgrade_NodeOS_Audit.json">built-in-policies/policyDefinitions/Kubernetes/AKS_Autoupgrade_NodeOS_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

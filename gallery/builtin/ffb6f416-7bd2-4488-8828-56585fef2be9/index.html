@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy export to Log Analytics workspace for Microsoft Defender for Cloud data · Bylaw conversion gallery</title>
+<meta name="description" content="Enable export to Log Analytics workspace of Microsoft Defender for Cloud data. This policy deploys an export to Log Analytics workspace configuration with your conditions and target workspace on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy export to Log Analytics workspace for Microsoft Defender for Cloud data</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 4.1.0</span></p>
+<div class="description"><p>Enable export to Log Analytics workspace of Microsoft Defender for Cloud data. This policy deploys an export to Log Analytics workspace configuration with your conditions and target workspace on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_ExportToLogAnalyticsWorkspace_DINE.json &middot; 631 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy export to Log Analytics workspace for Microsoft Defender for Cloud data&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable export to Log Analytics workspace of Microsoft Defender for Cloud data. This policy deploys an export to Log Analytics workspace configuration with your conditions and target workspace on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;4.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;4.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;resourceGroupName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group name where the export to Log Analytics workspace configuration is created. If you enter a name for a resource group that doesn&#39;t exist, it&#39;ll be created in the subscription. Note that each resource group can only have one export to Log Analytics workspace configured.&quot;</span>
+        }
+      },
+      <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location where the resource group and the export to Log Analytics workspace configuration are created.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      },
+      <span class="y">&quot;createResourceGroup&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Create resource group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If a resource group does not exists in the scope, a new resource group will be created. If the resource group exists and this flag is set to &#39;true&#39; the policy will re-deploy the resource group. Please note this will reset any Azure Tag on the resource group.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;exportedDataTypes&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Exported data types&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The data types to be exported. To export a snapshot (preview) of the data once a week, choose the data types which contains &#39;snapshot&#39;, other data types will be sent in real-time streaming.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Security recommendations&quot;</span>,
+          <span class="s">&quot;Security alerts&quot;</span>,
+          <span class="s">&quot;Overall secure score&quot;</span>,
+          <span class="s">&quot;Secure score controls&quot;</span>,
+          <span class="s">&quot;Regulatory compliance&quot;</span>,
+          <span class="s">&quot;Overall secure score - snapshot&quot;</span>,
+          <span class="s">&quot;Secure score controls - snapshot&quot;</span>,
+          <span class="s">&quot;Regulatory compliance - snapshot&quot;</span>,
+          <span class="s">&quot;Security recommendations - snapshot&quot;</span>,
+          <span class="s">&quot;Security findings - snapshot&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;Security recommendations&quot;</span>,
+          <span class="s">&quot;Security alerts&quot;</span>,
+          <span class="s">&quot;Overall secure score&quot;</span>,
+          <span class="s">&quot;Secure score controls&quot;</span>,
+          <span class="s">&quot;Regulatory compliance&quot;</span>,
+          <span class="s">&quot;Overall secure score - snapshot&quot;</span>,
+          <span class="s">&quot;Secure score controls - snapshot&quot;</span>,
+          <span class="s">&quot;Regulatory compliance - snapshot&quot;</span>,
+          <span class="s">&quot;Security recommendations - snapshot&quot;</span>,
+          <span class="s">&quot;Security findings - snapshot&quot;</span>
+        ]
+      },
+      <span class="y">&quot;recommendationNames&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Recommendation IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Applicable only for export of security recommendations. To export all recommendations, leave this empty. To export specific recommendations, enter a list of recommendation IDs separated by semicolons (&#39;;&#39;). Recommendation IDs are available through the Assessments API (https://docs.microsoft.com/rest/api/securitycenter/assessments), or Azure Resource Graph Explorer, choose securityresources and microsoft.security/assessments.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;recommendationSeverities&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Recommendation severities&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Applicable only for export of security recommendations. Determines recommendation severities. Example: High;Medium;Low;&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;High&quot;</span>,
+          <span class="s">&quot;Medium&quot;</span>,
+          <span class="s">&quot;Low&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;High&quot;</span>,
+          <span class="s">&quot;Medium&quot;</span>,
+          <span class="s">&quot;Low&quot;</span>
+        ]
+      },
+      <span class="y">&quot;isSecurityFindingsEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Include security findings&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Security findings are results from vulnerability assessment solutions, and can be thought of as &#39;sub&#39; recommendations grouped into a &#39;parent&#39; recommendation.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;secureScoreControlsNames&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Secure Score Controls IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Applicable only for export of secure score controls. To export all secure score controls, leave this empty. To export specific secure score controls, enter a list of secure score controls IDs separated by semicolons (&#39;;&#39;). Secure score controls IDs are available through the Secure score controls API (https://docs.microsoft.com/rest/api/securitycenter/securescorecontrols), or Azure Resource Graph Explorer, choose securityresources and microsoft.security/securescores/securescorecontrols.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;alertSeverities&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Alert severities&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Applicable only for export of security alerts. Determines alert severities. Example: High;Medium;Low;&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;High&quot;</span>,
+          <span class="s">&quot;Medium&quot;</span>,
+          <span class="s">&quot;Low&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;High&quot;</span>,
+          <span class="s">&quot;Medium&quot;</span>,
+          <span class="s">&quot;Low&quot;</span>
+        ]
+      },
+      <span class="y">&quot;regulatoryComplianceStandardsNames&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Regulatory compliance standards names&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Applicable only for export of regulatory compliance. To export all regulatory compliance, leave this empty. To export specific regulatory compliance standards, enter a list of these standards names separated by semicolons (&#39;;&#39;). Regulatory compliance standards names are available through the regulatory compliance standards API (https://docs.microsoft.com/rest/api/securitycenter/regulatorycompliancestandards), or Azure Resource Graph Explorer, choose securityresources and microsoft.security/regulatorycompliancestandards.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;workspaceResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Log Analytics workspace of where the data should be exported to.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;deployIfNotExists&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/automations&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ExportToWorkspace&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;resourcegroup&quot;</span>,
+          <span class="y">&quot;ResourceGroupName&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/isEnabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*]&quot;</span>
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[if(parameters(&#39;isSecurityFindingsEnabled&#39;),add(length(parameters(&#39;exportedDataTypes&#39;)),1),length(parameters(&#39;exportedDataTypes&#39;)))]&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exportedDataTypes&#39;)]&quot;</span>,
+                  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;dataType&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;count&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*]&quot;</span>,
+                      <span class="y">&quot;where&quot;</span>: {
+                        <span class="y">&quot;anyOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Assessments&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Security recommendations&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Alerts&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Security alerts&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureScores&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Overall secure score&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureScoreControls&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Secure score controls&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;RegulatoryComplianceAssessment&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Regulatory compliance&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureScoresSnapshot&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Overall secure score - snapshot&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureScoreControlsSnapshot&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Secure score controls - snapshot&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;RegulatoryComplianceAssessmentSnapshot&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Regulatory compliance - snapshot&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AssessmentsSnapshot&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Security recommendations - snapshot&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SubAssessmentsSnapshot&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;dataType&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Security findings - snapshot&quot;</span>
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(parameters(&#39;exportedDataTypes&#39;))]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;westeurope&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;resourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;createResourceGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;exportedDataTypes&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;isSecurityFindingsEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;recommendationNames&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;recommendationSeverities&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;alertSeverities&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;secureScoreControlsNames&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;regulatoryComplianceStandardsNames&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;workspaceResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;guidValue&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;[newGuid()]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;scopeDescription&quot;</span>: <span class="s">&quot;scope for subscription {0}&quot;</span>,
+                  <span class="y">&quot;subAssessmentRuleExpectedValue&quot;</span>: <span class="s">&quot;/assessments/{0}/&quot;</span>,
+                  <span class="y">&quot;recommendationNamesLength&quot;</span>: <span class="s">&quot;[length(parameters(&#39;recommendationNames&#39;))]&quot;</span>,
+                  <span class="y">&quot;secureScoreControlsNamesLength&quot;</span>: <span class="s">&quot;[length(parameters(&#39;secureScoreControlsNames&#39;))]&quot;</span>,
+                  <span class="y">&quot;secureScoreControlsLengthIfEmpty&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;secureScoreControlsNamesLength&#39;), 0), 1, variables(&#39;secureScoreControlsNamesLength&#39;))]&quot;</span>,
+                  <span class="y">&quot;regulatoryComplianceStandardsNamesLength&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceStandardsNames&#39;))]&quot;</span>,
+                  <span class="y">&quot;regulatoryComplianceStandardsNamesLengthIfEmpty&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;regulatoryComplianceStandardsNamesLength&#39;), 0), 1, variables(&#39;regulatoryComplianceStandardsNamesLength&#39;))]&quot;</span>,
+                  <span class="y">&quot;recommendationSeveritiesLength&quot;</span>: <span class="s">&quot;[length(parameters(&#39;recommendationSeverities&#39;))]&quot;</span>,
+                  <span class="y">&quot;alertSeveritiesLength&quot;</span>: <span class="s">&quot;[length(parameters(&#39;alertSeverities&#39;))]&quot;</span>,
+                  <span class="y">&quot;recommendationNamesLengthIfEmpty&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;recommendationNamesLength&#39;), 0), 1, variables(&#39;recommendationNamesLength&#39;))]&quot;</span>,
+                  <span class="y">&quot;recommendationSeveritiesLengthIfEmpty&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;recommendationSeveritiesLength&#39;), 0), 1, variables(&#39;recommendationSeveritiesLength&#39;))]&quot;</span>,
+                  <span class="y">&quot;alertSeveritiesLengthIfEmpty&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;alertSeveritiesLength&#39;), 0), 1, variables(&#39;alertSeveritiesLength&#39;))]&quot;</span>,
+                  <span class="y">&quot;totalRuleCombinationsForOneRecommendationName&quot;</span>: <span class="s">&quot;[variables(&#39;recommendationSeveritiesLengthIfEmpty&#39;)]&quot;</span>,
+                  <span class="y">&quot;totalRuleCombinationsForOneRecommendationSeverity&quot;</span>: <span class="l">1</span>,
+                  <span class="y">&quot;exportedDataTypesLength&quot;</span>: <span class="s">&quot;[length(parameters(&#39;exportedDataTypes&#39;))]&quot;</span>,
+                  <span class="y">&quot;exportedDataTypesLengthIfEmpty&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;exportedDataTypesLength&#39;), 0), 1, variables(&#39;exportedDataTypesLength&#39;))]&quot;</span>,
+                  <span class="y">&quot;dataTypeMap&quot;</span>: {
+                    <span class="y">&quot;Security recommendations&quot;</span>: <span class="s">&quot;Assessments&quot;</span>,
+                    <span class="y">&quot;Security alerts&quot;</span>: <span class="s">&quot;Alerts&quot;</span>,
+                    <span class="y">&quot;Overall secure score&quot;</span>: <span class="s">&quot;SecureScores&quot;</span>,
+                    <span class="y">&quot;Secure score controls&quot;</span>: <span class="s">&quot;SecureScoreControls&quot;</span>,
+                    <span class="y">&quot;Regulatory compliance&quot;</span>: <span class="s">&quot;RegulatoryComplianceAssessment&quot;</span>,
+                    <span class="y">&quot;Overall secure score - snapshot&quot;</span>: <span class="s">&quot;SecureScoresSnapshot&quot;</span>,
+                    <span class="y">&quot;Secure score controls - snapshot&quot;</span>: <span class="s">&quot;SecureScoreControlsSnapshot&quot;</span>,
+                    <span class="y">&quot;Regulatory compliance - snapshot&quot;</span>: <span class="s">&quot;RegulatoryComplianceAssessmentSnapshot&quot;</span>,
+                    <span class="y">&quot;Security recommendations - snapshot&quot;</span>: <span class="s">&quot;AssessmentsSnapshot&quot;</span>,
+                    <span class="y">&quot;Security findings - snapshot&quot;</span>: <span class="s">&quot;SubAssessmentsSnapshot&quot;</span>
+                  },
+                  <span class="y">&quot;alertSeverityMap&quot;</span>: {
+                    <span class="y">&quot;High&quot;</span>: <span class="s">&quot;high&quot;</span>,
+                    <span class="y">&quot;Medium&quot;</span>: <span class="s">&quot;medium&quot;</span>,
+                    <span class="y">&quot;Low&quot;</span>: <span class="s">&quot;low&quot;</span>
+                  },
+                  <span class="y">&quot;ruleSetsForAssessmentsObj&quot;</span>: {
+                    <span class="y">&quot;copy&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ruleSetsForAssessmentsArr&quot;</span>,
+                        <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[mul(variables(&#39;recommendationNamesLengthIfEmpty&#39;),variables(&#39;recommendationSeveritiesLengthIfEmpty&#39;))]&quot;</span>,
+                        <span class="y">&quot;input&quot;</span>: {
+                          <span class="y">&quot;rules&quot;</span>: [
+                            {
+                              <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;recommendationNamesLength&#39;),0),&#39;type&#39;,&#39;name&#39;)]&quot;</span>,
+                              <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;recommendationNamesLength&#39;),0),&#39;Microsoft.Security/assessments&#39;,parameters(&#39;recommendationNames&#39;)[mod(div(copyIndex(&#39;ruleSetsForAssessmentsArr&#39;),variables(&#39;totalRuleCombinationsForOneRecommendationName&#39;)),variables(&#39;recommendationNamesLength&#39;))])]&quot;</span>,
+                              <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                            },
+                            {
+                              <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.severity&quot;</span>,
+                              <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[parameters(&#39;recommendationSeverities&#39;)[mod(div(copyIndex(&#39;ruleSetsForAssessmentsArr&#39;),variables(&#39;totalRuleCombinationsForOneRecommendationSeverity&#39;)),variables(&#39;recommendationSeveritiesLength&#39;))]]&quot;</span>,
+                              <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;customRuleSetsForSubAssessmentsObj&quot;</span>: {
+                    <span class="y">&quot;copy&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ruleSetsForSubAssessmentsArr&quot;</span>,
+                        <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[variables(&#39;recommendationNamesLengthIfEmpty&#39;)]&quot;</span>,
+                        <span class="y">&quot;input&quot;</span>: {
+                          <span class="y">&quot;rules&quot;</span>: [
+                            {
+                              <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;id&quot;</span>,
+                              <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;recommendationNamesLength&#39;), 0), json(&#39;null&#39;), replace(variables(&#39;subAssessmentRuleExpectedValue&#39;),&#39;{0}&#39;, parameters(&#39;recommendationNames&#39;)[copyIndex(&#39;ruleSetsForSubAssessmentsArr&#39;)]))]&quot;</span>,
+                              <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;ruleSetsForAlertsObj&quot;</span>: {
+                    <span class="y">&quot;copy&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ruleSetsForAlertsArr&quot;</span>,
+                        <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[variables(&#39;alertSeveritiesLengthIfEmpty&#39;)]&quot;</span>,
+                        <span class="y">&quot;input&quot;</span>: {
+                          <span class="y">&quot;rules&quot;</span>: [
+                            {
+                              <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;Severity&quot;</span>,
+                              <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[variables(&#39;alertSeverityMap&#39;)[parameters(&#39;alertSeverities&#39;)[mod(copyIndex(&#39;ruleSetsForAlertsArr&#39;),variables(&#39;alertSeveritiesLengthIfEmpty&#39;))]]]&quot;</span>,
+                              <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;customRuleSetsForSecureScoreControlsObj&quot;</span>: {
+                    <span class="y">&quot;copy&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ruleSetsForSecureScoreControlsArr&quot;</span>,
+                        <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[variables(&#39;secureScoreControlsLengthIfEmpty&#39;)]&quot;</span>,
+                        <span class="y">&quot;input&quot;</span>: {
+                          <span class="y">&quot;rules&quot;</span>: [
+                            {
+                              <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                              <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;secureScoreControlsNamesLength&#39;), 0), json(&#39;null&#39;), parameters(&#39;secureScoreControlsNames&#39;)[copyIndex(&#39;ruleSetsForSecureScoreControlsArr&#39;)])]&quot;</span>,
+                              <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;customRuleSetsForRegulatoryComplianceObj&quot;</span>: {
+                    <span class="y">&quot;copy&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ruleSetsForRegulatoryCompliancArr&quot;</span>,
+                        <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[variables(&#39;regulatoryComplianceStandardsNamesLengthIfEmpty&#39;)]&quot;</span>,
+                        <span class="y">&quot;input&quot;</span>: {
+                          <span class="y">&quot;rules&quot;</span>: [
+                            {
+                              <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;id&quot;</span>,
+                              <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;regulatoryComplianceStandardsNamesLength&#39;), 0), json(&#39;null&#39;), parameters(&#39;regulatoryComplianceStandardsNames&#39;)[copyIndex(&#39;ruleSetsForRegulatoryCompliancArr&#39;)])]&quot;</span>,
+                              <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;ruleSetsForSecureScoreControlsObj&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;secureScoreControlsNamesLength&#39;), 0), json(&#39;null&#39;), variables(&#39;customRuleSetsForSecureScoreControlsObj&#39;).ruleSetsForSecureScoreControlsArr)]&quot;</span>,
+                  <span class="y">&quot;ruleSetsForSecureRegulatoryComplianceObj&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;regulatoryComplianceStandardsNamesLength&#39;), 0), json(&#39;null&#39;), variables(&#39;customRuleSetsForRegulatoryComplianceObj&#39;).ruleSetsForRegulatoryCompliancArr)]&quot;</span>,
+                  <span class="y">&quot;ruleSetsForSubAssessmentsObj&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;recommendationNamesLength&#39;), 0), json(&#39;null&#39;), variables(&#39;customRuleSetsForSubAssessmentsObj&#39;).ruleSetsForSubAssessmentsArr)]&quot;</span>,
+                  <span class="y">&quot;subAssessmentSource&quot;</span>: [
+                    {
+                      <span class="y">&quot;eventSource&quot;</span>: <span class="s">&quot;SubAssessments&quot;</span>,
+                      <span class="y">&quot;ruleSets&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsForSubAssessmentsObj&#39;)]&quot;</span>
+                    }
+                  ],
+                  <span class="y">&quot;ruleSetsMap&quot;</span>: {
+                    <span class="y">&quot;Security recommendations&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsForAssessmentsObj&#39;).ruleSetsForAssessmentsArr]&quot;</span>,
+                    <span class="y">&quot;Security alerts&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsForAlertsObj&#39;).ruleSetsForAlertsArr]&quot;</span>,
+                    <span class="y">&quot;Overall secure score&quot;</span>: <span class="l">null</span>,
+                    <span class="y">&quot;Secure score controls&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsForSecureScoreControlsObj&#39;)]&quot;</span>,
+                    <span class="y">&quot;Regulatory compliance&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsForSecureRegulatoryComplianceObj&#39;)]&quot;</span>,
+                    <span class="y">&quot;Overall secure score - snapshot&quot;</span>: <span class="l">null</span>,
+                    <span class="y">&quot;Secure score controls - snapshot&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsForSecureScoreControlsObj&#39;)]&quot;</span>,
+                    <span class="y">&quot;Regulatory compliance - snapshot&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsForSecureRegulatoryComplianceObj&#39;)]&quot;</span>,
+                    <span class="y">&quot;Security recommendations - snapshot&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsForAssessmentsObj&#39;).ruleSetsForAssessmentsArr]&quot;</span>,
+                    <span class="y">&quot;Security findings - snapshot&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsForSubAssessmentsObj&#39;)]&quot;</span>
+                  },
+                  <span class="y">&quot;sourcesWithoutSubAssessments&quot;</span>: {
+                    <span class="y">&quot;copy&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;sources&quot;</span>,
+                        <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[variables(&#39;exportedDataTypesLengthIfEmpty&#39;)]&quot;</span>,
+                        <span class="y">&quot;input&quot;</span>: {
+                          <span class="y">&quot;eventSource&quot;</span>: <span class="s">&quot;[variables(&#39;dataTypeMap&#39;)[parameters(&#39;exportedDataTypes&#39;)[copyIndex(&#39;sources&#39;)]]]&quot;</span>,
+                          <span class="y">&quot;ruleSets&quot;</span>: <span class="s">&quot;[variables(&#39;ruleSetsMap&#39;)[parameters(&#39;exportedDataTypes&#39;)[copyIndex(&#39;sources&#39;)]]]&quot;</span>
+                        }
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;sourcesWithSubAssessments&quot;</span>: <span class="s">&quot;[concat(variables(&#39;subAssessmentSource&#39;),variables(&#39;sourcesWithoutSubAssessments&#39;).sources)]&quot;</span>,
+                  <span class="y">&quot;sources&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;isSecurityFindingsEnabled&#39;),bool(&#39;true&#39;)),variables(&#39;sourcesWithSubAssessments&#39;),variables(&#39;sourcesWithoutSubAssessments&#39;).sources)]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;createResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;nestedAutomationDeployment&#39;, &#39;_&#39;, parameters(&#39;guidValue&#39;))]&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups/&#39;, parameters(&#39;resourceGroupName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;tags&quot;</span>: {},
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-01-01-preview&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ExportToWorkspace&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/automations&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: [],
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Export Microsoft Defender for Cloud data to Log Analytics workspace via policy&quot;</span>,
+                              <span class="y">&quot;isEnabled&quot;</span>: <span class="l">true</span>,
+                              <span class="y">&quot;scopes&quot;</span>: [
+                                {
+                                  <span class="y">&quot;description&quot;</span>: <span class="s">&quot;[replace(variables(&#39;scopeDescription&#39;),&#39;{0}&#39;, subscription().subscriptionId)]&quot;</span>,
+                                  <span class="y">&quot;scopePath&quot;</span>: <span class="s">&quot;[subscription().id]&quot;</span>
+                                }
+                              ],
+                              <span class="y">&quot;sources&quot;</span>: <span class="s">&quot;[variables(&#39;sources&#39;)]&quot;</span>,
+                              <span class="y">&quot;actions&quot;</span>: [
+                                {
+                                  <span class="y">&quot;actionType&quot;</span>: <span class="s">&quot;Workspace&quot;</span>,
+                                  <span class="y">&quot;workspaceResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceResourceId&#39;)]&quot;</span>
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;resourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;createResourceGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;createResourceGroup&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;exportedDataTypes&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exportedDataTypes&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isSecurityFindingsEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isSecurityFindingsEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;recommendationNames&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;recommendationNames&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;secureScoreControlsNames&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;secureScoreControlsNames&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;recommendationSeverities&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;recommendationSeverities&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;alertSeverities&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;alertSeverities&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;regulatoryComplianceStandardsNames&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;regulatoryComplianceStandardsNames&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;workspaceResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceResourceId&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;4.1.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ffb6f416-7bd2-4488-8828-56585fef2be9&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ffb6f416-7bd2-4488-8828-56585fef2be9&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>ffb6f416-7bd2-4488-8828-56585fef2be9.bylaw.ps1 &middot; 151 lines</span></div><pre><code># Converted from ASC_ExportToLogAnalyticsWorkspace_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;ffb6f416-7bd2-4488-8828-56585fef2be9&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy export to Log Analytics workspace for Microsoft Defender for Cloud data&#39;</span>
+        Description   = <span class="s">&#39;Enable export to Log Analytics workspace of Microsoft Defender for Cloud data. This policy deploys an export to Log Analytics workspace configuration with your conditions and target workspace on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.&#39;</span>
+        Version       = <span class="s">&#39;4.1.0&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        PolicyVersion = <span class="s">&#39;4.1.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> ResourceGroupName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Resource group name&#39;</span>
+        Description = <span class="s">&#39;The resource group name where the export to Log Analytics workspace configuration is created. If you enter a name for a resource group that doesn&#39;&#39;t exist, it&#39;&#39;ll be created in the subscription. Note that each resource group can only have one export to Log Analytics workspace configured.&#39;</span>
+    }
+    <span class="k">Parameter</span> ResourceGroupLocation @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Resource group location&#39;</span>
+        Description = <span class="s">&#39;The location where the resource group and the export to Log Analytics workspace configuration are created.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> CreateResourceGroup @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $true
+        DisplayName   = <span class="s">&#39;Create resource group&#39;</span>
+        Description   = <span class="s">&#39;If a resource group does not exists in the scope, a new resource group will be created. If the resource group exists and this flag is set to &#39;&#39;true&#39;&#39; the policy will re-deploy the resource group. Please note this will reset any Azure Tag on the resource group.&#39;</span>
+    }
+    <span class="k">Parameter</span> ExportedDataTypes @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Security recommendations&#39;</span>, <span class="s">&#39;Security alerts&#39;</span>, <span class="s">&#39;Overall secure score&#39;</span>, <span class="s">&#39;Secure score controls&#39;</span>, <span class="s">&#39;Regulatory compliance&#39;</span>, <span class="s">&#39;Overall secure score - snapshot&#39;</span>, <span class="s">&#39;Secure score controls - snapshot&#39;</span>, <span class="s">&#39;Regulatory compliance - snapshot&#39;</span>, <span class="s">&#39;Security recommendations - snapshot&#39;</span>, <span class="s">&#39;Security findings - snapshot&#39;</span>)
+        Default       = @(<span class="s">&#39;Security recommendations&#39;</span>, <span class="s">&#39;Security alerts&#39;</span>, <span class="s">&#39;Overall secure score&#39;</span>, <span class="s">&#39;Secure score controls&#39;</span>, <span class="s">&#39;Regulatory compliance&#39;</span>, <span class="s">&#39;Overall secure score - snapshot&#39;</span>, <span class="s">&#39;Secure score controls - snapshot&#39;</span>, <span class="s">&#39;Regulatory compliance - snapshot&#39;</span>, <span class="s">&#39;Security recommendations - snapshot&#39;</span>, <span class="s">&#39;Security findings - snapshot&#39;</span>)
+        DisplayName   = <span class="s">&#39;Exported data types&#39;</span>
+        Description   = <span class="s">&#39;The data types to be exported. To export a snapshot (preview) of the data once a week, choose the data types which contains &#39;&#39;snapshot&#39;&#39;, other data types will be sent in real-time streaming.&#39;</span>
+    }
+    <span class="k">Parameter</span> RecommendationNames @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Recommendation IDs&#39;</span>
+        Description = <span class="s">&#39;Applicable only for export of security recommendations. To export all recommendations, leave this empty. To export specific recommendations, enter a list of recommendation IDs separated by semicolons (&#39;&#39;;&#39;&#39;). Recommendation IDs are available through the Assessments API (https://docs.microsoft.com/rest/api/securitycenter/assessments), or Azure Resource Graph Explorer, choose securityresources and microsoft.security/assessments.&#39;</span>
+    }
+    <span class="k">Parameter</span> RecommendationSeverities @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;High&#39;</span>, <span class="s">&#39;Medium&#39;</span>, <span class="s">&#39;Low&#39;</span>)
+        Default       = @(<span class="s">&#39;High&#39;</span>, <span class="s">&#39;Medium&#39;</span>, <span class="s">&#39;Low&#39;</span>)
+        DisplayName   = <span class="s">&#39;Recommendation severities&#39;</span>
+        Description   = <span class="s">&#39;Applicable only for export of security recommendations. Determines recommendation severities. Example: High;Medium;Low;&#39;</span>
+    }
+    <span class="k">Parameter</span> IsSecurityFindingsEnabled @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $true
+        DisplayName   = <span class="s">&#39;Include security findings&#39;</span>
+        Description   = <span class="s">&#39;Security findings are results from vulnerability assessment solutions, and can be thought of as &#39;&#39;sub&#39;&#39; recommendations grouped into a &#39;&#39;parent&#39;&#39; recommendation.&#39;</span>
+    }
+    <span class="k">Parameter</span> SecureScoreControlsNames @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Secure Score Controls IDs&#39;</span>
+        Description = <span class="s">&#39;Applicable only for export of secure score controls. To export all secure score controls, leave this empty. To export specific secure score controls, enter a list of secure score controls IDs separated by semicolons (&#39;&#39;;&#39;&#39;). Secure score controls IDs are available through the Secure score controls API (https://docs.microsoft.com/rest/api/securitycenter/securescorecontrols), or Azure Resource Graph Explorer, choose securityresources and microsoft.security/securescores/securescorecontrols.&#39;</span>
+    }
+    <span class="k">Parameter</span> AlertSeverities @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;High&#39;</span>, <span class="s">&#39;Medium&#39;</span>, <span class="s">&#39;Low&#39;</span>)
+        Default       = @(<span class="s">&#39;High&#39;</span>, <span class="s">&#39;Medium&#39;</span>, <span class="s">&#39;Low&#39;</span>)
+        DisplayName   = <span class="s">&#39;Alert severities&#39;</span>
+        Description   = <span class="s">&#39;Applicable only for export of security alerts. Determines alert severities. Example: High;Medium;Low;&#39;</span>
+    }
+    <span class="k">Parameter</span> RegulatoryComplianceStandardsNames @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Regulatory compliance standards names&#39;</span>
+        Description = <span class="s">&#39;Applicable only for export of regulatory compliance. To export all regulatory compliance, leave this empty. To export specific regulatory compliance standards, enter a list of these standards names separated by semicolons (&#39;&#39;;&#39;&#39;). Regulatory compliance standards names are available through the regulatory compliance standards API (https://docs.microsoft.com/rest/api/securitycenter/regulatorycompliancestandards), or Azure Resource Graph Explorer, choose securityresources and microsoft.security/regulatorycompliancestandards.&#39;</span>
+    }
+    <span class="k">Parameter</span> WorkspaceResourceId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace&#39;</span>
+        Description = <span class="s">&#39;The Log Analytics workspace of where the data should be exported to.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.OperationalInsights/workspaces&#39;</span>; assignPermissions = $true }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/automations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> <span class="s">&#39;ExportToWorkspace&#39;</span> <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> ResourceGroupName) <span class="p">-ExistenceScope</span> ResourceGroup {
+        <span class="k">Require</span> <span class="s">&#39;isEnabled, sources and eventSource are as required&#39;</span> {
+            <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> $true
+            <span class="k">Count</span> <span class="s">&#39;sources[*]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[if(parameters(&#39;&#39;isSecurityFindingsEnabled&#39;&#39;),add(length(parameters(&#39;&#39;exportedDataTypes&#39;&#39;)),1),length(parameters(&#39;&#39;exportedDataTypes&#39;&#39;)))]&#39;</span>)
+            <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> ExportedDataTypes) <span class="p">-Name</span> dataType <span class="p">-Where</span> {
+                <span class="k">Count</span> <span class="s">&#39;sources[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Assessments&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Security recommendations&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Alerts&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Security alerts&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;SecureScores&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Overall secure score&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;SecureScoreControls&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Secure score controls&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RegulatoryComplianceAssessment&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Regulatory compliance&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;SecureScoresSnapshot&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Overall secure score - snapshot&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;SecureScoreControlsSnapshot&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Secure score controls - snapshot&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RegulatoryComplianceAssessmentSnapshot&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Regulatory compliance - snapshot&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AssessmentsSnapshot&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Security recommendations - snapshot&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> eventSource | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;SubAssessmentsSnapshot&#39;</span>
+                            <span class="k">Current</span> dataType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Security findings - snapshot&#39;</span>
+                        }
+                    }
+                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
+            } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ExportedDataTypes <span class="p">-Length</span>)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/ffb6f416-7bd2-4488-8828-56585fef2be9.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                resourceGroupName                  = (<span class="k">Param</span> ResourceGroupName)
+                resourceGroupLocation              = (<span class="k">Param</span> ResourceGroupLocation)
+                createResourceGroup                = (<span class="k">Param</span> CreateResourceGroup)
+                exportedDataTypes                  = (<span class="k">Param</span> ExportedDataTypes)
+                isSecurityFindingsEnabled          = (<span class="k">Param</span> IsSecurityFindingsEnabled)
+                recommendationNames                = (<span class="k">Param</span> RecommendationNames)
+                secureScoreControlsNames           = (<span class="k">Param</span> SecureScoreControlsNames)
+                recommendationSeverities           = (<span class="k">Param</span> RecommendationSeverities)
+                alertSeverities                    = (<span class="k">Param</span> AlertSeverities)
+                regulatoryComplianceStandardsNames = (<span class="k">Param</span> RegulatoryComplianceStandardsNames)
+                workspaceResourceId                = (<span class="k">Param</span> WorkspaceResourceId)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/ffb6f416-7bd2-4488-8828-56585fef2be9.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/ASC_ExportToLogAnalyticsWorkspace_DINE.json">built-in-policies/policyDefinitions/Security Center/ASC_ExportToLogAnalyticsWorkspace_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

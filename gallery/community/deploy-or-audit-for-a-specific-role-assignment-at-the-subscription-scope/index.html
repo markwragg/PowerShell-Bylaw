@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy or audit for a specific role assignment at the subscription scope · Bylaw conversion gallery</title>
+<meta name="description" content="This policy will validate that a specific role assignment exists or not. It can either audit for the role assignment or deploy it if it does not exist.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/authorization/">Authorization</a> &rsaquo; Azure Community Policy</p>
+<h1>Deploy or audit for a specific role assignment at the subscription scope</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy will validate that a specific role assignment exists or not. It can either audit for the role assignment or deploy it if it does not exist.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 117 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;7700791c-4631-45b6-9880-3a493d1827a5&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy or audit for a specific role assignment at the subscription scope&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy will validate that a specific role assignment exists or not. It can either audit for the role assignment or deploy it if it does not exist.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Authorization&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;principalId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Principal Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The principalId of the user, group, or SPN, that must be granted the role assignment&quot;</span>
+        }
+      },
+      <span class="y">&quot;roleDefinitionId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Role Definition Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The role definition Id that must be granted to the principalId. Just the GUID is required.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/roleAssignments&quot;</span>,
+          <span class="y">&quot;ExistenceScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;DeploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Authorization/roleAssignments/principalId&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;principalId&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Authorization/roleAssignments/roleDefinitionId&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;roleDefinitionId&#39;)]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;westus2&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;principalId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;principalId of the user that will be given contributor access to the resourceGroup&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;roleDefinitionId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;roleDefinition to apply to the resourceGroup - default is contributor&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;roleAssignmentName&quot;</span>: <span class="s">&quot;[guid(parameters(&#39;principalId&#39;), parameters(&#39;roleDefinitionId&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/roleAssignments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-04-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;roleAssignmentName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;principalId&quot;</span>: <span class="s">&quot;[parameters(&#39;principalId&#39;)]&quot;</span>,
+                      <span class="y">&quot;roleDefinitionId&quot;</span>: <span class="s">&quot;[subscriptionResourceId(&#39;Microsoft.Authorization/roleDefinitions&#39;, parameters(&#39;roleDefinitionId&#39;))]&quot;</span>
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;principalId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;principalId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;roleDefinitionId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;roleDefinitionId&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>7700791c-4631-45b6-9880-3a493d1827a5.bylaw.ps1 &middot; 41 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;7700791c-4631-45b6-9880-3a493d1827a5&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy or audit for a specific role assignment at the subscription scope&#39;</span>
+        Description = <span class="s">&#39;This policy will validate that a specific role assignment exists or not. It can either audit for the role assignment or deploy it if it does not exist.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Authorization&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> PrincipalId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Principal Id&#39;</span>
+        Description = <span class="s">&#39;The principalId of the user, group, or SPN, that must be granted the role assignment&#39;</span>
+    }
+    <span class="k">Parameter</span> RoleDefinitionId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Role Definition Id&#39;</span>
+        Description = <span class="s">&#39;The role definition Id that must be granted to the principalId. Just the GUID is required.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Authorization/roleAssignments&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Owner&#39;</span> <span class="p">-ExistenceScope</span> Subscription <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;principalId is the PrincipalId parameter and roleDefinitionId is the RoleDefinitionId parameter&#39;</span> {
+            <span class="k">Field</span> principalId | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> PrincipalId)
+            <span class="k">Field</span> roleDefinitionId | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> RoleDefinitionId)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/7700791c-4631-45b6-9880-3a493d1827a5.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westus2&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                principalId      = (<span class="k">Param</span> PrincipalId)
+                roleDefinitionId = (<span class="k">Param</span> RoleDefinitionId)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/7700791c-4631-45b6-9880-3a493d1827a5.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Authorization/deploy-or-audit-for-a-specific-role-assignment-at-the-subscription-scope/azurepolicy.json">policyDefinitions/Authorization/deploy-or-audit-for-a-specific-role-assignment-at-the-subscription-scope/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

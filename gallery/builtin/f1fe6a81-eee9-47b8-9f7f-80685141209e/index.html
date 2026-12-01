@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Enforce Encryption-in-Transit across Azure Services - TLS Version · Bylaw conversion gallery</title>
+<meta name="description" content="Help restrict and audit Azure Services to use latest TLS versions">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Enforce Encryption-in-Transit across Azure Services - TLS Version</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.2.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Help restrict and audit Azure Services to use latest TLS versions</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>EnforceEncryptionInTransitTLS.json &middot; 456 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Enforce Encryption-in-Transit across Azure Services - TLS Version&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Help restrict and audit Azure Services to use latest TLS versions&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Sovereignty&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;SovereigntyLevel&quot;</span>: <span class="s">&quot;Level 2 - Encryption at-rest/in-transit&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect_deny&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Deny&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Deny or Audit effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;effect_modify&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Modify&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Modify effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Modify&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Modify&quot;</span>
+      },
+      <span class="y">&quot;effect_deployIfNotExists&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-DeployIfNotExists&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support DeployIfNotExists effect.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect_auditIfNotExists&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-AuditIfNotExists&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support AuditIfNotExists effect.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect_audit&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Audit&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Audit effect.&quot;</span>
+        }
+      },
+      <span class="y">&quot;includeArcMachines&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Include Arc connected servers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;By selecting this option, you agree to be charged monthly per Arc connected machine.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="s">&quot;true&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;fe83a0eb-a853-422d-aac2-1bffd182c5d0_minimumTlsVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Minimum TLS Version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Minimum version of TLS required to access data in the storage account&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;TLS1_0&quot;</span>,
+          <span class="s">&quot;TLS1_1&quot;</span>,
+          <span class="s">&quot;TLS1_2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;TLS1_2&quot;</span>
+      },
+      <span class="y">&quot;828ba269-bf7f-4082-83dd-633417bc391d_minimumServerTLSVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Minimum Machine TLS version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The minimum machine TLS protocol version that should be enabled. Windows machines with lower TLS versions will be set to the desired version.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;1.1&quot;</span>,
+          <span class="s">&quot;1.2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2&quot;</span>
+      },
+      <span class="y">&quot;828ba269-bf7f-4082-83dd-633417bc391d_minimumClientTLSVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Minimum Client TLS version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The minimum client TLS protocol version that should be enabled. Windows machines with lower client TLS versions will be set to desired version.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;1.1&quot;</span>,
+          <span class="s">&quot;1.2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2&quot;</span>
+      },
+      <span class="y">&quot;5752e6d6-1206-46d8-8ab1-ecc2f71a8112_minimumTLSVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Minimum TLS version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The minimum TLS protocol version that should be enabled. Windows machines with lower TLS versions will be marked as non-compliant.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;1.1&quot;</span>,
+          <span class="s">&quot;1.2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnSynapseDedicatedSQLModify&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8b5c654c-fb07-471b-aa8f-15fea733f140&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_modify&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnSynapseWorkspaceSQL&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cb3738a6-82a2-4a18-b87b-15217b9deff4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;latestTLSOnWebAppSlotDINE&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/014664e7-e348-41a3-aeb9-566e4ff6a9df&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deployIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;latestTLSOnWebAppSlot&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4ee5b817-627a-435a-8932-116193268172&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;latestTLSOnWebAppDINE&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deployIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;latestTLSOnWebApp&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;latestTLSOnFunctionAppSlotDINE&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fa3a6357-c6d6-4120-8429-855577ec0063&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deployIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;latestTLSOnFunctionAppSlot&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/deb528de-8f89-4101-881c-595899253102&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;latestTLSOnFunctionAppDINE&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deployIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;latestTLSOnFunctionApp&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f9d614c5-c173-4d56-95a7-b4437057d193&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disableTLS10And11OnASE&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d6545c6b-dd9d-4265-91e6-0b451e2f1c50&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnStorageAccount&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fe83a0eb-a853-422d-aac2-1bffd182c5d0&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0_minimumTlsVersion&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;tlsOnAADDomainServices&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3aa87b5a-7813-4b57-8a43-42dd9df5aaa7&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnSQLServer&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/32e6bbec-16b6-44c2-be37-c5b672d103cf&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnPostgreSQLFlexibleServer&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a43d5475-c569-45ce-a268-28fa79f4e87a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnAzureFrontDoor&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/679da822-78a7-4eff-8fff-a899454a9970&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;tlsOnWindowsMachines&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/828ba269-bf7f-4082-83dd-633417bc391d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deployIfNotExists&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;MinimumClientTLSVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;828ba269-bf7f-4082-83dd-633417bc391d_minimumClientTLSVersion&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;MinimumServerTLSVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;828ba269-bf7f-4082-83dd-633417bc391d_minimumServerTLSVersion&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;includeArcMachines&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;secureWebProtocolAINEGuestConfig&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5752e6d6-1206-46d8-8ab1-ecc2f71a8112&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;includeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;MinimumTLSVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;5752e6d6-1206-46d8-8ab1-ecc2f71a8112_minimumTLSVersion&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnSQLManagedInstance&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a8793640-60f7-487c-b5c3-1d37215905c4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;tlsOnArcSQLManagedInstance&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bb3c7464-033e-41ee-81dc-480fde675b20&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnRedisCache&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f38646be-b908-491a-bc9b-fd507154f709&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnEventGridDomain&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c089a722-0fbf-4a16-ab4f-1f5065291844&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnEventGridNamespace&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/786761a8-5b7f-4b82-bfb1-df2d008c16fc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnEventGridTopic&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fd7fab04-d4f7-4991-aacd-b6bbd2557ff2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnIoTHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/74d00793-ec3a-4504-94e3-0ec66963833b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnAPIManagementGatewayHostnameConfig&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c8656c68-eb4e-4f72-a90a-54b6bfbd3c33&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnServiceBusNamespace&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/403594a1-5989-4edd-8ea3-cac19a8cc43a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnEventHubNamespace&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0ecbe514-db62-4284-992e-6dc3cde83d2b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;minTLSOnApplicationGateway&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6313cbe8-6fb7-451b-a9e3-3f23b59843ca&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.2.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/f1fe6a81-eee9-47b8-9f7f-80685141209e&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f1fe6a81-eee9-47b8-9f7f-80685141209e&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f1fe6a81-eee9-47b8-9f7f-80685141209e.bylaw.ps1 &middot; 267 lines</span></div><pre><code># Converted from EnforceEncryptionInTransitTLS.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;f1fe6a81-eee9-47b8-9f7f-80685141209e&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Enforce Encryption-in-Transit across Azure Services - TLS Version&#39;</span>
+        Description   = <span class="s">&#39;Help restrict and audit Azure Services to use latest TLS versions&#39;</span>
+        Version       = <span class="s">&#39;1.2.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Sovereignty&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.2.0-preview&#39;</span>
+        Metadata      = [ordered]@{ SovereigntyLevel = <span class="s">&#39;Level 2 - Encryption at-rest/in-transit&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> Effect_deny @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Deny&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Deny or Audit effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_modify @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Modify&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Modify effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_deployIfNotExists @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-DeployIfNotExists&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support DeployIfNotExists effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_auditIfNotExists @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-AuditIfNotExists&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support AuditIfNotExists effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_audit @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Audit&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Audit effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> Fe83a0eb_a853_422d_aac2_1bffd182c5d0_minimumTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;TLS1_0&#39;</span>, <span class="s">&#39;TLS1_1&#39;</span>, <span class="s">&#39;TLS1_2&#39;</span>)
+        Default       = <span class="s">&#39;TLS1_2&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimum TLS Version&#39;</span>
+        Description   = <span class="s">&#39;Minimum version of TLS required to access data in the storage account&#39;</span>
+        JsonName      = <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0_minimumTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> P828ba269_bf7f_4082_83dd_633417bc391d_minimumServerTLSVersion @{
+        AllowedValues = @(<span class="s">&#39;1.1&#39;</span>, <span class="s">&#39;1.2&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimum Machine TLS version&#39;</span>
+        Description   = <span class="s">&#39;The minimum machine TLS protocol version that should be enabled. Windows machines with lower TLS versions will be set to the desired version.&#39;</span>
+        JsonName      = <span class="s">&#39;828ba269-bf7f-4082-83dd-633417bc391d_minimumServerTLSVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> P828ba269_bf7f_4082_83dd_633417bc391d_minimumClientTLSVersion @{
+        AllowedValues = @(<span class="s">&#39;1.1&#39;</span>, <span class="s">&#39;1.2&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimum Client TLS version&#39;</span>
+        Description   = <span class="s">&#39;The minimum client TLS protocol version that should be enabled. Windows machines with lower client TLS versions will be set to desired version.&#39;</span>
+        JsonName      = <span class="s">&#39;828ba269-bf7f-4082-83dd-633417bc391d_minimumClientTLSVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> P5752e6d6_1206_46d8_8ab1_ecc2f71a8112_minimumTLSVersion @{
+        AllowedValues = @(<span class="s">&#39;1.1&#39;</span>, <span class="s">&#39;1.2&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimum TLS version&#39;</span>
+        Description   = <span class="s">&#39;The minimum TLS protocol version that should be enabled. Windows machines with lower TLS versions will be marked as non-compliant.&#39;</span>
+        JsonName      = <span class="s">&#39;5752e6d6-1206-46d8-8ab1-ecc2f71a8112_minimumTLSVersion&#39;</span>
+    }
+
+    $minTLSOnSynapseDedicatedSQLModify = @{
+        Id          = <span class="s">&#39;8b5c654c-fb07-471b-aa8f-15fea733f140&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnSynapseDedicatedSQLModify&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_modify)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @minTLSOnSynapseDedicatedSQLModify
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;cb3738a6-82a2-4a18-b87b-15217b9deff4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnSynapseWorkspaceSQL&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deny)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;014664e7-e348-41a3-aeb9-566e4ff6a9df&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnWebAppSlotDINE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;4ee5b817-627a-435a-8932-116193268172&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnWebAppSlot&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnWebAppDINE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnWebApp&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    $latestTLSOnFunctionAppSlotDINE = @{
+        Id          = <span class="s">&#39;fa3a6357-c6d6-4120-8429-855577ec0063&#39;</span>
+        ReferenceId = <span class="s">&#39;latestTLSOnFunctionAppSlotDINE&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @latestTLSOnFunctionAppSlotDINE
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;deb528de-8f89-4101-881c-595899253102&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnFunctionAppSlot&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnFunctionAppDINE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deployIfNotExists)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;latestTLSOnFunctionApp&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d6545c6b-dd9d-4265-91e6-0b451e2f1c50&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;disableTLS10And11OnASE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deny)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnStorageAccount&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect            = (<span class="k">Param</span> Effect_deny)
+            minimumTlsVersion = (<span class="k">Param</span> Fe83a0eb_a853_422d_aac2_1bffd182c5d0_minimumTlsVersion)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3aa87b5a-7813-4b57-8a43-42dd9df5aaa7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;tlsOnAADDomainServices&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deny)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;32e6bbec-16b6-44c2-be37-c5b672d103cf&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnSQLServer&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deny)
+    }
+
+    $minTLSOnPostgreSQLFlexibleServer = @{
+        Id          = <span class="s">&#39;a43d5475-c569-45ce-a268-28fa79f4e87a&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnPostgreSQLFlexibleServer&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @minTLSOnPostgreSQLFlexibleServer
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;679da822-78a7-4eff-8fff-a899454a9970&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnAzureFrontDoor&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deny)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;828ba269-bf7f-4082-83dd-633417bc391d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;tlsOnWindowsMachines&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                  = (<span class="k">Param</span> Effect_deployIfNotExists)
+            MinimumClientTLSVersion = (<span class="k">Param</span> P828ba269_bf7f_4082_83dd_633417bc391d_minimumClientTLSVersion)
+            MinimumServerTLSVersion = (<span class="k">Param</span> P828ba269_bf7f_4082_83dd_633417bc391d_minimumServerTLSVersion)
+            IncludeArcMachines      = (<span class="k">Param</span> IncludeArcMachines)
+        })
+
+    $secureWebProtocolAINEGuestConfig = @{
+        Id          = <span class="s">&#39;5752e6d6-1206-46d8-8ab1-ecc2f71a8112&#39;</span>
+        ReferenceId = <span class="s">&#39;secureWebProtocolAINEGuestConfig&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect             = (<span class="k">Param</span> Effect_auditIfNotExists)
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+            MinimumTLSVersion  = (<span class="k">Param</span> P5752e6d6_1206_46d8_8ab1_ecc2f71a8112_minimumTLSVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @secureWebProtocolAINEGuestConfig
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a8793640-60f7-487c-b5c3-1d37215905c4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnSQLManagedInstance&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_audit)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;bb3c7464-033e-41ee-81dc-480fde675b20&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;tlsOnArcSQLManagedInstance&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_audit)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f38646be-b908-491a-bc9b-fd507154f709&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnRedisCache&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*-preview&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deny)
+    }
+
+    $minTLSOnEventGridDomain = @{
+        Id          = <span class="s">&#39;c089a722-0fbf-4a16-ab4f-1f5065291844&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnEventGridDomain&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @minTLSOnEventGridDomain
+
+    $minTLSOnEventGridNamespace = @{
+        Id          = <span class="s">&#39;786761a8-5b7f-4b82-bfb1-df2d008c16fc&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnEventGridNamespace&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @minTLSOnEventGridNamespace
+
+    $minTLSOnEventGridTopic = @{
+        Id          = <span class="s">&#39;fd7fab04-d4f7-4991-aacd-b6bbd2557ff2&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnEventGridTopic&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @minTLSOnEventGridTopic
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;74d00793-ec3a-4504-94e3-0ec66963833b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;minTLSOnIoTHub&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*-preview&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_deny)
+    }
+
+    $minTLSOnAPIManagementGatewayHostnameConfig = @{
+        Id          = <span class="s">&#39;c8656c68-eb4e-4f72-a90a-54b6bfbd3c33&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnAPIManagementGatewayHostnameConfig&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @minTLSOnAPIManagementGatewayHostnameConfig
+
+    $minTLSOnServiceBusNamespace = @{
+        Id          = <span class="s">&#39;403594a1-5989-4edd-8ea3-cac19a8cc43a&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnServiceBusNamespace&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @minTLSOnServiceBusNamespace
+
+    $minTLSOnEventHubNamespace = @{
+        Id          = <span class="s">&#39;0ecbe514-db62-4284-992e-6dc3cde83d2b&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnEventHubNamespace&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @minTLSOnEventHubNamespace
+
+    $minTLSOnApplicationGateway = @{
+        Id          = <span class="s">&#39;6313cbe8-6fb7-451b-a9e3-3f23b59843ca&#39;</span>
+        ReferenceId = <span class="s">&#39;minTLSOnApplicationGateway&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @minTLSOnApplicationGateway
+}</code></pre></div>
+</div>
+<h2>Members (29)</h2><ul class="members">
+<li><a href="../../builtin/8b5c654c-fb07-471b-aa8f-15fea733f140/">Configure Azure Synapse Workspace Dedicated SQL minimum TLS version</a></li>
+<li><a href="../../builtin/cb3738a6-82a2-4a18-b87b-15217b9deff4/">Azure Synapse Workspace SQL Server should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/014664e7-e348-41a3-aeb9-566e4ff6a9df/">Configure App Service app slots to use the latest TLS version</a></li>
+<li><a href="../../builtin/4ee5b817-627a-435a-8932-116193268172/">App Service app slots should use the latest TLS version</a></li>
+<li><a href="../../builtin/ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d/">Configure App Service apps to use the latest TLS version</a></li>
+<li><a href="../../builtin/f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b/">App Service apps should use the latest TLS version</a></li>
+<li><a href="../../builtin/fa3a6357-c6d6-4120-8429-855577ec0063/">Configure Function app slots to use the latest TLS version</a></li>
+<li><a href="../../builtin/deb528de-8f89-4101-881c-595899253102/">Function app slots should use the latest TLS version</a></li>
+<li><a href="../../builtin/1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0/">Configure Function apps to use the latest TLS version</a></li>
+<li><a href="../../builtin/f9d614c5-c173-4d56-95a7-b4437057d193/">Function apps should use the latest TLS version</a></li>
+<li><a href="../../builtin/d6545c6b-dd9d-4265-91e6-0b451e2f1c50/">App Service Environment should have TLS 1.0 and 1.1 disabled</a></li>
+<li><a href="../../builtin/fe83a0eb-a853-422d-aac2-1bffd182c5d0/">Storage accounts should have the specified minimum TLS version</a></li>
+<li><a href="../../builtin/3aa87b5a-7813-4b57-8a43-42dd9df5aaa7/">Azure Active Directory Domain Services managed domains should use TLS 1.2 only mode</a></li>
+<li><a href="../../builtin/32e6bbec-16b6-44c2-be37-c5b672d103cf/">Azure SQL Database should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/a43d5475-c569-45ce-a268-28fa79f4e87a/">PostgreSQL flexible servers should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/679da822-78a7-4eff-8fff-a899454a9970/">Azure Front Door Standard and Premium should be running minimum TLS version of 1.2</a></li>
+<li><a href="../../builtin/828ba269-bf7f-4082-83dd-633417bc391d/">Configure secure communication protocols(TLS 1.1 or TLS 1.2) on Windows machines</a></li>
+<li><a href="../../builtin/5752e6d6-1206-46d8-8ab1-ecc2f71a8112/">Windows machines should be configured to use secure communication protocols</a></li>
+<li><a href="../../builtin/a8793640-60f7-487c-b5c3-1d37215905c4/">SQL Managed Instance should have the minimal TLS version of 1.2</a></li>
+<li><a href="../../builtin/bb3c7464-033e-41ee-81dc-480fde675b20/">TLS protocol 1.2 must be used for Arc SQL managed instances.</a></li>
+<li><a href="../../builtin/f38646be-b908-491a-bc9b-fd507154f709/">Azure Cache for Redis should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/c089a722-0fbf-4a16-ab4f-1f5065291844/">Azure Event Grid domains should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/786761a8-5b7f-4b82-bfb1-df2d008c16fc/">Azure Event Grid namespaces should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/fd7fab04-d4f7-4991-aacd-b6bbd2557ff2/">Azure Event Grid topics should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/74d00793-ec3a-4504-94e3-0ec66963833b/">Azure IoT Hub should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/c8656c68-eb4e-4f72-a90a-54b6bfbd3c33/">[Preview]: API Management gateway hostname configurations should use TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/403594a1-5989-4edd-8ea3-cac19a8cc43a/">Azure Service Bus namespaces should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/0ecbe514-db62-4284-992e-6dc3cde83d2b/">Azure Event Hub namespaces should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/6313cbe8-6fb7-451b-a9e3-3f23b59843ca/">Azure Application Gateway should be running TLS version 1.2 or newer</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Sovereignty/EnforceEncryptionInTransitTLS.json">built-in-policies/policySetDefinitions/Sovereignty/EnforceEncryptionInTransitTLS.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

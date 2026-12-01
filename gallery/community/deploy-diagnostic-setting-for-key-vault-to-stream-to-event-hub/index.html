@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy diagnostic setting for key vault to stream to event hub · Bylaw conversion gallery</title>
+<meta name="description" content="Automatically configure a diagnostic setting for key vault resources which will stream to a specified event hub namespace.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/key-vault/">Key Vault</a> &rsaquo; Azure Community Policy</p>
+<h1>Deploy diagnostic setting for key vault to stream to event hub</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode all</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Automatically configure a diagnostic setting for key vault resources which will stream to a specified event hub namespace.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 123 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;87837b80-65c9-4c67-9b49-097ea38c9510&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy diagnostic setting for key vault to stream to event hub&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Automatically configure a diagnostic setting for key vault resources which will stream to a specified event hub namespace.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Key Vault&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;all&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;diagnosticsSettingName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name for the diagnostic setting resource (e.g. &#39;SecOpsSendToEventHub&#39;)&quot;</span>
+        }
+      },
+      <span class="y">&quot;eventHubAuthorizationRuleId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource ID of the event hub authorization rule for the Event Hubs namespace in which the event hubs should be created and/or streamed to.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/eventHubAuthorizationRuleId&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubAuthorizationRuleId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2014-04-01-preview/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;diagnosticsSettingName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;eventHubAuthorizationRuleId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;keyVaultName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;functions&quot;</span>: [],
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults/providers/diagnosticSettings&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;keyVaultName&#39;),&#39;/Microsoft.Insights/&#39;, parameters(&#39;diagnosticsSettingName&#39;))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2017-05-01-preview&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;eventHubAuthorizationRuleId&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubAuthorizationRuleId&#39;)]&quot;</span>,
+                      <span class="y">&quot;logs&quot;</span>: [
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AuditEvent&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                          <span class="y">&quot;retentionPolicy&quot;</span>: {
+                            <span class="y">&quot;enabled&quot;</span>: <span class="l">false</span>,
+                            <span class="y">&quot;days&quot;</span>: <span class="l">0</span>
+                          }
+                        }
+                      ],
+                      <span class="y">&quot;metrics&quot;</span>: [
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AllMetrics&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                          <span class="y">&quot;retentionPolicy&quot;</span>: {
+                            <span class="y">&quot;enabled&quot;</span>: <span class="l">false</span>,
+                            <span class="y">&quot;days&quot;</span>: <span class="l">0</span>
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;diagnosticsSettingName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;diagnosticsSettingName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;eventHubAuthorizationRuleId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubAuthorizationRuleId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;keyVaultName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>87837b80-65c9-4c67-9b49-097ea38c9510.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;87837b80-65c9-4c67-9b49-097ea38c9510&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy diagnostic setting for key vault to stream to event hub&#39;</span>
+        Description = <span class="s">&#39;Automatically configure a diagnostic setting for key vault resources which will stream to a specified event hub namespace.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Key Vault&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> DiagnosticsSettingName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Description = <span class="s">&#39;Name for the diagnostic setting resource (e.g. &#39;&#39;SecOpsSendToEventHub&#39;&#39;)&#39;</span>
+    }
+    <span class="k">Parameter</span> EventHubAuthorizationRuleId @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Description = <span class="s">&#39;Resource ID of the event hub authorization rule for the Event Hubs namespace in which the event hubs should be created and/or streamed to.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.KeyVault/vaults&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;eventHubAuthorizationRuleId is the EventHubAuthorizationRuleId parameter&#39;</span> {
+            <span class="k">Field</span> eventHubAuthorizationRuleId | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> EventHubAuthorizationRuleId)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/87837b80-65c9-4c67-9b49-097ea38c9510.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                diagnosticsSettingName      = (<span class="k">Param</span> DiagnosticsSettingName)
+                eventHubAuthorizationRuleId = (<span class="k">Param</span> EventHubAuthorizationRuleId)
+                keyVaultName                = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/87837b80-65c9-4c67-9b49-097ea38c9510.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Key%20Vault/deploy-diagnostic-setting-for-key-vault-to-stream-to-event-hub/azurepolicy.json">policyDefinitions/Key Vault/deploy-diagnostic-setting-for-key-vault-to-stream-to-event-hub/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

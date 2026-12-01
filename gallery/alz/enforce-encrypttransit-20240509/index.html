@@ -1,0 +1,1633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Deprecated]: Deny or Deploy and append TLS requirements and SSL enforcement on resources without Encryption in transit · Bylaw conversion gallery</title>
+<meta name="description" content="Choose either Deploy if not exist and append in combination with audit or Select Deny in the Policy effect. Deny polices shift left. Deploy if not exist and append enforce but can be changed, and because missing existence condition require then the combination of Audit. Superseded by https://www.aza">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/encryption/">Encryption</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>[Deprecated]: Deny or Deploy and append TLS requirements and SSL enforcement on resources without Encryption in transit</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0-deprecated</span> <span class="badge flag">Deprecated</span></p>
+<div class="description"><p>Choose either Deploy if not exist and append in combination with audit or Select Deny in the Policy effect. Deny polices shift left. Deploy if not exist and append enforce but can be changed, and because missing existence condition require then the combination of Audit. Superseded by https://www.azadvertizer.net/azpolicyinitiativesadvertizer/Enforce-EncryptTransit_20241211.html</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Enforce-EncryptTransit_20240509.alz_policy_set_definition.json &middot; 975 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Enforce-EncryptTransit_20240509&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Choose either Deploy if not exist and append in combination with audit or Select Deny in the Policy effect. Deny polices shift left. Deploy if not exist and append enforce but can be changed, and because missing existence condition require then the combination of Audit. Superseded by https://www.azadvertizer.net/azpolicyinitiativesadvertizer/Enforce-EncryptTransit_20241211.html &quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Deprecated]: Deny or Deploy and append TLS requirements and SSL enforcement on resources without Encryption in transit&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>,
+        <span class="s">&quot;AzureChinaCloud&quot;</span>,
+        <span class="s">&quot;AzureUSGovernment&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Encryption&quot;</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;replacesPolicy&quot;</span>: <span class="s">&quot;Enforce-EncryptTransit&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;supersededBy&quot;</span>: <span class="s">&quot;Enforce-EncryptTransit_20241211&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-deprecated&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;AKSIngressHttpsOnlyEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;deny&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy enforces HTTPS ingress in a Kubernetes cluster. This policy is generally available for Kubernetes Service (AKS), and preview for AKS Engine and Azure Arc enabled Kubernetes. For instructions on using this policy, visit https://aka.ms/kubepolicydoc.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;AKS Service. Enforce HTTPS ingress in Kubernetes cluster&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;APIAppServiceHttpsEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Choose Deny or Audit in combination with Append policy. Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service API App. API App should only be accessible over HTTPS. Choose Deny or Audit in combination with Append policy.&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;AppServiceHttpEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Append&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Append&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Append the AppService sites object to ensure that min Tls version is set to required TLS version. Please note Append does not enforce compliance use then deny.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service. Appends the AppService sites config WebApp, APIApp, Function App with TLS version selected below&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;AppServiceTlsVersionEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Append&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Append&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;App Service. Appends the AppService sites object to ensure that  HTTPS only is enabled for  server/service authentication and protects data in transit from network layer eavesdropping attacks. Please note Append does not enforce compliance use then deny.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service. Appends the AppService WebApp, APIApp, Function App to enable https only&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;AppServiceminTlsVersion&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;1.3&quot;</span>,
+          <span class="s">&quot;1.2&quot;</span>,
+          <span class="s">&quot;1.1&quot;</span>,
+          <span class="s">&quot;1.0&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;App Service. Select version  minimum TLS version for a  Web App config to enforce&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service. Select version minimum TLS Web App config&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ContainerAppsHttpsOnlyEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks. Disabling &#39;allowInsecure&#39; will result in the automatic redirection of requests from HTTP to HTTPS connections for container apps.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Apps should only be accessible over HTTPS&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;FunctionAppTlsEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;App Service Function App. Periodically, newer versions are released for TLS either due to security flaws, include additional functionality, and enhance speed. Upgrade to the latest TLS version for Function apps to take advantage of security fixes, if any, and/or new functionalities of the latest version.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service Function App. Configure Function apps to use the latest TLS version.&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;FunctionLatestTlsEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Only Audit, deny not possible as it is a related resource. Upgrade to the latest TLS version.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service Function App. Latest TLS version should be used in your Function App&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;FunctionServiceHttpsEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;App Service Function App. Choose Deny or Audit in combination with Append policy. Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service Function App. Function App should only be accessible over HTTPS. Choose Deny or Audit in combination with Append policy.&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;LogicAppTlsEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;MySQLEnableSSLDeployEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy a specific min TLS version requirement and enforce SSL on Azure Database for MySQL server. Enforce the Server to client applications using minimum version of Tls to secure the connection between your database server and your client applications helps protect against &#39;man in the middle&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MySQL database servers. Deploy if not exist set minimum TLS version Azure Database for MySQL server&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;MySQLEnableSSLEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Azure Database for MySQL supports connecting your Azure Database for MySQL server to client applications using Secure Sockets Layer (SSL). Enforcing SSL connections between your database server and your client applications helps protect against &#39;man in the middle&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MySQL database servers. Enforce SSL connection should be enabled for MySQL database servers&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;MySQLminimalTlsVersion&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;TLS1_2&quot;</span>,
+          <span class="s">&quot;TLS1_0&quot;</span>,
+          <span class="s">&quot;TLS1_1&quot;</span>,
+          <span class="s">&quot;TLSEnforcementDisabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;TLS1_2&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select version  minimum TLS version Azure Database for MySQL server to enforce&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MySQL database servers. Select version minimum TLS for MySQL server&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;PostgreSQLEnableSSLDeployEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy a specific min TLS version requirement and enforce SSL on Azure Database for PostgreSQL server. Enforce the Server to client applications using minimum version of Tls to secure the connection between your database server and your client applications helps protect against &#39;man in the middle&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;PostgreSQL database servers. Deploy if not exist set minimum TLS version Azure Database for PostgreSQL server&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;PostgreSQLEnableSSLEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Azure Database for PostgreSQL supports connecting your Azure Database for PostgreSQL server to client applications using Secure Sockets Layer (SSL). Enforcing SSL connections between your database server and your client applications helps protect against &#39;man in the middle&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;PostgreSQL database servers. Enforce SSL connection should be enabled for PostgreSQL database servers&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;PostgreSQLminimalTlsVersion&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;TLS1_2&quot;</span>,
+          <span class="s">&quot;TLS1_0&quot;</span>,
+          <span class="s">&quot;TLS1_1&quot;</span>,
+          <span class="s">&quot;TLSEnforcementDisabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;TLS1_2&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;PostgreSQL database servers. Select version  minimum TLS version Azure Database for MySQL server to enforce&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;PostgreSQL database servers. Select version minimum TLS for MySQL server&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;RedisMinTlsVersion&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;1.2&quot;</span>,
+          <span class="s">&quot;1.0&quot;</span>,
+          <span class="s">&quot;1.1&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select version  minimum TLS version for a Azure Cache for Redis to enforce&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Cache for Redis.Select version minimum TLS for Azure Cache for Redis&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;RedisTLSDeployEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Append&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Append&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy a specific min TLS version requirement and enforce SSL on Azure Cache for Redis. Enables secure server to client by enforce  minimal Tls Version to secure the connection between your database server and your client applications helps protect against &#39;man in the middle&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Cache for Redis. Deploy a specific min TLS version requirement and enforce SSL Azure Cache for Redis&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;RedisTLSEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Azure Cache for Redis. Audit enabling of only connections via SSL to Azure Cache for Redis. Use of secure connections ensures authentication between the server and the service and protects data in transit from network layer attacks such as man-in-the-middle, eavesdropping, and session-hijacking.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Cache for Redis. Only secure connections to your Azure Cache for Redis should be enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;SQLManagedInstanceMinTlsVersion&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;1.2&quot;</span>,
+          <span class="s">&quot;1.0&quot;</span>,
+          <span class="s">&quot;1.1&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select version  minimum TLS version for Azure Managed Instanceto to  enforce&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Managed Instance.Select version minimum TLS for Azure Managed Instance&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;SQLManagedInstanceTLSDeployEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy a specific min TLS version requirement and enforce SSL on SQL servers. Enables secure server to client by enforce  minimal Tls Version to secure the connection between your database server and your client applications helps protect against &#39;man in the middle&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Managed Instance. Deploy a specific min TLS version requirement and enforce SSL on SQL servers&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;SQLManagedInstanceTLSEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Setting minimal TLS version to 1.2 improves security by ensuring your SQL Managed Instance can only be accessed from clients using TLS 1.2. Using versions of TLS less than 1.2 is not recommended since they have well documented security vulnerabilities.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;SQL Managed Instance should have the minimal TLS version of 1.2&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;SQLServerTLSDeployEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy a specific min TLS version requirement and enforce SSL on SQL servers. Enables secure server to client by enforce  minimal Tls Version to secure the connection between your database server and your client applications helps protect against &#39;man in the middle&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure SQL Database. Deploy a specific min TLS version requirement and enforce SSL on SQL servers&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;SQLServerTLSEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Setting minimal TLS version to 1.2 improves security by ensuring your Azure SQL Database can only be accessed from clients using TLS 1.2. Using versions of TLS less than 1.2 is not recommended since they have well documented security vulnerabilities.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure SQL Database should have the minimal TLS version of 1.2&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;SQLServerminTlsVersion&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;1.2&quot;</span>,
+          <span class="s">&quot;1.0&quot;</span>,
+          <span class="s">&quot;1.1&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select version  minimum TLS version for Azure SQL Database to enforce&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure SQL Database.Select version minimum TLS for Azure SQL Database&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;StorageDeployHttpsEnabledEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Audit requirement of Secure transfer in your storage account. Secure transfer is an option that forces your storage account to accept requests only from secure connections (HTTPS). Use of HTTPS ensures authentication between the server and the service and protects data in transit from network layer attacks such as man-in-the-middle, eavesdropping, and session-hijacking&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Storage Account. Deploy Secure transfer to storage accounts should be enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;StorageMinimumTlsVersion&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;TLS1_2&quot;</span>,
+          <span class="s">&quot;TLS1_1&quot;</span>,
+          <span class="s">&quot;TLS1_0&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;TLS1_2&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select version  minimum TLS version on Azure Storage Account to enforce&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Storage Account select minimum TLS version&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;WebAppServiceHttpsEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Choose Deny or Audit in combination with Append policy. Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service Web App. Web Application should only be accessible over HTTPS. Choose Deny or Audit in combination with Append policy.&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;WebAppServiceLatestTlsEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Only Audit, deny not possible as it is a related resource. Upgrade to the latest TLS version.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service Web App. Latest TLS version should be used in your Web App&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;appServiceAppSlotTls&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;appServiceAppSlotsHttps&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;appServiceAppsHttps&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;appServiceAppsTls&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;appServiceTls&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;containerAppsHttps&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;eventHubMinTls&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;functionAppHttps&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;functionAppSlotsHttps&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;functionAppSlotsTls&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;logicAppHttpsEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;sqlDbTls&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;sqlManagedTlsVersion&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;storageAccountsTls&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;synapseTlsVersion&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AppServiceHttpEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-AppService-httpsonly&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceHttpEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AppServiceTlsVersionEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AppServiceminTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-AppService-latestTLS&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceminTlsVersion&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;FunctionLatestTlsEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f9d614c5-c173-4d56-95a7-b4437057d193&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;FunctionLatestTlsEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WebAppServiceLatestTlsEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;WebAppServiceLatestTlsEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;APIAppServiceHttpsEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceApiApp-http&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;APIAppServiceHttpsEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;FunctionServiceHttpsEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceFunctionApp-http&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;FunctionServiceHttpsEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WebAppServiceHttpsEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceWebApp-http&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;WebAppServiceHttpsEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;8.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AKSIngressHttpsOnlyEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AKSIngressHttpsOnlyEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MySQLEnableSSLDeployEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimalTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MySQLminimalTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-MySQL-sslEnforcement&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MySQLEnableSSLDeployEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MySQLEnableSSLEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimalTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MySQLminimalTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-MySql-http&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MySQLEnableSSLEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;PostgreSQLEnableSSLDeployEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimalTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;PostgreSQLminimalTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-PostgreSQL-sslEnforcement&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;PostgreSQLEnableSSLDeployEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;PostgreSQLEnableSSLEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimalTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;PostgreSQLminimalTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-PostgreSql-http&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;PostgreSQLEnableSSLEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;RedisTLSDeployEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;RedisMinTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-Redis-sslEnforcement&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;RedisTLSDeployEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;RedisTLSDeployEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-Redis-disableNonSslPort&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;RedisdisableNonSslPort&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;RedisTLSEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;RedisMinTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Redis-http&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;RedisDenyhttps&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SQLManagedInstanceTLSDeployEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimalTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SQLManagedInstanceMinTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-SqlMi-minTLS&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;SQLManagedInstanceTLSDeployEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SQLManagedInstanceTLSEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimalTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SQLManagedInstanceMinTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-SqlMi-minTLS&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;SQLManagedInstanceTLSEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SQLServerTLSDeployEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimalTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SQLServerminTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-SQL-minTLS&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;SQLServerTLSDeployEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SQLServerTLSEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimalTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SQLServerminTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Sql-minTLS&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;SQLServerTLSEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;StorageDeployHttpsEnabledEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;StorageMinimumTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Storage-sslEnforcement&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageDeployHttpsEnabledEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ContainerAppsHttpsOnlyEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0e80e269-43a4-4ae9-b5bc-178126b8a5cb&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ContainerAppsHttpsOnlyEffect&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;FunctionAppTlsEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Dine-FunctionApp-Tls&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;LogicAppTlsEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-LogicApp-TLS&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deploy-LogicApp-TLS&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logicAppHttpsEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-LogicApps-Without-Https&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-LogicApp-Without-Https&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;functionAppSlotsTls&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fa3a6357-c6d6-4120-8429-855577ec0063&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Dine-Function-Apps-Slots-Tls&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;appServiceAppsTls&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Dine-AppService-Apps-Tls&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;appServiceAppsHttps&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a4af4a39-4135-47fb-b175-47fbdf85311d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-AppService-Apps-Https&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;appServiceTls&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d6545c6b-dd9d-4265-91e6-0b451e2f1c50&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-AppService-Tls&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;appServiceAppSlotTls&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/014664e7-e348-41a3-aeb9-566e4ff6a9df&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DINE-AppService-AppSlotTls&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;functionAppSlotsHttps&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-FuncAppSlots-Https&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;functionAppHttps&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-FunctionApp-Https&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;appServiceAppSlotsHttps&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ae1b9a8c-dfce-4605-bd91-69213b4a26fc&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-AppService-Slots-Https&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;containerAppsHttps&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0e80e269-43a4-4ae9-b5bc-178126b8a5cb&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-ContainerApps-Https&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubMinTls&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-EH-minTLS&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-EH-minTLS&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlManagedTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a8793640-60f7-487c-b5c3-1d37215905c4&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Sql-Managed-Tls-Version&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlDbTls&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/32e6bbec-16b6-44c2-be37-c5b672d103cf&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Sql-Db-Tls&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountsTls&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fe83a0eb-a853-422d-aac2-1bffd182c5d0&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Storage-Tls&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;synapseTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cb3738a6-82a2-4a18-b87b-15217b9deff4&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deny-Synapse-Tls-Version&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-EncryptTransit_20240509.bylaw.ps1 &middot; 575 lines</span></div><pre><code># Converted from Enforce-EncryptTransit_20240509.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;Enforce-EncryptTransit_20240509&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;[Deprecated]: Deny or Deploy and append TLS requirements and SSL enforcement on resources without Encryption in transit&#39;</span>
+        Description = <span class="s">&#39;Choose either Deploy if not exist and append in combination with audit or Select Deny in the Policy effect. Deny polices shift left. Deploy if not exist and append enforce but can be changed, and because missing existence condition require then the combination of Audit. Superseded by https://www.azadvertizer.net/azpolicyinitiativesadvertizer/Enforce-EncryptTransit_20241211.html &#39;</span>
+        Category    = <span class="s">&#39;Encryption&#39;</span>
+        Deprecated  = $true
+        Version     = <span class="s">&#39;1.0.0-deprecated&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); replacesPolicy = <span class="s">&#39;Enforce-EncryptTransit&#39;</span>; source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span>; supersededBy = <span class="s">&#39;Enforce-EncryptTransit_20241211&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> AKSIngressHttpsOnlyEffect @{
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>)
+        Default       = <span class="s">&#39;deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKS Service. Enforce HTTPS ingress in Kubernetes cluster&#39;</span>
+        Description   = <span class="s">&#39;This policy enforces HTTPS ingress in a Kubernetes cluster. This policy is generally available for Kubernetes Service (AKS), and preview for AKS Engine and Azure Arc enabled Kubernetes. For instructions on using this policy, visit https://aka.ms/kubepolicydoc.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSIngressHttpsOnlyEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> APIAppServiceHttpsEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;App Service API App. API App should only be accessible over HTTPS. Choose Deny or Audit in combination with Append policy.&#39;</span>
+        Description   = <span class="s">&#39;Choose Deny or Audit in combination with Append policy. Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.&#39;</span>
+        JsonName      = <span class="s">&#39;APIAppServiceHttpsEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> AppServiceHttpEffect @{
+        AllowedValues = @(<span class="s">&#39;Append&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Append&#39;</span>
+        DisplayName   = <span class="s">&#39;App Service. Appends the AppService sites config WebApp, APIApp, Function App with TLS version selected below&#39;</span>
+        Description   = <span class="s">&#39;Append the AppService sites object to ensure that min Tls version is set to required TLS version. Please note Append does not enforce compliance use then deny.&#39;</span>
+        JsonName      = <span class="s">&#39;AppServiceHttpEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> AppServiceTlsVersionEffect @{
+        AllowedValues = @(<span class="s">&#39;Append&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Append&#39;</span>
+        DisplayName   = <span class="s">&#39;App Service. Appends the AppService WebApp, APIApp, Function App to enable https only&#39;</span>
+        Description   = <span class="s">&#39;App Service. Appends the AppService sites object to ensure that  HTTPS only is enabled for  server/service authentication and protects data in transit from network layer eavesdropping attacks. Please note Append does not enforce compliance use then deny.&#39;</span>
+        JsonName      = <span class="s">&#39;AppServiceTlsVersionEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> AppServiceminTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;1.3&#39;</span>, <span class="s">&#39;1.2&#39;</span>, <span class="s">&#39;1.1&#39;</span>, <span class="s">&#39;1.0&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;App Service. Select version minimum TLS Web App config&#39;</span>
+        Description   = <span class="s">&#39;App Service. Select version  minimum TLS version for a  Web App config to enforce&#39;</span>
+        JsonName      = <span class="s">&#39;AppServiceminTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> ContainerAppsHttpsOnlyEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Apps should only be accessible over HTTPS&#39;</span>
+        Description   = <span class="s">&#39;Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks. Disabling &#39;&#39;allowInsecure&#39;&#39; will result in the automatic redirection of requests from HTTP to HTTPS connections for container apps.&#39;</span>
+        JsonName      = <span class="s">&#39;ContainerAppsHttpsOnlyEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> FunctionAppTlsEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;App Service Function App. Configure Function apps to use the latest TLS version.&#39;</span>
+        Description   = <span class="s">&#39;App Service Function App. Periodically, newer versions are released for TLS either due to security flaws, include additional functionality, and enhance speed. Upgrade to the latest TLS version for Function apps to take advantage of security fixes, if any, and/or new functionalities of the latest version.&#39;</span>
+        JsonName      = <span class="s">&#39;FunctionAppTlsEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> FunctionLatestTlsEffect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;App Service Function App. Latest TLS version should be used in your Function App&#39;</span>
+        Description   = <span class="s">&#39;Only Audit, deny not possible as it is a related resource. Upgrade to the latest TLS version.&#39;</span>
+        JsonName      = <span class="s">&#39;FunctionLatestTlsEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> FunctionServiceHttpsEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;App Service Function App. Function App should only be accessible over HTTPS. Choose Deny or Audit in combination with Append policy.&#39;</span>
+        Description   = <span class="s">&#39;App Service Function App. Choose Deny or Audit in combination with Append policy. Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.&#39;</span>
+        JsonName      = <span class="s">&#39;FunctionServiceHttpsEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> LogicAppTlsEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        JsonName      = <span class="s">&#39;LogicAppTlsEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> MySQLEnableSSLDeployEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MySQL database servers. Deploy if not exist set minimum TLS version Azure Database for MySQL server&#39;</span>
+        Description   = <span class="s">&#39;Deploy a specific min TLS version requirement and enforce SSL on Azure Database for MySQL server. Enforce the Server to client applications using minimum version of Tls to secure the connection between your database server and your client applications helps protect against &#39;&#39;man in the middle&#39;&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&#39;</span>
+        JsonName      = <span class="s">&#39;MySQLEnableSSLDeployEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> MySQLEnableSSLEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;MySQL database servers. Enforce SSL connection should be enabled for MySQL database servers&#39;</span>
+        Description   = <span class="s">&#39;Azure Database for MySQL supports connecting your Azure Database for MySQL server to client applications using Secure Sockets Layer (SSL). Enforcing SSL connections between your database server and your client applications helps protect against &#39;&#39;man in the middle&#39;&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&#39;</span>
+        JsonName      = <span class="s">&#39;MySQLEnableSSLEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> MySQLminimalTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;TLS1_2&#39;</span>, <span class="s">&#39;TLS1_0&#39;</span>, <span class="s">&#39;TLS1_1&#39;</span>, <span class="s">&#39;TLSEnforcementDisabled&#39;</span>)
+        Default       = <span class="s">&#39;TLS1_2&#39;</span>
+        DisplayName   = <span class="s">&#39;MySQL database servers. Select version minimum TLS for MySQL server&#39;</span>
+        Description   = <span class="s">&#39;Select version  minimum TLS version Azure Database for MySQL server to enforce&#39;</span>
+        JsonName      = <span class="s">&#39;MySQLminimalTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> PostgreSQLEnableSSLDeployEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PostgreSQL database servers. Deploy if not exist set minimum TLS version Azure Database for PostgreSQL server&#39;</span>
+        Description   = <span class="s">&#39;Deploy a specific min TLS version requirement and enforce SSL on Azure Database for PostgreSQL server. Enforce the Server to client applications using minimum version of Tls to secure the connection between your database server and your client applications helps protect against &#39;&#39;man in the middle&#39;&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&#39;</span>
+        JsonName      = <span class="s">&#39;PostgreSQLEnableSSLDeployEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> PostgreSQLEnableSSLEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;PostgreSQL database servers. Enforce SSL connection should be enabled for PostgreSQL database servers&#39;</span>
+        Description   = <span class="s">&#39;Azure Database for PostgreSQL supports connecting your Azure Database for PostgreSQL server to client applications using Secure Sockets Layer (SSL). Enforcing SSL connections between your database server and your client applications helps protect against &#39;&#39;man in the middle&#39;&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&#39;</span>
+        JsonName      = <span class="s">&#39;PostgreSQLEnableSSLEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> PostgreSQLminimalTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;TLS1_2&#39;</span>, <span class="s">&#39;TLS1_0&#39;</span>, <span class="s">&#39;TLS1_1&#39;</span>, <span class="s">&#39;TLSEnforcementDisabled&#39;</span>)
+        Default       = <span class="s">&#39;TLS1_2&#39;</span>
+        DisplayName   = <span class="s">&#39;PostgreSQL database servers. Select version minimum TLS for MySQL server&#39;</span>
+        Description   = <span class="s">&#39;PostgreSQL database servers. Select version  minimum TLS version Azure Database for MySQL server to enforce&#39;</span>
+        JsonName      = <span class="s">&#39;PostgreSQLminimalTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> RedisMinTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;1.2&#39;</span>, <span class="s">&#39;1.0&#39;</span>, <span class="s">&#39;1.1&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;Azure Cache for Redis.Select version minimum TLS for Azure Cache for Redis&#39;</span>
+        Description   = <span class="s">&#39;Select version  minimum TLS version for a Azure Cache for Redis to enforce&#39;</span>
+        JsonName      = <span class="s">&#39;RedisMinTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> RedisTLSDeployEffect @{
+        AllowedValues = @(<span class="s">&#39;Append&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Append&#39;</span>
+        DisplayName   = <span class="s">&#39;Azure Cache for Redis. Deploy a specific min TLS version requirement and enforce SSL Azure Cache for Redis&#39;</span>
+        Description   = <span class="s">&#39;Deploy a specific min TLS version requirement and enforce SSL on Azure Cache for Redis. Enables secure server to client by enforce  minimal Tls Version to secure the connection between your database server and your client applications helps protect against &#39;&#39;man in the middle&#39;&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&#39;</span>
+        JsonName      = <span class="s">&#39;RedisTLSDeployEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> RedisTLSEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Azure Cache for Redis. Only secure connections to your Azure Cache for Redis should be enabled&#39;</span>
+        Description   = <span class="s">&#39;Azure Cache for Redis. Audit enabling of only connections via SSL to Azure Cache for Redis. Use of secure connections ensures authentication between the server and the service and protects data in transit from network layer attacks such as man-in-the-middle, eavesdropping, and session-hijacking.&#39;</span>
+        JsonName      = <span class="s">&#39;RedisTLSEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> SQLManagedInstanceMinTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;1.2&#39;</span>, <span class="s">&#39;1.0&#39;</span>, <span class="s">&#39;1.1&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;Azure Managed Instance.Select version minimum TLS for Azure Managed Instance&#39;</span>
+        Description   = <span class="s">&#39;Select version  minimum TLS version for Azure Managed Instanceto to  enforce&#39;</span>
+        JsonName      = <span class="s">&#39;SQLManagedInstanceMinTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> SQLManagedInstanceTLSDeployEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Azure Managed Instance. Deploy a specific min TLS version requirement and enforce SSL on SQL servers&#39;</span>
+        Description   = <span class="s">&#39;Deploy a specific min TLS version requirement and enforce SSL on SQL servers. Enables secure server to client by enforce  minimal Tls Version to secure the connection between your database server and your client applications helps protect against &#39;&#39;man in the middle&#39;&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&#39;</span>
+        JsonName      = <span class="s">&#39;SQLManagedInstanceTLSDeployEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> SQLManagedInstanceTLSEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;SQL Managed Instance should have the minimal TLS version of 1.2&#39;</span>
+        Description   = <span class="s">&#39;Setting minimal TLS version to 1.2 improves security by ensuring your SQL Managed Instance can only be accessed from clients using TLS 1.2. Using versions of TLS less than 1.2 is not recommended since they have well documented security vulnerabilities.&#39;</span>
+        JsonName      = <span class="s">&#39;SQLManagedInstanceTLSEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> SQLServerTLSDeployEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Azure SQL Database. Deploy a specific min TLS version requirement and enforce SSL on SQL servers&#39;</span>
+        Description   = <span class="s">&#39;Deploy a specific min TLS version requirement and enforce SSL on SQL servers. Enables secure server to client by enforce  minimal Tls Version to secure the connection between your database server and your client applications helps protect against &#39;&#39;man in the middle&#39;&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your database server.&#39;</span>
+        JsonName      = <span class="s">&#39;SQLServerTLSDeployEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> SQLServerTLSEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Azure SQL Database should have the minimal TLS version of 1.2&#39;</span>
+        Description   = <span class="s">&#39;Setting minimal TLS version to 1.2 improves security by ensuring your Azure SQL Database can only be accessed from clients using TLS 1.2. Using versions of TLS less than 1.2 is not recommended since they have well documented security vulnerabilities.&#39;</span>
+        JsonName      = <span class="s">&#39;SQLServerTLSEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> SQLServerminTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;1.2&#39;</span>, <span class="s">&#39;1.0&#39;</span>, <span class="s">&#39;1.1&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;Azure SQL Database.Select version minimum TLS for Azure SQL Database&#39;</span>
+        Description   = <span class="s">&#39;Select version  minimum TLS version for Azure SQL Database to enforce&#39;</span>
+        JsonName      = <span class="s">&#39;SQLServerminTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> StorageDeployHttpsEnabledEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Azure Storage Account. Deploy Secure transfer to storage accounts should be enabled&#39;</span>
+        Description   = <span class="s">&#39;Audit requirement of Secure transfer in your storage account. Secure transfer is an option that forces your storage account to accept requests only from secure connections (HTTPS). Use of HTTPS ensures authentication between the server and the service and protects data in transit from network layer attacks such as man-in-the-middle, eavesdropping, and session-hijacking&#39;</span>
+        JsonName      = <span class="s">&#39;StorageDeployHttpsEnabledEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> StorageMinimumTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;TLS1_2&#39;</span>, <span class="s">&#39;TLS1_1&#39;</span>, <span class="s">&#39;TLS1_0&#39;</span>)
+        Default       = <span class="s">&#39;TLS1_2&#39;</span>
+        DisplayName   = <span class="s">&#39;Storage Account select minimum TLS version&#39;</span>
+        Description   = <span class="s">&#39;Select version  minimum TLS version on Azure Storage Account to enforce&#39;</span>
+        JsonName      = <span class="s">&#39;StorageMinimumTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> WebAppServiceHttpsEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;App Service Web App. Web Application should only be accessible over HTTPS. Choose Deny or Audit in combination with Append policy.&#39;</span>
+        Description   = <span class="s">&#39;Choose Deny or Audit in combination with Append policy. Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.&#39;</span>
+        JsonName      = <span class="s">&#39;WebAppServiceHttpsEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> WebAppServiceLatestTlsEffect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;App Service Web App. Latest TLS version should be used in your Web App&#39;</span>
+        Description   = <span class="s">&#39;Only Audit, deny not possible as it is a related resource. Upgrade to the latest TLS version.&#39;</span>
+        JsonName      = <span class="s">&#39;WebAppServiceLatestTlsEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> AppServiceAppSlotTls @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+    }
+    <span class="k">Parameter</span> AppServiceAppSlotsHttps @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AppServiceAppsHttps @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> AppServiceAppsTls @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+    }
+    <span class="k">Parameter</span> AppServiceTls @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> ContainerAppsHttps @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> EventHubMinTls @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> FunctionAppHttps @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> FunctionAppSlotsHttps @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> FunctionAppSlotsTls @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+    }
+    <span class="k">Parameter</span> LogicAppHttpsEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> SqlDbTls @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> SqlManagedTlsVersion @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+    }
+    <span class="k">Parameter</span> StorageAccountsTls @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> SynapseTlsVersion @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+    }
+
+    $appServiceHttpEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-AppService-httpsonly&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceHttpEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AppServiceHttpEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceHttpEffect
+
+    $appServiceminTlsVersion = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-AppService-latestTLS&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceminTlsVersion&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect        = (<span class="k">Param</span> AppServiceTlsVersionEffect)
+            minTlsVersion = (<span class="k">Param</span> AppServiceminTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceminTlsVersion
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;FunctionLatestTlsEffect&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> FunctionLatestTlsEffect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;WebAppServiceLatestTlsEffect&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> WebAppServiceLatestTlsEffect)
+    }
+
+    $aPIAppServiceHttpsEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceApiApp-http&#39;</span>
+        ReferenceId = <span class="s">&#39;APIAppServiceHttpsEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> APIAppServiceHttpsEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @aPIAppServiceHttpsEffect
+
+    $functionServiceHttpsEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceFunctionApp-http&#39;</span>
+        ReferenceId = <span class="s">&#39;FunctionServiceHttpsEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> FunctionServiceHttpsEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @functionServiceHttpsEffect
+
+    $webAppServiceHttpsEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppServiceWebApp-http&#39;</span>
+        ReferenceId = <span class="s">&#39;WebAppServiceHttpsEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> WebAppServiceHttpsEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @webAppServiceHttpsEffect
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AKSIngressHttpsOnlyEffect&#39;</span> <span class="p">-Version</span> <span class="s">&#39;8.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AKSIngressHttpsOnlyEffect)
+    }
+
+    $mySQLEnableSSLDeployEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-MySQL-sslEnforcement&#39;</span>
+        ReferenceId = <span class="s">&#39;MySQLEnableSSLDeployEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> MySQLEnableSSLDeployEffect)
+            minimalTlsVersion = (<span class="k">Param</span> MySQLminimalTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @mySQLEnableSSLDeployEffect
+
+    $mySQLEnableSSLEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-MySql-http&#39;</span>
+        ReferenceId = <span class="s">&#39;MySQLEnableSSLEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> MySQLEnableSSLEffect)
+            minimalTlsVersion = (<span class="k">Param</span> MySQLminimalTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @mySQLEnableSSLEffect
+
+    $postgreSQLEnableSSLDeployEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-PostgreSQL-sslEnforcement&#39;</span>
+        ReferenceId = <span class="s">&#39;PostgreSQLEnableSSLDeployEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> PostgreSQLEnableSSLDeployEffect)
+            minimalTlsVersion = (<span class="k">Param</span> PostgreSQLminimalTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @postgreSQLEnableSSLDeployEffect
+
+    $postgreSQLEnableSSLEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-PostgreSql-http&#39;</span>
+        ReferenceId = <span class="s">&#39;PostgreSQLEnableSSLEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> PostgreSQLEnableSSLEffect)
+            minimalTlsVersion = (<span class="k">Param</span> PostgreSQLminimalTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @postgreSQLEnableSSLEffect
+
+    $redisTLSDeployEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-Redis-sslEnforcement&#39;</span>
+        ReferenceId = <span class="s">&#39;RedisTLSDeployEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> RedisTLSDeployEffect)
+            minimumTlsVersion = (<span class="k">Param</span> RedisMinTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @redisTLSDeployEffect
+
+    $redisdisableNonSslPort = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Append-Redis-disableNonSslPort&#39;</span>
+        ReferenceId = <span class="s">&#39;RedisdisableNonSslPort&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> RedisTLSDeployEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @redisdisableNonSslPort
+
+    $redisDenyhttps = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Redis-http&#39;</span>
+        ReferenceId = <span class="s">&#39;RedisDenyhttps&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> RedisTLSEffect)
+            minimumTlsVersion = (<span class="k">Param</span> RedisMinTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @redisDenyhttps
+
+    $sQLManagedInstanceTLSDeployEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-SqlMi-minTLS&#39;</span>
+        ReferenceId = <span class="s">&#39;SQLManagedInstanceTLSDeployEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> SQLManagedInstanceTLSDeployEffect)
+            minimalTlsVersion = (<span class="k">Param</span> SQLManagedInstanceMinTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @sQLManagedInstanceTLSDeployEffect
+
+    $sQLManagedInstanceTLSEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-SqlMi-minTLS&#39;</span>
+        ReferenceId = <span class="s">&#39;SQLManagedInstanceTLSEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> SQLManagedInstanceTLSEffect)
+            minimalTlsVersion = (<span class="k">Param</span> SQLManagedInstanceMinTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @sQLManagedInstanceTLSEffect
+
+    $sQLServerTLSDeployEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-SQL-minTLS&#39;</span>
+        ReferenceId = <span class="s">&#39;SQLServerTLSDeployEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> SQLServerTLSDeployEffect)
+            minimalTlsVersion = (<span class="k">Param</span> SQLServerminTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @sQLServerTLSDeployEffect
+
+    $sQLServerTLSEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Sql-minTLS&#39;</span>
+        ReferenceId = <span class="s">&#39;SQLServerTLSEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> SQLServerTLSEffect)
+            minimalTlsVersion = (<span class="k">Param</span> SQLServerminTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @sQLServerTLSEffect
+
+    $storageDeployHttpsEnabledEffect = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Storage-sslEnforcement&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageDeployHttpsEnabledEffect&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> StorageDeployHttpsEnabledEffect)
+            minimumTlsVersion = (<span class="k">Param</span> StorageMinimumTlsVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @storageDeployHttpsEnabledEffect
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0e80e269-43a4-4ae9-b5bc-178126b8a5cb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ContainerAppsHttpsOnlyEffect&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> ContainerAppsHttpsOnlyEffect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-FunctionApp-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> FunctionAppTlsEffect)
+    }
+
+    $deployLogicAppTLS = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-LogicApp-TLS&#39;</span>
+        ReferenceId = <span class="s">&#39;Deploy-LogicApp-TLS&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> LogicAppTlsEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployLogicAppTLS
+
+    $denyLogicAppWithoutHttps = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-LogicApps-Without-Https&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-LogicApp-Without-Https&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> LogicAppHttpsEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyLogicAppWithoutHttps
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;fa3a6357-c6d6-4120-8429-855577ec0063&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-Function-Apps-Slots-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> FunctionAppSlotsTls)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Dine-AppService-Apps-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AppServiceAppsTls)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppService-Apps-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AppServiceAppsHttps)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d6545c6b-dd9d-4265-91e6-0b451e2f1c50&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppService-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AppServiceTls)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;014664e7-e348-41a3-aeb9-566e4ff6a9df&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;DINE-AppService-AppSlotTls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AppServiceAppSlotTls)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-FuncAppSlots-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> FunctionAppSlotsHttps)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-FunctionApp-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;5.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> FunctionAppHttps)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ae1b9a8c-dfce-4605-bd91-69213b4a26fc&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-AppService-Slots-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AppServiceAppSlotsHttps)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0e80e269-43a4-4ae9-b5bc-178126b8a5cb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-ContainerApps-Https&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> ContainerAppsHttps)
+    }
+
+    $denyEHMinTLS = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-EH-minTLS&#39;</span>
+        ReferenceId = <span class="s">&#39;Deny-EH-minTLS&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> EventHubMinTls)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @denyEHMinTLS
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a8793640-60f7-487c-b5c3-1d37215905c4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Sql-Managed-Tls-Version&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> SqlManagedTlsVersion)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;32e6bbec-16b6-44c2-be37-c5b672d103cf&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Sql-Db-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> SqlDbTls)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Storage-Tls&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> StorageAccountsTls)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;cb3738a6-82a2-4a18-b87b-15217b9deff4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Deny-Synapse-Tls-Version&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> SynapseTlsVersion)
+    }
+}</code></pre></div>
+</div>
+<h2>Members (38)</h2><ul class="members">
+<li><a href="../../alz/append-appservice-httpsonly/">AppService append enable https only setting to enforce https setting.</a></li>
+<li><a href="../../alz/append-appservice-latesttls/">AppService append sites with minimum TLS version to enforce.</a></li>
+<li><a href="../../builtin/f9d614c5-c173-4d56-95a7-b4437057d193/">Function apps should use the latest TLS version</a></li>
+<li><a href="../../builtin/f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b/">App Service apps should use the latest TLS version</a></li>
+<li><a href="../../alz/deny-appserviceapiapp-http/">API App should only be accessible over HTTPS</a></li>
+<li><a href="../../alz/deny-appservicefunctionapp-http/">Function App should only be accessible over HTTPS</a></li>
+<li><a href="../../alz/deny-appservicewebapp-http/">Web Application should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d/">Kubernetes clusters should be accessible only over HTTPS</a></li>
+<li><a href="../../alz/deploy-mysql-sslenforcement/">Azure Database for MySQL server deploy a specific min TLS version and enforce SSL.</a></li>
+<li><a href="../../alz/deny-mysql-http/">MySQL database servers enforce SSL connections.</a></li>
+<li><a href="../../alz/deploy-postgresql-sslenforcement/">Azure Database for PostgreSQL server deploy a specific min TLS version requirement and enforce SSL </a></li>
+<li><a href="../../alz/deny-postgresql-http/">PostgreSQL database servers enforce SSL connection.</a></li>
+<li><a href="../../alz/append-redis-sslenforcement/">Azure Cache for Redis Append a specific min TLS version requirement and enforce TLS.</a></li>
+<li><a href="../../alz/append-redis-disablenonsslport/">Azure Cache for Redis Append and the enforcement that enableNonSslPort is disabled.</a></li>
+<li><a href="../../alz/deny-redis-http/">Azure Cache for Redis only secure connections should be enabled</a></li>
+<li><a href="../../alz/deploy-sqlmi-mintls/">SQL managed instances deploy a specific min TLS version requirement.</a></li>
+<li><a href="../../alz/deny-sqlmi-mintls/">SQL Managed Instance should have the minimal TLS version set to the highest version</a></li>
+<li><a href="../../alz/deploy-sql-mintls/">SQL servers deploys a specific min TLS version requirement.</a></li>
+<li><a href="../../alz/deny-sql-mintls/">Azure SQL Database should have the minimal TLS version set to the highest version</a></li>
+<li><a href="../../alz/deploy-storage-sslenforcement/">Azure Storage deploy a specific min TLS version requirement and enforce SSL/HTTPS </a></li>
+<li><a href="../../builtin/0e80e269-43a4-4ae9-b5bc-178126b8a5cb/">Container Apps should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/1f01f1c7-539c-49b5-9ef4-d4ffa37d22e0/">Configure Function apps to use the latest TLS version</a></li>
+<li><a href="../../alz/deploy-logicapp-tls/">Configure Logic apps to use the latest TLS version</a></li>
+<li><a href="../../alz/deny-logicapps-without-https/">Logic app should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/fa3a6357-c6d6-4120-8429-855577ec0063/">Configure Function app slots to use the latest TLS version</a></li>
+<li><a href="../../builtin/ae44c1d1-0df2-4ca9-98fa-a3d3ae5b409d/">Configure App Service apps to use the latest TLS version</a></li>
+<li><a href="../../builtin/a4af4a39-4135-47fb-b175-47fbdf85311d/">App Service apps should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/d6545c6b-dd9d-4265-91e6-0b451e2f1c50/">App Service Environment should have TLS 1.0 and 1.1 disabled</a></li>
+<li><a href="../../builtin/014664e7-e348-41a3-aeb9-566e4ff6a9df/">Configure App Service app slots to use the latest TLS version</a></li>
+<li><a href="../../builtin/5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71/">Function app slots should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab/">Function apps should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/ae1b9a8c-dfce-4605-bd91-69213b4a26fc/">App Service app slots should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/0e80e269-43a4-4ae9-b5bc-178126b8a5cb/">Container Apps should only be accessible over HTTPS</a></li>
+<li><a href="../../alz/deny-eh-mintls/">Event Hub namespaces should use a valid TLS version</a></li>
+<li><a href="../../builtin/a8793640-60f7-487c-b5c3-1d37215905c4/">SQL Managed Instance should have the minimal TLS version of 1.2</a></li>
+<li><a href="../../builtin/32e6bbec-16b6-44c2-be37-c5b672d103cf/">Azure SQL Database should be running TLS version 1.2 or newer</a></li>
+<li><a href="../../builtin/fe83a0eb-a853-422d-aac2-1bffd182c5d0/">Storage accounts should have the specified minimum TLS version</a></li>
+<li><a href="../../builtin/cb3738a6-82a2-4a18-b87b-15217b9deff4/">Azure Synapse Workspace SQL Server should be running TLS version 1.2 or newer</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_set_definitions/Enforce-EncryptTransit_20240509.alz_policy_set_definition.json">policy_set_definitions/Enforce-EncryptTransit_20240509.alz_policy_set_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

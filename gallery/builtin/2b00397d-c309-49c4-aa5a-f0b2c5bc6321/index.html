@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Enable Azure Monitor for Hybrid VMs with AMA · Bylaw conversion gallery</title>
+<meta name="description" content="Enable Azure Monitor for the hybrid virtual machines with AMA.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
+<h1>Enable Azure Monitor for Hybrid VMs with AMA</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Enable Azure Monitor for the hybrid virtual machines with AMA.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AzureMonitor_HybridVM_AMA_new.json &middot; 95 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Azure Monitor for Hybrid VMs with AMA&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable Azure Monitor for the hybrid virtual machines with AMA.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;enableProcessesAndDependencies&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Processes and Dependencies&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deprecated. This parameter is no longer used due to the planned retirement of the Dependency Agent on June 30, 2028. There is no replacement for the Dependency Agent. For more information, see https://aka.ms/dependencyagentretirement.&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect for all constituent policies&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of each of the constituent policies in the initiative.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;dcrResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VMI Data Collection Rule Resource Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;VMI Data Collection Rule Resource Id. Please refer to this link for newer experience migration: https://aka.ms/vminsights-dcrOnboarding&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="s">&quot;true&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorAgent_Windows_HybridVM_Deploy&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/94f686d6-9a24-4e19-91f1-de937dc171a4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorAgent_Linux_HybridVM_Deploy&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/845857af-0333-4c5d-bbbc-6076697da122&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DataCollectionRuleAssociation_Linux&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2ea82cdd-f2e8-4500-af75-67a2e084ca74&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dcrResourceId&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DataCollectionRuleAssociation_Windows&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/eab1f514-22e3-42e3-9a1f-e1dc9199355c&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dcrResourceId&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/2b00397d-c309-49c4-aa5a-f0b2c5bc6321&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;2b00397d-c309-49c4-aa5a-f0b2c5bc6321&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>2b00397d-c309-49c4-aa5a-f0b2c5bc6321.bylaw.ps1 &middot; 72 lines</span></div><pre><code># Converted from AzureMonitor_HybridVM_AMA_new.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;2b00397d-c309-49c4-aa5a-f0b2c5bc6321&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Enable Azure Monitor for Hybrid VMs with AMA&#39;</span>
+        Description   = <span class="s">&#39;Enable Azure Monitor for the hybrid virtual machines with AMA.&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> EnableProcessesAndDependencies @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Enable Processes and Dependencies&#39;</span>
+        Description   = <span class="s">&#39;Deprecated. This parameter is no longer used due to the planned retirement of the Dependency Agent on June 30, 2028. There is no replacement for the Dependency Agent. For more information, see https://aka.ms/dependencyagentretirement.&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for all constituent policies&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of each of the constituent policies in the initiative.&#39;</span>
+    }
+    <span class="k">Parameter</span> DcrResourceId @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;VMI Data Collection Rule Resource Id&#39;</span>
+        Description = <span class="s">&#39;VMI Data Collection Rule Resource Id. Please refer to this link for newer experience migration: https://aka.ms/vminsights-dcrOnboarding&#39;</span>
+        Metadata    = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+
+    $azureMonitorAgentWindowsHybridVMDeploy = @{
+        Id          = <span class="s">&#39;94f686d6-9a24-4e19-91f1-de937dc171a4&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureMonitorAgent_Windows_HybridVM_Deploy&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureMonitorAgentWindowsHybridVMDeploy
+
+    $azureMonitorAgentLinuxHybridVMDeploy = @{
+        Id          = <span class="s">&#39;845857af-0333-4c5d-bbbc-6076697da122&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureMonitorAgent_Linux_HybridVM_Deploy&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureMonitorAgentLinuxHybridVMDeploy
+
+    $dataCollectionRuleAssociationLinux = @{
+        Id          = <span class="s">&#39;2ea82cdd-f2e8-4500-af75-67a2e084ca74&#39;</span>
+        ReferenceId = <span class="s">&#39;DataCollectionRuleAssociation_Linux&#39;</span>
+        Version     = <span class="s">&#39;6.*.*&#39;</span>
+        Parameters  = @{
+            dcrResourceId = (<span class="k">Param</span> DcrResourceId)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @dataCollectionRuleAssociationLinux
+
+    $dataCollectionRuleAssociationWindows = @{
+        Id          = <span class="s">&#39;eab1f514-22e3-42e3-9a1f-e1dc9199355c&#39;</span>
+        ReferenceId = <span class="s">&#39;DataCollectionRuleAssociation_Windows&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            dcrResourceId = (<span class="k">Param</span> DcrResourceId)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @dataCollectionRuleAssociationWindows
+}</code></pre></div>
+</div>
+<h2>Members (4)</h2><ul class="members">
+<li><a href="../../builtin/94f686d6-9a24-4e19-91f1-de937dc171a4/">Configure Windows Arc-enabled machines to run Azure Monitor Agent</a></li>
+<li><a href="../../builtin/845857af-0333-4c5d-bbbc-6076697da122/">Configure Linux Arc-enabled machines to run Azure Monitor Agent</a></li>
+<li><a href="../../builtin/2ea82cdd-f2e8-4500-af75-67a2e084ca74/">Configure Linux Machines to be associated with a Data Collection Rule or a Data Collection Endpoint</a></li>
+<li><a href="../../builtin/eab1f514-22e3-42e3-9a1f-e1dc9199355c/">Configure Windows Machines to be associated with a Data Collection Rule or a Data Collection Endpoint</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Monitoring/AzureMonitor_HybridVM_AMA_new.json">built-in-policies/policySetDefinitions/Monitoring/AzureMonitor_HybridVM_AMA_new.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

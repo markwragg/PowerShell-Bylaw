@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Workflow Automation for Microsoft Defender for Cloud regulatory compliance · Bylaw conversion gallery</title>
+<meta name="description" content="Enable automation of Microsoft Defender for Cloud regulatory compliance. This policy deploys a workflow automation with your conditions and triggers on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and ">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy Workflow Automation for Microsoft Defender for Cloud regulatory compliance</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 5.0.1</span></p>
+<div class="description"><p>Enable automation of Microsoft Defender for Cloud regulatory compliance. This policy deploys a workflow automation with your conditions and triggers on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3050: The compiled rule has 6 field count expressions on &#39;microsoft.security/automations/sources[*].rulesets[*].rules[*]&#39;; Azure allows at most 5 per array. Combine the Each blocks for this array.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_WorkflowAutomationASCRegulatoryCompliance_DINE.json &middot; 441 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Workflow Automation for Microsoft Defender for Cloud regulatory compliance&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable automation of Microsoft Defender for Cloud regulatory compliance. This policy deploys a workflow automation with your conditions and triggers on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;5.0.1&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;5.0.1&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;automationName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Automation name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is the automation name.&quot;</span>
+        }
+      },
+      <span class="y">&quot;resourceGroupName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group name where the workflow automation is created. If you enter a name for a resource group that doesn&#39;t exist, it&#39;ll be created in the subscription.&quot;</span>
+        }
+      },
+      <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location where the resource group and the workflow automation are created.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      },
+      <span class="y">&quot;createResourceGroup&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Create resource group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If a resource group does not exists in the scope, a new resource group will be created. If the resource group exists and this flag is set to &#39;true&#39; the policy will re-deploy the resource group. Please note this will reset any Azure Tag on the resource group.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;regulatoryComplianceStandards&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Compliance standards names&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;For all compliance standards, leave it empty. For specific compliance standards, enter a list of standards names separated by semicolons (&#39;;&#39;). Compliance standards names are available through the regulatory compliance standards API (https://docs.microsoft.com/rest/api/securitycenter/regulatorycompliancestandards), or Azure Resource Graph Explorer, choose securityresources and microsoft.security/regulatorycompliancestandards.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;regulatoryComplianceControlStates&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Compliance control states&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Determines compliance control states.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Failed&quot;</span>,
+          <span class="s">&quot;Passed&quot;</span>,
+          <span class="s">&quot;Skipped&quot;</span>,
+          <span class="s">&quot;Unsupported&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;Failed&quot;</span>,
+          <span class="s">&quot;Passed&quot;</span>,
+          <span class="s">&quot;Skipped&quot;</span>,
+          <span class="s">&quot;Unsupported&quot;</span>
+        ]
+      },
+      <span class="y">&quot;logicAppResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Logic App&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Logic App that is triggered.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Logic/workflows&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;logicAppTrigger&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Logic app trigger&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The trigger connector of the logic app that is triggered. Possible values: &#39;Manual (Incoming HTTP request)&#39;, &#39;When an Azure Security Center regulatory compliance assessment is created or triggered&#39;.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Manual (Incoming HTTP request)&quot;</span>,
+          <span class="s">&quot;When an Azure Security Center regulatory compliance assessment is created or triggered&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;deployIfNotExists&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/automations&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;automationName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;resourcegroup&quot;</span>,
+          <span class="y">&quot;ResourceGroupName&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/isEnabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;anyOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets&quot;</span>,
+                        <span class="y">&quot;exists&quot;</span>: <span class="l">false</span>
+                      },
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceStandards&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+                      },
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceControlStates&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">4</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceStandards&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+                      },
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceControlStates&#39;))]&quot;</span>,
+                        <span class="y">&quot;less&quot;</span>: <span class="l">4</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;</span>,
+                        <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;regulatoryComplianceControlStates&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;count&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;regulatoryComplianceControlStates&#39;)]&quot;</span>,
+                          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;regulatoryComplianceControlState&quot;</span>,
+                          <span class="y">&quot;where&quot;</span>: {
+                            <span class="y">&quot;count&quot;</span>: {
+                              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;</span>,
+                              <span class="y">&quot;where&quot;</span>: {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;</span>,
+                                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;properties.state&quot;</span>
+                                  },
+                                  {
+                                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;</span>,
+                                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[current(&#39;regulatoryComplianceControlState&#39;)]&quot;</span>
+                                  }
+                                ]
+                              }
+                            },
+                            <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+                          }
+                        },
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceControlStates&#39;))]&quot;</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceStandards&#39;))]&quot;</span>,
+                        <span class="y">&quot;notEquals&quot;</span>: <span class="l">0</span>
+                      },
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceControlStates&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">4</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;</span>,
+                        <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;regulatoryComplianceStandards&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;count&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;regulatoryComplianceStandards&#39;)]&quot;</span>,
+                          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;regulatoryComplianceStandard&quot;</span>,
+                          <span class="y">&quot;where&quot;</span>: {
+                            <span class="y">&quot;count&quot;</span>: {
+                              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;</span>,
+                              <span class="y">&quot;where&quot;</span>: {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;</span>,
+                                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;id&quot;</span>
+                                  },
+                                  {
+                                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;</span>,
+                                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[current(&#39;regulatoryComplianceStandard&#39;)]&quot;</span>
+                                  }
+                                ]
+                              }
+                            },
+                            <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+                          }
+                        },
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceStandards&#39;))]&quot;</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceStandards&#39;))]&quot;</span>,
+                        <span class="y">&quot;notEquals&quot;</span>: <span class="l">0</span>
+                      },
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceControlStates&#39;))]&quot;</span>,
+                        <span class="y">&quot;notEquals&quot;</span>: <span class="l">4</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;</span>,
+                        <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[union(parameters(&#39;regulatoryComplianceStandards&#39;),parameters(&#39;regulatoryComplianceControlStates&#39;))]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;count&quot;</span>: {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;</span>
+                        },
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[mul(2,mul(length(parameters(&#39;regulatoryComplianceStandards&#39;)),length(parameters(&#39;regulatoryComplianceControlStates&#39;))))]&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;westeurope&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;automationName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;createResourceGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;regulatoryComplianceStandards&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;regulatoryComplianceControlStates&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;logicAppResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logicAppTrigger&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;guidValue&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;[newGuid()]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;scopeDescription&quot;</span>: <span class="s">&quot;scope for subscription {0}&quot;</span>,
+                  <span class="y">&quot;regulatoryComplianceStandardsLength&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceStandards&#39;))]&quot;</span>,
+                  <span class="y">&quot;regulatoryComplianceControlStatesLength&quot;</span>: <span class="s">&quot;[length(parameters(&#39;regulatoryComplianceControlStates&#39;))]&quot;</span>,
+                  <span class="y">&quot;regulatoryComplianceStandardsLengthIfEmpty&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;regulatoryComplianceStandardsLength&#39;), 0), 1, variables(&#39;regulatoryComplianceStandardsLength&#39;))]&quot;</span>,
+                  <span class="y">&quot;regulatoryComplianceControlStatesLengthIfEmpty&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;regulatoryComplianceControlStatesLength&#39;), 0), 1, variables(&#39;regulatoryComplianceControlStatesLength&#39;))]&quot;</span>,
+                  <span class="y">&quot;stateMap&quot;</span>: {
+                    <span class="y">&quot;Failed&quot;</span>: <span class="s">&quot;failed&quot;</span>,
+                    <span class="y">&quot;Passed&quot;</span>: <span class="s">&quot;passed&quot;</span>,
+                    <span class="y">&quot;Skipped&quot;</span>: <span class="s">&quot;skipped&quot;</span>,
+                    <span class="y">&quot;Unsupported&quot;</span>: <span class="s">&quot;unsupported&quot;</span>
+                  },
+                  <span class="y">&quot;triggerMap&quot;</span>: {
+                    <span class="y">&quot;Manual (Incoming HTTP request)&quot;</span>: <span class="s">&quot;manual&quot;</span>,
+                    <span class="y">&quot;When an Azure Security Center regulatory compliance assessment is created or triggered&quot;</span>: <span class="s">&quot;When_a_Defender_for_Cloud_regulatory_compliance_assessment_is_created_or_runs&quot;</span>
+                  },
+                  <span class="y">&quot;doesAllStatesSelected&quot;</span>: <span class="s">&quot;[if(equals(length(parameters(&#39;regulatoryComplianceControlStates&#39;)),length(variables(&#39;stateMap&#39;))),bool(&#39;true&#39;),bool(&#39;false&#39;))]&quot;</span>,
+                  <span class="y">&quot;doesAllStandardsSelected&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;regulatoryComplianceStandardsLength&#39;),0),bool(&#39;true&#39;),bool(&#39;false&#39;))]&quot;</span>,
+                  <span class="y">&quot;allRegulatoryComplianceRuleSets&quot;</span>: [],
+                  <span class="y">&quot;customStandardsOrCustomStateRuleSets&quot;</span>: {
+                    <span class="y">&quot;copy&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;customStandardsOrCustomStateRuleSetsArr&quot;</span>,
+                        <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[if(not(variables(&#39;doesAllStandardsSelected&#39;)),variables(&#39;regulatoryComplianceStandardsLength&#39;),if(not(variables(&#39;doesAllStatesSelected&#39;)),variables(&#39;regulatoryComplianceControlStatesLength&#39;),1))]&quot;</span>,
+                        <span class="y">&quot;input&quot;</span>: {
+                          <span class="y">&quot;rules&quot;</span>: [
+                            {
+                              <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;[if(not(variables(&#39;doesAllStandardsSelected&#39;)),&#39;id&#39;,if(not(variables(&#39;doesAllStatesSelected&#39;)),&#39;properties.state&#39;,json(&#39;null&#39;)))]&quot;</span>,
+                              <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[if(not(variables(&#39;doesAllStandardsSelected&#39;)),parameters(&#39;regulatoryComplianceStandards&#39;)[copyIndex(&#39;customStandardsOrCustomStateRuleSetsArr&#39;)],if(not(variables(&#39;doesAllStatesSelected&#39;)),parameters(&#39;regulatoryComplianceControlStates&#39;)[copyIndex(&#39;customStandardsOrCustomStateRuleSetsArr&#39;)],json(&#39;null&#39;)))]&quot;</span>,
+                              <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;[if(not(variables(&#39;doesAllStandardsSelected&#39;)),&#39;Contains&#39;,if(not(variables(&#39;doesAllStatesSelected&#39;)),&#39;Equals&#39;,json(&#39;null&#39;)))]&quot;</span>
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;customStandardsAndCustomStateRuleSets&quot;</span>: {
+                    <span class="y">&quot;copy&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;customStandardsAndCustomStateRuleSetsArr&quot;</span>,
+                        <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[if(and(not(variables(&#39;doesAllStandardsSelected&#39;)),not(variables(&#39;doesAllStatesSelected&#39;))),mul(variables(&#39;regulatoryComplianceStandardsLength&#39;),variables(&#39;regulatoryComplianceControlStatesLength&#39;)),1)]&quot;</span>,
+                        <span class="y">&quot;input&quot;</span>: {
+                          <span class="y">&quot;rules&quot;</span>: [
+                            {
+                              <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;id&quot;</span>,
+                              <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[if(not(variables(&#39;doesAllStandardsSelected&#39;)),parameters(&#39;regulatoryComplianceStandards&#39;)[mod(div(copyIndex(&#39;customStandardsAndCustomStateRuleSetsArr&#39;), variables(&#39;regulatoryComplianceControlStatesLength&#39;)), variables(&#39;regulatoryComplianceStandardsLength&#39;))],json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                            },
+                            {
+                              <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.state&quot;</span>,
+                              <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[if(not(variables(&#39;doesAllStatesSelected&#39;)),parameters(&#39;regulatoryComplianceControlStates&#39;)[mod(copyIndex(&#39;customStandardsAndCustomStateRuleSetsArr&#39;), variables(&#39;regulatoryComplianceControlStatesLength&#39;))],json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;sourceRuleSets&quot;</span>: <span class="s">&quot;[if(and(variables(&#39;doesAllStandardsSelected&#39;),variables(&#39;doesAllStatesSelected&#39;)),variables(&#39;allRegulatoryComplianceRuleSets&#39;),if(and(not(variables(&#39;doesAllStandardsSelected&#39;)),not(variables(&#39;doesAllStatesSelected&#39;))),variables(&#39;customStandardsAndCustomStateRuleSets&#39;).customStandardsAndCustomStateRuleSetsArr,variables(&#39;customStandardsOrCustomStateRuleSets&#39;).customStandardsOrCustomStateRuleSetsArr))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;createResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;nestedAutomationDeployment&#39;, &#39;_&#39;, parameters(&#39;guidValue&#39;))]&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups/&#39;, parameters(&#39;resourceGroupName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;tags&quot;</span>: {},
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-01-01-preview&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;automationName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/automations&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: [],
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Workflow Automation for Microsoft Defender for Cloud recommendations via policy&quot;</span>,
+                              <span class="y">&quot;isEnabled&quot;</span>: <span class="l">true</span>,
+                              <span class="y">&quot;scopes&quot;</span>: [
+                                {
+                                  <span class="y">&quot;description&quot;</span>: <span class="s">&quot;[replace(variables(&#39;scopeDescription&#39;),&#39;{0}&#39;, subscription().subscriptionId)]&quot;</span>,
+                                  <span class="y">&quot;scopePath&quot;</span>: <span class="s">&quot;[subscription().id]&quot;</span>
+                                }
+                              ],
+                              <span class="y">&quot;sources&quot;</span>: [
+                                {
+                                  <span class="y">&quot;eventSource&quot;</span>: <span class="s">&quot;RegulatoryComplianceAssessment&quot;</span>,
+                                  <span class="y">&quot;ruleSets&quot;</span>: <span class="s">&quot;[variables(&#39;sourceRuleSets&#39;)]&quot;</span>
+                                }
+                              ],
+                              <span class="y">&quot;actions&quot;</span>: [
+                                {
+                                  <span class="y">&quot;actionType&quot;</span>: <span class="s">&quot;LogicApp&quot;</span>,
+                                  <span class="y">&quot;logicAppResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;logicAppResourceId&#39;)]&quot;</span>,
+                                  <span class="y">&quot;uri&quot;</span>: <span class="s">&quot;[listCallbackUrl(concat(parameters(&#39;logicAppResourceId&#39;), &#39;/triggers/&#39;, variables(&#39;triggerMap&#39;)[parameters(&#39;logicAppTrigger&#39;)]),&#39;2016-06-01&#39;).value]&quot;</span>
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;automationName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;automationName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;createResourceGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;createResourceGroup&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;regulatoryComplianceStandards&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;regulatoryComplianceStandards&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;regulatoryComplianceControlStates&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;regulatoryComplianceControlStates&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logicAppResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logicAppResourceId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logicAppTrigger&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logicAppTrigger&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;5.0.1&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/509122b9-ddd9-47ba-a5f1-d0dac20be63c&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;509122b9-ddd9-47ba-a5f1-d0dac20be63c&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/ASC_WorkflowAutomationASCRegulatoryCompliance_DINE.json">built-in-policies/policyDefinitions/Security Center/ASC_WorkflowAutomationASCRegulatoryCompliance_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

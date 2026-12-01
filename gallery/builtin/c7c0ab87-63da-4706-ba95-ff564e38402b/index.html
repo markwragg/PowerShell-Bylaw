@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Enforce Encryption-in-Transit across Azure Services - HTTPS · Bylaw conversion gallery</title>
+<meta name="description" content="Help restrict and audit Azure Services to use HTTPS/SSL">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Enforce Encryption-in-Transit across Azure Services - HTTPS</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Help restrict and audit Azure Services to use HTTPS/SSL</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this initiative yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_labelselector.schema: Only the first has schema.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>EnforceEncryptionInTransitHTTPS.json &middot; 379 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Enforce Encryption-in-Transit across Azure Services - HTTPS&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Help restrict and audit Azure Services to use HTTPS/SSL&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Sovereignty&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;SovereigntyLevel&quot;</span>: <span class="s">&quot;Level 2 - Encryption at-rest/in-transit&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect_deny&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Deny&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Deny or Audit effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;effect_modify&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Modify&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Modify&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Modify&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Modify effect.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect_auditIfNotExists&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-AuditIfNotExists&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support AuditIfNotExists effect.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect_audit&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Audit&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Audit effect.&quot;</span>
+        }
+      },
+      <span class="y">&quot;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_source&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Source&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The source k8s object for constraint evaluation. &#39;Original&#39; means only evaluate against the specific GroupVersionKind specified in the policy definition. &#39;Generated&#39; means only evaluate against k8s objects generated by Gatekeeper ExpansionTemplates. &#39;All&#39; means evaluate against both the original object and any generated ones.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Original&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;All&quot;</span>,
+          <span class="s">&quot;Generated&quot;</span>,
+          <span class="s">&quot;Original&quot;</span>
+        ]
+      },
+      <span class="y">&quot;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_warn&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Warn&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether or not to return warnings back to the user in the kubectl cli&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_excludedNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to exclude from policy evaluation. System namespaces \&quot;kube-system\&quot;, \&quot;gatekeeper-system\&quot; and \&quot;azure-arc\&quot; are always excluded by design. \&quot;azure-extensions-usage-system\&quot; is optional to remove.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;kube-system&quot;</span>,
+          <span class="s">&quot;gatekeeper-system&quot;</span>,
+          <span class="s">&quot;azure-arc&quot;</span>,
+          <span class="s">&quot;azure-extensions-usage-system&quot;</span>
+        ]
+      },
+      <span class="y">&quot;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_namespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace inclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to only include in policy evaluation. An empty list means the policy is applied to all resources in all namespaces.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_labelSelector&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kubernetes label selector&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Label query to select Kubernetes resources for policy evaluation. An empty label selector matches all Kubernetes resources.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {},
+        <span class="y">&quot;schema&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all resources.&quot;</span>,
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+          <span class="y">&quot;properties&quot;</span>: {
+            <span class="y">&quot;matchLabels&quot;</span>: {
+              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;matchLabels is a map of {key,value} pairs.&quot;</span>,
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+              <span class="y">&quot;additionalProperties&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+              },
+              <span class="y">&quot;minProperties&quot;</span>: <span class="l">1</span>
+            },
+            <span class="y">&quot;matchExpressions&quot;</span>: {
+              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;matchExpressions is a list of values, a key, and an operator.&quot;</span>,
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+              <span class="y">&quot;items&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                <span class="y">&quot;properties&quot;</span>: {
+                  <span class="y">&quot;key&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;key is the label key that the selector applies to.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;operator&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;operator represents a key&#39;s relationship to a set of values.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;enum&quot;</span>: [
+                      <span class="s">&quot;In&quot;</span>,
+                      <span class="s">&quot;NotIn&quot;</span>,
+                      <span class="s">&quot;Exists&quot;</span>,
+                      <span class="s">&quot;DoesNotExist&quot;</span>
+                    ]
+                  },
+                  <span class="y">&quot;values&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+                    <span class="y">&quot;items&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;required&quot;</span>: [
+                  <span class="s">&quot;key&quot;</span>,
+                  <span class="s">&quot;operator&quot;</span>
+                ],
+                <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+              },
+              <span class="y">&quot;minItems&quot;</span>: <span class="l">1</span>
+            }
+          },
+          <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;secureTransferInStorageAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;secureTransferInStorageAccountsModify&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f81e3117-0093-4b17-8a60-82363134f0eb&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_modify&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnlyOnAppServiceApps&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a4af4a39-4135-47fb-b175-47fbdf85311d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnlyOnAppServiceAppsModify&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0f98368e-36bc-4716-8ac2-8f8067203b63&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_modify&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnlyOnAppServiceSlots&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ae1b9a8c-dfce-4605-bd91-69213b4a26fc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnlyOnAppServiceSlotsModify&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a18c77f2-3d6d-497a-9f61-849a7e8a3b79&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_modify&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnlyOnFunctionApp&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnlyOnFunctionAppModify&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a096cbd0-4693-432f-9374-682f485f23f3&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_modify&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnlyOnFunctionAppSlots&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnlyOnFunctionAppSlotsModify&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/08cf2974-d178-48a0-b26d-f6b8e555748b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_modify&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;sslOnPostgreSQLFlexibleServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c29c38cb-74a7-4505-9a06-e588ab86620a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;sslPortOnRedisCache&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/22bee202-a82f-4305-9a2a-6d7f44d4dedb&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disableNonSSLOnRedisCacheModify&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/766f5de3-c6c0-4327-9f4d-042ab8ae846c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_modify&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnContainerApps&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0e80e269-43a4-4ae9-b5bc-178126b8a5cb&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;httpsOnlyOnKubernetesIngress&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;8.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;source&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_source&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;warn&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_warn&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;labelSelector&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d_labelSelector&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;validHTTPSEndpointOnBotService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6164527b-e1ee-4882-8673-572f425f5e0a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;validHTTPSForAPIManagement&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ee7495e7-3ba7-40b6-bfee-c29e22cc75d4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;sslOnPostgreSQLServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d158790f-bfb0-486c-8631-2dc6b4e8e6af&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;sslOnMySQLServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e802a67a-daf5-4436-9ea6-f6d821dd0c5d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/c7c0ab87-63da-4706-ba95-ff564e38402b&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;c7c0ab87-63da-4706-ba95-ff564e38402b&quot;</span>
+}</code></pre></div>
+</div>
+<h2>Members (19)</h2><ul class="members">
+<li><a href="../../builtin/404c3081-a854-4457-ae30-26a93ef643f9/">Secure transfer to storage accounts should be enabled</a></li>
+<li><a href="../../builtin/f81e3117-0093-4b17-8a60-82363134f0eb/">Configure secure transfer of data on a storage account</a></li>
+<li><a href="../../builtin/a4af4a39-4135-47fb-b175-47fbdf85311d/">App Service apps should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/0f98368e-36bc-4716-8ac2-8f8067203b63/">Configure App Service apps to only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/ae1b9a8c-dfce-4605-bd91-69213b4a26fc/">App Service app slots should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/a18c77f2-3d6d-497a-9f61-849a7e8a3b79/">Configure App Service app slots to only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab/">Function apps should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/a096cbd0-4693-432f-9374-682f485f23f3/">Configure Function apps to only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71/">Function app slots should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/08cf2974-d178-48a0-b26d-f6b8e555748b/">Configure Function app slots to only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/c29c38cb-74a7-4505-9a06-e588ab86620a/">Enforce SSL connection should be enabled for PostgreSQL flexible servers</a></li>
+<li><a href="../../builtin/22bee202-a82f-4305-9a2a-6d7f44d4dedb/">Only secure connections to your Azure Cache for Redis should be enabled</a></li>
+<li><a href="../../builtin/766f5de3-c6c0-4327-9f4d-042ab8ae846c/">Configure Azure Cache for Redis to disable non SSL ports</a></li>
+<li><a href="../../builtin/0e80e269-43a4-4ae9-b5bc-178126b8a5cb/">Container Apps should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d/">Kubernetes clusters should be accessible only over HTTPS</a></li>
+<li><a href="../../builtin/6164527b-e1ee-4882-8673-572f425f5e0a/">Bot Service endpoint should be a valid HTTPS URI</a></li>
+<li><a href="../../builtin/ee7495e7-3ba7-40b6-bfee-c29e22cc75d4/">API Management APIs should use only encrypted protocols</a></li>
+<li><a href="../../builtin/d158790f-bfb0-486c-8631-2dc6b4e8e6af/">Enforce SSL connection should be enabled for PostgreSQL database servers</a></li>
+<li><a href="../../builtin/e802a67a-daf5-4436-9ea6-f6d821dd0c5d/">Enforce SSL connection should be enabled for MySQL database servers</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Sovereignty/EnforceEncryptionInTransitHTTPS.json">built-in-policies/policySetDefinitions/Sovereignty/EnforceEncryptionInTransitHTTPS.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

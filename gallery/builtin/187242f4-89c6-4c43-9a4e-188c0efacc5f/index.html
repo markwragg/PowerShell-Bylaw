@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Resource logs should be enabled for Audit on supported resources · Bylaw conversion gallery</title>
+<meta name="description" content="Resource logs should be enabled to track activities and events that take place on your resources and give you visibility and insights into any changes that occur. The existence of a diagnostic setting for category group Audit on the selected resource types ensures that these logs are enabled and cap">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
+<h1>Resource logs should be enabled for Audit on supported resources</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Resource logs should be enabled to track activities and events that take place on your resources and give you visibility and insights into any changes that occur. The existence of a diagnostic setting for category group Audit on the selected resource types ensures that these logs are enabled and captured. Applicable resource types are those that support the &quot;Audit&quot; category group.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>DiagnosticSettingsExistsAudit_Audit.json &middot; 163 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource logs should be enabled for Audit on supported resources&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource logs should be enabled to track activities and events that take place on your resources and give you visibility and insights into any changes that occur. The existence of a diagnostic setting for category group Audit on the selected resource types ensures that these logs are enabled and captured. Applicable resource types are those that support the \&quot;Audit\&quot; category group.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;requiredLogLevel&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Required Log Level&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Granularity of logging required to be enabled on a resource to meet compliance. Audit will check that the resource has a diagnostic setting enabled for categoryGroup audit or allLogs. Any will only check that a diagnostic setting exists for the resource.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Any&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;resourceTypeList&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource Types&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Resource Types to be evaluated for diagnostic setting existence.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;microsoft.agfoodplatform/farmbeats&quot;</span>,
+          <span class="s">&quot;microsoft.apimanagement/service&quot;</span>,
+          <span class="s">&quot;microsoft.appconfiguration/configurationstores&quot;</span>,
+          <span class="s">&quot;microsoft.attestation/attestationproviders&quot;</span>,
+          <span class="s">&quot;microsoft.automation/automationaccounts&quot;</span>,
+          <span class="s">&quot;microsoft.avs/privateclouds&quot;</span>,
+          <span class="s">&quot;microsoft.cache/redis&quot;</span>,
+          <span class="s">&quot;microsoft.cdn/profiles&quot;</span>,
+          <span class="s">&quot;microsoft.cognitiveservices/accounts&quot;</span>,
+          <span class="s">&quot;microsoft.containerregistry/registries&quot;</span>,
+          <span class="s">&quot;microsoft.devices/iothubs&quot;</span>,
+          <span class="s">&quot;microsoft.eventgrid/topics&quot;</span>,
+          <span class="s">&quot;microsoft.eventgrid/domains&quot;</span>,
+          <span class="s">&quot;microsoft.eventgrid/partnernamespaces&quot;</span>,
+          <span class="s">&quot;microsoft.eventhub/namespaces&quot;</span>,
+          <span class="s">&quot;microsoft.keyvault/vaults&quot;</span>,
+          <span class="s">&quot;microsoft.keyvault/managedhsms&quot;</span>,
+          <span class="s">&quot;microsoft.machinelearningservices/workspaces&quot;</span>,
+          <span class="s">&quot;microsoft.media/mediaservices&quot;</span>,
+          <span class="s">&quot;microsoft.media/videoanalyzers&quot;</span>,
+          <span class="s">&quot;microsoft.netapp/netappaccounts/capacitypools/volumes&quot;</span>,
+          <span class="s">&quot;microsoft.network/publicipaddresses&quot;</span>,
+          <span class="s">&quot;microsoft.network/virtualnetworkgateways&quot;</span>,
+          <span class="s">&quot;microsoft.network/p2svpngateways&quot;</span>,
+          <span class="s">&quot;microsoft.network/frontdoors&quot;</span>,
+          <span class="s">&quot;microsoft.network/bastionhosts&quot;</span>,
+          <span class="s">&quot;microsoft.operationalinsights/workspaces&quot;</span>,
+          <span class="s">&quot;microsoft.purview/accounts&quot;</span>,
+          <span class="s">&quot;microsoft.servicebus/namespaces&quot;</span>,
+          <span class="s">&quot;microsoft.signalrservice/signalr&quot;</span>,
+          <span class="s">&quot;microsoft.signalrservice/webpubsub&quot;</span>,
+          <span class="s">&quot;microsoft.sql/servers/databases&quot;</span>,
+          <span class="s">&quot;microsoft.sql/managedinstances&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;microsoft.agfoodplatform/farmbeats&quot;</span>,
+          <span class="s">&quot;microsoft.apimanagement/service&quot;</span>,
+          <span class="s">&quot;microsoft.appconfiguration/configurationstores&quot;</span>,
+          <span class="s">&quot;microsoft.attestation/attestationproviders&quot;</span>,
+          <span class="s">&quot;microsoft.automation/automationaccounts&quot;</span>,
+          <span class="s">&quot;microsoft.avs/privateclouds&quot;</span>,
+          <span class="s">&quot;microsoft.cache/redis&quot;</span>,
+          <span class="s">&quot;microsoft.cdn/profiles&quot;</span>,
+          <span class="s">&quot;microsoft.cognitiveservices/accounts&quot;</span>,
+          <span class="s">&quot;microsoft.containerregistry/registries&quot;</span>,
+          <span class="s">&quot;microsoft.devices/iothubs&quot;</span>,
+          <span class="s">&quot;microsoft.eventgrid/topics&quot;</span>,
+          <span class="s">&quot;microsoft.eventgrid/domains&quot;</span>,
+          <span class="s">&quot;microsoft.eventgrid/partnernamespaces&quot;</span>,
+          <span class="s">&quot;microsoft.eventhub/namespaces&quot;</span>,
+          <span class="s">&quot;microsoft.keyvault/vaults&quot;</span>,
+          <span class="s">&quot;microsoft.keyvault/managedhsms&quot;</span>,
+          <span class="s">&quot;microsoft.machinelearningservices/workspaces&quot;</span>,
+          <span class="s">&quot;microsoft.media/mediaservices&quot;</span>,
+          <span class="s">&quot;microsoft.media/videoanalyzers&quot;</span>,
+          <span class="s">&quot;microsoft.netapp/netappaccounts/capacitypools/volumes&quot;</span>,
+          <span class="s">&quot;microsoft.network/publicipaddresses&quot;</span>,
+          <span class="s">&quot;microsoft.network/virtualnetworkgateways&quot;</span>,
+          <span class="s">&quot;microsoft.network/p2svpngateways&quot;</span>,
+          <span class="s">&quot;microsoft.network/frontdoors&quot;</span>,
+          <span class="s">&quot;microsoft.network/bastionhosts&quot;</span>,
+          <span class="s">&quot;microsoft.operationalinsights/workspaces&quot;</span>,
+          <span class="s">&quot;microsoft.purview/accounts&quot;</span>,
+          <span class="s">&quot;microsoft.servicebus/namespaces&quot;</span>,
+          <span class="s">&quot;microsoft.signalrservice/signalr&quot;</span>,
+          <span class="s">&quot;microsoft.signalrservice/webpubsub&quot;</span>,
+          <span class="s">&quot;microsoft.sql/servers/databases&quot;</span>,
+          <span class="s">&quot;microsoft.sql/managedinstances&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceTypeList&#39;)]&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;count&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*]&quot;</span>,
+              <span class="y">&quot;where&quot;</span>: {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*].enabled&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;requiredLogLevel&#39;)]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;any&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;microsoft.insights/diagnosticSettings/logs[*].categoryGroup&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;audit&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;microsoft.insights/diagnosticSettings/logs[*].categoryGroup&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;allLogs&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/187242f4-89c6-4c43-9a4e-188c0efacc5f&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;187242f4-89c6-4c43-9a4e-188c0efacc5f&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>187242f4-89c6-4c43-9a4e-188c0efacc5f.bylaw.ps1 &middot; 52 lines</span></div><pre><code># Converted from DiagnosticSettingsExistsAudit_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;187242f4-89c6-4c43-9a4e-188c0efacc5f&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Resource logs should be enabled for Audit on supported resources&#39;</span>
+        Description   = <span class="s">&#39;Resource logs should be enabled to track activities and events that take place on your resources and give you visibility and insights into any changes that occur. The existence of a diagnostic setting for category group Audit on the selected resource types ensures that these logs are enabled and captured. Applicable resource types are those that support the &quot;Audit&quot; category group.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> RequiredLogLevel @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Any&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Required Log Level&#39;</span>
+        Description   = <span class="s">&#39;Granularity of logging required to be enabled on a resource to meet compliance. Audit will check that the resource has a diagnostic setting enabled for categoryGroup audit or allLogs. Any will only check that a diagnostic setting exists for the resource.&#39;</span>
+    }
+    <span class="k">Parameter</span> ResourceTypeList @{
+        Type          = <span class="s">&#39;array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;microsoft.agfoodplatform/farmbeats&#39;</span>, <span class="s">&#39;microsoft.apimanagement/service&#39;</span>, <span class="s">&#39;microsoft.appconfiguration/configurationstores&#39;</span>, <span class="s">&#39;microsoft.attestation/attestationproviders&#39;</span>, <span class="s">&#39;microsoft.automation/automationaccounts&#39;</span>, <span class="s">&#39;microsoft.avs/privateclouds&#39;</span>, <span class="s">&#39;microsoft.cache/redis&#39;</span>, <span class="s">&#39;microsoft.cdn/profiles&#39;</span>, <span class="s">&#39;microsoft.cognitiveservices/accounts&#39;</span>, <span class="s">&#39;microsoft.containerregistry/registries&#39;</span>, <span class="s">&#39;microsoft.devices/iothubs&#39;</span>, <span class="s">&#39;microsoft.eventgrid/topics&#39;</span>, <span class="s">&#39;microsoft.eventgrid/domains&#39;</span>, <span class="s">&#39;microsoft.eventgrid/partnernamespaces&#39;</span>, <span class="s">&#39;microsoft.eventhub/namespaces&#39;</span>, <span class="s">&#39;microsoft.keyvault/vaults&#39;</span>, <span class="s">&#39;microsoft.keyvault/managedhsms&#39;</span>, <span class="s">&#39;microsoft.machinelearningservices/workspaces&#39;</span>, <span class="s">&#39;microsoft.media/mediaservices&#39;</span>, <span class="s">&#39;microsoft.media/videoanalyzers&#39;</span>, <span class="s">&#39;microsoft.netapp/netappaccounts/capacitypools/volumes&#39;</span>, <span class="s">&#39;microsoft.network/publicipaddresses&#39;</span>, <span class="s">&#39;microsoft.network/virtualnetworkgateways&#39;</span>, <span class="s">&#39;microsoft.network/p2svpngateways&#39;</span>, <span class="s">&#39;microsoft.network/frontdoors&#39;</span>, <span class="s">&#39;microsoft.network/bastionhosts&#39;</span>, <span class="s">&#39;microsoft.operationalinsights/workspaces&#39;</span>, <span class="s">&#39;microsoft.purview/accounts&#39;</span>, <span class="s">&#39;microsoft.servicebus/namespaces&#39;</span>, <span class="s">&#39;microsoft.signalrservice/signalr&#39;</span>, <span class="s">&#39;microsoft.signalrservice/webpubsub&#39;</span>, <span class="s">&#39;microsoft.sql/servers/databases&#39;</span>, <span class="s">&#39;microsoft.sql/managedinstances&#39;</span>)
+        Default       = @(<span class="s">&#39;microsoft.agfoodplatform/farmbeats&#39;</span>, <span class="s">&#39;microsoft.apimanagement/service&#39;</span>, <span class="s">&#39;microsoft.appconfiguration/configurationstores&#39;</span>, <span class="s">&#39;microsoft.attestation/attestationproviders&#39;</span>, <span class="s">&#39;microsoft.automation/automationaccounts&#39;</span>, <span class="s">&#39;microsoft.avs/privateclouds&#39;</span>, <span class="s">&#39;microsoft.cache/redis&#39;</span>, <span class="s">&#39;microsoft.cdn/profiles&#39;</span>, <span class="s">&#39;microsoft.cognitiveservices/accounts&#39;</span>, <span class="s">&#39;microsoft.containerregistry/registries&#39;</span>, <span class="s">&#39;microsoft.devices/iothubs&#39;</span>, <span class="s">&#39;microsoft.eventgrid/topics&#39;</span>, <span class="s">&#39;microsoft.eventgrid/domains&#39;</span>, <span class="s">&#39;microsoft.eventgrid/partnernamespaces&#39;</span>, <span class="s">&#39;microsoft.eventhub/namespaces&#39;</span>, <span class="s">&#39;microsoft.keyvault/vaults&#39;</span>, <span class="s">&#39;microsoft.keyvault/managedhsms&#39;</span>, <span class="s">&#39;microsoft.machinelearningservices/workspaces&#39;</span>, <span class="s">&#39;microsoft.media/mediaservices&#39;</span>, <span class="s">&#39;microsoft.media/videoanalyzers&#39;</span>, <span class="s">&#39;microsoft.netapp/netappaccounts/capacitypools/volumes&#39;</span>, <span class="s">&#39;microsoft.network/publicipaddresses&#39;</span>, <span class="s">&#39;microsoft.network/virtualnetworkgateways&#39;</span>, <span class="s">&#39;microsoft.network/p2svpngateways&#39;</span>, <span class="s">&#39;microsoft.network/frontdoors&#39;</span>, <span class="s">&#39;microsoft.network/bastionhosts&#39;</span>, <span class="s">&#39;microsoft.operationalinsights/workspaces&#39;</span>, <span class="s">&#39;microsoft.purview/accounts&#39;</span>, <span class="s">&#39;microsoft.servicebus/namespaces&#39;</span>, <span class="s">&#39;microsoft.signalrservice/signalr&#39;</span>, <span class="s">&#39;microsoft.signalrservice/webpubsub&#39;</span>, <span class="s">&#39;microsoft.sql/servers/databases&#39;</span>, <span class="s">&#39;microsoft.sql/managedinstances&#39;</span>)
+        DisplayName   = <span class="s">&#39;Resource Types&#39;</span>
+        Description   = <span class="s">&#39;List of Resource Types to be evaluated for diagnostic setting existence.&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type is not one of the ResourceTypeList parameter&#39;</span> {
+            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ResourceTypeList) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;logs, enabled and categoryGroup are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;logs[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                <span class="k">AnyOf</span> {
+                    <span class="k">Param</span> RequiredLogLevel | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;any&#39;</span>
+                    <span class="k">Field</span> categoryGroup | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;audit&#39;</span>
+                    <span class="k">Field</span> categoryGroup | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;allLogs&#39;</span>
+                }
+            } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+        }
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Monitoring/DiagnosticSettingsExistsAudit_Audit.json">built-in-policies/policyDefinitions/Monitoring/DiagnosticSettingsExistsAudit_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

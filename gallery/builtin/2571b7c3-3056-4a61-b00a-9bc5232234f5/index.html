@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: [Preview]: Managed Identity Federated Credentials should be from allowed issuer types · Bylaw conversion gallery</title>
+<meta name="description" content="This policy limits whether Managed Identities can use federated credentials, which common issuer types are allowed, and provides a list of allowed issuer exceptions.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/managed-identity/">Managed Identity</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: [Preview]: Managed Identity Federated Credentials should be from allowed issuer types</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>This policy limits whether Managed Identities can use federated credentials, which common issuer types are allowed, and provides a list of allowed issuer exceptions.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>FIC_LimitToWellknownIssuers.json &middot; 183 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: [Preview]: Managed Identity Federated Credentials should be from allowed issuer types&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy limits whether Managed Identities can use federated credentials, which common issuer types are allowed, and provides a list of allowed issuer exceptions.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Managed Identity&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;allowFederatedCredentials&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allow Federated Credentials&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set this value to true to allow Federated Credentials to be configured on Azure Managed Identities.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;allowAKS&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allow AKS&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set this value to true to allow Azure Managed Identities federation with Azure Kubernetes Service Clusters.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;allowGitHub&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allow GitHub&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set this value to true to allow Azure Managed Identities federation with GitHub Actions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;allowAWS&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allow AWS&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set this value to true to allow Azure Managed Identities federation with Amazon Web Services resources.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;allowGCS&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allow GCS&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set this value to true to allow Azure Managed Identities federation with Google Cloud resources.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;allowedIssuerExceptions&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Exception Issuers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of specific issuers allowed.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowFederatedCredentials&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)),3),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)[2],&#39;&#39;)]&quot;</span>,
+                    <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*.oic.prod-aks.azure.com&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowAKS&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;https://token.actions.githubusercontent.com&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowGitHub&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;https://cognito-identity.amazonaws.com&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowAWS&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;https://accounts.google.com&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowGCS&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;not&quot;</span>: {
+                      <span class="y">&quot;anyOf&quot;</span>: [
+                        {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)),3),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)[2],&#39;&#39;)]&quot;</span>,
+                          <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*.oic.prod-aks.azure.com&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&quot;</span>,
+                          <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;https://token.actions.githubusercontent.com&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&quot;</span>,
+                          <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;https://cognito-identity.amazonaws.com&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&quot;</span>,
+                          <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;https://accounts.google.com&quot;</span>
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    <span class="y">&quot;not&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&quot;</span>,
+                      <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedIssuerExceptions&#39;)]&quot;</span>
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2571b7c3-3056-4a61-b00a-9bc5232234f5&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;2571b7c3-3056-4a61-b00a-9bc5232234f5&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>2571b7c3-3056-4a61-b00a-9bc5232234f5.bylaw.ps1 &middot; 105 lines</span></div><pre><code># Converted from FIC_LimitToWellknownIssuers.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;2571b7c3-3056-4a61-b00a-9bc5232234f5&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: [Preview]: Managed Identity Federated Credentials should be from allowed issuer types&#39;</span>
+        Description   = <span class="s">&#39;This policy limits whether Managed Identities can use federated credentials, which common issuer types are allowed, and provides a list of allowed issuer exceptions.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Managed Identity&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> AllowFederatedCredentials @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Allow Federated Credentials&#39;</span>
+        Description = <span class="s">&#39;Set this value to true to allow Federated Credentials to be configured on Azure Managed Identities.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowAKS @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Allow AKS&#39;</span>
+        Description = <span class="s">&#39;Set this value to true to allow Azure Managed Identities federation with Azure Kubernetes Service Clusters.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowGitHub @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Allow GitHub&#39;</span>
+        Description = <span class="s">&#39;Set this value to true to allow Azure Managed Identities federation with GitHub Actions.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowAWS @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Allow AWS&#39;</span>
+        Description = <span class="s">&#39;Set this value to true to allow Azure Managed Identities federation with Amazon Web Services resources.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowGCS @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Allow GCS&#39;</span>
+        Description = <span class="s">&#39;Set this value to true to allow Azure Managed Identities federation with Google Cloud resources.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedIssuerExceptions @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed Exception Issuers&#39;</span>
+        Description = <span class="s">&#39;The list of specific issuers allowed.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">Param</span> AllowFederatedCredentials | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;issuer is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)),3),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)[2],&#39;&#39;&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*.oic.prod-aks.azure.com&#39;</span>
+                <span class="k">Param</span> AllowAKS | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;issuer is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> issuer | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;https://token.actions.githubusercontent.com&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Param</span> AllowGitHub | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;issuer is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> issuer | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;https://cognito-identity.amazonaws.com&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Param</span> AllowAWS | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;issuer is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> issuer | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;https://accounts.google.com&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Param</span> AllowGCS | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;issuer is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)),3),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)[2],&#39;&#39;&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;*.oic.prod-aks.azure.com&#39;</span>
+                    <span class="k">Field</span> issuer | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;https://token.actions.githubusercontent.com&#39;</span>
+                    <span class="k">Field</span> issuer | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;https://cognito-identity.amazonaws.com&#39;</span>
+                    <span class="k">Field</span> issuer | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;https://accounts.google.com&#39;</span>
+                }
+                <span class="k">Field</span> issuer | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedIssuerExceptions)
+            }
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Managed%20Identity/FIC_LimitToWellknownIssuers.json">built-in-policies/policyDefinitions/Managed Identity/FIC_LimitToWellknownIssuers.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

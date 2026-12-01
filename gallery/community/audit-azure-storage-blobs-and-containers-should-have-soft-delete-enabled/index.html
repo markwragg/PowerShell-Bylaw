@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Audit - Azure Storage Blobs and Containers should have Soft Delete enabled · Bylaw conversion gallery</title>
+<meta name="description" content="Protect your Storage Blobs or Containers from accidental or malicious deletions by enabling Soft Delete: https://docs.microsoft.com/azure/storage/blobs/soft-delete-container-overview?tabs=powershell">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage/">Storage</a> &rsaquo; Azure Community Policy</p>
+<h1>Audit - Azure Storage Blobs and Containers should have Soft Delete enabled</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span></p>
+<div class="description"><p>Protect your Storage Blobs or Containers from accidental or malicious deletions by enabling Soft Delete: https://docs.microsoft.com/azure/storage/blobs/soft-delete-container-overview?tabs=powershell</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.retentionindays.maxvalue: Only the first has maxvalue. properties.parameters.retentionindays.minvalue: Only the first has minvalue.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 88 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;7332309d-0a0e-5015-8800-82a3dd5da2ca&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Audit - Azure Storage Blobs and Containers should have Soft Delete enabled&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Protect your Storage Blobs or Containers from accidental or malicious deletions by enabling Soft Delete: https://docs.microsoft.com/azure/storage/blobs/soft-delete-container-overview?tabs=powershell&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Storage&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;retentionInDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Retention in Days&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;How long should deleted resources be retained for.&quot;</span>
+        },
+        <span class="y">&quot;minValue&quot;</span>: <span class="l">1</span>,
+        <span class="y">&quot;maxValue&quot;</span>: <span class="l">365</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/default.containerDeleteRetentionPolicy.enabled&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/default.containerDeleteRetentionPolicy.days&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionInDays&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/default.deleteRetentionPolicy.enabled&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/default.deleteRetentionPolicy.days&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionInDays&#39;)]&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/default.containerDeleteRetentionPolicy.enabled&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/default.containerDeleteRetentionPolicy.days&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionInDays&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.Storage/storageAccounts/isHnsEnabled&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Storage/audit-azure-storage-blobs-and-containers-should-have-soft-delete-enabled/azurepolicy.json">policyDefinitions/Storage/audit-azure-storage-blobs-and-containers-should-have-soft-delete-enabled/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

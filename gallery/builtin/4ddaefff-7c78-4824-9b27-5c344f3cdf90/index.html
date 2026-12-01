@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Deprecated]: Audit Windows VMs on which the remote host connection status does not match the specified one · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative deploys the policy requirements and audits Windows virtual machines on which the remote host connection status does not match the specified one. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
+<h1>[Deprecated]: Audit Windows VMs on which the remote host connection status does not match the specified one</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0-deprecated</span> <span class="badge flag">Deprecated</span></p>
+<div class="description"><p>This initiative deploys the policy requirements and audits Windows virtual machines on which the remote host connection status does not match the specified one. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>WindowsRemoteConnection.json &middot; 69 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Deprecated]: Audit Windows VMs on which the remote host connection status does not match the specified one&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative deploys the policy requirements and audits Windows virtual machines on which the remote host connection status does not match the specified one. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-deprecated&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Guest Configuration&quot;</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;host&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Remote Host Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the Domain Name System (DNS) name or IP address of the remote host machine.&quot;</span>
+        }
+      },
+      <span class="y">&quot;port&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Port&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The TCP port number on the remote host name.&quot;</span>
+        }
+      },
+      <span class="y">&quot;shouldConnect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Should connect to remote host&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Must be &#39;True&#39; or &#39;False&#39;. &#39;True&#39; indicates that the virtual machine should be able to establish a connection with the remote host specified, so the machine will be non-compliant if it cannot establish a connection. &#39;False&#39; indicates that the virtual machine should not be able to establish a connection with the remote host specified, so the machine will be non-compliant if it can establish a connection.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;False&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5bb36dda-8a78-4df9-affd-4f05a8612a8a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deploy_WindowsRemoteConnection&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;host&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;host&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;port&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;port&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;shouldConnect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;shouldConnect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/02a84be7-c304-421f-9bb7-5d2c26af54ad&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Audit_WindowsRemoteConnection&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/4ddaefff-7c78-4824-9b27-5c344f3cdf90&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;4ddaefff-7c78-4824-9b27-5c344f3cdf90&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>4ddaefff-7c78-4824-9b27-5c344f3cdf90.bylaw.ps1 &middot; 49 lines</span></div><pre><code># Converted from WindowsRemoteConnection.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;4ddaefff-7c78-4824-9b27-5c344f3cdf90&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Deprecated]: Audit Windows VMs on which the remote host connection status does not match the specified one&#39;</span>
+        Description   = <span class="s">&#39;This initiative deploys the policy requirements and audits Windows virtual machines on which the remote host connection status does not match the specified one. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-deprecated&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        Deprecated    = $true
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Host @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Remote Host Name&#39;</span>
+        Description = <span class="s">&#39;Specifies the Domain Name System (DNS) name or IP address of the remote host machine.&#39;</span>
+    }
+    <span class="k">Parameter</span> Port @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Port&#39;</span>
+        Description = <span class="s">&#39;The TCP port number on the remote host name.&#39;</span>
+    }
+    <span class="k">Parameter</span> ShouldConnect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;False&#39;</span>
+        DisplayName   = <span class="s">&#39;Should connect to remote host&#39;</span>
+        Description   = <span class="s">&#39;Must be &#39;&#39;True&#39;&#39; or &#39;&#39;False&#39;&#39;. &#39;&#39;True&#39;&#39; indicates that the virtual machine should be able to establish a connection with the remote host specified, so the machine will be non-compliant if it cannot establish a connection. &#39;&#39;False&#39;&#39; indicates that the virtual machine should not be able to establish a connection with the remote host specified, so the machine will be non-compliant if it can establish a connection.&#39;</span>
+    }
+
+    $deployWindowsRemoteConnection = @{
+        Id          = <span class="s">&#39;5bb36dda-8a78-4df9-affd-4f05a8612a8a&#39;</span>
+        ReferenceId = <span class="s">&#39;Deploy_WindowsRemoteConnection&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            host          = (<span class="k">Param</span> Host)
+            port          = (<span class="k">Param</span> Port)
+            shouldConnect = (<span class="k">Param</span> ShouldConnect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployWindowsRemoteConnection
+
+    $auditWindowsRemoteConnection = @{
+        Id          = <span class="s">&#39;02a84be7-c304-421f-9bb7-5d2c26af54ad&#39;</span>
+        ReferenceId = <span class="s">&#39;Audit_WindowsRemoteConnection&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @auditWindowsRemoteConnection
+}</code></pre></div>
+</div>
+<h2>Members (2)</h2><ul class="members">
+<li><a href="../../builtin/5bb36dda-8a78-4df9-affd-4f05a8612a8a/">[Deprecated]: Deploy prerequisites to audit Windows VMs on which the remote connection status does not match the specified one</a></li>
+<li><a href="../../builtin/02a84be7-c304-421f-9bb7-5d2c26af54ad/">[Deprecated]: Show audit results from Windows VMs on which the remote connection status does not match the specified one</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Guest%20Configuration/WindowsRemoteConnection.json">built-in-policies/policySetDefinitions/Guest Configuration/WindowsRemoteConnection.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

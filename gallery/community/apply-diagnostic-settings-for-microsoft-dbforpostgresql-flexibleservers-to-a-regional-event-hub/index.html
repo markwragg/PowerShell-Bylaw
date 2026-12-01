@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Apply Diagnostic Settings for Microsoft.DBforPostgreSQL/flexibleServers to a Regional Event Hub · Bylaw conversion gallery</title>
+<meta name="description" content="This policy automatically deploys diagnostic settings to Apply Diagnostic Settings for Microsoft.DBforPostgreSQL/flexibleServers to a Regional Event Hub.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure Community Policy</p>
+<h1>Apply Diagnostic Settings for Microsoft.DBforPostgreSQL/flexibleServers to a Regional Event Hub</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy automatically deploys diagnostic settings to Apply Diagnostic Settings for Microsoft.DBforPostgreSQL/flexibleServers to a Regional Event Hub.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3027: Parameter &#39;ResourceLocation&#39; is of type Array, but its default &#39;&#39; is not. BYL3023: -Be compares with a single value, but parameter &#39;ResourceLocation&#39; is an Array. Use -BeIn to match any value in the list. BYL3094: The template file &#39;78502ccd-80e1-4e6d-ba9c-70fa3dbedc60.json&#39; requires parameter &#39;resourceLocation&#39;, which has no defaultValue. Pass it: Deployment ... -Parameters @{ resourceLocation = ... }.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 244 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;78502ccd-80e1-4e6d-ba9c-70fa3dbedc60&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Apply Diagnostic Settings for Microsoft.DBforPostgreSQL/flexibleServers to a Regional Event Hub&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy automatically deploys diagnostic settings to Apply Diagnostic Settings for Microsoft.DBforPostgreSQL/flexibleServers to a Regional Event Hub.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;profileName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Profile Name for Diagnostic Setting&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The diagnostic settings profile name&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;setbypolicy_eventHub&quot;</span>
+      },
+      <span class="y">&quot;eventHubName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Event Hub Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The event hub for Azure Diagnostics&quot;</span>
+        }
+      },
+      <span class="y">&quot;eventHubAuthorizationRuleId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Event Hub Authorization Rule Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Event Hub authorization rule Id for Azure Diagnostics. The authorization rule needs to be at Event Hub namespace level. e.g. /subscriptions/{subscription Id}/resourceGroups/{resource group}/providers/Microsoft.EventHub/namespaces/{Event Hub namespace}/authorizationrules/{authorization rule}&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.EventHub/Namespaces/AuthorizationRules&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;resourceLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Event Hub Location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource Location must be in the same location as the Event Hub Namespace.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;metricsEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Metrics&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to enable metrics stream to the Event Hub - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;False&quot;</span>
+      },
+      <span class="y">&quot;logsEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Logs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to enable logs stream to the Event Hub  - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.DBforPostgreSQL/flexibleServers&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceLocation&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceLocation&#39;)]&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs.enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/metrics.enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/eventHubName&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubName&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/eventHubAuthorizationRuleId&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubAuthorizationRuleId&#39;)]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/f526a384-b230-433a-b45c-95f59c4a2dec&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;resourceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;eventHubName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;eventHubAuthorizationRuleId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;metricsEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logsEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;profileName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.DBforPostgreSQL/flexibleServers/providers/diagnosticSettings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-05-01-preview&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;resourceName&#39;), &#39;/&#39;, &#39;Microsoft.Insights/&#39;, parameters(&#39;profileName&#39;))]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;eventHubName&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubName&#39;)]&quot;</span>,
+                      <span class="y">&quot;eventHubAuthorizationRuleId&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubAuthorizationRuleId&#39;)]&quot;</span>,
+                      <span class="y">&quot;metrics&quot;</span>: [
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AllMetrics&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>,
+                          <span class="y">&quot;retentionPolicy&quot;</span>: {
+                            <span class="y">&quot;enabled&quot;</span>: <span class="l">false</span>,
+                            <span class="y">&quot;days&quot;</span>: <span class="l">0</span>
+                          }
+                        }
+                      ],
+                      <span class="y">&quot;logs&quot;</span>: [
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;PostgreSQLLogs&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;PostgreSQLFlexSessions&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;PostgreSQLFlexQueryStoreRuntime&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;PostgreSQLFlexQueryStoreWaitStats&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;PostgreSQLFlexTableStats&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;PostgreSQLFlexDatabaseXacts&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                        }
+                      ]
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {
+                  <span class="y">&quot;policy&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;eventHubName&#39;), &#39;configured for diagnostic logs for &#39;, &#39;: &#39;, parameters(&#39;resourceName&#39;))]&quot;</span>
+                  }
+                }
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;eventHubName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;eventHubAuthorizationRuleId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubAuthorizationRuleId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;metricsEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logsEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;profileName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Monitoring/To%20Event%20Hub/apply-diagnostic-settings-for-microsoft.dbforpostgresql-flexibleservers-to-a-regional-event-hub/azurepolicy.json">policyDefinitions/Monitoring/To Event Hub/apply-diagnostic-settings-for-microsoft.dbforpostgresql-flexibleservers-to-a-regional-event-hub/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Synapse workspaces to have auditing enabled · Bylaw conversion gallery</title>
+<meta name="description" content="To ensure the operations performed against your SQL assets are captured, Synapse workspaces should have auditing enabled. This is sometimes required for compliance with regulatory standards.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/synapse/">Synapse</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure Synapse workspaces to have auditing enabled</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.0.0</span></p>
+<div class="description"><p>To ensure the operations performed against your SQL assets are captured, Synapse workspaces should have auditing enabled. This is sometimes required for compliance with regulatory standards.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>WorkspaceSqlAuditing_DINE.json &middot; 237 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Synapse workspaces to have auditing enabled&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;To ensure the operations performed against your SQL assets are captured, Synapse workspaces should have auditing enabled. This is sometimes required for compliance with regulatory standards.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Synapse&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      },
+      <span class="y">&quot;retentionDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">180</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The value in days of the retention period (0 indicates unlimited retention)&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Retention days (optional, 180 days if unspecified)&quot;</span>
+        }
+      },
+      <span class="y">&quot;storageAccountsResourceGroup&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group name for storage accounts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Auditing writes database events to an audit log in your Azure Storage account (a storage account will be created in each region where a Synapse workspace is created that will be shared by all Synapse workspaces in that region). Important - for proper operation of Auditing do not delete or rename the resource group or the storage accounts.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;existingResourceGroups&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Synapse/workspaces&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Synapse/workspaces/auditingSettings&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Default&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Synapse/workspaces/auditingSettings/state&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Enabled&quot;</span>
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/056cd41c-7e88-42e1-933e-88ba6a50c9c3&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;workspaceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;auditRetentionDays&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                  },
+                  <span class="y">&quot;storageAccountsResourceGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;retentionDays&quot;</span>: <span class="s">&quot;[parameters(&#39;auditRetentionDays&#39;)]&quot;</span>,
+                  <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[subscription().subscriptionId]&quot;</span>,
+                  <span class="y">&quot;uniqueStorage&quot;</span>: <span class="s">&quot;[uniqueString(variables(&#39;subscriptionId&#39;), parameters(&#39;location&#39;), parameters(&#39;storageAccountsResourceGroup&#39;))]&quot;</span>,
+                  <span class="y">&quot;locationCode&quot;</span>: <span class="s">&quot;[substring(parameters(&#39;location&#39;), 0, 3)]&quot;</span>,
+                  <span class="y">&quot;storageName&quot;</span>: <span class="s">&quot;[tolower(concat(&#39;wsaudit&#39;, variables(&#39;locationCode&#39;), variables(&#39;uniqueStorage&#39;)))]&quot;</span>,
+                  <span class="y">&quot;createStorageAccountDeploymentName&quot;</span>: <span class="s">&quot;[concat(&#39;workspaceAuditingStorageAccount-&#39;, uniqueString(variables(&#39;locationCode&#39;), deployment().name))]&quot;</span>,
+                  <span class="y">&quot;serverResourceGroup&quot;</span>: <span class="s">&quot;[resourceGroup().name]&quot;</span>,
+                  <span class="y">&quot;auditDeployName&quot;</span>: <span class="s">&quot;[concat(&#39;workspaceAuditing_Enable-&#39;,uniqueString(variables(&#39;subscriptionId&#39;), parameters(&#39;location&#39;), resourceGroup().name, parameters(&#39;workspaceName&#39;), deployment().name))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2017-05-10&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;createStorageAccountDeploymentName&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountsResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;location&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;storageName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;storageName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;auditDeployName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;auditDeployName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;serverResourceGroup&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;serverResourceGroup&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;retentionDays&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;retentionDays&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;storageAccountsResourceGroup&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountsResourceGroup&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;workspaceName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceName&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;location&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;storageName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;auditDeployName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;serverResourceGroup&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;retentionDays&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                          },
+                          <span class="y">&quot;storageAccountsResourceGroup&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;workspaceName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2017-10-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;storageName&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;sku&quot;</span>: {
+                              <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Standard_LRS&quot;</span>
+                            },
+                            <span class="y">&quot;kind&quot;</span>: <span class="s">&quot;BlobStorage&quot;</span>,
+                            <span class="y">&quot;tags&quot;</span>: {
+                              <span class="y">&quot;createdBy&quot;</span>: <span class="s">&quot;Azure Policy - Configure Synapse workspaces to have auditing enabled&quot;</span>
+                            },
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;accessTier&quot;</span>: <span class="s">&quot;Hot&quot;</span>,
+                              <span class="y">&quot;supportsHttpsTrafficOnly&quot;</span>: <span class="l">true</span>
+                            }
+                          },
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2017-05-10&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: [
+                              <span class="s">&quot;[resourceId(parameters(&#39;storageAccountsResourceGroup&#39;), &#39;Microsoft.Storage/storageAccounts&#39;, parameters(&#39;storageName&#39;))]&quot;</span>
+                            ],
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;auditDeployName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                            <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;serverResourceGroup&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                              <span class="y">&quot;template&quot;</span>: {
+                                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                                <span class="y">&quot;resources&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;workspaceName&#39;), &#39;/Default&#39;)]&quot;</span>,
+                                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Synapse/workspaces/auditingSettings&quot;</span>,
+                                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-06-01&quot;</span>,
+                                    <span class="y">&quot;properties&quot;</span>: {
+                                      <span class="y">&quot;state&quot;</span>: <span class="s">&quot;Enabled&quot;</span>,
+                                      <span class="y">&quot;storageEndpoint&quot;</span>: <span class="s">&quot;[reference(resourceId(parameters(&#39;storageAccountsResourceGroup&#39;), &#39;Microsoft.Storage/storageAccounts&#39;, parameters(&#39;storageName&#39;))).primaryEndpoints.blob]&quot;</span>,
+                                      <span class="y">&quot;storageAccountAccessKey&quot;</span>: <span class="s">&quot;[listKeys(resourceId(parameters(&#39;storageAccountsResourceGroup&#39;), &#39;Microsoft.Storage/storageAccounts&#39;, parameters(&#39;storageName&#39;)), &#39;2017-06-01&#39;).keys[0].value]&quot;</span>,
+                                      <span class="y">&quot;retentionDays&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionDays&#39;)]&quot;</span>,
+                                      <span class="y">&quot;storageAccountSubscriptionId&quot;</span>: <span class="s">&quot;[subscription().subscriptionId]&quot;</span>,
+                                      <span class="y">&quot;isStorageSecondaryKeyInUse&quot;</span>: <span class="l">false</span>
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        <span class="y">&quot;outputs&quot;</span>: {
+                          <span class="y">&quot;storageAccountEndPoint&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[reference(parameters(&#39;storageName&#39;)).primaryEndpoints.blob]&quot;</span>
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;workspaceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;auditRetentionDays&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionDays&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;storageAccountsResourceGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountsResourceGroup&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ac7891a4-ac7a-4ba0-9ae9-c923e5a225ee&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ac7891a4-ac7a-4ba0-9ae9-c923e5a225ee&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>ac7891a4-ac7a-4ba0-9ae9-c923e5a225ee.bylaw.ps1 &middot; 46 lines</span></div><pre><code># Converted from WorkspaceSqlAuditing_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;ac7891a4-ac7a-4ba0-9ae9-c923e5a225ee&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure Synapse workspaces to have auditing enabled&#39;</span>
+        Description   = <span class="s">&#39;To ensure the operations performed against your SQL assets are captured, Synapse workspaces should have auditing enabled. This is sometimes required for compliance with regulatory standards.&#39;</span>
+        Version       = <span class="s">&#39;2.0.0&#39;</span>
+        Category      = <span class="s">&#39;Synapse&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> RetentionDays @{
+        Type        = <span class="s">&#39;integer&#39;</span>
+        Default     = <span class="l">180</span>
+        DisplayName = <span class="s">&#39;Retention days (optional, 180 days if unspecified)&#39;</span>
+        Description = <span class="s">&#39;The value in days of the retention period (0 indicates unlimited retention)&#39;</span>
+    }
+    <span class="k">Parameter</span> StorageAccountsResourceGroup @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Resource group name for storage accounts&#39;</span>
+        Description = <span class="s">&#39;Auditing writes database events to an audit log in your Azure Storage account (a storage account will be created in each region where a Synapse workspace is created that will be shared by all Synapse workspaces in that region). Important - for proper operation of Auditing do not delete or rename the resource group or the storage accounts.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;existingResourceGroups&#39;</span>; assignPermissions = $true }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Synapse/workspaces&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Synapse/workspaces/auditingSettings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;SQL Security Manager&#39;</span>, <span class="s">&#39;Storage Account Contributor&#39;</span> <span class="p">-Name</span> <span class="s">&#39;Default&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;state is Enabled&#39;</span> {
+            <span class="k">Field</span> state | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Enabled&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/ac7891a4-ac7a-4ba0-9ae9-c923e5a225ee.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                workspaceName                = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                auditRetentionDays           = (<span class="k">Param</span> RetentionDays)
+                storageAccountsResourceGroup = (<span class="k">Param</span> StorageAccountsResourceGroup)
+                location                     = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/ac7891a4-ac7a-4ba0-9ae9-c923e5a225ee.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Synapse/WorkspaceSqlAuditing_DINE.json">built-in-policies/policyDefinitions/Synapse/WorkspaceSqlAuditing_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

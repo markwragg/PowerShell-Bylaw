@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure installation of Flux extension on Kubernetes cluster · Bylaw conversion gallery</title>
+<meta name="description" content="Install Flux extension on Kubernetes cluster to enable deployment of &#39;fluxconfigurations&#39; in the cluster">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure installation of Flux extension on Kubernetes cluster</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Install Flux extension on Kubernetes cluster to enable deployment of &#39;fluxconfigurations&#39; in the cluster</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-GitOps-Flux2-Extension-to-Kubernetes-cluster_DINE.json &middot; 261 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure installation of Flux extension on Kubernetes cluster&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Install Flux extension on Kubernetes cluster to enable deployment of &#39;fluxconfigurations&#39; in the cluster&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;helmControllerEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Flux Helm Controller&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Flag to enable or disable the Helm controller. Set to false if you don&#39;t need Helm support. Learn more: https://aka.ms/flux-extension-management&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;notificationControllerEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Flux Notification Controller&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Flag to enable or disable the Notification controller. Set to false if you don&#39;t need to use the Notification controller. Learn more: https://aka.ms/flux-extension-management&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;imageAutomationController&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Flux Image Automation Controller&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Flag to enable or disable the Image Automation controller. Set to true if you need Image Automation controller. Learn more: https://aka.ms/flux-extension-management&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;imageReflectorController&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Flux Image Reflector Controller&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Flag to enable or disable the Image Reflector controller. Set to true if you need to use the Image Reflector controller. Learn more: https://aka.ms/flux-extension-management&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;releaseTrain&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Release Train&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The release train this extension participates in for auto-upgrade if autoUpgradeMinorVersion is &#39;true&#39;.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Stable&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Stable&quot;</span>
+      },
+      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Auto Upgrade Minor Version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Flag to control if this extension participates in auto upgrade of minor version or not.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;version&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Indicate a specific version you want to install, otherwise leave blank. autoUpgradeMinorVersion must be &#39;false&#39;.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;in&quot;</span>: [
+          <span class="s">&quot;Microsoft.Kubernetes/connectedClusters&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions/extensionType&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;microsoft.flux&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions/provisioningState&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Succeeded&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions/releaseTrain&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;releaseTrain&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions/autoUpgradeMinorVersion&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;autoUpgradeMinorVersion&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;anyOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions/autoUpgradeMinorVersion&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;false&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions/version&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;version&#39;)]&quot;</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions/autoUpgradeMinorVersion&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;clusterName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;clusterResourceType&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;helmControllerEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;notificationControllerEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;imageAutomationController&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;imageReflectorController&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;releaseTrain&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;version&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[contains(toLower(parameters(&#39;clusterResourceType&#39;)), toLower(&#39;connectedclusters&#39;))]&quot;</span>,
+                    <span class="y">&quot;comments&quot;</span>: <span class="s">&quot;Install the Flux extension in the connected (ARC) cluster.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;flux&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-03-01&quot;</span>,
+                    <span class="y">&quot;identity&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;SystemAssigned&quot;</span>
+                    },
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;extensionType&quot;</span>: <span class="s">&quot;microsoft.flux&quot;</span>,
+                      <span class="y">&quot;releaseTrain&quot;</span>: <span class="s">&quot;[parameters(&#39;releaseTrain&#39;)]&quot;</span>,
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="s">&quot;[parameters(&#39;autoUpgradeMinorVersion&#39;)]&quot;</span>,
+                      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;[if(and(not(empty(parameters(&#39;version&#39;))), not(parameters(&#39;autoUpgradeMinorVersion&#39;))), parameters(&#39;version&#39;), json(&#39;null&#39;))]&quot;</span>,
+                      <span class="y">&quot;configurationSettings&quot;</span>: {
+                        <span class="y">&quot;helm-controller.enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;helmControllerEnabled&#39;)]&quot;</span>,
+                        <span class="y">&quot;notification-controller.enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;notificationControllerEnabled&#39;)]&quot;</span>,
+                        <span class="y">&quot;image-automation-controller.enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;imageAutomationController&#39;)]&quot;</span>,
+                        <span class="y">&quot;image-reflector-controller.enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;imageReflectorController&#39;)]&quot;</span>
+                      }
+                    },
+                    <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;[concat(&#39;Microsoft.Kubernetes/connectedClusters/&#39;,parameters(&#39;clusterName&#39;))]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[contains(toLower(parameters(&#39;clusterResourceType&#39;)), toLower(&#39;managedclusters&#39;))]&quot;</span>,
+                    <span class="y">&quot;comments&quot;</span>: <span class="s">&quot;Install the Flux extension in the managed (AKS) cluster.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;flux&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-03-01&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;extensionType&quot;</span>: <span class="s">&quot;microsoft.flux&quot;</span>,
+                      <span class="y">&quot;releaseTrain&quot;</span>: <span class="s">&quot;[parameters(&#39;releaseTrain&#39;)]&quot;</span>,
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="s">&quot;[parameters(&#39;autoUpgradeMinorVersion&#39;)]&quot;</span>,
+                      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;[if(and(not(empty( parameters(&#39;version&#39;))), not(parameters(&#39;autoUpgradeMinorVersion&#39;))), parameters(&#39;version&#39;), json(&#39;null&#39;))]&quot;</span>,
+                      <span class="y">&quot;configurationSettings&quot;</span>: {
+                        <span class="y">&quot;helm-controller.enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;helmControllerEnabled&#39;)]&quot;</span>,
+                        <span class="y">&quot;notification-controller.enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;notificationControllerEnabled&#39;)]&quot;</span>,
+                        <span class="y">&quot;image-automation-controller.enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;imageAutomationController&#39;)]&quot;</span>,
+                        <span class="y">&quot;image-reflector-controller.enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;imageReflectorController&#39;)]&quot;</span>
+                      }
+                    },
+                    <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;[concat(&#39;Microsoft.ContainerService/managedClusters/&#39;,parameters(&#39;clusterName&#39;))]&quot;</span>
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;clusterName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;clusterResourceType&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;type&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;helmControllerEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;helmControllerEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;notificationControllerEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;notificationControllerEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;imageAutomationController&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;imageAutomationController&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;imageReflectorController&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;imageReflectorController&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;releaseTrain&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;releaseTrain&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;autoUpgradeMinorVersion&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;version&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;version&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1.bylaw.ps1 &middot; 94 lines</span></div><pre><code># Converted from Deploy-GitOps-Flux2-Extension-to-Kubernetes-cluster_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure installation of Flux extension on Kubernetes cluster&#39;</span>
+        Description   = <span class="s">&#39;Install Flux extension on Kubernetes cluster to enable deployment of &#39;&#39;fluxconfigurations&#39;&#39; in the cluster&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> HelmControllerEnabled @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;Enable Flux Helm Controller&#39;</span>
+        Description = <span class="s">&#39;Flag to enable or disable the Helm controller. Set to false if you don&#39;&#39;t need Helm support. Learn more: https://aka.ms/flux-extension-management&#39;</span>
+    }
+    <span class="k">Parameter</span> NotificationControllerEnabled @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;Enable Flux Notification Controller&#39;</span>
+        Description = <span class="s">&#39;Flag to enable or disable the Notification controller. Set to false if you don&#39;&#39;t need to use the Notification controller. Learn more: https://aka.ms/flux-extension-management&#39;</span>
+    }
+    <span class="k">Parameter</span> ImageAutomationController @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Enable Flux Image Automation Controller&#39;</span>
+        Description = <span class="s">&#39;Flag to enable or disable the Image Automation controller. Set to true if you need Image Automation controller. Learn more: https://aka.ms/flux-extension-management&#39;</span>
+    }
+    <span class="k">Parameter</span> ImageReflectorController @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Enable Flux Image Reflector Controller&#39;</span>
+        Description = <span class="s">&#39;Flag to enable or disable the Image Reflector controller. Set to true if you need to use the Image Reflector controller. Learn more: https://aka.ms/flux-extension-management&#39;</span>
+    }
+    <span class="k">Parameter</span> ReleaseTrain @{
+        AllowedValues = @(<span class="s">&#39;Stable&#39;</span>)
+        Default       = <span class="s">&#39;Stable&#39;</span>
+        DisplayName   = <span class="s">&#39;Release Train&#39;</span>
+        Description   = <span class="s">&#39;The release train this extension participates in for auto-upgrade if autoUpgradeMinorVersion is &#39;&#39;true&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> AutoUpgradeMinorVersion @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;Auto Upgrade Minor Version&#39;</span>
+        Description = <span class="s">&#39;Flag to control if this extension participates in auto upgrade of minor version or not.&#39;</span>
+    }
+    <span class="k">Parameter</span> Version @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Version&#39;</span>
+        Description = <span class="s">&#39;Indicate a specific version you want to install, otherwise leave blank. autoUpgradeMinorVersion must be &#39;&#39;false&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type is not one of 2 values&#39;</span> {
+            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Kubernetes/connectedClusters&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.KubernetesConfiguration/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;extensionType, provisioningState, releaseTrain and 2 more are as required&#39;</span> {
+            <span class="k">Field</span> extensionType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft.flux&#39;</span>
+            <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Succeeded&#39;</span>
+            <span class="k">Field</span> releaseTrain | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ReleaseTrain)
+            <span class="k">Field</span> autoUpgradeMinorVersion | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> AutoUpgradeMinorVersion)
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> autoUpgradeMinorVersion | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span>
+                    <span class="k">Field</span> version | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> Version)
+                }
+                <span class="k">Field</span> autoUpgradeMinorVersion | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                clusterName                   = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                clusterResourceType           = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;type&#39;&#39;)]&#39;</span>)
+                helmControllerEnabled         = (<span class="k">Param</span> HelmControllerEnabled)
+                notificationControllerEnabled = (<span class="k">Param</span> NotificationControllerEnabled)
+                imageAutomationController     = (<span class="k">Param</span> ImageAutomationController)
+                imageReflectorController      = (<span class="k">Param</span> ImageReflectorController)
+                releaseTrain                  = (<span class="k">Param</span> ReleaseTrain)
+                autoUpgradeMinorVersion       = (<span class="k">Param</span> AutoUpgradeMinorVersion)
+                version                       = (<span class="k">Param</span> Version)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/Deploy-GitOps-Flux2-Extension-to-Kubernetes-cluster_DINE.json">built-in-policies/policyDefinitions/Kubernetes/Deploy-GitOps-Flux2-Extension-to-Kubernetes-cluster_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

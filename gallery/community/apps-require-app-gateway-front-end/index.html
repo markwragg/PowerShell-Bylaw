@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Apps Require App Gateway Front End · Bylaw conversion gallery</title>
+<meta name="description" content="Custom policy requires that HTTP(S) triggered apps require App GW Front-End so that inbound ports are not opened on apps">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/app-service/">App Service</a> &rsaquo; Azure Community Policy</p>
+<h1>Apps Require App Gateway Front End</h1>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Custom policy requires that HTTP(S) triggered apps require App GW Front-End so that inbound ports are not opened on apps</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 52 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;8431222f-a925-4451-bf45-b68634f61a25&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Apps Require App Gateway Front End&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Custom policy requires that HTTP(S) triggered apps require App GW Front-End so that inbound ports are not opened on apps&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;App Service&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;in&quot;</span>: [
+          <span class="s">&quot;Microsoft.Web/sites&quot;</span>
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/applicationGateways&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;count&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/applicationGateways/backendAddressPools[*].backendAddresses[*]&quot;</span>,
+              <span class="y">&quot;where&quot;</span>: {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/applicationGateways/backendAddressPools[*].backendAddresses[*].fqdn&quot;</span>,
+                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;[concat(field(&#39;name&#39;),&#39;.&#39;,&#39;*&#39;)]&quot;</span>
+              }
+            },
+            <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="l">1</span>
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>8431222f-a925-4451-bf45-b68634f61a25.bylaw.ps1 &middot; 31 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;8431222f-a925-4451-bf45-b68634f61a25&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Apps Require App Gateway Front End&#39;</span>
+        Description = <span class="s">&#39;Custom policy requires that HTTP(S) triggered apps require App GW Front-End so that inbound ports are not opened on apps&#39;</span>
+        Category    = <span class="s">&#39;App Service&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type is not one of 1 value&#39;</span> {
+            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Web/sites&#39;</span>) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.Network/applicationGateways&#39;</span> <span class="p">-ExistenceScope</span> Subscription <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;name, backendAddressPools.backendAddresses and backendAddressPools.backendAddresses.fqdn are as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Network/applicationGateways/backendAddressPools[*].backendAddresses[*]&quot;, &quot;where&quot;: { &quot;field&quot;: &quot;Microsoft.Network/applicationGateways/backendAddressPools[*].backendAddresses[*].fqdn&quot;, &quot;like&quot;: &quot;[concat(field(&#39;&#39;name&#39;&#39;),&#39;&#39;.&#39;&#39;,&#39;&#39;*&#39;&#39;)]&quot; } }, &quot;greaterOrEquals&quot;: 1 }&#39;</span>
+        }
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/App%20Service/apps-require-app-gateway-front-end/azurepolicy.json">policyDefinitions/App Service/apps-require-app-gateway-front-end/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

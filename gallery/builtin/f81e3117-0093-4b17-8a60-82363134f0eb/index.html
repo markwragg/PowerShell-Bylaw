@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure secure transfer of data on a storage account · Bylaw conversion gallery</title>
+<meta name="description" content="Secure transfer is an option that forces storage account to accept requests only from secure connections (HTTPS). Use of HTTPS ensures authentication between the server and the service and protects data in transit from network layer attacks such as man-in-the-middle, eavesdropping, and session-hijac">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage/">Storage</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure secure transfer of data on a storage account</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Secure transfer is an option that forces storage account to accept requests only from secure connections (HTTPS). Use of HTTPS ensures authentication between the server and the service and protects data in transit from network layer attacks such as man-in-the-middle, eavesdropping, and session-hijacking</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>StorageAccountSecureTransfer_Modify.json &middot; 79 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure secure transfer of data on a storage account&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Secure transfer is an option that forces storage account to accept requests only from secure connections (HTTPS). Use of HTTPS ensures authentication between the server and the service and protects data in transit from network layer attacks such as man-in-the-middle, eavesdropping, and session-hijacking&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Storage&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Modify&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Modify&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The effect determines what happens when the policy rule is evaluated to match&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[requestContext().apiVersion]&quot;</span>,
+                    <span class="y">&quot;less&quot;</span>: <span class="s">&quot;2019-04-01&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;false&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;false&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;conflictEffect&quot;</span>: <span class="s">&quot;audit&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab&quot;</span>
+          ],
+          <span class="y">&quot;operations&quot;</span>: [
+            {
+              <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[greaterOrEquals(requestContext().apiVersion, &#39;2019-04-01&#39;)]&quot;</span>,
+              <span class="y">&quot;operation&quot;</span>: <span class="s">&quot;addOrReplace&quot;</span>,
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly&quot;</span>,
+              <span class="y">&quot;value&quot;</span>: <span class="l">true</span>
+            }
+          ]
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f81e3117-0093-4b17-8a60-82363134f0eb&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f81e3117-0093-4b17-8a60-82363134f0eb&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f81e3117-0093-4b17-8a60-82363134f0eb.bylaw.ps1 &middot; 38 lines</span></div><pre><code># Converted from StorageAccountSecureTransfer_Modify.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;f81e3117-0093-4b17-8a60-82363134f0eb&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure secure transfer of data on a storage account&#39;</span>
+        Description   = <span class="s">&#39;Secure transfer is an option that forces storage account to accept requests only from secure connections (HTTPS). Use of HTTPS ensures authentication between the server and the service and protects data in transit from network layer attacks such as man-in-the-middle, eavesdropping, and session-hijacking&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Storage&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;The effect determines what happens when the policy rule is evaluated to match&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;supportsHttpsTrafficOnly is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[requestContext().apiVersion]&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="s">&#39;2019-04-01&#39;</span>
+                <span class="k">Field</span> supportsHttpsTrafficOnly | <span class="k">Must</span> <span class="p">-Exist</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;supportsHttpsTrafficOnly is not false&#39;</span> {
+            <span class="k">Field</span> supportsHttpsTrafficOnly | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">Modify</span> <span class="p">-Role</span> <span class="s">&#39;Storage Account Contributor&#39;</span> <span class="p">-ConflictEffect</span> Audit <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> supportsHttpsTrafficOnly | <span class="k">AddOrReplace</span> $true <span class="p">-Condition</span> (<span class="k">Arm</span> <span class="s">&#39;[greaterOrEquals(requestContext().apiVersion, &#39;&#39;2019-04-01&#39;&#39;)]&#39;</span>)
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Storage/StorageAccountSecureTransfer_Modify.json">built-in-policies/policyDefinitions/Storage/StorageAccountSecureTransfer_Modify.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

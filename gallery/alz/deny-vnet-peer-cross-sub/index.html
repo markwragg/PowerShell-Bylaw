@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deny vNet peering cross subscription. · Bylaw conversion gallery</title>
+<meta name="description" content="This policy denies the creation of vNet Peerings outside of the same subscriptions under the assigned scope.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>Deny vNet peering cross subscription.</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>This policy denies the creation of vNet Peerings outside of the same subscriptions under the assigned scope.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deny-VNET-Peer-Cross-Sub.alz_policy_definition.json &middot; 68 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Deny-VNET-Peer-Cross-Sub&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy denies the creation of vNet Peerings outside of the same subscriptions under the assigned scope.&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deny vNet peering cross subscription.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>,
+        <span class="s">&quot;AzureChinaCloud&quot;</span>,
+        <span class="s">&quot;AzureUSGovernment&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Network&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;allowedVnets&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: [],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Array of allowed vNets that can be peered with. Must be entered using their resource ID. Example: /subscriptions/{subId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/virtualNetworks/{vnetName}&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed vNets to peer with&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/virtualNetworkPeerings&quot;</span>,
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>
+          },
+          {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/virtualNetworkPeerings/remoteVirtualNetwork.id&quot;</span>,
+                <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedVnets&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/virtualNetworkPeerings/remoteVirtualNetwork.id&quot;</span>,
+                <span class="y">&quot;notLike&quot;</span>: <span class="s">&quot;[concat(subscription().id, &#39;/*&#39;)]&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-VNET-Peer-Cross-Sub.bylaw.ps1 &middot; 38 lines</span></div><pre><code># Converted from Deny-VNET-Peer-Cross-Sub.alz_policy_definition.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;Deny-VNET-Peer-Cross-Sub&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deny vNet peering cross subscription.&#39;</span>
+        Description = <span class="s">&#39;This policy denies the creation of vNet Peerings outside of the same subscriptions under the assigned scope.&#39;</span>
+        Category    = <span class="s">&#39;Network&#39;</span>
+        Version     = <span class="s">&#39;1.1.0&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> AllowedVnets @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed vNets to peer with&#39;</span>
+        Description = <span class="s">&#39;Array of allowed vNets that can be peered with. Must be entered using their resource ID. Example: /subscriptions/{subId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/virtualNetworks/{vnetName}&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/virtualNetworkPeerings&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> remoteVirtualNetwork.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedVnets)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;remoteVirtualNetwork.id is like (Arm &#39;&#39;[concat(subscription().id, &#39;&#39;&#39;&#39;/*&#39;&#39;&#39;&#39;)]&#39;&#39;)&#39;</span> {
+            <span class="k">Field</span> remoteVirtualNetwork.id | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(subscription().id, &#39;&#39;/*&#39;&#39;)]&#39;</span>)
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_definitions/Deny-VNET-Peer-Cross-Sub.alz_policy_definition.json">policy_definitions/Deny-VNET-Peer-Cross-Sub.alz_policy_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

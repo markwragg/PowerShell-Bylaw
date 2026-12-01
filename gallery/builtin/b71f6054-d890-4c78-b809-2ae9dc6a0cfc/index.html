@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Private Endpoint configured across Azure Services · Bylaw conversion gallery</title>
+<meta name="description" content="Help audit Azure services to ensure private endpoints are configured by leveraging Azure Private Link">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Private Endpoint configured across Azure Services</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.2.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Help audit Azure services to ensure private endpoints are configured by leveraging Azure Private Link</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>PrivateEndpoints.json &middot; 601 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Private Endpoint configured across Azure Services&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Help audit Azure services to ensure private endpoints are configured by leveraging Azure Private Link&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Sovereignty&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect_deny&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Deny&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Deny or Audit effect.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect_audit&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Audit&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Audit effect.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect_auditIfNotExists&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-AuditIfNotExists&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support AuditIfNotExists effect.&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAzureAiServices&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d6759c02-b87f-42b7-892e-71b3f471d782&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnMachineLearningWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/45e05259-1eb5-4f70-9574-baf73e9d219b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnDataExplorerCluster&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f7735886-8927-431f-b201-c953922512b8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnDataFactory&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8b0323be-cc25-4b61-935d-002c3798c6ea&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnBatchAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/009a0c92-f5b4-4776-9b66-4ed2b4775563&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAppServiceApps&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/687aa49d-0982-40f8-bf6b-66d1da97a04b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnVirtualDesktop&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ca950cd7-02f7-422e-8c23-91ff40f169c1&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnContainerRegistry&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e8eef0a8-67cf-4eb4-9386-14b0e78733d4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnSQLServer&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7698e800-9299-47a6-b3b6-5a0fee576eed&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnMySQLServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7595c971-233d-4bcf-bd18-596129188c49&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnCosmosDB&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/58440f8a-10c5-4151-bdce-dfbaad4a20b7&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnPostgreSQLServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0564d078-92f5-4f97-8398-b9f58a51f70b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnServiceBus&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1c06e275-d63d-4540-b761-71f364c2111d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnEventHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b8564268-eb4a-4337-89be-a19db070c59d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnEventGridDomains&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9830b652-8523-49cc-b1b3-e17dce1127ca&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnEventGridTopics&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4b90e17e-8448-49db-875e-bd83fb6f804f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnDeviceUpdateForIoTHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/27d4c5ec-8820-443f-91fe-1215e96f64b2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnIoTHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0d40b058-9f95-4a19-93e3-9b0330baa2a3&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnRecoveryServicesVaults&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/deeddb44-9f94-4903-9fa0-081d524406e3&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnManagedGrafana&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3a97e513-f75e-4230-8137-1efad4eadbbc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnKeyVault&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a6abeaec-4d90-4a02-805f-6b26c4d3fbe9&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;audit_effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnKeyVaultManagedHSM&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/59fee2f4-d439-4f1b-9b9a-982e1474bfd8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnStorageAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6edd7eda-6dd8-40f7-810d-67160c639cd9&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnFileSync&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1d320205-c6a1-4ac6-873d-46224024e8e2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnDatabricksWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/258823f2-4595-4b52-b333-cc96192710d8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnEventGridNamespaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1301a000-bc6b-4d90-8414-7091e3abdc40&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnSynapseWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/72d11df1-dd8a-41f7-8925-b05b960ebafc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnPostgreSQLFlexibleServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5375a5bb-22c6-46d7-8a43-83417cfb4460&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnIoTHubDeviceProvisioningService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/df39c015-56a4-45de-b4a3-efe77bed320d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnIoTCentral&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9ace2dbc-4b71-48b6-b2a7-428b0b2e3944&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAzureCacheForRedis&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7803067c-7d34-46e3-8c79-0ca68fc4036d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAppConfiguration&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ca610c1d-041c-4332-9d88-7ed3094967c7&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAutomationAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0c2b3618-68a8-4034-a150-ff4abc873462&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAzureArcPrivateLinkScopes&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7eab1da3-2bf0-4ff0-8303-1a4277c380e8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnSignalRService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2393d2cf-a342-44cd-a2e2-fe0188fd1234&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnWebPubSubService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/eb907f70-7514-460d-92b3-a5ae93b4f917&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnBotService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ad5621d6-a877-4407-aa93-a950b428315e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAttestationProviders&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7b256a2d-058b-41f8-bed9-3f870541c40a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnMapsAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cb26889c-214c-4b29-811e-6f2109a1959f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnHealthDataServicesDeidentificationService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d9b2d63d-a233-4123-847a-7f7e5f5d7e7a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateLinkScopeOnAzureArcKubernetesClusters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/12e7176a-4919-47ef-922b-34eda4c7f0ce&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateLinkScopeOnAzureArcServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/efa3f296-ff2b-4f38-bc0d-5ef12c965b68&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnElasticSanVolumeGroups&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1abc5157-29f8-4dbd-b28e-ff99526cb8b7&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnHealthDataServicesWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/64528841-2f92-43f6-a137-d52e5c3dbeac&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnDiskAccessResources&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f39f5f49-4abf-44de-8c70-0756997bfb51&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAzureCacheForRedisEnterprise&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/960e650e-9ce3-4316-9590-8ee2c016ca2f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAzureMonitorPrivateLinkScopes&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0fc55270-f8bf-4feb-b7b8-5e7e7eacc6a6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnHDInsight&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c8cc2f85-e019-4065-9fa3-5e6a2b2dde56&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnApiManagementServices&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/37ccbf90-57ed-4a86-b246-cece8ed746fe&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnApplicationGateway&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5204629f-8140-4a58-90a7-de4e04957a97&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnContainerAppsEnvironments&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ec9fea60-a9ec-4efb-8115-3c3c5e061510&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAzureKubernetesServiceClusters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/973a0211-4dcc-42ea-87eb-e9be5db0e585&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnAzureMigrateProjects&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/54e3763b-72a6-4c12-af2e-544b39d6bfee&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;privateEndpointOnStreamAnalyticsClusters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/53ed4ed6-59b1-4f85-b6b3-36178fe76759&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.2.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/b71f6054-d890-4c78-b809-2ae9dc6a0cfc&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;b71f6054-d890-4c78-b809-2ae9dc6a0cfc&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>b71f6054-d890-4c78-b809-2ae9dc6a0cfc.bylaw.ps1 &middot; 505 lines</span></div><pre><code># Converted from PrivateEndpoints.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;b71f6054-d890-4c78-b809-2ae9dc6a0cfc&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Private Endpoint configured across Azure Services&#39;</span>
+        Description   = <span class="s">&#39;Help audit Azure services to ensure private endpoints are configured by leveraging Azure Private Link&#39;</span>
+        Version       = <span class="s">&#39;1.2.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Sovereignty&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.2.0-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect_deny @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Deny&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Deny or Audit effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_audit @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Audit&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Audit effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_auditIfNotExists @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-AuditIfNotExists&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support AuditIfNotExists effect.&#39;</span>
+    }
+
+    $privateEndpointOnAzureAiServices = @{
+        Id          = <span class="s">&#39;d6759c02-b87f-42b7-892e-71b3f471d782&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAzureAiServices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAzureAiServices
+
+    $privateEndpointOnMachineLearningWorkspaces = @{
+        Id          = <span class="s">&#39;45e05259-1eb5-4f70-9574-baf73e9d219b&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnMachineLearningWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnMachineLearningWorkspaces
+
+    $privateEndpointOnDataExplorerCluster = @{
+        Id          = <span class="s">&#39;f7735886-8927-431f-b201-c953922512b8&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnDataExplorerCluster&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnDataExplorerCluster
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;8b0323be-cc25-4b61-935d-002c3798c6ea&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnDataFactory&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    $privateEndpointOnBatchAccounts = @{
+        Id          = <span class="s">&#39;009a0c92-f5b4-4776-9b66-4ed2b4775563&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnBatchAccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnBatchAccounts
+
+    $privateEndpointOnAppServiceApps = @{
+        Id          = <span class="s">&#39;687aa49d-0982-40f8-bf6b-66d1da97a04b&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAppServiceApps&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAppServiceApps
+
+    $privateEndpointOnVirtualDesktop = @{
+        Id          = <span class="s">&#39;ca950cd7-02f7-422e-8c23-91ff40f169c1&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnVirtualDesktop&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnVirtualDesktop
+
+    $privateEndpointOnContainerRegistry = @{
+        Id          = <span class="s">&#39;e8eef0a8-67cf-4eb4-9386-14b0e78733d4&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnContainerRegistry&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnContainerRegistry
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;7698e800-9299-47a6-b3b6-5a0fee576eed&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnSQLServer&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_audit)
+    }
+
+    $privateEndpointOnMySQLServers = @{
+        Id          = <span class="s">&#39;7595c971-233d-4bcf-bd18-596129188c49&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnMySQLServers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnMySQLServers
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;58440f8a-10c5-4151-bdce-dfbaad4a20b7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnCosmosDB&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_audit)
+    }
+
+    $privateEndpointOnPostgreSQLServers = @{
+        Id          = <span class="s">&#39;0564d078-92f5-4f97-8398-b9f58a51f70b&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnPostgreSQLServers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnPostgreSQLServers
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1c06e275-d63d-4540-b761-71f364c2111d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnServiceBus&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b8564268-eb4a-4337-89be-a19db070c59d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnEventHub&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    $privateEndpointOnEventGridDomains = @{
+        Id          = <span class="s">&#39;9830b652-8523-49cc-b1b3-e17dce1127ca&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnEventGridDomains&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnEventGridDomains
+
+    $privateEndpointOnEventGridTopics = @{
+        Id          = <span class="s">&#39;4b90e17e-8448-49db-875e-bd83fb6f804f&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnEventGridTopics&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnEventGridTopics
+
+    $privateEndpointOnDeviceUpdateForIoTHub = @{
+        Id          = <span class="s">&#39;27d4c5ec-8820-443f-91fe-1215e96f64b2&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnDeviceUpdateForIoTHub&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnDeviceUpdateForIoTHub
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0d40b058-9f95-4a19-93e3-9b0330baa2a3&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnIoTHub&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_audit)
+    }
+
+    $privateEndpointOnRecoveryServicesVaults = @{
+        Id          = <span class="s">&#39;deeddb44-9f94-4903-9fa0-081d524406e3&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnRecoveryServicesVaults&#39;</span>
+        Version     = <span class="s">&#39;2.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnRecoveryServicesVaults
+
+    $privateEndpointOnManagedGrafana = @{
+        Id          = <span class="s">&#39;3a97e513-f75e-4230-8137-1efad4eadbbc&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnManagedGrafana&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnManagedGrafana
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a6abeaec-4d90-4a02-805f-6b26c4d3fbe9&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnKeyVault&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        audit_effect = (<span class="k">Param</span> Effect_audit)
+    }
+
+    $privateEndpointOnKeyVaultManagedHSM = @{
+        Id          = <span class="s">&#39;59fee2f4-d439-4f1b-9b9a-982e1474bfd8&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnKeyVaultManagedHSM&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnKeyVaultManagedHSM
+
+    $privateEndpointOnStorageAccounts = @{
+        Id          = <span class="s">&#39;6edd7eda-6dd8-40f7-810d-67160c639cd9&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnStorageAccounts&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnStorageAccounts
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1d320205-c6a1-4ac6-873d-46224024e8e2&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnFileSync&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    $privateEndpointOnDatabricksWorkspaces = @{
+        Id          = <span class="s">&#39;258823f2-4595-4b52-b333-cc96192710d8&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnDatabricksWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnDatabricksWorkspaces
+
+    $privateEndpointOnEventGridNamespaces = @{
+        Id          = <span class="s">&#39;1301a000-bc6b-4d90-8414-7091e3abdc40&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnEventGridNamespaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnEventGridNamespaces
+
+    $privateEndpointOnSynapseWorkspaces = @{
+        Id          = <span class="s">&#39;72d11df1-dd8a-41f7-8925-b05b960ebafc&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnSynapseWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnSynapseWorkspaces
+
+    $privateEndpointOnPostgreSQLFlexibleServers = @{
+        Id          = <span class="s">&#39;5375a5bb-22c6-46d7-8a43-83417cfb4460&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnPostgreSQLFlexibleServers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnPostgreSQLFlexibleServers
+
+    $privateEndpointOnIoTHubDeviceProvisioningService = @{
+        Id          = <span class="s">&#39;df39c015-56a4-45de-b4a3-efe77bed320d&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnIoTHubDeviceProvisioningService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnIoTHubDeviceProvisioningService
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9ace2dbc-4b71-48b6-b2a7-428b0b2e3944&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnIoTCentral&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_audit)
+    }
+
+    $privateEndpointOnAzureCacheForRedis = @{
+        Id          = <span class="s">&#39;7803067c-7d34-46e3-8c79-0ca68fc4036d&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAzureCacheForRedis&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAzureCacheForRedis
+
+    $privateEndpointOnAppConfiguration = @{
+        Id          = <span class="s">&#39;ca610c1d-041c-4332-9d88-7ed3094967c7&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAppConfiguration&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAppConfiguration
+
+    $privateEndpointOnAutomationAccounts = @{
+        Id          = <span class="s">&#39;0c2b3618-68a8-4034-a150-ff4abc873462&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAutomationAccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAutomationAccounts
+
+    $privateEndpointOnAzureArcPrivateLinkScopes = @{
+        Id          = <span class="s">&#39;7eab1da3-2bf0-4ff0-8303-1a4277c380e8&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAzureArcPrivateLinkScopes&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAzureArcPrivateLinkScopes
+
+    $privateEndpointOnSignalRService = @{
+        Id          = <span class="s">&#39;2393d2cf-a342-44cd-a2e2-fe0188fd1234&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnSignalRService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnSignalRService
+
+    $privateEndpointOnWebPubSubService = @{
+        Id          = <span class="s">&#39;eb907f70-7514-460d-92b3-a5ae93b4f917&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnWebPubSubService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnWebPubSubService
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ad5621d6-a877-4407-aa93-a950b428315e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnBotService&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_audit)
+    }
+
+    $privateEndpointOnAttestationProviders = @{
+        Id          = <span class="s">&#39;7b256a2d-058b-41f8-bed9-3f870541c40a&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAttestationProviders&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAttestationProviders
+
+    $privateEndpointOnMapsAccounts = @{
+        Id          = <span class="s">&#39;cb26889c-214c-4b29-811e-6f2109a1959f&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnMapsAccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnMapsAccounts
+
+    $privateEndpointOnHealthDataServicesDeidentificationService = @{
+        Id          = <span class="s">&#39;d9b2d63d-a233-4123-847a-7f7e5f5d7e7a&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnHealthDataServicesDeidentificationService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnHealthDataServicesDeidentificationService
+
+    $privateLinkScopeOnAzureArcKubernetesClusters = @{
+        Id          = <span class="s">&#39;12e7176a-4919-47ef-922b-34eda4c7f0ce&#39;</span>
+        ReferenceId = <span class="s">&#39;privateLinkScopeOnAzureArcKubernetesClusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateLinkScopeOnAzureArcKubernetesClusters
+
+    $privateLinkScopeOnAzureArcServers = @{
+        Id          = <span class="s">&#39;efa3f296-ff2b-4f38-bc0d-5ef12c965b68&#39;</span>
+        ReferenceId = <span class="s">&#39;privateLinkScopeOnAzureArcServers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateLinkScopeOnAzureArcServers
+
+    $privateEndpointOnElasticSanVolumeGroups = @{
+        Id          = <span class="s">&#39;1abc5157-29f8-4dbd-b28e-ff99526cb8b7&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnElasticSanVolumeGroups&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnElasticSanVolumeGroups
+
+    $privateEndpointOnHealthDataServicesWorkspaces = @{
+        Id          = <span class="s">&#39;64528841-2f92-43f6-a137-d52e5c3dbeac&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnHealthDataServicesWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnHealthDataServicesWorkspaces
+
+    $privateEndpointOnDiskAccessResources = @{
+        Id          = <span class="s">&#39;f39f5f49-4abf-44de-8c70-0756997bfb51&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnDiskAccessResources&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnDiskAccessResources
+
+    $privateEndpointOnAzureCacheForRedisEnterprise = @{
+        Id          = <span class="s">&#39;960e650e-9ce3-4316-9590-8ee2c016ca2f&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAzureCacheForRedisEnterprise&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAzureCacheForRedisEnterprise
+
+    $privateEndpointOnAzureMonitorPrivateLinkScopes = @{
+        Id          = <span class="s">&#39;0fc55270-f8bf-4feb-b7b8-5e7e7eacc6a6&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAzureMonitorPrivateLinkScopes&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAzureMonitorPrivateLinkScopes
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c8cc2f85-e019-4065-9fa3-5e6a2b2dde56&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;privateEndpointOnHDInsight&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    $privateEndpointOnApiManagementServices = @{
+        Id          = <span class="s">&#39;37ccbf90-57ed-4a86-b246-cece8ed746fe&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnApiManagementServices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnApiManagementServices
+
+    $privateEndpointOnApplicationGateway = @{
+        Id          = <span class="s">&#39;5204629f-8140-4a58-90a7-de4e04957a97&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnApplicationGateway&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnApplicationGateway
+
+    $privateEndpointOnContainerAppsEnvironments = @{
+        Id          = <span class="s">&#39;ec9fea60-a9ec-4efb-8115-3c3c5e061510&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnContainerAppsEnvironments&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnContainerAppsEnvironments
+
+    $privateEndpointOnAzureKubernetesServiceClusters = @{
+        Id          = <span class="s">&#39;973a0211-4dcc-42ea-87eb-e9be5db0e585&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAzureKubernetesServiceClusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAzureKubernetesServiceClusters
+
+    $privateEndpointOnAzureMigrateProjects = @{
+        Id          = <span class="s">&#39;54e3763b-72a6-4c12-af2e-544b39d6bfee&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnAzureMigrateProjects&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnAzureMigrateProjects
+
+    $privateEndpointOnStreamAnalyticsClusters = @{
+        Id          = <span class="s">&#39;53ed4ed6-59b1-4f85-b6b3-36178fe76759&#39;</span>
+        ReferenceId = <span class="s">&#39;privateEndpointOnStreamAnalyticsClusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointOnStreamAnalyticsClusters
+}</code></pre></div>
+</div>
+<h2>Members (54)</h2><ul class="members">
+<li><a href="../../builtin/d6759c02-b87f-42b7-892e-71b3f471d782/">Azure AI Services resources should use Azure Private Link</a></li>
+<li><a href="../../builtin/45e05259-1eb5-4f70-9574-baf73e9d219b/">Azure Machine Learning workspaces should use private link</a></li>
+<li><a href="../../builtin/f7735886-8927-431f-b201-c953922512b8/">Azure Data Explorer cluster should use private link</a></li>
+<li><a href="../../builtin/8b0323be-cc25-4b61-935d-002c3798c6ea/">Azure Data Factory should use private link</a></li>
+<li><a href="../../builtin/009a0c92-f5b4-4776-9b66-4ed2b4775563/">Private endpoint connections on Batch accounts should be enabled</a></li>
+<li><a href="../../builtin/687aa49d-0982-40f8-bf6b-66d1da97a04b/">App Service apps should use private link</a></li>
+<li><a href="../../builtin/ca950cd7-02f7-422e-8c23-91ff40f169c1/">Azure Virtual Desktop service should use private link</a></li>
+<li><a href="../../builtin/e8eef0a8-67cf-4eb4-9386-14b0e78733d4/">Container registries should use private link</a></li>
+<li><a href="../../builtin/7698e800-9299-47a6-b3b6-5a0fee576eed/">Private endpoint connections on Azure SQL Database should be enabled</a></li>
+<li><a href="../../builtin/7595c971-233d-4bcf-bd18-596129188c49/">Private endpoint should be enabled for MySQL servers</a></li>
+<li><a href="../../builtin/58440f8a-10c5-4151-bdce-dfbaad4a20b7/">CosmosDB accounts should use private link</a></li>
+<li><a href="../../builtin/0564d078-92f5-4f97-8398-b9f58a51f70b/">Private endpoint should be enabled for PostgreSQL servers</a></li>
+<li><a href="../../builtin/1c06e275-d63d-4540-b761-71f364c2111d/">Azure Service Bus namespaces should use private link</a></li>
+<li><a href="../../builtin/b8564268-eb4a-4337-89be-a19db070c59d/">Event Hub namespaces should use private link</a></li>
+<li><a href="../../builtin/9830b652-8523-49cc-b1b3-e17dce1127ca/">Azure Event Grid domains should use private link</a></li>
+<li><a href="../../builtin/4b90e17e-8448-49db-875e-bd83fb6f804f/">Azure Event Grid topics should use private link</a></li>
+<li><a href="../../builtin/27d4c5ec-8820-443f-91fe-1215e96f64b2/">Azure Device Update for IoT Hub accounts should use private link</a></li>
+<li><a href="../../builtin/0d40b058-9f95-4a19-93e3-9b0330baa2a3/">Private endpoint should be enabled for IoT Hub</a></li>
+<li><a href="../../builtin/deeddb44-9f94-4903-9fa0-081d524406e3/">Azure Recovery Services vaults should use private link for backup</a></li>
+<li><a href="../../builtin/3a97e513-f75e-4230-8137-1efad4eadbbc/">Azure Managed Grafana workspaces should use private link</a></li>
+<li><a href="../../builtin/a6abeaec-4d90-4a02-805f-6b26c4d3fbe9/">Azure Key Vaults should use private link</a></li>
+<li><a href="../../builtin/59fee2f4-d439-4f1b-9b9a-982e1474bfd8/">[Preview]: Azure Key Vault Managed HSM should use private link</a></li>
+<li><a href="../../builtin/6edd7eda-6dd8-40f7-810d-67160c639cd9/">Storage accounts should use private link</a></li>
+<li><a href="../../builtin/1d320205-c6a1-4ac6-873d-46224024e8e2/">Azure File Sync should use private link</a></li>
+<li><a href="../../builtin/258823f2-4595-4b52-b333-cc96192710d8/">Azure Databricks Workspaces should use private link</a></li>
+<li><a href="../../builtin/1301a000-bc6b-4d90-8414-7091e3abdc40/">Azure Event Grid namespace topic broker should use private link</a></li>
+<li><a href="../../builtin/72d11df1-dd8a-41f7-8925-b05b960ebafc/">Azure Synapse workspaces should use private link</a></li>
+<li><a href="../../builtin/5375a5bb-22c6-46d7-8a43-83417cfb4460/">Private endpoint should be enabled for PostgreSQL flexible servers</a></li>
+<li><a href="../../builtin/df39c015-56a4-45de-b4a3-efe77bed320d/">IoT Hub device provisioning service instances should use private link</a></li>
+<li><a href="../../builtin/9ace2dbc-4b71-48b6-b2a7-428b0b2e3944/">IoT Central should use private link</a></li>
+<li><a href="../../builtin/7803067c-7d34-46e3-8c79-0ca68fc4036d/">Azure Cache for Redis should use private link</a></li>
+<li><a href="../../builtin/ca610c1d-041c-4332-9d88-7ed3094967c7/">App Configuration should use private link</a></li>
+<li><a href="../../builtin/0c2b3618-68a8-4034-a150-ff4abc873462/">Private endpoint connections on Automation Accounts should be enabled</a></li>
+<li><a href="../../builtin/7eab1da3-2bf0-4ff0-8303-1a4277c380e8/">Azure Arc Private Link Scopes should be configured with a private endpoint</a></li>
+<li><a href="../../builtin/2393d2cf-a342-44cd-a2e2-fe0188fd1234/">Azure SignalR Service should use private link</a></li>
+<li><a href="../../builtin/eb907f70-7514-460d-92b3-a5ae93b4f917/">Azure Web PubSub Service should use private link</a></li>
+<li><a href="../../builtin/ad5621d6-a877-4407-aa93-a950b428315e/">BotService resources should use private link</a></li>
+<li><a href="../../builtin/7b256a2d-058b-41f8-bed9-3f870541c40a/">Azure Attestation providers should use private endpoints</a></li>
+<li><a href="../../builtin/cb26889c-214c-4b29-811e-6f2109a1959f/">Azure Maps Accounts should use private link.</a></li>
+<li><a href="../../builtin/d9b2d63d-a233-4123-847a-7f7e5f5d7e7a/">Azure Health Data Services de-identification service should use private link</a></li>
+<li><a href="../../builtin/12e7176a-4919-47ef-922b-34eda4c7f0ce/">Azure Arc-enabled kubernetes clusters should be configured with an Azure Arc Private Link Scope</a></li>
+<li><a href="../../builtin/efa3f296-ff2b-4f38-bc0d-5ef12c965b68/">Azure Arc-enabled servers should be configured with an Azure Arc Private Link Scope</a></li>
+<li><a href="../../builtin/1abc5157-29f8-4dbd-b28e-ff99526cb8b7/">ElasticSan Volume Group should use private endpoints</a></li>
+<li><a href="../../builtin/64528841-2f92-43f6-a137-d52e5c3dbeac/">Azure Health Data Services workspace should use private link</a></li>
+<li><a href="../../builtin/f39f5f49-4abf-44de-8c70-0756997bfb51/">Disk access resources should use private link</a></li>
+<li><a href="../../builtin/960e650e-9ce3-4316-9590-8ee2c016ca2f/">Azure Cache for Redis Enterprise should use private link</a></li>
+<li><a href="../../builtin/0fc55270-f8bf-4feb-b7b8-5e7e7eacc6a6/">Azure Monitor Private Link Scope should use private link</a></li>
+<li><a href="../../builtin/c8cc2f85-e019-4065-9fa3-5e6a2b2dde56/">Azure HDInsight should use private link</a></li>
+<li><a href="../../builtin/37ccbf90-57ed-4a86-b246-cece8ed746fe/">[Preview]: API Management services should use private link</a></li>
+<li><a href="../../builtin/5204629f-8140-4a58-90a7-de4e04957a97/">[Preview]: Azure Application Gateway should use private link</a></li>
+<li><a href="../../builtin/ec9fea60-a9ec-4efb-8115-3c3c5e061510/">[Preview]: Azure Container Apps environments should use private endpoints</a></li>
+<li><a href="../../builtin/973a0211-4dcc-42ea-87eb-e9be5db0e585/">[Preview]: Azure Kubernetes Service clusters should use private endpoints</a></li>
+<li><a href="../../builtin/54e3763b-72a6-4c12-af2e-544b39d6bfee/">[Preview]: Azure Migrate projects should use private endpoints</a></li>
+<li><a href="../../builtin/53ed4ed6-59b1-4f85-b6b3-36178fe76759/">[Preview]: Azure Stream Analytics clusters should have a fully configured managed private endpoint connection</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Sovereignty/PrivateEndpoints.json">built-in-policies/policySetDefinitions/Sovereignty/PrivateEndpoints.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

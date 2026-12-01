@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Deploy Microsoft Defender for Endpoint agent on Windows Azure Arc machines · Bylaw conversion gallery</title>
+<meta name="description" content="Deploys Microsoft Defender for Endpoint on Windows Azure Arc machines.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Deploy Microsoft Defender for Endpoint agent on Windows Azure Arc machines</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.0.1-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Deploys Microsoft Defender for Endpoint on Windows Azure Arc machines.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_MicrosoftDefenderForEndpoint_WindowsAgent_ARC_DINE.json &middot; 159 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Deploy Microsoft Defender for Endpoint agent on Windows Azure Arc machines&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploys Microsoft Defender for Endpoint on Windows Azure Arc machines.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.0.1-preview&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.0.1-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osName&quot;</span>,
+            <span class="y">&quot;like&quot;</span>: <span class="s">&quot;windows*&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;tags[&#39;MDFCSecurityConnector&#39;]&quot;</span>,
+            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;true&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osSku&quot;</span>,
+                <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;2012&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osSku&quot;</span>,
+                <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;2016&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osSku&quot;</span>,
+                <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;2019&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osSku&quot;</span>,
+                <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;2022&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osSku&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Windows 10 Enterprise multi-session&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osSku&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Windows 10 Enterprise for Virtual Desktops&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;MDE.Windows&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/publisher&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Azure.AzureDefenderForServers&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MDE.Windows&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/provisioningState&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Succeeded&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;azureResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/&#39;, resourceGroup().name, &#39;/providers/Microsoft.HybridCompute/machines/&#39;,field(&#39;name&#39;))]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;azureResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-12-12&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/MDE.Windows&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="l">true</span>,
+                      <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;Microsoft.Azure.AzureDefenderForServers&quot;</span>,
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;MDE.Windows&quot;</span>,
+                      <span class="y">&quot;typeHandlerVersion&quot;</span>: <span class="s">&quot;1.0&quot;</span>,
+                      <span class="y">&quot;settings&quot;</span>: {
+                        <span class="y">&quot;azureResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;azureResourceId&#39;)]&quot;</span>,
+                        <span class="y">&quot;vNextEnabled&quot;</span>: <span class="s">&quot;true&quot;</span>,
+                        <span class="y">&quot;installedBy&quot;</span>: <span class="s">&quot;Policy&quot;</span>
+                      },
+                      <span class="y">&quot;protectedSettings&quot;</span>: {
+                        <span class="y">&quot;defenderForEndpointOnboardingScript&quot;</span>: <span class="s">&quot;[reference(subscriptionResourceId(&#39;Microsoft.Security/mdeOnboardings&#39;, &#39;Windows&#39;), &#39;2021-10-01-preview&#39;, &#39;full&#39;).properties.onboardingPackageWindows]&quot;</span>
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.0.1-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/37c043a6-6d64-656d-6465-b362dfeb354a&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;37c043a6-6d64-656d-6465-b362dfeb354a&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>37c043a6-6d64-656d-6465-b362dfeb354a.bylaw.ps1 &middot; 65 lines</span></div><pre><code># Converted from ASC_MicrosoftDefenderForEndpoint_WindowsAgent_ARC_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;37c043a6-6d64-656d-6465-b362dfeb354a&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Deploy Microsoft Defender for Endpoint agent on Windows Azure Arc machines&#39;</span>
+        Description   = <span class="s">&#39;Deploys Microsoft Defender for Endpoint on Windows Azure Arc machines.&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        Version       = <span class="s">&#39;2.0.1-preview&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;2.0.1-preview&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> osName | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;windows*&#39;</span>
+            <span class="k">Tag</span> MDFCSecurityConnector | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;osSku does not contain 2012&#39;</span> {
+            <span class="k">Field</span> osSku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;2012&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;osSku does not contain 2016&#39;</span> {
+            <span class="k">Field</span> osSku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;2016&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;osSku does not contain 2019&#39;</span> {
+            <span class="k">Field</span> osSku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;2019&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;osSku does not contain 2022&#39;</span> {
+            <span class="k">Field</span> osSku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;2022&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;osSku is not Windows 10 Enterprise multi-session&#39;</span> {
+            <span class="k">Field</span> osSku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Windows 10 Enterprise multi-session&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;osSku is not Windows 10 Enterprise for Virtual Desktops&#39;</span> {
+            <span class="k">Field</span> osSku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Windows 10 Enterprise for Virtual Desktops&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> <span class="s">&#39;MDE.Windows&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;publisher, type and provisioningState are as required&#39;</span> {
+            <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Azure.AzureDefenderForServers&#39;</span>
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;MDE.Windows&#39;</span>
+            <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Succeeded&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/37c043a6-6d64-656d-6465-b362dfeb354a.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                azureResourceId = (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/&#39;&#39;, resourceGroup().name, &#39;&#39;/providers/Microsoft.HybridCompute/machines/&#39;&#39;,field(&#39;&#39;name&#39;&#39;))]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/37c043a6-6d64-656d-6465-b362dfeb354a.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/ASC_MicrosoftDefenderForEndpoint_WindowsAgent_ARC_DINE.json">built-in-policies/policyDefinitions/Security Center/ASC_MicrosoftDefenderForEndpoint_WindowsAgent_ARC_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

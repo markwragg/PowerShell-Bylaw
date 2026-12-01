@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Log Analytics agent dynamically to different regions for Linux VMs · Bylaw conversion gallery</title>
+<meta name="description" content="Deploy Log Analytics agent for Linux VMs if the VM Image (OS) is in the list defined and the agent is not installed. The list of OS images will be updated over time as support is updated. This Policy is built to be able to connect a VM to a Workspace in the same region as it. This requires that all ">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure Community Policy</p>
+<h1>Deploy Log Analytics agent dynamically to different regions for Linux VMs</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Deploy Log Analytics agent for Linux VMs if the VM Image (OS) is in the list defined and the agent is not installed. The list of OS images will be updated over time as support is updated. This Policy is built to be able to connect a VM to a Workspace in the same region as it. This requires that all of the workspaces be deployed into the same subscription, have the same resource group naming convention, and have the same workspace naming convention.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 329 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;779f1826-aed4-46ff-a105-5dadc3dea80f&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Log Analytics agent dynamically to different regions for Linux VMs&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy Log Analytics agent for Linux VMs if the VM Image (OS) is in the list defined and the agent is not installed. The list of OS images will be updated over time as support is updated. This Policy is built to be able to connect a VM to a Workspace in the same region as it. This requires that all of the workspaces be deployed into the same subscription, have the same resource group naming convention, and have the same workspace naming convention.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;logAnalyticsSubscriptionId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace subscription id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Subscription ID where all of your workspaces reside.&quot;</span>
+        }
+      },
+      <span class="y">&quot;logAnalyticsResourceGroupNamingConvention&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace resource group naming convention&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This works using the following concactenation: (concat(parameters(&#39;logAnalyticsResourceGroupNamingConvention&#39;), field(&#39;location&#39;)). This means that all of your resource groups need to follow this naming pattern (example given is for east us): YOUR-NAMING-CONVENTION-EASTUS.&quot;</span>
+        }
+      },
+      <span class="y">&quot;logAnalyticsNamingConvention&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace naming convention&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This works using the following concactenation: (concat(parameters(&#39;logAnalyticsNamingConvention&#39;), field(&#39;location&#39;)). This means that all of your workspaces need to follow this naming pattern (example given is for east us): YOUR-NAMING-CONVENTION-EASTUS.&quot;</span>
+        }
+      },
+      <span class="y">&quot;listOfImageIdToInclude&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Optional: List of VM images that have supported Linux OS to add to scope&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Example values: &#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoStdImage&#39;&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageId&quot;</span>,
+                <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfImageIdToInclude&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;RedHat&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;RHEL&quot;</span>,
+                      <span class="s">&quot;RHEL-SAP-HANA&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;6.*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SUSE&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;SLES&quot;</span>,
+                      <span class="s">&quot;SLES-HPC&quot;</span>,
+                      <span class="s">&quot;SLES-HPC-Priority&quot;</span>,
+                      <span class="s">&quot;SLES-SAP&quot;</span>,
+                      <span class="s">&quot;SLES-SAP-BYOS&quot;</span>,
+                      <span class="s">&quot;SLES-Priority&quot;</span>,
+                      <span class="s">&quot;SLES-BYOS&quot;</span>,
+                      <span class="s">&quot;SLES-SAPCAL&quot;</span>,
+                      <span class="s">&quot;SLES-Standard&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;12*&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Canonical&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;UbuntuServer&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;14.04*LTS&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;16.04*LTS&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;18.04*LTS&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Oracle&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Oracle-Linux&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;6.*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7.*&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;OpenLogic&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;CentOS&quot;</span>,
+                      <span class="s">&quot;Centos-LVM&quot;</span>,
+                      <span class="s">&quot;CentOS-SRIOV&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;6.*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;cloudera&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;cloudera-centos-os&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                    <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions/type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;OmsAgentForLinux&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions/publisher&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.EnterpriseCloud.Monitoring&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions/provisioningState&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Succeeded&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logAnalyticsSubscriptionId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logAnalyticsResourceGroupNamingConvention&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logAnalyticsNamingConvention&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;vmExtensionName&quot;</span>: <span class="s">&quot;MMAExtension&quot;</span>,
+                  <span class="y">&quot;vmExtensionPublisher&quot;</span>: <span class="s">&quot;Microsoft.EnterpriseCloud.Monitoring&quot;</span>,
+                  <span class="y">&quot;vmExtensionType&quot;</span>: <span class="s">&quot;OmsAgentForLinux&quot;</span>,
+                  <span class="y">&quot;vmExtensionTypeHandlerVersion&quot;</span>: <span class="s">&quot;1.7&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/&#39;, variables(&#39;vmExtensionName&#39;))]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionPublisher&#39;)]&quot;</span>,
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionType&#39;)]&quot;</span>,
+                      <span class="y">&quot;typeHandlerVersion&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionTypeHandlerVersion&#39;)]&quot;</span>,
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="l">true</span>,
+                      <span class="y">&quot;settings&quot;</span>: {
+                        <span class="y">&quot;workspaceId&quot;</span>: <span class="s">&quot;[reference(concat(&#39;/subscriptions/&#39;, parameters(&#39;logAnalyticsSubscriptionId&#39;), &#39;/resourcegroups/&#39;, parameters(&#39;logAnalyticsResourceGroupNamingConvention&#39;), parameters(&#39;location&#39;), &#39;/providers/microsoft.operationalinsights/workspaces/&#39;, parameters(&#39;logAnalyticsNamingConvention&#39;), parameters(&#39;location&#39;)), &#39;2015-03-20&#39;).customerId]&quot;</span>,
+                        <span class="y">&quot;stopOnMultipleConnections&quot;</span>: <span class="s">&quot;true&quot;</span>
+                      },
+                      <span class="y">&quot;protectedSettings&quot;</span>: {
+                        <span class="y">&quot;workspaceKey&quot;</span>: <span class="s">&quot;[listKeys(concat(&#39;/subscriptions/&#39;, parameters(&#39;logAnalyticsSubscriptionId&#39;), &#39;/resourcegroups/&#39;, parameters(&#39;logAnalyticsResourceGroupNamingConvention&#39;), parameters(&#39;location&#39;), &#39;/providers/microsoft.operationalinsights/workspaces/&#39;, parameters(&#39;logAnalyticsNamingConvention&#39;), parameters(&#39;location&#39;)), &#39;2015-03-20&#39;).primarySharedKey]&quot;</span>
+                      }
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {
+                  <span class="y">&quot;policy&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(&#39;Enabled extension for VM&#39;, &#39;: &#39;, parameters(&#39;vmName&#39;))]&quot;</span>
+                  }
+                }
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logAnalyticsSubscriptionId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalyticsSubscriptionId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logAnalyticsResourceGroupNamingConvention&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalyticsResourceGroupNamingConvention&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logAnalyticsNamingConvention&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalyticsNamingConvention&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>779f1826-aed4-46ff-a105-5dadc3dea80f.bylaw.ps1 &middot; 124 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;779f1826-aed4-46ff-a105-5dadc3dea80f&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy Log Analytics agent dynamically to different regions for Linux VMs&#39;</span>
+        Description = <span class="s">&#39;Deploy Log Analytics agent for Linux VMs if the VM Image (OS) is in the list defined and the agent is not installed. The list of OS images will be updated over time as support is updated. This Policy is built to be able to connect a VM to a Workspace in the same region as it. This requires that all of the workspaces be deployed into the same subscription, have the same resource group naming convention, and have the same workspace naming convention.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Monitoring&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> LogAnalyticsSubscriptionId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace subscription id&#39;</span>
+        Description = <span class="s">&#39;Subscription ID where all of your workspaces reside.&#39;</span>
+    }
+    <span class="k">Parameter</span> LogAnalyticsResourceGroupNamingConvention @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace resource group naming convention&#39;</span>
+        Description = <span class="s">&#39;This works using the following concactenation: (concat(parameters(&#39;&#39;logAnalyticsResourceGroupNamingConvention&#39;&#39;), field(&#39;&#39;location&#39;&#39;)). This means that all of your resource groups need to follow this naming pattern (example given is for east us): YOUR-NAMING-CONVENTION-EASTUS.&#39;</span>
+    }
+    <span class="k">Parameter</span> LogAnalyticsNamingConvention @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace naming convention&#39;</span>
+        Description = <span class="s">&#39;This works using the following concactenation: (concat(parameters(&#39;&#39;logAnalyticsNamingConvention&#39;&#39;), field(&#39;&#39;location&#39;&#39;)). This means that all of your workspaces need to follow this naming pattern (example given is for east us): YOUR-NAMING-CONVENTION-EASTUS.&#39;</span>
+    }
+    <span class="k">Parameter</span> ListOfImageIdToInclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Optional: List of VM images that have supported Linux OS to add to scope&#39;</span>
+        Description = <span class="s">&#39;Example values: &#39;&#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoStdImage&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;imageId is not one of the ListOfImageIdToInclude parameter&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageId&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ListOfImageIdToInclude) <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;RHEL&#39;</span>, <span class="s">&#39;RHEL-SAP-HANA&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6.*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;7*&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SUSE&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;SLES&#39;</span>, <span class="s">&#39;SLES-HPC&#39;</span>, <span class="s">&#39;SLES-HPC-Priority&#39;</span>, <span class="s">&#39;SLES-SAP&#39;</span>, <span class="s">&#39;SLES-SAP-BYOS&#39;</span>, <span class="s">&#39;SLES-Priority&#39;</span>, <span class="s">&#39;SLES-BYOS&#39;</span>, <span class="s">&#39;SLES-SAPCAL&#39;</span>, <span class="s">&#39;SLES-Standard&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Canonical&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;UbuntuServer&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;14.04*LTS&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;16.04*LTS&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;18.04*LTS&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Oracle&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Oracle-Linux&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6.*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;7.*&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;CentOS&#39;</span>, <span class="s">&#39;Centos-LVM&#39;</span>, <span class="s">&#39;CentOS-SRIOV&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6.*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;7*&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera-centos-os&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;7*&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Log Analytics Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;type, publisher and provisioningState are as required&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;OmsAgentForLinux&#39;</span>
+            <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.EnterpriseCloud.Monitoring&#39;</span>
+            <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Succeeded&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/779f1826-aed4-46ff-a105-5dadc3dea80f.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName                                    = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location                                  = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                logAnalyticsSubscriptionId                = (<span class="k">Param</span> LogAnalyticsSubscriptionId)
+                logAnalyticsResourceGroupNamingConvention = (<span class="k">Param</span> LogAnalyticsResourceGroupNamingConvention)
+                logAnalyticsNamingConvention              = (<span class="k">Param</span> LogAnalyticsNamingConvention)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/779f1826-aed4-46ff-a105-5dadc3dea80f.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Monitoring/deploy-log-analytics-agent-dynamically-to-different-regions-for-linux-vms/azurepolicy.json">policyDefinitions/Monitoring/deploy-log-analytics-agent-dynamically-to-different-regions-for-linux-vms/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

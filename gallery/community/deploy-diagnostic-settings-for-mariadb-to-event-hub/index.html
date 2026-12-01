@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Diagnostic Settings for MariaDB to Event Hub · Bylaw conversion gallery</title>
+<meta name="description" content="Deploys the diagnostic settings for MariaDB to stream to a Event Hub when any MariaDB which is missing this diagnostic settings is created or updated. The policy will set the diagnostic with all metrics and category enabled.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure Community Policy</p>
+<h1>Deploy Diagnostic Settings for MariaDB to Event Hub</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Deploys the diagnostic settings for MariaDB to stream to a Event Hub when any MariaDB  which is missing this diagnostic settings is created or updated. The policy will set the diagnostic with all metrics and category enabled.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 234 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;8a442cb6-4bdc-4091-a18c-080182c41529&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Diagnostic Settings for MariaDB to Event Hub&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploys the diagnostic settings for MariaDB to stream to a Event Hub when any MariaDB  which is missing this diagnostic settings is created or updated. The policy will set the diagnostic with all metrics and category enabled.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;eventHubRuleId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Event Hub Authorization Rule Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Event Hub authorization rule Id for Azure Diagnostics. The authorization rule needs to be at Event Hub namespace level. e.g. /subscriptions/{subscription Id}/resourceGroups/{resource group}/providers/Microsoft.EventHub/namespaces/{Event Hub namespace}/authorizationrules/{authorization rule}&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.EventHub/Namespaces/AuthorizationRules&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;eventHubName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Event Hub Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the name of the Event Hub&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;profileName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Profile name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The diagnostic settings profile name&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;setbypolicy_EH&quot;</span>
+      },
+      <span class="y">&quot;metricsEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable metrics&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to enable metrics stream to the Event Hub - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;False&quot;</span>
+      },
+      <span class="y">&quot;logsEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable logs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to enable logs stream to the Event Hub - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;eventHubLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Event Hub Location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource Location must be in the same location as the Event Hub Namespace.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;swedencentral&quot;</span>,
+          <span class="s">&quot;westeurope&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;westeurope&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.DBforMariaDB/servers&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubLocation&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubLocation&#39;)]&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs.enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/metrics.enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/eventHubAuthorizationRuleId&quot;</span>,
+                <span class="y">&quot;matchInsensitively&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubRuleId&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/eventHubName&quot;</span>,
+                <span class="y">&quot;matchInsensitively&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubName&#39;)]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/f526a384-b230-433a-b45c-95f59c4a2dec&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;resourceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;eventHubRuleId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;eventHubName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;profileName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;metricsEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;logsEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.DBforMariaDB/servers/providers/diagnosticSettings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-05-01-preview&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;resourceName&#39;), &#39;/&#39;, &#39;Microsoft.Insights/&#39;, parameters(&#39;profileName&#39;))]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;eventHubAuthorizationRuleId&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubRuleId&#39;)]&quot;</span>,
+                      <span class="y">&quot;eventHubName&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubName&#39;)]&quot;</span>,
+                      <span class="y">&quot;metrics&quot;</span>: [
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AllMetrics&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>,
+                          <span class="y">&quot;retentionPolicy&quot;</span>: {
+                            <span class="y">&quot;days&quot;</span>: <span class="l">0</span>,
+                            <span class="y">&quot;enabled&quot;</span>: <span class="l">false</span>
+                          },
+                          <span class="y">&quot;timeGrain&quot;</span>: <span class="l">null</span>
+                        }
+                      ],
+                      <span class="y">&quot;logs&quot;</span>: [
+                        {
+                          <span class="y">&quot;categoryGroup&quot;</span>: <span class="s">&quot;allLogs&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                        }
+                      ]
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {
+                  <span class="y">&quot;policy&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(&#39;Diagnostic setting &#39;, parameters(&#39;profileName&#39;), &#39; for type MariaDB (Microsoft.DBforMariaDB), resourceName &#39;, parameters(&#39;resourceName&#39;), &#39; to EventHub &#39;, parameters(&#39;eventHubRuleId&#39;), &#39;:&#39;, parameters(&#39;eventHubName&#39;), &#39; configured&#39;)]&quot;</span>
+                  }
+                }
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;eventHubRuleId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubRuleId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;eventHubName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;eventHubName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;profileName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;metricsEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logsEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>8a442cb6-4bdc-4091-a18c-080182c41529.bylaw.ps1 &middot; 82 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;8a442cb6-4bdc-4091-a18c-080182c41529&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy Diagnostic Settings for MariaDB to Event Hub&#39;</span>
+        Description = <span class="s">&#39;Deploys the diagnostic settings for MariaDB to stream to a Event Hub when any MariaDB  which is missing this diagnostic settings is created or updated. The policy will set the diagnostic with all metrics and category enabled.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Monitoring&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> EventHubRuleId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Event Hub Authorization Rule Id&#39;</span>
+        Description = <span class="s">&#39;The Event Hub authorization rule Id for Azure Diagnostics. The authorization rule needs to be at Event Hub namespace level. e.g. /subscriptions/{subscription Id}/resourceGroups/{resource group}/providers/Microsoft.EventHub/namespaces/{Event Hub namespace}/authorizationrules/{authorization rule}&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.EventHub/Namespaces/AuthorizationRules&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> EventHubName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Event Hub Name&#39;</span>
+        Description = <span class="s">&#39;Specify the name of the Event Hub&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> ProfileName @{
+        Default     = <span class="s">&#39;setbypolicy_EH&#39;</span>
+        DisplayName = <span class="s">&#39;Profile name&#39;</span>
+        Description = <span class="s">&#39;The diagnostic settings profile name&#39;</span>
+    }
+    <span class="k">Parameter</span> MetricsEnabled @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;False&#39;</span>
+        DisplayName   = <span class="s">&#39;Enable metrics&#39;</span>
+        Description   = <span class="s">&#39;Whether to enable metrics stream to the Event Hub - True or False&#39;</span>
+    }
+    <span class="k">Parameter</span> LogsEnabled @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;Enable logs&#39;</span>
+        Description   = <span class="s">&#39;Whether to enable logs stream to the Event Hub - True or False&#39;</span>
+    }
+    <span class="k">Parameter</span> EventHubLocation @{
+        AllowedValues = @(<span class="s">&#39;swedencentral&#39;</span>, <span class="s">&#39;westeurope&#39;</span>)
+        Default       = <span class="s">&#39;westeurope&#39;</span>
+        DisplayName   = <span class="s">&#39;Event Hub Location&#39;</span>
+        Description   = <span class="s">&#39;Resource Location must be in the same location as the Event Hub Namespace.&#39;</span>
+        Metadata      = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DBforMariaDB/servers&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">Param</span> EventHubLocation | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;location is not the EventHubLocation parameter&#39;</span> {
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> EventHubLocation) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Azure Event Hubs Data Owner&#39;</span>, <span class="s">&#39;Log Analytics Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> ProfileName) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;logs.enabled, metrics.enabled, eventHubAuthorizationRuleId and 1 more are as required&#39;</span> {
+            <span class="k">Field</span> logs.enabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> LogsEnabled)
+            <span class="k">Field</span> metrics.enabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> MetricsEnabled)
+            <span class="k">Field</span> eventHubAuthorizationRuleId | <span class="k">Must</span> <span class="p">-Match</span> (<span class="k">Param</span> EventHubRuleId)
+            <span class="k">Field</span> eventHubName | <span class="k">Must</span> <span class="p">-Match</span> (<span class="k">Param</span> EventHubName)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/8a442cb6-4bdc-4091-a18c-080182c41529.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                eventHubRuleId = (<span class="k">Param</span> EventHubRuleId)
+                eventHubName   = (<span class="k">Param</span> EventHubName)
+                location       = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                resourceName   = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                profileName    = (<span class="k">Param</span> ProfileName)
+                metricsEnabled = (<span class="k">Param</span> MetricsEnabled)
+                logsEnabled    = (<span class="k">Param</span> LogsEnabled)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/8a442cb6-4bdc-4091-a18c-080182c41529.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Monitoring/To%20Event%20Hub/Deploy%20Diagnostic%20Settings%20for%20MariaDB%20to%20Event%20Hub/azurepolicy.json">policyDefinitions/Monitoring/To Event Hub/Deploy Diagnostic Settings for MariaDB to Event Hub/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

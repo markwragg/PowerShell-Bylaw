@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Nexus Compute Cluster Security Baseline · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative includes policies designed to reflect the security baseline expectations of Nexus Compute Clusters. It ensures that the cluster configurations adhere to specific security controls that are critical for maintaining a secure environment.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/nexus/">Nexus</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Nexus Compute Cluster Security Baseline</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 2.1.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>This initiative includes policies designed to reflect the security baseline expectations of Nexus Compute Clusters. It ensures that the cluster configurations adhere to specific security controls that are critical for maintaining a secure environment.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ComputeClusterBaseline.json &middot; 804 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Nexus Compute Cluster Security Baseline&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative includes policies designed to reflect the security baseline expectations of Nexus Compute Clusters. It ensures that the cluster configurations adhere to specific security controls that are critical for maintaining a secure environment.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0-preview&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Nexus&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;&#39;Audit&#39; allows a non-compliant resource to be created or updated, but flags it as non-compliant. &#39;Disabled&#39; turns off the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;NoNakedPodResources&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/65280eef-c8b4-425e-9aec-af55e55bf581&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AuthorizedServicePorts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/233a2a17-77ca-4fb1-9b6b-69223d272a44&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;8.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedServicePortsList&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;1022&quot;</span>,
+              <span class="s">&quot;10660&quot;</span>,
+              <span class="s">&quot;10661&quot;</span>,
+              <span class="s">&quot;10665&quot;</span>,
+              <span class="s">&quot;111&quot;</span>,
+              <span class="s">&quot;123&quot;</span>,
+              <span class="s">&quot;20048&quot;</span>,
+              <span class="s">&quot;2049&quot;</span>,
+              <span class="s">&quot;22&quot;</span>,
+              <span class="s">&quot;3128&quot;</span>,
+              <span class="s">&quot;32803&quot;</span>,
+              <span class="s">&quot;3443&quot;</span>,
+              <span class="s">&quot;4316&quot;</span>,
+              <span class="s">&quot;4317&quot;</span>,
+              <span class="s">&quot;4318&quot;</span>,
+              <span class="s">&quot;4319&quot;</span>,
+              <span class="s">&quot;4320&quot;</span>,
+              <span class="s">&quot;443&quot;</span>,
+              <span class="s">&quot;4954&quot;</span>,
+              <span class="s">&quot;5001&quot;</span>,
+              <span class="s">&quot;50051&quot;</span>,
+              <span class="s">&quot;5050&quot;</span>,
+              <span class="s">&quot;5473&quot;</span>,
+              <span class="s">&quot;6060&quot;</span>,
+              <span class="s">&quot;6385&quot;</span>,
+              <span class="s">&quot;659&quot;</span>,
+              <span class="s">&quot;662&quot;</span>,
+              <span class="s">&quot;6641&quot;</span>,
+              <span class="s">&quot;6642&quot;</span>,
+              <span class="s">&quot;6643&quot;</span>,
+              <span class="s">&quot;80&quot;</span>,
+              <span class="s">&quot;8080&quot;</span>,
+              <span class="s">&quot;8081&quot;</span>,
+              <span class="s">&quot;8089&quot;</span>,
+              <span class="s">&quot;8443&quot;</span>,
+              <span class="s">&quot;875&quot;</span>,
+              <span class="s">&quot;9093&quot;</span>,
+              <span class="s">&quot;9094&quot;</span>,
+              <span class="s">&quot;9100&quot;</span>,
+              <span class="s">&quot;9402&quot;</span>,
+              <span class="s">&quot;9443&quot;</span>,
+              <span class="s">&quot;9491&quot;</span>
+            ]
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AuthorizedHostPath&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/098fc59e-46c7-4d99-9b16-64990e543d75&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedHostPaths&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: {
+              <span class="y">&quot;paths&quot;</span>: [
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/bin&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/boot&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/dev&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/dev/kmsg&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/cni/net.d&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/hostname&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/iscsi&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/kubernetes&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/kubernetes/admin.conf&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/kubernetes/controller-manager.conf&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/kubernetes/enc&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/kubernetes/pki&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/kubernetes/pki/etcd&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/kubernetes/scheduler.conf&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/kubernetes/super-admin.conf&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/localtime&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/multipath&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/opt/microsoft/mdatp&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/pki&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/rsyslog.d&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/ssl/certs&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/systemd/system&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/telemetry&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/home&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/lib/modules&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/lib/systemd/system&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/lib/x86_64-linux-gnu&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/opt/cni/bin&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/opt/local-path-provisioner&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/proc&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/run/containerd/containerd.sock&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/run/dbus&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/run/log/journal&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/run/rte&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/run/systemd&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/run/undercloud-volume.csi.azure.com&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/run/xtables.lock&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/sbin&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/sys&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/tmp&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/usr/lib/systemd/system&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/usr/libexec/kubernetes/kubelet-plugins/volume/exec&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/lib/calico&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/lib/docker/containers&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/lib/etcd&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/lib/etcd-snapshots&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/lib/kubelet&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/lib/kubevirt&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/lib/kubevirt-node-labeller&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/lib/otelcol&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/log&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/opt/microsoft&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/log/microsoft/mdatp&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/microsoft/microsoft-defender-for-cloud&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/var/run&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/origin/openvswitch&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/origin/ovn&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/run/openvswitch&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/run/ovn&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/etc/containerd/certs.d&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/opt/local-path-provisioner&quot;</span>,
+                  <span class="y">&quot;readOnly&quot;</span>: <span class="l">false</span>
+                }
+              ]
+            }
+          },
+          <span class="y">&quot;excludedContainers&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;action-command-container&quot;</span>,
+              <span class="s">&quot;bmmkeyset-agent&quot;</span>,
+              <span class="s">&quot;busybox&quot;</span>,
+              <span class="s">&quot;csi-node-exporter&quot;</span>,
+              <span class="s">&quot;host-sync&quot;</span>,
+              <span class="s">&quot;identity-enforcer&quot;</span>,
+              <span class="s">&quot;mdatp-sync&quot;</span>,
+              <span class="s">&quot;mount-leak-detector&quot;</span>,
+              <span class="s">&quot;nc-toolbox-deploy&quot;</span>,
+              <span class="s">&quot;networkcloud-collector&quot;</span>,
+              <span class="s">&quot;node&quot;</span>,
+              <span class="s">&quot;node-exporter&quot;</span>
+            ]
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&quot;</span>
+            ]
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AuthorizedContainerImages&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/febd0533-8e55-448f-b837-bd0e06f16469&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;9.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedContainerImagesRegex&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;^(mcr\\.microsoft\\.com|nfaprodglobalacr\\.azurecr\\.io|nfaimagespublic\\.azurecr\\.io|local\\-vm\\-image\\-registry\\.nc\\-system\\.svc\\.networkcloud\\.local(:[0-9]+)?)\\/.+$&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AuthorizedHostNetworking&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/82985f06-dc18-4a48-bc1c-b9f4f0098cfe&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;7.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowHostNetwork&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="l">true</span>
+          },
+          <span class="y">&quot;allowedHostPorts&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;13133&quot;</span>,
+              <span class="s">&quot;20257&quot;</span>,
+              <span class="s">&quot;29603&quot;</span>,
+              <span class="s">&quot;29652&quot;</span>,
+              <span class="s">&quot;29653&quot;</span>,
+              <span class="s">&quot;5140&quot;</span>,
+              <span class="s">&quot;5473&quot;</span>,
+              <span class="s">&quot;8089&quot;</span>,
+              <span class="s">&quot;9100&quot;</span>,
+              <span class="s">&quot;9101&quot;</span>,
+              <span class="s">&quot;9109&quot;</span>,
+              <span class="s">&quot;9203&quot;</span>,
+              <span class="s">&quot;9204&quot;</span>,
+              <span class="s">&quot;9256&quot;</span>,
+              <span class="s">&quot;9963&quot;</span>,
+              <span class="s">&quot;9964&quot;</span>
+            ]
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&quot;</span>
+            ]
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ReadOnlyRootFileSystem&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/df49d893-a74c-421d-bc95-c663042e5b80&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedContainers&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;action-command-container&quot;</span>,
+              <span class="s">&quot;addons&quot;</span>,
+              <span class="s">&quot;azlocal-dispatcher&quot;</span>,
+              <span class="s">&quot;azlocal-vmo&quot;</span>,
+              <span class="s">&quot;busybox&quot;</span>,
+              <span class="s">&quot;ca-distributor&quot;</span>,
+              <span class="s">&quot;cache-builder&quot;</span>,
+              <span class="s">&quot;calico-apiserver&quot;</span>,
+              <span class="s">&quot;calico-csi&quot;</span>,
+              <span class="s">&quot;calico-kube-controllers&quot;</span>,
+              <span class="s">&quot;calico-node&quot;</span>,
+              <span class="s">&quot;calico-typha&quot;</span>,
+              <span class="s">&quot;cdi-apiserver&quot;</span>,
+              <span class="s">&quot;cdi-controller&quot;</span>,
+              <span class="s">&quot;cdi-deployment&quot;</span>,
+              <span class="s">&quot;cdi-operator&quot;</span>,
+              <span class="s">&quot;cdi-uploadproxy&quot;</span>,
+              <span class="s">&quot;chronyd&quot;</span>,
+              <span class="s">&quot;cleaner&quot;</span>,
+              <span class="s">&quot;clusterctl-init-move&quot;</span>,
+              <span class="s">&quot;clusterctl-init-upgrade&quot;</span>,
+              <span class="s">&quot;cni-server&quot;</span>,
+              <span class="s">&quot;compute&quot;</span>,
+              <span class="s">&quot;container-disk-binary&quot;</span>,
+              <span class="s">&quot;csi-node-driver-registrar&quot;</span>,
+              <span class="s">&quot;csi-resizer&quot;</span>,
+              <span class="s">&quot;csn-dns&quot;</span>,
+              <span class="s">&quot;csn-keepalived&quot;</span>,
+              <span class="s">&quot;csn-ntp&quot;</span>,
+              <span class="s">&quot;csn-ntp-init&quot;</span>,
+              <span class="s">&quot;csn-route-add&quot;</span>,
+              <span class="s">&quot;db-seed&quot;</span>,
+              <span class="s">&quot;deployer&quot;</span>,
+              <span class="s">&quot;distributor&quot;</span>,
+              <span class="s">&quot;dnsmasq&quot;</span>,
+              <span class="s">&quot;docker-cri-client&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter-cleaner&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter-distribution&quot;</span>,
+              <span class="s">&quot;flexvol-driver&quot;</span>,
+              <span class="s">&quot;fluentd&quot;</span>,
+              <span class="s">&quot;get-node-role&quot;</span>,
+              <span class="s">&quot;guest-console-log&quot;</span>,
+              <span class="s">&quot;helper-pod&quot;</span>,
+              <span class="s">&quot;hook-sidecar-0&quot;</span>,
+              <span class="s">&quot;hostpath-init&quot;</span>,
+              <span class="s">&quot;host-image&quot;</span>,
+              <span class="s">&quot;hotplug-disk&quot;</span>,
+              <span class="s">&quot;identity-enforcer&quot;</span>,
+              <span class="s">&quot;imagepuller&quot;</span>,
+              <span class="s">&quot;importer&quot;</span>,
+              <span class="s">&quot;init&quot;</span>,
+              <span class="s">&quot;init-bootstrap&quot;</span>,
+              <span class="s">&quot;install-cni&quot;</span>,
+              <span class="s">&quot;ironic-api&quot;</span>,
+              <span class="s">&quot;ironic-conductor&quot;</span>,
+              <span class="s">&quot;ironic-inspector&quot;</span>,
+              <span class="s">&quot;ironic-inspector-proxy&quot;</span>,
+              <span class="s">&quot;ironic-mariadb&quot;</span>,
+              <span class="s">&quot;ironic-monitor&quot;</span>,
+              <span class="s">&quot;ironic-static&quot;</span>,
+              <span class="s">&quot;kube-fledged&quot;</span>,
+              <span class="s">&quot;kube-ovn-controller&quot;</span>,
+              <span class="s">&quot;kube-ovn-monitor&quot;</span>,
+              <span class="s">&quot;kube-rbac-proxy&quot;</span>,
+              <span class="s">&quot;kubectl&quot;</span>,
+              <span class="s">&quot;manager&quot;</span>,
+              <span class="s">&quot;mdm&quot;</span>,
+              <span class="s">&quot;mdsd&quot;</span>,
+              <span class="s">&quot;microsoft-defender-pod-collector&quot;</span>,
+              <span class="s">&quot;microsoft-defender-publisher&quot;</span>,
+              <span class="s">&quot;migrate-sts&quot;</span>,
+              <span class="s">&quot;mise-sidecar&quot;</span>,
+              <span class="s">&quot;msi-adapter&quot;</span>,
+              <span class="s">&quot;nc-kube-events&quot;</span>,
+              <span class="s">&quot;nc-toolbox-deploy&quot;</span>,
+              <span class="s">&quot;nfs&quot;</span>,
+              <span class="s">&quot;nfs-server&quot;</span>,
+              <span class="s">&quot;nginx&quot;</span>,
+              <span class="s">&quot;old-file-cleaner&quot;</span>,
+              <span class="s">&quot;openvswitch&quot;</span>,
+              <span class="s">&quot;otel-collector&quot;</span>,
+              <span class="s">&quot;otel-pipeline&quot;</span>,
+              <span class="s">&quot;ovn-central&quot;</span>,
+              <span class="s">&quot;pinger&quot;</span>,
+              <span class="s">&quot;pod-collector&quot;</span>,
+              <span class="s">&quot;proxy&quot;</span>,
+              <span class="s">&quot;publisher&quot;</span>,
+              <span class="s">&quot;resource-topology-exporter-container&quot;</span>,
+              <span class="s">&quot;rp-filter&quot;</span>,
+              <span class="s">&quot;sa-alerts-exporter&quot;</span>,
+              <span class="s">&quot;sa-metrics-exporter&quot;</span>,
+              <span class="s">&quot;scheduler-plugins-controller&quot;</span>,
+              <span class="s">&quot;scheduler-plugins-scheduler&quot;</span>,
+              <span class="s">&quot;server&quot;</span>,
+              <span class="s">&quot;shared-pool-container&quot;</span>,
+              <span class="s">&quot;syslog&quot;</span>,
+              <span class="s">&quot;telegraf&quot;</span>,
+              <span class="s">&quot;tigera-operator&quot;</span>,
+              <span class="s">&quot;toolbox&quot;</span>,
+              <span class="s">&quot;uc-volume-controller&quot;</span>,
+              <span class="s">&quot;virt-api&quot;</span>,
+              <span class="s">&quot;virt-controller&quot;</span>,
+              <span class="s">&quot;virt-handler&quot;</span>,
+              <span class="s">&quot;virt-launcher&quot;</span>,
+              <span class="s">&quot;virt-launcher-image-holder&quot;</span>,
+              <span class="s">&quot;virt-operator&quot;</span>,
+              <span class="s">&quot;volumevmc-iso&quot;</span>,
+              <span class="s">&quot;volumevmc-iso-init&quot;</span>,
+              <span class="s">&quot;volume-migrator&quot;</span>,
+              <span class="s">&quot;wait&quot;</span>,
+              <span class="s">&quot;wait-for-certificates&quot;</span>,
+              <span class="s">&quot;watcher&quot;</span>,
+              <span class="s">&quot;workload-cluster-versionbundles&quot;</span>,
+              <span class="s">&quot;xfs-repair&quot;</span>
+            ]
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&quot;</span>,
+              <span class="s">&quot;mcr.microsoft.com/networkcloud/nc-platform-operator/aksipam-web:*&quot;</span>
+            ]
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AuthorizedContainerCapabilities&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c26596ff-4d70-4e6a-9a30-c2506bd2f80c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedCapabilities&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;AUDIT_WRITE&quot;</span>,
+              <span class="s">&quot;CHOWN&quot;</span>,
+              <span class="s">&quot;DAC_OVERRIDE&quot;</span>,
+              <span class="s">&quot;DAC_READ_SEARCH&quot;</span>,
+              <span class="s">&quot;FOWNER&quot;</span>,
+              <span class="s">&quot;FSETID&quot;</span>,
+              <span class="s">&quot;KILL&quot;</span>,
+              <span class="s">&quot;MAC_ADMIN&quot;</span>,
+              <span class="s">&quot;MKNOD&quot;</span>,
+              <span class="s">&quot;NET_ADMIN&quot;</span>,
+              <span class="s">&quot;NET_BIND_SERVICE&quot;</span>,
+              <span class="s">&quot;NET_RAW&quot;</span>,
+              <span class="s">&quot;SETFCAP&quot;</span>,
+              <span class="s">&quot;SETGID&quot;</span>,
+              <span class="s">&quot;SETPCAP&quot;</span>,
+              <span class="s">&quot;SETUID&quot;</span>,
+              <span class="s">&quot;SYS_CHROOT&quot;</span>,
+              <span class="s">&quot;SYS_NICE&quot;</span>
+            ]
+          },
+          <span class="y">&quot;excludedContainers&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;controller&quot;</span>,
+              <span class="s">&quot;cni-server&quot;</span>,
+              <span class="s">&quot;csi-node-exporter&quot;</span>,
+              <span class="s">&quot;csn-ntp&quot;</span>,
+              <span class="s">&quot;dnsmasq&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter-cleaner&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter-distribution&quot;</span>,
+              <span class="s">&quot;low-level-collector&quot;</span>,
+              <span class="s">&quot;mount-leak-detector&quot;</span>,
+              <span class="s">&quot;nfs&quot;</span>,
+              <span class="s">&quot;nfs-server&quot;</span>,
+              <span class="s">&quot;nginx&quot;</span>,
+              <span class="s">&quot;node&quot;</span>,
+              <span class="s">&quot;node-driver-registrar&quot;</span>,
+              <span class="s">&quot;openvswitch&quot;</span>,
+              <span class="s">&quot;otel-pipeline&quot;</span>
+            ]
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;NoDefaultNamespace&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9f061a12-e40d-4183-a00e-171812443373&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;NoPrivilegedContainers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/95edb821-ddaf-4404-9732-666045e056b4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;9.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedContainers&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;action-command-container&quot;</span>,
+              <span class="s">&quot;arc-for-servers-connect-agent&quot;</span>,
+              <span class="s">&quot;arc-for-servers-connect-agent-init&quot;</span>,
+              <span class="s">&quot;azlocal-vmo&quot;</span>,
+              <span class="s">&quot;busybox&quot;</span>,
+              <span class="s">&quot;ca-distributor&quot;</span>,
+              <span class="s">&quot;calico-apiserver&quot;</span>,
+              <span class="s">&quot;calico-csi&quot;</span>,
+              <span class="s">&quot;calico-node&quot;</span>,
+              <span class="s">&quot;chronyd&quot;</span>,
+              <span class="s">&quot;controller&quot;</span>,
+              <span class="s">&quot;csi-node-driver-registrar&quot;</span>,
+              <span class="s">&quot;custom-statistics-exporter&quot;</span>,
+              <span class="s">&quot;custom-statistics-exporter-rs&quot;</span>,
+              <span class="s">&quot;dnsmasq&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter-cleaner&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter-distribution&quot;</span>,
+              <span class="s">&quot;flexvol-driver&quot;</span>,
+              <span class="s">&quot;host-sync&quot;</span>,
+              <span class="s">&quot;hostpath-init&quot;</span>,
+              <span class="s">&quot;identity-enforcer&quot;</span>,
+              <span class="s">&quot;idrac-exporter&quot;</span>,
+              <span class="s">&quot;install-cni&quot;</span>,
+              <span class="s">&quot;ironic-static&quot;</span>,
+              <span class="s">&quot;kube-ovn-tolerations-webhook&quot;</span>,
+              <span class="s">&quot;mdatp-sync&quot;</span>,
+              <span class="s">&quot;nc-toolbox-deploy&quot;</span>,
+              <span class="s">&quot;nfs&quot;</span>,
+              <span class="s">&quot;nfs-server&quot;</span>,
+              <span class="s">&quot;nginx&quot;</span>,
+              <span class="s">&quot;node&quot;</span>,
+              <span class="s">&quot;node-driver-registrar&quot;</span>,
+              <span class="s">&quot;node-problem-detector&quot;</span>,
+              <span class="s">&quot;nodedata-exporter&quot;</span>,
+              <span class="s">&quot;proxy&quot;</span>,
+              <span class="s">&quot;rp-filter&quot;</span>,
+              <span class="s">&quot;syslog&quot;</span>,
+              <span class="s">&quot;toolbox&quot;</span>,
+              <span class="s">&quot;virt-handler&quot;</span>,
+              <span class="s">&quot;virt-launcher&quot;</span>,
+              <span class="s">&quot;volume-migrator&quot;</span>,
+              <span class="s">&quot;vulnerability-operator-health-check&quot;</span>,
+              <span class="s">&quot;vulnerability-server&quot;</span>,
+              <span class="s">&quot;xfs-repair&quot;</span>
+            ]
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&quot;</span>,
+              <span class="s">&quot;mcr.microsoft.com/oss/v2/aquasecurity/trivy:*&quot;</span>
+            ]
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AuthorizedImagePullPolicies&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/50c83470-d2f0-4dda-a716-1938a4825f62&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;mcr.microsoft.com/azurelinux/base/cluster-api-provider-kubevirt:*&quot;</span>,
+              <span class="s">&quot;mcr.microsoft.com/networkcloud/cluster-api-provider-kubevirt/cluster-api-provider-kubevirt:*&quot;</span>,
+              <span class="s">&quot;mcr.microsoft.com/networkcloud/nc-common-charts/credactor:*&quot;</span>
+            ]
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;NoPrivilegeEscalation&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;8.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedContainers&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;apply&quot;</span>,
+              <span class="s">&quot;calico-csi&quot;</span>,
+              <span class="s">&quot;calico-node&quot;</span>,
+              <span class="s">&quot;chronyd&quot;</span>,
+              <span class="s">&quot;controller&quot;</span>,
+              <span class="s">&quot;credactor&quot;</span>,
+              <span class="s">&quot;csi-node-driver-registrar&quot;</span>,
+              <span class="s">&quot;dnsmasq&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter-cleaner&quot;</span>,
+              <span class="s">&quot;etcd-snapshotter-distribution&quot;</span>,
+              <span class="s">&quot;flexvol-driver&quot;</span>,
+              <span class="s">&quot;hostpath-init&quot;</span>,
+              <span class="s">&quot;install-cni&quot;</span>,
+              <span class="s">&quot;kube-ovn-controller&quot;</span>,
+              <span class="s">&quot;kube-ovn-monitor&quot;</span>,
+              <span class="s">&quot;migrate-sts&quot;</span>,
+              <span class="s">&quot;mise-sidecar&quot;</span>,
+              <span class="s">&quot;nfs&quot;</span>,
+              <span class="s">&quot;nfs-server&quot;</span>,
+              <span class="s">&quot;node&quot;</span>,
+              <span class="s">&quot;node-exporter&quot;</span>,
+              <span class="s">&quot;openvswitch&quot;</span>,
+              <span class="s">&quot;otel-collector&quot;</span>,
+              <span class="s">&quot;otel-pipeline&quot;</span>,
+              <span class="s">&quot;ovn-central&quot;</span>,
+              <span class="s">&quot;pinger&quot;</span>,
+              <span class="s">&quot;process-exporter&quot;</span>,
+              <span class="s">&quot;proxy&quot;</span>,
+              <span class="s">&quot;pure-storage-exporter&quot;</span>,
+              <span class="s">&quot;reloader&quot;</span>,
+              <span class="s">&quot;sa-alerts-exporter&quot;</span>,
+              <span class="s">&quot;sa-metrics-exporter&quot;</span>,
+              <span class="s">&quot;scaleup&quot;</span>,
+              <span class="s">&quot;syslog&quot;</span>,
+              <span class="s">&quot;toolbox&quot;</span>,
+              <span class="s">&quot;vulnerability-server&quot;</span>
+            ]
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&quot;</span>
+            ]
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AuthorizedVolumeTypes&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/16697877-1118-4fb1-9b65-9898ec2509ec&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedVolumeTypes&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;configMap&quot;</span>,
+              <span class="s">&quot;downwardAPI&quot;</span>,
+              <span class="s">&quot;emptyDir&quot;</span>,
+              <span class="s">&quot;hostPath&quot;</span>,
+              <span class="s">&quot;persistentVolumeClaim&quot;</span>,
+              <span class="s">&quot;projected&quot;</span>,
+              <span class="s">&quot;secret&quot;</span>
+            ]
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;NoExternalIPs&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d46c275d-1680-448d-b2ec-e495a3b6cc89&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;2.0.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.3.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.2.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/336cb876-5cb8-4795-b9d1-bd9323d3487e&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;336cb876-5cb8-4795-b9d1-bd9323d3487e&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>336cb876-5cb8-4795-b9d1-bd9323d3487e.bylaw.ps1 &middot; 96 lines</span></div><pre><code># Converted from ComputeClusterBaseline.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;336cb876-5cb8-4795-b9d1-bd9323d3487e&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Nexus Compute Cluster Security Baseline&#39;</span>
+        Description   = <span class="s">&#39;This initiative includes policies designed to reflect the security baseline expectations of Nexus Compute Clusters. It ensures that the cluster configurations adhere to specific security controls that are critical for maintaining a secure environment.&#39;</span>
+        Version       = <span class="s">&#39;2.1.0-preview&#39;</span>
+        Preview       = $true
+        Category      = <span class="s">&#39;Nexus&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.1.0-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created or updated, but flags it as non-compliant. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;65280eef-c8b4-425e-9aec-af55e55bf581&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;NoNakedPodResources&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;233a2a17-77ca-4fb1-9b6b-69223d272a44&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AuthorizedServicePorts&#39;</span> <span class="p">-Version</span> <span class="s">&#39;8.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                  = (<span class="k">Param</span> Effect)
+            allowedServicePortsList = @(<span class="s">&#39;1022&#39;</span>, <span class="s">&#39;10660&#39;</span>, <span class="s">&#39;10661&#39;</span>, <span class="s">&#39;10665&#39;</span>, <span class="s">&#39;111&#39;</span>, <span class="s">&#39;123&#39;</span>, <span class="s">&#39;20048&#39;</span>, <span class="s">&#39;2049&#39;</span>, <span class="s">&#39;22&#39;</span>, <span class="s">&#39;3128&#39;</span>, <span class="s">&#39;32803&#39;</span>, <span class="s">&#39;3443&#39;</span>, <span class="s">&#39;4316&#39;</span>, <span class="s">&#39;4317&#39;</span>, <span class="s">&#39;4318&#39;</span>, <span class="s">&#39;4319&#39;</span>, <span class="s">&#39;4320&#39;</span>, <span class="s">&#39;443&#39;</span>, <span class="s">&#39;4954&#39;</span>, <span class="s">&#39;5001&#39;</span>, <span class="s">&#39;50051&#39;</span>, <span class="s">&#39;5050&#39;</span>, <span class="s">&#39;5473&#39;</span>, <span class="s">&#39;6060&#39;</span>, <span class="s">&#39;6385&#39;</span>, <span class="s">&#39;659&#39;</span>, <span class="s">&#39;662&#39;</span>, <span class="s">&#39;6641&#39;</span>, <span class="s">&#39;6642&#39;</span>, <span class="s">&#39;6643&#39;</span>, <span class="s">&#39;80&#39;</span>, <span class="s">&#39;8080&#39;</span>, <span class="s">&#39;8081&#39;</span>, <span class="s">&#39;8089&#39;</span>, <span class="s">&#39;8443&#39;</span>, <span class="s">&#39;875&#39;</span>, <span class="s">&#39;9093&#39;</span>, <span class="s">&#39;9094&#39;</span>, <span class="s">&#39;9100&#39;</span>, <span class="s">&#39;9402&#39;</span>, <span class="s">&#39;9443&#39;</span>, <span class="s">&#39;9491&#39;</span>)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;098fc59e-46c7-4d99-9b16-64990e543d75&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AuthorizedHostPath&#39;</span> <span class="p">-Version</span> <span class="s">&#39;6.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect             = (<span class="k">Param</span> Effect)
+            allowedHostPaths   = [ordered]@{ paths = @([ordered]@{ pathPrefix = <span class="s">&#39;/bin&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/boot&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/dev&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/dev/kmsg&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/cni/net.d&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/hostname&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/iscsi&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/kubernetes&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/kubernetes/admin.conf&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/kubernetes/controller-manager.conf&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/kubernetes/enc&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/kubernetes/pki&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/kubernetes/pki/etcd&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/kubernetes/scheduler.conf&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/kubernetes/super-admin.conf&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/localtime&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/multipath&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/opt/microsoft/mdatp&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/pki&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/rsyslog.d&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/ssl/certs&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/systemd/system&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/telemetry&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/home&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/lib/modules&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/lib/systemd/system&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/lib/x86_64-linux-gnu&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/opt/cni/bin&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/opt/local-path-provisioner&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/proc&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/run/containerd/containerd.sock&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/run/dbus&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/run/log/journal&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/run/rte&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/run/systemd&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/run/undercloud-volume.csi.azure.com&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/run/xtables.lock&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/sbin&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/sys&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/tmp&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/usr/lib/systemd/system&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/usr/libexec/kubernetes/kubelet-plugins/volume/exec&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/lib/calico&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/lib/docker/containers&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/lib/etcd&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/lib/etcd-snapshots&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/lib/kubelet&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/lib/kubevirt&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/lib/kubevirt-node-labeller&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/lib/otelcol&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/log&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/opt/microsoft&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/log/microsoft/mdatp&#39;</span>; readOnly = $true }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/microsoft/microsoft-defender-for-cloud&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/var/run&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/origin/openvswitch&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/origin/ovn&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/run/openvswitch&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/run/ovn&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/etc/containerd/certs.d&#39;</span>; readOnly = $false }, [ordered]@{ pathPrefix = <span class="s">&#39;/opt/local-path-provisioner&#39;</span>; readOnly = $false }) }
+            excludedContainers = @(<span class="s">&#39;action-command-container&#39;</span>, <span class="s">&#39;bmmkeyset-agent&#39;</span>, <span class="s">&#39;busybox&#39;</span>, <span class="s">&#39;csi-node-exporter&#39;</span>, <span class="s">&#39;host-sync&#39;</span>, <span class="s">&#39;identity-enforcer&#39;</span>, <span class="s">&#39;mdatp-sync&#39;</span>, <span class="s">&#39;mount-leak-detector&#39;</span>, <span class="s">&#39;nc-toolbox-deploy&#39;</span>, <span class="s">&#39;networkcloud-collector&#39;</span>, <span class="s">&#39;node&#39;</span>, <span class="s">&#39;node-exporter&#39;</span>)
+            excludedImages     = @(<span class="s">&#39;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&#39;</span>)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;febd0533-8e55-448f-b837-bd0e06f16469&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AuthorizedContainerImages&#39;</span> <span class="p">-Version</span> <span class="s">&#39;9.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                      = (<span class="k">Param</span> Effect)
+            allowedContainerImagesRegex = <span class="s">&#39;^(mcr\.microsoft\.com|nfaprodglobalacr\.azurecr\.io|nfaimagespublic\.azurecr\.io|local\-vm\-image\-registry\.nc\-system\.svc\.networkcloud\.local(:[0-9]+)?)\/.+$&#39;</span>
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;82985f06-dc18-4a48-bc1c-b9f4f0098cfe&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AuthorizedHostNetworking&#39;</span> <span class="p">-Version</span> <span class="s">&#39;7.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect           = (<span class="k">Param</span> Effect)
+            allowHostNetwork = $true
+            allowedHostPorts = @(<span class="s">&#39;13133&#39;</span>, <span class="s">&#39;20257&#39;</span>, <span class="s">&#39;29603&#39;</span>, <span class="s">&#39;29652&#39;</span>, <span class="s">&#39;29653&#39;</span>, <span class="s">&#39;5140&#39;</span>, <span class="s">&#39;5473&#39;</span>, <span class="s">&#39;8089&#39;</span>, <span class="s">&#39;9100&#39;</span>, <span class="s">&#39;9101&#39;</span>, <span class="s">&#39;9109&#39;</span>, <span class="s">&#39;9203&#39;</span>, <span class="s">&#39;9204&#39;</span>, <span class="s">&#39;9256&#39;</span>, <span class="s">&#39;9963&#39;</span>, <span class="s">&#39;9964&#39;</span>)
+            excludedImages   = @(<span class="s">&#39;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&#39;</span>)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;df49d893-a74c-421d-bc95-c663042e5b80&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ReadOnlyRootFileSystem&#39;</span> <span class="p">-Version</span> <span class="s">&#39;6.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect             = (<span class="k">Param</span> Effect)
+            excludedContainers = @(<span class="s">&#39;action-command-container&#39;</span>, <span class="s">&#39;addons&#39;</span>, <span class="s">&#39;azlocal-dispatcher&#39;</span>, <span class="s">&#39;azlocal-vmo&#39;</span>, <span class="s">&#39;busybox&#39;</span>, <span class="s">&#39;ca-distributor&#39;</span>, <span class="s">&#39;cache-builder&#39;</span>, <span class="s">&#39;calico-apiserver&#39;</span>, <span class="s">&#39;calico-csi&#39;</span>, <span class="s">&#39;calico-kube-controllers&#39;</span>, <span class="s">&#39;calico-node&#39;</span>, <span class="s">&#39;calico-typha&#39;</span>, <span class="s">&#39;cdi-apiserver&#39;</span>, <span class="s">&#39;cdi-controller&#39;</span>, <span class="s">&#39;cdi-deployment&#39;</span>, <span class="s">&#39;cdi-operator&#39;</span>, <span class="s">&#39;cdi-uploadproxy&#39;</span>, <span class="s">&#39;chronyd&#39;</span>, <span class="s">&#39;cleaner&#39;</span>, <span class="s">&#39;clusterctl-init-move&#39;</span>, <span class="s">&#39;clusterctl-init-upgrade&#39;</span>, <span class="s">&#39;cni-server&#39;</span>, <span class="s">&#39;compute&#39;</span>, <span class="s">&#39;container-disk-binary&#39;</span>, <span class="s">&#39;csi-node-driver-registrar&#39;</span>, <span class="s">&#39;csi-resizer&#39;</span>, <span class="s">&#39;csn-dns&#39;</span>, <span class="s">&#39;csn-keepalived&#39;</span>, <span class="s">&#39;csn-ntp&#39;</span>, <span class="s">&#39;csn-ntp-init&#39;</span>, <span class="s">&#39;csn-route-add&#39;</span>, <span class="s">&#39;db-seed&#39;</span>, <span class="s">&#39;deployer&#39;</span>, <span class="s">&#39;distributor&#39;</span>, <span class="s">&#39;dnsmasq&#39;</span>, <span class="s">&#39;docker-cri-client&#39;</span>, <span class="s">&#39;etcd-snapshotter&#39;</span>, <span class="s">&#39;etcd-snapshotter-cleaner&#39;</span>, <span class="s">&#39;etcd-snapshotter-distribution&#39;</span>, <span class="s">&#39;flexvol-driver&#39;</span>, <span class="s">&#39;fluentd&#39;</span>, <span class="s">&#39;get-node-role&#39;</span>, <span class="s">&#39;guest-console-log&#39;</span>, <span class="s">&#39;helper-pod&#39;</span>, <span class="s">&#39;hook-sidecar-0&#39;</span>, <span class="s">&#39;hostpath-init&#39;</span>, <span class="s">&#39;host-image&#39;</span>, <span class="s">&#39;hotplug-disk&#39;</span>, <span class="s">&#39;identity-enforcer&#39;</span>, <span class="s">&#39;imagepuller&#39;</span>, <span class="s">&#39;importer&#39;</span>, <span class="s">&#39;init&#39;</span>, <span class="s">&#39;init-bootstrap&#39;</span>, <span class="s">&#39;install-cni&#39;</span>, <span class="s">&#39;ironic-api&#39;</span>, <span class="s">&#39;ironic-conductor&#39;</span>, <span class="s">&#39;ironic-inspector&#39;</span>, <span class="s">&#39;ironic-inspector-proxy&#39;</span>, <span class="s">&#39;ironic-mariadb&#39;</span>, <span class="s">&#39;ironic-monitor&#39;</span>, <span class="s">&#39;ironic-static&#39;</span>, <span class="s">&#39;kube-fledged&#39;</span>, <span class="s">&#39;kube-ovn-controller&#39;</span>, <span class="s">&#39;kube-ovn-monitor&#39;</span>, <span class="s">&#39;kube-rbac-proxy&#39;</span>, <span class="s">&#39;kubectl&#39;</span>, <span class="s">&#39;manager&#39;</span>, <span class="s">&#39;mdm&#39;</span>, <span class="s">&#39;mdsd&#39;</span>, <span class="s">&#39;microsoft-defender-pod-collector&#39;</span>, <span class="s">&#39;microsoft-defender-publisher&#39;</span>, <span class="s">&#39;migrate-sts&#39;</span>, <span class="s">&#39;mise-sidecar&#39;</span>, <span class="s">&#39;msi-adapter&#39;</span>, <span class="s">&#39;nc-kube-events&#39;</span>, <span class="s">&#39;nc-toolbox-deploy&#39;</span>, <span class="s">&#39;nfs&#39;</span>, <span class="s">&#39;nfs-server&#39;</span>, <span class="s">&#39;nginx&#39;</span>, <span class="s">&#39;old-file-cleaner&#39;</span>, <span class="s">&#39;openvswitch&#39;</span>, <span class="s">&#39;otel-collector&#39;</span>, <span class="s">&#39;otel-pipeline&#39;</span>, <span class="s">&#39;ovn-central&#39;</span>, <span class="s">&#39;pinger&#39;</span>, <span class="s">&#39;pod-collector&#39;</span>, <span class="s">&#39;proxy&#39;</span>, <span class="s">&#39;publisher&#39;</span>, <span class="s">&#39;resource-topology-exporter-container&#39;</span>, <span class="s">&#39;rp-filter&#39;</span>, <span class="s">&#39;sa-alerts-exporter&#39;</span>, <span class="s">&#39;sa-metrics-exporter&#39;</span>, <span class="s">&#39;scheduler-plugins-controller&#39;</span>, <span class="s">&#39;scheduler-plugins-scheduler&#39;</span>, <span class="s">&#39;server&#39;</span>, <span class="s">&#39;shared-pool-container&#39;</span>, <span class="s">&#39;syslog&#39;</span>, <span class="s">&#39;telegraf&#39;</span>, <span class="s">&#39;tigera-operator&#39;</span>, <span class="s">&#39;toolbox&#39;</span>, <span class="s">&#39;uc-volume-controller&#39;</span>, <span class="s">&#39;virt-api&#39;</span>, <span class="s">&#39;virt-controller&#39;</span>, <span class="s">&#39;virt-handler&#39;</span>, <span class="s">&#39;virt-launcher&#39;</span>, <span class="s">&#39;virt-launcher-image-holder&#39;</span>, <span class="s">&#39;virt-operator&#39;</span>, <span class="s">&#39;volumevmc-iso&#39;</span>, <span class="s">&#39;volumevmc-iso-init&#39;</span>, <span class="s">&#39;volume-migrator&#39;</span>, <span class="s">&#39;wait&#39;</span>, <span class="s">&#39;wait-for-certificates&#39;</span>, <span class="s">&#39;watcher&#39;</span>, <span class="s">&#39;workload-cluster-versionbundles&#39;</span>, <span class="s">&#39;xfs-repair&#39;</span>)
+            excludedImages     = @(<span class="s">&#39;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&#39;</span>, <span class="s">&#39;mcr.microsoft.com/networkcloud/nc-platform-operator/aksipam-web:*&#39;</span>)
+        })
+
+    $authorizedContainerCapabilities = @{
+        Id          = <span class="s">&#39;c26596ff-4d70-4e6a-9a30-c2506bd2f80c&#39;</span>
+        ReferenceId = <span class="s">&#39;AuthorizedContainerCapabilities&#39;</span>
+        Version     = <span class="s">&#39;6.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect              = (<span class="k">Param</span> Effect)
+            allowedCapabilities = @(<span class="s">&#39;AUDIT_WRITE&#39;</span>, <span class="s">&#39;CHOWN&#39;</span>, <span class="s">&#39;DAC_OVERRIDE&#39;</span>, <span class="s">&#39;DAC_READ_SEARCH&#39;</span>, <span class="s">&#39;FOWNER&#39;</span>, <span class="s">&#39;FSETID&#39;</span>, <span class="s">&#39;KILL&#39;</span>, <span class="s">&#39;MAC_ADMIN&#39;</span>, <span class="s">&#39;MKNOD&#39;</span>, <span class="s">&#39;NET_ADMIN&#39;</span>, <span class="s">&#39;NET_BIND_SERVICE&#39;</span>, <span class="s">&#39;NET_RAW&#39;</span>, <span class="s">&#39;SETFCAP&#39;</span>, <span class="s">&#39;SETGID&#39;</span>, <span class="s">&#39;SETPCAP&#39;</span>, <span class="s">&#39;SETUID&#39;</span>, <span class="s">&#39;SYS_CHROOT&#39;</span>, <span class="s">&#39;SYS_NICE&#39;</span>)
+            excludedContainers  = @(<span class="s">&#39;controller&#39;</span>, <span class="s">&#39;cni-server&#39;</span>, <span class="s">&#39;csi-node-exporter&#39;</span>, <span class="s">&#39;csn-ntp&#39;</span>, <span class="s">&#39;dnsmasq&#39;</span>, <span class="s">&#39;etcd-snapshotter&#39;</span>, <span class="s">&#39;etcd-snapshotter-cleaner&#39;</span>, <span class="s">&#39;etcd-snapshotter-distribution&#39;</span>, <span class="s">&#39;low-level-collector&#39;</span>, <span class="s">&#39;mount-leak-detector&#39;</span>, <span class="s">&#39;nfs&#39;</span>, <span class="s">&#39;nfs-server&#39;</span>, <span class="s">&#39;nginx&#39;</span>, <span class="s">&#39;node&#39;</span>, <span class="s">&#39;node-driver-registrar&#39;</span>, <span class="s">&#39;openvswitch&#39;</span>, <span class="s">&#39;otel-pipeline&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @authorizedContainerCapabilities
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9f061a12-e40d-4183-a00e-171812443373&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;NoDefaultNamespace&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;95edb821-ddaf-4404-9732-666045e056b4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;NoPrivilegedContainers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;9.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect             = (<span class="k">Param</span> Effect)
+            excludedContainers = @(<span class="s">&#39;action-command-container&#39;</span>, <span class="s">&#39;arc-for-servers-connect-agent&#39;</span>, <span class="s">&#39;arc-for-servers-connect-agent-init&#39;</span>, <span class="s">&#39;azlocal-vmo&#39;</span>, <span class="s">&#39;busybox&#39;</span>, <span class="s">&#39;ca-distributor&#39;</span>, <span class="s">&#39;calico-apiserver&#39;</span>, <span class="s">&#39;calico-csi&#39;</span>, <span class="s">&#39;calico-node&#39;</span>, <span class="s">&#39;chronyd&#39;</span>, <span class="s">&#39;controller&#39;</span>, <span class="s">&#39;csi-node-driver-registrar&#39;</span>, <span class="s">&#39;custom-statistics-exporter&#39;</span>, <span class="s">&#39;custom-statistics-exporter-rs&#39;</span>, <span class="s">&#39;dnsmasq&#39;</span>, <span class="s">&#39;etcd-snapshotter&#39;</span>, <span class="s">&#39;etcd-snapshotter-cleaner&#39;</span>, <span class="s">&#39;etcd-snapshotter-distribution&#39;</span>, <span class="s">&#39;flexvol-driver&#39;</span>, <span class="s">&#39;host-sync&#39;</span>, <span class="s">&#39;hostpath-init&#39;</span>, <span class="s">&#39;identity-enforcer&#39;</span>, <span class="s">&#39;idrac-exporter&#39;</span>, <span class="s">&#39;install-cni&#39;</span>, <span class="s">&#39;ironic-static&#39;</span>, <span class="s">&#39;kube-ovn-tolerations-webhook&#39;</span>, <span class="s">&#39;mdatp-sync&#39;</span>, <span class="s">&#39;nc-toolbox-deploy&#39;</span>, <span class="s">&#39;nfs&#39;</span>, <span class="s">&#39;nfs-server&#39;</span>, <span class="s">&#39;nginx&#39;</span>, <span class="s">&#39;node&#39;</span>, <span class="s">&#39;node-driver-registrar&#39;</span>, <span class="s">&#39;node-problem-detector&#39;</span>, <span class="s">&#39;nodedata-exporter&#39;</span>, <span class="s">&#39;proxy&#39;</span>, <span class="s">&#39;rp-filter&#39;</span>, <span class="s">&#39;syslog&#39;</span>, <span class="s">&#39;toolbox&#39;</span>, <span class="s">&#39;virt-handler&#39;</span>, <span class="s">&#39;virt-launcher&#39;</span>, <span class="s">&#39;volume-migrator&#39;</span>, <span class="s">&#39;vulnerability-operator-health-check&#39;</span>, <span class="s">&#39;vulnerability-server&#39;</span>, <span class="s">&#39;xfs-repair&#39;</span>)
+            excludedImages     = @(<span class="s">&#39;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&#39;</span>, <span class="s">&#39;mcr.microsoft.com/oss/v2/aquasecurity/trivy:*&#39;</span>)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;50c83470-d2f0-4dda-a716-1938a4825f62&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AuthorizedImagePullPolicies&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect         = (<span class="k">Param</span> Effect)
+            excludedImages = @(<span class="s">&#39;mcr.microsoft.com/azurelinux/base/cluster-api-provider-kubevirt:*&#39;</span>, <span class="s">&#39;mcr.microsoft.com/networkcloud/cluster-api-provider-kubevirt/cluster-api-provider-kubevirt:*&#39;</span>, <span class="s">&#39;mcr.microsoft.com/networkcloud/nc-common-charts/credactor:*&#39;</span>)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;NoPrivilegeEscalation&#39;</span> <span class="p">-Version</span> <span class="s">&#39;8.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect             = (<span class="k">Param</span> Effect)
+            excludedContainers = @(<span class="s">&#39;apply&#39;</span>, <span class="s">&#39;calico-csi&#39;</span>, <span class="s">&#39;calico-node&#39;</span>, <span class="s">&#39;chronyd&#39;</span>, <span class="s">&#39;controller&#39;</span>, <span class="s">&#39;credactor&#39;</span>, <span class="s">&#39;csi-node-driver-registrar&#39;</span>, <span class="s">&#39;dnsmasq&#39;</span>, <span class="s">&#39;etcd-snapshotter&#39;</span>, <span class="s">&#39;etcd-snapshotter-cleaner&#39;</span>, <span class="s">&#39;etcd-snapshotter-distribution&#39;</span>, <span class="s">&#39;flexvol-driver&#39;</span>, <span class="s">&#39;hostpath-init&#39;</span>, <span class="s">&#39;install-cni&#39;</span>, <span class="s">&#39;kube-ovn-controller&#39;</span>, <span class="s">&#39;kube-ovn-monitor&#39;</span>, <span class="s">&#39;migrate-sts&#39;</span>, <span class="s">&#39;mise-sidecar&#39;</span>, <span class="s">&#39;nfs&#39;</span>, <span class="s">&#39;nfs-server&#39;</span>, <span class="s">&#39;node&#39;</span>, <span class="s">&#39;node-exporter&#39;</span>, <span class="s">&#39;openvswitch&#39;</span>, <span class="s">&#39;otel-collector&#39;</span>, <span class="s">&#39;otel-pipeline&#39;</span>, <span class="s">&#39;ovn-central&#39;</span>, <span class="s">&#39;pinger&#39;</span>, <span class="s">&#39;process-exporter&#39;</span>, <span class="s">&#39;proxy&#39;</span>, <span class="s">&#39;pure-storage-exporter&#39;</span>, <span class="s">&#39;reloader&#39;</span>, <span class="s">&#39;sa-alerts-exporter&#39;</span>, <span class="s">&#39;sa-metrics-exporter&#39;</span>, <span class="s">&#39;scaleup&#39;</span>, <span class="s">&#39;syslog&#39;</span>, <span class="s">&#39;toolbox&#39;</span>, <span class="s">&#39;vulnerability-server&#39;</span>)
+            excludedImages     = @(<span class="s">&#39;mcr.microsoft.com/networkcloud/nc-platform-operator/afo-action-command:*&#39;</span>)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;16697877-1118-4fb1-9b65-9898ec2509ec&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AuthorizedVolumeTypes&#39;</span> <span class="p">-Version</span> <span class="s">&#39;5.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect             = (<span class="k">Param</span> Effect)
+            allowedVolumeTypes = @(<span class="s">&#39;configMap&#39;</span>, <span class="s">&#39;downwardAPI&#39;</span>, <span class="s">&#39;emptyDir&#39;</span>, <span class="s">&#39;hostPath&#39;</span>, <span class="s">&#39;persistentVolumeClaim&#39;</span>, <span class="s">&#39;projected&#39;</span>, <span class="s">&#39;secret&#39;</span>)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d46c275d-1680-448d-b2ec-e495a3b6cc89&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;NoExternalIPs&#39;</span> <span class="p">-Version</span> <span class="s">&#39;5.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect)
+    }
+}</code></pre></div>
+</div>
+<h2>Members (13)</h2><ul class="members">
+<li><a href="../../builtin/65280eef-c8b4-425e-9aec-af55e55bf581/">[Preview]: Kubernetes cluster should not use naked pods</a></li>
+<li><a href="../../builtin/233a2a17-77ca-4fb1-9b6b-69223d272a44/">Kubernetes cluster services should listen only on allowed ports</a></li>
+<li><a href="../../builtin/098fc59e-46c7-4d99-9b16-64990e543d75/">Kubernetes cluster pod hostPath volumes should only use allowed host paths</a></li>
+<li><a href="../../builtin/febd0533-8e55-448f-b837-bd0e06f16469/">Kubernetes cluster containers should only use allowed images</a></li>
+<li><a href="../../builtin/82985f06-dc18-4a48-bc1c-b9f4f0098cfe/">[Preview]: Kubernetes cluster pods should only use approved host network and port list</a></li>
+<li><a href="../../builtin/df49d893-a74c-421d-bc95-c663042e5b80/">Kubernetes cluster containers should run with a read only root file system</a></li>
+<li><a href="../../builtin/c26596ff-4d70-4e6a-9a30-c2506bd2f80c/">Kubernetes cluster containers should only use allowed capabilities</a></li>
+<li><a href="../../builtin/9f061a12-e40d-4183-a00e-171812443373/">[Preview]: Kubernetes clusters should not use the default namespace</a></li>
+<li><a href="../../builtin/95edb821-ddaf-4404-9732-666045e056b4/">Kubernetes cluster should not allow privileged containers</a></li>
+<li><a href="../../builtin/50c83470-d2f0-4dda-a716-1938a4825f62/">Kubernetes cluster containers should only use allowed pull policy</a></li>
+<li><a href="../../builtin/1c6e92c9-99f0-4e55-9cf2-0c234dc48f99/">Kubernetes clusters should not allow container privilege escalation</a></li>
+<li><a href="../../builtin/16697877-1118-4fb1-9b65-9898ec2509ec/">Kubernetes cluster pods should only use allowed volume types</a></li>
+<li><a href="../../builtin/d46c275d-1680-448d-b2ec-e495a3b6cc89/">[Preview]: Kubernetes cluster services should only use allowed external IPs</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Nexus/ComputeClusterBaseline.json">built-in-policies/policySetDefinitions/Nexus/ComputeClusterBaseline.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

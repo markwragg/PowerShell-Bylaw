@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy VNet Flow Logs with Traffic Analytics for VNets with regional Storage and centralized Log Analytics · Bylaw conversion gallery</title>
+<meta name="description" content="Deploy VNet Flow Logs with Traffic Analytics for VNets with regional Storage and centralized Log Analytics. Before remediation ensure that the resourceGroupName Resource Group, Storage Account, Log Analytics Workspace, Network Watcher are all deployed already.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy VNet Flow Logs with Traffic Analytics for VNets with regional Storage and centralized Log Analytics</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Deploy VNet Flow Logs with Traffic Analytics for VNets with regional Storage and centralized Log Analytics. Before remediation ensure that the resourceGroupName Resource Group, Storage Account, Log Analytics Workspace, Network Watcher are all deployed already.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>VirtualNetwork_Flowlog_TrafficAnalytics_Centralized_DINE.json &middot; 276 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy VNet Flow Logs with Traffic Analytics for VNets with regional Storage and centralized Log Analytics&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy VNet Flow Logs with Traffic Analytics for VNets with regional Storage and centralized Log Analytics. Before remediation ensure that the resourceGroupName Resource Group, Storage Account, Log Analytics Workspace, Network Watcher are all deployed already.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Network&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      },
+      <span class="y">&quot;retentionDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Number of days to retain flow logs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The number of days for which flowlog data will be retained in storage account. If you want to retain data forever and do not want to apply any retention policy, set retention (days) to 0.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;timeIntervalInMins&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Traffic Analytics Interval (min)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Traffic analytics processes blobs at the selected frequency.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;10&quot;</span>,
+          <span class="s">&quot;60&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;60&quot;</span>
+      },
+      <span class="y">&quot;workspaceRegion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Workspace Region&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Region for Log Analytics workspace.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;eastus&quot;</span>
+      },
+      <span class="y">&quot;resourceGroupName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource Group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource group where the Storage Account and Log Analytics Workspace exists&quot;</span>
+        }
+      },
+      <span class="y">&quot;updateFlowlog&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Update the Storage account and Log Analytics for existing vnet flowlogs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set as true if the existing VNet flowlogs also need to be updated with created regional Storage account and Log Analytics workspace.&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/networkWatchers/flowLogs&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[if(empty(coalesce(field(&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;))), &#39;null/null&#39;, concat(split(first(field(&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;)), &#39;/&#39;)[8], &#39;/&#39;, split(first(field(&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;)), &#39;/&#39;)[10]))]&quot;</span>,
+          <span class="y">&quot;resourceGroupName&quot;</span>: <span class="s">&quot;[if(empty(coalesce(field(&#39;Microsoft.Network/virtualNetworks/flowLogs&#39;))), &#39;NetworkWatcherRG&#39;, split(first(field(&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;)), &#39;/&#39;)[4])]&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/networkWatchers/flowLogs/enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;false&quot;</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/networkWatchers/flowLogs/enabled&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/networkWatchers/flowLogs/flowAnalyticsConfiguration.networkWatcherFlowAnalyticsConfiguration.enabled&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/networkWatchers/flowLogs/flowAnalyticsConfiguration.networkWatcherFlowAnalyticsConfiguration.trafficAnalyticsInterval&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;10&quot;</span>,
+                      <span class="s">&quot;60&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UpdateFlowlog&#39;)]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/networkWatchers/flowLogs/storageId&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[toLower(concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/&#39;, if(equals(parameters(&#39;resourceGroupName&#39;), &#39;nwtarg&#39;), concat(&#39;nwtarg-&#39;, subscription().subscriptionId), parameters(&#39;resourceGroupName&#39;)), &#39;/providers/Microsoft.Storage/storageAccounts/&#39;, toLower(concat(&#39;nwtasa&#39;, uniqueString(concat(subscription().subscriptionId, field(&#39;location&#39;)))))))&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/networkWatchers/flowLogs/flowAnalyticsConfiguration.networkWatcherFlowAnalyticsConfiguration.workspaceResourceId&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[toLower(concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/&#39;, if(equals(parameters(&#39;resourceGroupName&#39;), &#39;nwtarg&#39;), concat(&#39;nwtarg-&#39;, subscription().subscriptionId), parameters(&#39;resourceGroupName&#39;)), &#39;/providers/Microsoft.OperationalInsights/workspaces/&#39;, toLower(concat(&#39;nwtaws&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;workspaceRegion&#39;)))))))&quot;</span>
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/749f88d5-cbae-40b8-bcfc-e573ddc772fa&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/3913510d-42f4-4e42-8a64-420c390055eb&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;workspaceRegion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;retentionDays&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;timeIntervalInMins&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;networkWatcherRG&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;networkWatcherName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;flowlogName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;resourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;targetVnetId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;updateFlowlog&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;resourceGroupName&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;resourceGroupName&#39;), &#39;nwtarg&#39;), concat(&#39;nwtarg-&#39;, subscription().subscriptionId), parameters(&#39;resourceGroupName&#39;))]&quot;</span>,
+                  <span class="y">&quot;storageAccountName&quot;</span>: <span class="s">&quot;[toLower(concat(&#39;nwtasa&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;location&#39;)))))]&quot;</span>,
+                  <span class="y">&quot;storageAccountResourceId&quot;</span>: <span class="s">&quot;[resourceId(subscription().subscriptionId, variables(&#39;resourceGroupName&#39;), &#39;Microsoft.Storage/storageAccounts&#39;, variables(&#39;storageAccountName&#39;))]&quot;</span>,
+                  <span class="y">&quot;workspaceName&quot;</span>: <span class="s">&quot;[toLower(concat(&#39;nwtaws&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;workspaceRegion&#39;)))))]&quot;</span>,
+                  <span class="y">&quot;workspaceResourceId&quot;</span>: <span class="s">&quot;[resourceId(subscription().subscriptionId, variables(&#39;resourceGroupName&#39;), &#39;Microsoft.OperationalInsights/workspaces&#39;, variables(&#39;workspaceName&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;deployFlowLogToNetworkWatcherRG&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;location&#39;))))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;outer&quot;</span>
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[and(not(empty(reference(variables(&#39;storageAccountResourceId&#39;), &#39;2021-09-01&#39;).primaryEndpoints)), not(empty(reference(variables(&#39;workspaceResourceId&#39;), &#39;2021-06-01&#39;).customerId)))]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/networkWatchers/flowLogs&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-09-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;networkWatcherName&#39;), &#39;/&#39;, parameters(&#39;flowlogName&#39;))]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                              <span class="y">&quot;targetResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;targetVnetId&#39;)]&quot;</span>,
+                              <span class="y">&quot;storageId&quot;</span>: <span class="s">&quot;[variables(&#39;storageAccountResourceId&#39;)]&quot;</span>,
+                              <span class="y">&quot;flowAnalyticsConfiguration&quot;</span>: {
+                                <span class="y">&quot;networkWatcherFlowAnalyticsConfiguration&quot;</span>: {
+                                  <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                                  <span class="y">&quot;workspaceResourceId&quot;</span>: <span class="s">&quot;[variables(&#39;workspaceResourceId&#39;)]&quot;</span>,
+                                  <span class="y">&quot;workspaceRegion&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>,
+                                  <span class="y">&quot;trafficAnalyticsInterval&quot;</span>: <span class="s">&quot;[parameters(&#39;timeIntervalInMins&#39;)]&quot;</span>
+                                }
+                              },
+                              <span class="y">&quot;retentionPolicy&quot;</span>: {
+                                <span class="y">&quot;days&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionDays&#39;)]&quot;</span>,
+                                <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>
+                              },
+                              <span class="y">&quot;format&quot;</span>: {
+                                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;JSON&quot;</span>,
+                                <span class="y">&quot;version&quot;</span>: <span class="l">2</span>
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;networkWatcherRG&#39;)]&quot;</span>
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;workspaceRegion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;retentionDays&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionDays&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;timeIntervalInMins&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;timeIntervalInMins&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;networkWatcherRG&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(empty(coalesce(field(&#39;Microsoft.Network/virtualNetworks/flowLogs&#39;))), &#39;NetworkWatcherRG&#39;, split(first(field(&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;)), &#39;/&#39;)[4])]&quot;</span>
+                },
+                <span class="y">&quot;networkWatcherName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(empty(coalesce(field(&#39;Microsoft.Network/virtualNetworks/flowLogs&#39;))), concat(&#39;NetworkWatcher_&#39;, field(&#39;location&#39;)), split(first(field(&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;)), &#39;/&#39;)[8])]&quot;</span>
+                },
+                <span class="y">&quot;flowlogName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(empty(coalesce(field(&#39;Microsoft.Network/virtualNetworks/flowLogs&#39;))), concat(take(concat(field(&#39;name&#39;), &#39;-&#39;, resourceGroup().name), 72), &#39;-&#39;, &#39;flowlog&#39;), split(first(field(&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;)), &#39;/&#39;)[10])]&quot;</span>
+                },
+                <span class="y">&quot;resourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;targetVnetId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(resourceGroup().id, &#39;/providers/Microsoft.Network/virtualNetworks/&#39;, field(&#39;name&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;updateFlowlog&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;updateFlowlog&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6d7c9ba4-b4b9-4d38-9e86-f1bc6b322bde&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;6d7c9ba4-b4b9-4d38-9e86-f1bc6b322bde&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>6d7c9ba4-b4b9-4d38-9e86-f1bc6b322bde.bylaw.ps1 &middot; 80 lines</span></div><pre><code># Converted from VirtualNetwork_Flowlog_TrafficAnalytics_Centralized_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;6d7c9ba4-b4b9-4d38-9e86-f1bc6b322bde&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy VNet Flow Logs with Traffic Analytics for VNets with regional Storage and centralized Log Analytics&#39;</span>
+        Description   = <span class="s">&#39;Deploy VNet Flow Logs with Traffic Analytics for VNets with regional Storage and centralized Log Analytics. Before remediation ensure that the resourceGroupName Resource Group, Storage Account, Log Analytics Workspace, Network Watcher are all deployed already.&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        Category      = <span class="s">&#39;Network&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> RetentionDays @{
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Number of days to retain flow logs&#39;</span>
+        Description = <span class="s">&#39;The number of days for which flowlog data will be retained in storage account. If you want to retain data forever and do not want to apply any retention policy, set retention (days) to 0.&#39;</span>
+    }
+    <span class="k">Parameter</span> TimeIntervalInMins @{
+        AllowedValues = @(<span class="s">&#39;10&#39;</span>, <span class="s">&#39;60&#39;</span>)
+        Default       = <span class="s">&#39;60&#39;</span>
+        DisplayName   = <span class="s">&#39;Traffic Analytics Interval (min)&#39;</span>
+        Description   = <span class="s">&#39;Traffic analytics processes blobs at the selected frequency.&#39;</span>
+    }
+    <span class="k">Parameter</span> WorkspaceRegion @{
+        Default     = <span class="s">&#39;eastus&#39;</span>
+        DisplayName = <span class="s">&#39;Workspace Region&#39;</span>
+        Description = <span class="s">&#39;Region for Log Analytics workspace.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> ResourceGroupName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Resource Group&#39;</span>
+        Description = <span class="s">&#39;Resource group where the Storage Account and Log Analytics Workspace exists&#39;</span>
+    }
+    <span class="k">Parameter</span> UpdateFlowlog @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Update the Storage account and Log Analytics for existing vnet flowlogs&#39;</span>
+        Description = <span class="s">&#39;Set as true if the existing VNet flowlogs also need to be updated with created regional Storage account and Log Analytics workspace.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Network/networkWatchers/flowLogs&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Network Contributor&#39;</span>, <span class="s">&#39;Monitoring Contributor&#39;</span>, <span class="s">&#39;Storage Account Contributor&#39;</span>, <span class="s">&#39;Reader&#39;</span>, <span class="s">&#39;Monitoring Metrics Publisher&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[if(empty(coalesce(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;&#39;))), &#39;&#39;null/null&#39;&#39;, concat(split(first(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[8], &#39;&#39;/&#39;&#39;, split(first(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[10]))]&#39;</span>) <span class="p">-ResourceGroupName</span> (<span class="k">Arm</span> <span class="s">&#39;[if(empty(coalesce(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs&#39;&#39;))), &#39;&#39;NetworkWatcherRG&#39;&#39;, split(first(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[4])]&#39;</span>) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;enabled, flowAnalyticsConfiguration.networkWatcherFlowAnalyticsConfiguration.enabled, flowAnalyticsConfiguration.networkWatcherFlowAnalyticsConfiguration.trafficAnalyticsInterval and 3 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                    <span class="k">Field</span> flowAnalyticsConfiguration.networkWatcherFlowAnalyticsConfiguration.enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                    <span class="k">Field</span> flowAnalyticsConfiguration.networkWatcherFlowAnalyticsConfiguration.trafficAnalyticsInterval | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;10&#39;</span>, <span class="s">&#39;60&#39;</span>)
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UpdateFlowlog&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $false
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> storageId | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;[toLower(concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/&#39;&#39;, if(equals(parameters(&#39;&#39;resourceGroupName&#39;&#39;), &#39;&#39;nwtarg&#39;&#39;), concat(&#39;&#39;nwtarg-&#39;&#39;, subscription().subscriptionId), parameters(&#39;&#39;resourceGroupName&#39;&#39;)), &#39;&#39;/providers/Microsoft.Storage/storageAccounts/&#39;&#39;, toLower(concat(&#39;&#39;nwtasa&#39;&#39;, uniqueString(concat(subscription().subscriptionId, field(&#39;&#39;location&#39;&#39;)))))))&#39;</span>
+                            <span class="k">Field</span> flowAnalyticsConfiguration.networkWatcherFlowAnalyticsConfiguration.workspaceResourceId | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;[toLower(concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/&#39;&#39;, if(equals(parameters(&#39;&#39;resourceGroupName&#39;&#39;), &#39;&#39;nwtarg&#39;&#39;), concat(&#39;&#39;nwtarg-&#39;&#39;, subscription().subscriptionId), parameters(&#39;&#39;resourceGroupName&#39;&#39;)), &#39;&#39;/providers/Microsoft.OperationalInsights/workspaces/&#39;&#39;, toLower(concat(&#39;&#39;nwtaws&#39;&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;&#39;workspaceRegion&#39;&#39;)))))))&#39;</span>
+                        }
+                    }
+                }
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/6d7c9ba4-b4b9-4d38-9e86-f1bc6b322bde.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                location           = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                workspaceRegion    = (<span class="k">Param</span> WorkspaceRegion)
+                retentionDays      = (<span class="k">Param</span> RetentionDays)
+                timeIntervalInMins = (<span class="k">Param</span> TimeIntervalInMins)
+                networkWatcherRG   = (<span class="k">Arm</span> <span class="s">&#39;[if(empty(coalesce(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs&#39;&#39;))), &#39;&#39;NetworkWatcherRG&#39;&#39;, split(first(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[4])]&#39;</span>)
+                networkWatcherName = (<span class="k">Arm</span> <span class="s">&#39;[if(empty(coalesce(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs&#39;&#39;))), concat(&#39;&#39;NetworkWatcher_&#39;&#39;, field(&#39;&#39;location&#39;&#39;)), split(first(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[8])]&#39;</span>)
+                flowlogName        = (<span class="k">Arm</span> <span class="s">&#39;[if(empty(coalesce(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs&#39;&#39;))), concat(take(concat(field(&#39;&#39;name&#39;&#39;), &#39;&#39;-&#39;&#39;, resourceGroup().name), 72), &#39;&#39;-&#39;&#39;, &#39;&#39;flowlog&#39;&#39;), split(first(field(&#39;&#39;Microsoft.Network/virtualNetworks/flowLogs[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[10])]&#39;</span>)
+                resourceGroupName  = (<span class="k">Param</span> ResourceGroupName)
+                targetVnetId       = (<span class="k">Arm</span> <span class="s">&#39;[concat(resourceGroup().id, &#39;&#39;/providers/Microsoft.Network/virtualNetworks/&#39;&#39;, field(&#39;&#39;name&#39;&#39;))]&#39;</span>)
+                updateFlowlog      = (<span class="k">Param</span> UpdateFlowlog)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/6d7c9ba4-b4b9-4d38-9e86-f1bc6b322bde.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Network/VirtualNetwork_Flowlog_TrafficAnalytics_Centralized_DINE.json">built-in-policies/policyDefinitions/Network/VirtualNetwork_Flowlog_TrafficAnalytics_Centralized_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

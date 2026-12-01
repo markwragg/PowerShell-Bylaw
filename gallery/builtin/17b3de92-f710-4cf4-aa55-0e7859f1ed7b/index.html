@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Configure system-assigned managed identity to enable Azure Monitor assignments on VMs · Bylaw conversion gallery</title>
+<meta name="description" content="Configure system-assigned managed identity to virtual machines hosted in Azure that are supported by Azure Monitor and do not have a system-assigned managed identity. A system-assigned managed identity is a prerequisite for all Azure Monitor assignments and must be added to machines before using any">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Configure system-assigned managed identity to enable Azure Monitor assignments on VMs</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 6.7.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Configure system-assigned managed identity to virtual machines hosted in Azure that are supported by Azure Monitor and do not have a system-assigned managed identity. A system-assigned managed identity is a prerequisite for all Azure Monitor assignments and must be added to machines before using any Azure Monitor extension. Target virtual machines must be in a supported location.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AzureMonitor_AddSystemIdentity_Prerequisite.json &middot; 794 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Configure system-assigned managed identity to enable Azure Monitor assignments on VMs&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure system-assigned managed identity to virtual machines hosted in Azure that are supported by Azure Monitor and do not have a system-assigned managed identity. A system-assigned managed identity is a prerequisite for all Azure Monitor assignments and must be added to machines before using any Azure Monitor extension. Target virtual machines must be in a supported location.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;6.7.0-preview&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;6.7.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Modify&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Modify&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      },
+      <span class="y">&quot;listOfImageIdToInclude&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Additional Machine Images&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of virtual machine scale set images that have supported OS to add to scope. Example values: &#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoStdImage&#39;&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: [
+              <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>,
+              <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets&quot;</span>
+            ]
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;identity.type&quot;</span>,
+            <span class="y">&quot;notContains&quot;</span>: <span class="s">&quot;SystemAssigned&quot;</span>
+          },
+          {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[requestContext().apiVersion]&quot;</span>,
+            <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="s">&quot;2018-10-01&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: [
+              <span class="s">&quot;australiacentral&quot;</span>,
+              <span class="s">&quot;australiaeast&quot;</span>,
+              <span class="s">&quot;australiasoutheast&quot;</span>,
+              <span class="s">&quot;brazilsouth&quot;</span>,
+              <span class="s">&quot;canadacentral&quot;</span>,
+              <span class="s">&quot;canadaeast&quot;</span>,
+              <span class="s">&quot;centralindia&quot;</span>,
+              <span class="s">&quot;centralus&quot;</span>,
+              <span class="s">&quot;centraluseuap&quot;</span>,
+              <span class="s">&quot;chilecentral&quot;</span>,
+              <span class="s">&quot;eastasia&quot;</span>,
+              <span class="s">&quot;eastus&quot;</span>,
+              <span class="s">&quot;eastus2&quot;</span>,
+              <span class="s">&quot;eastus2euap&quot;</span>,
+              <span class="s">&quot;francecentral&quot;</span>,
+              <span class="s">&quot;germanywestcentral&quot;</span>,
+              <span class="s">&quot;indonesiacentral&quot;</span>,
+              <span class="s">&quot;israelcentral&quot;</span>,
+              <span class="s">&quot;italynorth&quot;</span>,
+              <span class="s">&quot;japaneast&quot;</span>,
+              <span class="s">&quot;japanwest&quot;</span>,
+              <span class="s">&quot;jioindiawest&quot;</span>,
+              <span class="s">&quot;koreacentral&quot;</span>,
+              <span class="s">&quot;koreasouth&quot;</span>,
+              <span class="s">&quot;malaysiawest&quot;</span>,
+              <span class="s">&quot;mexicocentral&quot;</span>,
+              <span class="s">&quot;newzealandnorth&quot;</span>,
+              <span class="s">&quot;northcentralus&quot;</span>,
+              <span class="s">&quot;northeurope&quot;</span>,
+              <span class="s">&quot;norwayeast&quot;</span>,
+              <span class="s">&quot;polandcentral&quot;</span>,
+              <span class="s">&quot;qatarcentral&quot;</span>,
+              <span class="s">&quot;southafricanorth&quot;</span>,
+              <span class="s">&quot;southcentralus&quot;</span>,
+              <span class="s">&quot;southeastasia&quot;</span>,
+              <span class="s">&quot;southindia&quot;</span>,
+              <span class="s">&quot;spaincentral&quot;</span>,
+              <span class="s">&quot;swedencentral&quot;</span>,
+              <span class="s">&quot;switzerlandnorth&quot;</span>,
+              <span class="s">&quot;uaenorth&quot;</span>,
+              <span class="s">&quot;uksouth&quot;</span>,
+              <span class="s">&quot;ukwest&quot;</span>,
+              <span class="s">&quot;westcentralus&quot;</span>,
+              <span class="s">&quot;westeurope&quot;</span>,
+              <span class="s">&quot;westindia&quot;</span>,
+              <span class="s">&quot;westus&quot;</span>,
+              <span class="s">&quot;westus2&quot;</span>,
+              <span class="s">&quot;westus3&quot;</span>
+            ]
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageId&quot;</span>,
+                <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfImageIdToInclude&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;RedHat&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;RHEL&quot;</span>,
+                      <span class="s">&quot;RHEL-ARM64&quot;</span>,
+                      <span class="s">&quot;RHEL-BYOS&quot;</span>,
+                      <span class="s">&quot;RHEL-HA&quot;</span>,
+                      <span class="s">&quot;RHEL-SAP&quot;</span>,
+                      <span class="s">&quot;RHEL-SAP-APPS&quot;</span>,
+                      <span class="s">&quot;RHEL-SAP-HA&quot;</span>,
+                      <span class="s">&quot;RHEL-SAP-HANA&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;8*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;9*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;10*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;rhel-lvm7*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;rhel-lvm8*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;rhel-lvm9*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;rhel-lvm10*&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SUSE&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                            <span class="y">&quot;in&quot;</span>: [
+                              <span class="s">&quot;SLES&quot;</span>,
+                              <span class="s">&quot;SLES-HPC&quot;</span>,
+                              <span class="s">&quot;SLES-HPC-Priority&quot;</span>,
+                              <span class="s">&quot;SLES-SAP&quot;</span>,
+                              <span class="s">&quot;SLES-SAP-BYOS&quot;</span>,
+                              <span class="s">&quot;SLES-Priority&quot;</span>,
+                              <span class="s">&quot;SLES-BYOS&quot;</span>,
+                              <span class="s">&quot;SLES-SAPCAL&quot;</span>,
+                              <span class="s">&quot;SLES-Standard&quot;</span>
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;anyOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;12*&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;15*&quot;</span>
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;anyOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;sles-12*&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;sles-15*&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                            <span class="y">&quot;in&quot;</span>: [
+                              <span class="s">&quot;gen1&quot;</span>,
+                              <span class="s">&quot;gen2&quot;</span>
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Canonical&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;UbuntuServer&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;0001-com-ubuntu-server-*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;0001-com-ubuntu-pro-*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;ubuntu-24_04-lts*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;ubuntu-26_04-lts*&quot;</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;14.04.0-lts&quot;</span>,
+                      <span class="s">&quot;14.04.1-lts&quot;</span>,
+                      <span class="s">&quot;14.04.2-lts&quot;</span>,
+                      <span class="s">&quot;14.04.3-lts&quot;</span>,
+                      <span class="s">&quot;14.04.4-lts&quot;</span>,
+                      <span class="s">&quot;14.04.5-lts&quot;</span>,
+                      <span class="s">&quot;16_04_0-lts-gen2&quot;</span>,
+                      <span class="s">&quot;16_04-lts-gen2&quot;</span>,
+                      <span class="s">&quot;16.04-lts&quot;</span>,
+                      <span class="s">&quot;16.04.0-lts&quot;</span>,
+                      <span class="s">&quot;18_04-lts-arm64&quot;</span>,
+                      <span class="s">&quot;18_04-lts-gen2&quot;</span>,
+                      <span class="s">&quot;18.04-lts&quot;</span>,
+                      <span class="s">&quot;20_04-lts-arm64&quot;</span>,
+                      <span class="s">&quot;20_04-lts-gen2&quot;</span>,
+                      <span class="s">&quot;20_04-lts&quot;</span>,
+                      <span class="s">&quot;22_04-lts-arm64&quot;</span>,
+                      <span class="s">&quot;22_04-lts-gen2&quot;</span>,
+                      <span class="s">&quot;22_04-lts&quot;</span>,
+                      <span class="s">&quot;server-arm64&quot;</span>,
+                      <span class="s">&quot;server&quot;</span>,
+                      <span class="s">&quot;pro-16_04-lts-gen2&quot;</span>,
+                      <span class="s">&quot;pro-16_04-lts&quot;</span>,
+                      <span class="s">&quot;pro-18_04-lts-gen2&quot;</span>,
+                      <span class="s">&quot;pro-18_04-lts&quot;</span>,
+                      <span class="s">&quot;pro-20_04-lts-gen2&quot;</span>,
+                      <span class="s">&quot;pro-20_04-lts&quot;</span>,
+                      <span class="s">&quot;pro-22_04-lts-gen2&quot;</span>,
+                      <span class="s">&quot;pro-22_04-lts&quot;</span>,
+                      <span class="s">&quot;24_04-gen2&quot;</span>,
+                      <span class="s">&quot;pro-24_04&quot;</span>
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Oracle&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Oracle-Linux&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;8*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;ol7*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;ol8*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;ol9*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;ol10*&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;OpenLogic&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;CentOS&quot;</span>,
+                      <span class="s">&quot;Centos-LVM&quot;</span>,
+                      <span class="s">&quot;CentOS-SRIOV&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;8*&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;cloudera&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;cloudera-centos-os&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;almalinux&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;like&quot;</span>: <span class="s">&quot;almalinux*&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;8*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;9*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;almalinux-x86_64&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;10-gen2&quot;</span>
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;almalinux&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;almalinux-arm&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;10-arm64-gen2&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ciq&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;rocky-community-editions&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;rocky-community-8-arm&quot;</span>,
+                      <span class="s">&quot;rocky-community-9-arm&quot;</span>,
+                      <span class="s">&quot;rocky-community-8&quot;</span>,
+                      <span class="s">&quot;rocky-community-9&quot;</span>,
+                      <span class="s">&quot;rocky-community-10&quot;</span>,
+                      <span class="s">&quot;rocky-community-10-arm&quot;</span>
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;resf&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;rockylinux-x86_64&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;8-lvm&quot;</span>,
+                      <span class="s">&quot;9-base&quot;</span>,
+                      <span class="s">&quot;10-base&quot;</span>,
+                      <span class="s">&quot;10-lvm&quot;</span>
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;credativ&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;Debian&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;9&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Debian&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;debian-10&quot;</span>,
+                      <span class="s">&quot;debian-11&quot;</span>,
+                      <span class="s">&quot;debian-12&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;10&quot;</span>,
+                      <span class="s">&quot;10-gen2&quot;</span>,
+                      <span class="s">&quot;11&quot;</span>,
+                      <span class="s">&quot;11-gen2&quot;</span>,
+                      <span class="s">&quot;12&quot;</span>,
+                      <span class="s">&quot;12-gen2&quot;</span>,
+                      <span class="s">&quot;11-backports-arm64&quot;</span>,
+                      <span class="s">&quot;12-backports-arm64&quot;</span>
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;microsoftcblmariner&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;cbl-mariner&quot;</span>,
+                      <span class="s">&quot;azure-linux-3&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;1-gen2&quot;</span>,
+                      <span class="s">&quot;cbl-mariner-1&quot;</span>,
+                      <span class="s">&quot;cbl-mariner-2&quot;</span>,
+                      <span class="s">&quot;cbl-mariner-2-arm64&quot;</span>,
+                      <span class="s">&quot;cbl-mariner-2-gen2&quot;</span>,
+                      <span class="s">&quot;azure-linux-3&quot;</span>,
+                      <span class="s">&quot;azure-linux-3-arm64&quot;</span>,
+                      <span class="s">&quot;azure-linux-3-gen2&quot;</span>
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;microsoftazurelinux&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;azurelinux-4&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;4&quot;</span>,
+                      <span class="s">&quot;4-arm64&quot;</span>
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MicrosoftWindowsServer&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;WindowsServer&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2008-R2-SP1*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2012-*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2016-*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2019-*&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2022-*&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MicrosoftWindowsServer&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;WindowsServerSemiAnnual&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;Datacenter-Core-1709-smalldisk&quot;</span>,
+                      <span class="s">&quot;Datacenter-Core-1709-with-Containers-smalldisk&quot;</span>,
+                      <span class="s">&quot;Datacenter-Core-1803-with-Containers-smalldisk&quot;</span>
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MicrosoftWindowsServerHPCPack&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;WindowsServerHPCPack&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MicrosoftSQLServer&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*-WS2022&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*-WS2022-BYOL&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*-WS2019&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*-WS2019-BYOL&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*-WS2016&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*-WS2016-BYOL&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*-WS2012R2&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*-WS2012R2-BYOL&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MicrosoftRServer&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MLServer-WS2016&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MicrosoftVisualStudio&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;VisualStudio&quot;</span>,
+                      <span class="s">&quot;Windows&quot;</span>
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MicrosoftDynamicsAX&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Dynamics&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Pre-Req-AX7-Onebox-U8&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;microsoft-ads&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;windows-data-science-vm&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MicrosoftWindowsDesktop&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Windows-10&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/securityProfile.uefiSettings&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/e40ec5ca-96e0-45a2-b4ff-59039f2c2b59&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/f1a07417-d97a-45cb-824c-7a7467783830&quot;</span>
+          ],
+          <span class="y">&quot;operations&quot;</span>: [
+            {
+              <span class="y">&quot;operation&quot;</span>: <span class="s">&quot;addOrReplace&quot;</span>,
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;identity.type&quot;</span>,
+              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(contains(field(&#39;identity.type&#39;), &#39;UserAssigned&#39;), concat(field(&#39;identity.type&#39;), &#39;,SystemAssigned&#39;), &#39;SystemAssigned&#39;)]&quot;</span>
+            }
+          ]
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;6.7.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;6.6.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;6.5.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;6.4.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;6.3.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;6.2.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;6.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;6.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/17b3de92-f710-4cf4-aa55-0e7859f1ed7b&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;17b3de92-f710-4cf4-aa55-0e7859f1ed7b&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>17b3de92-f710-4cf4-aa55-0e7859f1ed7b.bylaw.ps1 &middot; 287 lines</span></div><pre><code># Converted from AzureMonitor_AddSystemIdentity_Prerequisite.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;17b3de92-f710-4cf4-aa55-0e7859f1ed7b&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Configure system-assigned managed identity to enable Azure Monitor assignments on VMs&#39;</span>
+        Description   = <span class="s">&#39;Configure system-assigned managed identity to virtual machines hosted in Azure that are supported by Azure Monitor and do not have a system-assigned managed identity. A system-assigned managed identity is a prerequisite for all Azure Monitor assignments and must be added to machines before using any Azure Monitor extension. Target virtual machines must be in a supported location.&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        Version       = <span class="s">&#39;6.7.0-preview&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;6.7.0-preview&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> ListOfImageIdToInclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Additional Machine Images&#39;</span>
+        Description = <span class="s">&#39;List of virtual machine scale set images that have supported OS to add to scope. Example values: &#39;&#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoStdImage&#39;&#39;&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>)
+            <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;SystemAssigned&#39;</span>
+            <span class="k">Arm</span> <span class="s">&#39;[requestContext().apiVersion]&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="s">&#39;2018-10-01&#39;</span>
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;australiacentral&#39;</span>, <span class="s">&#39;australiaeast&#39;</span>, <span class="s">&#39;australiasoutheast&#39;</span>, <span class="s">&#39;brazilsouth&#39;</span>, <span class="s">&#39;canadacentral&#39;</span>, <span class="s">&#39;canadaeast&#39;</span>, <span class="s">&#39;centralindia&#39;</span>, <span class="s">&#39;centralus&#39;</span>, <span class="s">&#39;centraluseuap&#39;</span>, <span class="s">&#39;chilecentral&#39;</span>, <span class="s">&#39;eastasia&#39;</span>, <span class="s">&#39;eastus&#39;</span>, <span class="s">&#39;eastus2&#39;</span>, <span class="s">&#39;eastus2euap&#39;</span>, <span class="s">&#39;francecentral&#39;</span>, <span class="s">&#39;germanywestcentral&#39;</span>, <span class="s">&#39;indonesiacentral&#39;</span>, <span class="s">&#39;israelcentral&#39;</span>, <span class="s">&#39;italynorth&#39;</span>, <span class="s">&#39;japaneast&#39;</span>, <span class="s">&#39;japanwest&#39;</span>, <span class="s">&#39;jioindiawest&#39;</span>, <span class="s">&#39;koreacentral&#39;</span>, <span class="s">&#39;koreasouth&#39;</span>, <span class="s">&#39;malaysiawest&#39;</span>, <span class="s">&#39;mexicocentral&#39;</span>, <span class="s">&#39;newzealandnorth&#39;</span>, <span class="s">&#39;northcentralus&#39;</span>, <span class="s">&#39;northeurope&#39;</span>, <span class="s">&#39;norwayeast&#39;</span>, <span class="s">&#39;polandcentral&#39;</span>, <span class="s">&#39;qatarcentral&#39;</span>, <span class="s">&#39;southafricanorth&#39;</span>, <span class="s">&#39;southcentralus&#39;</span>, <span class="s">&#39;southeastasia&#39;</span>, <span class="s">&#39;southindia&#39;</span>, <span class="s">&#39;spaincentral&#39;</span>, <span class="s">&#39;swedencentral&#39;</span>, <span class="s">&#39;switzerlandnorth&#39;</span>, <span class="s">&#39;uaenorth&#39;</span>, <span class="s">&#39;uksouth&#39;</span>, <span class="s">&#39;ukwest&#39;</span>, <span class="s">&#39;westcentralus&#39;</span>, <span class="s">&#39;westeurope&#39;</span>, <span class="s">&#39;westindia&#39;</span>, <span class="s">&#39;westus&#39;</span>, <span class="s">&#39;westus2&#39;</span>, <span class="s">&#39;westus3&#39;</span>)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imageId is not one of the ListOfImageIdToInclude parameter&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageId&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ListOfImageIdToInclude) <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;RHEL&#39;</span>, <span class="s">&#39;RHEL-ARM64&#39;</span>, <span class="s">&#39;RHEL-BYOS&#39;</span>, <span class="s">&#39;RHEL-HA&#39;</span>, <span class="s">&#39;RHEL-SAP&#39;</span>, <span class="s">&#39;RHEL-SAP-APPS&#39;</span>, <span class="s">&#39;RHEL-SAP-HA&#39;</span>, <span class="s">&#39;RHEL-SAP-HANA&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;7*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;8*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;9*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;10*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;rhel-lvm7*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;rhel-lvm8*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;rhel-lvm9*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;rhel-lvm10*&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SUSE&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;SLES&#39;</span>, <span class="s">&#39;SLES-HPC&#39;</span>, <span class="s">&#39;SLES-HPC-Priority&#39;</span>, <span class="s">&#39;SLES-SAP&#39;</span>, <span class="s">&#39;SLES-SAP-BYOS&#39;</span>, <span class="s">&#39;SLES-Priority&#39;</span>, <span class="s">&#39;SLES-BYOS&#39;</span>, <span class="s">&#39;SLES-SAPCAL&#39;</span>, <span class="s">&#39;SLES-Standard&#39;</span>) <span class="p">-IfPresent</span>
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span> <span class="p">-IfPresent</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;15*&#39;</span> <span class="p">-IfPresent</span>
+                        }
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;sles-12*&#39;</span> <span class="p">-IfPresent</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;sles-15*&#39;</span> <span class="p">-IfPresent</span>
+                        }
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;gen1&#39;</span>, <span class="s">&#39;gen2&#39;</span>) <span class="p">-IfPresent</span>
+                    }
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Canonical&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;UbuntuServer&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;0001-com-ubuntu-server-*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;0001-com-ubuntu-pro-*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ubuntu-24_04-lts*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ubuntu-26_04-lts*&#39;</span> <span class="p">-IfPresent</span>
+                }
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;14.04.0-lts&#39;</span>, <span class="s">&#39;14.04.1-lts&#39;</span>, <span class="s">&#39;14.04.2-lts&#39;</span>, <span class="s">&#39;14.04.3-lts&#39;</span>, <span class="s">&#39;14.04.4-lts&#39;</span>, <span class="s">&#39;14.04.5-lts&#39;</span>, <span class="s">&#39;16_04_0-lts-gen2&#39;</span>, <span class="s">&#39;16_04-lts-gen2&#39;</span>, <span class="s">&#39;16.04-lts&#39;</span>, <span class="s">&#39;16.04.0-lts&#39;</span>, <span class="s">&#39;18_04-lts-arm64&#39;</span>, <span class="s">&#39;18_04-lts-gen2&#39;</span>, <span class="s">&#39;18.04-lts&#39;</span>, <span class="s">&#39;20_04-lts-arm64&#39;</span>, <span class="s">&#39;20_04-lts-gen2&#39;</span>, <span class="s">&#39;20_04-lts&#39;</span>, <span class="s">&#39;22_04-lts-arm64&#39;</span>, <span class="s">&#39;22_04-lts-gen2&#39;</span>, <span class="s">&#39;22_04-lts&#39;</span>, <span class="s">&#39;server-arm64&#39;</span>, <span class="s">&#39;server&#39;</span>, <span class="s">&#39;pro-16_04-lts-gen2&#39;</span>, <span class="s">&#39;pro-16_04-lts&#39;</span>, <span class="s">&#39;pro-18_04-lts-gen2&#39;</span>, <span class="s">&#39;pro-18_04-lts&#39;</span>, <span class="s">&#39;pro-20_04-lts-gen2&#39;</span>, <span class="s">&#39;pro-20_04-lts&#39;</span>, <span class="s">&#39;pro-22_04-lts-gen2&#39;</span>, <span class="s">&#39;pro-22_04-lts&#39;</span>, <span class="s">&#39;24_04-gen2&#39;</span>, <span class="s">&#39;pro-24_04&#39;</span>) <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Oracle&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Oracle-Linux&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;7*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;8*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ol7*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ol8*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ol9*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ol10*&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;CentOS&#39;</span>, <span class="s">&#39;Centos-LVM&#39;</span>, <span class="s">&#39;CentOS-SRIOV&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;7*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;8*&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera-centos-os&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;7*&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;almalinux&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;almalinux*&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;8*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;9*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;almalinux-x86_64&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;10-gen2&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;almalinux&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;almalinux-arm&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;10-arm64-gen2&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;ciq&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;rocky-community-editions&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;rocky-community-8-arm&#39;</span>, <span class="s">&#39;rocky-community-9-arm&#39;</span>, <span class="s">&#39;rocky-community-8&#39;</span>, <span class="s">&#39;rocky-community-9&#39;</span>, <span class="s">&#39;rocky-community-10&#39;</span>, <span class="s">&#39;rocky-community-10-arm&#39;</span>) <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;resf&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;rockylinux-x86_64&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;8-lvm&#39;</span>, <span class="s">&#39;9-base&#39;</span>, <span class="s">&#39;10-base&#39;</span>, <span class="s">&#39;10-lvm&#39;</span>) <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;credativ&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Debian&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;9&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Debian&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;debian-10&#39;</span>, <span class="s">&#39;debian-11&#39;</span>, <span class="s">&#39;debian-12&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;10&#39;</span>, <span class="s">&#39;10-gen2&#39;</span>, <span class="s">&#39;11&#39;</span>, <span class="s">&#39;11-gen2&#39;</span>, <span class="s">&#39;12&#39;</span>, <span class="s">&#39;12-gen2&#39;</span>, <span class="s">&#39;11-backports-arm64&#39;</span>, <span class="s">&#39;12-backports-arm64&#39;</span>) <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoftcblmariner&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;cbl-mariner&#39;</span>, <span class="s">&#39;azure-linux-3&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;1-gen2&#39;</span>, <span class="s">&#39;cbl-mariner-1&#39;</span>, <span class="s">&#39;cbl-mariner-2&#39;</span>, <span class="s">&#39;cbl-mariner-2-arm64&#39;</span>, <span class="s">&#39;cbl-mariner-2-gen2&#39;</span>, <span class="s">&#39;azure-linux-3&#39;</span>, <span class="s">&#39;azure-linux-3-arm64&#39;</span>, <span class="s">&#39;azure-linux-3-gen2&#39;</span>) <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoftazurelinux&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;azurelinux-4&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;4&#39;</span>, <span class="s">&#39;4-arm64&#39;</span>) <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServer&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;WindowsServer&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;2008-R2-SP1*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;2012-*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;2016-*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;2019-*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;2022-*&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServer&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;WindowsServerSemiAnnual&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Datacenter-Core-1709-smalldisk&#39;</span>, <span class="s">&#39;Datacenter-Core-1709-with-Containers-smalldisk&#39;</span>, <span class="s">&#39;Datacenter-Core-1803-with-Containers-smalldisk&#39;</span>) <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServerHPCPack&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;WindowsServerHPCPack&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftSQLServer&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*-WS2022&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*-WS2022-BYOL&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*-WS2019&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*-WS2019-BYOL&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*-WS2016&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*-WS2016-BYOL&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*-WS2012R2&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*-WS2012R2-BYOL&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftRServer&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MLServer-WS2016&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftVisualStudio&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;VisualStudio&#39;</span>, <span class="s">&#39;Windows&#39;</span>) <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSku are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftDynamicsAX&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Dynamics&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Pre-Req-AX7-Onebox-U8&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;windows-data-science-vm&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsDesktop&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Windows-10&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;securityProfile.uefiSettings does not exist&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/securityProfile.uefiSettings&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+        }
+    }
+
+    <span class="k">Modify</span> <span class="p">-Role</span> <span class="s">&#39;Virtual Machine Contributor&#39;</span>, <span class="s">&#39;Managed Identity Contributor&#39;</span>, <span class="s">&#39;Managed Identity Operator&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> identity.type | <span class="k">AddOrReplace</span> (<span class="k">Arm</span> <span class="s">&#39;[if(contains(field(&#39;&#39;identity.type&#39;&#39;), &#39;&#39;UserAssigned&#39;&#39;), concat(field(&#39;&#39;identity.type&#39;&#39;), &#39;&#39;,SystemAssigned&#39;&#39;), &#39;&#39;SystemAssigned&#39;&#39;)]&#39;</span>)
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Monitoring/AzureMonitor_AddSystemIdentity_Prerequisite.json">built-in-policies/policyDefinitions/Monitoring/AzureMonitor_AddSystemIdentity_Prerequisite.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

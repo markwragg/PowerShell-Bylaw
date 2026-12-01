@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Allowed SKUs for Storage Accounts and Virtual Machines · Bylaw conversion gallery</title>
+<meta name="description" content="This policy allows you to specify what skus are allowed for storage accounts and virtual machines">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/cost-control/">Cost Control</a> &rsaquo; Azure Community Policy</p>
+<h1>Allowed SKUs for Storage Accounts and Virtual Machines</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span></p>
+<div class="description"><p>This policy allows you to specify what skus are allowed for storage accounts and virtual machines</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicyset.json &middot; 43 lines</span></div><pre><code>{
+   <span class="y">&quot;properties&quot;</span>: {
+      <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed SKUs for Storage Accounts and Virtual Machines&quot;</span>,
+      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy allows you to specify what skus are allowed for storage accounts and virtual machines&quot;</span>,
+      <span class="y">&quot;parameters&quot;</span>: {
+         <span class="y">&quot;LISTOFALLOWEDSKUS_1&quot;</span>: {
+            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+            <span class="y">&quot;metadata&quot;</span>: {
+               <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VM SKUs&quot;</span>,
+               <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;vmSKUs&quot;</span>
+            }
+         },
+         <span class="y">&quot;LISTOFALLOWEDSKUS_2&quot;</span>: {
+            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+            <span class="y">&quot;metadata&quot;</span>: {
+               <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Storage Account SKUs&quot;</span>,
+               <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;storageSkus&quot;</span>
+            }
+         }
+      },
+      <span class="y">&quot;policyDefinitions&quot;</span>: [
+         {
+            <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cccc23c7-8427-4f53-ad12-b6a63eb452b3&quot;</span>,
+            <span class="y">&quot;parameters&quot;</span>: {
+               <span class="y">&quot;listOfAllowedSKUs&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;LISTOFALLOWEDSKUS_1&#39;)]&quot;</span>
+               }
+            }
+         },
+         {
+            <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7433c107-6db4-4ad1-b57a-a76dce0154a1&quot;</span>,
+            <span class="y">&quot;parameters&quot;</span>: {
+               <span class="y">&quot;listOfAllowedSKUs&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;LISTOFALLOWEDSKUS_2&#39;)]&quot;</span>
+               }
+            }
+         }
+      ],
+      <span class="y">&quot;metadata&quot;</span>: {
+         <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Cost Control&quot;</span>
+      }
+   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>azurepolicyset.bylaw.ps1 &middot; 30 lines</span></div><pre><code># Converted from azurepolicyset.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;azurepolicyset&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Allowed SKUs for Storage Accounts and Virtual Machines&#39;</span>
+        Description = <span class="s">&#39;This policy allows you to specify what skus are allowed for storage accounts and virtual machines&#39;</span>
+        Category    = <span class="s">&#39;Cost Control&#39;</span>
+    }
+
+    <span class="k">Parameter</span> LISTOFALLOWEDSKUS_1 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;VM SKUs&#39;</span>
+        JsonName    = <span class="s">&#39;LISTOFALLOWEDSKUS_1&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;vmSKUs&#39;</span> }
+    }
+    <span class="k">Parameter</span> LISTOFALLOWEDSKUS_2 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Storage Account SKUs&#39;</span>
+        JsonName    = <span class="s">&#39;LISTOFALLOWEDSKUS_2&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;storageSkus&#39;</span> }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;cccc23c7-8427-4f53-ad12-b6a63eb452b3&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;cccc23c7-8427-4f53-ad12-b6a63eb452b3&#39;</span> <span class="p">-Parameters</span> @{
+        listOfAllowedSKUs = (<span class="k">Param</span> LISTOFALLOWEDSKUS_1)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;7433c107-6db4-4ad1-b57a-a76dce0154a1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;7433c107-6db4-4ad1-b57a-a76dce0154a1&#39;</span> <span class="p">-Parameters</span> @{
+        listOfAllowedSKUs = (<span class="k">Param</span> LISTOFALLOWEDSKUS_2)
+    }
+}</code></pre></div>
+</div>
+<h2>Members (2)</h2><ul class="members">
+<li><a href="../../builtin/cccc23c7-8427-4f53-ad12-b6a63eb452b3/">Allowed virtual machine size SKUs</a></li>
+<li><a href="../../builtin/7433c107-6db4-4ad1-b57a-a76dce0154a1/">Storage accounts should be limited by allowed SKUs</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policySetDefinitions/skus-for-multiple-types/azurepolicyset.json">policySetDefinitions/skus-for-multiple-types/azurepolicyset.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

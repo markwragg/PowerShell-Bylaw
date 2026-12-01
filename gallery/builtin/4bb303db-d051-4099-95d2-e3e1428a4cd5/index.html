@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure ChangeTracking Extension for Windows Arc machines · Bylaw conversion gallery</title>
+<meta name="description" content="Configure Windows Arc machines to automatically install the ChangeTracking Extension to enable File Integrity Monitoring(FIM) in Azure Security Center. FIM examines operating system files, Windows registries, application software, Linux system files, and more, for changes that might indicate an atta">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure ChangeTracking Extension for Windows Arc machines</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.1.0</span></p>
+<div class="description"><p>Configure Windows Arc machines to automatically install the ChangeTracking Extension to enable File Integrity Monitoring(FIM) in Azure Security Center. FIM examines operating system files, Windows registries, application software, Linux system files, and more, for changes that might indicate an attack. The extension can be installed in virtual machines and locations supported by Azure Monitor Agent.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_ChangeTrackingWindowsAgent_Arc_DINE.json &middot; 248 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure ChangeTracking Extension for Windows Arc machines&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure Windows Arc machines to automatically install the ChangeTracking Extension to enable File Integrity Monitoring(FIM) in Azure Security Center. FIM examines operating system files, Windows registries, application software, Linux system files, and more, for changes that might indicate an attack. The extension can be installed in virtual machines and locations supported by Azure Monitor Agent.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;listOfApplicableLocations&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Applicable Locations&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of locations where the policy should be applied.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;australiacentral&quot;</span>,
+          <span class="s">&quot;australiacentral2&quot;</span>,
+          <span class="s">&quot;australiaeast&quot;</span>,
+          <span class="s">&quot;australiasoutheast&quot;</span>,
+          <span class="s">&quot;brazilsouth&quot;</span>,
+          <span class="s">&quot;brazilsoutheast&quot;</span>,
+          <span class="s">&quot;canadacentral&quot;</span>,
+          <span class="s">&quot;canadaeast&quot;</span>,
+          <span class="s">&quot;centralindia&quot;</span>,
+          <span class="s">&quot;centralus&quot;</span>,
+          <span class="s">&quot;centraluseuap&quot;</span>,
+          <span class="s">&quot;eastasia&quot;</span>,
+          <span class="s">&quot;eastus&quot;</span>,
+          <span class="s">&quot;eastus2&quot;</span>,
+          <span class="s">&quot;eastus2euap&quot;</span>,
+          <span class="s">&quot;francecentral&quot;</span>,
+          <span class="s">&quot;francesouth&quot;</span>,
+          <span class="s">&quot;germanynorth&quot;</span>,
+          <span class="s">&quot;germanywestcentral&quot;</span>,
+          <span class="s">&quot;israelcentral&quot;</span>,
+          <span class="s">&quot;italynorth&quot;</span>,
+          <span class="s">&quot;japaneast&quot;</span>,
+          <span class="s">&quot;japanwest&quot;</span>,
+          <span class="s">&quot;jioindiacentral&quot;</span>,
+          <span class="s">&quot;jioindiawest&quot;</span>,
+          <span class="s">&quot;koreacentral&quot;</span>,
+          <span class="s">&quot;koreasouth&quot;</span>,
+          <span class="s">&quot;malaysiasouth&quot;</span>,
+          <span class="s">&quot;mexicocentral&quot;</span>,
+          <span class="s">&quot;northcentralus&quot;</span>,
+          <span class="s">&quot;northeurope&quot;</span>,
+          <span class="s">&quot;norwayeast&quot;</span>,
+          <span class="s">&quot;norwaywest&quot;</span>,
+          <span class="s">&quot;polandcentral&quot;</span>,
+          <span class="s">&quot;qatarcentral&quot;</span>,
+          <span class="s">&quot;southafricanorth&quot;</span>,
+          <span class="s">&quot;southafricawest&quot;</span>,
+          <span class="s">&quot;southcentralus&quot;</span>,
+          <span class="s">&quot;southeastasia&quot;</span>,
+          <span class="s">&quot;southindia&quot;</span>,
+          <span class="s">&quot;spaincentral&quot;</span>,
+          <span class="s">&quot;swedencentral&quot;</span>,
+          <span class="s">&quot;swedensouth&quot;</span>,
+          <span class="s">&quot;switzerlandnorth&quot;</span>,
+          <span class="s">&quot;switzerlandwest&quot;</span>,
+          <span class="s">&quot;taiwannorth&quot;</span>,
+          <span class="s">&quot;taiwannorthwest&quot;</span>,
+          <span class="s">&quot;uaecentral&quot;</span>,
+          <span class="s">&quot;uaenorth&quot;</span>,
+          <span class="s">&quot;uksouth&quot;</span>,
+          <span class="s">&quot;ukwest&quot;</span>,
+          <span class="s">&quot;westcentralus&quot;</span>,
+          <span class="s">&quot;westeurope&quot;</span>,
+          <span class="s">&quot;westindia&quot;</span>,
+          <span class="s">&quot;westus&quot;</span>,
+          <span class="s">&quot;westus2&quot;</span>,
+          <span class="s">&quot;westus3&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;australiacentral&quot;</span>,
+          <span class="s">&quot;australiacentral2&quot;</span>,
+          <span class="s">&quot;australiaeast&quot;</span>,
+          <span class="s">&quot;australiasoutheast&quot;</span>,
+          <span class="s">&quot;brazilsouth&quot;</span>,
+          <span class="s">&quot;brazilsoutheast&quot;</span>,
+          <span class="s">&quot;canadacentral&quot;</span>,
+          <span class="s">&quot;canadaeast&quot;</span>,
+          <span class="s">&quot;centralindia&quot;</span>,
+          <span class="s">&quot;centralus&quot;</span>,
+          <span class="s">&quot;centraluseuap&quot;</span>,
+          <span class="s">&quot;eastasia&quot;</span>,
+          <span class="s">&quot;eastus&quot;</span>,
+          <span class="s">&quot;eastus2&quot;</span>,
+          <span class="s">&quot;eastus2euap&quot;</span>,
+          <span class="s">&quot;francecentral&quot;</span>,
+          <span class="s">&quot;francesouth&quot;</span>,
+          <span class="s">&quot;germanynorth&quot;</span>,
+          <span class="s">&quot;germanywestcentral&quot;</span>,
+          <span class="s">&quot;israelcentral&quot;</span>,
+          <span class="s">&quot;italynorth&quot;</span>,
+          <span class="s">&quot;japaneast&quot;</span>,
+          <span class="s">&quot;japanwest&quot;</span>,
+          <span class="s">&quot;jioindiacentral&quot;</span>,
+          <span class="s">&quot;jioindiawest&quot;</span>,
+          <span class="s">&quot;koreacentral&quot;</span>,
+          <span class="s">&quot;koreasouth&quot;</span>,
+          <span class="s">&quot;malaysiasouth&quot;</span>,
+          <span class="s">&quot;mexicocentral&quot;</span>,
+          <span class="s">&quot;northcentralus&quot;</span>,
+          <span class="s">&quot;northeurope&quot;</span>,
+          <span class="s">&quot;norwayeast&quot;</span>,
+          <span class="s">&quot;norwaywest&quot;</span>,
+          <span class="s">&quot;polandcentral&quot;</span>,
+          <span class="s">&quot;qatarcentral&quot;</span>,
+          <span class="s">&quot;southafricanorth&quot;</span>,
+          <span class="s">&quot;southafricawest&quot;</span>,
+          <span class="s">&quot;southcentralus&quot;</span>,
+          <span class="s">&quot;southeastasia&quot;</span>,
+          <span class="s">&quot;southindia&quot;</span>,
+          <span class="s">&quot;spaincentral&quot;</span>,
+          <span class="s">&quot;swedencentral&quot;</span>,
+          <span class="s">&quot;swedensouth&quot;</span>,
+          <span class="s">&quot;switzerlandnorth&quot;</span>,
+          <span class="s">&quot;switzerlandwest&quot;</span>,
+          <span class="s">&quot;taiwannorth&quot;</span>,
+          <span class="s">&quot;taiwannorthwest&quot;</span>,
+          <span class="s">&quot;uaecentral&quot;</span>,
+          <span class="s">&quot;uaenorth&quot;</span>,
+          <span class="s">&quot;uksouth&quot;</span>,
+          <span class="s">&quot;ukwest&quot;</span>,
+          <span class="s">&quot;westcentralus&quot;</span>,
+          <span class="s">&quot;westeurope&quot;</span>,
+          <span class="s">&quot;westindia&quot;</span>,
+          <span class="s">&quot;westus&quot;</span>,
+          <span class="s">&quot;westus2&quot;</span>,
+          <span class="s">&quot;westus3&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfApplicableLocations&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/imageOffer&quot;</span>,
+            <span class="y">&quot;like&quot;</span>: <span class="s">&quot;windows*&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/cd570a14-e51a-42ad-bac8-bafd67325302&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ChangeTracking-Windows&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/Publisher&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Azure.ChangeTrackingAndInventory&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/provisioningState&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Succeeded&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;vmExtensionName&quot;</span>: <span class="s">&quot;ChangeTracking-Windows&quot;</span>,
+                  <span class="y">&quot;vmExtensionPublisher&quot;</span>: <span class="s">&quot;Microsoft.Azure.ChangeTrackingAndInventory&quot;</span>,
+                  <span class="y">&quot;vmExtensionType&quot;</span>: <span class="s">&quot;ChangeTracking-Windows&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/&#39;, variables(&#39;vmExtensionName&#39;))]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-06-10-preview&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionPublisher&#39;)]&quot;</span>,
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionType&#39;)]&quot;</span>,
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="l">true</span>,
+                      <span class="y">&quot;enableAutomaticUpgrade&quot;</span>: <span class="l">true</span>,
+                      <span class="y">&quot;settings&quot;</span>: {},
+                      <span class="y">&quot;protectedSettings&quot;</span>: {}
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.1.0&quot;</span>,
+      <span class="s">&quot;2.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4bb303db-d051-4099-95d2-e3e1428a4cd5&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;4bb303db-d051-4099-95d2-e3e1428a4cd5&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>4bb303db-d051-4099-95d2-e3e1428a4cd5.bylaw.ps1 &middot; 50 lines</span></div><pre><code># Converted from ASC_ChangeTrackingWindowsAgent_Arc_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;4bb303db-d051-4099-95d2-e3e1428a4cd5&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure ChangeTracking Extension for Windows Arc machines&#39;</span>
+        Description   = <span class="s">&#39;Configure Windows Arc machines to automatically install the ChangeTracking Extension to enable File Integrity Monitoring(FIM) in Azure Security Center. FIM examines operating system files, Windows registries, application software, Linux system files, and more, for changes that might indicate an attack. The extension can be installed in virtual machines and locations supported by Azure Monitor Agent.&#39;</span>
+        Version       = <span class="s">&#39;2.1.0&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.1.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> ListOfApplicableLocations @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;australiacentral&#39;</span>, <span class="s">&#39;australiacentral2&#39;</span>, <span class="s">&#39;australiaeast&#39;</span>, <span class="s">&#39;australiasoutheast&#39;</span>, <span class="s">&#39;brazilsouth&#39;</span>, <span class="s">&#39;brazilsoutheast&#39;</span>, <span class="s">&#39;canadacentral&#39;</span>, <span class="s">&#39;canadaeast&#39;</span>, <span class="s">&#39;centralindia&#39;</span>, <span class="s">&#39;centralus&#39;</span>, <span class="s">&#39;centraluseuap&#39;</span>, <span class="s">&#39;eastasia&#39;</span>, <span class="s">&#39;eastus&#39;</span>, <span class="s">&#39;eastus2&#39;</span>, <span class="s">&#39;eastus2euap&#39;</span>, <span class="s">&#39;francecentral&#39;</span>, <span class="s">&#39;francesouth&#39;</span>, <span class="s">&#39;germanynorth&#39;</span>, <span class="s">&#39;germanywestcentral&#39;</span>, <span class="s">&#39;israelcentral&#39;</span>, <span class="s">&#39;italynorth&#39;</span>, <span class="s">&#39;japaneast&#39;</span>, <span class="s">&#39;japanwest&#39;</span>, <span class="s">&#39;jioindiacentral&#39;</span>, <span class="s">&#39;jioindiawest&#39;</span>, <span class="s">&#39;koreacentral&#39;</span>, <span class="s">&#39;koreasouth&#39;</span>, <span class="s">&#39;malaysiasouth&#39;</span>, <span class="s">&#39;mexicocentral&#39;</span>, <span class="s">&#39;northcentralus&#39;</span>, <span class="s">&#39;northeurope&#39;</span>, <span class="s">&#39;norwayeast&#39;</span>, <span class="s">&#39;norwaywest&#39;</span>, <span class="s">&#39;polandcentral&#39;</span>, <span class="s">&#39;qatarcentral&#39;</span>, <span class="s">&#39;southafricanorth&#39;</span>, <span class="s">&#39;southafricawest&#39;</span>, <span class="s">&#39;southcentralus&#39;</span>, <span class="s">&#39;southeastasia&#39;</span>, <span class="s">&#39;southindia&#39;</span>, <span class="s">&#39;spaincentral&#39;</span>, <span class="s">&#39;swedencentral&#39;</span>, <span class="s">&#39;swedensouth&#39;</span>, <span class="s">&#39;switzerlandnorth&#39;</span>, <span class="s">&#39;switzerlandwest&#39;</span>, <span class="s">&#39;taiwannorth&#39;</span>, <span class="s">&#39;taiwannorthwest&#39;</span>, <span class="s">&#39;uaecentral&#39;</span>, <span class="s">&#39;uaenorth&#39;</span>, <span class="s">&#39;uksouth&#39;</span>, <span class="s">&#39;ukwest&#39;</span>, <span class="s">&#39;westcentralus&#39;</span>, <span class="s">&#39;westeurope&#39;</span>, <span class="s">&#39;westindia&#39;</span>, <span class="s">&#39;westus&#39;</span>, <span class="s">&#39;westus2&#39;</span>, <span class="s">&#39;westus3&#39;</span>)
+        Default       = @(<span class="s">&#39;australiacentral&#39;</span>, <span class="s">&#39;australiacentral2&#39;</span>, <span class="s">&#39;australiaeast&#39;</span>, <span class="s">&#39;australiasoutheast&#39;</span>, <span class="s">&#39;brazilsouth&#39;</span>, <span class="s">&#39;brazilsoutheast&#39;</span>, <span class="s">&#39;canadacentral&#39;</span>, <span class="s">&#39;canadaeast&#39;</span>, <span class="s">&#39;centralindia&#39;</span>, <span class="s">&#39;centralus&#39;</span>, <span class="s">&#39;centraluseuap&#39;</span>, <span class="s">&#39;eastasia&#39;</span>, <span class="s">&#39;eastus&#39;</span>, <span class="s">&#39;eastus2&#39;</span>, <span class="s">&#39;eastus2euap&#39;</span>, <span class="s">&#39;francecentral&#39;</span>, <span class="s">&#39;francesouth&#39;</span>, <span class="s">&#39;germanynorth&#39;</span>, <span class="s">&#39;germanywestcentral&#39;</span>, <span class="s">&#39;israelcentral&#39;</span>, <span class="s">&#39;italynorth&#39;</span>, <span class="s">&#39;japaneast&#39;</span>, <span class="s">&#39;japanwest&#39;</span>, <span class="s">&#39;jioindiacentral&#39;</span>, <span class="s">&#39;jioindiawest&#39;</span>, <span class="s">&#39;koreacentral&#39;</span>, <span class="s">&#39;koreasouth&#39;</span>, <span class="s">&#39;malaysiasouth&#39;</span>, <span class="s">&#39;mexicocentral&#39;</span>, <span class="s">&#39;northcentralus&#39;</span>, <span class="s">&#39;northeurope&#39;</span>, <span class="s">&#39;norwayeast&#39;</span>, <span class="s">&#39;norwaywest&#39;</span>, <span class="s">&#39;polandcentral&#39;</span>, <span class="s">&#39;qatarcentral&#39;</span>, <span class="s">&#39;southafricanorth&#39;</span>, <span class="s">&#39;southafricawest&#39;</span>, <span class="s">&#39;southcentralus&#39;</span>, <span class="s">&#39;southeastasia&#39;</span>, <span class="s">&#39;southindia&#39;</span>, <span class="s">&#39;spaincentral&#39;</span>, <span class="s">&#39;swedencentral&#39;</span>, <span class="s">&#39;swedensouth&#39;</span>, <span class="s">&#39;switzerlandnorth&#39;</span>, <span class="s">&#39;switzerlandwest&#39;</span>, <span class="s">&#39;taiwannorth&#39;</span>, <span class="s">&#39;taiwannorthwest&#39;</span>, <span class="s">&#39;uaecentral&#39;</span>, <span class="s">&#39;uaenorth&#39;</span>, <span class="s">&#39;uksouth&#39;</span>, <span class="s">&#39;ukwest&#39;</span>, <span class="s">&#39;westcentralus&#39;</span>, <span class="s">&#39;westeurope&#39;</span>, <span class="s">&#39;westindia&#39;</span>, <span class="s">&#39;westus&#39;</span>, <span class="s">&#39;westus2&#39;</span>, <span class="s">&#39;westus3&#39;</span>)
+        DisplayName   = <span class="s">&#39;Applicable Locations&#39;</span>
+        Description   = <span class="s">&#39;The list of locations where the policy should be applied.&#39;</span>
+        Metadata      = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ListOfApplicableLocations)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imageOffer is not like windows*&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;windows*&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Azure Connected Machine Resource Administrator&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;type, publisher and provisioningState are as required&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;ChangeTracking-Windows&#39;</span>
+            <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Azure.ChangeTrackingAndInventory&#39;</span>
+            <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Succeeded&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/4bb303db-d051-4099-95d2-e3e1428a4cd5.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName   = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/4bb303db-d051-4099-95d2-e3e1428a4cd5.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/ASC_ChangeTrackingWindowsAgent_Arc_DINE.json">built-in-policies/policyDefinitions/Security Center/ASC_ChangeTrackingWindowsAgent_Arc_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

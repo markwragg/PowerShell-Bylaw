@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Storage account should restrict source and destination targets for specified storage account object replication policies. · Bylaw conversion gallery</title>
+<meta name="description" content="This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restrict Source and Destination Targets for Specified Storage Account Object Replication Policies. storageAccountTargets is an array of objects with Storage Account Name, Source">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
+<h1>Storage account should restrict source and destination targets for specified storage account object replication policies.</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restrict Source and Destination Targets for Specified Storage Account Object Replication Policies. storageAccountTargets is an array of objects with Storage Account Name, Source Storage Account Names, and Destination Storage Account Names.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>StorageRestrictReplicationTargets_Audit.json &middot; 94 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Storage account should restrict source and destination targets for specified storage account object replication policies.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restrict Source and Destination Targets for Specified Storage Account Object Replication Policies. storageAccountTargets is an array of objects with Storage Account Name, Source Storage Account Names, and Destination Storage Account Names. &quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Mission&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Storage account should restrict source and destination targets for specified storage account object replication policies. effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enforce Storage account should restrict source and destination targets for specified storage account object replication policies. effect&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;storageAccountTargets&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;An array of objects specifying governed storage accounts and their approved object replication source/destination pairs. Each element has the shape: { \&quot;saName\&quot;: \&quot;&lt;governed storage account name&gt;\&quot;, \&quot;sourceSAs\&quot;: [\&quot;&lt;approved source storage account name&gt;\&quot;, ...], \&quot;destSAs\&quot;: [\&quot;&lt;approved destination storage account name&gt;\&quot;, ...] }. Example: [{ \&quot;saName\&quot;: \&quot;governedSA1\&quot;, \&quot;sourceSAs\&quot;: [\&quot;srcSA-a\&quot;], \&quot;destSAs\&quot;: [\&quot;dstSA-x\&quot;] }].&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Targeted Storage Accounts&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/objectReplicationPolicies&quot;</span>
+          },
+          {
+            <span class="y">&quot;not&quot;</span>: {
+              <span class="y">&quot;anyOf&quot;</span>: [
+                {
+                  <span class="y">&quot;count&quot;</span>: {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountTargets&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;storageAccountTargets&quot;</span>,
+                    <span class="y">&quot;where&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;fullName&quot;</span>,
+                      <span class="y">&quot;like&quot;</span>: <span class="s">&quot;[concat(current(&#39;storageAccountTargets&#39;).saName,&#39;/*&#39;)]&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+                },
+                {
+                  <span class="y">&quot;count&quot;</span>: {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountTargets&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;storageAccountTargets&quot;</span>,
+                    <span class="y">&quot;where&quot;</span>: {
+                      <span class="y">&quot;allOf&quot;</span>: [
+                        {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;fullName&quot;</span>,
+                          <span class="y">&quot;like&quot;</span>: <span class="s">&quot;[concat(current(&#39;storageAccountTargets&#39;).saName,&#39;/*&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[split(field(&#39;Microsoft.Storage/storageAccounts/objectReplicationPolicies/sourceAccount&#39;),&#39;/&#39;)[8]]&quot;</span>,
+                          <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[array(current(&#39;storageAccountTargets&#39;).sourceSAs)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[split(field(&#39;Microsoft.Storage/storageAccounts/objectReplicationPolicies/destinationAccount&#39;), &#39;/&#39;)[8]]&quot;</span>,
+                          <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[array(current(&#39;storageAccountTargets&#39;).destSAs)]&quot;</span>
+                        }
+                      ]
+                    }
+                  },
+                  <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+                }
+              ]
+            }
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0191f0f3-c1e5-4891-a2b4-908bb77b3c29&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;0191f0f3-c1e5-4891-a2b4-908bb77b3c29&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>0191f0f3-c1e5-4891-a2b4-908bb77b3c29.bylaw.ps1 &middot; 43 lines</span></div><pre><code># Converted from StorageRestrictReplicationTargets_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;0191f0f3-c1e5-4891-a2b4-908bb77b3c29&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Storage account should restrict source and destination targets for specified storage account object replication policies.&#39;</span>
+        Description   = <span class="s">&#39;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restrict Source and Destination Targets for Specified Storage Account Object Replication Policies. storageAccountTargets is an array of objects with Storage Account Name, Source Storage Account Names, and Destination Storage Account Names. &#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Storage account should restrict source and destination targets for specified storage account object replication policies. effect&#39;</span>
+        Description   = <span class="s">&#39;Enforce Storage account should restrict source and destination targets for specified storage account object replication policies. effect&#39;</span>
+    }
+    <span class="k">Parameter</span> StorageAccountTargets @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Targeted Storage Accounts&#39;</span>
+        Description = <span class="s">&#39;An array of objects specifying governed storage accounts and their approved object replication source/destination pairs. Each element has the shape: { &quot;saName&quot;: &quot;&lt;governed storage account name&gt;&quot;, &quot;sourceSAs&quot;: [&quot;&lt;approved source storage account name&gt;&quot;, ...], &quot;destSAs&quot;: [&quot;&lt;approved destination storage account name&gt;&quot;, ...] }. Example: [{ &quot;saName&quot;: &quot;governedSA1&quot;, &quot;sourceSAs&quot;: [&quot;srcSA-a&quot;], &quot;destSAs&quot;: [&quot;dstSA-x&quot;] }].&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts/objectReplicationPolicies&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;fullName, sourceAccount and destinationAccount are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> StorageAccountTargets) <span class="p">-Name</span> storageAccountTargets <span class="p">-Where</span> {
+                    <span class="k">Field</span> fullName | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(current(&#39;&#39;storageAccountTargets&#39;&#39;).saName,&#39;&#39;/*&#39;&#39;)]&#39;</span>)
+                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> StorageAccountTargets) <span class="p">-Name</span> storageAccountTargets <span class="p">-Where</span> {
+                    <span class="k">Field</span> fullName | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(current(&#39;&#39;storageAccountTargets&#39;&#39;).saName,&#39;&#39;/*&#39;&#39;)]&#39;</span>)
+                    <span class="k">Arm</span> <span class="s">&#39;[split(field(&#39;&#39;Microsoft.Storage/storageAccounts/objectReplicationPolicies/sourceAccount&#39;&#39;),&#39;&#39;/&#39;&#39;)[8]]&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Arm</span> <span class="s">&#39;[array(current(&#39;&#39;storageAccountTargets&#39;&#39;).sourceSAs)]&#39;</span>)
+                    <span class="k">Arm</span> <span class="s">&#39;[split(field(&#39;&#39;Microsoft.Storage/storageAccounts/objectReplicationPolicies/destinationAccount&#39;&#39;), &#39;&#39;/&#39;&#39;)[8]]&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Arm</span> <span class="s">&#39;[array(current(&#39;&#39;storageAccountTargets&#39;&#39;).destSAs)]&#39;</span>)
+                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+            }
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Mission/StorageRestrictReplicationTargets_Audit.json">built-in-policies/policyDefinitions/Mission/StorageRestrictReplicationTargets_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

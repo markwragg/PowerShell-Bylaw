@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Linux virtual machine scale sets to run Azure Monitor Agent with cross subscription user-assigned managed identity-based authentication · Bylaw conversion gallery</title>
+<meta name="description" content="Adapted from built-in /providers/Microsoft.Authorization/policyDefinitions/59c3d93f-900b-4827-a8bd-562e7b956e7c with minimal changes to support a cross subscription UAMI. This policy is meant to be assigned at Management Group Level, otherwise you must assign manualy the permissions */read to the Po">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure Community Policy</p>
+<h1>Configure Linux virtual machine scale sets to run Azure Monitor Agent with cross subscription user-assigned managed identity-based authentication</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Adapted from built-in /providers/Microsoft.Authorization/policyDefinitions/59c3d93f-900b-4827-a8bd-562e7b956e7c with minimal changes to support a cross subscription UAMI. This policy is meant to be assigned at Management Group Level, otherwise you must assign manualy the permissions */read to the Policy Managed Idenity on the cross subscription UAMI. Automate the deployment of Azure Monitor Agent extension on your Linux VMSS for collecting telemetry data from the guest OS.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3002: DisplayName is 145 characters; Azure allows at most 128.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 584 lines</span></div><pre><code>{
+    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;8d6bad71-c21b-5e56-b083-b239434aa82e&quot;</span>,
+    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+    <span class="y">&quot;properties&quot;</span>: {
+        <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Linux virtual machine scale sets to run Azure Monitor Agent with cross subscription user-assigned managed identity-based authentication&quot;</span>,
+        <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+        <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Adapted from built-in /providers/Microsoft.Authorization/policyDefinitions/59c3d93f-900b-4827-a8bd-562e7b956e7c with minimal changes to support a cross subscription UAMI. This policy is meant to be assigned at Management Group Level, otherwise you must assign manualy the permissions */read to the Policy Managed Idenity on the cross subscription UAMI. Automate the deployment of Azure Monitor Agent extension on your Linux VMSS for collecting telemetry data from the guest OS.&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+            <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+            <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+        },
+        <span class="y">&quot;parameters&quot;</span>: {
+            <span class="y">&quot;effect&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                <span class="y">&quot;metadata&quot;</span>: {
+                    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+                },
+                <span class="y">&quot;allowedValues&quot;</span>: [
+                    <span class="s">&quot;DeployIfNotExists&quot;</span>,
+                    <span class="s">&quot;Disabled&quot;</span>
+                ],
+                <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+            },
+            <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+                <span class="y">&quot;metadata&quot;</span>: {
+                    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bring Your Own User-Assigned Managed Identity&quot;</span>,
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If set to true, Azure Monitor Agent will use the user-assigned managed identity specified via the &#39;User-Assigned Managed Identity ...&#39; parameters for authentication. Otherwise, Azure Monitor Agent will use the user-assigned managed identity /subscriptions/&lt;subscription-id&gt;/resourceGroups/built-in-identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/built-in-identity-&lt;location&gt; for authentication.&quot;</span>
+                },
+                <span class="y">&quot;allowedValues&quot;</span>: [
+                    <span class="l">false</span>,
+                    <span class="l">true</span>
+                ]
+            },
+            <span class="y">&quot;userAssignedManagedIdentityName&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                <span class="y">&quot;metadata&quot;</span>: {
+                    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Name&quot;</span>,
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;Bring Your Own User-Assigned Managed Identity&#39; is set to true.&quot;</span>
+                },
+                <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+            },
+            <span class="y">&quot;userAssignedManagedIdentityResourceGroup&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                <span class="y">&quot;metadata&quot;</span>: {
+                    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Resource Group&quot;</span>,
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;Bring Your Own User-Assigned Managed Identity&#39; is set to true.&quot;</span>
+                },
+                <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+            },
+            <span class="y">&quot;userAssignedManagedIdentitySubscription&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                <span class="y">&quot;metadata&quot;</span>: {
+                    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Subscription Id&quot;</span>,
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The subscription id of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;Bring Your Own User-Assigned Managed Identity&#39; is set to true.&quot;</span>
+                },
+                <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+            },
+            <span class="y">&quot;scopeToSupportedImages&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+                <span class="y">&quot;metadata&quot;</span>: {
+                    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Scope Policy to Azure Monitor Agent-Supported Operating Systems&quot;</span>,
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If set to true, the policy will apply only to virtual machine scale sets with supported operating systems. Otherwise, the policy will apply to all virtual machine scale set resources in the assignment scope. For supported operating systems, see https://aka.ms/AMAOverview.&quot;</span>
+                },
+                <span class="y">&quot;allowedValues&quot;</span>: [
+                    <span class="l">true</span>,
+                    <span class="l">false</span>
+                ],
+                <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+            },
+            <span class="y">&quot;listOfLinuxImageIdToInclude&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+                <span class="y">&quot;metadata&quot;</span>: {
+                    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Additional Virtual Machine Images&quot;</span>,
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of virtual machine images that have supported Linux OS to add to scope. Example values: &#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoStdImage&#39;&quot;</span>
+                },
+                <span class="y">&quot;defaultValue&quot;</span>: []
+            },
+            <span class="y">&quot;allowedLocations&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+                <span class="y">&quot;metadata&quot;</span>: {
+                    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Virtual Machine Locations&quot;</span>,
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Allowed Virtual Machine Locations&quot;</span>
+                },
+                <span class="y">&quot;defaultValue&quot;</span>: [
+                    <span class="s">&quot;australiacentral&quot;</span>,
+                    <span class="s">&quot;australiaeast&quot;</span>,
+                    <span class="s">&quot;australiasoutheast&quot;</span>,
+                    <span class="s">&quot;brazilsouth&quot;</span>,
+                    <span class="s">&quot;canadacentral&quot;</span>,
+                    <span class="s">&quot;canadaeast&quot;</span>,
+                    <span class="s">&quot;centralindia&quot;</span>,
+                    <span class="s">&quot;centralus&quot;</span>,
+                    <span class="s">&quot;eastasia&quot;</span>,
+                    <span class="s">&quot;eastus2euap&quot;</span>,
+                    <span class="s">&quot;eastus&quot;</span>,
+                    <span class="s">&quot;eastus2&quot;</span>,
+                    <span class="s">&quot;francecentral&quot;</span>,
+                    <span class="s">&quot;germanywestcentral&quot;</span>,
+                    <span class="s">&quot;japaneast&quot;</span>,
+                    <span class="s">&quot;japanwest&quot;</span>,
+                    <span class="s">&quot;jioindiawest&quot;</span>,
+                    <span class="s">&quot;koreacentral&quot;</span>,
+                    <span class="s">&quot;koreasouth&quot;</span>,
+                    <span class="s">&quot;northcentralus&quot;</span>,
+                    <span class="s">&quot;northeurope&quot;</span>,
+                    <span class="s">&quot;norwayeast&quot;</span>,
+                    <span class="s">&quot;southafricanorth&quot;</span>,
+                    <span class="s">&quot;southcentralus&quot;</span>,
+                    <span class="s">&quot;southeastasia&quot;</span>,
+                    <span class="s">&quot;southindia&quot;</span>,
+                    <span class="s">&quot;switzerlandnorth&quot;</span>,
+                    <span class="s">&quot;uaenorth&quot;</span>,
+                    <span class="s">&quot;uksouth&quot;</span>,
+                    <span class="s">&quot;ukwest&quot;</span>,
+                    <span class="s">&quot;westcentralus&quot;</span>,
+                    <span class="s">&quot;westeurope&quot;</span>,
+                    <span class="s">&quot;westindia&quot;</span>,
+                    <span class="s">&quot;westus&quot;</span>,
+                    <span class="s">&quot;westus2&quot;</span>,
+                    <span class="s">&quot;chinaeast&quot;</span>,
+                    <span class="s">&quot;chinaeast2&quot;</span>,
+                    <span class="s">&quot;chinaeast3&quot;</span>,
+                    <span class="s">&quot;chinanorth&quot;</span>,
+                    <span class="s">&quot;chinanorth2&quot;</span>,
+                    <span class="s">&quot;chinanorth3&quot;</span>,
+                    <span class="s">&quot;usgovarizona&quot;</span>,
+                    <span class="s">&quot;usgovtexas&quot;</span>,
+                    <span class="s">&quot;usgovvirginia&quot;</span>,
+                    <span class="s">&quot;usdodeast&quot;</span>,
+                    <span class="s">&quot;usdodcentral&quot;</span>
+                ]
+            }
+        },
+        <span class="y">&quot;policyRule&quot;</span>: {
+            <span class="y">&quot;if&quot;</span>: {
+                <span class="y">&quot;allOf&quot;</span>: [
+                    {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets&quot;</span>
+                    },
+                    {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+                        <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedLocations&#39;)]&quot;</span>
+                    },
+                    {
+                        <span class="y">&quot;anyOf&quot;</span>: [
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;scopeToSupportedImages&#39;)]&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/virtualMachineProfile.storageProfile.osDisk.osType&quot;</span>,
+                                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;Linux*&quot;</span>
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageId&quot;</span>,
+                                <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfLinuxImageIdToInclude&#39;)]&quot;</span>
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;RedHat&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                        <span class="y">&quot;in&quot;</span>: [
+                                            <span class="s">&quot;RHEL&quot;</span>,
+                                            <span class="s">&quot;RHEL-ARM64&quot;</span>,
+                                            <span class="s">&quot;RHEL-BYOS&quot;</span>,
+                                            <span class="s">&quot;RHEL-HA&quot;</span>,
+                                            <span class="s">&quot;RHEL-SAP&quot;</span>,
+                                            <span class="s">&quot;RHEL-SAP-APPS&quot;</span>,
+                                            <span class="s">&quot;RHEL-SAP-HA&quot;</span>
+                                        ]
+                                    },
+                                    {
+                                        <span class="y">&quot;anyOf&quot;</span>: [
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                                            },
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;8*&quot;</span>
+                                            },
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;rhel-lvm7*&quot;</span>
+                                            },
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;rhel-lvm8*&quot;</span>
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SUSE&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;anyOf&quot;</span>: [
+                                            {
+                                                <span class="y">&quot;allOf&quot;</span>: [
+                                                    {
+                                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                                        <span class="y">&quot;in&quot;</span>: [
+                                                            <span class="s">&quot;SLES&quot;</span>,
+                                                            <span class="s">&quot;SLES-HPC&quot;</span>,
+                                                            <span class="s">&quot;SLES-HPC-Priority&quot;</span>,
+                                                            <span class="s">&quot;SLES-SAP&quot;</span>,
+                                                            <span class="s">&quot;SLES-SAP-BYOS&quot;</span>,
+                                                            <span class="s">&quot;SLES-Priority&quot;</span>,
+                                                            <span class="s">&quot;SLES-BYOS&quot;</span>,
+                                                            <span class="s">&quot;SLES-SAPCAL&quot;</span>,
+                                                            <span class="s">&quot;SLES-Standard&quot;</span>
+                                                        ]
+                                                    },
+                                                    {
+                                                        <span class="y">&quot;anyOf&quot;</span>: [
+                                                            {
+                                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;12*&quot;</span>
+                                                            },
+                                                            {
+                                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;15*&quot;</span>
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                <span class="y">&quot;allOf&quot;</span>: [
+                                                    {
+                                                        <span class="y">&quot;anyOf&quot;</span>: [
+                                                            {
+                                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;sles-12*&quot;</span>
+                                                            },
+                                                            {
+                                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;sles-15*&quot;</span>
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                        <span class="y">&quot;in&quot;</span>: [
+                                                            <span class="s">&quot;gen1&quot;</span>,
+                                                            <span class="s">&quot;gen2&quot;</span>
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Canonical&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;anyOf&quot;</span>: [
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;UbuntuServer&quot;</span>
+                                            },
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;0001-com-ubuntu-server-*&quot;</span>
+                                            },
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;0001-com-ubuntu-pro-*&quot;</span>
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                        <span class="y">&quot;in&quot;</span>: [
+                                            <span class="s">&quot;14.04.0-lts&quot;</span>,
+                                            <span class="s">&quot;14.04.1-lts&quot;</span>,
+                                            <span class="s">&quot;14.04.2-lts&quot;</span>,
+                                            <span class="s">&quot;14.04.3-lts&quot;</span>,
+                                            <span class="s">&quot;14.04.4-lts&quot;</span>,
+                                            <span class="s">&quot;14.04.5-lts&quot;</span>,
+                                            <span class="s">&quot;16_04_0-lts-gen2&quot;</span>,
+                                            <span class="s">&quot;16_04-lts-gen2&quot;</span>,
+                                            <span class="s">&quot;16.04-lts&quot;</span>,
+                                            <span class="s">&quot;16.04.0-lts&quot;</span>,
+                                            <span class="s">&quot;18_04-lts-arm64&quot;</span>,
+                                            <span class="s">&quot;18_04-lts-gen2&quot;</span>,
+                                            <span class="s">&quot;18.04-lts&quot;</span>,
+                                            <span class="s">&quot;20_04-lts-arm64&quot;</span>,
+                                            <span class="s">&quot;20_04-lts-gen2&quot;</span>,
+                                            <span class="s">&quot;20_04-lts&quot;</span>,
+                                            <span class="s">&quot;22_04-lts-gen2&quot;</span>,
+                                            <span class="s">&quot;22_04-lts&quot;</span>,
+                                            <span class="s">&quot;pro-16_04-lts-gen2&quot;</span>,
+                                            <span class="s">&quot;pro-16_04-lts&quot;</span>,
+                                            <span class="s">&quot;pro-18_04-lts-gen2&quot;</span>,
+                                            <span class="s">&quot;pro-18_04-lts&quot;</span>,
+                                            <span class="s">&quot;pro-20_04-lts-gen2&quot;</span>,
+                                            <span class="s">&quot;pro-20_04-lts&quot;</span>,
+                                            <span class="s">&quot;pro-22_04-lts-gen2&quot;</span>,
+                                            <span class="s">&quot;pro-22_04-lts&quot;</span>
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Oracle&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Oracle-Linux&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;anyOf&quot;</span>: [
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                                            },
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;8*&quot;</span>
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;OpenLogic&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                        <span class="y">&quot;in&quot;</span>: [
+                                            <span class="s">&quot;CentOS&quot;</span>,
+                                            <span class="s">&quot;Centos-LVM&quot;</span>,
+                                            <span class="s">&quot;CentOS-SRIOV&quot;</span>
+                                        ]
+                                    },
+                                    {
+                                        <span class="y">&quot;anyOf&quot;</span>: [
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;6*&quot;</span>
+                                            },
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                                            },
+                                            {
+                                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;8*&quot;</span>
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;cloudera&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;cloudera-centos-os&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;7*&quot;</span>
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;almalinux&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;almalinux&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;8*&quot;</span>
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ctrliqinc1648673227698&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;rocky-8*&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;rocky-8*&quot;</span>
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;credativ&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                        <span class="y">&quot;in&quot;</span>: [
+                                            <span class="s">&quot;Debian&quot;</span>
+                                        ]
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;9&quot;</span>
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Debian&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                        <span class="y">&quot;in&quot;</span>: [
+                                            <span class="s">&quot;debian-10&quot;</span>,
+                                            <span class="s">&quot;debian-11&quot;</span>
+                                        ]
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                        <span class="y">&quot;in&quot;</span>: [
+                                            <span class="s">&quot;10&quot;</span>,
+                                            <span class="s">&quot;10-gen2&quot;</span>,
+                                            <span class="s">&quot;11&quot;</span>,
+                                            <span class="s">&quot;11-gen2&quot;</span>
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;microsoftcblmariner&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;cbl-mariner&quot;</span>
+                                    },
+                                    {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSku&quot;</span>,
+                                        <span class="y">&quot;in&quot;</span>: [
+                                            <span class="s">&quot;1-gen2&quot;</span>,
+                                            <span class="s">&quot;cbl-mariner-1&quot;</span>,
+                                            <span class="s">&quot;cbl-mariner-2&quot;</span>,
+                                            <span class="s">&quot;cbl-mariner-2-arm64&quot;</span>,
+                                            <span class="s">&quot;cbl-mariner-2-gen2&quot;</span>
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            <span class="y">&quot;then&quot;</span>: {
+                <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+                <span class="y">&quot;details&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions&quot;</span>,
+                    <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+                        <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c&quot;</span>
+                    ],
+                    <span class="y">&quot;existenceCondition&quot;</span>: {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                            {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions/type&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AzureMonitorLinuxAgent&quot;</span>
+                            },
+                            {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions/publisher&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Azure.Monitor&quot;</span>
+                            },
+                            {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions/provisioningState&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Succeeded&quot;</span>
+                            }
+                        ]
+                    },
+                    <span class="y">&quot;deployment&quot;</span>: {
+                        <span class="y">&quot;properties&quot;</span>: {
+                            <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+                            <span class="y">&quot;template&quot;</span>: {
+                                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                                <span class="y">&quot;parameters&quot;</span>: {
+                                    <span class="y">&quot;vmName&quot;</span>: {
+                                        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                                    },
+                                    <span class="y">&quot;location&quot;</span>: {
+                                        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                                    },
+                                    <span class="y">&quot;userAssignedManagedIdentity&quot;</span>: {
+                                        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                                    }
+                                },
+                                <span class="y">&quot;variables&quot;</span>: {
+                                    <span class="y">&quot;extensionName&quot;</span>: <span class="s">&quot;AzureMonitorLinuxAgent&quot;</span>,
+                                    <span class="y">&quot;extensionPublisher&quot;</span>: <span class="s">&quot;Microsoft.Azure.Monitor&quot;</span>,
+                                    <span class="y">&quot;extensionTypeHandlerVersion&quot;</span>: <span class="s">&quot;1.29&quot;</span>,
+                                    <span class="y">&quot;extensionType&quot;</span>: <span class="s">&quot;AzureMonitorLinuxAgent&quot;</span>
+                                },
+                                <span class="y">&quot;resources&quot;</span>: [
+                                    {
+                                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/&#39;, variables(&#39;extensionName&#39;))]&quot;</span>,
+                                        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions&quot;</span>,
+                                        <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                                        <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-07-01&quot;</span>,
+                                        <span class="y">&quot;properties&quot;</span>: {
+                                            <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;[variables(&#39;extensionPublisher&#39;)]&quot;</span>,
+                                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;extensionType&#39;)]&quot;</span>,
+                                            <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="l">true</span>,
+                                            <span class="y">&quot;typeHandlerVersion&quot;</span>: <span class="s">&quot;[variables(&#39;extensionTypeHandlerVersion&#39;)]&quot;</span>,
+                                            <span class="y">&quot;enableAutomaticUpgrade&quot;</span>: <span class="l">true</span>,
+                                            <span class="y">&quot;settings&quot;</span>: {
+                                                <span class="y">&quot;authentication&quot;</span>: {
+                                                    <span class="y">&quot;managedIdentity&quot;</span>: {
+                                                        <span class="y">&quot;identifier-name&quot;</span>: <span class="s">&quot;mi_res_id&quot;</span>,
+                                                        <span class="y">&quot;identifier-value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentity&#39;)]&quot;</span>
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                ]
+                            },
+                            <span class="y">&quot;parameters&quot;</span>: {
+                                <span class="y">&quot;vmName&quot;</span>: {
+                                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                                },
+                                <span class="y">&quot;location&quot;</span>: {
+                                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                                },
+                                <span class="y">&quot;userAssignedManagedIdentity&quot;</span>: {
+                                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;), concat(&#39;/subscriptions/&#39;, parameters(&#39;userAssignedManagedIdentitySubscription&#39;), &#39;/resourceGroups/&#39;, parameters(&#39;userAssignedManagedIdentityResourceGroup&#39;), &#39;/providers/Microsoft.ManagedIdentity/userAssignedIdentities/&#39;, parameters(&#39;userAssignedManagedIdentityName&#39;)), concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/built-in-identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/built-in-identity-&#39;, field(&#39;location&#39;)))]&quot;</span>
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Monitoring/configure-ama-on-linux-vmss-with-cross-subscription-uami/azurepolicy.json">policyDefinitions/Monitoring/configure-ama-on-linux-vmss-with-cross-subscription-uami/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

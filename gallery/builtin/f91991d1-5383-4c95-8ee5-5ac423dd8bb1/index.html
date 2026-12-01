@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure SQL Virtual Machines to automatically install Azure Monitor Agent · Bylaw conversion gallery</title>
+<meta name="description" content="Automate the deployment of Azure Monitor Agent extension on your Windows SQL Virtual Machines. Learn more: https://aka.ms/AMAOverview.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure SQL Virtual Machines to automatically install Azure Monitor Agent</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.6.0</span></p>
+<div class="description"><p>Automate the deployment of Azure Monitor Agent extension on your Windows SQL Virtual Machines. Learn more: https://aka.ms/AMAOverview.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>MDC_DfSQL_DeployWindowsAMA_VM.json &middot; 176 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure SQL Virtual Machines to automatically install Azure Monitor Agent&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Automate the deployment of Azure Monitor Agent extension on your Windows SQL Virtual Machines. Learn more: https://aka.ms/AMAOverview.&quot;</span>,
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.6.0&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.6.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bring Your Own User-Assigned Identity&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable this to use your pre-created user-assigned managed identity. The pre-created identity MUST exist otherwise the policy deployment will fail. If enabled, ensure that the user-assigned managed identity resource ID parameter matches the pre-created user-assigned managed identity resource ID. If not enabled, the policy will create per subscription, per resource user-assigned managed identities in a new resource group named &#39;Built-In-Identity-RG&#39;.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;userAssignedIdentityResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Resource ID&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource ID of the pre-created user-assigned managed identity. This parameter is only used when the Centralized User-Assigned Managed Identity parameter is true.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.SqlVirtualMachine/SqlVirtualMachines&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c&quot;</span>
+          ],
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(last(split(field(&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;), &#39;/&#39;)), &#39;/?&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SqlIaaSAgentLinux&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/publisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.SqlServer.Management&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AzureMonitorWindowsAgent&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/publisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Azure.Monitor&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/provisioningState&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;Succeeded&quot;</span>,
+                      <span class="s">&quot;Provisioning succeeded&quot;</span>
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[last(split(field(&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;), &#39;/&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;userAssignedManagedIdentity&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;), parameters(&#39;userAssignedIdentityResourceId&#39;), concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/built-in-identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/built-in-identity-&#39;, field(&#39;location&#39;)))]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;userAssignedManagedIdentity&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;extensionName&quot;</span>: <span class="s">&quot;AzureMonitorWindowsAgent&quot;</span>,
+                  <span class="y">&quot;extensionPublisher&quot;</span>: <span class="s">&quot;Microsoft.Azure.Monitor&quot;</span>,
+                  <span class="y">&quot;extensionType&quot;</span>: <span class="s">&quot;AzureMonitorWindowsAgent&quot;</span>,
+                  <span class="y">&quot;extensionTypeHandlerVersion&quot;</span>: <span class="s">&quot;1.2&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/&#39;, variables(&#39;extensionName&#39;))]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;tags&quot;</span>: {
+                      <span class="y">&quot;createdBy&quot;</span>: <span class="s">&quot;MicrosoftDefenderForSQL&quot;</span>
+                    },
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2023-03-01&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;[variables(&#39;extensionPublisher&#39;)]&quot;</span>,
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;extensionType&#39;)]&quot;</span>,
+                      <span class="y">&quot;typeHandlerVersion&quot;</span>: <span class="s">&quot;[variables(&#39;extensionTypeHandlerVersion&#39;)]&quot;</span>,
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="l">true</span>,
+                      <span class="y">&quot;enableAutomaticUpgrade&quot;</span>: <span class="l">true</span>,
+                      <span class="y">&quot;settings&quot;</span>: {
+                        <span class="y">&quot;authentication&quot;</span>: {
+                          <span class="y">&quot;managedIdentity&quot;</span>: {
+                            <span class="y">&quot;identifier-name&quot;</span>: <span class="s">&quot;mi_res_id&quot;</span>,
+                            <span class="y">&quot;identifier-value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentity&#39;)]&quot;</span>
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.6.0&quot;</span>,
+      <span class="s">&quot;1.5.0&quot;</span>,
+      <span class="s">&quot;1.4.0&quot;</span>,
+      <span class="s">&quot;1.3.0&quot;</span>,
+      <span class="s">&quot;1.2.2&quot;</span>,
+      <span class="s">&quot;1.2.1-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f91991d1-5383-4c95-8ee5-5ac423dd8bb1&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f91991d1-5383-4c95-8ee5-5ac423dd8bb1&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f91991d1-5383-4c95-8ee5-5ac423dd8bb1.bylaw.ps1 &middot; 54 lines</span></div><pre><code># Converted from MDC_DfSQL_DeployWindowsAMA_VM.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;f91991d1-5383-4c95-8ee5-5ac423dd8bb1&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure SQL Virtual Machines to automatically install Azure Monitor Agent&#39;</span>
+        Description   = <span class="s">&#39;Automate the deployment of Azure Monitor Agent extension on your Windows SQL Virtual Machines. Learn more: https://aka.ms/AMAOverview.&#39;</span>
+        Version       = <span class="s">&#39;1.6.0&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.6.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> BringYourOwnUserAssignedManagedIdentity @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Bring Your Own User-Assigned Identity&#39;</span>
+        Description   = <span class="s">&#39;Enable this to use your pre-created user-assigned managed identity. The pre-created identity MUST exist otherwise the policy deployment will fail. If enabled, ensure that the user-assigned managed identity resource ID parameter matches the pre-created user-assigned managed identity resource ID. If not enabled, the policy will create per subscription, per resource user-assigned managed identities in a new resource group named &#39;&#39;Built-In-Identity-RG&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAssignedIdentityResourceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Resource ID&#39;</span>
+        Description = <span class="s">&#39;The resource ID of the pre-created user-assigned managed identity. This parameter is only used when the Centralized User-Assigned Managed Identity parameter is true.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Virtual Machine Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(last(split(field(&#39;&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;&#39;), &#39;&#39;/&#39;&#39;)), &#39;&#39;/?&#39;&#39;)]&#39;</span>) <span class="p">-EvaluationDelay</span> AfterProvisioning <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;type, publisher and provisioningState are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;SqlIaaSAgentLinux&#39;</span>
+                    <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.SqlServer.Management&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AzureMonitorWindowsAgent&#39;</span>
+                    <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Azure.Monitor&#39;</span>
+                    <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Succeeded&#39;</span>, <span class="s">&#39;Provisioning succeeded&#39;</span>)
+                }
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/f91991d1-5383-4c95-8ee5-5ac423dd8bb1.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName                      = (<span class="k">Arm</span> <span class="s">&#39;[last(split(field(&#39;&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;&#39;), &#39;&#39;/&#39;&#39;))]&#39;</span>)
+                location                    = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                userAssignedManagedIdentity = (<span class="k">Arm</span> <span class="s">&#39;[if(parameters(&#39;&#39;bringYourOwnUserAssignedManagedIdentity&#39;&#39;), parameters(&#39;&#39;userAssignedIdentityResourceId&#39;&#39;), concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/built-in-identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/built-in-identity-&#39;&#39;, field(&#39;&#39;location&#39;&#39;)))]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/f91991d1-5383-4c95-8ee5-5ac423dd8bb1.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/MDC_DfSQL_DeployWindowsAMA_VM.json">built-in-policies/policyDefinitions/Security Center/MDC_DfSQL_DeployWindowsAMA_VM.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

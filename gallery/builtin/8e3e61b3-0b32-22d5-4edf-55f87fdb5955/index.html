@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Log Analytics workspace and automation account to centralize logs and monitoring · Bylaw conversion gallery</title>
+<meta name="description" content="Deploy resource group containing Log Analytics workspace and linked automation account to centralize logs and monitoring. The automation account is aprerequisite for solutions like Updates and Change Tracking.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure Log Analytics workspace and automation account to centralize logs and monitoring</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 2.0.0</span></p>
+<div class="description"><p>Deploy resource group containing Log Analytics workspace and linked automation account to centralize logs and monitoring. The automation account is aprerequisite for solutions like Updates and Change Tracking.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>LogAnalyticsWorkspaces_DefaultWorkspace_DINE.json &middot; 242 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Log Analytics workspace and automation account to centralize logs and monitoring&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy resource group containing Log Analytics workspace and linked automation account to centralize logs and monitoring. The automation account is aprerequisite for solutions like Updates and Change Tracking.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;rgName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;rgName&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Provide name for resource group&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;CentralRG&quot;</span>
+      },
+      <span class="y">&quot;workspaceName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;workspaceName&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Provide name for log analytics workspace&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;CentralWorkspace&quot;</span>
+      },
+      <span class="y">&quot;workspaceRegion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;workspaceRegion&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enter Azure region for Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      },
+      <span class="y">&quot;sku&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;sku&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select pricing tier. Legacy tiers (Free, Standalone, PerNode, Standard or Premium) are not available to all customers&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;pergb2018&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>,
+          <span class="s">&quot;Standalone&quot;</span>,
+          <span class="s">&quot;PerNode&quot;</span>,
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Premium&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;pergb2018&quot;</span>
+      },
+      <span class="y">&quot;dataRetention&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;dataRetention&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enter the retention period in workspace, can be between 7 to 730 days. Billing is per 30 days at the minimum even when retention is shorter&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;30&quot;</span>
+      },
+      <span class="y">&quot;automationAccountName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;automationAccountName&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Provide name for automation account&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;CentralAutomationAccount&quot;</span>
+      },
+      <span class="y">&quot;automationRegion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;automationRegion&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select Azure region for automation account&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select DeployIfNotExists to deploy central Log Analytics workspace, Audit or Disable to disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceName&#39;)]&quot;</span>,
+          <span class="y">&quot;ResourceGroupName&quot;</span>: <span class="s">&quot;[parameters(&#39;rgName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;resourcegroup&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;Subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;West Central US&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;rgName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;rgName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;workspaceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;workspaceRegion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;dataRetention&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataRetention&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;sku&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;sku&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;automationAccountName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;automationAccountName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;automationRegion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;automationRegion&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;rgName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;workspaceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;workspaceRegion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;dataRetention&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;sku&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;automationAccountName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;automationRegion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;rgName&#39;)]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {}
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;log-analytics&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;rgName&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups/&#39;, parameters(&#39;rgName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiversion&quot;</span>: <span class="s">&quot;2015-10-31&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;AutomationRegion&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;AutomationAccountName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Automation/automationAccounts&quot;</span>,
+                            <span class="y">&quot;comments&quot;</span>: <span class="s">&quot;Automation account for Log Analytics workapce&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;sku&quot;</span>: {
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;OMS&quot;</span>
+                              }
+                            }
+                          },
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-08-01&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;sku&quot;</span>: {
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;sku&#39;)]&quot;</span>
+                              },
+                              <span class="y">&quot;retentionInDays&quot;</span>: <span class="s">&quot;[parameters(&#39;dataRetention&#39;)]&quot;</span>,
+                              <span class="y">&quot;enableLogAccessUsingOnlyResourcePermissions&quot;</span>: <span class="l">true</span>
+                            },
+                            <span class="y">&quot;resources&quot;</span>: [
+                              {
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Automation&quot;</span>,
+                                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;linkedServices&quot;</span>,
+                                <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-08-01&quot;</span>,
+                                <span class="y">&quot;properties&quot;</span>: {
+                                  <span class="y">&quot;resourceId&quot;</span>: <span class="s">&quot;[concat(subscription().id, &#39;/resourceGroups/&#39;, parameters(&#39;rgName&#39;), &#39;/providers/Microsoft.Automation/automationAccounts/&#39;, parameters(&#39;AutomationAccountName&#39;))]&quot;</span>
+                                },
+                                <span class="y">&quot;dependsOn&quot;</span>: [
+                                  <span class="s">&quot;[parameters(&#39;workspaceName&#39;)]&quot;</span>,
+                                  <span class="s">&quot;[parameters(&#39;AutomationAccountName&#39;)]&quot;</span>
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        <span class="y">&quot;outputs&quot;</span>: {}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8e3e61b3-0b32-22d5-4edf-55f87fdb5955&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;8e3e61b3-0b32-22d5-4edf-55f87fdb5955&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>8e3e61b3-0b32-22d5-4edf-55f87fdb5955.bylaw.ps1 &middot; 71 lines</span></div><pre><code># Converted from LogAnalyticsWorkspaces_DefaultWorkspace_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;8e3e61b3-0b32-22d5-4edf-55f87fdb5955&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure Log Analytics workspace and automation account to centralize logs and monitoring&#39;</span>
+        Description   = <span class="s">&#39;Deploy resource group containing Log Analytics workspace and linked automation account to centralize logs and monitoring. The automation account is aprerequisite for solutions like Updates and Change Tracking.&#39;</span>
+        Version       = <span class="s">&#39;2.0.0&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.0.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> RgName @{
+        Default     = <span class="s">&#39;CentralRG&#39;</span>
+        DisplayName = <span class="s">&#39;rgName&#39;</span>
+        Description = <span class="s">&#39;Provide name for resource group&#39;</span>
+    }
+    <span class="k">Parameter</span> WorkspaceName @{
+        Default     = <span class="s">&#39;CentralWorkspace&#39;</span>
+        DisplayName = <span class="s">&#39;workspaceName&#39;</span>
+        Description = <span class="s">&#39;Provide name for log analytics workspace&#39;</span>
+    }
+    <span class="k">Parameter</span> WorkspaceRegion @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;workspaceRegion&#39;</span>
+        Description = <span class="s">&#39;Enter Azure region for Log Analytics workspace&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> Sku @{
+        AllowedValues = @(<span class="s">&#39;pergb2018&#39;</span>, <span class="s">&#39;Free&#39;</span>, <span class="s">&#39;Standalone&#39;</span>, <span class="s">&#39;PerNode&#39;</span>, <span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Premium&#39;</span>)
+        Default       = <span class="s">&#39;pergb2018&#39;</span>
+        DisplayName   = <span class="s">&#39;sku&#39;</span>
+        Description   = <span class="s">&#39;Select pricing tier. Legacy tiers (Free, Standalone, PerNode, Standard or Premium) are not available to all customers&#39;</span>
+    }
+    <span class="k">Parameter</span> DataRetention @{
+        Default     = <span class="s">&#39;30&#39;</span>
+        DisplayName = <span class="s">&#39;dataRetention&#39;</span>
+        Description = <span class="s">&#39;Enter the retention period in workspace, can be between 7 to 730 days. Billing is per 30 days at the minimum even when retention is shorter&#39;</span>
+    }
+    <span class="k">Parameter</span> AutomationAccountName @{
+        Default     = <span class="s">&#39;CentralAutomationAccount&#39;</span>
+        DisplayName = <span class="s">&#39;automationAccountName&#39;</span>
+        Description = <span class="s">&#39;Provide name for automation account&#39;</span>
+    }
+    <span class="k">Parameter</span> AutomationRegion @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;automationRegion&#39;</span>
+        Description = <span class="s">&#39;Select Azure region for automation account&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Select DeployIfNotExists to deploy central Log Analytics workspace, Audit or Disable to disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.OperationalInsights/workspaces&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> WorkspaceName) <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> RgName) <span class="p">-ExistenceScope</span> ResourceGroup <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/8e3e61b3-0b32-22d5-4edf-55f87fdb5955.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;West Central US&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                rgName                = (<span class="k">Param</span> RgName)
+                workspaceName         = (<span class="k">Param</span> WorkspaceName)
+                workspaceRegion       = (<span class="k">Param</span> WorkspaceRegion)
+                dataRetention         = (<span class="k">Param</span> DataRetention)
+                sku                   = (<span class="k">Param</span> Sku)
+                automationAccountName = (<span class="k">Param</span> AutomationAccountName)
+                automationRegion      = (<span class="k">Param</span> AutomationRegion)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/8e3e61b3-0b32-22d5-4edf-55f87fdb5955.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Monitoring/LogAnalyticsWorkspaces_DefaultWorkspace_DINE.json">built-in-policies/policyDefinitions/Monitoring/LogAnalyticsWorkspaces_DefaultWorkspace_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

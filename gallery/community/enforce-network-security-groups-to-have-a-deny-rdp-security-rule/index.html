@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Enforce network security groups to have a DENY RDP security rule. · Bylaw conversion gallery</title>
+<meta name="description" content="Enforce network security groups to have a DENY RDP security rule.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
+<h1>Enforce network security groups to have a DENY RDP security rule.</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Enforce network security groups to have a DENY RDP security rule.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 109 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;712e27b2-aff0-4b43-9a34-301afc5638f8&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enforce network security groups to have a DENY RDP security rule.&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enforce network security groups to have a DENY RDP security rule.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Network&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;priority&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;priority&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Priority for the deny RDP security rule (Example 100).&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Network/networkSecurityGroups&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/networkSecurityGroups/securityRules&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allof&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/networkSecurityGroups/securityRules/access&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/networkSecurityGroups/securityRules/direction&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Inbound&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;3389&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;nsgName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;priority&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;priority&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;nsgName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;priority&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;nsgName&#39;),&#39;/Port_3389_Deny&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/networkSecurityGroups/securityRules&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-11-01&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deny RDP&quot;</span>,
+                      <span class="y">&quot;protocol&quot;</span>: <span class="s">&quot;*&quot;</span>,
+                      <span class="y">&quot;sourcePortRange&quot;</span>: <span class="s">&quot;*&quot;</span>,
+                      <span class="y">&quot;destinationPortRange&quot;</span>: <span class="s">&quot;3389&quot;</span>,
+                      <span class="y">&quot;sourceAddressPrefix&quot;</span>: <span class="s">&quot;*&quot;</span>,
+                      <span class="y">&quot;destinationAddressPrefix&quot;</span>: <span class="s">&quot;*&quot;</span>,
+                      <span class="y">&quot;access&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+                      <span class="y">&quot;priority&quot;</span>: <span class="s">&quot;[parameters(&#39;priority&#39;)]&quot;</span>,
+                      <span class="y">&quot;direction&quot;</span>: <span class="s">&quot;Inbound&quot;</span>
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>712e27b2-aff0-4b43-9a34-301afc5638f8.bylaw.ps1 &middot; 37 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;712e27b2-aff0-4b43-9a34-301afc5638f8&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Enforce network security groups to have a DENY RDP security rule.&#39;</span>
+        Description = <span class="s">&#39;Enforce network security groups to have a DENY RDP security rule.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Network&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Priority @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        DisplayName = <span class="s">&#39;priority&#39;</span>
+        Description = <span class="s">&#39;Priority for the deny RDP security rule (Example 100).&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Network Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;access is Deny, direction is Inbound and destinationPortRange is 3389&#39;</span> {
+            <span class="k">Field</span> access | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Deny&#39;</span>
+            <span class="k">Field</span> direction | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Inbound&#39;</span>
+            <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;3389&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/712e27b2-aff0-4b43-9a34-301afc5638f8.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                nsgName  = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                priority = (<span class="k">Param</span> Priority)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/712e27b2-aff0-4b43-9a34-301afc5638f8.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Network/enforce-network-security-groups-to-have-a-deny-rdp-security-rule/azurepolicy.json">policyDefinitions/Network/enforce-network-security-groups-to-have-a-deny-rdp-security-rule/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

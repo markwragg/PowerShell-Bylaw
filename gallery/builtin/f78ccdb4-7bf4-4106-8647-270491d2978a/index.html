@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Data Factory linked services should use system-assigned managed identity authentication when it is supported · Bylaw conversion gallery</title>
+<meta name="description" content="Using system-assigned managed identity when communicating with data stores via linked services avoids the use of less secured credentials such as passwords or connection strings.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/data-factory/">Data Factory</a> &rsaquo; Azure built-in policies</p>
+<h1>Azure Data Factory linked services should use system-assigned managed identity authentication when it is supported</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 2.1.0</span></p>
+<div class="description"><p>Using system-assigned managed identity when communicating with data stores via linked services avoids the use of less secured credentials such as passwords or connection strings.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>LinkedService_All_Auth_Audit_except_MSI.json &middot; 100 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Data Factory linked services should use system-assigned managed identity authentication when it is supported&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Using system-assigned managed identity when communicating with data stores via linked services avoids the use of less secured credentials such as passwords or connection strings.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Data Factory&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/type&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: [
+              <span class="s">&quot;AzureSqlDatabase&quot;</span>,
+              <span class="s">&quot;AzureSqlMI&quot;</span>,
+              <span class="s">&quot;AzureSqlDW&quot;</span>,
+              <span class="s">&quot;AzureBlobFS&quot;</span>,
+              <span class="s">&quot;AdlsGen2CosmosStructuredStream&quot;</span>,
+              <span class="s">&quot;AzureDataLakeStore&quot;</span>,
+              <span class="s">&quot;AzureDataLakeStoreCosmosStructuredStream&quot;</span>,
+              <span class="s">&quot;AzureBlobStorage&quot;</span>,
+              <span class="s">&quot;AzureDatabricks&quot;</span>
+            ]
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.connectionString&quot;</span>,
+                <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;User ID=&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.connectionString&quot;</span>,
+                <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;AccountKey=&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureSqlDW.typeProperties.servicePrincipalKey&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureStorage.typeProperties.accountKey&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureStorage.typeProperties.sasUri&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/Hubspot.typeProperties.accessToken&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.encryptedCredential&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureBlobStorage.typeProperties.credential.type&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureBlobFS.typeProperties.servicePrincipalCredential&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.1.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f78ccdb4-7bf4-4106-8647-270491d2978a&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f78ccdb4-7bf4-4106-8647-270491d2978a&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f78ccdb4-7bf4-4106-8647-270491d2978a.bylaw.ps1 &middot; 64 lines</span></div><pre><code># Converted from LinkedService_All_Auth_Audit_except_MSI.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;f78ccdb4-7bf4-4106-8647-270491d2978a&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Azure Data Factory linked services should use system-assigned managed identity authentication when it is supported&#39;</span>
+        Description   = <span class="s">&#39;Using system-assigned managed identity when communicating with data stores via linked services avoids the use of less secured credentials such as passwords or connection strings.&#39;</span>
+        Version       = <span class="s">&#39;2.1.0&#39;</span>
+        Category      = <span class="s">&#39;Data Factory&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.1.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DataFactory/factories/linkedservices&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.DataFactory/factories/linkedservices/type&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;AzureSqlDatabase&#39;</span>, <span class="s">&#39;AzureSqlMI&#39;</span>, <span class="s">&#39;AzureSqlDW&#39;</span>, <span class="s">&#39;AzureBlobFS&#39;</span>, <span class="s">&#39;AdlsGen2CosmosStructuredStream&#39;</span>, <span class="s">&#39;AzureDataLakeStore&#39;</span>, <span class="s">&#39;AzureDataLakeStoreCosmosStructuredStream&#39;</span>, <span class="s">&#39;AzureBlobStorage&#39;</span>, <span class="s">&#39;AzureDatabricks&#39;</span>)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;typeProperties.connectionString does not contain User ID=&#39;</span> {
+            <span class="k">Field</span> typeProperties.connectionString | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;User ID=&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;typeProperties.connectionString does not contain AccountKey=&#39;</span> {
+            <span class="k">Field</span> typeProperties.connectionString | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;AccountKey=&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureSqlDW.typeProperties.servicePrincipalKey does not exist&#39;</span> {
+            <span class="k">Field</span> AzureSqlDW.typeProperties.servicePrincipalKey | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureStorage.typeProperties.accountKey does not exist&#39;</span> {
+            <span class="k">Field</span> AzureStorage.typeProperties.accountKey | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureStorage.typeProperties.sasUri does not exist&#39;</span> {
+            <span class="k">Field</span> AzureStorage.typeProperties.sasUri | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Hubspot.typeProperties.accessToken does not exist&#39;</span> {
+            <span class="k">Field</span> Hubspot.typeProperties.accessToken | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;typeProperties.encryptedCredential does not exist&#39;</span> {
+            <span class="k">Field</span> typeProperties.encryptedCredential | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureBlobStorage.typeProperties.credential.type does not exist&#39;</span> {
+            <span class="k">Field</span> AzureBlobStorage.typeProperties.credential.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureBlobFS.typeProperties.servicePrincipalCredential does not exist&#39;</span> {
+            <span class="k">Field</span> AzureBlobFS.typeProperties.servicePrincipalCredential | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Data%20Factory/LinkedService_All_Auth_Audit_except_MSI.json">built-in-policies/policyDefinitions/Data Factory/LinkedService_All_Auth_Audit_except_MSI.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

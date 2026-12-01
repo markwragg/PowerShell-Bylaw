@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Certificates should be issued by one of the specified non-integrated certificate authorities · Bylaw conversion gallery</title>
+<meta name="description" content="Manage your organizational compliance requirements by specifying custom or internal certificate authorities that can issue certificates in your key vault.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/key-vault/">Key Vault</a> &rsaquo; Azure built-in policies</p>
+<h1>Certificates should be issued by one of the specified non-integrated certificate authorities</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Microsoft.KeyVault.Data</span> <span class="badge">Version 1.0.1</span></p>
+<div class="description"><p>Manage your organizational compliance requirements by specifying custom or internal certificate authorities that can issue certificates in your key vault.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6002">BYL6002</a> Its mode, Microsoft.KeyVault.Data, is a resource provider mode, which language version 1.0 doesn&#39;t support.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Certificates_Issuers_AllowedCustomCAs.json &middot; 65 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Certificates should be issued by one of the specified non-integrated certificate authorities&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Microsoft.KeyVault.Data&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Manage your organizational compliance requirements by specifying custom or internal certificate authorities that can issue certificates in your key vault.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Key Vault&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;caCommonNames&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;The common names of the certificate authorities which are allowed&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The common names (CN) of the Certificate Authority (CA) provider which are allowed. For example, if certificate create with Certificate Authority CN = Contoso, OU = .., DC  and parameter caCommonNames is set as  [&#39;Contoso&#39;, &#39;AnotherCA&#39;] then the certificate create will be allowed because the certificate authority contains Contoso which is one of the parameter values&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;&#39;Audit&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;Deny&#39; blocks the resource creation. &#39;Disable&#39; turns off the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.KeyVault.Data/vaults/certificates&quot;</span>
+          },
+          {
+            <span class="y">&quot;count&quot;</span>: {
+              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;caCommonNames&#39;)]&quot;</span>,
+              <span class="y">&quot;name&quot;</span>: <span class="s">&quot;caCommonName&quot;</span>,
+              <span class="y">&quot;where&quot;</span>: {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KeyVault.Data/vaults/certificates/issuer.commonName&quot;</span>,
+                <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;[current(&#39;caCommonName&#39;)]&quot;</span>
+              }
+            },
+            <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.1&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d3e82b87-6673-410b-8501-1896b688b9a3&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;d3e82b87-6673-410b-8501-1896b688b9a3&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Key%20Vault/Certificates_Issuers_AllowedCustomCAs.json">built-in-policies/policyDefinitions/Key Vault/Certificates_Issuers_AllowedCustomCAs.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure periodic checking for missing system updates on azure virtual machines and Arc-enabled virtual machines · Bylaw conversion gallery</title>
+<meta name="description" content="Configure auto-assessment (every 24 hours) for OS updates. You can control the scope of assignment according to machine subscription, resource group, location or tag. Learn more about this for Windows: https://aka.ms/computevm-windowspatchassessmentmode, for Linux: https://aka.ms/computevm-linuxpatc">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>Configure periodic checking for missing system updates on azure virtual machines and Arc-enabled virtual machines</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Configure auto-assessment (every 24 hours) for OS updates. You can control the scope of assignment according to machine subscription, resource group, location or tag. Learn more about this for Windows: https://aka.ms/computevm-windowspatchassessmentmode, for Linux: https://aka.ms/computevm-linuxpatchassessmentmode.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-AUM-CheckUpdates.alz_policy_set_definition.json &middot; 154 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Deploy-AUM-CheckUpdates&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure auto-assessment (every 24 hours) for OS updates. You can control the scope of assignment according to machine subscription, resource group, location or tag. Learn more about this for Windows: https://aka.ms/computevm-windowspatchassessmentmode, for Linux: https://aka.ms/computevm-linuxpatchassessmentmode.&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure periodic checking for missing system updates on azure virtual machines and Arc-enabled virtual machines&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;assessmentMode&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;ImageDefault&quot;</span>,
+          <span class="s">&quot;AutomaticByPlatform&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AutomaticByPlatform&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Assessment mode for the machines.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Assessment mode&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;locations&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: [],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of locations from which machines need to be targeted.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Machines locations&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+      },
+      <span class="y">&quot;tagOperator&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;All&quot;</span>,
+          <span class="s">&quot;Any&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Any&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Matching condition for resource tags&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Tag operator&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;tagValues&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: {},
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of tags that need to matched for getting target machines.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Tags on machines&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;assessmentMode&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;assessmentMode&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;locations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;locations&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;osType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Windows&quot;</span>
+          },
+          <span class="y">&quot;tagOperator&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagOperator&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;tagValues&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagValues&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/59efceea-0c96-497e-a4a1-4eb2290dac15&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;azureUpdateManagerVmCheckUpdateWindows&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;assessmentMode&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;assessmentMode&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;locations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;locations&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;osType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Linux&quot;</span>
+          },
+          <span class="y">&quot;tagOperator&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagOperator&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;tagValues&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagValues&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/59efceea-0c96-497e-a4a1-4eb2290dac15&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;azureUpdateManagerVmCheckUpdateLinux&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;assessmentMode&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;assessmentMode&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;locations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;locations&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;osType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Windows&quot;</span>
+          },
+          <span class="y">&quot;tagOperator&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagOperator&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;tagValues&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagValues&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bfea026e-043f-4ff4-9d1b-bf301ca7ff46&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;azureUpdateManagerVmArcCheckUpdateWindows&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;assessmentMode&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;assessmentMode&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;locations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;locations&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;osType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Linux&quot;</span>
+          },
+          <span class="y">&quot;tagOperator&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagOperator&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;tagValues&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagValues&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bfea026e-043f-4ff4-9d1b-bf301ca7ff46&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;azureUpdateManagerVmArcCheckUpdateLinux&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-AUM-CheckUpdates.bylaw.ps1 &middot; 93 lines</span></div><pre><code># Converted from Deploy-AUM-CheckUpdates.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;Deploy-AUM-CheckUpdates&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Configure periodic checking for missing system updates on azure virtual machines and Arc-enabled virtual machines&#39;</span>
+        Description = <span class="s">&#39;Configure auto-assessment (every 24 hours) for OS updates. You can control the scope of assignment according to machine subscription, resource group, location or tag. Learn more about this for Windows: https://aka.ms/computevm-windowspatchassessmentmode, for Linux: https://aka.ms/computevm-linuxpatchassessmentmode.&#39;</span>
+        Category    = <span class="s">&#39;Security Center&#39;</span>
+        Version     = <span class="s">&#39;1.1.0&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>); source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> AssessmentMode @{
+        AllowedValues = @(<span class="s">&#39;ImageDefault&#39;</span>, <span class="s">&#39;AutomaticByPlatform&#39;</span>)
+        Default       = <span class="s">&#39;AutomaticByPlatform&#39;</span>
+        DisplayName   = <span class="s">&#39;Assessment mode&#39;</span>
+        Description   = <span class="s">&#39;Assessment mode for the machines.&#39;</span>
+    }
+    <span class="k">Parameter</span> Locations @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Machines locations&#39;</span>
+        Description = <span class="s">&#39;The list of locations from which machines need to be targeted.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> TagOperator @{
+        AllowedValues = @(<span class="s">&#39;All&#39;</span>, <span class="s">&#39;Any&#39;</span>)
+        Default       = <span class="s">&#39;Any&#39;</span>
+        DisplayName   = <span class="s">&#39;Tag operator&#39;</span>
+        Description   = <span class="s">&#39;Matching condition for resource tags&#39;</span>
+    }
+    <span class="k">Parameter</span> TagValues @{
+        Type        = <span class="s">&#39;Object&#39;</span>
+        Default     = [ordered]@{  }
+        DisplayName = <span class="s">&#39;Tags on machines&#39;</span>
+        Description = <span class="s">&#39;The list of tags that need to matched for getting target machines.&#39;</span>
+    }
+
+    $azureUpdateManagerVmCheckUpdateWindows = @{
+        Id          = <span class="s">&#39;59efceea-0c96-497e-a4a1-4eb2290dac15&#39;</span>
+        ReferenceId = <span class="s">&#39;azureUpdateManagerVmCheckUpdateWindows&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            assessmentMode = (<span class="k">Param</span> AssessmentMode)
+            locations      = (<span class="k">Param</span> Locations)
+            osType         = <span class="s">&#39;Windows&#39;</span>
+            tagOperator    = (<span class="k">Param</span> TagOperator)
+            tagValues      = (<span class="k">Param</span> TagValues)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureUpdateManagerVmCheckUpdateWindows
+
+    $azureUpdateManagerVmCheckUpdateLinux = @{
+        Id          = <span class="s">&#39;59efceea-0c96-497e-a4a1-4eb2290dac15&#39;</span>
+        ReferenceId = <span class="s">&#39;azureUpdateManagerVmCheckUpdateLinux&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            assessmentMode = (<span class="k">Param</span> AssessmentMode)
+            locations      = (<span class="k">Param</span> Locations)
+            osType         = <span class="s">&#39;Linux&#39;</span>
+            tagOperator    = (<span class="k">Param</span> TagOperator)
+            tagValues      = (<span class="k">Param</span> TagValues)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureUpdateManagerVmCheckUpdateLinux
+
+    $azureUpdateManagerVmArcCheckUpdateWindows = @{
+        Id          = <span class="s">&#39;bfea026e-043f-4ff4-9d1b-bf301ca7ff46&#39;</span>
+        ReferenceId = <span class="s">&#39;azureUpdateManagerVmArcCheckUpdateWindows&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            assessmentMode = (<span class="k">Param</span> AssessmentMode)
+            locations      = (<span class="k">Param</span> Locations)
+            osType         = <span class="s">&#39;Windows&#39;</span>
+            tagOperator    = (<span class="k">Param</span> TagOperator)
+            tagValues      = (<span class="k">Param</span> TagValues)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureUpdateManagerVmArcCheckUpdateWindows
+
+    $azureUpdateManagerVmArcCheckUpdateLinux = @{
+        Id          = <span class="s">&#39;bfea026e-043f-4ff4-9d1b-bf301ca7ff46&#39;</span>
+        ReferenceId = <span class="s">&#39;azureUpdateManagerVmArcCheckUpdateLinux&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            assessmentMode = (<span class="k">Param</span> AssessmentMode)
+            locations      = (<span class="k">Param</span> Locations)
+            osType         = <span class="s">&#39;Linux&#39;</span>
+            tagOperator    = (<span class="k">Param</span> TagOperator)
+            tagValues      = (<span class="k">Param</span> TagValues)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureUpdateManagerVmArcCheckUpdateLinux
+}</code></pre></div>
+</div>
+<h2>Members (4)</h2><ul class="members">
+<li><a href="../../builtin/59efceea-0c96-497e-a4a1-4eb2290dac15/">Configure periodic checking for missing system updates on azure virtual machines</a></li>
+<li><a href="../../builtin/59efceea-0c96-497e-a4a1-4eb2290dac15/">Configure periodic checking for missing system updates on azure virtual machines</a></li>
+<li><a href="../../builtin/bfea026e-043f-4ff4-9d1b-bf301ca7ff46/">Configure periodic checking for missing system updates on azure Arc-enabled servers</a></li>
+<li><a href="../../builtin/bfea026e-043f-4ff4-9d1b-bf301ca7ff46/">Configure periodic checking for missing system updates on azure Arc-enabled servers</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_set_definitions/Deploy-AUM-CheckUpdates.alz_policy_set_definition.json">policy_set_definitions/Deploy-AUM-CheckUpdates.alz_policy_set_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

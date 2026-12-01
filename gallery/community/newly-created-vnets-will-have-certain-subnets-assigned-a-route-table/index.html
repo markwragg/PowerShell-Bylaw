@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Newly created VNets will have certain subnets assigned a Route Table · Bylaw conversion gallery</title>
+<meta name="description" content="This policy applies a specific Route Table to subnets during VNet creation. This Policy will look for the existence of a keyword in a subnet name to apply the Policy. This policy must partner with the policy &#39;append-route-table-to-subnet-during-subnet-creation-based-on-naming-convention&#39; in order to">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
+<h1>Newly created VNets will have certain subnets assigned a Route Table</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy applies a specific Route Table to subnets during VNet creation. This Policy will look for the existence of a keyword in a subnet name to apply the Policy. This policy must partner with the policy &#39;append-route-table-to-subnet-during-subnet-creation-based-on-naming-convention&#39; in order to fully work. Additionally this policy is parameterized to be able to target all regions where a route table exists.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Deny&#39;. Allowed values: Append, Disabled. BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Audit&#39;. Allowed values: Append, Disabled.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 79 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;6305c119-7290-48c0-b812-6066af737b80&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Newly created VNets will have certain subnets assigned a Route Table&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy applies a specific Route Table to subnets during VNet creation. This Policy will look for the existence of a keyword in a subnet name to apply the Policy. This policy must partner with the policy &#39;append-route-table-to-subnet-during-subnet-creation-based-on-naming-convention&#39; in order to fully work. Additionally this policy is parameterized to be able to target all regions where a route table exists.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Network&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;targetedNamingConvention&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Targeted Subnet Naming Convention&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This determines the keyword in the subnet name that will be used to trigger the Policy&quot;</span>
+        }
+      },
+      <span class="y">&quot;resourceGroupNamingConvention&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Route Table Resource Groups Naming Convention&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is to help locate the regions route table. This concats the flagged resources region with this value. In example, if you defined this param as &#39;-example&#39;: eastus-example.&quot;</span>
+        }
+      },
+      <span class="y">&quot;routeTableNamingConvention&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Route Table Naming Convention&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is the name for your route table. This assumes the route tables in all regions have the same name. &quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Append, Deny, Audit or Disable the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Append&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Append&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks&quot;</span>
+          },
+          {
+            <span class="y">&quot;not&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets[*].routeTable.id&quot;</span>,
+              <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[concat(subscription().id, &#39;/resourceGroups/&#39;, resourcegroup().location, parameters(&#39;resourceGroupNamingConvention&#39;), &#39;/providers/Microsoft.Network/routeTables/&#39;, parameters(&#39;routeTableNamingConvention&#39;))]&quot;</span>
+            }
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets[*].name&quot;</span>,
+            <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;[parameters(&#39;targetedNamingConvention&#39;)]&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets[*].routeTable.id&quot;</span>,
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(subscription().id, &#39;/resourceGroups/&#39;, resourcegroup().location, parameters(&#39;resourceGroupNamingConvention&#39;), &#39;/providers/Microsoft.Network/routeTables/&#39;, parameters(&#39;routeTableNamingConvention&#39;))]&quot;</span>
+          }
+        ]
+      }
+    }
+  }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Network/newly-created-vnets-will-have-certain-subnets-assigned-a-route-table/azurepolicy.json">policyDefinitions/Network/newly-created-vnets-will-have-certain-subnets-assigned-a-route-table/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

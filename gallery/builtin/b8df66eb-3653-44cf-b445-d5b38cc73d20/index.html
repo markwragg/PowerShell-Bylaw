@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Control the use of Virtual Network Guardrails for Cloud in Mission Platforms · Bylaw conversion gallery</title>
+<meta name="description" content="This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This policy set deploys the required policy guardrails governing the use of Azure Virtual Networks within the Environment. See the list of policies of the services that are incl">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
+<h1>Control the use of Virtual Network Guardrails for Cloud in Mission Platforms</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This policy set deploys the required policy guardrails governing the use of Azure Virtual Networks within the Environment. See the list of policies of the services that are included.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>VNETInitiative.json &middot; 116 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Control the use of Virtual Network Guardrails for Cloud in Mission Platforms&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This policy set deploys the required policy guardrails governing the use of Azure Virtual Networks within the Environment. See the list of policies of the services that are included.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Mission&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;svcEndpoints_allowedServiceTypes&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Service end points service types&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable allowed service endpoint service types&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;svcEndpoints_subnetDelegationsToExclude&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Service end points excluded subnet delegation effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable allowed service endpoint subnet delegation exclusion&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;svcDelegations_allowedServiceNames&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Service delegation service names effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable allowed Service delegation service names&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;Microsoft.Web/serverfarms&quot;</span>,
+          <span class="s">&quot;Microsoft.DBforPostgreSQL/flexibleServers&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>,
+          <span class="s">&quot;Microsoft.Web/hostingEnvironments&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerInstance/containerGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.ApiManagement/service&quot;</span>
+        ]
+      },
+      <span class="y">&quot;allowedVnetPeers&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed vnet peers List effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable allowed listed vnet peers&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;exemptPeExternalSubIds&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: [],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Exempt PE External Subscription IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of subscription IDs exempt from private endpoint external restrictions&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VNETAllowedServiceEndPoints&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/918dcd3f-28e6-4fa5-8373-44919b46c98e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedServiceTypes&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;svcEndpoints_allowedServiceTypes&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;subnetDelegationsToExclude&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;svcEndpoints_subnetDelegationsToExclude&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7ecf8dcc-8f39-4225-9ff8-06a8e75d778b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VNETAllowedServiceDelegation&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedServiceNames&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;svcDelegations_allowedServiceNames&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VNETAllowedPeers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9de54b0f-202f-41c3-8c4f-c27a89bc3b57&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedVnetPeers&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedVnetPeers&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VNETRequirePrivateSubnet&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a6d35950-ad6c-46f8-994d-0d236eae0699&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VNETRestrictInternalPe&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ee59ea13-92cf-4d3f-acf4-009bf9702aab&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;exemptPeExternalSubIds&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exemptPeExternalSubIds&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/b8df66eb-3653-44cf-b445-d5b38cc73d20&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;b8df66eb-3653-44cf-b445-d5b38cc73d20&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>b8df66eb-3653-44cf-b445-d5b38cc73d20.bylaw.ps1 &middot; 61 lines</span></div><pre><code># Converted from VNETInitiative.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;b8df66eb-3653-44cf-b445-d5b38cc73d20&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Control the use of Virtual Network Guardrails for Cloud in Mission Platforms&#39;</span>
+        Description   = <span class="s">&#39;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This policy set deploys the required policy guardrails governing the use of Azure Virtual Networks within the Environment. See the list of policies of the services that are included.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> SvcEndpoints_allowedServiceTypes @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed Service end points service types&#39;</span>
+        Description = <span class="s">&#39;Enable or disable allowed service endpoint service types&#39;</span>
+    }
+    <span class="k">Parameter</span> SvcEndpoints_subnetDelegationsToExclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed Service end points excluded subnet delegation effect&#39;</span>
+        Description = <span class="s">&#39;Enable or disable allowed service endpoint subnet delegation exclusion&#39;</span>
+    }
+    <span class="k">Parameter</span> SvcDelegations_allowedServiceNames @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;Microsoft.Web/serverfarms&#39;</span>, <span class="s">&#39;Microsoft.DBforPostgreSQL/flexibleServers&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>, <span class="s">&#39;Microsoft.Web/hostingEnvironments&#39;</span>, <span class="s">&#39;Microsoft.ContainerInstance/containerGroups&#39;</span>, <span class="s">&#39;Microsoft.ApiManagement/service&#39;</span>)
+        DisplayName = <span class="s">&#39;Allowed Service delegation service names effect&#39;</span>
+        Description = <span class="s">&#39;Enable or disable allowed Service delegation service names&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedVnetPeers @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed vnet peers List effect&#39;</span>
+        Description = <span class="s">&#39;Enable or disable allowed listed vnet peers&#39;</span>
+    }
+    <span class="k">Parameter</span> ExemptPeExternalSubIds @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Exempt PE External Subscription IDs&#39;</span>
+        Description = <span class="s">&#39;List of subscription IDs exempt from private endpoint external restrictions&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;918dcd3f-28e6-4fa5-8373-44919b46c98e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETAllowedServiceEndPoints&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            allowedServiceTypes        = (<span class="k">Param</span> SvcEndpoints_allowedServiceTypes)
+            subnetDelegationsToExclude = (<span class="k">Param</span> SvcEndpoints_subnetDelegationsToExclude)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;7ecf8dcc-8f39-4225-9ff8-06a8e75d778b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETAllowedServiceDelegation&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        allowedServiceNames = (<span class="k">Param</span> SvcDelegations_allowedServiceNames)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;9de54b0f-202f-41c3-8c4f-c27a89bc3b57&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETAllowedPeers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        allowedVnetPeers = (<span class="k">Param</span> AllowedVnetPeers)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a6d35950-ad6c-46f8-994d-0d236eae0699&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETRequirePrivateSubnet&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ee59ea13-92cf-4d3f-acf4-009bf9702aab&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;VNETRestrictInternalPe&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        exemptPeExternalSubIds = (<span class="k">Param</span> ExemptPeExternalSubIds)
+    }
+}</code></pre></div>
+</div>
+<h2>Members (5)</h2><ul class="members">
+<li><a href="../../builtin/918dcd3f-28e6-4fa5-8373-44919b46c98e/">Virtual Network should specify allowed service endpoints</a></li>
+<li><a href="../../builtin/7ecf8dcc-8f39-4225-9ff8-06a8e75d778b/">Virtual Network should Specify the allowed service delegations for subnets</a></li>
+<li><a href="../../builtin/9de54b0f-202f-41c3-8c4f-c27a89bc3b57/">Virtual Network should Specify allowed Vnet Peers</a></li>
+<li><a href="../../builtin/a6d35950-ad6c-46f8-994d-0d236eae0699/">Virtual Network should Ensure subnets are secure by default by preventing default outbound access</a></li>
+<li><a href="../../builtin/ee59ea13-92cf-4d3f-acf4-009bf9702aab/">Virtual Network should Deny private endpoints linked to services in other tenants</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Mission/VNETInitiative.json">built-in-policies/policySetDefinitions/Mission/VNETInitiative.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

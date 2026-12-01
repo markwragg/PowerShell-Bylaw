@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure SQL VMs and Arc-enabled SQL Servers to install Microsoft Defender for SQL and AMA with a user-defined LA workspace · Bylaw conversion gallery</title>
+<meta name="description" content="Microsoft Defender for SQL collects events from the agents and uses them to provide security alerts and tailored hardening tasks (recommendations). Creates a resource group and a Data Collection Rule in the same region as the user-defined Log Analytics workspace.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure SQL VMs and Arc-enabled SQL Servers to install Microsoft Defender for SQL and AMA with a user-defined LA workspace</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.2.0</span></p>
+<div class="description"><p>Microsoft Defender for SQL collects events from the agents and uses them to provide security alerts and tailored hardening tasks (recommendations). Creates a resource group and a Data Collection Rule in the same region as the user-defined Log Analytics workspace.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>MDC_DfSQL_AMA_UserWorkspace.json &middot; 229 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure SQL VMs and Arc-enabled SQL Servers to install Microsoft Defender for SQL and AMA with a user-defined LA workspace&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Microsoft Defender for SQL collects events from the agents and uses them to provide security alerts and tailored hardening tasks (recommendations). Creates a resource group and a Data Collection Rule in the same region as the user-defined Log Analytics workspace.&quot;</span>,
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;userWorkspaceResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Workspace Resource Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Workspace resource Id of the Log Analytics workspace destination for the Data Collection Rule.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>
+        }
+      },
+      <span class="y">&quot;workspaceRegion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Workspace region&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Region of the Log Analytics workspace destination for the Data Collection Rule.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;userWorkspaceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Workspace Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Workspace Id of the Log Analytics workspace destination for the Data Collection Rule.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable collection of SQL queries for security research&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the collection of SQL queries for security research.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Resource Group Location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location of the resource group &#39;Built-In-Identity-RG&#39; created by the policy.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;eastus&quot;</span>
+      },
+      <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bring your own User-Assigned Managed Identity&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable this to use your own user-assigned managed identity. The pre-created identity MUST exist otherwise the policy deployment will fail. If enabled, ensure that the user-assigned managed identity resource ID parameter matches the pre-created user-assigned managed identity resource ID. If not enabled, the policy will create a new user-assigned managed identitiy per subscription, in a new resource group named &#39;Built-In-Identity-RG&#39;.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;userAssignedIdentityResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Resource ID&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource ID of the pre-created user-assigned managed identity. This parameter is only used when bringYourOwnUserAssignedManagedIdentity is set to true.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;bringYourOwnDcr&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bring your own DCR&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable this to use your own Data Collection Rule. The pre-created Data Collection Rule MUST exist otherwise the policy deployment will fail. If enabled, ensure that the Data Collection Rule Resource ID parameter matches the pre-created Data Collection Rule Resource ID. If not enabled, the policy will create a new Data Collection Rule per subscription.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;dcrResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Data Collection Rule Resource ID&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource ID of the user-defined Data Collection Rule. This parameter is only used when bringYourOwnDcr is set to true.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/09963c90-6ee7-4215-8d26-1cc660a1682f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC_DfSQL_AddUserAssignedIdentity_VM&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;builtInIdentityResourceGroupLocation&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedIdentityResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedIdentityResourceId&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f91991d1-5383-4c95-8ee5-5ac423dd8bb1&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC_DfSQL_DeployWindowsAMA_VM&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedIdentityResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedIdentityResourceId&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ddca0ddc-4e9d-4bbb-92a1-f7c4dd7ef7ce&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC_DfSQL_DeployMicrosoftDefenderForSQLWindowsAgent_VM&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;workspaceRegion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userWorkspaceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userWorkspaceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnDcr&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnDcr&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dcrResourceId&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/04754ef9-9ae3-4477-bf17-86ef50026304&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC_DfSQL_AMA_UserWorkspacePipeline_VM&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;userWorkspaceResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userWorkspaceResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;workspaceRegion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userWorkspaceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userWorkspaceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCollectionOfSqlQueriesForSecurityResearch&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnDcr&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnDcr&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3592ff98-9787-443a-af59-4505d0fe0786&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC_DfSQL_DeployWindowsAMA_Arc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/65503269-6a54-4553-8a28-0065a8e6d929&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC_DfSQL_DeployMicrosoftDefenderForSQLWindowsAgent_Arc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/63d03cbd-47fd-4ee1-8a1c-9ddf07303de0&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC_DfSQL_AMA_UserWorkspacePipeline_Arc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;userWorkspaceResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userWorkspaceResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;workspaceRegion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userWorkspaceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userWorkspaceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCollectionOfSqlQueriesForSecurityResearch&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnDcr&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnDcr&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2227e1f1-23dd-4c3a-85a9-7024a401d8b2&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC_DfSQL_AMA_UserWorkspacePipeline_DCRA_Arc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;workspaceRegion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userWorkspaceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userWorkspaceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnDcr&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnDcr&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dcrResourceId&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.2.0&quot;</span>,
+      <span class="s">&quot;1.1.1&quot;</span>,
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/de01d381-bae9-4670-8870-786f89f49e26&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;de01d381-bae9-4670-8870-786f89f49e26&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>de01d381-bae9-4670-8870-786f89f49e26.bylaw.ps1 &middot; 156 lines</span></div><pre><code># Converted from MDC_DfSQL_AMA_UserWorkspace.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;de01d381-bae9-4670-8870-786f89f49e26&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure SQL VMs and Arc-enabled SQL Servers to install Microsoft Defender for SQL and AMA with a user-defined LA workspace&#39;</span>
+        Description   = <span class="s">&#39;Microsoft Defender for SQL collects events from the agents and uses them to provide security alerts and tailored hardening tasks (recommendations). Creates a resource group and a Data Collection Rule in the same region as the user-defined Log Analytics workspace.&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        Version       = <span class="s">&#39;1.2.0&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.2.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> UserWorkspaceResourceId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Workspace Resource Id&#39;</span>
+        Description = <span class="s">&#39;Workspace resource Id of the Log Analytics workspace destination for the Data Collection Rule.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span> }
+    }
+    <span class="k">Parameter</span> WorkspaceRegion @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Workspace region&#39;</span>
+        Description = <span class="s">&#39;Region of the Log Analytics workspace destination for the Data Collection Rule.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> UserWorkspaceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Workspace Id&#39;</span>
+        Description = <span class="s">&#39;Workspace Id of the Log Analytics workspace destination for the Data Collection Rule.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableCollectionOfSqlQueriesForSecurityResearch @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Enable collection of SQL queries for security research&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the collection of SQL queries for security research.&#39;</span>
+    }
+    <span class="k">Parameter</span> BuiltInIdentityResourceGroupLocation @{
+        Default     = <span class="s">&#39;eastus&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Resource Group Location&#39;</span>
+        Description = <span class="s">&#39;The location of the resource group &#39;&#39;Built-In-Identity-RG&#39;&#39; created by the policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> BringYourOwnUserAssignedManagedIdentity @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Bring your own User-Assigned Managed Identity&#39;</span>
+        Description   = <span class="s">&#39;Enable this to use your own user-assigned managed identity. The pre-created identity MUST exist otherwise the policy deployment will fail. If enabled, ensure that the user-assigned managed identity resource ID parameter matches the pre-created user-assigned managed identity resource ID. If not enabled, the policy will create a new user-assigned managed identitiy per subscription, in a new resource group named &#39;&#39;Built-In-Identity-RG&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAssignedIdentityResourceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Resource ID&#39;</span>
+        Description = <span class="s">&#39;The resource ID of the pre-created user-assigned managed identity. This parameter is only used when bringYourOwnUserAssignedManagedIdentity is set to true.&#39;</span>
+    }
+    <span class="k">Parameter</span> BringYourOwnDcr @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Bring your own DCR&#39;</span>
+        Description   = <span class="s">&#39;Enable this to use your own Data Collection Rule. The pre-created Data Collection Rule MUST exist otherwise the policy deployment will fail. If enabled, ensure that the Data Collection Rule Resource ID parameter matches the pre-created Data Collection Rule Resource ID. If not enabled, the policy will create a new Data Collection Rule per subscription.&#39;</span>
+    }
+    <span class="k">Parameter</span> DcrResourceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Data Collection Rule Resource ID&#39;</span>
+        Description = <span class="s">&#39;The resource ID of the user-defined Data Collection Rule. This parameter is only used when bringYourOwnDcr is set to true.&#39;</span>
+    }
+
+    $mDCDfSQLAddUserAssignedIdentityVM = @{
+        Id          = <span class="s">&#39;09963c90-6ee7-4215-8d26-1cc660a1682f&#39;</span>
+        ReferenceId = <span class="s">&#39;MDC_DfSQL_AddUserAssignedIdentity_VM&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            builtInIdentityResourceGroupLocation    = (<span class="k">Param</span> BuiltInIdentityResourceGroupLocation)
+            bringYourOwnUserAssignedManagedIdentity = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+            userAssignedIdentityResourceId          = (<span class="k">Param</span> UserAssignedIdentityResourceId)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @mDCDfSQLAddUserAssignedIdentityVM
+
+    $mDCDfSQLDeployWindowsAMAVM = @{
+        Id          = <span class="s">&#39;f91991d1-5383-4c95-8ee5-5ac423dd8bb1&#39;</span>
+        ReferenceId = <span class="s">&#39;MDC_DfSQL_DeployWindowsAMA_VM&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            bringYourOwnUserAssignedManagedIdentity = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+            userAssignedIdentityResourceId          = (<span class="k">Param</span> UserAssignedIdentityResourceId)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @mDCDfSQLDeployWindowsAMAVM
+
+    $mDCDfSQLDeployMicrosoftDefenderForSQLWindowsAgentVM = @{
+        Id          = <span class="s">&#39;ddca0ddc-4e9d-4bbb-92a1-f7c4dd7ef7ce&#39;</span>
+        ReferenceId = <span class="s">&#39;MDC_DfSQL_DeployMicrosoftDefenderForSQLWindowsAgent_VM&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            workspaceRegion = (<span class="k">Param</span> WorkspaceRegion)
+            userWorkspaceId = (<span class="k">Param</span> UserWorkspaceId)
+            bringYourOwnDcr = (<span class="k">Param</span> BringYourOwnDcr)
+            dcrResourceId   = (<span class="k">Param</span> DcrResourceId)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @mDCDfSQLDeployMicrosoftDefenderForSQLWindowsAgentVM
+
+    $mDCDfSQLAMAUserWorkspacePipelineVM = @{
+        Id          = <span class="s">&#39;04754ef9-9ae3-4477-bf17-86ef50026304&#39;</span>
+        ReferenceId = <span class="s">&#39;MDC_DfSQL_AMA_UserWorkspacePipeline_VM&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            userWorkspaceResourceId                         = (<span class="k">Param</span> UserWorkspaceResourceId)
+            workspaceRegion                                 = (<span class="k">Param</span> WorkspaceRegion)
+            userWorkspaceId                                 = (<span class="k">Param</span> UserWorkspaceId)
+            enableCollectionOfSqlQueriesForSecurityResearch = (<span class="k">Param</span> EnableCollectionOfSqlQueriesForSecurityResearch)
+            bringYourOwnDcr                                 = (<span class="k">Param</span> BringYourOwnDcr)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @mDCDfSQLAMAUserWorkspacePipelineVM
+
+    $mDCDfSQLDeployWindowsAMAArc = @{
+        Id          = <span class="s">&#39;3592ff98-9787-443a-af59-4505d0fe0786&#39;</span>
+        ReferenceId = <span class="s">&#39;MDC_DfSQL_DeployWindowsAMA_Arc&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @mDCDfSQLDeployWindowsAMAArc
+
+    $mDCDfSQLDeployMicrosoftDefenderForSQLWindowsAgentArc = @{
+        Id          = <span class="s">&#39;65503269-6a54-4553-8a28-0065a8e6d929&#39;</span>
+        ReferenceId = <span class="s">&#39;MDC_DfSQL_DeployMicrosoftDefenderForSQLWindowsAgent_Arc&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @mDCDfSQLDeployMicrosoftDefenderForSQLWindowsAgentArc
+
+    $mDCDfSQLAMAUserWorkspacePipelineArc = @{
+        Id          = <span class="s">&#39;63d03cbd-47fd-4ee1-8a1c-9ddf07303de0&#39;</span>
+        ReferenceId = <span class="s">&#39;MDC_DfSQL_AMA_UserWorkspacePipeline_Arc&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            userWorkspaceResourceId                         = (<span class="k">Param</span> UserWorkspaceResourceId)
+            workspaceRegion                                 = (<span class="k">Param</span> WorkspaceRegion)
+            userWorkspaceId                                 = (<span class="k">Param</span> UserWorkspaceId)
+            enableCollectionOfSqlQueriesForSecurityResearch = (<span class="k">Param</span> EnableCollectionOfSqlQueriesForSecurityResearch)
+            bringYourOwnDcr                                 = (<span class="k">Param</span> BringYourOwnDcr)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @mDCDfSQLAMAUserWorkspacePipelineArc
+
+    $mDCDfSQLAMAUserWorkspacePipelineDCRAArc = @{
+        Id          = <span class="s">&#39;2227e1f1-23dd-4c3a-85a9-7024a401d8b2&#39;</span>
+        ReferenceId = <span class="s">&#39;MDC_DfSQL_AMA_UserWorkspacePipeline_DCRA_Arc&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            workspaceRegion = (<span class="k">Param</span> WorkspaceRegion)
+            userWorkspaceId = (<span class="k">Param</span> UserWorkspaceId)
+            bringYourOwnDcr = (<span class="k">Param</span> BringYourOwnDcr)
+            dcrResourceId   = (<span class="k">Param</span> DcrResourceId)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @mDCDfSQLAMAUserWorkspacePipelineDCRAArc
+}</code></pre></div>
+</div>
+<h2>Members (8)</h2><ul class="members">
+<li><a href="../../builtin/09963c90-6ee7-4215-8d26-1cc660a1682f/">Create and assign a built-in user-assigned managed identity</a></li>
+<li><a href="../../builtin/f91991d1-5383-4c95-8ee5-5ac423dd8bb1/">Configure SQL Virtual Machines to automatically install Azure Monitor Agent</a></li>
+<li><a href="../../builtin/ddca0ddc-4e9d-4bbb-92a1-f7c4dd7ef7ce/">Configure SQL Virtual Machines to automatically install Microsoft Defender for SQL</a></li>
+<li><a href="../../builtin/04754ef9-9ae3-4477-bf17-86ef50026304/">Configure SQL Virtual Machines to automatically install Microsoft Defender for SQL and DCR with a user-defined LA workspace</a></li>
+<li><a href="../../builtin/3592ff98-9787-443a-af59-4505d0fe0786/">Configure Arc-enabled SQL Servers to automatically install Azure Monitor Agent</a></li>
+<li><a href="../../builtin/65503269-6a54-4553-8a28-0065a8e6d929/">Configure Arc-enabled SQL Servers to automatically install Microsoft Defender for SQL</a></li>
+<li><a href="../../builtin/63d03cbd-47fd-4ee1-8a1c-9ddf07303de0/">Configure Arc-enabled SQL Servers to automatically install Microsoft Defender for SQL and DCR with a user-defined LA workspace</a></li>
+<li><a href="../../builtin/2227e1f1-23dd-4c3a-85a9-7024a401d8b2/">Configure Arc-enabled SQL Servers with Data Collection Rule Association to Microsoft Defender for SQL user-defined DCR</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Security%20Center/MDC_DfSQL_AMA_UserWorkspace.json">built-in-policies/policySetDefinitions/Security Center/MDC_DfSQL_AMA_UserWorkspace.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

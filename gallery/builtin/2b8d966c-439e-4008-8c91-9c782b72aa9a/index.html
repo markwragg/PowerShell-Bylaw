@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Function app slots should have resource logs enabled · Bylaw conversion gallery</title>
+<meta name="description" content="Audit enabling of resource logs on the function app slot. This enables you to recreate activity trails for investigation purposes if a security incident occurs or your network is compromised.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/app-service/">App Service</a> &rsaquo; Azure built-in policies</p>
+<h1>Function app slots should have resource logs enabled</h1>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Audit enabling of resource logs on the function app slot. This enables you to recreate activity trails for investigation purposes if a security incident occurs or your network is compromised.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>FunctionApp_Slot_ResourceLoggingMonitoring_Audit.json &middot; 122 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Function app slots should have resource logs enabled&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Audit enabling of resource logs on the function app slot. This enables you to recreate activity trails for investigation purposes if a security incident occurs or your network is compromised.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;App Service&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      },
+      <span class="y">&quot;requiredRetentionDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;365&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Required retention (days)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The required resource logs retention in days&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/slots&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;kind&quot;</span>,
+            <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;functionapp&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;kind&quot;</span>,
+            <span class="y">&quot;notContains&quot;</span>: <span class="s">&quot;workflowapp&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;kind&quot;</span>,
+            <span class="y">&quot;notContains&quot;</span>: <span class="s">&quot;azurecontainerapps&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;count&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*]&quot;</span>,
+              <span class="y">&quot;where&quot;</span>: {
+                <span class="y">&quot;anyOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*].retentionPolicy.enabled&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;anyOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*].retentionPolicy.days&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;0&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[padLeft(current(&#39;Microsoft.Insights/diagnosticSettings/logs[*].retentionPolicy.days&#39;), 3, &#39;0&#39;)]&quot;</span>,
+                            <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="s">&quot;[padLeft(parameters(&#39;requiredRetentionDays&#39;), 3, &#39;0&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs.enabled&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs.enabled&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;anyOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*].retentionPolicy.enabled&quot;</span>,
+                            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/storageAccountId&quot;</span>,
+                            <span class="y">&quot;exists&quot;</span>: <span class="l">false</span>
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="l">1</span>
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2b8d966c-439e-4008-8c91-9c782b72aa9a&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;2b8d966c-439e-4008-8c91-9c782b72aa9a&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>2b8d966c-439e-4008-8c91-9c782b72aa9a.bylaw.ps1 &middot; 61 lines</span></div><pre><code># Converted from FunctionApp_Slot_ResourceLoggingMonitoring_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;2b8d966c-439e-4008-8c91-9c782b72aa9a&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Function app slots should have resource logs enabled&#39;</span>
+        Description   = <span class="s">&#39;Audit enabling of resource logs on the function app slot. This enables you to recreate activity trails for investigation purposes if a security incident occurs or your network is compromised.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;App Service&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> RequiredRetentionDays @{
+        Default     = <span class="s">&#39;365&#39;</span>
+        DisplayName = <span class="s">&#39;Required retention (days)&#39;</span>
+        Description = <span class="s">&#39;The required resource logs retention in days&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Web/sites/slots&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;functionapp&#39;</span>
+            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;workflowapp&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;kind contains azurecontainerapps&#39;</span> {
+            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;azurecontainerapps&#39;</span>
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;logs, retentionPolicy.enabled, retentionPolicy.days and 2 more are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;logs[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">AnyOf</span> {
+                    <span class="k">AllOf</span> {
+                        <span class="k">Field</span> retentionPolicy.enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                        <span class="k">AnyOf</span> {
+                            <span class="k">Field</span> retentionPolicy.days | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;0&#39;</span>
+                            <span class="k">Arm</span> <span class="s">&#39;[padLeft(current(&#39;&#39;Microsoft.Insights/diagnosticSettings/logs[*].retentionPolicy.days&#39;&#39;), 3, &#39;&#39;0&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> (<span class="k">Arm</span> <span class="s">&#39;[padLeft(parameters(&#39;&#39;requiredRetentionDays&#39;&#39;), 3, &#39;&#39;0&#39;&#39;)]&#39;</span>)
+                        }
+                        <span class="k">Condition</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Insights/diagnosticSettings/logs.enabled&quot;, &quot;equals&quot;: &quot;true&quot; }&#39;</span>
+                    }
+                    <span class="k">AllOf</span> {
+                        <span class="k">Condition</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Insights/diagnosticSettings/logs.enabled&quot;, &quot;equals&quot;: &quot;true&quot; }&#39;</span>
+                        <span class="k">AnyOf</span> {
+                            <span class="k">Field</span> retentionPolicy.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                            <span class="k">Condition</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Insights/diagnosticSettings/storageAccountId&quot;, &quot;exists&quot;: false }&#39;</span>
+                        }
+                    }
+                }
+            } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
+        }
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/App%20Service/FunctionApp_Slot_ResourceLoggingMonitoring_Audit.json">built-in-policies/policyDefinitions/App Service/FunctionApp_Slot_ResourceLoggingMonitoring_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

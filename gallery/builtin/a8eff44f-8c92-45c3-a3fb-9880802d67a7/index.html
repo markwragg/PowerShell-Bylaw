@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Azure Policy Add-on to Azure Kubernetes Service clusters · Bylaw conversion gallery</title>
+<meta name="description" content="Use Azure Policy Add-on to manage and report on the compliance state of your Azure Kubernetes Service (AKS) clusters. For more information, see https://aka.ms/akspolicydoc.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy Azure Policy Add-on to Azure Kubernetes Service clusters</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 4.3.0</span></p>
+<div class="description"><p>Use Azure Policy Add-on to manage and report on the compliance state of your Azure Kubernetes Service (AKS) clusters. For more information, see https://aka.ms/akspolicydoc.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AKS_AzurePolicyAddOn_DINE.json &middot; 169 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Azure Policy Add-on to Azure Kubernetes Service clusters&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Use Azure Policy Add-on to manage and report on the compliance state of your Azure Kubernetes Service (AKS) clusters. For more information, see https://aka.ms/akspolicydoc.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;4.3.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;4.3.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/ed7f3fbd-7b88-4dd4-9017-9adb7ce333f8&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/18ed5180-3e48-46fd-8541-4ea054d57064&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/addonProfiles.azurePolicy.enabled&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;clusterName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;clusterResourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;clusterGetDeploymentName&quot;</span>: <span class="s">&quot;[take(concat(&#39;Policy-Get-&#39;, parameters(&#39;clusterName&#39;)), 64)]&quot;</span>,
+                  <span class="y">&quot;clusterUpdateDeploymentName&quot;</span>: <span class="s">&quot;[take(concat(&#39;Policy-Update-&#39;, parameters(&#39;clusterName&#39;)), 64)]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;clusterGetDeploymentName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;resources&quot;</span>: [],
+                        <span class="y">&quot;outputs&quot;</span>: {
+                          <span class="y">&quot;aksCluster&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[reference(resourceId(parameters(&#39;clusterResourceGroupName&#39;), &#39;Microsoft.ContainerService/managedClusters&#39;, parameters(&#39;clusterName&#39;)), &#39;2021-10-01&#39;, &#39;Full&#39;)]&quot;</span>
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;clusterUpdateDeploymentName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;aksClusterName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;aksClusterContent&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-10-01&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;aksClusterName&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;aksClusterContent&#39;).location]&quot;</span>,
+                            <span class="y">&quot;sku&quot;</span>: <span class="s">&quot;[parameters(&#39;aksClusterContent&#39;).sku]&quot;</span>,
+                            <span class="y">&quot;tags&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;), &#39;tags&#39;), parameters(&#39;aksClusterContent&#39;).tags, json(&#39;null&#39;))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;kubernetesVersion&quot;</span>: <span class="s">&quot;[parameters(&#39;aksClusterContent&#39;).properties.kubernetesVersion]&quot;</span>,
+                              <span class="y">&quot;linuxProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;linuxProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.linuxProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;windowsProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;windowsProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.windowsProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;servicePrincipalProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;servicePrincipalProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.servicePrincipalProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;addonProfiles&quot;</span>: {
+                                <span class="y">&quot;azurepolicy&quot;</span>: {
+                                  <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>
+                                }
+                              },
+                              <span class="y">&quot;nodeResourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;aksClusterContent&#39;).properties.nodeResourceGroup]&quot;</span>,
+                              <span class="y">&quot;enableRBAC&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;enableRBAC&#39;), parameters(&#39;aksClusterContent&#39;).properties.enableRBAC, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;enablePodSecurityPolicy&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;enablePodSecurityPolicy&#39;), parameters(&#39;aksClusterContent&#39;).properties.enablePodSecurityPolicy, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;networkProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;networkProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.networkProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;aadProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;aadProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.aadProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;autoScalerProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;autoScalerProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.autoScalerProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;apiServerAccessProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;apiServerAccessProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.apiServerAccessProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;diskEncryptionSetID&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;diskEncryptionSetID&#39;), parameters(&#39;aksClusterContent&#39;).properties.diskEncryptionSetID, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;identityProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;identityProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.identityProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;disableLocalAccounts&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;disableLocalAccounts&#39;), parameters(&#39;aksClusterContent&#39;).properties.disableLocalAccounts, json(&#39;null&#39;))]&quot;</span>
+                            }
+                          }
+                        ],
+                        <span class="y">&quot;outputs&quot;</span>: {}
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;aksClusterName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;clusterName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;aksClusterContent&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[reference(variables(&#39;clusterGetDeploymentName&#39;)).outputs.aksCluster.value]&quot;</span>
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;clusterName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;clusterResourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceGroup().name]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;4.3.0&quot;</span>,
+      <span class="s">&quot;4.2.0&quot;</span>,
+      <span class="s">&quot;4.1.0&quot;</span>,
+      <span class="s">&quot;4.0.1&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a8eff44f-8c92-45c3-a3fb-9880802d67a7&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;a8eff44f-8c92-45c3-a3fb-9880802d67a7&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>a8eff44f-8c92-45c3-a3fb-9880802d67a7.bylaw.ps1 &middot; 31 lines</span></div><pre><code># Converted from AKS_AzurePolicyAddOn_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;a8eff44f-8c92-45c3-a3fb-9880802d67a7&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy Azure Policy Add-on to Azure Kubernetes Service clusters&#39;</span>
+        Description   = <span class="s">&#39;Use Azure Policy Add-on to manage and report on the compliance state of your Azure Kubernetes Service (AKS) clusters. For more information, see https://aka.ms/akspolicydoc.&#39;</span>
+        Version       = <span class="s">&#39;4.3.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;4.3.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Azure Kubernetes Service Contributor Role&#39;</span>, <span class="s">&#39;Azure Kubernetes Service Policy Add-on Deployment&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;addonProfiles.azurePolicy.enabled is true&#39;</span> {
+            <span class="k">Field</span> addonProfiles.azurePolicy.enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/a8eff44f-8c92-45c3-a3fb-9880802d67a7.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                clusterName              = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                clusterResourceGroupName = (<span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/a8eff44f-8c92-45c3-a3fb-9880802d67a7.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/AKS_AzurePolicyAddOn_DINE.json">built-in-policies/policyDefinitions/Kubernetes/AKS_AzurePolicyAddOn_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

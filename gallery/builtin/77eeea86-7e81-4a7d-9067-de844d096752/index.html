@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Configure allowed Python packages for specified Azure Machine Learning computes · Bylaw conversion gallery</title>
+<meta name="description" content="Provide allowed Python packages in specified Azure Machine Learning computes and can be assigned at the workspace. For more information, visit https://aka.ms/amlpolicydoc.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/machine-learning/">Machine Learning</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Configure allowed Python packages for specified Azure Machine Learning computes</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Disabled</span> <span class="badge">Mode Microsoft.MachineLearningServices.Data</span> <span class="badge">Version 5.4.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Provide allowed Python packages in specified Azure Machine Learning computes and can be assigned at the workspace. For more information, visit https://aka.ms/amlpolicydoc.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6002">BYL6002</a> Its mode, Microsoft.MachineLearningServices.Data, is a resource provider mode, which language version 1.0 doesn&#39;t support.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AllowedPythonPackageChannels_EnforceSetting.json &middot; 180 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Configure allowed Python packages for specified Azure Machine Learning computes&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Microsoft.MachineLearningServices.Data&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Provide allowed Python packages in specified Azure Machine Learning computes and can be assigned at the workspace. For more information, visit https://aka.ms/amlpolicydoc.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;5.4.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Machine Learning&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;5.4.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;computeNames&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Compute names where Azure ML jobs run&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of compute names where this policy should be applied. Ex. cpu-cluster;gpu-cluster. If no value is provided to this parameter then policy is applicable to all computes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;computeType&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Compute type for the compute where Azure ML jobs run&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Compute type name. If Any is selected, the policy is applicable to any compute types.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;MachineLearningCompute&quot;</span>,
+          <span class="s">&quot;SynapseSpark&quot;</span>,
+          <span class="s">&quot;ComputeInstance&quot;</span>,
+          <span class="s">&quot;ManagedEndpoint&quot;</span>,
+          <span class="s">&quot;Singularity&quot;</span>,
+          <span class="s">&quot;Automatic&quot;</span>,
+          <span class="s">&quot;Any&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Any&quot;</span>
+      },
+      <span class="y">&quot;isIsolatedNetwork&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Is the compute in isolated network&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Only applicable for MachineLearningCompute type. \&quot;Yes: apply the policy to computes in isolated network\&quot;. \&quot;No: apply the policy to computes that are out of isolated network\&quot;. \&quot;Any: apply the policy regardless of if the compute is in isolated network or not\&quot;.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Yes&quot;</span>,
+          <span class="s">&quot;No&quot;</span>,
+          <span class="s">&quot;Any&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Any&quot;</span>
+      },
+      <span class="y">&quot;allowedPythonPackageChannels&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Python package indexes&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of allowed Python package indexes. Ex. http://somepythonindex.org &quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;tags&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Tags applied to compute&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Assign a list of tags to match with the tags provided with the compute in the job. The policy is applied only if all tags match {e.g. [ \&quot;tagKey:tagValue\&quot;, ... ]&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;enforceSetting&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;enforceSetting&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.MachineLearningServices.Data/workspaces/computeName&quot;</span>,
+                <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;computeNames&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;computeNames&#39;))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+              }
+            ]
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;computeType&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Any&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.MachineLearningServices.Data/workspaces/computeType&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;computeType&#39;)]&quot;</span>
+              }
+            ]
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.MachineLearningServices.Data/workspaces/computeType&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MachineLearningCompute&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isIsolatedNetwork&#39;)]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Any&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.MachineLearningServices.Data/workspaces/isIsolatedNetwork&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;isIsolatedNetwork&#39;)]&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.MachineLearningServices.Data/workspaces/computeType&quot;</span>,
+                <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;MachineLearningCompute&quot;</span>
+              }
+            ]
+          },
+          {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;anyOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(parameters(&#39;tags&#39;))]&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="l">0</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[length(field(&#39;Microsoft.MachineLearningServices.Data/workspaces/tags[*]&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.MachineLearningServices.Data/workspaces/tags[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.MachineLearningServices.Data/workspaces/tags[*]&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;tags&#39;)]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(parameters(&#39;tags&#39;))]&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;setting&quot;</span>: {
+            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;allowedPythonPackageChannels&quot;</span>,
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedPythonPackageChannels&#39;)]&quot;</span>
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;5.4.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/77eeea86-7e81-4a7d-9067-de844d096752&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;77eeea86-7e81-4a7d-9067-de844d096752&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Machine%20Learning/AllowedPythonPackageChannels_EnforceSetting.json">built-in-policies/policyDefinitions/Machine Learning/AllowedPythonPackageChannels_EnforceSetting.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

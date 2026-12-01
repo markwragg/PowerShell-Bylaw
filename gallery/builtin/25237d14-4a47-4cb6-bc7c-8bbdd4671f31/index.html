@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure role assignment management should be restricted to Microsoft Entra Privileged Identity Management · Bylaw conversion gallery</title>
+<meta name="description" content="Ensures all Azure role assignments are made via Microsoft Entra PIM or explicitly approved apps; others are denied by default. Admins can allow exceptions for specific roles, users, or groups (e.g., break‑glass access). Existing role assignments are unaffected. Ensure your tenant has the required PI">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/privileged-identity-management/">Privileged Identity Management</a> &rsaquo; Azure built-in policies</p>
+<h1>Azure role assignment management should be restricted to Microsoft Entra Privileged Identity Management</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Ensures all Azure role assignments are made via Microsoft Entra PIM or explicitly approved apps; others are denied by default. Admins can allow exceptions for specific roles, users, or groups (e.g., break‑glass access). Existing role assignments are unaffected. Ensure your tenant has the required PIM licensing before enabling this policy; otherwise, access may be unintentionally blocked.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>PimOnlyModeForAzure_Deny.json &middot; 121 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure role assignment management should be restricted to Microsoft Entra Privileged Identity Management&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Ensures all Azure role assignments are made via Microsoft Entra PIM or explicitly approved apps; others are denied by default. Admins can allow exceptions for specific roles, users, or groups (e.g., break‑glass access). Existing role assignments are unaffected. Ensure your tenant has the required PIM licensing before enabling this policy; otherwise, access may be unintentionally blocked.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Privileged Identity Management&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;exemptRoleIds&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Exempted Role Definition IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;When it applies: If a role definition ID appears in this list, the policy will not enforce PIM for assignment management to that role — the assignment is permitted even outside PIM. Why to use: Add roles here that are considered low-risk or operationally necessary to assign directly (e.g., Reader), so they can bypass the PIM requirement.Values must be lowercase GUIDs.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;exemptRequestorTypes&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Exempt Requestor Types&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;When it applies: If the identity making the role assignment request (the requestor) is of a principal type listed here, the assignment management will be allowed outside PIM. Why to use: Permit certain principal types (e.g., ServicePrincipal for automation pipelines, or ForeignGroup for cross-tenant scenarios) to create role assignments directly, since those identities typically cannot interact with PIM.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;user&quot;</span>,
+          <span class="s">&quot;app&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;exemptAssigneeTypes&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Exempt Assignee Types&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;When it applies: If the identity receiving the role assignment (the assignee) is of a principal type listed here, the assignment will not be blocked by the PIM-only policy. Why to use: Add types here that you do not require to go through PIM for role assignments. For example, include ServicePrincipal to allow assigning roles to application identities directly, or Group to permit group-based role assignments outside PIM.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;device&quot;</span>,
+          <span class="s">&quot;foreigngroup&quot;</span>,
+          <span class="s">&quot;group&quot;</span>,
+          <span class="s">&quot;serviceprincipal&quot;</span>,
+          <span class="s">&quot;user&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;excludedPrincipals&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Excluded Requestors&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;When it applies: If the user or service principle making the role assignment request (the requestor) has one of the object Ids listed here, the assignment management will be allowed outside PIM. Why to use: Include trusted users and service principles that manage role assignments as part of their normal operation. Note that these requesters will only be able to create active assignments outside of PIM. Values must be lowercase GUIDs.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deny will block non-compliant role assignment requests. Audit will produce audit logs for non-compliant role assignment requests. When disabled no compliance evaluation will be done.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Authorization/roleAssignments&quot;</span>
+          },
+          {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[contains(requestContext().identity, &#39;appid&#39;)]&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+          },
+          {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[toLower(tryGet(requestContext().identity, &#39;appid&#39;))]&quot;</span>,
+            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;01fc33a7-78ba-4d2f-a4b7-768e336e890e&quot;</span>
+          },
+          {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[toLower(last(split(field(&#39;Microsoft.Authorization/roleAssignments/roleDefinitionId&#39;), &#39;/&#39;)))]&quot;</span>,
+            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;exemptRoleIds&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[toLower(tryGet(requestContext().identity, &#39;idtyp&#39;))]&quot;</span>,
+            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;exemptRequestorTypes&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Authorization/roleAssignments/principalType&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="l">false</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[toLower(field(&#39;Microsoft.Authorization/roleAssignments/principalType&#39;))]&quot;</span>,
+                <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;exemptAssigneeTypes&#39;)]&quot;</span>
+              }
+            ]
+          },
+          {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[toLower(tryGet(requestContext().identity, &#39;http://schemas.microsoft.com/identity/claims/objectidentifier&#39;))]&quot;</span>,
+            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedPrincipals&#39;)]&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/25237d14-4a47-4cb6-bc7c-8bbdd4671f31&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;25237d14-4a47-4cb6-bc7c-8bbdd4671f31&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>25237d14-4a47-4cb6-bc7c-8bbdd4671f31.bylaw.ps1 &middot; 65 lines</span></div><pre><code># Converted from PimOnlyModeForAzure_Deny.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;25237d14-4a47-4cb6-bc7c-8bbdd4671f31&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Azure role assignment management should be restricted to Microsoft Entra Privileged Identity Management&#39;</span>
+        Description   = <span class="s">&#39;Ensures all Azure role assignments are made via Microsoft Entra PIM or explicitly approved apps; others are denied by default. Admins can allow exceptions for specific roles, users, or groups (e.g., break‑glass access). Existing role assignments are unaffected. Ensure your tenant has the required PIM licensing before enabling this policy; otherwise, access may be unintentionally blocked.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Privileged Identity Management&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> ExemptRoleIds @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Exempted Role Definition IDs&#39;</span>
+        Description = <span class="s">&#39;When it applies: If a role definition ID appears in this list, the policy will not enforce PIM for assignment management to that role — the assignment is permitted even outside PIM. Why to use: Add roles here that are considered low-risk or operationally necessary to assign directly (e.g., Reader), so they can bypass the PIM requirement.Values must be lowercase GUIDs.&#39;</span>
+    }
+    <span class="k">Parameter</span> ExemptRequestorTypes @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;user&#39;</span>, <span class="s">&#39;app&#39;</span>)
+        Default       = @()
+        DisplayName   = <span class="s">&#39;Exempt Requestor Types&#39;</span>
+        Description   = <span class="s">&#39;When it applies: If the identity making the role assignment request (the requestor) is of a principal type listed here, the assignment management will be allowed outside PIM. Why to use: Permit certain principal types (e.g., ServicePrincipal for automation pipelines, or ForeignGroup for cross-tenant scenarios) to create role assignments directly, since those identities typically cannot interact with PIM.&#39;</span>
+    }
+    <span class="k">Parameter</span> ExemptAssigneeTypes @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;device&#39;</span>, <span class="s">&#39;foreigngroup&#39;</span>, <span class="s">&#39;group&#39;</span>, <span class="s">&#39;serviceprincipal&#39;</span>, <span class="s">&#39;user&#39;</span>)
+        Default       = @()
+        DisplayName   = <span class="s">&#39;Exempt Assignee Types&#39;</span>
+        Description   = <span class="s">&#39;When it applies: If the identity receiving the role assignment (the assignee) is of a principal type listed here, the assignment will not be blocked by the PIM-only policy. Why to use: Add types here that you do not require to go through PIM for role assignments. For example, include ServicePrincipal to allow assigning roles to application identities directly, or Group to permit group-based role assignments outside PIM.&#39;</span>
+    }
+    <span class="k">Parameter</span> ExcludedPrincipals @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Excluded Requestors&#39;</span>
+        Description = <span class="s">&#39;When it applies: If the user or service principle making the role assignment request (the requestor) has one of the object Ids listed here, the assignment management will be allowed outside PIM. Why to use: Include trusted users and service principles that manage role assignments as part of their normal operation. Note that these requesters will only be able to create active assignments outside of PIM. Values must be lowercase GUIDs.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Deny will block non-compliant role assignment requests. Audit will produce audit logs for non-compliant role assignment requests. When disabled no compliance evaluation will be done.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Authorization/roleAssignments&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[contains(requestContext().identity, &#39;&#39;appid&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+            <span class="k">Arm</span> <span class="s">&#39;[toLower(tryGet(requestContext().identity, &#39;&#39;appid&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;01fc33a7-78ba-4d2f-a4b7-768e336e890e&#39;</span>
+            <span class="k">Arm</span> <span class="s">&#39;[toLower(last(split(field(&#39;&#39;Microsoft.Authorization/roleAssignments/roleDefinitionId&#39;&#39;), &#39;&#39;/&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ExemptRoleIds)
+            <span class="k">Arm</span> <span class="s">&#39;[toLower(tryGet(requestContext().identity, &#39;&#39;idtyp&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ExemptRequestorTypes)
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> principalType | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Arm</span> <span class="s">&#39;[toLower(field(&#39;&#39;Microsoft.Authorization/roleAssignments/principalType&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ExemptAssigneeTypes)
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[toLower(tryGet(requestContext().identity, &#39;&#39;http://schemas.microsoft.com/identity/claims/objectidentifier&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ExcludedPrincipals)
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Privileged%20Identity%20Management/PimOnlyModeForAzure_Deny.json">built-in-policies/policyDefinitions/Privileged Identity Management/PimOnlyModeForAzure_Deny.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

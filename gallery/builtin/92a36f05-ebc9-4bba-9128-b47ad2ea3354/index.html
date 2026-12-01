@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Enable ChangeTracking and Inventory for virtual machines · Bylaw conversion gallery</title>
+<meta name="description" content="Enable ChangeTracking and Inventory for virtual machines. Takes Data Collection Rule ID as parameter and asks for an option to input applicable locations and user-assigned identity for Azure Monitor Agent.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/changetrackingandinventory/">ChangeTrackingAndInventory</a> &rsaquo; Azure built-in policies</p>
+<h1>Enable ChangeTracking and Inventory for virtual machines</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.3.0</span></p>
+<div class="description"><p>Enable ChangeTracking and Inventory for virtual machines. Takes Data Collection Rule ID as parameter and asks for an option to input applicable locations and user-assigned identity for Azure Monitor Agent.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>VM.json &middot; 366 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable ChangeTracking and Inventory for virtual machines&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable ChangeTracking and Inventory for virtual machines. Takes Data Collection Rule ID as parameter and asks for an option to input applicable locations and user-assigned identity for Azure Monitor Agent.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.3.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;ChangeTrackingAndInventory&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.3.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bring Your Own User-Assigned Managed Identity&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If set to true, Azure Monitor Agent will use the user-assigned managed identity specified via the &#39;User-Assigned Managed Identity ...&#39; parameters for authentication. Otherwise, Azure Monitor Agent will use the user-assigned managed identity /subscriptions/&lt;subscription-id&gt;/resourceGroups/built-in-identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/built-in-identity-&lt;location&gt; for authentication.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">false</span>,
+          <span class="l">true</span>
+        ]
+      },
+      <span class="y">&quot;restrictBringYourOwnUserAssignedIdentityToSubscription&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Restrict Bring Your Own User-Assigned Identity to Subscription&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable this to enforce the user assigned identity must exist in the same subscription as the virtual machine. When true, must provide User-Assigned Managed Identity Name and User-Assigned Managed Identity Resource Group Name parameters. When false, the parameter User Assigned Managed Identity Resource Id will be used instead.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;userAssignedIdentityResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Resource ID&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource ID of the pre-created user-assigned managed identity. This parameter is only used when the restrict Bring Your Own User-Assigned Identity To Subscription parameter is false.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;userAssignedManagedIdentityName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;Bring Your Own User-Assigned Managed Identity&#39; is set to true.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;userAssignedManagedIdentityResourceGroup&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Resource Group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;Bring Your Own User-Assigned Managed Identity&#39; is set to true.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Built-In-Identity-RG Location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location of the resource group &#39;Built-In-Identity-RG&#39; created by the initiative. This parameter is only used when &#39;Bring Your Own User-Assigned Managed Identity&#39; parameter is false.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;eastus&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect for all constituent policies&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of each of the constituent policies in the initiative.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;dcrResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Data Collection Rule Resource Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource Id of the Data Collection Rule to be applied on the virtual machines in scope.&quot;</span>
+        }
+      },
+      <span class="y">&quot;listOfApplicableLocations&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Applicable Locations&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of locations where the policy should be applied.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;australiacentral&quot;</span>,
+          <span class="s">&quot;australiacentral2&quot;</span>,
+          <span class="s">&quot;australiaeast&quot;</span>,
+          <span class="s">&quot;australiasoutheast&quot;</span>,
+          <span class="s">&quot;brazilsouth&quot;</span>,
+          <span class="s">&quot;brazilsoutheast&quot;</span>,
+          <span class="s">&quot;canadacentral&quot;</span>,
+          <span class="s">&quot;canadaeast&quot;</span>,
+          <span class="s">&quot;centralindia&quot;</span>,
+          <span class="s">&quot;centralus&quot;</span>,
+          <span class="s">&quot;centraluseuap&quot;</span>,
+          <span class="s">&quot;eastasia&quot;</span>,
+          <span class="s">&quot;eastus&quot;</span>,
+          <span class="s">&quot;eastus2&quot;</span>,
+          <span class="s">&quot;eastus2euap&quot;</span>,
+          <span class="s">&quot;francecentral&quot;</span>,
+          <span class="s">&quot;francesouth&quot;</span>,
+          <span class="s">&quot;germanynorth&quot;</span>,
+          <span class="s">&quot;germanywestcentral&quot;</span>,
+          <span class="s">&quot;israelcentral&quot;</span>,
+          <span class="s">&quot;italynorth&quot;</span>,
+          <span class="s">&quot;japaneast&quot;</span>,
+          <span class="s">&quot;japanwest&quot;</span>,
+          <span class="s">&quot;jioindiacentral&quot;</span>,
+          <span class="s">&quot;jioindiawest&quot;</span>,
+          <span class="s">&quot;koreacentral&quot;</span>,
+          <span class="s">&quot;koreasouth&quot;</span>,
+          <span class="s">&quot;malaysiasouth&quot;</span>,
+          <span class="s">&quot;mexicocentral&quot;</span>,
+          <span class="s">&quot;northcentralus&quot;</span>,
+          <span class="s">&quot;northeurope&quot;</span>,
+          <span class="s">&quot;norwayeast&quot;</span>,
+          <span class="s">&quot;norwaywest&quot;</span>,
+          <span class="s">&quot;polandcentral&quot;</span>,
+          <span class="s">&quot;qatarcentral&quot;</span>,
+          <span class="s">&quot;southafricanorth&quot;</span>,
+          <span class="s">&quot;southafricawest&quot;</span>,
+          <span class="s">&quot;southcentralus&quot;</span>,
+          <span class="s">&quot;southeastasia&quot;</span>,
+          <span class="s">&quot;southindia&quot;</span>,
+          <span class="s">&quot;spaincentral&quot;</span>,
+          <span class="s">&quot;swedencentral&quot;</span>,
+          <span class="s">&quot;swedensouth&quot;</span>,
+          <span class="s">&quot;switzerlandnorth&quot;</span>,
+          <span class="s">&quot;switzerlandwest&quot;</span>,
+          <span class="s">&quot;taiwannorth&quot;</span>,
+          <span class="s">&quot;taiwannorthwest&quot;</span>,
+          <span class="s">&quot;uaecentral&quot;</span>,
+          <span class="s">&quot;uaenorth&quot;</span>,
+          <span class="s">&quot;uksouth&quot;</span>,
+          <span class="s">&quot;ukwest&quot;</span>,
+          <span class="s">&quot;westcentralus&quot;</span>,
+          <span class="s">&quot;westeurope&quot;</span>,
+          <span class="s">&quot;westindia&quot;</span>,
+          <span class="s">&quot;westus&quot;</span>,
+          <span class="s">&quot;westus2&quot;</span>,
+          <span class="s">&quot;westus3&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;australiacentral&quot;</span>,
+          <span class="s">&quot;australiacentral2&quot;</span>,
+          <span class="s">&quot;australiaeast&quot;</span>,
+          <span class="s">&quot;australiasoutheast&quot;</span>,
+          <span class="s">&quot;brazilsouth&quot;</span>,
+          <span class="s">&quot;brazilsoutheast&quot;</span>,
+          <span class="s">&quot;canadacentral&quot;</span>,
+          <span class="s">&quot;canadaeast&quot;</span>,
+          <span class="s">&quot;centralindia&quot;</span>,
+          <span class="s">&quot;centralus&quot;</span>,
+          <span class="s">&quot;centraluseuap&quot;</span>,
+          <span class="s">&quot;eastasia&quot;</span>,
+          <span class="s">&quot;eastus&quot;</span>,
+          <span class="s">&quot;eastus2&quot;</span>,
+          <span class="s">&quot;eastus2euap&quot;</span>,
+          <span class="s">&quot;francecentral&quot;</span>,
+          <span class="s">&quot;francesouth&quot;</span>,
+          <span class="s">&quot;germanynorth&quot;</span>,
+          <span class="s">&quot;germanywestcentral&quot;</span>,
+          <span class="s">&quot;israelcentral&quot;</span>,
+          <span class="s">&quot;italynorth&quot;</span>,
+          <span class="s">&quot;japaneast&quot;</span>,
+          <span class="s">&quot;japanwest&quot;</span>,
+          <span class="s">&quot;jioindiacentral&quot;</span>,
+          <span class="s">&quot;jioindiawest&quot;</span>,
+          <span class="s">&quot;koreacentral&quot;</span>,
+          <span class="s">&quot;koreasouth&quot;</span>,
+          <span class="s">&quot;malaysiasouth&quot;</span>,
+          <span class="s">&quot;mexicocentral&quot;</span>,
+          <span class="s">&quot;northcentralus&quot;</span>,
+          <span class="s">&quot;northeurope&quot;</span>,
+          <span class="s">&quot;norwayeast&quot;</span>,
+          <span class="s">&quot;norwaywest&quot;</span>,
+          <span class="s">&quot;polandcentral&quot;</span>,
+          <span class="s">&quot;qatarcentral&quot;</span>,
+          <span class="s">&quot;southafricanorth&quot;</span>,
+          <span class="s">&quot;southafricawest&quot;</span>,
+          <span class="s">&quot;southcentralus&quot;</span>,
+          <span class="s">&quot;southeastasia&quot;</span>,
+          <span class="s">&quot;southindia&quot;</span>,
+          <span class="s">&quot;spaincentral&quot;</span>,
+          <span class="s">&quot;swedencentral&quot;</span>,
+          <span class="s">&quot;swedensouth&quot;</span>,
+          <span class="s">&quot;switzerlandnorth&quot;</span>,
+          <span class="s">&quot;switzerlandwest&quot;</span>,
+          <span class="s">&quot;taiwannorth&quot;</span>,
+          <span class="s">&quot;taiwannorthwest&quot;</span>,
+          <span class="s">&quot;uaecentral&quot;</span>,
+          <span class="s">&quot;uaenorth&quot;</span>,
+          <span class="s">&quot;uksouth&quot;</span>,
+          <span class="s">&quot;ukwest&quot;</span>,
+          <span class="s">&quot;westcentralus&quot;</span>,
+          <span class="s">&quot;westeurope&quot;</span>,
+          <span class="s">&quot;westindia&quot;</span>,
+          <span class="s">&quot;westus&quot;</span>,
+          <span class="s">&quot;westus2&quot;</span>,
+          <span class="s">&quot;westus3&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AddUserAssignedManagedIdentity_VM&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d367bd60-64ca-4364-98ea-276775bddd94&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;restrictBringYourOwnUserAssignedIdentityToSubscription&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrictBringYourOwnUserAssignedIdentityToSubscription&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedIdentityResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedIdentityResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedIdentityName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;identityResourceGroup&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityResourceGroup&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;builtInIdentityResourceGroupLocation&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ad1eeff9-20d7-4c82-a04e-903acab0bfc1&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DeployAMAWindowsVMWithUAIChangeTrackingAndInventory&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;restrictBringYourOwnUserAssignedIdentityToSubscription&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrictBringYourOwnUserAssignedIdentityToSubscription&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedIdentityResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedIdentityResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityResourceGroup&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityResourceGroup&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfApplicableLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfApplicableLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/56d0ed2b-60fc-44bf-af81-a78c851b5fe1&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DeployAMALinuxVMWithUAIChangeTrackingAndInventory&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;restrictBringYourOwnUserAssignedIdentityToSubscription&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrictBringYourOwnUserAssignedIdentityToSubscription&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedIdentityResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedIdentityResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityResourceGroup&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityResourceGroup&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfApplicableLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfApplicableLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f08f556c-12ff-464d-a7de-40cb5b6cccec&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DeployChangeTrackingExtensionWindowsVM&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfApplicableLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfApplicableLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ec88097d-843f-4a92-8471-78016d337ba4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DeployChangeTrackingExtensionLinuxVM&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfApplicableLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfApplicableLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b6faa975-0add-4f35-8d1c-70bba45c4424&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DCRAWindowsVMChangeTrackingAndInventory&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dcrResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfApplicableLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfApplicableLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bef2d677-e829-492d-9a3d-f5a20fda818f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DCRALinuxVMChangeTrackingAndInventory&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dcrResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfApplicableLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfApplicableLocations&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.3.0&quot;</span>,
+      <span class="s">&quot;1.2.0&quot;</span>,
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/92a36f05-ebc9-4bba-9128-b47ad2ea3354&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;92a36f05-ebc9-4bba-9128-b47ad2ea3354&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>92a36f05-ebc9-4bba-9128-b47ad2ea3354.bylaw.ps1 &middot; 158 lines</span></div><pre><code># Converted from VM.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;92a36f05-ebc9-4bba-9128-b47ad2ea3354&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Enable ChangeTracking and Inventory for virtual machines&#39;</span>
+        Description   = <span class="s">&#39;Enable ChangeTracking and Inventory for virtual machines. Takes Data Collection Rule ID as parameter and asks for an option to input applicable locations and user-assigned identity for Azure Monitor Agent.&#39;</span>
+        Version       = <span class="s">&#39;1.3.0&#39;</span>
+        Category      = <span class="s">&#39;ChangeTrackingAndInventory&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.3.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> BringYourOwnUserAssignedManagedIdentity @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($false, $true)
+        DisplayName   = <span class="s">&#39;Bring Your Own User-Assigned Managed Identity&#39;</span>
+        Description   = <span class="s">&#39;If set to true, Azure Monitor Agent will use the user-assigned managed identity specified via the &#39;&#39;User-Assigned Managed Identity ...&#39;&#39; parameters for authentication. Otherwise, Azure Monitor Agent will use the user-assigned managed identity /subscriptions/&lt;subscription-id&gt;/resourceGroups/built-in-identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/built-in-identity-&lt;location&gt; for authentication.&#39;</span>
+    }
+    <span class="k">Parameter</span> RestrictBringYourOwnUserAssignedIdentityToSubscription @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $true
+        DisplayName   = <span class="s">&#39;Restrict Bring Your Own User-Assigned Identity to Subscription&#39;</span>
+        Description   = <span class="s">&#39;Enable this to enforce the user assigned identity must exist in the same subscription as the virtual machine. When true, must provide User-Assigned Managed Identity Name and User-Assigned Managed Identity Resource Group Name parameters. When false, the parameter User Assigned Managed Identity Resource Id will be used instead.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAssignedIdentityResourceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Resource ID&#39;</span>
+        Description = <span class="s">&#39;The resource ID of the pre-created user-assigned managed identity. This parameter is only used when the restrict Bring Your Own User-Assigned Identity To Subscription parameter is false.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAssignedManagedIdentityName @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Name&#39;</span>
+        Description = <span class="s">&#39;The name of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;&#39;Bring Your Own User-Assigned Managed Identity&#39;&#39; is set to true.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAssignedManagedIdentityResourceGroup @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Resource Group&#39;</span>
+        Description = <span class="s">&#39;The resource group of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;&#39;Bring Your Own User-Assigned Managed Identity&#39;&#39; is set to true.&#39;</span>
+    }
+    <span class="k">Parameter</span> BuiltInIdentityResourceGroupLocation @{
+        Default     = <span class="s">&#39;eastus&#39;</span>
+        DisplayName = <span class="s">&#39;Built-In-Identity-RG Location&#39;</span>
+        Description = <span class="s">&#39;The location of the resource group &#39;&#39;Built-In-Identity-RG&#39;&#39; created by the initiative. This parameter is only used when &#39;&#39;Bring Your Own User-Assigned Managed Identity&#39;&#39; parameter is false.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for all constituent policies&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of each of the constituent policies in the initiative.&#39;</span>
+    }
+    <span class="k">Parameter</span> DcrResourceId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Data Collection Rule Resource Id&#39;</span>
+        Description = <span class="s">&#39;Resource Id of the Data Collection Rule to be applied on the virtual machines in scope.&#39;</span>
+    }
+    <span class="k">Parameter</span> ListOfApplicableLocations @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;australiacentral&#39;</span>, <span class="s">&#39;australiacentral2&#39;</span>, <span class="s">&#39;australiaeast&#39;</span>, <span class="s">&#39;australiasoutheast&#39;</span>, <span class="s">&#39;brazilsouth&#39;</span>, <span class="s">&#39;brazilsoutheast&#39;</span>, <span class="s">&#39;canadacentral&#39;</span>, <span class="s">&#39;canadaeast&#39;</span>, <span class="s">&#39;centralindia&#39;</span>, <span class="s">&#39;centralus&#39;</span>, <span class="s">&#39;centraluseuap&#39;</span>, <span class="s">&#39;eastasia&#39;</span>, <span class="s">&#39;eastus&#39;</span>, <span class="s">&#39;eastus2&#39;</span>, <span class="s">&#39;eastus2euap&#39;</span>, <span class="s">&#39;francecentral&#39;</span>, <span class="s">&#39;francesouth&#39;</span>, <span class="s">&#39;germanynorth&#39;</span>, <span class="s">&#39;germanywestcentral&#39;</span>, <span class="s">&#39;israelcentral&#39;</span>, <span class="s">&#39;italynorth&#39;</span>, <span class="s">&#39;japaneast&#39;</span>, <span class="s">&#39;japanwest&#39;</span>, <span class="s">&#39;jioindiacentral&#39;</span>, <span class="s">&#39;jioindiawest&#39;</span>, <span class="s">&#39;koreacentral&#39;</span>, <span class="s">&#39;koreasouth&#39;</span>, <span class="s">&#39;malaysiasouth&#39;</span>, <span class="s">&#39;mexicocentral&#39;</span>, <span class="s">&#39;northcentralus&#39;</span>, <span class="s">&#39;northeurope&#39;</span>, <span class="s">&#39;norwayeast&#39;</span>, <span class="s">&#39;norwaywest&#39;</span>, <span class="s">&#39;polandcentral&#39;</span>, <span class="s">&#39;qatarcentral&#39;</span>, <span class="s">&#39;southafricanorth&#39;</span>, <span class="s">&#39;southafricawest&#39;</span>, <span class="s">&#39;southcentralus&#39;</span>, <span class="s">&#39;southeastasia&#39;</span>, <span class="s">&#39;southindia&#39;</span>, <span class="s">&#39;spaincentral&#39;</span>, <span class="s">&#39;swedencentral&#39;</span>, <span class="s">&#39;swedensouth&#39;</span>, <span class="s">&#39;switzerlandnorth&#39;</span>, <span class="s">&#39;switzerlandwest&#39;</span>, <span class="s">&#39;taiwannorth&#39;</span>, <span class="s">&#39;taiwannorthwest&#39;</span>, <span class="s">&#39;uaecentral&#39;</span>, <span class="s">&#39;uaenorth&#39;</span>, <span class="s">&#39;uksouth&#39;</span>, <span class="s">&#39;ukwest&#39;</span>, <span class="s">&#39;westcentralus&#39;</span>, <span class="s">&#39;westeurope&#39;</span>, <span class="s">&#39;westindia&#39;</span>, <span class="s">&#39;westus&#39;</span>, <span class="s">&#39;westus2&#39;</span>, <span class="s">&#39;westus3&#39;</span>)
+        Default       = @(<span class="s">&#39;australiacentral&#39;</span>, <span class="s">&#39;australiacentral2&#39;</span>, <span class="s">&#39;australiaeast&#39;</span>, <span class="s">&#39;australiasoutheast&#39;</span>, <span class="s">&#39;brazilsouth&#39;</span>, <span class="s">&#39;brazilsoutheast&#39;</span>, <span class="s">&#39;canadacentral&#39;</span>, <span class="s">&#39;canadaeast&#39;</span>, <span class="s">&#39;centralindia&#39;</span>, <span class="s">&#39;centralus&#39;</span>, <span class="s">&#39;centraluseuap&#39;</span>, <span class="s">&#39;eastasia&#39;</span>, <span class="s">&#39;eastus&#39;</span>, <span class="s">&#39;eastus2&#39;</span>, <span class="s">&#39;eastus2euap&#39;</span>, <span class="s">&#39;francecentral&#39;</span>, <span class="s">&#39;francesouth&#39;</span>, <span class="s">&#39;germanynorth&#39;</span>, <span class="s">&#39;germanywestcentral&#39;</span>, <span class="s">&#39;israelcentral&#39;</span>, <span class="s">&#39;italynorth&#39;</span>, <span class="s">&#39;japaneast&#39;</span>, <span class="s">&#39;japanwest&#39;</span>, <span class="s">&#39;jioindiacentral&#39;</span>, <span class="s">&#39;jioindiawest&#39;</span>, <span class="s">&#39;koreacentral&#39;</span>, <span class="s">&#39;koreasouth&#39;</span>, <span class="s">&#39;malaysiasouth&#39;</span>, <span class="s">&#39;mexicocentral&#39;</span>, <span class="s">&#39;northcentralus&#39;</span>, <span class="s">&#39;northeurope&#39;</span>, <span class="s">&#39;norwayeast&#39;</span>, <span class="s">&#39;norwaywest&#39;</span>, <span class="s">&#39;polandcentral&#39;</span>, <span class="s">&#39;qatarcentral&#39;</span>, <span class="s">&#39;southafricanorth&#39;</span>, <span class="s">&#39;southafricawest&#39;</span>, <span class="s">&#39;southcentralus&#39;</span>, <span class="s">&#39;southeastasia&#39;</span>, <span class="s">&#39;southindia&#39;</span>, <span class="s">&#39;spaincentral&#39;</span>, <span class="s">&#39;swedencentral&#39;</span>, <span class="s">&#39;swedensouth&#39;</span>, <span class="s">&#39;switzerlandnorth&#39;</span>, <span class="s">&#39;switzerlandwest&#39;</span>, <span class="s">&#39;taiwannorth&#39;</span>, <span class="s">&#39;taiwannorthwest&#39;</span>, <span class="s">&#39;uaecentral&#39;</span>, <span class="s">&#39;uaenorth&#39;</span>, <span class="s">&#39;uksouth&#39;</span>, <span class="s">&#39;ukwest&#39;</span>, <span class="s">&#39;westcentralus&#39;</span>, <span class="s">&#39;westeurope&#39;</span>, <span class="s">&#39;westindia&#39;</span>, <span class="s">&#39;westus&#39;</span>, <span class="s">&#39;westus2&#39;</span>, <span class="s">&#39;westus3&#39;</span>)
+        DisplayName   = <span class="s">&#39;Applicable Locations&#39;</span>
+        Description   = <span class="s">&#39;The list of locations where the policy should be applied.&#39;</span>
+        Metadata      = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+
+    $addUserAssignedManagedIdentityVM = @{
+        Id          = <span class="s">&#39;d367bd60-64ca-4364-98ea-276775bddd94&#39;</span>
+        ReferenceId = <span class="s">&#39;AddUserAssignedManagedIdentity_VM&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                                                 = (<span class="k">Param</span> Effect)
+            bringYourOwnUserAssignedManagedIdentity                = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+            restrictBringYourOwnUserAssignedIdentityToSubscription = (<span class="k">Param</span> RestrictBringYourOwnUserAssignedIdentityToSubscription)
+            userAssignedIdentityResourceId                         = (<span class="k">Param</span> UserAssignedIdentityResourceId)
+            userAssignedIdentityName                               = (<span class="k">Param</span> UserAssignedManagedIdentityName)
+            identityResourceGroup                                  = (<span class="k">Param</span> UserAssignedManagedIdentityResourceGroup)
+            builtInIdentityResourceGroupLocation                   = (<span class="k">Param</span> BuiltInIdentityResourceGroupLocation)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @addUserAssignedManagedIdentityVM
+
+    $deployAMAWindowsVMWithUAIChangeTrackingAndInventory = @{
+        Id          = <span class="s">&#39;ad1eeff9-20d7-4c82-a04e-903acab0bfc1&#39;</span>
+        ReferenceId = <span class="s">&#39;DeployAMAWindowsVMWithUAIChangeTrackingAndInventory&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                                                 = (<span class="k">Param</span> Effect)
+            bringYourOwnUserAssignedManagedIdentity                = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+            restrictBringYourOwnUserAssignedIdentityToSubscription = (<span class="k">Param</span> RestrictBringYourOwnUserAssignedIdentityToSubscription)
+            userAssignedIdentityResourceId                         = (<span class="k">Param</span> UserAssignedIdentityResourceId)
+            userAssignedManagedIdentityName                        = (<span class="k">Param</span> UserAssignedManagedIdentityName)
+            userAssignedManagedIdentityResourceGroup               = (<span class="k">Param</span> UserAssignedManagedIdentityResourceGroup)
+            listOfApplicableLocations                              = (<span class="k">Param</span> ListOfApplicableLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployAMAWindowsVMWithUAIChangeTrackingAndInventory
+
+    $deployAMALinuxVMWithUAIChangeTrackingAndInventory = @{
+        Id          = <span class="s">&#39;56d0ed2b-60fc-44bf-af81-a78c851b5fe1&#39;</span>
+        ReferenceId = <span class="s">&#39;DeployAMALinuxVMWithUAIChangeTrackingAndInventory&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                                                 = (<span class="k">Param</span> Effect)
+            bringYourOwnUserAssignedManagedIdentity                = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+            restrictBringYourOwnUserAssignedIdentityToSubscription = (<span class="k">Param</span> RestrictBringYourOwnUserAssignedIdentityToSubscription)
+            userAssignedIdentityResourceId                         = (<span class="k">Param</span> UserAssignedIdentityResourceId)
+            userAssignedManagedIdentityName                        = (<span class="k">Param</span> UserAssignedManagedIdentityName)
+            userAssignedManagedIdentityResourceGroup               = (<span class="k">Param</span> UserAssignedManagedIdentityResourceGroup)
+            listOfApplicableLocations                              = (<span class="k">Param</span> ListOfApplicableLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployAMALinuxVMWithUAIChangeTrackingAndInventory
+
+    $deployChangeTrackingExtensionWindowsVM = @{
+        Id          = <span class="s">&#39;f08f556c-12ff-464d-a7de-40cb5b6cccec&#39;</span>
+        ReferenceId = <span class="s">&#39;DeployChangeTrackingExtensionWindowsVM&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                    = (<span class="k">Param</span> Effect)
+            listOfApplicableLocations = (<span class="k">Param</span> ListOfApplicableLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployChangeTrackingExtensionWindowsVM
+
+    $deployChangeTrackingExtensionLinuxVM = @{
+        Id          = <span class="s">&#39;ec88097d-843f-4a92-8471-78016d337ba4&#39;</span>
+        ReferenceId = <span class="s">&#39;DeployChangeTrackingExtensionLinuxVM&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                    = (<span class="k">Param</span> Effect)
+            listOfApplicableLocations = (<span class="k">Param</span> ListOfApplicableLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployChangeTrackingExtensionLinuxVM
+
+    $dCRAWindowsVMChangeTrackingAndInventory = @{
+        Id          = <span class="s">&#39;b6faa975-0add-4f35-8d1c-70bba45c4424&#39;</span>
+        ReferenceId = <span class="s">&#39;DCRAWindowsVMChangeTrackingAndInventory&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                    = (<span class="k">Param</span> Effect)
+            dcrResourceId             = (<span class="k">Param</span> DcrResourceId)
+            listOfApplicableLocations = (<span class="k">Param</span> ListOfApplicableLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @dCRAWindowsVMChangeTrackingAndInventory
+
+    $dCRALinuxVMChangeTrackingAndInventory = @{
+        Id          = <span class="s">&#39;bef2d677-e829-492d-9a3d-f5a20fda818f&#39;</span>
+        ReferenceId = <span class="s">&#39;DCRALinuxVMChangeTrackingAndInventory&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                    = (<span class="k">Param</span> Effect)
+            dcrResourceId             = (<span class="k">Param</span> DcrResourceId)
+            listOfApplicableLocations = (<span class="k">Param</span> ListOfApplicableLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @dCRALinuxVMChangeTrackingAndInventory
+}</code></pre></div>
+</div>
+<h2>Members (7)</h2><ul class="members">
+<li><a href="../../builtin/d367bd60-64ca-4364-98ea-276775bddd94/">[Preview]: Configure Virtual Machines to use Built-In User-Assigned Managed Identity</a></li>
+<li><a href="../../builtin/ad1eeff9-20d7-4c82-a04e-903acab0bfc1/">Configure Windows VMs to install AMA for ChangeTracking and Inventory with user-assigned managed identity</a></li>
+<li><a href="../../builtin/56d0ed2b-60fc-44bf-af81-a78c851b5fe1/">Configure Linux VMs to install AMA for ChangeTracking and Inventory with user-assigned managed identity</a></li>
+<li><a href="../../builtin/f08f556c-12ff-464d-a7de-40cb5b6cccec/">Configure ChangeTracking Extension for Windows virtual machines</a></li>
+<li><a href="../../builtin/ec88097d-843f-4a92-8471-78016d337ba4/">Configure ChangeTracking Extension for Linux virtual machines</a></li>
+<li><a href="../../builtin/b6faa975-0add-4f35-8d1c-70bba45c4424/">Configure Windows Virtual Machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/bef2d677-e829-492d-9a3d-f5a20fda818f/">Configure Linux Virtual Machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/ChangeTrackingAndInventory/VM.json">built-in-policies/policySetDefinitions/ChangeTrackingAndInventory/VM.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

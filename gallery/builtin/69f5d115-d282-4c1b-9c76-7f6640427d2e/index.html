@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Create central Log Analytics Workspace for VNet Flowlog Traffic Analytics in the specified Resource Group · Bylaw conversion gallery</title>
+<meta name="description" content="Create a central Log Analytics Workspace in the assigned Scope and under Resource Group nwtarg-&lt;subscriptionID&gt; by default for VNet flowlogs.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure built-in policies</p>
+<h1>Create central Log Analytics Workspace for VNet Flowlog Traffic Analytics in the specified Resource Group</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Create a central Log Analytics Workspace in the assigned Scope and under Resource Group nwtarg-&lt;subscriptionID&gt; by default for VNet flowlogs.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>VirtualNetwork_Flowlog_TrafficAnalytics_LogAnalytics_DINE.json &middot; 165 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Create central Log Analytics Workspace for VNet Flowlog Traffic Analytics in the specified Resource Group&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Create a central Log Analytics Workspace in the assigned Scope and under Resource Group nwtarg-&lt;subscriptionID&gt; by default for VNet flowlogs.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Network&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      },
+      <span class="y">&quot;resourceGroupName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource Group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource Group in which the Log Analytics Workspace for VNet flowlogs exists or will be created in. By default will be nwtarg-&lt;subscriptionId&gt;, if needs to be customized, please update to a value other than nwtarg.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;nwtarg&quot;</span>
+      },
+      <span class="y">&quot;workspaceRegion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Workspace Region&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Region where the workspace will be deployed&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;eastus&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[toLower(concat(&#39;nwtaws&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;workspaceRegion&#39;)))))]&quot;</span>,
+          <span class="y">&quot;ResourceGroupName&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;resourceGroup&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;Subscription&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;id&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/&#39;, if(equals(parameters(&#39;resourceGroupName&#39;), &#39;nwtarg&#39;), concat(&#39;nwtarg-&#39;, subscription().subscriptionId), parameters(&#39;resourceGroupName&#39;)), &#39;/providers/Microsoft.OperationalInsights/workspaces/&#39;, toLower(concat(&#39;nwtaws&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;workspaceRegion&#39;))))))]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;eastus&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-08-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;workspaceRegion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;resourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;workspaceName&quot;</span>: <span class="s">&quot;[toLower(concat(&#39;nwtaws&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;workspaceRegion&#39;)))))]&quot;</span>,
+                  <span class="y">&quot;resourceGroupNameResolved&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;resourceGroupName&#39;), &#39;nwtarg&#39;), concat(&#39;nwtarg-&#39;, subscription().subscriptionId), parameters(&#39;resourceGroupName&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;deploynwtarg-&#39;, uniqueString(subscription().subscriptionId, parameters(&#39;workspaceRegion&#39;)))]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;eastus&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;resourceGroupNameResolved&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;eastus&quot;</span>
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;deployWorkspaceForFlowlog-&#39;, uniqueString(subscription().subscriptionId, parameters(&#39;workspaceRegion&#39;)))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;variables&quot;</span>: {
+                          <span class="y">&quot;workspaceName&quot;</span>: <span class="s">&quot;[toLower(concat(&#39;nwtaws&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;workspaceRegion&#39;)))))]&quot;</span>
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-06-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;workspaceName&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;sku&quot;</span>: {
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;PerGB2018&quot;</span>
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[variables(&#39;resourceGroupNameResolved&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;deploynwtarg-&#39;, uniqueString(subscription().subscriptionId, parameters(&#39;workspaceRegion&#39;)))]&quot;</span>
+                    ]
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;workspaceRegion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/69f5d115-d282-4c1b-9c76-7f6640427d2e&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;69f5d115-d282-4c1b-9c76-7f6640427d2e&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>69f5d115-d282-4c1b-9c76-7f6640427d2e.bylaw.ps1 &middot; 43 lines</span></div><pre><code># Converted from VirtualNetwork_Flowlog_TrafficAnalytics_LogAnalytics_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;69f5d115-d282-4c1b-9c76-7f6640427d2e&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Create central Log Analytics Workspace for VNet Flowlog Traffic Analytics in the specified Resource Group&#39;</span>
+        Description   = <span class="s">&#39;Create a central Log Analytics Workspace in the assigned Scope and under Resource Group nwtarg-&lt;subscriptionID&gt; by default for VNet flowlogs.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Network&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> ResourceGroupName @{
+        Default     = <span class="s">&#39;nwtarg&#39;</span>
+        DisplayName = <span class="s">&#39;Resource Group&#39;</span>
+        Description = <span class="s">&#39;Resource Group in which the Log Analytics Workspace for VNet flowlogs exists or will be created in. By default will be nwtarg-&lt;subscriptionId&gt;, if needs to be customized, please update to a value other than nwtarg.&#39;</span>
+    }
+    <span class="k">Parameter</span> WorkspaceRegion @{
+        Default     = <span class="s">&#39;eastus&#39;</span>
+        DisplayName = <span class="s">&#39;Workspace Region&#39;</span>
+        Description = <span class="s">&#39;Region where the workspace will be deployed&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.OperationalInsights/workspaces&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[toLower(concat(&#39;&#39;nwtaws&#39;&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;&#39;workspaceRegion&#39;&#39;)))))]&#39;</span>) <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> ResourceGroupName) <span class="p">-ExistenceScope</span> ResourceGroup <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;id and location are as required&#39;</span> {
+            <span class="k">Field</span> id | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/&#39;&#39;, if(equals(parameters(&#39;&#39;resourceGroupName&#39;&#39;), &#39;&#39;nwtarg&#39;&#39;), concat(&#39;&#39;nwtarg-&#39;&#39;, subscription().subscriptionId), parameters(&#39;&#39;resourceGroupName&#39;&#39;)), &#39;&#39;/providers/Microsoft.OperationalInsights/workspaces/&#39;&#39;, toLower(concat(&#39;&#39;nwtaws&#39;&#39;, uniqueString(concat(subscription().subscriptionId, parameters(&#39;&#39;workspaceRegion&#39;&#39;))))))]&#39;</span>)
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> WorkspaceRegion)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/69f5d115-d282-4c1b-9c76-7f6640427d2e.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                workspaceRegion   = (<span class="k">Param</span> WorkspaceRegion)
+                resourceGroupName = (<span class="k">Param</span> ResourceGroupName)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/69f5d115-d282-4c1b-9c76-7f6640427d2e.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Network/VirtualNetwork_Flowlog_TrafficAnalytics_LogAnalytics_DINE.json">built-in-policies/policyDefinitions/Network/VirtualNetwork_Flowlog_TrafficAnalytics_LogAnalytics_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

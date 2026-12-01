@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Restrict Public Network Access across Azure Services · Bylaw conversion gallery</title>
+<meta name="description" content="Help restrict Azure services to disable public network access, reducing exposure to the public internet">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Restrict Public Network Access across Azure Services</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.2.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Help restrict Azure services to disable public network access, reducing exposure to the public internet</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>DisablePublicNetworkAccess.json &middot; 677 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Restrict Public Network Access across Azure Services&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Help restrict Azure services to disable public network access, reducing exposure to the public internet&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Sovereignty&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect_deny&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Deny&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Deny or Audit effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;effect_audit&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Audit&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that only support Audit effect (no Deny).&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;effect_auditIfNotExists&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-AuditIfNotExists&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support AuditIfNotExists effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;df73bd95-24da-4a4f-96b9-4e8b94b402bd_endpointType&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;API Management public endpoint type&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Public API Management service configuration endpoint type for which to enforce the access check.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Management&quot;</span>,
+          <span class="s">&quot;Git&quot;</span>,
+          <span class="s">&quot;Gateway Configuration&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Management&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAiSearch&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ee980b6d-0eca-4501-8d54-f6290fd512c3&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;restrictNetworkAccessOnAzureAiServices&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/037eea7a-bd0a-46c5-9a66-03aea78705d3&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnMachineLearningWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/438c38d2-3772-465a-a9cc-7a6666a275ce&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnDataExplorer&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/43bc7be6-5e69-4b0d-a2bb-e815557ca673&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnDataFactory&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1cf164be-6819-4a50-b8fa-4bcaa4f98fb6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnDatabricksWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0e7849de-b939-4c50-ab48-fc6b0f5eeba2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicIPOnDatabricksClusters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/51c1490f-3319-459c-bbbc-7f391bbed753&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnBatchAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/74c5a0ae-5e48-4738-b093-65e23a060488&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAppServiceApps&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1b5ef780-c53c-4a64-87f3-bb9c8c8094ba&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnFunctionApps&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/969ac98b-88a8-449f-883c-2e9adb123127&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnVirtualDesktopWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/87ac3038-c07a-4b92-860d-29e270a4f3cd&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnVirtualDesktopHostpools&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c25dcf31-878f-4eba-98eb-0818fdc6a334&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnContainerRegistries&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0fdf0491-d080-4575-b627-ad0e843cba0f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnSQLDatabase&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1b8ca024-1d5c-4dec-8995-b1a932b41780&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnMySQLServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d9844e8a-1437-4aeb-a32c-0c992f056095&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnCosmosDB&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/797b37f7-06b8-444c-b1ad-fc62867f335a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnPostgreSQLServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b52376f7-9612-48a1-81cd-1ffe4b61032c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnServiceBus&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cbd11fd3-3002-4907-b6c8-579f0e700e13&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnEventHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0602787f-9896-402a-a6e1-39ee63ee435e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnEventGridTopics&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1adadefe-5f21-44f7-b931-a59b54ccdb45&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnEventGridNamespaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/67dcad1a-ec60-45df-8fd0-14c9d29eeaa2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnEventGridDomains&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f8f774be-6aee-492a-9e29-486ef81f3a68&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnDeviceUpdateForIoTHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/510ec8b2-cb9e-461d-b7f3-6b8678c31182&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnIoTHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2d6830fb-07eb-48e7-8c4d-2a442b35f0fb&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnRecoveryServicesVaults&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9ebbbba3-4d65-4da9-bb67-b22cfaaff090&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnManagedGrafana&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e8775d5a-73b7-4977-a39b-833ef0114628&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnKeyVault&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/405c5871-3e91-4644-8a63-58e19d68ff5b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnKeyVaultManagedHSM&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/19ea9d63-adee-4431-a95e-1913c6c1c75f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnStorageAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b2982f36-99f2-4db5-8eff-283140c09693&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnFileSync&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/21a8cd35-125e-4d13-b82d-2e19b7208bb7&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnSynapseWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/38d8df46-cf4e-4073-8e03-48c24b29de0d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnPostgreSQLFlexibleServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5e1de0e3-42cb-4ebc-a86d-61d0c619ca48&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnIoTHubDeviceProvisioningService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d82101f3-f3ce-4fc5-8708-4c09f4009546&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnIoTCentral&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cd870362-211d-4cad-9ad9-11e5ea4ebbc1&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureCacheForRedis&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/470baccb-7e51-4549-8b1a-3e5be069f663&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAppConfiguration&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3d9f5e4c-9947-4579-9539-2a7695fbc187&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAutomationAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/955a914f-bf86-4f0e-acd5-e0766b0efcb6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureArcPrivateLinkScopes&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/898f2439-3333-4713-af25-f1d78bc50556&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnSignalRService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/21a9766a-82a5-4747-abb5-650b6dbba6d0&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnWebPubSubService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bf45113f-264e-4a87-88f9-29ac8a0aca6a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnBotService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5e8168db-69e3-4beb-9822-57cb59202a9d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAttestationProviders&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5e7e928c-8693-4a23-9bf3-1c77b9a8fe97&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnMapsAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a46d869a-f759-4404-8289-7737e7a1f79e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnHealthDataServicesDeidentificationService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c5f34731-7ab9-42ff-922d-ef4920068b74&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAPIManagementServiceConfigurationEndpoints&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/df73bd95-24da-4a4f-96b9-4e8b94b402bd&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;endpointType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;df73bd95-24da-4a4f-96b9-4e8b94b402bd_endpointType&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAppServiceSlots&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/701a595d-38fb-4a66-ae6d-fb3735217622&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnContainerAppsEnvironments&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d074ddf8-01a5-4b5e-a2b8-964aed452c0a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnMySQLFlexibleServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c9299215-ae47-4f50-9c54-8a392f68a052&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnElasticSan&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6a92fe1f-0b86-44ae-843d-2db3d2b571ae&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnManagedDiskExport&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8405fdab-1faf-48aa-b702-999c9c172094&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnLogAnalyticsWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6c53d030-cc64-46f0-906d-2bc061cd1334&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureCommunicationServices&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c4225fe7-a11b-4e6b-8f9c-989dd2907bd2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureHealthDataServicesWorkspaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/093e16cd-84e0-4332-b550-82f55cf85f28&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureKubernetesServiceClusters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f6c2ab23-7f3b-47db-a0dc-24fc64d658fa&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureManagedRedis&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0f8a6cc3-040f-4b9b-8828-b37490729517&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureMigrateProjects&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e312c3b8-c565-45aa-9ddf-bec26b618285&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnApplicationInsightsComponents&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1bc02227-0cb6-4e11-8f53-eb0b22eab7e8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureRedHatOpenShiftClusters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a88d4a2c-216a-4fdb-8df0-b8ad54354f57&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureSQLManagedInstances&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9dfea752-dd46-4766-aed1-c355fa93fb91&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disablePublicNetworkAccessOnAzureContainerInstances&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f5727640-3711-4df4-bce5-3ba3ad4bad85&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.2.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/a3d07baa-2640-4810-9814-c8c4bbfc21a6&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;a3d07baa-2640-4810-9814-c8c4bbfc21a6&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>a3d07baa-2640-4810-9814-c8c4bbfc21a6.bylaw.ps1 &middot; 639 lines</span></div><pre><code># Converted from DisablePublicNetworkAccess.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;a3d07baa-2640-4810-9814-c8c4bbfc21a6&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Restrict Public Network Access across Azure Services&#39;</span>
+        Description   = <span class="s">&#39;Help restrict Azure services to disable public network access, reducing exposure to the public internet&#39;</span>
+        Version       = <span class="s">&#39;1.2.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Sovereignty&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.2.0-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect_deny @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Deny&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Deny or Audit effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_audit @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Audit&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that only support Audit effect (no Deny).&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_auditIfNotExists @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-AuditIfNotExists&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support AuditIfNotExists effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Df73bd95_24da_4a4f_96b9_4e8b94b402bd_endpointType @{
+        AllowedValues = @(<span class="s">&#39;Management&#39;</span>, <span class="s">&#39;Git&#39;</span>, <span class="s">&#39;Gateway Configuration&#39;</span>)
+        Default       = <span class="s">&#39;Management&#39;</span>
+        DisplayName   = <span class="s">&#39;API Management public endpoint type&#39;</span>
+        Description   = <span class="s">&#39;Public API Management service configuration endpoint type for which to enforce the access check.&#39;</span>
+        JsonName      = <span class="s">&#39;df73bd95-24da-4a4f-96b9-4e8b94b402bd_endpointType&#39;</span>
+    }
+
+    $disablePublicNetworkAccessOnAiSearch = @{
+        Id          = <span class="s">&#39;ee980b6d-0eca-4501-8d54-f6290fd512c3&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAiSearch&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAiSearch
+
+    $restrictNetworkAccessOnAzureAiServices = @{
+        Id          = <span class="s">&#39;037eea7a-bd0a-46c5-9a66-03aea78705d3&#39;</span>
+        ReferenceId = <span class="s">&#39;restrictNetworkAccessOnAzureAiServices&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @restrictNetworkAccessOnAzureAiServices
+
+    $disablePublicNetworkAccessOnMachineLearningWorkspaces = @{
+        Id          = <span class="s">&#39;438c38d2-3772-465a-a9cc-7a6666a275ce&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnMachineLearningWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnMachineLearningWorkspaces
+
+    $disablePublicNetworkAccessOnDataExplorer = @{
+        Id          = <span class="s">&#39;43bc7be6-5e69-4b0d-a2bb-e815557ca673&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnDataExplorer&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnDataExplorer
+
+    $disablePublicNetworkAccessOnDataFactory = @{
+        Id          = <span class="s">&#39;1cf164be-6819-4a50-b8fa-4bcaa4f98fb6&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnDataFactory&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnDataFactory
+
+    $disablePublicNetworkAccessOnDatabricksWorkspaces = @{
+        Id          = <span class="s">&#39;0e7849de-b939-4c50-ab48-fc6b0f5eeba2&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnDatabricksWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnDatabricksWorkspaces
+
+    $disablePublicIPOnDatabricksClusters = @{
+        Id          = <span class="s">&#39;51c1490f-3319-459c-bbbc-7f391bbed753&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicIPOnDatabricksClusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicIPOnDatabricksClusters
+
+    $disablePublicNetworkAccessOnBatchAccounts = @{
+        Id          = <span class="s">&#39;74c5a0ae-5e48-4738-b093-65e23a060488&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnBatchAccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnBatchAccounts
+
+    $disablePublicNetworkAccessOnAppServiceApps = @{
+        Id          = <span class="s">&#39;1b5ef780-c53c-4a64-87f3-bb9c8c8094ba&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAppServiceApps&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAppServiceApps
+
+    $disablePublicNetworkAccessOnFunctionApps = @{
+        Id          = <span class="s">&#39;969ac98b-88a8-449f-883c-2e9adb123127&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnFunctionApps&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnFunctionApps
+
+    $disablePublicNetworkAccessOnVirtualDesktopWorkspaces = @{
+        Id          = <span class="s">&#39;87ac3038-c07a-4b92-860d-29e270a4f3cd&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnVirtualDesktopWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnVirtualDesktopWorkspaces
+
+    $disablePublicNetworkAccessOnVirtualDesktopHostpools = @{
+        Id          = <span class="s">&#39;c25dcf31-878f-4eba-98eb-0818fdc6a334&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnVirtualDesktopHostpools&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnVirtualDesktopHostpools
+
+    $disablePublicNetworkAccessOnContainerRegistries = @{
+        Id          = <span class="s">&#39;0fdf0491-d080-4575-b627-ad0e843cba0f&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnContainerRegistries&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnContainerRegistries
+
+    $disablePublicNetworkAccessOnSQLDatabase = @{
+        Id          = <span class="s">&#39;1b8ca024-1d5c-4dec-8995-b1a932b41780&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnSQLDatabase&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnSQLDatabase
+
+    $disablePublicNetworkAccessOnMySQLServers = @{
+        Id          = <span class="s">&#39;d9844e8a-1437-4aeb-a32c-0c992f056095&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnMySQLServers&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnMySQLServers
+
+    $disablePublicNetworkAccessOnCosmosDB = @{
+        Id          = <span class="s">&#39;797b37f7-06b8-444c-b1ad-fc62867f335a&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnCosmosDB&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnCosmosDB
+
+    $disablePublicNetworkAccessOnPostgreSQLServers = @{
+        Id          = <span class="s">&#39;b52376f7-9612-48a1-81cd-1ffe4b61032c&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnPostgreSQLServers&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnPostgreSQLServers
+
+    $disablePublicNetworkAccessOnServiceBus = @{
+        Id          = <span class="s">&#39;cbd11fd3-3002-4907-b6c8-579f0e700e13&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnServiceBus&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnServiceBus
+
+    $disablePublicNetworkAccessOnEventHub = @{
+        Id          = <span class="s">&#39;0602787f-9896-402a-a6e1-39ee63ee435e&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnEventHub&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnEventHub
+
+    $disablePublicNetworkAccessOnEventGridTopics = @{
+        Id          = <span class="s">&#39;1adadefe-5f21-44f7-b931-a59b54ccdb45&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnEventGridTopics&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnEventGridTopics
+
+    $disablePublicNetworkAccessOnEventGridNamespaces = @{
+        Id          = <span class="s">&#39;67dcad1a-ec60-45df-8fd0-14c9d29eeaa2&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnEventGridNamespaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnEventGridNamespaces
+
+    $disablePublicNetworkAccessOnEventGridDomains = @{
+        Id          = <span class="s">&#39;f8f774be-6aee-492a-9e29-486ef81f3a68&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnEventGridDomains&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnEventGridDomains
+
+    $disablePublicNetworkAccessOnDeviceUpdateForIoTHub = @{
+        Id          = <span class="s">&#39;510ec8b2-cb9e-461d-b7f3-6b8678c31182&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnDeviceUpdateForIoTHub&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnDeviceUpdateForIoTHub
+
+    $disablePublicNetworkAccessOnIoTHub = @{
+        Id          = <span class="s">&#39;2d6830fb-07eb-48e7-8c4d-2a442b35f0fb&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnIoTHub&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnIoTHub
+
+    $disablePublicNetworkAccessOnRecoveryServicesVaults = @{
+        Id          = <span class="s">&#39;9ebbbba3-4d65-4da9-bb67-b22cfaaff090&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnRecoveryServicesVaults&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnRecoveryServicesVaults
+
+    $disablePublicNetworkAccessOnManagedGrafana = @{
+        Id          = <span class="s">&#39;e8775d5a-73b7-4977-a39b-833ef0114628&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnManagedGrafana&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnManagedGrafana
+
+    $disablePublicNetworkAccessOnKeyVault = @{
+        Id          = <span class="s">&#39;405c5871-3e91-4644-8a63-58e19d68ff5b&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnKeyVault&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnKeyVault
+
+    $disablePublicNetworkAccessOnKeyVaultManagedHSM = @{
+        Id          = <span class="s">&#39;19ea9d63-adee-4431-a95e-1913c6c1c75f&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnKeyVaultManagedHSM&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnKeyVaultManagedHSM
+
+    $disablePublicNetworkAccessOnStorageAccounts = @{
+        Id          = <span class="s">&#39;b2982f36-99f2-4db5-8eff-283140c09693&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnStorageAccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnStorageAccounts
+
+    $disablePublicNetworkAccessOnFileSync = @{
+        Id          = <span class="s">&#39;21a8cd35-125e-4d13-b82d-2e19b7208bb7&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnFileSync&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnFileSync
+
+    $disablePublicNetworkAccessOnSynapseWorkspaces = @{
+        Id          = <span class="s">&#39;38d8df46-cf4e-4073-8e03-48c24b29de0d&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnSynapseWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnSynapseWorkspaces
+
+    $disablePublicNetworkAccessOnPostgreSQLFlexibleServers = @{
+        Id          = <span class="s">&#39;5e1de0e3-42cb-4ebc-a86d-61d0c619ca48&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnPostgreSQLFlexibleServers&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnPostgreSQLFlexibleServers
+
+    $disablePublicNetworkAccessOnIoTHubDeviceProvisioningService = @{
+        Id          = <span class="s">&#39;d82101f3-f3ce-4fc5-8708-4c09f4009546&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnIoTHubDeviceProvisioningService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnIoTHubDeviceProvisioningService
+
+    $disablePublicNetworkAccessOnIoTCentral = @{
+        Id          = <span class="s">&#39;cd870362-211d-4cad-9ad9-11e5ea4ebbc1&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnIoTCentral&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnIoTCentral
+
+    $disablePublicNetworkAccessOnAzureCacheForRedis = @{
+        Id          = <span class="s">&#39;470baccb-7e51-4549-8b1a-3e5be069f663&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureCacheForRedis&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureCacheForRedis
+
+    $disablePublicNetworkAccessOnAppConfiguration = @{
+        Id          = <span class="s">&#39;3d9f5e4c-9947-4579-9539-2a7695fbc187&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAppConfiguration&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAppConfiguration
+
+    $disablePublicNetworkAccessOnAutomationAccounts = @{
+        Id          = <span class="s">&#39;955a914f-bf86-4f0e-acd5-e0766b0efcb6&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAutomationAccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAutomationAccounts
+
+    $disablePublicNetworkAccessOnAzureArcPrivateLinkScopes = @{
+        Id          = <span class="s">&#39;898f2439-3333-4713-af25-f1d78bc50556&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureArcPrivateLinkScopes&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureArcPrivateLinkScopes
+
+    $disablePublicNetworkAccessOnSignalRService = @{
+        Id          = <span class="s">&#39;21a9766a-82a5-4747-abb5-650b6dbba6d0&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnSignalRService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnSignalRService
+
+    $disablePublicNetworkAccessOnWebPubSubService = @{
+        Id          = <span class="s">&#39;bf45113f-264e-4a87-88f9-29ac8a0aca6a&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnWebPubSubService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnWebPubSubService
+
+    $disablePublicNetworkAccessOnBotService = @{
+        Id          = <span class="s">&#39;5e8168db-69e3-4beb-9822-57cb59202a9d&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnBotService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnBotService
+
+    $disablePublicNetworkAccessOnAttestationProviders = @{
+        Id          = <span class="s">&#39;5e7e928c-8693-4a23-9bf3-1c77b9a8fe97&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAttestationProviders&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAttestationProviders
+
+    $disablePublicNetworkAccessOnMapsAccounts = @{
+        Id          = <span class="s">&#39;a46d869a-f759-4404-8289-7737e7a1f79e&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnMapsAccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnMapsAccounts
+
+    $disablePublicNetworkAccessOnHealthDataServicesDeidentificationService = @{
+        Id          = <span class="s">&#39;c5f34731-7ab9-42ff-922d-ef4920068b74&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnHealthDataServicesDeidentificationService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnHealthDataServicesDeidentificationService
+
+    $disablePublicNetworkAccessOnAPIManagementServiceConfigurationEndpoints = @{
+        Id          = <span class="s">&#39;df73bd95-24da-4a4f-96b9-4e8b94b402bd&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAPIManagementServiceConfigurationEndpoints&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect       = (<span class="k">Param</span> Effect_auditIfNotExists)
+            endpointType = (<span class="k">Param</span> Df73bd95_24da_4a4f_96b9_4e8b94b402bd_endpointType)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAPIManagementServiceConfigurationEndpoints
+
+    $disablePublicNetworkAccessOnAppServiceSlots = @{
+        Id          = <span class="s">&#39;701a595d-38fb-4a66-ae6d-fb3735217622&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAppServiceSlots&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAppServiceSlots
+
+    $disablePublicNetworkAccessOnContainerAppsEnvironments = @{
+        Id          = <span class="s">&#39;d074ddf8-01a5-4b5e-a2b8-964aed452c0a&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnContainerAppsEnvironments&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnContainerAppsEnvironments
+
+    $disablePublicNetworkAccessOnMySQLFlexibleServers = @{
+        Id          = <span class="s">&#39;c9299215-ae47-4f50-9c54-8a392f68a052&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnMySQLFlexibleServers&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnMySQLFlexibleServers
+
+    $disablePublicNetworkAccessOnElasticSan = @{
+        Id          = <span class="s">&#39;6a92fe1f-0b86-44ae-843d-2db3d2b571ae&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnElasticSan&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnElasticSan
+
+    $disablePublicNetworkAccessOnManagedDiskExport = @{
+        Id          = <span class="s">&#39;8405fdab-1faf-48aa-b702-999c9c172094&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnManagedDiskExport&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnManagedDiskExport
+
+    $disablePublicNetworkAccessOnLogAnalyticsWorkspaces = @{
+        Id          = <span class="s">&#39;6c53d030-cc64-46f0-906d-2bc061cd1334&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnLogAnalyticsWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnLogAnalyticsWorkspaces
+
+    $disablePublicNetworkAccessOnAzureCommunicationServices = @{
+        Id          = <span class="s">&#39;c4225fe7-a11b-4e6b-8f9c-989dd2907bd2&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureCommunicationServices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureCommunicationServices
+
+    $disablePublicNetworkAccessOnAzureHealthDataServicesWorkspaces = @{
+        Id          = <span class="s">&#39;093e16cd-84e0-4332-b550-82f55cf85f28&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureHealthDataServicesWorkspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureHealthDataServicesWorkspaces
+
+    $disablePublicNetworkAccessOnAzureKubernetesServiceClusters = @{
+        Id          = <span class="s">&#39;f6c2ab23-7f3b-47db-a0dc-24fc64d658fa&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureKubernetesServiceClusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureKubernetesServiceClusters
+
+    $disablePublicNetworkAccessOnAzureManagedRedis = @{
+        Id          = <span class="s">&#39;0f8a6cc3-040f-4b9b-8828-b37490729517&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureManagedRedis&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureManagedRedis
+
+    $disablePublicNetworkAccessOnAzureMigrateProjects = @{
+        Id          = <span class="s">&#39;e312c3b8-c565-45aa-9ddf-bec26b618285&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureMigrateProjects&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureMigrateProjects
+
+    $disablePublicNetworkAccessOnApplicationInsightsComponents = @{
+        Id          = <span class="s">&#39;1bc02227-0cb6-4e11-8f53-eb0b22eab7e8&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnApplicationInsightsComponents&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnApplicationInsightsComponents
+
+    $disablePublicNetworkAccessOnAzureRedHatOpenShiftClusters = @{
+        Id          = <span class="s">&#39;a88d4a2c-216a-4fdb-8df0-b8ad54354f57&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureRedHatOpenShiftClusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureRedHatOpenShiftClusters
+
+    $disablePublicNetworkAccessOnAzureSQLManagedInstances = @{
+        Id          = <span class="s">&#39;9dfea752-dd46-4766-aed1-c355fa93fb91&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureSQLManagedInstances&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureSQLManagedInstances
+
+    $disablePublicNetworkAccessOnAzureContainerInstances = @{
+        Id          = <span class="s">&#39;f5727640-3711-4df4-bce5-3ba3ad4bad85&#39;</span>
+        ReferenceId = <span class="s">&#39;disablePublicNetworkAccessOnAzureContainerInstances&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disablePublicNetworkAccessOnAzureContainerInstances
+}</code></pre></div>
+</div>
+<h2>Members (60)</h2><ul class="members">
+<li><a href="../../builtin/ee980b6d-0eca-4501-8d54-f6290fd512c3/">Azure AI Search services should disable public network access</a></li>
+<li><a href="../../builtin/037eea7a-bd0a-46c5-9a66-03aea78705d3/">Azure AI Services resources should restrict network access</a></li>
+<li><a href="../../builtin/438c38d2-3772-465a-a9cc-7a6666a275ce/">Azure Machine Learning Workspaces should disable public network access</a></li>
+<li><a href="../../builtin/43bc7be6-5e69-4b0d-a2bb-e815557ca673/">Public network access on Azure Data Explorer should be disabled</a></li>
+<li><a href="../../builtin/1cf164be-6819-4a50-b8fa-4bcaa4f98fb6/">Public network access on Azure Data Factory should be disabled</a></li>
+<li><a href="../../builtin/0e7849de-b939-4c50-ab48-fc6b0f5eeba2/">Azure Databricks Workspaces should disable public network access</a></li>
+<li><a href="../../builtin/51c1490f-3319-459c-bbbc-7f391bbed753/">Azure Databricks Clusters should disable public IP</a></li>
+<li><a href="../../builtin/74c5a0ae-5e48-4738-b093-65e23a060488/">Public network access should be disabled for Batch accounts</a></li>
+<li><a href="../../builtin/1b5ef780-c53c-4a64-87f3-bb9c8c8094ba/">App Service apps should disable public network access</a></li>
+<li><a href="../../builtin/969ac98b-88a8-449f-883c-2e9adb123127/">Function apps should disable public network access</a></li>
+<li><a href="../../builtin/87ac3038-c07a-4b92-860d-29e270a4f3cd/">Azure Virtual Desktop workspaces should disable public network access</a></li>
+<li><a href="../../builtin/c25dcf31-878f-4eba-98eb-0818fdc6a334/">Azure Virtual Desktop hostpools should disable public network access</a></li>
+<li><a href="../../builtin/0fdf0491-d080-4575-b627-ad0e843cba0f/">Public network access should be disabled for Container registries</a></li>
+<li><a href="../../builtin/1b8ca024-1d5c-4dec-8995-b1a932b41780/">Public network access on Azure SQL Database should be disabled</a></li>
+<li><a href="../../builtin/d9844e8a-1437-4aeb-a32c-0c992f056095/">Public network access should be disabled for MySQL servers</a></li>
+<li><a href="../../builtin/797b37f7-06b8-444c-b1ad-fc62867f335a/">Azure Cosmos DB should disable public network access</a></li>
+<li><a href="../../builtin/b52376f7-9612-48a1-81cd-1ffe4b61032c/">Public network access should be disabled for PostgreSQL servers</a></li>
+<li><a href="../../builtin/cbd11fd3-3002-4907-b6c8-579f0e700e13/">Service Bus Namespaces should disable public network access</a></li>
+<li><a href="../../builtin/0602787f-9896-402a-a6e1-39ee63ee435e/">Event Hub Namespaces should disable public network access</a></li>
+<li><a href="../../builtin/1adadefe-5f21-44f7-b931-a59b54ccdb45/">Azure Event Grid topics should disable public network access</a></li>
+<li><a href="../../builtin/67dcad1a-ec60-45df-8fd0-14c9d29eeaa2/">Azure Event Grid namespaces should disable public network access</a></li>
+<li><a href="../../builtin/f8f774be-6aee-492a-9e29-486ef81f3a68/">Azure Event Grid domains should disable public network access</a></li>
+<li><a href="../../builtin/510ec8b2-cb9e-461d-b7f3-6b8678c31182/">Public network access for Azure Device Update for IoT Hub accounts should be disabled</a></li>
+<li><a href="../../builtin/2d6830fb-07eb-48e7-8c4d-2a442b35f0fb/">Public network access on Azure IoT Hub should be disabled</a></li>
+<li><a href="../../builtin/9ebbbba3-4d65-4da9-bb67-b22cfaaff090/">Azure Recovery Services vaults should disable public network access</a></li>
+<li><a href="../../builtin/e8775d5a-73b7-4977-a39b-833ef0114628/">Azure Managed Grafana workspaces should disable public network access</a></li>
+<li><a href="../../builtin/405c5871-3e91-4644-8a63-58e19d68ff5b/">Azure Key Vault should disable public network access</a></li>
+<li><a href="../../builtin/19ea9d63-adee-4431-a95e-1913c6c1c75f/">[Preview]: Azure Key Vault Managed HSM should disable public network access</a></li>
+<li><a href="../../builtin/b2982f36-99f2-4db5-8eff-283140c09693/">Storage accounts should disable public network access</a></li>
+<li><a href="../../builtin/21a8cd35-125e-4d13-b82d-2e19b7208bb7/">Public network access should be disabled for Azure File Sync</a></li>
+<li><a href="../../builtin/38d8df46-cf4e-4073-8e03-48c24b29de0d/">Azure Synapse workspaces should disable public network access</a></li>
+<li><a href="../../builtin/5e1de0e3-42cb-4ebc-a86d-61d0c619ca48/">Public network access should be disabled for PostgreSQL flexible servers</a></li>
+<li><a href="../../builtin/d82101f3-f3ce-4fc5-8708-4c09f4009546/">IoT Hub device provisioning service instances should disable public network access</a></li>
+<li><a href="../../builtin/cd870362-211d-4cad-9ad9-11e5ea4ebbc1/">Public network access should be disabled for IoT Central</a></li>
+<li><a href="../../builtin/470baccb-7e51-4549-8b1a-3e5be069f663/">Azure Cache for Redis should disable public network access</a></li>
+<li><a href="../../builtin/3d9f5e4c-9947-4579-9539-2a7695fbc187/">App Configuration should disable public network access</a></li>
+<li><a href="../../builtin/955a914f-bf86-4f0e-acd5-e0766b0efcb6/">Automation accounts should disable public network access</a></li>
+<li><a href="../../builtin/898f2439-3333-4713-af25-f1d78bc50556/">Azure Arc Private Link Scopes should disable public network access</a></li>
+<li><a href="../../builtin/21a9766a-82a5-4747-abb5-650b6dbba6d0/">Azure SignalR Service should disable public network access</a></li>
+<li><a href="../../builtin/bf45113f-264e-4a87-88f9-29ac8a0aca6a/">Azure Web PubSub Service should disable public network access</a></li>
+<li><a href="../../builtin/5e8168db-69e3-4beb-9822-57cb59202a9d/">Bot Service should have public network access disabled</a></li>
+<li><a href="../../builtin/5e7e928c-8693-4a23-9bf3-1c77b9a8fe97/">Azure Attestation providers should disable public network access</a></li>
+<li><a href="../../builtin/a46d869a-f759-4404-8289-7737e7a1f79e/">Public network access should be disabled for Azure Maps Accounts.</a></li>
+<li><a href="../../builtin/c5f34731-7ab9-42ff-922d-ef4920068b74/">Azure Health Data Services de-identification service should disable public network access</a></li>
+<li><a href="../../builtin/df73bd95-24da-4a4f-96b9-4e8b94b402bd/">API Management should disable public network access to the service configuration endpoints</a></li>
+<li><a href="../../builtin/701a595d-38fb-4a66-ae6d-fb3735217622/">App Service app slots should disable public network access</a></li>
+<li><a href="../../builtin/d074ddf8-01a5-4b5e-a2b8-964aed452c0a/">Container Apps environment should disable public network access</a></li>
+<li><a href="../../builtin/c9299215-ae47-4f50-9c54-8a392f68a052/">Public network access should be disabled for MySQL flexible servers</a></li>
+<li><a href="../../builtin/6a92fe1f-0b86-44ae-843d-2db3d2b571ae/">ElasticSan should disable public network access</a></li>
+<li><a href="../../builtin/8405fdab-1faf-48aa-b702-999c9c172094/">Managed disks should disable public network access</a></li>
+<li><a href="../../builtin/6c53d030-cc64-46f0-906d-2bc061cd1334/">Log Analytics workspaces should block log ingestion and querying from public networks</a></li>
+<li><a href="../../builtin/c4225fe7-a11b-4e6b-8f9c-989dd2907bd2/">[Preview]: Azure Communication Services should disable public network access</a></li>
+<li><a href="../../builtin/093e16cd-84e0-4332-b550-82f55cf85f28/">[Preview]: Azure Health Data Services workspaces should disable public network access</a></li>
+<li><a href="../../builtin/f6c2ab23-7f3b-47db-a0dc-24fc64d658fa/">[Preview]: Azure Kubernetes Service clusters should disable public network access</a></li>
+<li><a href="../../builtin/0f8a6cc3-040f-4b9b-8828-b37490729517/">[Preview]: Azure Managed Redis should disable public network access</a></li>
+<li><a href="../../builtin/e312c3b8-c565-45aa-9ddf-bec26b618285/">[Preview]: Azure Migrate projects should disable public network access</a></li>
+<li><a href="../../builtin/1bc02227-0cb6-4e11-8f53-eb0b22eab7e8/">Application Insights components should block log ingestion and querying from public networks</a></li>
+<li><a href="../../builtin/a88d4a2c-216a-4fdb-8df0-b8ad54354f57/">[Preview]: Azure Red Hat OpenShift clusters should disable public network access</a></li>
+<li><a href="../../builtin/9dfea752-dd46-4766-aed1-c355fa93fb91/">Azure SQL Managed Instances should disable public network access</a></li>
+<li><a href="../../builtin/f5727640-3711-4df4-bce5-3ba3ad4bad85/">[Preview]: Azure Container Instances container groups should disable public network access</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Sovereignty/DisablePublicNetworkAccess.json">built-in-policies/policySetDefinitions/Sovereignty/DisablePublicNetworkAccess.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

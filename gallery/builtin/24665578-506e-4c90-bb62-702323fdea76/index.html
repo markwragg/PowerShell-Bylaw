@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Control the use of Event Grid in Mission Platforms · Bylaw conversion gallery</title>
+<meta name="description" content="This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. These guardrails reduce unintended network exposure and local-authentication risks for Azure Event Grid resources. Learn more at https://aka.ms/privateendpoints.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
+<h1>Control the use of Event Grid in Mission Platforms</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. These guardrails reduce unintended network exposure and local-authentication risks for Azure Event Grid resources. Learn more at https://aka.ms/privateendpoints.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>EventGridInitiative.json &middot; 82 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Control the use of Event Grid in Mission Platforms&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. These guardrails reduce unintended network exposure and local-authentication risks for Azure Event Grid resources. Learn more at https://aka.ms/privateendpoints.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Mission&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;restrictExternalPeEgdom_excludedSubIDs&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Event Grid Domain excluded subscription IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of subscription IDs excluded from the Event Grid Domain external private endpoint restriction&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;restrictExternalPeEgtop_excludedSubIDs&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Event Grid Topic excluded subscription IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of subscription IDs excluded from the Event Grid Topic external private endpoint restriction&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;restrictExternalPeEgdom&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3c2b2a2f-630f-44c5-bea3-b8f094412ea3&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;excludedSubIDs&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrictExternalPeEgdom_excludedSubIDs&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;restrictExternalPeEgtop&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/648d76a0-e52b-474b-a6a5-930a82afda30&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;excludedSubIDs&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrictExternalPeEgtop_excludedSubIDs&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;egdomDisableLocalAuth&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8bfadddb-ee1c-4639-8911-a38cb8e0b3bd&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;egpartnernsDisableLocalAuth&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8632b003-3545-4b29-85e6-b2b96773df1e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;egtopicDisableLocalAuth&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ae9fb87f-8a17-4428-94a4-8135d431055c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;egdomDisablePublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f8f774be-6aee-492a-9e29-486ef81f3a68&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;egtopDisablePublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1adadefe-5f21-44f7-b931-a59b54ccdb45&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/24665578-506e-4c90-bb62-702323fdea76&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;24665578-506e-4c90-bb62-702323fdea76&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>24665578-506e-4c90-bb62-702323fdea76.bylaw.ps1 &middot; 52 lines</span></div><pre><code># Converted from EventGridInitiative.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;24665578-506e-4c90-bb62-702323fdea76&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Control the use of Event Grid in Mission Platforms&#39;</span>
+        Description   = <span class="s">&#39;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. These guardrails reduce unintended network exposure and local-authentication risks for Azure Event Grid resources. Learn more at https://aka.ms/privateendpoints.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> RestrictExternalPeEgdom_excludedSubIDs @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Event Grid Domain excluded subscription IDs&#39;</span>
+        Description = <span class="s">&#39;List of subscription IDs excluded from the Event Grid Domain external private endpoint restriction&#39;</span>
+    }
+    <span class="k">Parameter</span> RestrictExternalPeEgtop_excludedSubIDs @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Event Grid Topic excluded subscription IDs&#39;</span>
+        Description = <span class="s">&#39;List of subscription IDs excluded from the Event Grid Topic external private endpoint restriction&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3c2b2a2f-630f-44c5-bea3-b8f094412ea3&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;restrictExternalPeEgdom&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        excludedSubIDs = (<span class="k">Param</span> RestrictExternalPeEgdom_excludedSubIDs)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;648d76a0-e52b-474b-a6a5-930a82afda30&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;restrictExternalPeEgtop&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        excludedSubIDs = (<span class="k">Param</span> RestrictExternalPeEgtop_excludedSubIDs)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;8bfadddb-ee1c-4639-8911-a38cb8e0b3bd&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;egdomDisableLocalAuth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;8632b003-3545-4b29-85e6-b2b96773df1e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;egpartnernsDisableLocalAuth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ae9fb87f-8a17-4428-94a4-8135d431055c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;egtopicDisableLocalAuth&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    $egdomDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;f8f774be-6aee-492a-9e29-486ef81f3a68&#39;</span>
+        ReferenceId = <span class="s">&#39;egdomDisablePublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @egdomDisablePublicNetworkAccess
+
+    $egtopDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;1adadefe-5f21-44f7-b931-a59b54ccdb45&#39;</span>
+        ReferenceId = <span class="s">&#39;egtopDisablePublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @egtopDisablePublicNetworkAccess
+}</code></pre></div>
+</div>
+<h2>Members (7)</h2><ul class="members">
+<li><a href="../../builtin/3c2b2a2f-630f-44c5-bea3-b8f094412ea3/">Event Grid Domain should restrict external private endpoints</a></li>
+<li><a href="../../builtin/648d76a0-e52b-474b-a6a5-930a82afda30/">Event Grid Topic should restrict external private endpoints</a></li>
+<li><a href="../../builtin/8bfadddb-ee1c-4639-8911-a38cb8e0b3bd/">Azure Event Grid domains should have local authentication methods disabled</a></li>
+<li><a href="../../builtin/8632b003-3545-4b29-85e6-b2b96773df1e/">Azure Event Grid partner namespaces should have local authentication methods disabled</a></li>
+<li><a href="../../builtin/ae9fb87f-8a17-4428-94a4-8135d431055c/">Azure Event Grid topics should have local authentication methods disabled</a></li>
+<li><a href="../../builtin/f8f774be-6aee-492a-9e29-486ef81f3a68/">Azure Event Grid domains should disable public network access</a></li>
+<li><a href="../../builtin/1adadefe-5f21-44f7-b931-a59b54ccdb45/">Azure Event Grid topics should disable public network access</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Mission/EventGridInitiative.json">built-in-policies/policySetDefinitions/Mission/EventGridInitiative.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

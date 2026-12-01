@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure private DNS Zones for an Azure Data Explorer cluster groupID · Bylaw conversion gallery</title>
+<meta name="description" content="Configure private DNS zone group to override the DNS resolution for Azure Data Explorer &#39;cluster&#39; groupID private endpoint.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/azure-data-explorer/">Azure Data Explorer</a> &rsaquo; Azure Community Policy</p>
+<h1>Configure private DNS Zones for an Azure Data Explorer cluster groupID</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Configure private DNS zone group to override the DNS resolution for Azure Data Explorer &#39;cluster&#39; groupID private endpoint.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 183 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;85e69e4d-9953-49b9-b864-dcddea977455&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure private DNS Zones for an Azure Data Explorer cluster groupID&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure private DNS zone group to override the DNS resolution for Azure Data Explorer &#39;cluster&#39; groupID private endpoint.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Azure Data Explorer&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;blobStoragePrivateDnsZoneId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Private DNS Zone for blob endpoints&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;One of the four private DNS zone IDs required for Microsoft.Kusto/clusters to resolve a private DNS Zone to your Azure Data Explorer Cluster.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Network/privateDnsZones&quot;</span>
+        }
+      },
+      <span class="y">&quot;tableStoragePrivateDnsZoneId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Private DNS Zone for table endpoints&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;One of the four private DNS zone IDs required for Microsoft.Kusto/clusters to resolve a private DNS Zone to your Azure Data Explorer Cluster.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Network/privateDnsZones&quot;</span>
+        }
+      },
+      <span class="y">&quot;queueStoragePrivateDnsZoneId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Private DNS Zone for queue endpoints&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;One of the four private DNS zone IDs required for Microsoft.Kusto/clusters to resolve a private DNS Zone to your Azure Data Explorer Cluster.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Network/privateDnsZones&quot;</span>
+        }
+      },
+      <span class="y">&quot;kustoPrivateDnsZoneId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Private DNS Zone for kusto endpoints&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;One of the four private DNS zone IDs required for Microsoft.Kusto/clusters to resolve a private DNS Zone.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Network/privateDnsZones&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints&quot;</span>,
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>
+          },
+          {
+            <span class="y">&quot;count&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*]&quot;</span>,
+              <span class="y">&quot;where&quot;</span>: {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].privateLinkServiceId&quot;</span>,
+                    <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;Microsoft.Kusto/clusters&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;cluster&quot;</span>
+                  }
+                ]
+              }
+            },
+            <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="l">1</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateDnsZoneGroups&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;blobStoragePrivateDnsZoneId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;tableStoragePrivateDnsZoneId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;queueStoragePrivateDnsZoneId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;kustoPrivateDnsZoneId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;privateEndpointName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;privateEndpointName&#39;), &#39;/deployedByPolicy&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateDnsZoneGroups&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2024-05-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;privateDnsZoneConfigs&quot;</span>: [
+                        {
+                          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;privateDnsZoneBlobStorage&quot;</span>,
+                          <span class="y">&quot;properties&quot;</span>: {
+                            <span class="y">&quot;privateDnsZoneId&quot;</span>: <span class="s">&quot;[parameters(&#39;blobStoragePrivateDnsZoneId&#39;)]&quot;</span>
+                          }
+                        },
+                        {
+                          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;privateDnsZoneTableStorage&quot;</span>,
+                          <span class="y">&quot;properties&quot;</span>: {
+                            <span class="y">&quot;privateDnsZoneId&quot;</span>: <span class="s">&quot;[parameters(&#39;tableStoragePrivateDnsZoneId&#39;)]&quot;</span>
+                          }
+                        },
+                        {
+                          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;privateDnsZoneQueueStorage&quot;</span>,
+                          <span class="y">&quot;properties&quot;</span>: {
+                            <span class="y">&quot;privateDnsZoneId&quot;</span>: <span class="s">&quot;[parameters(&#39;queueStoragePrivateDnsZoneId&#39;)]&quot;</span>
+                          }
+                        },
+                        {
+                          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;privateDnsZoneKusto&quot;</span>,
+                          <span class="y">&quot;properties&quot;</span>: {
+                            <span class="y">&quot;privateDnsZoneId&quot;</span>: <span class="s">&quot;[parameters(&#39;kustoPrivateDnsZoneId&#39;)]&quot;</span>
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;blobStoragePrivateDnsZoneId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;blobStoragePrivateDnsZoneId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;tableStoragePrivateDnsZoneId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tableStoragePrivateDnsZoneId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;queueStoragePrivateDnsZoneId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;queueStoragePrivateDnsZoneId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kustoPrivateDnsZoneId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kustoPrivateDnsZoneId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;privateEndpointName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>85e69e4d-9953-49b9-b864-dcddea977455.bylaw.ps1 &middot; 66 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;85e69e4d-9953-49b9-b864-dcddea977455&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Configure private DNS Zones for an Azure Data Explorer cluster groupID&#39;</span>
+        Description = <span class="s">&#39;Configure private DNS zone group to override the DNS resolution for Azure Data Explorer &#39;&#39;cluster&#39;&#39; groupID private endpoint.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Azure Data Explorer&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> BlobStoragePrivateDnsZoneId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Private DNS Zone for blob endpoints&#39;</span>
+        Description = <span class="s">&#39;One of the four private DNS zone IDs required for Microsoft.Kusto/clusters to resolve a private DNS Zone to your Azure Data Explorer Cluster.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Network/privateDnsZones&#39;</span> }
+    }
+    <span class="k">Parameter</span> TableStoragePrivateDnsZoneId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Private DNS Zone for table endpoints&#39;</span>
+        Description = <span class="s">&#39;One of the four private DNS zone IDs required for Microsoft.Kusto/clusters to resolve a private DNS Zone to your Azure Data Explorer Cluster.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Network/privateDnsZones&#39;</span> }
+    }
+    <span class="k">Parameter</span> QueueStoragePrivateDnsZoneId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Private DNS Zone for queue endpoints&#39;</span>
+        Description = <span class="s">&#39;One of the four private DNS zone IDs required for Microsoft.Kusto/clusters to resolve a private DNS Zone to your Azure Data Explorer Cluster.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Network/privateDnsZones&#39;</span> }
+    }
+    <span class="k">Parameter</span> KustoPrivateDnsZoneId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Private DNS Zone for kusto endpoints&#39;</span>
+        Description = <span class="s">&#39;One of the four private DNS zone IDs required for Microsoft.Kusto/clusters to resolve a private DNS Zone.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Network/privateDnsZones&#39;</span> }
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/privateEndpoints&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;privateLinkServiceConnections, privateLinkServiceId and groupIds are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;privateLinkServiceConnections[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> privateLinkServiceId | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;Microsoft.Kusto/clusters&#39;</span>
+                <span class="k">Field</span> groupIds | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">Count</span> <span class="s">&#39;groupIds[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cluster&#39;</span>
+                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Network/privateEndpoints/privateDnsZoneGroups&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Network Contributor&#39;</span>, <span class="s">&#39;Reader&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/85e69e4d-9953-49b9-b864-dcddea977455.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                blobStoragePrivateDnsZoneId  = (<span class="k">Param</span> BlobStoragePrivateDnsZoneId)
+                tableStoragePrivateDnsZoneId = (<span class="k">Param</span> TableStoragePrivateDnsZoneId)
+                queueStoragePrivateDnsZoneId = (<span class="k">Param</span> QueueStoragePrivateDnsZoneId)
+                kustoPrivateDnsZoneId        = (<span class="k">Param</span> KustoPrivateDnsZoneId)
+                privateEndpointName          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location                     = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/85e69e4d-9953-49b9-b864-dcddea977455.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Azure%20Data%20Explorer/configure-private-dns-zones-for-azure-data-explorer-cluster-groupid/azurepolicy.json">policyDefinitions/Azure Data Explorer/configure-private-dns-zones-for-azure-data-explorer-cluster-groupid/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>App Service resources should enforce boundary protection in mission platforms · Bylaw conversion gallery</title>
+<meta name="description" content="This policy set applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Apply App Service security controls to protect network boundaries, restrict access, and configure secure application settings within Mission Platform deployments.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
+<h1>App Service resources should enforce boundary protection in mission platforms</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>This policy set applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Apply App Service security controls to protect network boundaries, restrict access, and configure secure application settings within Mission Platform deployments.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AppServiceInitiative.json &middot; 427 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;App Service resources should enforce boundary protection in mission platforms&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy set applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Apply App Service security controls to protect network boundaries, restrict access, and configure secure application settings within Mission Platform deployments.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Mission&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;linuxJavaVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Linux Java version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify a supported Java version for Function apps&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;17&quot;</span>
+      },
+      <span class="y">&quot;LinuxPHPVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Linux PHP version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify a supported PHP version for App Service&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;8.2&quot;</span>
+      },
+      <span class="y">&quot;linuxPythonVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Linux Python version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify a supported Python version for App Service&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;3.11&quot;</span>
+      },
+      <span class="y">&quot;restrict-site-access-rules_allowedServiceTags&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: [],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Restrict Site Access Rules - Allowed Service Tags&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of allowed service tags for site access rules restrictions&quot;</span>
+        }
+      },
+      <span class="y">&quot;restrict-slot-access-rules_allowedServiceTags&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: [],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Restrict Slot Access Rules - Allowed Service Tags&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of allowed service tags for slot access rules restrictions&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1b5ef780-c53c-4a64-87f3-bb9c8c8094ba&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceShouldDisablePublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/701a595d-38fb-4a66-ae6d-fb3735217622&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceShouldDisableSlotsPublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fb74e86f-d351-4b8d-b034-93da7391c01f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceEnvironmentShouldHaveInternalEncryptionEnabled&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4ee5b817-627a-435a-8932-116193268172&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceUseTheLatestTlsVersion&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4dcfb8b5-05cd-4090-a931-2ec29057e1fc&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceShouldUseHttpsTrafficOnly&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a4af4a39-4135-47fb-b175-47fbdf85311d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceShouldOnlyBeAccessibleOverHttps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFaShouldOnlyBeAccessibleOverHttps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a096cbd0-4693-432f-9374-682f485f23f3&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceConfigureFunctionAppsToOnlyBeAccessibleOverHttps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppSlotsShouldOnlyBeAccessibleOverHttps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/08cf2974-d178-48a0-b26d-f6b8e555748b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceConfigureFunctionAppsSlotsTodOnlyBeAccessibleOverHttps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0f98368e-36bc-4716-8ac2-8f8067203b63&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceConfigureAppServiceAppsToOnlyBeAccessibleOverHttps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ae1b9a8c-dfce-4605-bd91-69213b4a26fc&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppSlotsShouldOnlyBeAccessibleOverHttps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a18c77f2-3d6d-497a-9f61-849a7e8a3b79&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceConfigureAppServiceAppSlotsToOnlyAccessibleOverHttps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2b9ad585-36bc-4615-b300-fd4435808332&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppsShouldUseManagedIdentity&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0da106f2-4ca3-48e8-bc85-c638fe6aea8f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppsShouldUseManagedIdentity&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8c122334-9d20-4eb8-89ea-ac9a705b74ae&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppsShouldUseLatestHttpVersion&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/91a78b24-f231-4a8a-8da9-02c35b2b6510&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppsShouldHaveResourceLogsEnabled&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d639b3af-a535-4bef-8dcf-15078cddf5e2&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppSlotsShouldHaveResourceLogsEnabled&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/496223c3-ad65-4ecd-878a-bae78737e9ed&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppsThatUseJavaShouldUseLatestVersion&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;LinuxJavaVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;linuxJavaVersion&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7008174a-fd10-4ef0-817e-fc820a951d73&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppsThatUsePythonShouldUseLatestVersion&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;LinuxPythonVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;linuxPythonVersion&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7261b898-8a84-4db8-9e04-18527132abb3&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppsThatUsePHPShouldUseLatestVersion&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;LinuxPHPVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;linuxPHPVersion&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9d0b6ea4-93e2-4578-bf2f-6bb17d22b4bc&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppsThatUseJavaShouldUseLatestVersion&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;LinuxJavaVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;linuxJavaVersion&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7238174a-fd10-4ef0-817e-fc820a951d73&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppsThatUsePythonShouldUseLatestVersion&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;LinuxPythonVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;linuxPythonVersion&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cae7c12e-764b-4c87-841a-fdc6675d196f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppSlotsShouldNotHaveCORSConfiguredToAccessYourApps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a08ae1ab-8d1d-422b-a123-df82b307ba61&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppSlotsShouldHaveRemoteDebuggingTurnedOff&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4a15c15f-90d5-4a1f-8b63-2903944963fd&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppSlotsShouldUseManagedIdentity&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/95bccee9-a7f8-4bec-9ee9-62c3473701fc&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppSlotsShouldHaveAuthenticationEnabled&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cb510bfd-1cba-4d9f-a230-cb0976f4bb71&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppShouldHaveRemoteDebuggingTurnedOff&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5744710e-cc2f-4ee8-8809-3b11e89f4bc9&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppShouldNotHaveCORSConfiguredAccessYourApps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cca5adfe-626b-4cc6-8522-f5b6ed2391bd&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceAppSlotsTurnOffRemoteDebugging&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/70adbb40-e092-42d5-a6f8-71c540a5efdb&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceConfigureFunctionAppSlotsToTurnOffRemoteDebugging&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/25a5046c-c423-4805-9235-e844ae9ef49b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceConfigureFunctionAppsToTurnOffRemoteDebugging&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/89691ef9-8c50-49a8-8950-9c7fba41699e&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppSlotsShouldHaveRemoteDebuggingTurnedOff&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a1a22235-dd10-4062-bd55-7d62778f41b0&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppSlotsShouldNotHaveCORSConfiguredToAccessYourApps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c75248c1-ea1d-4a9c-8fc9-29a6aabd5da8&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppsShouldHaveAuthenticationEnabled&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0e60b895-3786-45da-8377-9c6b4b6ac5f9&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppsShouldHaveRemoteDebuggingTurnedOff&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0820b7b9-23aa-4725-a1ce-ae4558f718e5&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppsShouldNotHaveCORSConfiguredAccessYourApps&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/11c82d0c-db9f-4d7b-97c5-f3f9aa957da2&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppsSlotsShouldNotHavePublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/969ac98b-88a8-449f-883c-2e9adb123127&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppServiceFunctionAppsShouldNotHavePublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b0779e02-7159-4057-bcbf-bd6132847d2b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppNetAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0e3ccb86-ad68-43a5-8cd0-42035638b199&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppSlotNetAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ea6df8ed-090c-4fda-8379-cb1b428e8fdb&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;appVnetInject&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/df42d971-b39b-43a4-a987-b29d1bfbffba&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;appSlotVnetInject&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/86b1d4f9-358c-407c-9bb0-52bf287b222f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppVnetRouting&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/41c4164d-a848-48d3-b10f-c3076787f0f5&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppSlotVnetRouting&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/801543d1-1953-4a90-b8b0-8cf6d41473a5&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;WebAppVnetConfigurationRouting&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5747353b-1ca9-42c1-a4dd-b874b894f3d4&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;WebAppSlotVnetConfigurationRouting&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a691eacb-474d-47e4-b287-b4813ca44222&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;WebAppVnetRouteAllEnabled&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f5c0bfb3-acea-47b1-b477-b0edcdf6edc1&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;WebAppSlotVnetRouteAllEnabled&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/73aa9838-1906-4490-aa32-f7b89a8f4554&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppRfc1918Routing&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3235e3fc-9982-4886-9346-2dc3535b1496&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppSlotRfc1918Routing&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a83269e2-b4f7-4a3f-b5ed-897c787cbc7c&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppRestrictExternalPE&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f36fcc62-6b1b-46e3-9a94-97af3eb4a55e&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppRestrictSiteAccessRules&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedServiceTags&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrict-site-access-rules_allowedServiceTags&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/86bd411a-a3c4-45a5-9af5-e365febff482&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppRestrictSlotAccessRules&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedServiceTags&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrict-slot-access-rules_allowedServiceTags&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1d1e7723-ab70-4ce1-a12e-bf6977859d06&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppDenyNetDelete&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d349a603-3f16-4a04-88ac-9db1ca4013d1&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppSlotDenyNetDelete&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/50d7880f-06c8-402f-9236-0417e5b1559c&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ASERestrictILBMode&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b5c4b32e-8699-4bfa-8868-9ed118e9982f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ASERestrictNetAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a475e840-2781-4c79-aaf0-4047828759b1&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ASERestrictExternalPE&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bfe08d89-8736-48a7-b88e-76fa3f286881&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ASERequireEncryption&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b546c248-6dee-41e6-82f7-978634aeb73d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppConfigNetAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/32a7ec27-785d-4efb-98bd-9a0fffc7777c&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppConfigRestrictSiteAccessRules&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedServiceTags&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrict-site-access-rules_allowedServiceTags&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f9fd212a-5a3c-4754-a9af-560ec3b1ae13&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppConfigRestrictSlotAccessRules&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedServiceTags&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrict-slot-access-rules_allowedServiceTags&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/21c2b371-0891-40a0-82e6-629defc1f36a&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AppConfigSlotNetAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/8d844a0d-ea22-48f3-a6f2-07e6e2111a27&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;8d844a0d-ea22-48f3-a6f2-07e6e2111a27&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>8d844a0d-ea22-48f3-a6f2-07e6e2111a27.bylaw.ps1 &middot; 415 lines</span></div><pre><code># Converted from AppServiceInitiative.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;8d844a0d-ea22-48f3-a6f2-07e6e2111a27&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;App Service resources should enforce boundary protection in mission platforms&#39;</span>
+        Description   = <span class="s">&#39;This policy set applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Apply App Service security controls to protect network boundaries, restrict access, and configure secure application settings within Mission Platform deployments.&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> LinuxJavaVersion @{
+        Default     = <span class="s">&#39;17&#39;</span>
+        DisplayName = <span class="s">&#39;Linux Java version&#39;</span>
+        Description = <span class="s">&#39;Specify a supported Java version for Function apps&#39;</span>
+    }
+    <span class="k">Parameter</span> LinuxPHPVersion @{
+        Default     = <span class="s">&#39;8.2&#39;</span>
+        DisplayName = <span class="s">&#39;Linux PHP version&#39;</span>
+        Description = <span class="s">&#39;Specify a supported PHP version for App Service&#39;</span>
+        JsonName    = <span class="s">&#39;LinuxPHPVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> LinuxPythonVersion @{
+        Default     = <span class="s">&#39;3.11&#39;</span>
+        DisplayName = <span class="s">&#39;Linux Python version&#39;</span>
+        Description = <span class="s">&#39;Specify a supported Python version for App Service&#39;</span>
+    }
+    <span class="k">Parameter</span> Restrict_site_access_rules_allowedServiceTags @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Restrict Site Access Rules - Allowed Service Tags&#39;</span>
+        Description = <span class="s">&#39;List of allowed service tags for site access rules restrictions&#39;</span>
+        JsonName    = <span class="s">&#39;restrict-site-access-rules_allowedServiceTags&#39;</span>
+    }
+    <span class="k">Parameter</span> Restrict_slot_access_rules_allowedServiceTags @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Restrict Slot Access Rules - Allowed Service Tags&#39;</span>
+        Description = <span class="s">&#39;List of allowed service tags for slot access rules restrictions&#39;</span>
+        JsonName    = <span class="s">&#39;restrict-slot-access-rules_allowedServiceTags&#39;</span>
+    }
+
+    $appServiceShouldDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;1b5ef780-c53c-4a64-87f3-bb9c8c8094ba&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceShouldDisablePublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceShouldDisablePublicNetworkAccess
+
+    $appServiceShouldDisableSlotsPublicNetworkAccess = @{
+        Id          = <span class="s">&#39;701a595d-38fb-4a66-ae6d-fb3735217622&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceShouldDisableSlotsPublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceShouldDisableSlotsPublicNetworkAccess
+
+    $appServiceEnvironmentShouldHaveInternalEncryptionEnabled = @{
+        Id          = <span class="s">&#39;fb74e86f-d351-4b8d-b034-93da7391c01f&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceEnvironmentShouldHaveInternalEncryptionEnabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceEnvironmentShouldHaveInternalEncryptionEnabled
+
+    $appServiceUseTheLatestTlsVersion = @{
+        Id          = <span class="s">&#39;4ee5b817-627a-435a-8932-116193268172&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceUseTheLatestTlsVersion&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceUseTheLatestTlsVersion
+
+    $appServiceShouldUseHttpsTrafficOnly = @{
+        Id          = <span class="s">&#39;4dcfb8b5-05cd-4090-a931-2ec29057e1fc&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceShouldUseHttpsTrafficOnly&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceShouldUseHttpsTrafficOnly
+
+    $appServiceShouldOnlyBeAccessibleOverHttps = @{
+        Id          = <span class="s">&#39;a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceShouldOnlyBeAccessibleOverHttps&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceShouldOnlyBeAccessibleOverHttps
+
+    $appServiceFaShouldOnlyBeAccessibleOverHttps = @{
+        Id          = <span class="s">&#39;6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFaShouldOnlyBeAccessibleOverHttps&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFaShouldOnlyBeAccessibleOverHttps
+
+    $appServiceConfigureFunctionAppsToOnlyBeAccessibleOverHttps = @{
+        Id          = <span class="s">&#39;a096cbd0-4693-432f-9374-682f485f23f3&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceConfigureFunctionAppsToOnlyBeAccessibleOverHttps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceConfigureFunctionAppsToOnlyBeAccessibleOverHttps
+
+    $appServiceFunctionAppSlotsShouldOnlyBeAccessibleOverHttps = @{
+        Id          = <span class="s">&#39;5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppSlotsShouldOnlyBeAccessibleOverHttps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppSlotsShouldOnlyBeAccessibleOverHttps
+
+    $appServiceConfigureFunctionAppsSlotsTodOnlyBeAccessibleOverHttps = @{
+        Id          = <span class="s">&#39;08cf2974-d178-48a0-b26d-f6b8e555748b&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceConfigureFunctionAppsSlotsTodOnlyBeAccessibleOverHttps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceConfigureFunctionAppsSlotsTodOnlyBeAccessibleOverHttps
+
+    $appServiceConfigureAppServiceAppsToOnlyBeAccessibleOverHttps = @{
+        Id          = <span class="s">&#39;0f98368e-36bc-4716-8ac2-8f8067203b63&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceConfigureAppServiceAppsToOnlyBeAccessibleOverHttps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceConfigureAppServiceAppsToOnlyBeAccessibleOverHttps
+
+    $appServiceAppSlotsShouldOnlyBeAccessibleOverHttps = @{
+        Id          = <span class="s">&#39;ae1b9a8c-dfce-4605-bd91-69213b4a26fc&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppSlotsShouldOnlyBeAccessibleOverHttps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppSlotsShouldOnlyBeAccessibleOverHttps
+
+    $appServiceConfigureAppServiceAppSlotsToOnlyAccessibleOverHttps = @{
+        Id          = <span class="s">&#39;a18c77f2-3d6d-497a-9f61-849a7e8a3b79&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceConfigureAppServiceAppSlotsToOnlyAccessibleOverHttps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceConfigureAppServiceAppSlotsToOnlyAccessibleOverHttps
+
+    $appServiceAppsShouldUseManagedIdentity = @{
+        Id          = <span class="s">&#39;2b9ad585-36bc-4615-b300-fd4435808332&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppsShouldUseManagedIdentity&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldUseManagedIdentity
+
+    $appServiceFunctionAppsShouldUseManagedIdentity = @{
+        Id          = <span class="s">&#39;0da106f2-4ca3-48e8-bc85-c638fe6aea8f&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppsShouldUseManagedIdentity&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppsShouldUseManagedIdentity
+
+    $appServiceAppsShouldUseLatestHttpVersion = @{
+        Id          = <span class="s">&#39;8c122334-9d20-4eb8-89ea-ac9a705b74ae&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppsShouldUseLatestHttpVersion&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldUseLatestHttpVersion
+
+    $appServiceAppsShouldHaveResourceLogsEnabled = @{
+        Id          = <span class="s">&#39;91a78b24-f231-4a8a-8da9-02c35b2b6510&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppsShouldHaveResourceLogsEnabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldHaveResourceLogsEnabled
+
+    $appServiceAppSlotsShouldHaveResourceLogsEnabled = @{
+        Id          = <span class="s">&#39;d639b3af-a535-4bef-8dcf-15078cddf5e2&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppSlotsShouldHaveResourceLogsEnabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppSlotsShouldHaveResourceLogsEnabled
+
+    $appServiceAppsThatUseJavaShouldUseLatestVersion = @{
+        Id          = <span class="s">&#39;496223c3-ad65-4ecd-878a-bae78737e9ed&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppsThatUseJavaShouldUseLatestVersion&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            LinuxJavaVersion = (<span class="k">Param</span> LinuxJavaVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsThatUseJavaShouldUseLatestVersion
+
+    $appServiceAppsThatUsePythonShouldUseLatestVersion = @{
+        Id          = <span class="s">&#39;7008174a-fd10-4ef0-817e-fc820a951d73&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppsThatUsePythonShouldUseLatestVersion&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            LinuxPythonVersion = (<span class="k">Param</span> LinuxPythonVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsThatUsePythonShouldUseLatestVersion
+
+    $appServiceAppsThatUsePHPShouldUseLatestVersion = @{
+        Id          = <span class="s">&#39;7261b898-8a84-4db8-9e04-18527132abb3&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppsThatUsePHPShouldUseLatestVersion&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            LinuxPHPVersion = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;linuxPHPVersion&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsThatUsePHPShouldUseLatestVersion
+
+    $appServiceFunctionAppsThatUseJavaShouldUseLatestVersion = @{
+        Id          = <span class="s">&#39;9d0b6ea4-93e2-4578-bf2f-6bb17d22b4bc&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppsThatUseJavaShouldUseLatestVersion&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            LinuxJavaVersion = (<span class="k">Param</span> LinuxJavaVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppsThatUseJavaShouldUseLatestVersion
+
+    $appServiceFunctionAppsThatUsePythonShouldUseLatestVersion = @{
+        Id          = <span class="s">&#39;7238174a-fd10-4ef0-817e-fc820a951d73&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppsThatUsePythonShouldUseLatestVersion&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            LinuxPythonVersion = (<span class="k">Param</span> LinuxPythonVersion)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppsThatUsePythonShouldUseLatestVersion
+
+    $appServiceAppSlotsShouldNotHaveCORSConfiguredToAccessYourApps = @{
+        Id          = <span class="s">&#39;cae7c12e-764b-4c87-841a-fdc6675d196f&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppSlotsShouldNotHaveCORSConfiguredToAccessYourApps&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppSlotsShouldNotHaveCORSConfiguredToAccessYourApps
+
+    $appServiceAppSlotsShouldHaveRemoteDebuggingTurnedOff = @{
+        Id          = <span class="s">&#39;a08ae1ab-8d1d-422b-a123-df82b307ba61&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppSlotsShouldHaveRemoteDebuggingTurnedOff&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppSlotsShouldHaveRemoteDebuggingTurnedOff
+
+    $appServiceAppSlotsShouldUseManagedIdentity = @{
+        Id          = <span class="s">&#39;4a15c15f-90d5-4a1f-8b63-2903944963fd&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppSlotsShouldUseManagedIdentity&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppSlotsShouldUseManagedIdentity
+
+    $appServiceAppSlotsShouldHaveAuthenticationEnabled = @{
+        Id          = <span class="s">&#39;95bccee9-a7f8-4bec-9ee9-62c3473701fc&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppSlotsShouldHaveAuthenticationEnabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppSlotsShouldHaveAuthenticationEnabled
+
+    $appServiceAppShouldHaveRemoteDebuggingTurnedOff = @{
+        Id          = <span class="s">&#39;cb510bfd-1cba-4d9f-a230-cb0976f4bb71&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppShouldHaveRemoteDebuggingTurnedOff&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppShouldHaveRemoteDebuggingTurnedOff
+
+    $appServiceAppShouldNotHaveCORSConfiguredAccessYourApps = @{
+        Id          = <span class="s">&#39;5744710e-cc2f-4ee8-8809-3b11e89f4bc9&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppShouldNotHaveCORSConfiguredAccessYourApps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppShouldNotHaveCORSConfiguredAccessYourApps
+
+    $appServiceAppSlotsTurnOffRemoteDebugging = @{
+        Id          = <span class="s">&#39;cca5adfe-626b-4cc6-8522-f5b6ed2391bd&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceAppSlotsTurnOffRemoteDebugging&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppSlotsTurnOffRemoteDebugging
+
+    $appServiceConfigureFunctionAppSlotsToTurnOffRemoteDebugging = @{
+        Id          = <span class="s">&#39;70adbb40-e092-42d5-a6f8-71c540a5efdb&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceConfigureFunctionAppSlotsToTurnOffRemoteDebugging&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceConfigureFunctionAppSlotsToTurnOffRemoteDebugging
+
+    $appServiceConfigureFunctionAppsToTurnOffRemoteDebugging = @{
+        Id          = <span class="s">&#39;25a5046c-c423-4805-9235-e844ae9ef49b&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceConfigureFunctionAppsToTurnOffRemoteDebugging&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceConfigureFunctionAppsToTurnOffRemoteDebugging
+
+    $appServiceFunctionAppSlotsShouldHaveRemoteDebuggingTurnedOff = @{
+        Id          = <span class="s">&#39;89691ef9-8c50-49a8-8950-9c7fba41699e&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppSlotsShouldHaveRemoteDebuggingTurnedOff&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppSlotsShouldHaveRemoteDebuggingTurnedOff
+
+    $appServiceFunctionAppSlotsShouldNotHaveCORSConfiguredToAccessYourApps = @{
+        Id          = <span class="s">&#39;a1a22235-dd10-4062-bd55-7d62778f41b0&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppSlotsShouldNotHaveCORSConfiguredToAccessYourApps&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppSlotsShouldNotHaveCORSConfiguredToAccessYourApps
+
+    $appServiceFunctionAppsShouldHaveAuthenticationEnabled = @{
+        Id          = <span class="s">&#39;c75248c1-ea1d-4a9c-8fc9-29a6aabd5da8&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppsShouldHaveAuthenticationEnabled&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppsShouldHaveAuthenticationEnabled
+
+    $appServiceFunctionAppsShouldHaveRemoteDebuggingTurnedOff = @{
+        Id          = <span class="s">&#39;0e60b895-3786-45da-8377-9c6b4b6ac5f9&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppsShouldHaveRemoteDebuggingTurnedOff&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppsShouldHaveRemoteDebuggingTurnedOff
+
+    $appServiceFunctionAppsShouldNotHaveCORSConfiguredAccessYourApps = @{
+        Id          = <span class="s">&#39;0820b7b9-23aa-4725-a1ce-ae4558f718e5&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppsShouldNotHaveCORSConfiguredAccessYourApps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppsShouldNotHaveCORSConfiguredAccessYourApps
+
+    $appServiceFunctionAppsSlotsShouldNotHavePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;11c82d0c-db9f-4d7b-97c5-f3f9aa957da2&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppsSlotsShouldNotHavePublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppsSlotsShouldNotHavePublicNetworkAccess
+
+    $appServiceFunctionAppsShouldNotHavePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;969ac98b-88a8-449f-883c-2e9adb123127&#39;</span>
+        ReferenceId = <span class="s">&#39;AppServiceFunctionAppsShouldNotHavePublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceFunctionAppsShouldNotHavePublicNetworkAccess
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b0779e02-7159-4057-bcbf-bd6132847d2b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppNetAccess&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0e3ccb86-ad68-43a5-8cd0-42035638b199&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppSlotNetAccess&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ea6df8ed-090c-4fda-8379-cb1b428e8fdb&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;appVnetInject&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;df42d971-b39b-43a4-a987-b29d1bfbffba&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;appSlotVnetInject&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;86b1d4f9-358c-407c-9bb0-52bf287b222f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppVnetRouting&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;41c4164d-a848-48d3-b10f-c3076787f0f5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppSlotVnetRouting&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    $webAppVnetConfigurationRouting = @{
+        Id          = <span class="s">&#39;801543d1-1953-4a90-b8b0-8cf6d41473a5&#39;</span>
+        ReferenceId = <span class="s">&#39;WebAppVnetConfigurationRouting&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @webAppVnetConfigurationRouting
+
+    $webAppSlotVnetConfigurationRouting = @{
+        Id          = <span class="s">&#39;5747353b-1ca9-42c1-a4dd-b874b894f3d4&#39;</span>
+        ReferenceId = <span class="s">&#39;WebAppSlotVnetConfigurationRouting&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @webAppSlotVnetConfigurationRouting
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a691eacb-474d-47e4-b287-b4813ca44222&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;WebAppVnetRouteAllEnabled&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    $webAppSlotVnetRouteAllEnabled = @{
+        Id          = <span class="s">&#39;f5c0bfb3-acea-47b1-b477-b0edcdf6edc1&#39;</span>
+        ReferenceId = <span class="s">&#39;WebAppSlotVnetRouteAllEnabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @webAppSlotVnetRouteAllEnabled
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;73aa9838-1906-4490-aa32-f7b89a8f4554&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppRfc1918Routing&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;3235e3fc-9982-4886-9346-2dc3535b1496&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppSlotRfc1918Routing&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a83269e2-b4f7-4a3f-b5ed-897c787cbc7c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppRestrictExternalPE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f36fcc62-6b1b-46e3-9a94-97af3eb4a55e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppRestrictSiteAccessRules&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        allowedServiceTags = (<span class="k">Param</span> Restrict_site_access_rules_allowedServiceTags)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;86bd411a-a3c4-45a5-9af5-e365febff482&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppRestrictSlotAccessRules&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        allowedServiceTags = (<span class="k">Param</span> Restrict_slot_access_rules_allowedServiceTags)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1d1e7723-ab70-4ce1-a12e-bf6977859d06&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppDenyNetDelete&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d349a603-3f16-4a04-88ac-9db1ca4013d1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppSlotDenyNetDelete&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;50d7880f-06c8-402f-9236-0417e5b1559c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ASERestrictILBMode&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b5c4b32e-8699-4bfa-8868-9ed118e9982f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ASERestrictNetAccess&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a475e840-2781-4c79-aaf0-4047828759b1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ASERestrictExternalPE&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;bfe08d89-8736-48a7-b88e-76fa3f286881&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ASERequireEncryption&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b546c248-6dee-41e6-82f7-978634aeb73d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppConfigNetAccess&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    $appConfigRestrictSiteAccessRules = @{
+        Id          = <span class="s">&#39;32a7ec27-785d-4efb-98bd-9a0fffc7777c&#39;</span>
+        ReferenceId = <span class="s">&#39;AppConfigRestrictSiteAccessRules&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            allowedServiceTags = (<span class="k">Param</span> Restrict_site_access_rules_allowedServiceTags)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appConfigRestrictSiteAccessRules
+
+    $appConfigRestrictSlotAccessRules = @{
+        Id          = <span class="s">&#39;f9fd212a-5a3c-4754-a9af-560ec3b1ae13&#39;</span>
+        ReferenceId = <span class="s">&#39;AppConfigRestrictSlotAccessRules&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            allowedServiceTags = (<span class="k">Param</span> Restrict_slot_access_rules_allowedServiceTags)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appConfigRestrictSlotAccessRules
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;21c2b371-0891-40a0-82e6-629defc1f36a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AppConfigSlotNetAccess&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+}</code></pre></div>
+</div>
+<h2>Members (64)</h2><ul class="members">
+<li><a href="../../builtin/1b5ef780-c53c-4a64-87f3-bb9c8c8094ba/">App Service apps should disable public network access</a></li>
+<li><a href="../../builtin/701a595d-38fb-4a66-ae6d-fb3735217622/">App Service app slots should disable public network access</a></li>
+<li><a href="../../builtin/fb74e86f-d351-4b8d-b034-93da7391c01f/">App Service Environment should have internal encryption enabled</a></li>
+<li><a href="../../builtin/4ee5b817-627a-435a-8932-116193268172/">App Service app slots should use the latest TLS version</a></li>
+<li><a href="../../builtin/4dcfb8b5-05cd-4090-a931-2ec29057e1fc/">App Service app slots should use latest &#39;HTTP Version&#39;</a></li>
+<li><a href="../../builtin/a4af4a39-4135-47fb-b175-47fbdf85311d/">App Service apps should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab/">Function apps should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/a096cbd0-4693-432f-9374-682f485f23f3/">Configure Function apps to only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/5e5dbe3f-2702-4ffc-8b1e-0cae008a5c71/">Function app slots should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/08cf2974-d178-48a0-b26d-f6b8e555748b/">Configure Function app slots to only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/0f98368e-36bc-4716-8ac2-8f8067203b63/">Configure App Service apps to only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/ae1b9a8c-dfce-4605-bd91-69213b4a26fc/">App Service app slots should only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/a18c77f2-3d6d-497a-9f61-849a7e8a3b79/">Configure App Service app slots to only be accessible over HTTPS</a></li>
+<li><a href="../../builtin/2b9ad585-36bc-4615-b300-fd4435808332/">App Service apps should use managed identity</a></li>
+<li><a href="../../builtin/0da106f2-4ca3-48e8-bc85-c638fe6aea8f/">Function apps should use managed identity</a></li>
+<li><a href="../../builtin/8c122334-9d20-4eb8-89ea-ac9a705b74ae/">App Service apps should use latest &#39;HTTP Version&#39;</a></li>
+<li><a href="../../builtin/91a78b24-f231-4a8a-8da9-02c35b2b6510/">App Service apps should have resource logs enabled</a></li>
+<li><a href="../../builtin/d639b3af-a535-4bef-8dcf-15078cddf5e2/">App Service app slots should have resource logs enabled</a></li>
+<li><a href="../../builtin/496223c3-ad65-4ecd-878a-bae78737e9ed/">App Service apps that use Java should use a specified &#39;Java version&#39;</a></li>
+<li><a href="../../builtin/7008174a-fd10-4ef0-817e-fc820a951d73/">App Service apps that use Python should use a specified &#39;Python version&#39;</a></li>
+<li><a href="../../builtin/7261b898-8a84-4db8-9e04-18527132abb3/">App Service apps that use PHP should use a specified &#39;PHP version&#39;</a></li>
+<li><a href="../../builtin/9d0b6ea4-93e2-4578-bf2f-6bb17d22b4bc/">Function apps that use Java should use a specified &#39;Java version&#39;</a></li>
+<li><a href="../../builtin/7238174a-fd10-4ef0-817e-fc820a951d73/">Function apps that use Python should use a specified &#39;Python version&#39;</a></li>
+<li><a href="../../builtin/cae7c12e-764b-4c87-841a-fdc6675d196f/">App Service app slots should not have CORS configured to allow every resource to access your apps</a></li>
+<li><a href="../../builtin/a08ae1ab-8d1d-422b-a123-df82b307ba61/">App Service app slots should have remote debugging turned off</a></li>
+<li><a href="../../builtin/4a15c15f-90d5-4a1f-8b63-2903944963fd/">App Service app slots should use managed identity</a></li>
+<li><a href="../../builtin/95bccee9-a7f8-4bec-9ee9-62c3473701fc/">App Service apps should have authentication enabled</a></li>
+<li><a href="../../builtin/cb510bfd-1cba-4d9f-a230-cb0976f4bb71/">App Service apps should have remote debugging turned off</a></li>
+<li><a href="../../builtin/5744710e-cc2f-4ee8-8809-3b11e89f4bc9/">App Service apps should not have CORS configured to allow every resource to access your apps</a></li>
+<li><a href="../../builtin/cca5adfe-626b-4cc6-8522-f5b6ed2391bd/">Configure App Service app slots to turn off remote debugging</a></li>
+<li><a href="../../builtin/70adbb40-e092-42d5-a6f8-71c540a5efdb/">Configure Function app slots to turn off remote debugging</a></li>
+<li><a href="../../builtin/25a5046c-c423-4805-9235-e844ae9ef49b/">Configure Function apps to turn off remote debugging</a></li>
+<li><a href="../../builtin/89691ef9-8c50-49a8-8950-9c7fba41699e/">Function app slots should have remote debugging turned off</a></li>
+<li><a href="../../builtin/a1a22235-dd10-4062-bd55-7d62778f41b0/">Function app slots should not have CORS configured to allow every resource to access your apps</a></li>
+<li><a href="../../builtin/c75248c1-ea1d-4a9c-8fc9-29a6aabd5da8/">Function apps should have authentication enabled</a></li>
+<li><a href="../../builtin/0e60b895-3786-45da-8377-9c6b4b6ac5f9/">Function apps should have remote debugging turned off</a></li>
+<li><a href="../../builtin/0820b7b9-23aa-4725-a1ce-ae4558f718e5/">Function apps should not have CORS configured to allow every resource to access your apps</a></li>
+<li><a href="../../builtin/11c82d0c-db9f-4d7b-97c5-f3f9aa957da2/">Function app slots should disable public network access</a></li>
+<li><a href="../../builtin/969ac98b-88a8-449f-883c-2e9adb123127/">Function apps should disable public network access</a></li>
+<li><a href="../../builtin/b0779e02-7159-4057-bcbf-bd6132847d2b/">App Service apps should disable public network access.</a></li>
+<li><a href="../../builtin/0e3ccb86-ad68-43a5-8cd0-42035638b199/">App Service app slots should disable public network access.</a></li>
+<li><a href="../../builtin/ea6df8ed-090c-4fda-8379-cb1b428e8fdb/">App Service apps should be injected into a virtual network.</a></li>
+<li><a href="../../builtin/df42d971-b39b-43a4-a987-b29d1bfbffba/">App Service app slots should be injected into a virtual network.</a></li>
+<li><a href="../../builtin/86b1d4f9-358c-407c-9bb0-52bf287b222f/">App Service apps should enable configuration routing to Azure Virtual Network.</a></li>
+<li><a href="../../builtin/41c4164d-a848-48d3-b10f-c3076787f0f5/">App Service app slots should enable configuration routing to Azure Virtual Network.</a></li>
+<li><a href="../../builtin/801543d1-1953-4a90-b8b0-8cf6d41473a5/">App Service apps should enable configuration routing to Azure Virtual Network</a></li>
+<li><a href="../../builtin/5747353b-1ca9-42c1-a4dd-b874b894f3d4/">App Service app slots should enable configuration routing to Azure Virtual Network</a></li>
+<li><a href="../../builtin/a691eacb-474d-47e4-b287-b4813ca44222/">App Service apps should enable outbound application traffic routing to Azure Virtual Network</a></li>
+<li><a href="../../builtin/f5c0bfb3-acea-47b1-b477-b0edcdf6edc1/">App Service app slots should enable outbound application traffic routing to Azure Virtual Network</a></li>
+<li><a href="../../builtin/73aa9838-1906-4490-aa32-f7b89a8f4554/">App Service apps should enable outbound non-RFC 1918 traffic to Azure Virtual Network.</a></li>
+<li><a href="../../builtin/3235e3fc-9982-4886-9346-2dc3535b1496/">App Service app slots should enable outbound non-RFC 1918 traffic to Azure Virtual Network.</a></li>
+<li><a href="../../builtin/a83269e2-b4f7-4a3f-b5ed-897c787cbc7c/">App network configuration should deny link to external private endpoints</a></li>
+<li><a href="../../builtin/f36fcc62-6b1b-46e3-9a94-97af3eb4a55e/">App Service apps should restrict site access rules to specified sources in Mission Platform products and services</a></li>
+<li><a href="../../builtin/86bd411a-a3c4-45a5-9af5-e365febff482/">App Service app slots should restrict slot access rules to specified sources in Mission Platform products and services</a></li>
+<li><a href="../../builtin/1d1e7723-ab70-4ce1-a12e-bf6977859d06/">Do not allow delete on App network configuration</a></li>
+<li><a href="../../builtin/d349a603-3f16-4a04-88ac-9db1ca4013d1/">Do not allow delete on App Service slot network configuration</a></li>
+<li><a href="../../builtin/50d7880f-06c8-402f-9236-0417e5b1559c/">App Service Environment should have Control and Data Ports bound to ILB</a></li>
+<li><a href="../../builtin/b5c4b32e-8699-4bfa-8868-9ed118e9982f/">App Service Environment apps should not be reachable over public internet.</a></li>
+<li><a href="../../builtin/a475e840-2781-4c79-aaf0-4047828759b1/">App Service Environments in this tenant should deny link to external private endpoints</a></li>
+<li><a href="../../builtin/bfe08d89-8736-48a7-b88e-76fa3f286881/">App Service Environment should have internal encryption enabled.</a></li>
+<li><a href="../../builtin/b546c248-6dee-41e6-82f7-978634aeb73d/">App Service app configs should restrict default network access in Mission Platform products and services</a></li>
+<li><a href="../../builtin/32a7ec27-785d-4efb-98bd-9a0fffc7777c/">Restrict Site Configuration Access Rules</a></li>
+<li><a href="../../builtin/f9fd212a-5a3c-4754-a9af-560ec3b1ae13/">Restrict Slot Configuration Access Rules</a></li>
+<li><a href="../../builtin/21c2b371-0891-40a0-82e6-629defc1f36a/">App Service app slot configs should restrict default network access in Mission Platform products and services</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Mission/AppServiceInitiative.json">built-in-policies/policySetDefinitions/Mission/AppServiceInitiative.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

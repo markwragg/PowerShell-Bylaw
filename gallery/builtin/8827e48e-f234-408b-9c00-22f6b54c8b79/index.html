@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Control the use of CosmosDB in Mission Platforms · Bylaw conversion gallery</title>
+<meta name="description" content="This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This initiative ensures Cosmos DB resources operate securely within logically separated Mission Platform environments by enforcing boundary protection and access controls.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
+<h1>Control the use of CosmosDB in Mission Platforms</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This initiative ensures Cosmos DB resources operate securely within logically separated Mission Platform environments by enforcing boundary protection and access controls.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>CosmosDBInitiative.json &middot; 142 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Control the use of CosmosDB in Mission Platforms&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This initiative ensures Cosmos DB resources operate securely within logically separated Mission Platform environments by enforcing boundary protection and access controls.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Mission&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;maxDaysSinceLastRegeneration&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Maximum number of days allowed since last account key regeneration.&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the maximum number of days allowed since the last account key regeneration.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;60&quot;</span>
+      },
+      <span class="y">&quot;publicWithIPEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;allowedIPRules&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;The list of allowed IP ranges on the IP rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;privateEndPointEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;CosmosDB external private endpoints access effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the access restriction of private endpoints to a CosmosDB effect&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;excludedSubscriptionIDs&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of excluded Subscription Ids.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Excluded subscription IDs&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1f905d99-2ab7-462c-a6b0-f709acca6c8f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBShouldUseCmkForEncryption&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/58440f8a-10c5-4151-bdce-dfbaad4a20b7&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBShouldUsePrivateLink&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/797b37f7-06b8-444c-b1ad-fc62867f335a&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBShouldDisablePublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5450f5bd-9c72-4390-a9c4-a7aba4edfdd2&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBShouldDisableLocalAuthentication&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/dc2d41d1-4ab1-4666-a3e1-3d51c43e0049&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBConfigureDisableLocalAuthentication&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9d83ccb1-f313-46ce-9d39-a198bfdb51a0&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBShouldRotateAccountKeysOnSchedule&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;maxDaysSinceLastRegeneration&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;maxDaysSinceLastRegeneration&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/da69ba51-aaf1-41e5-8651-607cd0b37088&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBShouldConfigureDisablePublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b5f04e03-92a3-4b09-9410-2cc5e5047656&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBShouldConfigureAdvancedThreatDetection&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/65e3adf0-0793-4cd2-af1f-134216ad5ce1&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBShouldRestrictPublicAccessWithAllowedIPRules&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;publicWithIPEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedIPRules&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedIPRules&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ea79b84d-f538-475d-a6ef-7951747a3455&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CosmosDBShouldRestrictExternalPrivateEndPoints&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;privateEndPointEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedSubscriptionIDs&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedSubscriptionIDs&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/8827e48e-f234-408b-9c00-22f6b54c8b79&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;8827e48e-f234-408b-9c00-22f6b54c8b79&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>8827e48e-f234-408b-9c00-22f6b54c8b79.bylaw.ps1 &middot; 117 lines</span></div><pre><code># Converted from CosmosDBInitiative.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;8827e48e-f234-408b-9c00-22f6b54c8b79&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Control the use of CosmosDB in Mission Platforms&#39;</span>
+        Description   = <span class="s">&#39;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This initiative ensures Cosmos DB resources operate securely within logically separated Mission Platform environments by enforcing boundary protection and access controls.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> MaxDaysSinceLastRegeneration @{
+        Default     = <span class="s">&#39;60&#39;</span>
+        DisplayName = <span class="s">&#39;Maximum number of days allowed since last account key regeneration.&#39;</span>
+        Description = <span class="s">&#39;Specify the maximum number of days allowed since the last account key regeneration.&#39;</span>
+    }
+    <span class="k">Parameter</span> PublicWithIPEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedIPRules @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;The list of allowed IP ranges on the IP rules&#39;</span>
+        Description = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> PrivateEndPointEffect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;CosmosDB external private endpoints access effect&#39;</span>
+        Description   = <span class="s">&#39;Specify the access restriction of private endpoints to a CosmosDB effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ExcludedSubscriptionIDs @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Excluded subscription IDs&#39;</span>
+        Description = <span class="s">&#39;The list of excluded Subscription Ids.&#39;</span>
+    }
+
+    $cosmosDBShouldUseCmkForEncryption = @{
+        Id          = <span class="s">&#39;1f905d99-2ab7-462c-a6b0-f709acca6c8f&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDBShouldUseCmkForEncryption&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBShouldUseCmkForEncryption
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;58440f8a-10c5-4151-bdce-dfbaad4a20b7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;CosmosDBShouldUsePrivateLink&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    $cosmosDBShouldDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;797b37f7-06b8-444c-b1ad-fc62867f335a&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDBShouldDisablePublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBShouldDisablePublicNetworkAccess
+
+    $cosmosDBShouldDisableLocalAuthentication = @{
+        Id          = <span class="s">&#39;5450f5bd-9c72-4390-a9c4-a7aba4edfdd2&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDBShouldDisableLocalAuthentication&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBShouldDisableLocalAuthentication
+
+    $cosmosDBConfigureDisableLocalAuthentication = @{
+        Id          = <span class="s">&#39;dc2d41d1-4ab1-4666-a3e1-3d51c43e0049&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDBConfigureDisableLocalAuthentication&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBConfigureDisableLocalAuthentication
+
+    $cosmosDBShouldRotateAccountKeysOnSchedule = @{
+        Id          = <span class="s">&#39;9d83ccb1-f313-46ce-9d39-a198bfdb51a0&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDBShouldRotateAccountKeysOnSchedule&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            maxDaysSinceLastRegeneration = (<span class="k">Param</span> MaxDaysSinceLastRegeneration)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBShouldRotateAccountKeysOnSchedule
+
+    $cosmosDBShouldConfigureDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;da69ba51-aaf1-41e5-8651-607cd0b37088&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDBShouldConfigureDisablePublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBShouldConfigureDisablePublicNetworkAccess
+
+    $cosmosDBShouldConfigureAdvancedThreatDetection = @{
+        Id          = <span class="s">&#39;b5f04e03-92a3-4b09-9410-2cc5e5047656&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDBShouldConfigureAdvancedThreatDetection&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBShouldConfigureAdvancedThreatDetection
+
+    $cosmosDBShouldRestrictPublicAccessWithAllowedIPRules = @{
+        Id          = <span class="s">&#39;65e3adf0-0793-4cd2-af1f-134216ad5ce1&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDBShouldRestrictPublicAccessWithAllowedIPRules&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect         = (<span class="k">Param</span> PublicWithIPEffect)
+            allowedIPRules = (<span class="k">Param</span> AllowedIPRules)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBShouldRestrictPublicAccessWithAllowedIPRules
+
+    $cosmosDBShouldRestrictExternalPrivateEndPoints = @{
+        Id          = <span class="s">&#39;ea79b84d-f538-475d-a6ef-7951747a3455&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDBShouldRestrictExternalPrivateEndPoints&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                  = (<span class="k">Param</span> PrivateEndPointEffect)
+            excludedSubscriptionIDs = (<span class="k">Param</span> ExcludedSubscriptionIDs)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBShouldRestrictExternalPrivateEndPoints
+}</code></pre></div>
+</div>
+<h2>Members (10)</h2><ul class="members">
+<li><a href="../../builtin/1f905d99-2ab7-462c-a6b0-f709acca6c8f/">Azure Cosmos DB accounts should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/58440f8a-10c5-4151-bdce-dfbaad4a20b7/">CosmosDB accounts should use private link</a></li>
+<li><a href="../../builtin/797b37f7-06b8-444c-b1ad-fc62867f335a/">Azure Cosmos DB should disable public network access</a></li>
+<li><a href="../../builtin/5450f5bd-9c72-4390-a9c4-a7aba4edfdd2/">Cosmos DB database accounts should have local authentication methods disabled</a></li>
+<li><a href="../../builtin/dc2d41d1-4ab1-4666-a3e1-3d51c43e0049/">Configure Cosmos DB database accounts to disable local authentication</a></li>
+<li><a href="../../builtin/9d83ccb1-f313-46ce-9d39-a198bfdb51a0/">Azure Cosmos DB accounts should not exceed the maximum number of days allowed since last account key regeneration.</a></li>
+<li><a href="../../builtin/da69ba51-aaf1-41e5-8651-607cd0b37088/">Configure CosmosDB accounts to disable public network access</a></li>
+<li><a href="../../builtin/b5f04e03-92a3-4b09-9410-2cc5e5047656/">Deploy Advanced Threat Protection for Cosmos DB Accounts</a></li>
+<li><a href="../../builtin/65e3adf0-0793-4cd2-af1f-134216ad5ce1/">CosmosDB should restrict public access but allow access from certain IP addresses</a></li>
+<li><a href="../../builtin/ea79b84d-f538-475d-a6ef-7951747a3455/">CosmosDB should restrict external private endpoints access</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Mission/CosmosDBInitiative.json">built-in-policies/policySetDefinitions/Mission/CosmosDBInitiative.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Enforce or extend Storage Account IPRules if tag match · Bylaw conversion gallery</title>
+<meta name="description" content="This policy enforces or extends IP ranges if the Storage Account has a matching tag/value (deviating existing IP ranges may be kept or overwritten (parameter: existingIPRangesHandling)). &#39;publicNetworkAccess&#39; will be enabled if disabled.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage/">Storage</a> &rsaquo; Azure Community Policy</p>
+<h1>Enforce or extend Storage Account IPRules if tag match</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy enforces or extends IP ranges if the Storage Account has a matching tag/value (deviating existing IP ranges may be kept or overwritten (parameter: existingIPRangesHandling)). &#39;publicNetworkAccess&#39; will be enabled if disabled.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 191 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;03e90fcf-943b-4c73-baea-829054ca4060&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enforce or extend Storage Account IPRules if tag match&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy enforces or extends IP ranges if the Storage Account has a matching tag/value (deviating existing IP ranges may be kept or overwritten (parameter: existingIPRangesHandling)). &#39;publicNetworkAccess&#39; will be enabled if disabled.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Storage&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;tagName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;tagName&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;name of the tag that must exist for the Storage Account&quot;</span>
+        }
+      },
+      <span class="y">&quot;tagValue&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;tagValue&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;value of the tagName that must match in order to apply the policy&quot;</span>
+        }
+      },
+      <span class="y">&quot;enforceIPRanges&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;enforceIPRanges&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;IP/ranges that must be applied&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;219.94.47.192/28&quot;</span>,
+          <span class="s">&quot;209.127.0.0/16&quot;</span>
+        ]
+      },
+      <span class="y">&quot;existingIPRangesHandling&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;existingIPRangesHandling&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;retain: keep existing IP/ranges that are not defined in &#39;enforceIPRanges&#39; (union exiting and enforced IP/ranges); remove: enforce &#39;enforceIPRanges&#39; and remove the existing IP/ranges that are not defined in &#39;enforceIPRanges&#39;&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;retain&quot;</span>,
+          <span class="s">&quot;remove&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;retain&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;tagName&#39;), &#39;]&#39;)]&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;tagValue&#39;)]&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;AfterProvisioningSuccess&quot;</span>,
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/networkAcls.ipRules&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/networkAcls.defaultAction&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/publicNetworkAccess&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Enabled&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value&quot;</span>,
+                        <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;enforceIPRanges&#39;)]&quot;</span>
+                      }
+                    ]
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(parameters(&#39;enforceIPRanges&#39;))]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;resourceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;enforceIPRanges&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;ipRulesExisting&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+                  },
+                  <span class="y">&quot;existingIPRangesHandling&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;varIPRangesToApply&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;existingIPRangesHandling&#39;), &#39;retain&#39;), union(parameters(&#39;enforceIPRanges&#39;), parameters(&#39;ipRulesExisting&#39;)), parameters(&#39;enforceIPRanges&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-09-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceName&#39;)]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;publicNetworkAccess&quot;</span>: <span class="s">&quot;Enabled&quot;</span>,
+                      <span class="y">&quot;networkAcls&quot;</span>: {
+                        <span class="y">&quot;defaultAction&quot;</span>: <span class="s">&quot;Deny&quot;</span>,
+                        <span class="y">&quot;copy&quot;</span>: [
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ipRules&quot;</span>,
+                            <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[length(variables(&#39;varIPRangesToApply&#39;))]&quot;</span>,
+                            <span class="y">&quot;input&quot;</span>: {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;varIPRangesToApply&#39;)[copyIndex(&#39;ipRules&#39;)]]&quot;</span>,
+                              <span class="y">&quot;action&quot;</span>: <span class="s">&quot;Allow&quot;</span>
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;resourceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enforceIPRanges&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enforceIPRanges&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;ipRulesExisting&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;existingIPRangesHandling&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;existingIPRangesHandling&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>03e90fcf-943b-4c73-baea-829054ca4060.bylaw.ps1 &middot; 67 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;03e90fcf-943b-4c73-baea-829054ca4060&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Enforce or extend Storage Account IPRules if tag match&#39;</span>
+        Description = <span class="s">&#39;This policy enforces or extends IP ranges if the Storage Account has a matching tag/value (deviating existing IP ranges may be kept or overwritten (parameter: existingIPRangesHandling)). &#39;&#39;publicNetworkAccess&#39;&#39; will be enabled if disabled.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Storage&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> TagName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;tagName&#39;</span>
+        Description = <span class="s">&#39;name of the tag that must exist for the Storage Account&#39;</span>
+    }
+    <span class="k">Parameter</span> TagValue @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;tagValue&#39;</span>
+        Description = <span class="s">&#39;value of the tagName that must match in order to apply the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnforceIPRanges @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;219.94.47.192/28&#39;</span>, <span class="s">&#39;209.127.0.0/16&#39;</span>)
+        DisplayName = <span class="s">&#39;enforceIPRanges&#39;</span>
+        Description = <span class="s">&#39;IP/ranges that must be applied&#39;</span>
+    }
+    <span class="k">Parameter</span> ExistingIPRangesHandling @{
+        AllowedValues = @(<span class="s">&#39;retain&#39;</span>, <span class="s">&#39;remove&#39;</span>)
+        Default       = <span class="s">&#39;retain&#39;</span>
+        DisplayName   = <span class="s">&#39;existingIPRangesHandling&#39;</span>
+        Description   = <span class="s">&#39;retain: keep existing IP/ranges that are not defined in &#39;&#39;enforceIPRanges&#39;&#39; (union exiting and enforced IP/ranges); remove: enforce &#39;&#39;enforceIPRanges&#39;&#39; and remove the existing IP/ranges that are not defined in &#39;&#39;enforceIPRanges&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;tag (Param TagName) is not the TagValue parameter&#39;</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> TagName) | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> TagValue) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Storage Account Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>) <span class="p">-EvaluationDelay</span> AfterProvisioningSuccess <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;networkAcls.ipRules, networkAcls.defaultAction, publicNetworkAccess and 1 more are as required&#39;</span> {
+            <span class="k">Field</span> networkAcls.ipRules | <span class="k">Must</span> <span class="p">-Exist</span>
+            <span class="k">Field</span> networkAcls.defaultAction | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Deny&#39;</span>
+            <span class="k">Field</span> publicNetworkAccess | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Enabled&#39;</span>
+            <span class="k">Count</span> <span class="s">&#39;networkAcls.ipRules[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">AnyOf</span> {
+                    <span class="k">Field</span> value | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> EnforceIPRanges)
+                }
+            } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> EnforceIPRanges <span class="p">-Length</span>)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/03e90fcf-943b-4c73-baea-829054ca4060.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                resourceName             = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                enforceIPRanges          = (<span class="k">Param</span> EnforceIPRanges)
+                location                 = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                ipRulesExisting          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value&#39;&#39;)]&#39;</span>)
+                existingIPRangesHandling = (<span class="k">Param</span> ExistingIPRangesHandling)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/03e90fcf-943b-4c73-baea-829054ca4060.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Storage/enforce-or-extend-storage-account-iprules-if-tag-match/azurepolicy.json">policyDefinitions/Storage/enforce-or-extend-storage-account-iprules-if-tag-match/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

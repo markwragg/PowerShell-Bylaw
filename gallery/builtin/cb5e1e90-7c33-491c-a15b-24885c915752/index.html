@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Enable Azure Cosmos DB throughput policy · Bylaw conversion gallery</title>
+<meta name="description" content="Enable throughput control for Azure Cosmos DB resources in the specified scope (Management group, Subscription or resource group). Takes max throughput as parameter. Use this policy to help enforce throughput control via the resource provider.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/cosmos-db/">Cosmos DB</a> &rsaquo; Azure built-in policies</p>
+<h1>Enable Azure Cosmos DB throughput policy</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Enable throughput control for Azure Cosmos DB resources in the specified scope (Management group, Subscription or resource group). Takes max throughput as parameter. Use this policy to help enforce throughput control via the resource provider.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Cosmos_Throughput.json &middot; 59 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Azure Cosmos DB throughput policy&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable throughput control for Azure Cosmos DB resources in the specified scope (Management group, Subscription or resource group). Takes max throughput as parameter. Use this policy to help enforce throughput control via the resource provider.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Cosmos DB&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;throughputMax&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Max RUs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The maximum throughput (RU/s) that can be assigned to a container via the Resource Provider during create or update.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Policy Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The desired effect of the throughput limit policy. The key based metadata write access policy is always enforced.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;deny&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Cosmos_MaxThroughput_Deny&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0b7ef78e-a035-4f23-b9bd-aff122a1b1cf&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;throughputMax&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;throughputMax&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Cosmos_DisableMetadata_Append&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4750c32b-89c0-46af-bfcb-2e4541a818d5&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/cb5e1e90-7c33-491c-a15b-24885c915752&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;cb5e1e90-7c33-491c-a15b-24885c915752&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>cb5e1e90-7c33-491c-a15b-24885c915752.bylaw.ps1 &middot; 35 lines</span></div><pre><code># Converted from Cosmos_Throughput.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;cb5e1e90-7c33-491c-a15b-24885c915752&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Enable Azure Cosmos DB throughput policy&#39;</span>
+        Description   = <span class="s">&#39;Enable throughput control for Azure Cosmos DB resources in the specified scope (Management group, Subscription or resource group). Takes max throughput as parameter. Use this policy to help enforce throughput control via the resource provider.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Cosmos DB&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> ThroughputMax @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        DisplayName = <span class="s">&#39;Max RUs&#39;</span>
+        Description = <span class="s">&#39;The maximum throughput (RU/s) that can be assigned to a container via the Resource Provider during create or update.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>)
+        Default       = <span class="s">&#39;deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Policy Effect&#39;</span>
+        Description   = <span class="s">&#39;The desired effect of the throughput limit policy. The key based metadata write access policy is always enforced.&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;0b7ef78e-a035-4f23-b9bd-aff122a1b1cf&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;Cosmos_MaxThroughput_Deny&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            throughputMax = (<span class="k">Param</span> ThroughputMax)
+            effect        = (<span class="k">Param</span> Effect)
+        })
+
+    $cosmosDisableMetadataAppend = @{
+        Id          = <span class="s">&#39;4750c32b-89c0-46af-bfcb-2e4541a818d5&#39;</span>
+        ReferenceId = <span class="s">&#39;Cosmos_DisableMetadata_Append&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDisableMetadataAppend
+}</code></pre></div>
+</div>
+<h2>Members (2)</h2><ul class="members">
+<li><a href="../../builtin/0b7ef78e-a035-4f23-b9bd-aff122a1b1cf/">Azure Cosmos DB throughput should be limited</a></li>
+<li><a href="../../builtin/4750c32b-89c0-46af-bfcb-2e4541a818d5/">Azure Cosmos DB key based metadata write access should be disabled</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Cosmos%20DB/Cosmos_Throughput.json">built-in-policies/policySetDefinitions/Cosmos DB/Cosmos_Throughput.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

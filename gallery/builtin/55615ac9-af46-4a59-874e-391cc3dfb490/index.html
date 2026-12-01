@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Key Vault should have firewall enabled or public network access disabled · Bylaw conversion gallery</title>
+<meta name="description" content="Enable the key vault firewall so that the key vault is not accessible by default to any public IPs or disable public network access for your key vault so that it&#39;s not accessible over the public internet. Optionally, you can configure specific IP ranges to limit access to those networks. Learn more ">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/key-vault/">Key Vault</a> &rsaquo; Azure built-in policies</p>
+<h1>Azure Key Vault should have firewall enabled or public network access disabled</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.3.0</span></p>
+<div class="description"><p>Enable the key vault firewall so that the key vault is not accessible by default to any public IPs or disable public network access for your key vault so that it&#39;s not accessible over the public internet. Optionally, you can configure specific IP ranges to limit access to those networks. Learn more at: https://docs.microsoft.com/azure/key-vault/general/network-security and https://aka.ms/akvprivatelink</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>FirewallEnabled_Audit.json &middot; 179 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Key Vault should have firewall enabled or public network access disabled&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable the key vault firewall so that the key vault is not accessible by default to any public IPs or disable public network access for your key vault so that it&#39;s not accessible over the public internet. Optionally, you can configure specific IP ranges to limit access to those networks. Learn more at: https://docs.microsoft.com/azure/key-vault/general/network-security and https://aka.ms/akvprivatelink&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.3.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Key Vault&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.3.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;restrictIPAddresses&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Would you like to restrict specific IP addresses?&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select (Yes) to allow or forbid a list of IP addresses. If (No), the list of IP addresses won&#39;t have any effect in the policy enforcement&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;No&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Yes&quot;</span>,
+          <span class="s">&quot;No&quot;</span>
+        ]
+      },
+      <span class="y">&quot;allowedIPAddresses&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed IP addresses&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Array with allowed public IP addresses. An empty array is evaluated as to allow all IPs.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;forbiddenIPAddresses&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Forbidden IP addresses&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Array with forbidden public IP addresses. An empty array is evaluated as there are no forbidden IP addresses.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults/createMode&quot;</span>,
+            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;recover&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults/networkAcls.defaultAction&quot;</span>,
+                <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrictIPAddresses&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Yes&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;count&quot;</span>: {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedIPAddresses&#39;)]&quot;</span>,
+                              <span class="y">&quot;name&quot;</span>: <span class="s">&quot;allowedIPAddresses&quot;</span>
+                            },
+                            <span class="y">&quot;notEquals&quot;</span>: <span class="l">0</span>
+                          },
+                          {
+                            <span class="y">&quot;not&quot;</span>: {
+                              <span class="y">&quot;count&quot;</span>: {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults/networkAcls.ipRules[*]&quot;</span>,
+                                <span class="y">&quot;where&quot;</span>: {
+                                  <span class="y">&quot;count&quot;</span>: {
+                                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedIPAddresses&#39;)]&quot;</span>,
+                                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;allowedIpAddress&quot;</span>,
+                                    <span class="y">&quot;where&quot;</span>: {
+                                      <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[ipRangeContains(current(&#39;allowedIpAddress&#39;), current(&#39;Microsoft.KeyVault/vaults/networkAcls.ipRules[*].value&#39;))]&quot;</span>,
+                                      <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                                    }
+                                  },
+                                  <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+                                }
+                              },
+                              <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(field(&#39;Microsoft.KeyVault/vaults/networkAcls.ipRules[*]&#39;))]&quot;</span>
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;count&quot;</span>: {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;forbiddenIPAddresses&#39;)]&quot;</span>,
+                              <span class="y">&quot;name&quot;</span>: <span class="s">&quot;forbiddenIPAddresses&quot;</span>
+                            },
+                            <span class="y">&quot;notEquals&quot;</span>: <span class="l">0</span>
+                          },
+                          {
+                            <span class="y">&quot;not&quot;</span>: {
+                              <span class="y">&quot;count&quot;</span>: {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults/networkAcls.ipRules[*]&quot;</span>,
+                                <span class="y">&quot;where&quot;</span>: {
+                                  <span class="y">&quot;count&quot;</span>: {
+                                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;forbiddenIPAddresses&#39;)]&quot;</span>,
+                                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;forbiddenIPAddresses&quot;</span>,
+                                    <span class="y">&quot;where&quot;</span>: {
+                                      <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[ipRangeContains(current(&#39;forbiddenIPAddresses&#39;), current(&#39;Microsoft.KeyVault/vaults/networkAcls.ipRules[*].value&#39;))]&quot;</span>,
+                                      <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                                    }
+                                  },
+                                  <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+                                }
+                              },
+                              <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[requestContext().apiVersion]&quot;</span>,
+                <span class="y">&quot;less&quot;</span>: <span class="s">&quot;2021-06-01-preview&quot;</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[requestContext().apiVersion]&quot;</span>,
+                    <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="s">&quot;2021-06-01-preview&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults/publicNetworkAccess&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;3.3.0&quot;</span>,
+      <span class="s">&quot;3.2.1&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/55615ac9-af46-4a59-874e-391cc3dfb490&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;55615ac9-af46-4a59-874e-391cc3dfb490&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>55615ac9-af46-4a59-874e-391cc3dfb490.bylaw.ps1 &middot; 81 lines</span></div><pre><code># Converted from FirewallEnabled_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;55615ac9-af46-4a59-874e-391cc3dfb490&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Azure Key Vault should have firewall enabled or public network access disabled&#39;</span>
+        Description   = <span class="s">&#39;Enable the key vault firewall so that the key vault is not accessible by default to any public IPs or disable public network access for your key vault so that it&#39;&#39;s not accessible over the public internet. Optionally, you can configure specific IP ranges to limit access to those networks. Learn more at: https://docs.microsoft.com/azure/key-vault/general/network-security and https://aka.ms/akvprivatelink&#39;</span>
+        Version       = <span class="s">&#39;3.3.0&#39;</span>
+        Category      = <span class="s">&#39;Key Vault&#39;</span>
+        PolicyVersion = <span class="s">&#39;3.3.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> RestrictIPAddresses @{
+        AllowedValues = @(<span class="s">&#39;Yes&#39;</span>, <span class="s">&#39;No&#39;</span>)
+        Default       = <span class="s">&#39;No&#39;</span>
+        DisplayName   = <span class="s">&#39;Would you like to restrict specific IP addresses?&#39;</span>
+        Description   = <span class="s">&#39;Select (Yes) to allow or forbid a list of IP addresses. If (No), the list of IP addresses won&#39;&#39;t have any effect in the policy enforcement&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedIPAddresses @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed IP addresses&#39;</span>
+        Description = <span class="s">&#39;Array with allowed public IP addresses. An empty array is evaluated as to allow all IPs.&#39;</span>
+    }
+    <span class="k">Parameter</span> ForbiddenIPAddresses @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Forbidden IP addresses&#39;</span>
+        Description = <span class="s">&#39;Array with forbidden public IP addresses. An empty array is evaluated as there are no forbidden IP addresses.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.KeyVault/vaults&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> createMode | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;recover&#39;</span>
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> networkAcls.defaultAction | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Deny&#39;</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Param</span> RestrictIPAddresses | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Yes&#39;</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">AllOf</span> {
+                            <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AllowedIPAddresses) <span class="p">-Name</span> allowedIPAddresses | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
+                            <span class="k">Count</span> <span class="s">&#39;networkAcls.ipRules[*]&#39;</span> <span class="p">-Where</span> {
+                                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AllowedIPAddresses) <span class="p">-Name</span> allowedIpAddress <span class="p">-Where</span> {
+                                    <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;allowedIpAddress&#39;&#39;), current(&#39;&#39;Microsoft.KeyVault/vaults/networkAcls.ipRules[*].value&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+                            } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[length(field(&#39;&#39;Microsoft.KeyVault/vaults/networkAcls.ipRules[*]&#39;&#39;))]&#39;</span>)
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> ForbiddenIPAddresses) <span class="p">-Name</span> forbiddenIPAddresses | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
+                            <span class="k">Count</span> <span class="s">&#39;networkAcls.ipRules[*]&#39;</span> <span class="p">-Where</span> {
+                                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> ForbiddenIPAddresses) <span class="p">-Name</span> forbiddenIPAddresses <span class="p">-Where</span> {
+                                    <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;forbiddenIPAddresses&#39;&#39;), current(&#39;&#39;Microsoft.KeyVault/vaults/networkAcls.ipRules[*].value&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+                            } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
+                        }
+                    }
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[requestContext().apiVersion]&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="s">&#39;2021-06-01-preview&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;publicNetworkAccess is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[requestContext().apiVersion]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessThan</span> <span class="s">&#39;2021-06-01-preview&#39;</span>
+                <span class="k">Field</span> publicNetworkAccess | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span>
+            }
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Key%20Vault/FirewallEnabled_Audit.json">built-in-policies/policyDefinitions/Key Vault/FirewallEnabled_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

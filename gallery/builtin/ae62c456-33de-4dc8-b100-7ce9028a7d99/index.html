@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: [Preview]: Managed Identity Federated Credentials from Azure Kubernetes should be from trusted sources · Bylaw conversion gallery</title>
+<meta name="description" content="This policy limits federeation with Azure Kubernetes clusters to only clusters from approved tenants, approved regions, and a specific exception list of additional clusters.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/managed-identity/">Managed Identity</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: [Preview]: Managed Identity Federated Credentials from Azure Kubernetes should be from trusted sources</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>This policy limits federeation with Azure Kubernetes clusters to only clusters from approved tenants, approved regions, and a specific exception list of additional clusters.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>FIC_LimitToAzureKubernetesIssuer.json &middot; 121 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: [Preview]: Managed Identity Federated Credentials from Azure Kubernetes should be from trusted sources&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy limits federeation with Azure Kubernetes clusters to only clusters from approved tenants, approved regions, and a specific exception list of additional clusters.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Managed Identity&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;allowedTenants&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed tenants&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of allowed Azure AD tenant ID&#39;s of AKS OIDC issuers. Empty to allow all tenants.&quot;</span>
+        }
+      },
+      <span class="y">&quot;allowedLocations&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed locations&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of allowed locations for AKS OIDC issuers. Empty to allow any location.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedClusterExceptions&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Exception Clusters&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of specific cluster ids that will be exceptions to the location and tenant rules.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials&quot;</span>
+          },
+          {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)),3),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)[2],&#39;&#39;)]&quot;</span>,
+                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;*.oic.prod-aks.azure.com&quot;</span>
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;anyOf&quot;</span>: [
+                    {
+                      <span class="y">&quot;allOf&quot;</span>: [
+                        {
+                          <span class="y">&quot;anyOf&quot;</span>: [
+                            {
+                              <span class="y">&quot;count&quot;</span>: {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedLocations&#39;)]&quot;</span>
+                              },
+                              <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+                            },
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(greaterOrEquals(length(split(if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)),3),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)[2],&#39;&#39;), &#39;.&#39;)),1),split(if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)),3),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)[2],&#39;&#39;), &#39;.&#39;)[0],&#39;&#39;)]&quot;</span>,
+                              <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedLocations&#39;)]&quot;</span>
+                            }
+                          ]
+                        },
+                        {
+                          <span class="y">&quot;anyOf&quot;</span>: [
+                            {
+                              <span class="y">&quot;count&quot;</span>: {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedTenants&#39;)]&quot;</span>
+                              },
+                              <span class="y">&quot;equals&quot;</span>: <span class="l">0</span>
+                            },
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)),4),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)[3],&#39;&#39;)]&quot;</span>,
+                              <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedTenants&#39;)]&quot;</span>
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(greaterOrEquals(length(split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)),5),split(field(&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;),&#39;/&#39;)[4],&#39;&#39;)]&quot;</span>,
+                      <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedClusterExceptions&#39;)]&quot;</span>
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ae62c456-33de-4dc8-b100-7ce9028a7d99&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ae62c456-33de-4dc8-b100-7ce9028a7d99&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>ae62c456-33de-4dc8-b100-7ce9028a7d99.bylaw.ps1 &middot; 63 lines</span></div><pre><code># Converted from FIC_LimitToAzureKubernetesIssuer.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;ae62c456-33de-4dc8-b100-7ce9028a7d99&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: [Preview]: Managed Identity Federated Credentials from Azure Kubernetes should be from trusted sources&#39;</span>
+        Description   = <span class="s">&#39;This policy limits federeation with Azure Kubernetes clusters to only clusters from approved tenants, approved regions, and a specific exception list of additional clusters.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Managed Identity&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> AllowedTenants @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Allowed tenants&#39;</span>
+        Description = <span class="s">&#39;The list of allowed Azure AD tenant ID&#39;&#39;s of AKS OIDC issuers. Empty to allow all tenants.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedLocations @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed locations&#39;</span>
+        Description = <span class="s">&#39;The list of allowed locations for AKS OIDC issuers. Empty to allow any location.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> AllowedClusterExceptions @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed Exception Clusters&#39;</span>
+        Description = <span class="s">&#39;The list of specific cluster ids that will be exceptions to the location and tenant rules.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)),3),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)[2],&#39;&#39;&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;*.oic.prod-aks.azure.com&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;issuer is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AllowedLocations) | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+                        <span class="k">Arm</span> <span class="s">&#39;[if(greaterOrEquals(length(split(if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)),3),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)[2],&#39;&#39;&#39;&#39;), &#39;&#39;.&#39;&#39;)),1),split(if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)),3),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)[2],&#39;&#39;&#39;&#39;), &#39;&#39;.&#39;&#39;)[0],&#39;&#39;&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedLocations)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AllowedTenants) | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+                        <span class="k">Arm</span> <span class="s">&#39;[if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)),4),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)[3],&#39;&#39;&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedTenants)
+                    }
+                }
+                <span class="k">Arm</span> <span class="s">&#39;[if(greaterOrEquals(length(split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)),5),split(field(&#39;&#39;Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/issuer&#39;&#39;),&#39;&#39;/&#39;&#39;)[4],&#39;&#39;&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedClusterExceptions)
+            }
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Managed%20Identity/FIC_LimitToAzureKubernetesIssuer.json">built-in-policies/policyDefinitions/Managed Identity/FIC_LimitToAzureKubernetesIssuer.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

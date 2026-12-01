@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy SQL Managed Instance Database Diagnostic Setting - Storage Account · Bylaw conversion gallery</title>
+<meta name="description" content="This policy automatically deploys and enable diagnostic settings for a SQL MI Database to a Storage Account">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure Community Policy</p>
+<h1>Deploy SQL Managed Instance Database Diagnostic Setting - Storage Account</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode all</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy automatically deploys and enable diagnostic settings for a SQL MI Database to a Storage Account</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 158 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f7ead865-723e-410c-8e43-e245f0fbac04&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy SQL Managed Instance Database Diagnostic Setting - Storage Account&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy automatically deploys and enable diagnostic settings for a SQL MI Database to a Storage Account&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;all&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;storageAccountId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Storage Account ID&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource ID of the storage account to which you would like to send Diagnostic Logs.&quot;</span>
+        }
+      },
+      <span class="y">&quot;retentionDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Number of days to retain logs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Retention policy ranges from 1 to 365 days. If you do not want to apply any retention policy and retain data forever, set retention (days) to 0.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Sql/managedInstances/databases&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs.enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;True&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/metrics.enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;True&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/storageAccountId&quot;</span>,
+                <span class="y">&quot;matchInsensitively&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountId&#39;)]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;resourceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;storageAccountId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;retentionDays&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Sql/managedInstances/databases/providers/diagnosticSettings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2017-05-01-preview&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;resourceName&#39;), &#39;/&#39;, &#39;Microsoft.Insights/setByPolicy&#39;)]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;storageAccountId&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountId&#39;)]&quot;</span>,
+                      <span class="y">&quot;logs&quot;</span>: [
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;SQLInsights&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                          <span class="y">&quot;retentionPolicy&quot;</span>: {
+                            <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                            <span class="y">&quot;days&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionDays&#39;)]&quot;</span>
+                          }
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;QueryStoreRuntimeStatistics&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                          <span class="y">&quot;retentionPolicy&quot;</span>: {
+                            <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                            <span class="y">&quot;days&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionDays&#39;)]&quot;</span>
+                          }
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;QueryStoreWaitStatistics&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                          <span class="y">&quot;retentionPolicy&quot;</span>: {
+                            <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                            <span class="y">&quot;days&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionDays&#39;)]&quot;</span>
+                          }
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Errors&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                          <span class="y">&quot;retentionPolicy&quot;</span>: {
+                            <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                            <span class="y">&quot;days&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionDays&#39;)]&quot;</span>
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;storageAccountId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;fullname&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;retentionDays&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionDays&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f7ead865-723e-410c-8e43-e245f0fbac04.bylaw.ps1 &middot; 44 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;f7ead865-723e-410c-8e43-e245f0fbac04&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy SQL Managed Instance Database Diagnostic Setting - Storage Account&#39;</span>
+        Description = <span class="s">&#39;This policy automatically deploys and enable diagnostic settings for a SQL MI Database to a Storage Account&#39;</span>
+        Category    = <span class="s">&#39;Monitoring&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> StorageAccountId @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Storage Account ID&#39;</span>
+        Description = <span class="s">&#39;The resource ID of the storage account to which you would like to send Diagnostic Logs.&#39;</span>
+    }
+    <span class="k">Parameter</span> RetentionDays @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Number of days to retain logs&#39;</span>
+        Description = <span class="s">&#39;Retention policy ranges from 1 to 365 days. If you do not want to apply any retention policy and retain data forever, set retention (days) to 0.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Sql/managedInstances/databases&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;logs.enabled, metrics.enabled and storageAccountId are as required&#39;</span> {
+            <span class="k">Field</span> logs.enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;True&#39;</span>
+            <span class="k">Field</span> metrics.enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;True&#39;</span>
+            <span class="k">Field</span> storageAccountId | <span class="k">Must</span> <span class="p">-Match</span> (<span class="k">Param</span> StorageAccountId)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/f7ead865-723e-410c-8e43-e245f0fbac04.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                storageAccountId = (<span class="k">Param</span> StorageAccountId)
+                location         = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                resourceName     = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;fullname&#39;&#39;)]&#39;</span>)
+                retentionDays    = (<span class="k">Param</span> RetentionDays)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/f7ead865-723e-410c-8e43-e245f0fbac04.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Monitoring/deploy-sql-managed-instance-database-diagnostic-setting-storage-account/azurepolicy.json">policyDefinitions/Monitoring/deploy-sql-managed-instance-database-diagnostic-setting-storage-account/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

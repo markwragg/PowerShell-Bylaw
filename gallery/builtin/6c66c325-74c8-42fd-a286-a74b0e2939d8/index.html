@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy - Configure diagnostic settings for Azure Kubernetes Service to Log Analytics workspace · Bylaw conversion gallery</title>
+<meta name="description" content="Deploys the diagnostic settings for Azure Kubernetes Service to stream resource logs to a Log Analytics workspace.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy - Configure diagnostic settings for Azure Kubernetes Service to Log Analytics workspace</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0</span></p>
+<div class="description"><p>Deploys the diagnostic settings for Azure Kubernetes Service to stream resource logs to a Log Analytics workspace.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>DataConnectorsAzureKubernetes_DINE.json &middot; 480 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy - Configure diagnostic settings for Azure Kubernetes Service to Log Analytics workspace&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploys the diagnostic settings for Azure Kubernetes Service to stream resource logs to a Log Analytics workspace.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      },
+      <span class="y">&quot;diagnosticsSettingNameToUse&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Setting name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the diagnostic settings.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AzureKubernetesDiagnosticsLogsToWorkspace&quot;</span>
+      },
+      <span class="y">&quot;logAnalytics&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the Log Analytics workspace the Azure Kubernetes Service should be connected to&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;AllMetrics&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;AllMetrics - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream AllMetrics logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;kube-apiserver&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;kube-apiserver - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream kube-apiserver logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;kube-audit&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;kube-audit - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream kube-audit logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;kube-controller-manager&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;kube-controller-manager - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream kube-controller-manager logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;kube-scheduler&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;kube-scheduler - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream kube-scheduler logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;cluster-autoscaler&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;cluster-autoscaler - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream cluster-autoscaler logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;kube-audit-admin&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;kube-audit-admin - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream kube-audit-admin logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;guard&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;guard - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream guard logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;cloud-controller-manager&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;cloud-controller-manager - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream cloud-controller-manager logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;csi-azuredisk-controller&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;csi-azuredisk-controller - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream csi-azuredisk-controller logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;csi-azurefile-controller&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;csi-azurefile-controller - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream csi-azurefile-controller logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;csi-snapshot-controller&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;csi-snapshot-controller - Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether to stream csi-snapshot-controller logs to the Log Analytics workspace - True or False&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/749f88d5-cbae-40b8-bcfc-e573ddc772fa&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: [
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-apiserver&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-apiserver&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-audit&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-audit&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-controller-manager&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-controller-manager&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-scheduler&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-scheduler&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;cluster-autoscaler&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;cluster-autoscaler&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-audit-admin&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-audit-admin&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;guard&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;guard&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;cloud-controller-manager&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;cloud-controller-manager&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;csi-azuredisk-controller&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;csi-azuredisk-controller&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;csi-azurefile-controller&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;csi-azurefile-controller&#39;)]&quot;</span>
+                    },
+                    {
+                      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;csi-snapshot-controller&quot;</span>,
+                      <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;csi-snapshot-controller&#39;)]&quot;</span>
+                    }
+                  ],
+                  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;logCategoriesParameter&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;count&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*]&quot;</span>,
+                      <span class="y">&quot;where&quot;</span>: {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*].enabled&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[current(&#39;logCategoriesParameter&#39;).enabled]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*].category&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[current(&#39;logCategoriesParameter&#39;).category]&quot;</span>
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="l">11</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/metrics[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/metrics[*].category&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AllMetrics&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/metrics[*].enabled&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;AllMetrics&#39;)]&quot;</span>
+                      }
+                    ]
+                  }
+                },
+                <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/workspaceId&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;diagnosticsSettingNameToUse&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logAnalytics&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;AllMetrics&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;kube-apiserver&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;kube-audit&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;kube-controller-manager&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;kube-scheduler&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;cluster-autoscaler&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;kube-audit-admin&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;guard&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;cloud-controller-manager&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;csi-azuredisk-controller&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;csi-azurefile-controller&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;csi-snapshot-controller&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/providers/diagnosticSettings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2017-05-01-preview&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;resourceName&#39;), &#39;/&#39;, &#39;Microsoft.Insights/&#39;, parameters(&#39;diagnosticsSettingNameToUse&#39;))]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;workspaceId&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>,
+                      <span class="y">&quot;metrics&quot;</span>: [
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AllMetrics&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;AllMetrics&#39;)]&quot;</span>
+                        }
+                      ],
+                      <span class="y">&quot;logs&quot;</span>: [
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-apiserver&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-apiserver&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-audit&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-audit&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-controller-manager&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-controller-manager&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-scheduler&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-scheduler&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;cluster-autoscaler&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;cluster-autoscaler&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;kube-audit-admin&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-audit-admin&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;guard&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;guard&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;cloud-controller-manager&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;cloud-controller-manager&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;csi-azuredisk-controller&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;csi-azuredisk-controller&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;csi-azurefile-controller&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;csi-azurefile-controller&#39;)]&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;csi-snapshot-controller&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;csi-snapshot-controller&#39;)]&quot;</span>
+                        }
+                      ]
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;diagnosticsSettingNameToUse&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;diagnosticsSettingNameToUse&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logAnalytics&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;guard&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;guard&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;AllMetrics&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AllMetrics&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kube-apiserver&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-apiserver&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kube-audit&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-audit&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kube-scheduler&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-scheduler&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kube-controller-manager&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-controller-manager&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;cluster-autoscaler&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;cluster-autoscaler&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kube-audit-admin&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kube-audit-admin&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;cloud-controller-manager&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;cloud-controller-manager&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;csi-azuredisk-controller&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;csi-azuredisk-controller&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;csi-azurefile-controller&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;csi-azurefile-controller&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;csi-snapshot-controller&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;csi-snapshot-controller&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;3.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6c66c325-74c8-42fd-a286-a74b0e2939d8&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;6c66c325-74c8-42fd-a286-a74b0e2939d8&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>6c66c325-74c8-42fd-a286-a74b0e2939d8.bylaw.ps1 &middot; 150 lines</span></div><pre><code># Converted from DataConnectorsAzureKubernetes_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;6c66c325-74c8-42fd-a286-a74b0e2939d8&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy - Configure diagnostic settings for Azure Kubernetes Service to Log Analytics workspace&#39;</span>
+        Description   = <span class="s">&#39;Deploys the diagnostic settings for Azure Kubernetes Service to stream resource logs to a Log Analytics workspace.&#39;</span>
+        Version       = <span class="s">&#39;3.0.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;3.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> DiagnosticsSettingNameToUse @{
+        Default     = <span class="s">&#39;AzureKubernetesDiagnosticsLogsToWorkspace&#39;</span>
+        DisplayName = <span class="s">&#39;Setting name&#39;</span>
+        Description = <span class="s">&#39;Name of the diagnostic settings.&#39;</span>
+    }
+    <span class="k">Parameter</span> LogAnalytics @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace&#39;</span>
+        Description = <span class="s">&#39;Specify the Log Analytics workspace the Azure Kubernetes Service should be connected to&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> AllMetrics @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;AllMetrics - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream AllMetrics logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;AllMetrics&#39;</span>
+    }
+    <span class="k">Parameter</span> Kube_apiserver @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;kube-apiserver - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream kube-apiserver logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;kube-apiserver&#39;</span>
+    }
+    <span class="k">Parameter</span> Kube_audit @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;kube-audit - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream kube-audit logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;kube-audit&#39;</span>
+    }
+    <span class="k">Parameter</span> Kube_controller_manager @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;kube-controller-manager - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream kube-controller-manager logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;kube-controller-manager&#39;</span>
+    }
+    <span class="k">Parameter</span> Kube_scheduler @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;kube-scheduler - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream kube-scheduler logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;kube-scheduler&#39;</span>
+    }
+    <span class="k">Parameter</span> Cluster_autoscaler @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;cluster-autoscaler - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream cluster-autoscaler logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;cluster-autoscaler&#39;</span>
+    }
+    <span class="k">Parameter</span> Kube_audit_admin @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;kube-audit-admin - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream kube-audit-admin logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;kube-audit-admin&#39;</span>
+    }
+    <span class="k">Parameter</span> Guard @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;guard - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream guard logs to the Log Analytics workspace - True or False&#39;</span>
+    }
+    <span class="k">Parameter</span> Cloud_controller_manager @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;cloud-controller-manager - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream cloud-controller-manager logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;cloud-controller-manager&#39;</span>
+    }
+    <span class="k">Parameter</span> Csi_azuredisk_controller @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;csi-azuredisk-controller - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream csi-azuredisk-controller logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;csi-azuredisk-controller&#39;</span>
+    }
+    <span class="k">Parameter</span> Csi_azurefile_controller @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;csi-azurefile-controller - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream csi-azurefile-controller logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;csi-azurefile-controller&#39;</span>
+    }
+    <span class="k">Parameter</span> Csi_snapshot_controller @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;csi-snapshot-controller - Enabled&#39;</span>
+        Description   = <span class="s">&#39;Whether to stream csi-snapshot-controller logs to the Log Analytics workspace - True or False&#39;</span>
+        JsonName      = <span class="s">&#39;csi-snapshot-controller&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Monitoring Contributor&#39;</span>, <span class="s">&#39;Log Analytics Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;logs, enabled, category and 2 more are as required&#39;</span> {
+            <span class="k">Count</span> <span class="p">-Value</span> @([ordered]@{ category = <span class="s">&#39;kube-apiserver&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;kube-apiserver&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;kube-audit&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;kube-audit&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;kube-controller-manager&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;kube-controller-manager&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;kube-scheduler&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;kube-scheduler&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;cluster-autoscaler&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;cluster-autoscaler&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;kube-audit-admin&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;kube-audit-admin&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;guard&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;guard&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;cloud-controller-manager&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;cloud-controller-manager&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;csi-azuredisk-controller&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;csi-azuredisk-controller&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;csi-azurefile-controller&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;csi-azurefile-controller&#39;&#39;)]&#39;</span> }, [ordered]@{ category = <span class="s">&#39;csi-snapshot-controller&#39;</span>; enabled = <span class="s">&#39;[parameters(&#39;&#39;csi-snapshot-controller&#39;&#39;)]&#39;</span> }) <span class="p">-Name</span> logCategoriesParameter <span class="p">-Where</span> {
+                <span class="k">Count</span> <span class="s">&#39;logs[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Field</span> enabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;logCategoriesParameter&#39;&#39;).enabled]&#39;</span>)
+                    <span class="k">Field</span> category | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;logCategoriesParameter&#39;&#39;).category]&#39;</span>)
+                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">11</span>
+            <span class="k">Count</span> <span class="s">&#39;metrics[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> category | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AllMetrics&#39;</span>
+                <span class="k">Field</span> enabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> AllMetrics)
+            } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+            <span class="k">Field</span> workspaceId | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> LogAnalytics)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/6c66c325-74c8-42fd-a286-a74b0e2939d8.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                diagnosticsSettingNameToUse = (<span class="k">Param</span> DiagnosticsSettingNameToUse)
+                logAnalytics                = (<span class="k">Param</span> LogAnalytics)
+                location                    = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                resourceName                = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                guard                       = (<span class="k">Param</span> Guard)
+                AllMetrics                  = (<span class="k">Param</span> AllMetrics)
+                <span class="s">&#39;kube-apiserver&#39;</span>            = (<span class="k">Param</span> Kube_apiserver)
+                <span class="s">&#39;kube-audit&#39;</span>                = (<span class="k">Param</span> Kube_audit)
+                <span class="s">&#39;kube-scheduler&#39;</span>            = (<span class="k">Param</span> Kube_scheduler)
+                <span class="s">&#39;kube-controller-manager&#39;</span>   = (<span class="k">Param</span> Kube_controller_manager)
+                <span class="s">&#39;cluster-autoscaler&#39;</span>        = (<span class="k">Param</span> Cluster_autoscaler)
+                <span class="s">&#39;kube-audit-admin&#39;</span>          = (<span class="k">Param</span> Kube_audit_admin)
+                <span class="s">&#39;cloud-controller-manager&#39;</span>  = (<span class="k">Param</span> Cloud_controller_manager)
+                <span class="s">&#39;csi-azuredisk-controller&#39;</span>  = (<span class="k">Param</span> Csi_azuredisk_controller)
+                <span class="s">&#39;csi-azurefile-controller&#39;</span>  = (<span class="k">Param</span> Csi_azurefile_controller)
+                <span class="s">&#39;csi-snapshot-controller&#39;</span>   = (<span class="k">Param</span> Csi_snapshot_controller)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/6c66c325-74c8-42fd-a286-a74b0e2939d8.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/DataConnectorsAzureKubernetes_DINE.json">built-in-policies/policyDefinitions/Kubernetes/DataConnectorsAzureKubernetes_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

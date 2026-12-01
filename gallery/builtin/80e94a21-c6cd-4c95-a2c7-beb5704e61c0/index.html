@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy - Configure suppression rules for Azure Security Center alerts · Bylaw conversion gallery</title>
+<meta name="description" content="Suppress Azure Security Center alerts to reduce alerts fatigue by deploying suppression rules on your management group or subscription.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy - Configure suppression rules for Azure Security Center alerts</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Suppress Azure Security Center alerts to reduce alerts fatigue by deploying suppression rules on your management group or subscription.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_SuppressionRulesForAlerts_DINE.json &middot; 317 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy - Configure suppression rules for Azure Security Center alerts&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Suppress Azure Security Center alerts to reduce alerts fatigue by deploying suppression rules on your management group or subscription.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;alertType&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Alert Type&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enter the alert type field of the alert you would like to suppress. Alert type could be queried via alerts api or PowerShell, learn more at https://aka.ms/asc-alertsPwoershell&quot;</span>
+        }
+      },
+      <span class="y">&quot;suppressionRuleName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Rule name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Rule names must begin with a letter or a number, be between 2 and 50 characters, and contain no symbols other than dashes ( - ) or underscores ( _ )&quot;</span>
+        }
+      },
+      <span class="y">&quot;state&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;State&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Enabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Enabled&quot;</span>
+      },
+      <span class="y">&quot;reason&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Reason&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;The severity of the alert should be lower&quot;</span>,
+          <span class="s">&quot;The alert detecting too many normal activities&quot;</span>,
+          <span class="s">&quot;The alert is too noisy - hitting on the same resources too many times&quot;</span>,
+          <span class="s">&quot;The resource isn&#39;t relevant for me to monitor&quot;</span>,
+          <span class="s">&quot;The alert detecting normal activity on specific entity&quot;</span>,
+          <span class="s">&quot;The alert isn&#39;t actionable - not clear how to investigate the threat&quot;</span>,
+          <span class="s">&quot;Other&quot;</span>
+        ]
+      },
+      <span class="y">&quot;comment&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Comment&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;expirationDate&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;DateTime&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Expiration date&quot;</span>
+        }
+      },
+      <span class="y">&quot;entityOneType&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;First entity type&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;To refine the suppression rules to suppress alerts only for specific entities, enter the type of the entity you would like to suppress. Only alerts containing all of the entities defined in the rule will be suppressed (alerts without entities will be suppressed entirely).&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;User account - name&quot;</span>,
+          <span class="s">&quot;User account - AAD user ID&quot;</span>,
+          <span class="s">&quot;User account - UPN suffix&quot;</span>,
+          <span class="s">&quot;Azure resource ID&quot;</span>,
+          <span class="s">&quot;File - name&quot;</span>,
+          <span class="s">&quot;File - directory&quot;</span>,
+          <span class="s">&quot;File hash&quot;</span>,
+          <span class="s">&quot;Host - name&quot;</span>,
+          <span class="s">&quot;Host - Azure ID&quot;</span>,
+          <span class="s">&quot;Host - DNS Domain&quot;</span>,
+          <span class="s">&quot;Host - OMS agent ID&quot;</span>,
+          <span class="s">&quot;IP address&quot;</span>,
+          <span class="s">&quot;Malware - name&quot;</span>,
+          <span class="s">&quot;Malware - category&quot;</span>,
+          <span class="s">&quot;Process - command line&quot;</span>,
+          <span class="s">&quot;&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;entityOneOp&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;First entity operation&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Equals&quot;</span>,
+          <span class="s">&quot;Contains&quot;</span>,
+          <span class="s">&quot;&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;entityOneValue&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;First entity value&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The value of the entity. Only alerts containing all of the entities defined in the rule will be suppressed (alerts without entities will be suppressed entirely).&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;entitySecondType&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Second entity type&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;To refine the suppression rules to suppress alerts only for specific entities, enter the type of the entity you would like to suppress. Only alerts containing all of the entities defined in the rule will be suppressed (alerts without entities will be suppressed entirely).&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;User account - name&quot;</span>,
+          <span class="s">&quot;User account - AAD user ID&quot;</span>,
+          <span class="s">&quot;User account - UPN suffix&quot;</span>,
+          <span class="s">&quot;Azure resource ID&quot;</span>,
+          <span class="s">&quot;File - name&quot;</span>,
+          <span class="s">&quot;File - directory&quot;</span>,
+          <span class="s">&quot;File hash&quot;</span>,
+          <span class="s">&quot;Host - name&quot;</span>,
+          <span class="s">&quot;Host - Azure ID&quot;</span>,
+          <span class="s">&quot;Host - DNS Domain&quot;</span>,
+          <span class="s">&quot;Host - OMS agent ID&quot;</span>,
+          <span class="s">&quot;IP address&quot;</span>,
+          <span class="s">&quot;Malware - name&quot;</span>,
+          <span class="s">&quot;Malware - category&quot;</span>,
+          <span class="s">&quot;Process - command line&quot;</span>,
+          <span class="s">&quot;&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;entitySecondOp&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Second entity operation&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Equals&quot;</span>,
+          <span class="s">&quot;Contains&quot;</span>,
+          <span class="s">&quot;&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;entitySecondValue&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Second entity value&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The value of the entity. Only alerts containing all of the entities defined in the rule will be suppressed (alerts without entities will be suppressed entirely).&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;deployIfNotExists&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/alertsSuppressionRules&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;suppressionRuleName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/fb1c8493-542b-48eb-b624-b4c8fea62acd&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;centralus&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;alertType&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;suppressionRuleName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;state&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;reason&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;comment&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;expirationDate&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;entityOneType&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;entityOneOp&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;entityOneValue&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;entitySecondType&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;entitySecondOp&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;entitySecondValue&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;reasonToEnum&quot;</span>: {
+                    <span class="y">&quot;The severity of the alert should be lower&quot;</span>: <span class="s">&quot;AlertSeverityTooHigh&quot;</span>,
+                    <span class="y">&quot;The alert detecting too many normal activities&quot;</span>: <span class="s">&quot;FalsePositive&quot;</span>,
+                    <span class="y">&quot;The alert is too noisy - hitting on the same resources too many times&quot;</span>: <span class="s">&quot;Noise&quot;</span>,
+                    <span class="y">&quot;The resource isn&#39;t relevant for me to monitor&quot;</span>: <span class="s">&quot;NotRelevant&quot;</span>,
+                    <span class="y">&quot;The alert detecting normal activity on specific entity&quot;</span>: <span class="s">&quot;SpecificEntityFalsePositive&quot;</span>,
+                    <span class="y">&quot;The alert isn&#39;t actionable - not clear how to investigate the threat&quot;</span>: <span class="s">&quot;Unclear&quot;</span>,
+                    <span class="y">&quot;Other&quot;</span>: <span class="s">&quot;Other&quot;</span>
+                  },
+                  <span class="y">&quot;entityNameToType&quot;</span>: {
+                    <span class="y">&quot;User account - name&quot;</span>: <span class="s">&quot;entities.account.name&quot;</span>,
+                    <span class="y">&quot;User account - AAD user ID&quot;</span>: <span class="s">&quot;entities.account.aaduserid&quot;</span>,
+                    <span class="y">&quot;User account - UPN suffix&quot;</span>: <span class="s">&quot;entities.account.upnsuffix&quot;</span>,
+                    <span class="y">&quot;Azure resource ID&quot;</span>: <span class="s">&quot;entities.azureresource.resourceid&quot;</span>,
+                    <span class="y">&quot;File - name&quot;</span>: <span class="s">&quot;entities.file.name&quot;</span>,
+                    <span class="y">&quot;File - directory&quot;</span>: <span class="s">&quot;entities.file.directory&quot;</span>,
+                    <span class="y">&quot;File hash&quot;</span>: <span class="s">&quot;entities.filehash.value&quot;</span>,
+                    <span class="y">&quot;Host - name&quot;</span>: <span class="s">&quot;entities.host.hostname&quot;</span>,
+                    <span class="y">&quot;Host - Azure ID&quot;</span>: <span class="s">&quot;entities.host.azureid&quot;</span>,
+                    <span class="y">&quot;Host - DNS Domain&quot;</span>: <span class="s">&quot;entities.host.dnsdomain&quot;</span>,
+                    <span class="y">&quot;Host - OMS agent ID&quot;</span>: <span class="s">&quot;entities.host.omsagentid&quot;</span>,
+                    <span class="y">&quot;IP address&quot;</span>: <span class="s">&quot;entities.ip.address&quot;</span>,
+                    <span class="y">&quot;Malware - name&quot;</span>: <span class="s">&quot;entities.malware.name&quot;</span>,
+                    <span class="y">&quot;Malware - category&quot;</span>: <span class="s">&quot;entities.malware.category&quot;</span>,
+                    <span class="y">&quot;Process - command line: &quot;</span>: <span class="s">&quot;entities.process.commandline&quot;</span>
+                  },
+                  <span class="y">&quot;entityOperationNameToOperation&quot;</span>: {
+                    <span class="y">&quot;Equals&quot;</span>: <span class="s">&quot;in&quot;</span>,
+                    <span class="y">&quot;Contains&quot;</span>: <span class="s">&quot;contains&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/alertsSuppressionRules&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-01-01-preview&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;suppressionRuleName&#39;)]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;centralus&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;alertType&quot;</span>: <span class="s">&quot;[parameters(&#39;alertType&#39;)]&quot;</span>,
+                      <span class="y">&quot;state&quot;</span>: <span class="s">&quot;[parameters(&#39;state&#39;)]&quot;</span>,
+                      <span class="y">&quot;reason&quot;</span>: <span class="s">&quot;[variables(&#39;reasonToEnum&#39;)[parameters(&#39;reason&#39;)]]&quot;</span>,
+                      <span class="y">&quot;comment&quot;</span>: <span class="s">&quot;[parameters(&#39;comment&#39;)]&quot;</span>,
+                      <span class="y">&quot;expirationDateUtc&quot;</span>: <span class="s">&quot;[parameters(&#39;expirationDate&#39;)]&quot;</span>,
+                      <span class="y">&quot;suppressionAlertsScope&quot;</span>: <span class="s">&quot;[if(and(or(empty(parameters(&#39;entityOneType&#39;)), empty(parameters(&#39;entityOneOp&#39;)), empty(parameters(&#39;entityOneValue&#39;))), or(empty(parameters(&#39;entitySecondType&#39;)), empty(parameters(&#39;entitySecondOp&#39;)), empty(parameters(&#39;entitySecondValue&#39;)))), null(), json(concat(&#39;{ \&quot;allOf\&quot;: [&#39;, if(or(empty(parameters(&#39;entityOneType&#39;)), empty(parameters(&#39;entityOneOp&#39;)), empty(parameters(&#39;entityOneValue&#39;))), &#39;&#39;, concat(&#39; { \&quot;field\&quot;: \&quot;&#39;, variables(&#39;entityNameToType&#39;)[parameters(&#39;entityOneType&#39;)], &#39;\&quot;, \&quot;&#39;, variables(&#39;entityOperationNameToOperation&#39;)[parameters(&#39;entityOneOp&#39;)], &#39;\&quot;:&#39;, if(equals(parameters(&#39;entityOneOp&#39;), &#39;Equals&#39;), &#39;[&#39;, &#39;&#39;), &#39; \&quot;&#39;, parameters(&#39;entityOneValue&#39;), &#39;\&quot;&#39;, if(equals(parameters(&#39;entityOneOp&#39;), &#39;Equals&#39;), &#39;]&#39;, &#39;&#39;), &#39; }&#39;, if(or(empty(parameters(&#39;entitySecondType&#39;)), empty(parameters(&#39;entitySecondOp&#39;)), empty(parameters(&#39;entitySecondValue&#39;))), &#39;&#39;, &#39;, &#39;))), if(or(empty(parameters(&#39;entitySecondType&#39;)), empty(parameters(&#39;entitySecondOp&#39;)), empty(parameters(&#39;entitySecondValue&#39;))), &#39;&#39;, concat(&#39; { \&quot;field\&quot;: \&quot;&#39;, variables(&#39;entityNameToType&#39;)[parameters(&#39;entitySecondType&#39;)], &#39;\&quot;, \&quot;&#39;, variables(&#39;entityOperationNameToOperation&#39;)[parameters(&#39;entitySecondOp&#39;)], &#39;\&quot;:&#39;, if(equals(parameters(&#39;entitySecondOp&#39;), &#39;Equals&#39;), &#39;[&#39;, &#39;&#39;), &#39; \&quot;&#39;, parameters(&#39;entitySecondValue&#39;), &#39;\&quot;&#39;, if(equals(parameters(&#39;entitySecondOp&#39;), &#39;Equals&#39;), &#39;]&#39;, &#39;&#39;), &#39; } &#39;)), &#39;] }&#39;)))]&quot;</span>
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;alertType&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;alertType&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;suppressionRuleName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;suppressionRuleName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;state&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;state&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;reason&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;reason&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;comment&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;comment&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;expirationDate&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;expirationDate&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;entityOneType&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;entityOneType&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;entityOneOp&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;entityOneOp&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;entityOneValue&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;entityOneValue&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;entitySecondType&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;entitySecondType&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;entitySecondOp&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;entitySecondOp&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;entitySecondValue&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;entitySecondValue&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/80e94a21-c6cd-4c95-a2c7-beb5704e61c0&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;80e94a21-c6cd-4c95-a2c7-beb5704e61c0&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>80e94a21-c6cd-4c95-a2c7-beb5704e61c0.bylaw.ps1 &middot; 92 lines</span></div><pre><code># Converted from ASC_SuppressionRulesForAlerts_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;80e94a21-c6cd-4c95-a2c7-beb5704e61c0&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy - Configure suppression rules for Azure Security Center alerts&#39;</span>
+        Description   = <span class="s">&#39;Suppress Azure Security Center alerts to reduce alerts fatigue by deploying suppression rules on your management group or subscription.&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> AlertType @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Alert Type&#39;</span>
+        Description = <span class="s">&#39;Enter the alert type field of the alert you would like to suppress. Alert type could be queried via alerts api or PowerShell, learn more at https://aka.ms/asc-alertsPwoershell&#39;</span>
+    }
+    <span class="k">Parameter</span> SuppressionRuleName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Rule name&#39;</span>
+        Description = <span class="s">&#39;Rule names must begin with a letter or a number, be between 2 and 50 characters, and contain no symbols other than dashes ( - ) or underscores ( _ )&#39;</span>
+    }
+    <span class="k">Parameter</span> State @{
+        AllowedValues = @(<span class="s">&#39;Enabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Enabled&#39;</span>
+        DisplayName   = <span class="s">&#39;State&#39;</span>
+    }
+    <span class="k">Parameter</span> Reason @{
+        Type          = <span class="s">&#39;String&#39;</span>
+        AllowedValues = @(<span class="s">&#39;The severity of the alert should be lower&#39;</span>, <span class="s">&#39;The alert detecting too many normal activities&#39;</span>, <span class="s">&#39;The alert is too noisy - hitting on the same resources too many times&#39;</span>, <span class="s">&#39;The resource isn&#39;&#39;t relevant for me to monitor&#39;</span>, <span class="s">&#39;The alert detecting normal activity on specific entity&#39;</span>, <span class="s">&#39;The alert isn&#39;&#39;t actionable - not clear how to investigate the threat&#39;</span>, <span class="s">&#39;Other&#39;</span>)
+        DisplayName   = <span class="s">&#39;Reason&#39;</span>
+    }
+    <span class="k">Parameter</span> Comment @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Comment&#39;</span>
+    }
+    <span class="k">Parameter</span> ExpirationDate @{
+        Type        = <span class="s">&#39;DateTime&#39;</span>
+        DisplayName = <span class="s">&#39;Expiration date&#39;</span>
+    }
+    <span class="k">Parameter</span> EntityOneType @{
+        AllowedValues = @(<span class="s">&#39;User account - name&#39;</span>, <span class="s">&#39;User account - AAD user ID&#39;</span>, <span class="s">&#39;User account - UPN suffix&#39;</span>, <span class="s">&#39;Azure resource ID&#39;</span>, <span class="s">&#39;File - name&#39;</span>, <span class="s">&#39;File - directory&#39;</span>, <span class="s">&#39;File hash&#39;</span>, <span class="s">&#39;Host - name&#39;</span>, <span class="s">&#39;Host - Azure ID&#39;</span>, <span class="s">&#39;Host - DNS Domain&#39;</span>, <span class="s">&#39;Host - OMS agent ID&#39;</span>, <span class="s">&#39;IP address&#39;</span>, <span class="s">&#39;Malware - name&#39;</span>, <span class="s">&#39;Malware - category&#39;</span>, <span class="s">&#39;Process - command line&#39;</span>, <span class="s">&#39;&#39;</span>)
+        Default       = <span class="s">&#39;&#39;</span>
+        DisplayName   = <span class="s">&#39;First entity type&#39;</span>
+        Description   = <span class="s">&#39;To refine the suppression rules to suppress alerts only for specific entities, enter the type of the entity you would like to suppress. Only alerts containing all of the entities defined in the rule will be suppressed (alerts without entities will be suppressed entirely).&#39;</span>
+    }
+    <span class="k">Parameter</span> EntityOneOp @{
+        AllowedValues = @(<span class="s">&#39;Equals&#39;</span>, <span class="s">&#39;Contains&#39;</span>, <span class="s">&#39;&#39;</span>)
+        Default       = <span class="s">&#39;&#39;</span>
+        DisplayName   = <span class="s">&#39;First entity operation&#39;</span>
+    }
+    <span class="k">Parameter</span> EntityOneValue @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;First entity value&#39;</span>
+        Description = <span class="s">&#39;The value of the entity. Only alerts containing all of the entities defined in the rule will be suppressed (alerts without entities will be suppressed entirely).&#39;</span>
+    }
+    <span class="k">Parameter</span> EntitySecondType @{
+        AllowedValues = @(<span class="s">&#39;User account - name&#39;</span>, <span class="s">&#39;User account - AAD user ID&#39;</span>, <span class="s">&#39;User account - UPN suffix&#39;</span>, <span class="s">&#39;Azure resource ID&#39;</span>, <span class="s">&#39;File - name&#39;</span>, <span class="s">&#39;File - directory&#39;</span>, <span class="s">&#39;File hash&#39;</span>, <span class="s">&#39;Host - name&#39;</span>, <span class="s">&#39;Host - Azure ID&#39;</span>, <span class="s">&#39;Host - DNS Domain&#39;</span>, <span class="s">&#39;Host - OMS agent ID&#39;</span>, <span class="s">&#39;IP address&#39;</span>, <span class="s">&#39;Malware - name&#39;</span>, <span class="s">&#39;Malware - category&#39;</span>, <span class="s">&#39;Process - command line&#39;</span>, <span class="s">&#39;&#39;</span>)
+        Default       = <span class="s">&#39;&#39;</span>
+        DisplayName   = <span class="s">&#39;Second entity type&#39;</span>
+        Description   = <span class="s">&#39;To refine the suppression rules to suppress alerts only for specific entities, enter the type of the entity you would like to suppress. Only alerts containing all of the entities defined in the rule will be suppressed (alerts without entities will be suppressed entirely).&#39;</span>
+    }
+    <span class="k">Parameter</span> EntitySecondOp @{
+        AllowedValues = @(<span class="s">&#39;Equals&#39;</span>, <span class="s">&#39;Contains&#39;</span>, <span class="s">&#39;&#39;</span>)
+        Default       = <span class="s">&#39;&#39;</span>
+        DisplayName   = <span class="s">&#39;Second entity operation&#39;</span>
+    }
+    <span class="k">Parameter</span> EntitySecondValue @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Second entity value&#39;</span>
+        Description = <span class="s">&#39;The value of the entity. Only alerts containing all of the entities defined in the rule will be suppressed (alerts without entities will be suppressed entirely).&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/alertsSuppressionRules&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Security Admin&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> SuppressionRuleName) <span class="p">-ExistenceScope</span> Subscription {
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/80e94a21-c6cd-4c95-a2c7-beb5704e61c0.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;centralus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                alertType           = (<span class="k">Param</span> AlertType)
+                suppressionRuleName = (<span class="k">Param</span> SuppressionRuleName)
+                state               = (<span class="k">Param</span> State)
+                reason              = (<span class="k">Param</span> Reason)
+                comment             = (<span class="k">Param</span> Comment)
+                expirationDate      = (<span class="k">Param</span> ExpirationDate)
+                entityOneType       = (<span class="k">Param</span> EntityOneType)
+                entityOneOp         = (<span class="k">Param</span> EntityOneOp)
+                entityOneValue      = (<span class="k">Param</span> EntityOneValue)
+                entitySecondType    = (<span class="k">Param</span> EntitySecondType)
+                entitySecondOp      = (<span class="k">Param</span> EntitySecondOp)
+                entitySecondValue   = (<span class="k">Param</span> EntitySecondValue)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/80e94a21-c6cd-4c95-a2c7-beb5704e61c0.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/ASC_SuppressionRulesForAlerts_DINE.json">built-in-policies/policyDefinitions/Security Center/ASC_SuppressionRulesForAlerts_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

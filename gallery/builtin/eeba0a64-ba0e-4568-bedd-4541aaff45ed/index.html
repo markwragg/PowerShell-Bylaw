@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Control the use of Service Bus in Mission Platforms · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative deploys Azure policies for Service Bus ensuring boundary protection of this resource while it operates within the logically separated structure of Mission Platforms.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
+<h1>Control the use of Service Bus in Mission Platforms</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This initiative deploys Azure policies for Service Bus ensuring boundary protection of this resource while it operates within the logically separated structure of Mission Platforms.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ServiceBusInitiative.json &middot; 74 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Control the use of Service Bus in Mission Platforms&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative deploys Azure policies for Service Bus ensuring boundary protection of this resource while it operates within the logically separated structure of Mission Platforms.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Mission&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;logRetentionDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Required retention (days)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The required resource logs retention in days&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;365&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ebaf4f25-a4e8-415f-86a8-42d9155bef0b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ServiceBusShouldHaveDoubleEncryptionEnabled&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1c06e275-d63d-4540-b761-71f364c2111d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ServiceBusShouldUsePrivateLink&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cbd11fd3-3002-4907-b6c8-579f0e700e13&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ServiceBusShouldDisablePublicAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f8d36e2f-389b-4ee4-898d-21aeb69a0f45&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ServiceBusShouldHaveResourceLogsEnabled&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;requiredRetentionDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logRetentionDays&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cfb11c26-f069-4c14-8e36-56c394dae5af&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ServiceBusShouldDenyLocalAuthenticationMethods&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/910711a6-8aa2-4f15-ae62-1e5b2ed3ef9e&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ServiceBusShouldDisableLocalAuthentication&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9c376cb6-0545-4233-a22c-074540d4d935&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ServiceBusShouldEncryptWithCMKWithDeny_Audit&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d8d639f5-1c93-4893-8d3c-cd5106d3ebc4&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ServiceBusShouldDisableExternalPrivateEndPoints_Audit&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/eeba0a64-ba0e-4568-bedd-4541aaff45ed&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;eeba0a64-ba0e-4568-bedd-4541aaff45ed&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>eeba0a64-ba0e-4568-bedd-4541aaff45ed.bylaw.ps1 &middot; 76 lines</span></div><pre><code># Converted from ServiceBusInitiative.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;eeba0a64-ba0e-4568-bedd-4541aaff45ed&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Control the use of Service Bus in Mission Platforms&#39;</span>
+        Description   = <span class="s">&#39;This initiative deploys Azure policies for Service Bus ensuring boundary protection of this resource while it operates within the logically separated structure of Mission Platforms.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> LogRetentionDays @{
+        Default     = <span class="s">&#39;365&#39;</span>
+        DisplayName = <span class="s">&#39;Required retention (days)&#39;</span>
+        Description = <span class="s">&#39;The required resource logs retention in days&#39;</span>
+    }
+
+    $serviceBusShouldHaveDoubleEncryptionEnabled = @{
+        Id          = <span class="s">&#39;ebaf4f25-a4e8-415f-86a8-42d9155bef0b&#39;</span>
+        ReferenceId = <span class="s">&#39;ServiceBusShouldHaveDoubleEncryptionEnabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @serviceBusShouldHaveDoubleEncryptionEnabled
+
+    $serviceBusShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;1c06e275-d63d-4540-b761-71f364c2111d&#39;</span>
+        ReferenceId = <span class="s">&#39;ServiceBusShouldUsePrivateLink&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @serviceBusShouldUsePrivateLink
+
+    $serviceBusShouldDisablePublicAccess = @{
+        Id          = <span class="s">&#39;cbd11fd3-3002-4907-b6c8-579f0e700e13&#39;</span>
+        ReferenceId = <span class="s">&#39;ServiceBusShouldDisablePublicAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @serviceBusShouldDisablePublicAccess
+
+    $serviceBusShouldHaveResourceLogsEnabled = @{
+        Id          = <span class="s">&#39;f8d36e2f-389b-4ee4-898d-21aeb69a0f45&#39;</span>
+        ReferenceId = <span class="s">&#39;ServiceBusShouldHaveResourceLogsEnabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> LogRetentionDays)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @serviceBusShouldHaveResourceLogsEnabled
+
+    $serviceBusShouldDenyLocalAuthenticationMethods = @{
+        Id          = <span class="s">&#39;cfb11c26-f069-4c14-8e36-56c394dae5af&#39;</span>
+        ReferenceId = <span class="s">&#39;ServiceBusShouldDenyLocalAuthenticationMethods&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @serviceBusShouldDenyLocalAuthenticationMethods
+
+    $serviceBusShouldDisableLocalAuthentication = @{
+        Id          = <span class="s">&#39;910711a6-8aa2-4f15-ae62-1e5b2ed3ef9e&#39;</span>
+        ReferenceId = <span class="s">&#39;ServiceBusShouldDisableLocalAuthentication&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @serviceBusShouldDisableLocalAuthentication
+
+    $serviceBusShouldEncryptWithCMKWithDenyAudit = @{
+        Id          = <span class="s">&#39;9c376cb6-0545-4233-a22c-074540d4d935&#39;</span>
+        ReferenceId = <span class="s">&#39;ServiceBusShouldEncryptWithCMKWithDeny_Audit&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @serviceBusShouldEncryptWithCMKWithDenyAudit
+
+    $serviceBusShouldDisableExternalPrivateEndPointsAudit = @{
+        Id          = <span class="s">&#39;d8d639f5-1c93-4893-8d3c-cd5106d3ebc4&#39;</span>
+        ReferenceId = <span class="s">&#39;ServiceBusShouldDisableExternalPrivateEndPoints_Audit&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @serviceBusShouldDisableExternalPrivateEndPointsAudit
+}</code></pre></div>
+</div>
+<h2>Members (8)</h2><ul class="members">
+<li><a href="../../builtin/ebaf4f25-a4e8-415f-86a8-42d9155bef0b/">Service Bus namespaces should have double encryption enabled</a></li>
+<li><a href="../../builtin/1c06e275-d63d-4540-b761-71f364c2111d/">Azure Service Bus namespaces should use private link</a></li>
+<li><a href="../../builtin/cbd11fd3-3002-4907-b6c8-579f0e700e13/">Service Bus Namespaces should disable public network access</a></li>
+<li><a href="../../builtin/f8d36e2f-389b-4ee4-898d-21aeb69a0f45/">Resource logs in Service Bus should be enabled</a></li>
+<li><a href="../../builtin/cfb11c26-f069-4c14-8e36-56c394dae5af/">Azure Service Bus namespaces should have local authentication methods disabled</a></li>
+<li><a href="../../builtin/910711a6-8aa2-4f15-ae62-1e5b2ed3ef9e/">Configure Azure Service Bus namespaces to disable local authentication</a></li>
+<li><a href="../../builtin/9c376cb6-0545-4233-a22c-074540d4d935/">Service Bus Premium namespaces should use a customer-managed key for encryption in mission platforms</a></li>
+<li><a href="../../builtin/d8d639f5-1c93-4893-8d3c-cd5106d3ebc4/">Service Bus should restrict access to external private endpoints</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Mission/ServiceBusInitiative.json">built-in-policies/policySetDefinitions/Mission/ServiceBusInitiative.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

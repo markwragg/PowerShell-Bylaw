@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Configure backup for Azure Files Shares without a given tag to an existing recovery services vault in the same location · Bylaw conversion gallery</title>
+<meta name="description" content="Enforce backup for all Azure Files by backing them up to an existing central Recovery Services vault in the same region as the storage account. The vault can be in the same or a different subscription. This is useful when a central team manages backups across subscriptions. You can optionally exclud">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/backup/">Backup</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Configure backup for Azure Files Shares without a given tag to an existing recovery services vault in the same location</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 2.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Enforce backup for all Azure Files by backing them up to an existing central Recovery Services vault in the same region as the storage account. The vault can be in the same or a different subscription. This is useful when a central team manages backups across subscriptions. You can optionally exclude Azure Files in storage accounts with a specified tag to control the scope of the policy assignment.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3002: DisplayName is 130 characters; Azure allows at most 128.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>FileShare_EnableAzureBackupWithoutTag_DINE.json &middot; 248 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Configure backup for Azure Files Shares without a given tag to an existing recovery services vault in the same location&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enforce backup for all Azure Files by backing them up to an existing central Recovery Services vault in the same region as the storage account. The vault can be in the same or a different subscription. This is useful when a central team manages backups across subscriptions. You can optionally exclude Azure Files in storage accounts with a specified tag to control the scope of the policy assignment.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.0.0-preview&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Backup&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;registerStorageAccount&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Register Storage Account&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set to true if the existing Storage Account has to be registered to the Recovery Services Vault; set to false otherwise.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;vaultLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Location (Specify the location of the FileShares that you want to protect)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Location of the FileShares. The FileShares should be in the same location as the vault.&quot;</span>
+        }
+      },
+      <span class="y">&quot;backupPolicyId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Backup Policy Id (of type Azure FileShare from a Recovery Services Vault in the location chosen above)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the Id of the Azure Backup policy to configure backup of the file shares. The selected Azure Backup policy should be of type Azure File Share. This policy needs to be in a vault that is present in the location chosen above. For example - /subscriptions/&lt;SubscriptionId&gt;/resourceGroups/&lt;resourceGroupName&gt;/providers/Microsoft.RecoveryServices/vaults/&lt;VaultName&gt;/backupPolicies/&lt;BackupPolicyName&gt;&quot;</span>
+        }
+      },
+      <span class="y">&quot;exclusionTagName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Exclusion Tag Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the tag to use for excluding FileShares in the scope of this policy. This should be used along with the Exclusion Tag Value parameter.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;exclusionTagValue&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Exclusion Tag Values&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Value of the tag to use for excluding FileShares in the scope of this policy (in case of multiple values, use a comma-separated list). This should be used along with the Exclusion Tag Name parameter.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/fileServices/shares&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;vaultLocation&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;exclusionTagName&#39;), &#39;]&#39;)]&quot;</span>,
+                  <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;exclusionTagValue&#39;)]&quot;</span>
+                }
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;exclusionTagValue&#39;))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;exclusionTagName&#39;))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.RecoveryServices/backupprotecteditems&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/5e467623-bb1f-42f4-a55d-6e525e11384b&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;registerStorageAccount&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>,
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set to true if the existing Storage Account needs to be registered to the Recovery Services Vault; set to false otherwise.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;existingStorageAccountArmId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Existing Storage Account ARM Id.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;existingResourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Existing Resource Group Name.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;existingFileShareName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Existing File Share Name.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;backupPolicyId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Backup Policy Id.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;existingStorageAccountName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the Storage Account.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Location for all resources.&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;existingStorageAccountArmId&quot;</span>: <span class="s">&quot;[parameters(&#39;existingStorageAccountArmId&#39;)]&quot;</span>,
+                  <span class="y">&quot;existingStorageAccountName&quot;</span>: <span class="s">&quot;[parameters(&#39;existingStorageAccountName&#39;)]&quot;</span>,
+                  <span class="y">&quot;existingResourceGroupName&quot;</span>: <span class="s">&quot;[parameters(&#39;existingResourceGroupName&#39;)]&quot;</span>,
+                  <span class="y">&quot;existingFileShareName&quot;</span>: <span class="s">&quot;[parameters(&#39;existingFileShareName&#39;)]&quot;</span>,
+                  <span class="y">&quot;backupPolicyName&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;backupPolicyId&#39;), &#39;/&#39;), 10))]&quot;</span>,
+                  <span class="y">&quot;vaultName&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;backupPolicyId&#39;), &#39;/&#39;), 8))]&quot;</span>,
+                  <span class="y">&quot;vaultResourceGroup&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;backupPolicyId&#39;), &#39;/&#39;), 4))]&quot;</span>,
+                  <span class="y">&quot;vaultSubscriptionId&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;backupPolicyId&#39;), &#39;/&#39;), 2))]&quot;</span>,
+                  <span class="y">&quot;backupFabric&quot;</span>: <span class="s">&quot;Azure&quot;</span>,
+                  <span class="y">&quot;backupManagementType&quot;</span>: <span class="s">&quot;AzureStorage&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[variables(&#39;vaultResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[variables(&#39;vaultSubscriptionId&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;DeployProtection-&#39;, uniqueString(concat(variables(&#39;existingStorageAccountName&#39;), variables(&#39;existingFileShareName&#39;))))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;registerStorageAccount&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-12-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[format(&#39;{0}/{1}/storagecontainer;Storage;{2};{3}&#39;, variables(&#39;vaultName&#39;), variables(&#39;backupFabric&#39;), parameters(&#39;existingResourceGroupName&#39;), parameters(&#39;existingStorageAccountName&#39;))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;backupManagementType&quot;</span>: <span class="s">&quot;[variables(&#39;backupManagementType&#39;)]&quot;</span>,
+                              <span class="y">&quot;containerType&quot;</span>: <span class="s">&quot;StorageContainer&quot;</span>,
+                              <span class="y">&quot;sourceResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;existingStorageAccountArmId&#39;)]&quot;</span>
+                            }
+                          },
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-12-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[format(&#39;{0}/{1}/{2}/{3}&#39;, split(format(&#39;{0}/{1}/storagecontainer;Storage;{2};{3}&#39;, variables(&#39;vaultName&#39;), variables(&#39;backupFabric&#39;), parameters(&#39;existingResourceGroupName&#39;), parameters(&#39;existingStorageAccountName&#39;)), &#39;/&#39;)[0], split(format(&#39;{0}/{1}/storagecontainer;Storage;{2};{3}&#39;, variables(&#39;vaultName&#39;), variables(&#39;backupFabric&#39;), parameters(&#39;existingResourceGroupName&#39;), parameters(&#39;existingStorageAccountName&#39;)), &#39;/&#39;)[1], split(format(&#39;{0}/{1}/storagecontainer;Storage;{2};{3}&#39;, variables(&#39;vaultName&#39;), variables(&#39;backupFabric&#39;), parameters(&#39;existingResourceGroupName&#39;), parameters(&#39;existingStorageAccountName&#39;)), &#39;/&#39;)[2], format(&#39;AzureFileShare;{0}&#39;, parameters(&#39;existingFileShareName&#39;)))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;protectedItemType&quot;</span>: <span class="s">&quot;AzureFileShareProtectedItem&quot;</span>,
+                              <span class="y">&quot;sourceResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;existingStorageAccountArmId&#39;)]&quot;</span>,
+                              <span class="y">&quot;policyId&quot;</span>: <span class="s">&quot;[parameters(&#39;backupPolicyId&#39;)]&quot;</span>,
+                              <span class="y">&quot;isInlineInquiry&quot;</span>: <span class="l">true</span>
+                            },
+                            <span class="y">&quot;dependsOn&quot;</span>: [
+                              <span class="s">&quot;[resourceId(variables(&#39;vaultSubscriptionId&#39;), variables(&#39;vaultResourceGroup&#39;),&#39;Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers&#39;, variables(&#39;vaultName&#39;), variables(&#39;backupFabric&#39;), format(&#39;storagecontainer;Storage;{0};{1}&#39;, parameters(&#39;existingResourceGroupName&#39;), parameters(&#39;existingStorageAccountName&#39;)))]&quot;</span>
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;existingStorageAccountArmId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, split(field(&#39;id&#39;), &#39;/&#39;)[2],&#39;/resourceGroups/&#39;, split(field(&#39;id&#39;), &#39;/&#39;)[4],&#39;/providers/Microsoft.Storage/storageAccounts/&#39;, split(field(&#39;id&#39;), &#39;/&#39;)[8])]&quot;</span>
+                },
+                <span class="y">&quot;existingStorageAccountName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[first(skip(split(field(&#39;id&#39;), &#39;/&#39;), 8))]&quot;</span>
+                },
+                <span class="y">&quot;existingFileShareName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;existingResourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceGroup().name]&quot;</span>
+                },
+                <span class="y">&quot;registerStorageAccount&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;registerStorageAccount&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;backupPolicyId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;backupPolicyId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.0.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e159e079-0ddd-4905-97c9-79a8fca6d880&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;e159e079-0ddd-4905-97c9-79a8fca6d880&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Backup/FileShare_EnableAzureBackupWithoutTag_DINE.json">built-in-policies/policyDefinitions/Backup/FileShare_EnableAzureBackupWithoutTag_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

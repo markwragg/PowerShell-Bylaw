@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Install Azure Backup Extension in AKS clusters (Managed Cluster) with a given tag. · Bylaw conversion gallery</title>
+<meta name="description" content="Installing the Azure Backup Extension is a pre-requisite for protecting your AKS Clusters. Enforce installation of backup extension on all AKS clusters containing a given tag. Doing this can help you manage Backup of AKS Clusters at scale.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/backup/">Backup</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Install Azure Backup Extension in AKS clusters (Managed Cluster) with a given tag.</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Installing the Azure Backup Extension is a pre-requisite for protecting your AKS Clusters. Enforce installation of backup extension on all AKS clusters containing a given tag. Doing this can help you manage Backup of AKS Clusters at scale.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Kubernetes_InstallAzureBackupExtensionWithTag_DINE.json &middot; 220 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Install Azure Backup Extension in AKS clusters (Managed Cluster) with a given tag.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Installing the Azure Backup Extension is a pre-requisite for protecting your AKS Clusters. Enforce installation of backup extension on all AKS clusters containing a given tag. Doing this can help you manage Backup of AKS Clusters at scale.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Backup&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;location&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Location (Specify the location of the AKS Clusters that you want to protect)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the location of the AKS Clusters that you want to protect. For example - CanadaCentral&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      },
+      <span class="y">&quot;storageAccountId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Storage Account (In the same location as specified above)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The storage account is used to store backup data within a container. Please ensure that the storage account is in the same region as the AKS cluster to be backed up.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>
+        }
+      },
+      <span class="y">&quot;inclusionTagName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Inclusion Tag Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the tag to use for including AKS Clusters in the scope of this policy. This should be used along with the Inclusion Tag Value parameter. Learn more at https://aka.ms/AB-AksBackupAzPolicies&quot;</span>
+        }
+      },
+      <span class="y">&quot;inclusionTagValues&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Inclusion Tag Values&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Value of the tag to use for including AKS Clusters in the scope of this policy (in case of multiple values, use a comma-separated list). This should be used along with the Inclusion Tag Name parameter. Learn more at https://aka.ms/AB-AksBackupAzPolicies.&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;inclusionTagName&#39;), &#39;]&#39;)]&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;inclusionTagValues&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;PT30M&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions/extensionType&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;microsoft.dataprotection.kubernetes&quot;</span>
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;clusterName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;storageAccountId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;storageAccountResourceGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;storageAccountId&#39;), &#39;/&#39;), 4))]&quot;</span>
+                },
+                <span class="y">&quot;storageAccountSubscriptionId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;storageAccountId&#39;), &#39;/&#39;), 2))]&quot;</span>
+                },
+                <span class="y">&quot;storageAccount&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;storageAccountId&#39;), &#39;/&#39;), 8))]&quot;</span>
+                },
+                <span class="y">&quot;tenantId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[subscription().tenantId]&quot;</span>
+                }
+              },
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;clusterName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;releaseTrain&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;stable&quot;</span>
+                  },
+                  <span class="y">&quot;storageAccountResourceGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;storageAccountSubscriptionId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;storageAccountId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;storageAccount&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;tenantId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;useAAD&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;blobContainer&quot;</span>: <span class="s">&quot;[take(concat(&#39;azure-aks-backup-&#39;, parameters(&#39;clusterName&#39;)), 63)]&quot;</span>,
+                  <span class="y">&quot;storageBlobDataContributorRoleDefinitionId&quot;</span>: <span class="s">&quot;[subscriptionResourceId(&#39;Microsoft.Authorization/roleDefinitions&#39;, &#39;ba92f5b4-2d11-453d-a403-e96b0029c9fe&#39;)]&quot;</span>,
+                  <span class="y">&quot;extensionName&quot;</span>: <span class="s">&quot;azure-aks-backup&quot;</span>,
+                  <span class="y">&quot;storageAccountContainerDeploymentName&quot;</span>: <span class="s">&quot;[guid(resourceId(&#39;Microsoft.Storage/storageAccounts&#39;, parameters(&#39;storageAccount&#39;)))]&quot;</span>
+                },
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;storageAccountContainerDeploymentName&#39;)]&quot;</span>,
+                    <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountSubscriptionId&#39;)]&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;parameters&quot;</span>: {},
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[extensionResourceId(resourceId(&#39;Microsoft.ContainerService/managedClusters&#39;, parameters(&#39;clusterName&#39;)), &#39;Microsoft.KubernetesConfiguration/extensions&#39;, variables(&#39;extensionName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/containers&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-05-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[format(&#39;{0}/default/{1}&#39;, parameters(&#39;storageAccount&#39;), variables(&#39;blobContainer&#39;))]&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: []
+                          },
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/roleAssignments&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-10-01-preview&quot;</span>,
+                            <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;[format(&#39;Microsoft.Storage/storageAccounts/{0}&#39;, parameters(&#39;storageAccount&#39;))]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[guid(resourceId(&#39;Microsoft.Storage/storageAccounts&#39;, parameters(&#39;storageAccount&#39;)), resourceId(&#39;Microsoft.ContainerService/managedClusters&#39;, parameters(&#39;clusterName&#39;)), variables(&#39;storageBlobDataContributorRoleDefinitionId&#39;))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;roleDefinitionId&quot;</span>: <span class="s">&quot;[variables(&#39;storageBlobDataContributorRoleDefinitionId&#39;)]&quot;</span>,
+                              <span class="y">&quot;principalId&quot;</span>: <span class="s">&quot;[reference(extensionResourceId(resourceId(&#39;Microsoft.ContainerService/managedClusters&#39;, parameters(&#39;clusterName&#39;)), &#39;Microsoft.KubernetesConfiguration/extensions&#39;, variables(&#39;extensionName&#39;)), &#39;2021-09-01&#39;).aksAssignedIdentity.principalId]&quot;</span>,
+                              <span class="y">&quot;principalType&quot;</span>: <span class="s">&quot;ServicePrincipal&quot;</span>
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;extensionName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="s">&quot;true&quot;</span>,
+                      <span class="y">&quot;extensionType&quot;</span>: <span class="s">&quot;microsoft.dataprotection.kubernetes&quot;</span>,
+                      <span class="y">&quot;releaseTrain&quot;</span>: <span class="s">&quot;[parameters(&#39;releaseTrain&#39;)]&quot;</span>,
+                      <span class="y">&quot;configurationSettings&quot;</span>: {
+                        <span class="y">&quot;configuration.backupStorageLocation.bucket&quot;</span>: <span class="s">&quot;[variables(&#39;blobContainer&#39;)]&quot;</span>,
+                        <span class="y">&quot;configuration.backupStorageLocation.config.resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountResourceGroup&#39;)]&quot;</span>,
+                        <span class="y">&quot;configuration.backupStorageLocation.config.subscriptionId&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountSubscriptionId&#39;)]&quot;</span>,
+                        <span class="y">&quot;configuration.backupStorageLocation.config.storageAccount&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccount&#39;)]&quot;</span>,
+                        <span class="y">&quot;credentials.tenantId&quot;</span>: <span class="s">&quot;[parameters(&#39;tenantId&#39;)]&quot;</span>,
+                        <span class="y">&quot;configuration.backupStorageLocation.config.useAAD&quot;</span>: <span class="s">&quot;[parameters(&#39;useAAD&#39;)]&quot;</span>,
+                        <span class="y">&quot;configuration.backupStorageLocation.config.storageAccountURI&quot;</span>: <span class="s">&quot;[reference(parameters(&#39;storageAccountId&#39;), &#39;2021-04-01&#39;).primaryEndpoints.blob]&quot;</span>
+                      }
+                    },
+                    <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;[concat(&#39;Microsoft.ContainerService/managedClusters/&#39;,parameters(&#39;clusterName&#39;))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-03-01&quot;</span>,
+                    <span class="y">&quot;comments&quot;</span>: <span class="s">&quot;Install the Backup Extension in the managed (AKS) cluster.&quot;</span>
+                  }
+                ],
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bdff5235-9f40-4a32-893f-38a03d5d607c&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;bdff5235-9f40-4a32-893f-38a03d5d607c&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>bdff5235-9f40-4a32-893f-38a03d5d607c.bylaw.ps1 &middot; 67 lines</span></div><pre><code># Converted from Kubernetes_InstallAzureBackupExtensionWithTag_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;bdff5235-9f40-4a32-893f-38a03d5d607c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Install Azure Backup Extension in AKS clusters (Managed Cluster) with a given tag.&#39;</span>
+        Description   = <span class="s">&#39;Installing the Azure Backup Extension is a pre-requisite for protecting your AKS Clusters. Enforce installation of backup extension on all AKS clusters containing a given tag. Doing this can help you manage Backup of AKS Clusters at scale.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Backup&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> Location @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Location (Specify the location of the AKS Clusters that you want to protect)&#39;</span>
+        Description = <span class="s">&#39;Specify the location of the AKS Clusters that you want to protect. For example - CanadaCentral&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> StorageAccountId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Storage Account (In the same location as specified above)&#39;</span>
+        Description = <span class="s">&#39;The storage account is used to store backup data within a container. Please ensure that the storage account is in the same region as the AKS cluster to be backed up.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span> }
+    }
+    <span class="k">Parameter</span> InclusionTagName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Inclusion Tag Name&#39;</span>
+        Description = <span class="s">&#39;Name of the tag to use for including AKS Clusters in the scope of this policy. This should be used along with the Inclusion Tag Value parameter. Learn more at https://aka.ms/AB-AksBackupAzPolicies&#39;</span>
+    }
+    <span class="k">Parameter</span> InclusionTagValues @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Inclusion Tag Values&#39;</span>
+        Description = <span class="s">&#39;Value of the tag to use for including AKS Clusters in the scope of this policy (in case of multiple values, use a comma-separated list). This should be used along with the Inclusion Tag Name parameter. Learn more at https://aka.ms/AB-AksBackupAzPolicies.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> InclusionTagName) | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> InclusionTagValues)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;location is not the Location parameter&#39;</span> {
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> Location) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.KubernetesConfiguration/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Owner&#39;</span> <span class="p">-EvaluationDelay</span> PT30M <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;extensionType is microsoft.dataprotection.kubernetes&#39;</span> {
+            <span class="k">Field</span> extensionType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft.dataprotection.kubernetes&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/bdff5235-9f40-4a32-893f-38a03d5d607c.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                clusterName                  = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                storageAccountId             = (<span class="k">Param</span> StorageAccountId)
+                storageAccountResourceGroup  = (<span class="k">Arm</span> <span class="s">&#39;[first(skip(split(parameters(&#39;&#39;storageAccountId&#39;&#39;), &#39;&#39;/&#39;&#39;), 4))]&#39;</span>)
+                storageAccountSubscriptionId = (<span class="k">Arm</span> <span class="s">&#39;[first(skip(split(parameters(&#39;&#39;storageAccountId&#39;&#39;), &#39;&#39;/&#39;&#39;), 2))]&#39;</span>)
+                storageAccount               = (<span class="k">Arm</span> <span class="s">&#39;[first(skip(split(parameters(&#39;&#39;storageAccountId&#39;&#39;), &#39;&#39;/&#39;&#39;), 8))]&#39;</span>)
+                tenantId                     = (<span class="k">Arm</span> <span class="s">&#39;[subscription().tenantId]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/bdff5235-9f40-4a32-893f-38a03d5d607c.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Backup/Kubernetes_InstallAzureBackupExtensionWithTag_DINE.json">built-in-policies/policyDefinitions/Backup/Kubernetes_InstallAzureBackupExtensionWithTag_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

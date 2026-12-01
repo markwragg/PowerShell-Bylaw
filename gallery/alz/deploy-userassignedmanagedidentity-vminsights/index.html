@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Deprecated]: Deploy User Assigned Managed Identity for VM Insights · Bylaw conversion gallery</title>
+<meta name="description" content="Policy is deprecated as it&#39;s no longer required. User-Assigned Management Identity is now centralized and deployed by Azure Landing Zones to the Management Subscription.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/managed-identity/">Managed Identity</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>[Deprecated]: Deploy User Assigned Managed Identity for VM Insights</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-deprecated</span> <span class="badge flag">Deprecated</span></p>
+<div class="description"><p>Policy is deprecated as it&#39;s no longer required. User-Assigned Management Identity is now centralized and deployed by Azure Landing Zones to the Management Subscription.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-UserAssignedManagedIdentity-VMInsights.alz_policy_definition.json &middot; 403 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Deploy-UserAssignedManagedIdentity-VMInsights&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Policy is deprecated as it&#39;s no longer required. User-Assigned Management Identity is now centralized and deployed by Azure Landing Zones to the Management Subscription.&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Deprecated]: Deploy User Assigned Managed Identity for VM Insights&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>,
+        <span class="s">&quot;AzureChinaCloud&quot;</span>,
+        <span class="s">&quot;AzureUSGovernment&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Managed Identity&quot;</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-deprecated&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable this to use your pre-created user-assigned managed identity. The pre-created identity MUST exist within the subscription otherwise the policy deployment will fail. If enabled, ensure that the User-Assigned Identity Name and Identity Resource Group Name parameters match the pre-created identity. If not enabled, the policy will create per subscription, per resource user-assigned managed identities in a new resource group named &#39;Built-In-Identity-RG&#39;.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bring Your Own User-Assigned Identity&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>
+      },
+      <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;eastus&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location of the resource group &#39;Built-In-Identity-RG&#39; created by the policy. This parameter is only used when &#39;Bring Your Own User Assigned Identity&#39; parameter is false.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Built-In-Identity-RG Location&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The effect determines what happens when the policy rule is evaluated to match.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Policy Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;identityResourceGroup&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group in which the pre-created user-assigned managed identity resides.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Resource Group Name&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;userAssignedIdentityName&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the pre-created user-assigned managed identity.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Name&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>,
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>
+          },
+          {
+            <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="s">&quot;2018-10-01&quot;</span>,
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[requestContext().apiVersion]&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;eastus&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;builtInIdentityResourceGroupLocation&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;identityResourceGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;), parameters(&#39;identityResourceGroup&#39;), &#39;Built-In-Identity-RG&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;uaName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;), parameters(&#39;userAssignedIdentityName&#39;), &#39;Built-In-Identity&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vmResourceGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceGroup().name]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.1&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;identityResourceGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;uaName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;vmResourceGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;builtInIdentityResourceGroupLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;identityResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups&#39;, parameters(&#39;identityResourceGroup&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;deployUALockName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;location&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;uaName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;uaName&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;location&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;uaName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-11-30&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;uaName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities&quot;</span>
+                          }
+                        ],
+                        <span class="y">&quot;variables&quot;</span>: {}
+                      }
+                    },
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;identityResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[not(parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;))]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups&#39;, parameters(&#39;identityResourceGroup&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;deployUAName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;location&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;uaName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;uaNameWithLocation&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;location&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;uaName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-11-30&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;uaName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2016-09-01&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: [
+                              <span class="s">&quot;[parameters(&#39;uaName&#39;)]&quot;</span>
+                            ],
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;uaName&#39;), &#39;/Microsoft.Authorization/&#39;, &#39;CanNotDeleteLock-&#39;, parameters(&#39;uaName&#39;))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;level&quot;</span>: <span class="s">&quot;CanNotDelete&quot;</span>,
+                              <span class="y">&quot;notes&quot;</span>: <span class="s">&quot;Please do not delete this User-Assigned Identity since extensions enabled by Azure Policy are relying on their existence.&quot;</span>
+                            },
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities/providers/locks&quot;</span>
+                          }
+                        ],
+                        <span class="y">&quot;variables&quot;</span>: {}
+                      }
+                    },
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;identityResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups&#39;, parameters(&#39;identityResourceGroup&#39;))]&quot;</span>,
+                      <span class="s">&quot;[variables(&#39;deployUAName&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;deployGetResourceProperties&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;outputs&quot;</span>: {
+                          <span class="y">&quot;resource&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[reference(parameters(&#39;resourceId&#39;), &#39;2019-07-01&#39;, &#39;Full&#39;)]&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;resources&quot;</span>: []
+                      }
+                    },
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups&#39;, parameters(&#39;identityResourceGroup&#39;))]&quot;</span>,
+                      <span class="s">&quot;[variables(&#39;deployUAName&#39;)]&quot;</span>,
+                      <span class="s">&quot;[variables(&#39;deployGetResourceProperties&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(variables(&#39;deployAssignUAName&#39;))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;identityType&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(contains(reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value, &#39;identity&#39;), reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value.identity.type, &#39;&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;location&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;uaId&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;), variables(&#39;precreatedUaId&#39;), variables(&#39;autocreatedUaId&#39;))]&quot;</span>
+                        },
+                        <span class="y">&quot;userAssignedIdentities&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(and(contains(reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value, &#39;identity&#39;), contains(reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value.identity, &#39;userAssignedIdentities&#39;)), reference(variables(&#39;deployGetResourceProperties&#39;)).outputs.resource.value.identity.userAssignedIdentities, createObject())]&quot;</span>
+                        },
+                        <span class="y">&quot;vmName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vmName&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;identityType&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;location&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;uaId&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;userAssignedIdentities&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                          },
+                          <span class="y">&quot;vmName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-07-01&quot;</span>,
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[not(variables(&#39;resourceWithSingleUAI&#39;))]&quot;</span>,
+                            <span class="y">&quot;identity&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;identityTypeValue&#39;)]&quot;</span>,
+                              <span class="y">&quot;userAssignedIdentities&quot;</span>: <span class="s">&quot;[variables(&#39;userAssignedIdentitiesValue&#39;)]&quot;</span>
+                            },
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;vmName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>
+                          }
+                        ],
+                        <span class="y">&quot;variables&quot;</span>: {
+                          <span class="y">&quot;identityTypeValue&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;identityType&#39;), &#39;SystemAssigned&#39;), &#39;SystemAssigned,UserAssigned&#39;, &#39;UserAssigned&#39;)]&quot;</span>,
+                          <span class="y">&quot;resourceWithSingleUAI&quot;</span>: <span class="s">&quot;[and(equals(parameters(&#39;identityType&#39;), &#39;UserAssigned&#39;), equals(string(length(parameters(&#39;userAssignedIdentities&#39;))), &#39;1&#39;))]&quot;</span>,
+                          <span class="y">&quot;userAssignedIdentitiesValue&quot;</span>: <span class="s">&quot;[union(parameters(&#39;userAssignedIdentities&#39;), createObject(parameters(&#39;uaId&#39;), createObject()))]&quot;</span>
+                        }
+                      }
+                    },
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;vmResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>
+                  }
+                ],
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;autocreatedUaId&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/&#39;, trim(parameters(&#39;identityResourceGroup&#39;)), &#39;/providers/Microsoft.ManagedIdentity/userAssignedIdentities/&#39;, trim(parameters(&#39;uaName&#39;)), &#39;-&#39;, parameters(&#39;location&#39;))]&quot;</span>,
+                  <span class="y">&quot;deployAssignUAName&quot;</span>: <span class="s">&quot;[concat(&#39;deployAssignUA-&#39;, uniqueString(deployment().name))]&quot;</span>,
+                  <span class="y">&quot;deployGetResourceProperties&quot;</span>: <span class="s">&quot;[concat(&#39;deployGetResourceProperties-&#39;, uniqueString(deployment().name))]&quot;</span>,
+                  <span class="y">&quot;deployUALockName&quot;</span>: <span class="s">&quot;[concat(&#39;deployUALock-&#39;, uniqueString(deployment().name))]&quot;</span>,
+                  <span class="y">&quot;deployUAName&quot;</span>: <span class="s">&quot;[concat(&#39;deployUA-&#39;, uniqueString(deployment().name))]&quot;</span>,
+                  <span class="y">&quot;precreatedUaId&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/&#39;, trim(parameters(&#39;identityResourceGroup&#39;)), &#39;/providers/Microsoft.ManagedIdentity/userAssignedIdentities/&#39;, trim(parameters(&#39;uaName&#39;)))]&quot;</span>,
+                  <span class="y">&quot;uaNameWithLocation&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;uaName&#39;),&#39;-&#39;, parameters(&#39;location&#39;))]&quot;</span>
+                }
+              }
+            }
+          },
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;UserAssigned&quot;</span>,
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;identity.type&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;containsKey&quot;</span>: <span class="s">&quot;[if(parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;), concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/&#39;, trim(parameters(&#39;identityResourceGroup&#39;)), &#39;/providers/Microsoft.ManagedIdentity/userAssignedIdentities/&#39;, trim(parameters(&#39;userAssignedIdentityName&#39;))), concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/Built-In-Identity-RG/providers/Microsoft.ManagedIdentity/userAssignedIdentities/Built-In-Identity-&#39;, field(&#39;location&#39;)))]&quot;</span>,
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;identity.userAssignedIdentities&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;UserAssigned&quot;</span>,
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;identity.type&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;1&quot;</span>,
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[string(length(field(&#39;identity.userAssignedIdentities&#39;)))]&quot;</span>
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>
+        },
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-UserAssignedManagedIdentity-VMInsights.bylaw.ps1 &middot; 73 lines</span></div><pre><code># Converted from Deploy-UserAssignedManagedIdentity-VMInsights.alz_policy_definition.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;Deploy-UserAssignedManagedIdentity-VMInsights&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;[Deprecated]: Deploy User Assigned Managed Identity for VM Insights&#39;</span>
+        Description = <span class="s">&#39;Policy is deprecated as it&#39;&#39;s no longer required. User-Assigned Management Identity is now centralized and deployed by Azure Landing Zones to the Management Subscription.&#39;</span>
+        Category    = <span class="s">&#39;Managed Identity&#39;</span>
+        Deprecated  = $true
+        Version     = <span class="s">&#39;1.0.0-deprecated&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> BringYourOwnUserAssignedManagedIdentity @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        DisplayName   = <span class="s">&#39;Bring Your Own User-Assigned Identity&#39;</span>
+        Description   = <span class="s">&#39;Enable this to use your pre-created user-assigned managed identity. The pre-created identity MUST exist within the subscription otherwise the policy deployment will fail. If enabled, ensure that the User-Assigned Identity Name and Identity Resource Group Name parameters match the pre-created identity. If not enabled, the policy will create per subscription, per resource user-assigned managed identities in a new resource group named &#39;&#39;Built-In-Identity-RG&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> BuiltInIdentityResourceGroupLocation @{
+        Default     = <span class="s">&#39;eastus&#39;</span>
+        DisplayName = <span class="s">&#39;Built-In-Identity-RG Location&#39;</span>
+        Description = <span class="s">&#39;The location of the resource group &#39;&#39;Built-In-Identity-RG&#39;&#39; created by the policy. This parameter is only used when &#39;&#39;Bring Your Own User Assigned Identity&#39;&#39; parameter is false.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Policy Effect&#39;</span>
+        Description   = <span class="s">&#39;The effect determines what happens when the policy rule is evaluated to match.&#39;</span>
+    }
+    <span class="k">Parameter</span> IdentityResourceGroup @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Resource Group Name&#39;</span>
+        Description = <span class="s">&#39;The resource group in which the pre-created user-assigned managed identity resides.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAssignedIdentityName @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Name&#39;</span>
+        Description = <span class="s">&#39;The name of the pre-created user-assigned managed identity.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[requestContext().apiVersion]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessThan</span> <span class="s">&#39;2018-10-01&#39;</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>) <span class="p">-EvaluationDelay</span> AfterProvisioning <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;identity.type, identity.userAssignedIdentities and location are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;UserAssigned&#39;</span>
+                    <span class="k">Field</span> identity.userAssignedIdentities | <span class="k">Must</span> <span class="p">-ContainKey</span> (<span class="k">Arm</span> <span class="s">&#39;[if(parameters(&#39;&#39;bringYourOwnUserAssignedManagedIdentity&#39;&#39;), concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/&#39;&#39;, trim(parameters(&#39;&#39;identityResourceGroup&#39;&#39;)), &#39;&#39;/providers/Microsoft.ManagedIdentity/userAssignedIdentities/&#39;&#39;, trim(parameters(&#39;&#39;userAssignedIdentityName&#39;&#39;))), concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/Built-In-Identity-RG/providers/Microsoft.ManagedIdentity/userAssignedIdentities/Built-In-Identity-&#39;&#39;, field(&#39;&#39;location&#39;&#39;)))]&#39;</span>)
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;UserAssigned&#39;</span>
+                    <span class="k">Arm</span> <span class="s">&#39;[string(length(field(&#39;&#39;identity.userAssignedIdentities&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;1&#39;</span>
+                }
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/Deploy-UserAssignedManagedIdentity-VMInsights.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                bringYourOwnUserAssignedManagedIdentity = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+                builtInIdentityResourceGroupLocation    = (<span class="k">Param</span> BuiltInIdentityResourceGroupLocation)
+                identityResourceGroup                   = (<span class="k">Arm</span> <span class="s">&#39;[if(parameters(&#39;&#39;bringYourOwnUserAssignedManagedIdentity&#39;&#39;), parameters(&#39;&#39;identityResourceGroup&#39;&#39;), &#39;&#39;Built-In-Identity-RG&#39;&#39;)]&#39;</span>)
+                location                                = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                resourceId                              = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;id&#39;&#39;)]&#39;</span>)
+                uaName                                  = (<span class="k">Arm</span> <span class="s">&#39;[if(parameters(&#39;&#39;bringYourOwnUserAssignedManagedIdentity&#39;&#39;), parameters(&#39;&#39;userAssignedIdentityName&#39;&#39;), &#39;&#39;Built-In-Identity&#39;&#39;)]&#39;</span>)
+                vmName                                  = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                vmResourceGroup                         = (<span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/Deploy-UserAssignedManagedIdentity-VMInsights.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_definitions/Deploy-UserAssignedManagedIdentity-VMInsights.alz_policy_definition.json">policy_definitions/Deploy-UserAssignedManagedIdentity-VMInsights.alz_policy_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

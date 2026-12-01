@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Enforce Data Residency across Azure Services · Bylaw conversion gallery</title>
+<meta name="description" content="Help restrict and audit the Azure Regions that Azure Services can be deployed into. Helping to enforce Level 1 - Data Residency Sovereignty Controls detailed here: https://aka.ms/sovereign/controls">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Enforce Data Residency across Azure Services</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Help restrict and audit the Azure Regions that Azure Services can be deployed into. Helping to enforce Level 1 - Data Residency Sovereignty Controls detailed here: https://aka.ms/sovereign/controls</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>EnforceDataResidency.json &middot; 107 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Enforce Data Residency across Azure Services&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Help restrict and audit the Azure Regions that Azure Services can be deployed into. Helping to enforce Level 1 - Data Residency Sovereignty Controls detailed here: https://aka.ms/sovereign/controls&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Sovereignty&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;SovereigntyLevel&quot;</span>: <span class="s">&quot;Level 1 - Data Residency&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This parameter lets you choose the effect of the policy. If you choose Audit, the policy will only audit resources for compliance. If you choose Deny (default), the policy will deny the creation of non-compliant resources. If you choose Disabled, the policy will not enforce compliance (useful, for example, as a second assignment to ignore a subset of non-compliant resources in a single resource group).&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;listOfAllowedLocations&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of locations (Azure Regions) that can be specified when deploying resources and resource groups.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed locations (regions)&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedLocations&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e56962a6-4747-49cd-b67b-bf8b01975c4c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfAllowedLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedLocationsResourceGroups&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e765b5de-1225-4ba3-bd56-1ac6695af988&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfAllowedLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedLocationsCommunicationsServices&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/93c45b74-42a1-4967-b25d-82c4dc630921&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedDataLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedLocationsMaps&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c707daa0-b93b-454d-9e1e-8ac59866316c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfAllowedLocations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfAllowedLocations&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;storageAccountCrossTenantReplication&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/92a89a79-6c52-4a7e-a03f-61306fc49312&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/bebfcba2-e789-4da6-9043-726ef3a00d02&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;bebfcba2-e789-4da6-9043-726ef3a00d02&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>bebfcba2-e789-4da6-9043-726ef3a00d02.bylaw.ps1 &middot; 68 lines</span></div><pre><code># Converted from EnforceDataResidency.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;bebfcba2-e789-4da6-9043-726ef3a00d02&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Enforce Data Residency across Azure Services&#39;</span>
+        Description   = <span class="s">&#39;Help restrict and audit the Azure Regions that Azure Services can be deployed into. Helping to enforce Level 1 - Data Residency Sovereignty Controls detailed here: https://aka.ms/sovereign/controls&#39;</span>
+        Version       = <span class="s">&#39;1.1.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Sovereignty&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.1.0-preview&#39;</span>
+        Metadata      = [ordered]@{ SovereigntyLevel = <span class="s">&#39;Level 1 - Data Residency&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;This parameter lets you choose the effect of the policy. If you choose Audit, the policy will only audit resources for compliance. If you choose Deny (default), the policy will deny the creation of non-compliant resources. If you choose Disabled, the policy will not enforce compliance (useful, for example, as a second assignment to ignore a subset of non-compliant resources in a single resource group).&#39;</span>
+    }
+    <span class="k">Parameter</span> ListOfAllowedLocations @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Allowed locations (regions)&#39;</span>
+        Description = <span class="s">&#39;The list of locations (Azure Regions) that can be specified when deploying resources and resource groups.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e56962a6-4747-49cd-b67b-bf8b01975c4c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;allowedLocations&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                 = (<span class="k">Param</span> Effect)
+            listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        })
+
+    $allowedLocationsResourceGroups = @{
+        Id          = <span class="s">&#39;e765b5de-1225-4ba3-bd56-1ac6695af988&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedLocationsResourceGroups&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                 = (<span class="k">Param</span> Effect)
+            listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedLocationsResourceGroups
+
+    $allowedLocationsCommunicationsServices = @{
+        Id          = <span class="s">&#39;93c45b74-42a1-4967-b25d-82c4dc630921&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedLocationsCommunicationsServices&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect               = (<span class="k">Param</span> Effect)
+            allowedDataLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedLocationsCommunicationsServices
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c707daa0-b93b-454d-9e1e-8ac59866316c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;allowedLocationsMaps&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                 = (<span class="k">Param</span> Effect)
+            listOfAllowedLocations = (<span class="k">Param</span> ListOfAllowedLocations)
+        })
+
+    $storageAccountCrossTenantReplication = @{
+        Id          = <span class="s">&#39;92a89a79-6c52-4a7e-a03f-61306fc49312&#39;</span>
+        ReferenceId = <span class="s">&#39;storageAccountCrossTenantReplication&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountCrossTenantReplication
+}</code></pre></div>
+</div>
+<h2>Members (5)</h2><ul class="members">
+<li><a href="../../builtin/e56962a6-4747-49cd-b67b-bf8b01975c4c/">Allowed locations</a></li>
+<li><a href="../../builtin/e765b5de-1225-4ba3-bd56-1ac6695af988/">Allowed locations for resource groups</a></li>
+<li><a href="../../builtin/93c45b74-42a1-4967-b25d-82c4dc630921/">Communication service resource should use allow listed data location</a></li>
+<li><a href="../../builtin/c707daa0-b93b-454d-9e1e-8ac59866316c/">Maps account should not process data globally.</a></li>
+<li><a href="../../builtin/92a89a79-6c52-4a7e-a03f-61306fc49312/">Storage accounts should prevent cross tenant object replication</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Sovereignty/EnforceDataResidency.json">built-in-policies/policySetDefinitions/Sovereignty/EnforceDataResidency.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

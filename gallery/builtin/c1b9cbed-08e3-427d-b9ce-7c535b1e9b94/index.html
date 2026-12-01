@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Deprecated]: Allow resource creation only in Asia data centers · Bylaw conversion gallery</title>
+<meta name="description" content="Allows resource creation in the following locations only: East Asia, Southeast Asia, West India, South India, Central India, Japan East, Japan West">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/general/">General</a> &rsaquo; Azure built-in policies</p>
+<h1>[Deprecated]: Allow resource creation only in Asia data centers</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Deny</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-deprecated</span> <span class="badge flag">Deprecated</span></p>
+<div class="description"><p>Allows resource creation in the following locations only: East Asia, Southeast Asia, West India, South India, Central India, Japan East, Japan West</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AsiaRegionsOnly_Deny.json &middot; 39 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Deprecated]: Allow resource creation only in Asia data centers&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Allows resource creation in the following locations only: East Asia, Southeast Asia, West India, South India, Central India, Japan East, Japan West&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-deprecated&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;General&quot;</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {},
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;not&quot;</span>: {
+          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+          <span class="y">&quot;in&quot;</span>: [
+            <span class="s">&quot;eastasia&quot;</span>,
+            <span class="s">&quot;southeastasia&quot;</span>,
+            <span class="s">&quot;westindia&quot;</span>,
+            <span class="s">&quot;southindia&quot;</span>,
+            <span class="s">&quot;centralindia&quot;</span>,
+            <span class="s">&quot;japaneast&quot;</span>,
+            <span class="s">&quot;japanwest&quot;</span>
+          ]
+        }
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c1b9cbed-08e3-427d-b9ce-7c535b1e9b94&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;c1b9cbed-08e3-427d-b9ce-7c535b1e9b94&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c1b9cbed-08e3-427d-b9ce-7c535b1e9b94.bylaw.ps1 &middot; 22 lines</span></div><pre><code># Converted from AsiaRegionsOnly_Deny.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;c1b9cbed-08e3-427d-b9ce-7c535b1e9b94&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Deprecated]: Allow resource creation only in Asia data centers&#39;</span>
+        Description   = <span class="s">&#39;Allows resource creation in the following locations only: East Asia, Southeast Asia, West India, South India, Central India, Japan East, Japan West&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-deprecated&#39;</span>
+        Category      = <span class="s">&#39;General&#39;</span>
+        Deprecated    = $true
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;location is one of 7 values&#39;</span> {
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;eastasia&#39;</span>, <span class="s">&#39;southeastasia&#39;</span>, <span class="s">&#39;westindia&#39;</span>, <span class="s">&#39;southindia&#39;</span>, <span class="s">&#39;centralindia&#39;</span>, <span class="s">&#39;japaneast&#39;</span>, <span class="s">&#39;japanwest&#39;</span>)
+        }
+    }
+
+    <span class="k">Effect</span> Deny
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/General/AsiaRegionsOnly_Deny.json">built-in-policies/policyDefinitions/General/AsiaRegionsOnly_Deny.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

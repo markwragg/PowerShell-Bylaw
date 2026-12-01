@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Configure vaulted backup with auto-protection for blobs on storage accounts with a given tag to a backup vault · Bylaw conversion gallery</title>
+<meta name="description" content="Enforce vaulted backup with auto-protection for blobs on all storage accounts that contain a given tag to a central backup vault. Auto-protection backs up all blob containers in the storage account, including containers created in the future. Doing this can help you manage vaulted backup of blobs co">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/backup/">Backup</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Configure vaulted backup with auto-protection for blobs on storage accounts with a given tag to a backup vault</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Enforce vaulted backup with auto-protection for blobs on all storage accounts that contain a given tag to a central backup vault. Auto-protection backs up all blob containers in the storage account, including containers created in the future. Doing this can help you manage vaulted backup of blobs contained across multiple storage accounts at scale. For more details, refer to https://aka.ms/AB-BlobBackupAzPolicies</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>BlobVaultedBackupAutoProtectForStorageAccountsWithTag_DINE.json &middot; 218 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Configure vaulted backup with auto-protection for blobs on storage accounts with a given tag to a backup vault&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enforce vaulted backup with auto-protection for blobs on all storage accounts that contain a given tag to a central backup vault. Auto-protection backs up all blob containers in the storage account, including containers created in the future. Doing this can help you manage vaulted backup of blobs contained across multiple storage accounts at scale. For more details, refer to https://aka.ms/AB-BlobBackupAzPolicies&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Backup&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;vaultLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Location (Specify the location of the storage accounts that you want to protect)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the location of the storage accounts that you want to protect. Blobs in the storage accounts should be backed up to a vault in the same location. For example - CanadaCentral&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      },
+      <span class="y">&quot;backupPolicyId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Backup Policy (of type Azure Blobs (Azure Storage) from a vault in the location chosen above)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the ID of the backup policy to be used for configuring vaulted backup for blobs. The selected Azure Backup policy should be of type Azure Blobs (Azure Storage) and should support vaulted backup. This policy needs to be in a vault that is present in the location chosen above. For example - /subscriptions/&lt;SubscriptionId&gt;/resourceGroups/&lt;resourceGroupName&gt;/providers/Microsoft.DataProtection/vaults/&lt;VaultName&gt;/backupPolicies/&lt;BackupPolicyName&gt;. Also, make sure that this Backup vault&#39;s managed identity has the Storage Account Backup Contributor role assigned on the storage accounts for which backup is to be configured.&quot;</span>
+        }
+      },
+      <span class="y">&quot;inclusionTagName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Inclusion Tag Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the tag to use for including storage accounts in the scope of this policy. This should be used along with the Inclusion Tag Value parameter. Learn more at https://aka.ms/AB-BlobBackupAzPolicies&quot;</span>
+        }
+      },
+      <span class="y">&quot;inclusionTagValues&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Inclusion Tag Values&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Value of the tag to use for including storage accounts in the scope of this policy (in case of multiple values, use a comma-separated list). This should be used along with the Inclusion Tag Name parameter. Learn more at https://aka.ms/AB-BlobBackupAzPolicies.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;inclusionTagName&#39;), &#39;]&#39;)]&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;inclusionTagValues&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;kind&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;StorageV2&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/sku.name&quot;</span>,
+            <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/isHnsEnabled&quot;</span>,
+            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;true&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/isNfsV3Enabled&quot;</span>,
+            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;true&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;vaultLocation&#39;)]&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.DataProtection/backupInstances&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/5e467623-bb1f-42f4-a55d-6e525e11384b&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;backupPolicyId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Backup Policy Id&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;storageAccountResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;ResourceId of the Storage Account&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Location for all resources&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;storageAccountName&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;storageAccountResourceId&#39;), &#39;/&#39;), 8))]&quot;</span>,
+                  <span class="y">&quot;dataSourceType&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices&quot;</span>,
+                  <span class="y">&quot;resourceType&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>,
+                  <span class="y">&quot;backupPolicyName&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;backupPolicyId&#39;), &#39;/&#39;), 10))]&quot;</span>,
+                  <span class="y">&quot;vaultName&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;backupPolicyId&#39;), &#39;/&#39;), 8))]&quot;</span>,
+                  <span class="y">&quot;vaultResourceGroup&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;backupPolicyId&#39;), &#39;/&#39;), 4))]&quot;</span>,
+                  <span class="y">&quot;vaultSubscriptionId&quot;</span>: <span class="s">&quot;[first(skip(split(parameters(&#39;backupPolicyId&#39;), &#39;/&#39;), 2))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[variables(&#39;vaultResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[variables(&#39;vaultSubscriptionId&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;DeployProtection-&#39;,uniqueString(variables(&#39;storageAccountName&#39;)))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.DataProtection/backupvaults/backupInstances&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2026-03-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(variables(&#39;vaultName&#39;), &#39;/&#39;, variables(&#39;storageAccountName&#39;))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;objectType&quot;</span>: <span class="s">&quot;BackupInstance&quot;</span>,
+                              <span class="y">&quot;friendlyName&quot;</span>: <span class="s">&quot;[variables(&#39;storageAccountName&#39;)]&quot;</span>,
+                              <span class="y">&quot;dataSourceInfo&quot;</span>: {
+                                <span class="y">&quot;objectType&quot;</span>: <span class="s">&quot;Datasource&quot;</span>,
+                                <span class="y">&quot;resourceID&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountResourceId&#39;)]&quot;</span>,
+                                <span class="y">&quot;resourceName&quot;</span>: <span class="s">&quot;[variables(&#39;storageAccountName&#39;)]&quot;</span>,
+                                <span class="y">&quot;resourceType&quot;</span>: <span class="s">&quot;[variables(&#39;resourceType&#39;)]&quot;</span>,
+                                <span class="y">&quot;resourceUri&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountResourceId&#39;)]&quot;</span>,
+                                <span class="y">&quot;resourceLocation&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                                <span class="y">&quot;datasourceType&quot;</span>: <span class="s">&quot;[variables(&#39;dataSourceType&#39;)]&quot;</span>
+                              },
+                              <span class="y">&quot;dataSourceSetInfo&quot;</span>: {
+                                <span class="y">&quot;objectType&quot;</span>: <span class="s">&quot;DatasourceSet&quot;</span>,
+                                <span class="y">&quot;resourceID&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountResourceId&#39;)]&quot;</span>,
+                                <span class="y">&quot;resourceName&quot;</span>: <span class="s">&quot;[variables(&#39;storageAccountName&#39;)]&quot;</span>,
+                                <span class="y">&quot;resourceType&quot;</span>: <span class="s">&quot;[variables(&#39;resourceType&#39;)]&quot;</span>,
+                                <span class="y">&quot;resourceUri&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountResourceId&#39;)]&quot;</span>,
+                                <span class="y">&quot;resourceLocation&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                                <span class="y">&quot;datasourceType&quot;</span>: <span class="s">&quot;[variables(&#39;dataSourceType&#39;)]&quot;</span>
+                              },
+                              <span class="y">&quot;policyInfo&quot;</span>: {
+                                <span class="y">&quot;policyId&quot;</span>: <span class="s">&quot;[parameters(&#39;backupPolicyId&#39;)]&quot;</span>,
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;backupPolicyName&#39;)]&quot;</span>,
+                                <span class="y">&quot;policyParameters&quot;</span>: {
+                                  <span class="y">&quot;backupDatasourceParametersList&quot;</span>: [
+                                    {
+                                      <span class="y">&quot;objectType&quot;</span>: <span class="s">&quot;BlobBackupDatasourceParametersForAutoProtection&quot;</span>,
+                                      <span class="y">&quot;autoProtectionSettings&quot;</span>: {
+                                        <span class="y">&quot;objectType&quot;</span>: <span class="s">&quot;BlobBackupRuleBasedAutoProtectionSettings&quot;</span>,
+                                        <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                                        <span class="y">&quot;rules&quot;</span>: []
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;storageAccountResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;backupPolicyId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;backupPolicyId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/09911771-6d7f-4c4d-bee6-052b8839e9bb&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;09911771-6d7f-4c4d-bee6-052b8839e9bb&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>09911771-6d7f-4c4d-bee6-052b8839e9bb.bylaw.ps1 &middot; 64 lines</span></div><pre><code># Converted from BlobVaultedBackupAutoProtectForStorageAccountsWithTag_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;09911771-6d7f-4c4d-bee6-052b8839e9bb&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Configure vaulted backup with auto-protection for blobs on storage accounts with a given tag to a backup vault&#39;</span>
+        Description   = <span class="s">&#39;Enforce vaulted backup with auto-protection for blobs on all storage accounts that contain a given tag to a central backup vault. Auto-protection backs up all blob containers in the storage account, including containers created in the future. Doing this can help you manage vaulted backup of blobs contained across multiple storage accounts at scale. For more details, refer to https://aka.ms/AB-BlobBackupAzPolicies&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Preview       = $true
+        Category      = <span class="s">&#39;Backup&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> VaultLocation @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Location (Specify the location of the storage accounts that you want to protect)&#39;</span>
+        Description = <span class="s">&#39;Specify the location of the storage accounts that you want to protect. Blobs in the storage accounts should be backed up to a vault in the same location. For example - CanadaCentral&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> BackupPolicyId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Backup Policy (of type Azure Blobs (Azure Storage) from a vault in the location chosen above)&#39;</span>
+        Description = <span class="s">&#39;Specify the ID of the backup policy to be used for configuring vaulted backup for blobs. The selected Azure Backup policy should be of type Azure Blobs (Azure Storage) and should support vaulted backup. This policy needs to be in a vault that is present in the location chosen above. For example - /subscriptions/&lt;SubscriptionId&gt;/resourceGroups/&lt;resourceGroupName&gt;/providers/Microsoft.DataProtection/vaults/&lt;VaultName&gt;/backupPolicies/&lt;BackupPolicyName&gt;. Also, make sure that this Backup vault&#39;&#39;s managed identity has the Storage Account Backup Contributor role assigned on the storage accounts for which backup is to be configured.&#39;</span>
+    }
+    <span class="k">Parameter</span> InclusionTagName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Inclusion Tag Name&#39;</span>
+        Description = <span class="s">&#39;Name of the tag to use for including storage accounts in the scope of this policy. This should be used along with the Inclusion Tag Value parameter. Learn more at https://aka.ms/AB-BlobBackupAzPolicies&#39;</span>
+    }
+    <span class="k">Parameter</span> InclusionTagValues @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Inclusion Tag Values&#39;</span>
+        Description = <span class="s">&#39;Value of the tag to use for including storage accounts in the scope of this policy (in case of multiple values, use a comma-separated list). This should be used along with the Inclusion Tag Name parameter. Learn more at https://aka.ms/AB-BlobBackupAzPolicies.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> InclusionTagName) | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> InclusionTagValues)
+            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;StorageV2&#39;</span>
+            <span class="k">Field</span> sku.name | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;Standard&#39;</span>
+            <span class="k">Field</span> isHnsEnabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+            <span class="k">Field</span> isNfsV3Enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;location is not the VaultLocation parameter&#39;</span> {
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> VaultLocation) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.DataProtection/backupInstances&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Backup Contributor&#39;</span> <span class="p">-EvaluationDelay</span> AfterProvisioning <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/09911771-6d7f-4c4d-bee6-052b8839e9bb.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                storageAccountResourceId = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;id&#39;&#39;)]&#39;</span>)
+                backupPolicyId           = (<span class="k">Param</span> BackupPolicyId)
+                location                 = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/09911771-6d7f-4c4d-bee6-052b8839e9bb.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Backup/BlobVaultedBackupAutoProtectForStorageAccountsWithTag_DINE.json">built-in-policies/policyDefinitions/Backup/BlobVaultedBackupAutoProtectForStorageAccountsWithTag_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

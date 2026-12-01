@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: [Preview]: Use Image Integrity to ensure only trusted images are deployed · Bylaw conversion gallery</title>
+<meta name="description" content="Use Image Integrity to ensure AKS clusters deploy only trusted images by enabling the Image Integrity and Azure Policy Add-Ons on AKS clusters. Image Integrity Add-On and Azure Policy Add-On are both pre-requisites to using Image Integrity to verify if image is signed upon deployment. For more info,">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: [Preview]: Use Image Integrity to ensure only trusted images are deployed</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Use Image Integrity to ensure AKS clusters deploy only trusted images by enabling the Image Integrity and Azure Policy Add-Ons on AKS clusters. Image Integrity Add-On and Azure Policy Add-On are both pre-requisites to using Image Integrity to verify if image is signed upon deployment. For more info, visit https://aka.ms/aks/image-integrity.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this initiative yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.labelselector.schema: Only the first has schema.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AKS_ImageIntegrity.json &middot; 153 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: [Preview]: Use Image Integrity to ensure only trusted images are deployed&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Use Image Integrity to ensure AKS clusters deploy only trusted images by enabling the Image Integrity and Azure Policy Add-Ons on AKS clusters. Image Integrity Add-On and Azure Policy Add-On are both pre-requisites to using Image Integrity to verify if image is signed upon deployment. For more info, visit https://aka.ms/aks/image-integrity.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;verification effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable the image integrity and verification polices&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;excludedNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to exclude from policy evaluation.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;kube-system&quot;</span>,
+          <span class="s">&quot;gatekeeper-system&quot;</span>,
+          <span class="s">&quot;azure-arc&quot;</span>,
+          <span class="s">&quot;azure-extensions-usage-system&quot;</span>
+        ]
+      },
+      <span class="y">&quot;excludedImages&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Image exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of InitContainers and Containers to exclude from policy evaluation. The identifier is the image of container. Prefix-matching can be signified with `*`. For example: `myregistry.azurecr.io/istio:*`. It is recommended that users use the fully-qualified Docker image name (e.g. start with a domain name) in order to avoid unexpectedly exempting images from an untrusted repository.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;labelSelector&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kubernetes label selector&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Label query to select Kubernetes resources for policy evaluation. An empty label selector matches all Kubernetes resources.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {},
+        <span class="y">&quot;schema&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all resources.&quot;</span>,
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+          <span class="y">&quot;properties&quot;</span>: {
+            <span class="y">&quot;matchLabels&quot;</span>: {
+              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;matchLabels is a map of {key,value} pairs.&quot;</span>,
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+              <span class="y">&quot;additionalProperties&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+              },
+              <span class="y">&quot;minProperties&quot;</span>: <span class="l">1</span>
+            },
+            <span class="y">&quot;matchExpressions&quot;</span>: {
+              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;matchExpressions is a list of values, a key, and an operator.&quot;</span>,
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+              <span class="y">&quot;items&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                <span class="y">&quot;properties&quot;</span>: {
+                  <span class="y">&quot;key&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;key is the label key that the selector applies to.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;operator&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;operator represents a key&#39;s relationship to a set of values.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;enum&quot;</span>: [
+                      <span class="s">&quot;In&quot;</span>,
+                      <span class="s">&quot;NotIn&quot;</span>,
+                      <span class="s">&quot;Exists&quot;</span>,
+                      <span class="s">&quot;DoesNotExist&quot;</span>
+                    ]
+                  },
+                  <span class="y">&quot;values&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+                    <span class="y">&quot;items&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;required&quot;</span>: [
+                  <span class="s">&quot;key&quot;</span>,
+                  <span class="s">&quot;operator&quot;</span>
+                ],
+                <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+              },
+              <span class="y">&quot;minItems&quot;</span>: <span class="l">1</span>
+            }
+          },
+          <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;deployAKSImageIntegrity&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5dc99dae-cfb2-42cc-8762-9aae02b74e27&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;effect&#39;), &#39;Disabled&#39;), &#39;Disabled&#39;, &#39;DeployIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;deployAKSPolicyAddOn&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a8eff44f-8c92-45c3-a3fb-9880802d67a7&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;effect&#39;), &#39;Disabled&#39;), &#39;Disabled&#39;, &#39;DeployIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;imageIntegrityNotationVerification&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cf426bb8-b320-4321-8545-1b784a5df3a4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedImages&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;labelSelector&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;labelSelector&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/af28bf8b-c669-4dd3-9137-1e68fdc61bd6&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;af28bf8b-c669-4dd3-9137-1e68fdc61bd6&quot;</span>
+}</code></pre></div>
+</div>
+<h2>Members (3)</h2><ul class="members">
+<li><a href="../../builtin/5dc99dae-cfb2-42cc-8762-9aae02b74e27/">[Preview]: Deploy Image Integrity on Azure Kubernetes Service</a></li>
+<li><a href="../../builtin/a8eff44f-8c92-45c3-a3fb-9880802d67a7/">Deploy Azure Policy Add-on to Azure Kubernetes Service clusters</a></li>
+<li><a href="../../builtin/cf426bb8-b320-4321-8545-1b784a5df3a4/">[Preview]: [Image Integrity] Kubernetes clusters should only use images signed by notation</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Kubernetes/AKS_ImageIntegrity.json">built-in-policies/policySetDefinitions/Kubernetes/AKS_ImageIntegrity.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

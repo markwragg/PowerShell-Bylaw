@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Control the use of Redis Cache in Mission Platforms · Bylaw conversion gallery</title>
+<meta name="description" content="This policy set applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restricting public network access and external private endpoint connections helps protect Redis cached data and maintain subscription boundaries.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
+<h1>Control the use of Redis Cache in Mission Platforms</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy set applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restricting public network access and external private endpoint connections helps protect Redis cached data and maintain subscription boundaries.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>RedisCacheInitiative.json &middot; 30 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Control the use of Redis Cache in Mission Platforms&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy set applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restricting public network access and external private endpoint connections helps protect Redis cached data and maintain subscription boundaries.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Mission&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {},
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;RedisCacheRestrictPublicNetworkAccess&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/470baccb-7e51-4549-8b1a-3e5be069f663&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;RedisCacheRestrictExternalPrivateEndpoints&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/91de0ea5-83b9-4110-a7dd-3d5053465b11&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/ea051ed8-5972-4f02-8879-5a154fa519f1&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ea051ed8-5972-4f02-8879-5a154fa519f1&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>ea051ed8-5972-4f02-8879-5a154fa519f1.bylaw.ps1 &middot; 25 lines</span></div><pre><code># Converted from RedisCacheInitiative.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;ea051ed8-5972-4f02-8879-5a154fa519f1&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Control the use of Redis Cache in Mission Platforms&#39;</span>
+        Description   = <span class="s">&#39;This policy set applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restricting public network access and external private endpoint connections helps protect Redis cached data and maintain subscription boundaries.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    $redisCacheRestrictPublicNetworkAccess = @{
+        Id          = <span class="s">&#39;470baccb-7e51-4549-8b1a-3e5be069f663&#39;</span>
+        ReferenceId = <span class="s">&#39;RedisCacheRestrictPublicNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @redisCacheRestrictPublicNetworkAccess
+
+    $redisCacheRestrictExternalPrivateEndpoints = @{
+        Id          = <span class="s">&#39;91de0ea5-83b9-4110-a7dd-3d5053465b11&#39;</span>
+        ReferenceId = <span class="s">&#39;RedisCacheRestrictExternalPrivateEndpoints&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @redisCacheRestrictExternalPrivateEndpoints
+}</code></pre></div>
+</div>
+<h2>Members (2)</h2><ul class="members">
+<li><a href="../../builtin/470baccb-7e51-4549-8b1a-3e5be069f663/">Azure Cache for Redis should disable public network access</a></li>
+<li><a href="../../builtin/91de0ea5-83b9-4110-a7dd-3d5053465b11/">Redis Cache should restrict external private endpoints in mission platforms</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Mission/RedisCacheInitiative.json">built-in-policies/policySetDefinitions/Mission/RedisCacheInitiative.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

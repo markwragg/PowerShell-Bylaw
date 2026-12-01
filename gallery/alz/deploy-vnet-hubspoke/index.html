@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Virtual Network with peering to the hub · Bylaw conversion gallery</title>
+<meta name="description" content="This policy deploys virtual network and peer to the hub">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>Deploy Virtual Network with peering to the hub</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>This policy deploys virtual network and peer to the hub</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-VNET-HubSpoke.alz_policy_definition.json &middot; 307 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Deploy-VNET-HubSpoke&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy deploys virtual network and peer to the hub&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Virtual Network with peering to the hub&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>,
+        <span class="s">&quot;AzureChinaCloud&quot;</span>,
+        <span class="s">&quot;AzureUSGovernment&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Network&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;dnsServers&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: [],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Default domain servers for the vNET.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DNSServers&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+      },
+      <span class="y">&quot;hubResourceId&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource ID for the HUB vNet&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;hubResourceId&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;vNetCidrRange&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;CIDR Range for the vNet&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;vNetCidrRange&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;vNetLocation&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Location for the vNet&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;vNetLocation&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;vNetName&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the landing zone vNet&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;vNetName&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;vNetPeerUseRemoteGateway&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable gateway transit for the LZ network&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;vNetPeerUseRemoteGateway&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>
+      },
+      <span class="y">&quot;vNetRgName&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the landing zone vNet RG&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;vNetRgName&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>,
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;ResourceGroupName&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetRgName&#39;)]&quot;</span>,
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;northeurope&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;dnsServers&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dnsServers&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;hubResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;hubResourceId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vNetCidrRange&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetCidrRange&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vNetLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetLocation&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vNetName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vNetPeerUseRemoteGateway&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetPeerUseRemoteGateway&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vNetRgName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetRgName&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;outputs&quot;</span>: {},
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;dnsServers&quot;</span>: {
+                    <span class="y">&quot;defaultValue&quot;</span>: [],
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+                  },
+                  <span class="y">&quot;hubResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;vNetCidrRange&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;vNetLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;vNetName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;vNetPeerUseRemoteGateway&quot;</span>: {
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;vNetRgName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [],
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;alz-vnet-rg-&#39;, parameters(&#39;vNetLocation&#39;), &#39;-&#39;, substring(uniqueString(subscription().id),0,6))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;outputs&quot;</span>: {},
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetLocation&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetRgName&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {},
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>
+                          }
+                        ],
+                        <span class="y">&quot;variables&quot;</span>: {}
+                      }
+                    },
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;alz-vnet-rg-&#39;, parameters(&#39;vNetLocation&#39;), &#39;-&#39;, substring(uniqueString(subscription().id),0,6))]&quot;</span>
+                    ],
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;alz-vnet-&#39;, parameters(&#39;vNetLocation&#39;), &#39;-&#39;, substring(uniqueString(subscription().id),0,6))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;outputs&quot;</span>: {},
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-02-01&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: [],
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetLocation&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetName&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;addressSpace&quot;</span>: {
+                                <span class="y">&quot;addressPrefixes&quot;</span>: [
+                                  <span class="s">&quot;[parameters(&#39;vNetCidrRange&#39;)]&quot;</span>
+                                ]
+                              },
+                              <span class="y">&quot;dhcpOptions&quot;</span>: {
+                                <span class="y">&quot;dnsServers&quot;</span>: <span class="s">&quot;[parameters(&#39;dnsServers&#39;)]&quot;</span>
+                              }
+                            },
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-02-01&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: [
+                              <span class="s">&quot;[parameters(&#39;vNetName&#39;)]&quot;</span>
+                            ],
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vNetName&#39;), &#39;/peerToHub&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;allowForwardedTraffic&quot;</span>: <span class="l">true</span>,
+                              <span class="y">&quot;allowGatewayTransit&quot;</span>: <span class="l">false</span>,
+                              <span class="y">&quot;allowVirtualNetworkAccess&quot;</span>: <span class="l">true</span>,
+                              <span class="y">&quot;remoteVirtualNetwork&quot;</span>: {
+                                <span class="y">&quot;id&quot;</span>: <span class="s">&quot;[parameters(&#39;hubResourceId&#39;)]&quot;</span>
+                              },
+                              <span class="y">&quot;useRemoteGateways&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetPeerUseRemoteGateway&#39;)]&quot;</span>
+                            },
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/virtualNetworkPeerings&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: [
+                              <span class="s">&quot;[parameters(&#39;vNetName&#39;)]&quot;</span>
+                            ],
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;alz-hub-peering-&#39;, parameters(&#39;vNetLocation&#39;), &#39;-&#39;, substring(uniqueString(subscription().id),0,6))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                                <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                              },
+                              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                              <span class="y">&quot;parameters&quot;</span>: {
+                                <span class="y">&quot;hubName&quot;</span>: {
+                                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[split(parameters(&#39;hubResourceId&#39;),&#39;/&#39;)[8]]&quot;</span>
+                                },
+                                <span class="y">&quot;remoteVirtualNetwork&quot;</span>: {
+                                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(subscription().id,&#39;/resourceGroups/&#39;,parameters(&#39;vNetRgName&#39;), &#39;/providers/&#39;,&#39;Microsoft.Network/virtualNetworks/&#39;, parameters(&#39;vNetName&#39;))]&quot;</span>
+                                }
+                              },
+                              <span class="y">&quot;template&quot;</span>: {
+                                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                                <span class="y">&quot;outputs&quot;</span>: {},
+                                <span class="y">&quot;parameters&quot;</span>: {
+                                  <span class="y">&quot;hubName&quot;</span>: {
+                                    <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>,
+                                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                                  },
+                                  <span class="y">&quot;remoteVirtualNetwork&quot;</span>: {
+                                    <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>,
+                                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                                  }
+                                },
+                                <span class="y">&quot;resources&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-02-01&quot;</span>,
+                                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[[concat(parameters(&#39;hubName&#39;),&#39;/&#39;,last(split(parameters(&#39;remoteVirtualNetwork&#39;),&#39;/&#39;)))]&quot;</span>,
+                                    <span class="y">&quot;properties&quot;</span>: {
+                                      <span class="y">&quot;allowForwardedTraffic&quot;</span>: <span class="l">true</span>,
+                                      <span class="y">&quot;allowGatewayTransit&quot;</span>: <span class="l">true</span>,
+                                      <span class="y">&quot;allowVirtualNetworkAccess&quot;</span>: <span class="l">true</span>,
+                                      <span class="y">&quot;remoteVirtualNetwork&quot;</span>: {
+                                        <span class="y">&quot;id&quot;</span>: <span class="s">&quot;[[parameters(&#39;remoteVirtualNetwork&#39;)]&quot;</span>
+                                      },
+                                      <span class="y">&quot;useRemoteGateways&quot;</span>: <span class="l">false</span>
+                                    },
+                                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/virtualNetworkPeerings&quot;</span>
+                                  }
+                                ],
+                                <span class="y">&quot;variables&quot;</span>: {}
+                              }
+                            },
+                            <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[split(parameters(&#39;hubResourceId&#39;),&#39;/&#39;)[4]]&quot;</span>,
+                            <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[split(parameters(&#39;hubResourceId&#39;),&#39;/&#39;)[2]]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>
+                          }
+                        ],
+                        <span class="y">&quot;variables&quot;</span>: {}
+                      }
+                    },
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetRgName&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>
+                  }
+                ],
+                <span class="y">&quot;variables&quot;</span>: {}
+              }
+            }
+          },
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetName&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetLocation&#39;)]&quot;</span>,
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;resourceGroup&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;vNetName&#39;)]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks&quot;</span>
+        },
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;deployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-VNET-HubSpoke.bylaw.ps1 &middot; 68 lines</span></div><pre><code># Converted from Deploy-VNET-HubSpoke.alz_policy_definition.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;Deploy-VNET-HubSpoke&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy Virtual Network with peering to the hub&#39;</span>
+        Description = <span class="s">&#39;This policy deploys virtual network and peer to the hub&#39;</span>
+        Category    = <span class="s">&#39;Network&#39;</span>
+        Version     = <span class="s">&#39;1.1.0&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> DnsServers @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;DNSServers&#39;</span>
+        Description = <span class="s">&#39;Default domain servers for the vNET.&#39;</span>
+    }
+    <span class="k">Parameter</span> HubResourceId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;hubResourceId&#39;</span>
+        Description = <span class="s">&#39;Resource ID for the HUB vNet&#39;</span>
+    }
+    <span class="k">Parameter</span> VNetCidrRange @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;vNetCidrRange&#39;</span>
+        Description = <span class="s">&#39;CIDR Range for the vNet&#39;</span>
+    }
+    <span class="k">Parameter</span> VNetLocation @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;vNetLocation&#39;</span>
+        Description = <span class="s">&#39;Location for the vNet&#39;</span>
+    }
+    <span class="k">Parameter</span> VNetName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;vNetName&#39;</span>
+        Description = <span class="s">&#39;Name of the landing zone vNet&#39;</span>
+    }
+    <span class="k">Parameter</span> VNetPeerUseRemoteGateway @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;vNetPeerUseRemoteGateway&#39;</span>
+        Description = <span class="s">&#39;Enable gateway transit for the LZ network&#39;</span>
+    }
+    <span class="k">Parameter</span> VNetRgName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;vNetRgName&#39;</span>
+        Description = <span class="s">&#39;Name of the landing zone vNet RG&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> VNetName) <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> VNetRgName) <span class="p">-ExistenceScope</span> ResourceGroup {
+        <span class="k">Require</span> <span class="s">&#39;name is like the VNetName parameter and location is the VNetLocation parameter&#39;</span> {
+            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Param</span> VNetName)
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> VNetLocation)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/Deploy-VNET-HubSpoke.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;northeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                dnsServers               = (<span class="k">Param</span> DnsServers)
+                hubResourceId            = (<span class="k">Param</span> HubResourceId)
+                vNetCidrRange            = (<span class="k">Param</span> VNetCidrRange)
+                vNetLocation             = (<span class="k">Param</span> VNetLocation)
+                vNetName                 = (<span class="k">Param</span> VNetName)
+                vNetPeerUseRemoteGateway = (<span class="k">Param</span> VNetPeerUseRemoteGateway)
+                vNetRgName               = (<span class="k">Param</span> VNetRgName)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/Deploy-VNET-HubSpoke.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_definitions/Deploy-VNET-HubSpoke.alz_policy_definition.json">policy_definitions/Deploy-VNET-HubSpoke.alz_policy_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

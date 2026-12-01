@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Planned Maintenance to schedule and control upgrades for your Azure Kubernetes Service (AKS) cluster · Bylaw conversion gallery</title>
+<meta name="description" content="Planned Maintenance allows you to schedule weekly maintenance windows to perform updates and minimize workload impact. Once scheduled, upgrades occur only during the window you selected. Learn more at: https://aka.ms/aks/planned-maintenance">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy Planned Maintenance to schedule and control upgrades for your Azure Kubernetes Service (AKS) cluster</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Planned Maintenance allows you to schedule weekly maintenance windows to perform updates and minimize workload impact. Once scheduled, upgrades occur only during the window you selected. Learn more at: https://aka.ms/aks/planned-maintenance</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.maintenancewindow.schema: Only the first has schema.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AKS_Maintenance_DINE.json &middot; 313 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Planned Maintenance to schedule and control upgrades for your Azure Kubernetes Service (AKS) cluster&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Planned Maintenance allows you to schedule weekly maintenance windows to perform updates and minimize workload impact. Once scheduled, upgrades occur only during the window you selected. Learn more at: https://aka.ms/aks/planned-maintenance&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;configurationType&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;aksManagedAutoUpgradeSchedule&quot;</span>,
+          <span class="s">&quot;aksManagedNodeOSUpgradeSchedule&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Planned Maintenance Configuration Type&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The planned maintenance configuration type for the policy. Only aksManagedAutoUpgradeSchedule and aksManagedNodeOSUpgradeSchedule are allowed. Each assignment can only assign one type&quot;</span>
+        }
+      },
+      <span class="y">&quot;maintenanceWindow&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Maintenance Window Configuration&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Use a JSON file create a maintenance configuration. Learn more at https://aka.ms/aks/planned-maintenance#add-a-maintenance-window-configuration-with-a-json-file&quot;</span>
+        },
+        <span class="y">&quot;schema&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+          <span class="y">&quot;required&quot;</span>: [
+            <span class="s">&quot;properties&quot;</span>
+          ],
+          <span class="y">&quot;properties&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+              <span class="y">&quot;required&quot;</span>: [
+                <span class="s">&quot;maintenanceWindow&quot;</span>
+              ],
+              <span class="y">&quot;properties&quot;</span>: {
+                <span class="y">&quot;maintenanceWindow&quot;</span>: {
+                  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                  <span class="y">&quot;properties&quot;</span>: {
+                    <span class="y">&quot;schedule&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                      <span class="y">&quot;properties&quot;</span>: {
+                        <span class="y">&quot;daily&quot;</span>: {
+                          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                          <span class="y">&quot;properties&quot;</span>: {
+                            <span class="y">&quot;intervalDays&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+                              <span class="y">&quot;format&quot;</span>: <span class="s">&quot;int32&quot;</span>,
+                              <span class="y">&quot;minimum&quot;</span>: <span class="l">1</span>,
+                              <span class="y">&quot;maximum&quot;</span>: <span class="l">7</span>,
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the number of days between each set of occurrences.&quot;</span>
+                            }
+                          },
+                          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;For schedules like: &#39;recur every day&#39; or &#39;recur every 3 days&#39;.&quot;</span>,
+                          <span class="y">&quot;required&quot;</span>: [
+                            <span class="s">&quot;intervalDays&quot;</span>
+                          ]
+                        },
+                        <span class="y">&quot;weekly&quot;</span>: {
+                          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                          <span class="y">&quot;properties&quot;</span>: {
+                            <span class="y">&quot;intervalWeeks&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+                              <span class="y">&quot;format&quot;</span>: <span class="s">&quot;int32&quot;</span>,
+                              <span class="y">&quot;minimum&quot;</span>: <span class="l">1</span>,
+                              <span class="y">&quot;maximum&quot;</span>: <span class="l">4</span>,
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the number of weeks between each set of occurrences.&quot;</span>
+                            },
+                            <span class="y">&quot;dayOfWeek&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;enum&quot;</span>: [
+                                <span class="s">&quot;Sunday&quot;</span>,
+                                <span class="s">&quot;Monday&quot;</span>,
+                                <span class="s">&quot;Tuesday&quot;</span>,
+                                <span class="s">&quot;Wednesday&quot;</span>,
+                                <span class="s">&quot;Thursday&quot;</span>,
+                                <span class="s">&quot;Friday&quot;</span>,
+                                <span class="s">&quot;Saturday&quot;</span>
+                              ],
+                              <span class="y">&quot;x-ms-enum&quot;</span>: {
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;WeekDay&quot;</span>,
+                                <span class="y">&quot;modelAsString&quot;</span>: <span class="l">true</span>
+                              },
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies on which day of the week the maintenance occurs.&quot;</span>
+                            }
+                          },
+                          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;For schedules like: &#39;recur every Monday&#39; or &#39;recur every 3 weeks on Wednesday&#39;.&quot;</span>,
+                          <span class="y">&quot;required&quot;</span>: [
+                            <span class="s">&quot;intervalWeeks&quot;</span>,
+                            <span class="s">&quot;dayOfWeek&quot;</span>
+                          ]
+                        },
+                        <span class="y">&quot;absoluteMonthly&quot;</span>: {
+                          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                          <span class="y">&quot;properties&quot;</span>: {
+                            <span class="y">&quot;intervalMonths&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+                              <span class="y">&quot;format&quot;</span>: <span class="s">&quot;int32&quot;</span>,
+                              <span class="y">&quot;minimum&quot;</span>: <span class="l">1</span>,
+                              <span class="y">&quot;maximum&quot;</span>: <span class="l">6</span>,
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the number of months between each set of occurrences.&quot;</span>
+                            },
+                            <span class="y">&quot;dayOfMonth&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+                              <span class="y">&quot;format&quot;</span>: <span class="s">&quot;int32&quot;</span>,
+                              <span class="y">&quot;minimum&quot;</span>: <span class="l">1</span>,
+                              <span class="y">&quot;maximum&quot;</span>: <span class="l">31</span>,
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The date of the month.&quot;</span>
+                            }
+                          },
+                          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;For schedules like: &#39;recur every month on the 15th&#39; or &#39;recur every 3 months on the 20th&#39;.&quot;</span>,
+                          <span class="y">&quot;required&quot;</span>: [
+                            <span class="s">&quot;intervalMonths&quot;</span>,
+                            <span class="s">&quot;dayOfMonth&quot;</span>
+                          ]
+                        },
+                        <span class="y">&quot;relativeMonthly&quot;</span>: {
+                          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                          <span class="y">&quot;properties&quot;</span>: {
+                            <span class="y">&quot;intervalMonths&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+                              <span class="y">&quot;format&quot;</span>: <span class="s">&quot;int32&quot;</span>,
+                              <span class="y">&quot;minimum&quot;</span>: <span class="l">1</span>,
+                              <span class="y">&quot;maximum&quot;</span>: <span class="l">6</span>,
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the number of months between each set of occurrences.&quot;</span>
+                            },
+                            <span class="y">&quot;weekIndex&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;enum&quot;</span>: [
+                                <span class="s">&quot;First&quot;</span>,
+                                <span class="s">&quot;Second&quot;</span>,
+                                <span class="s">&quot;Third&quot;</span>,
+                                <span class="s">&quot;Fourth&quot;</span>,
+                                <span class="s">&quot;Last&quot;</span>
+                              ],
+                              <span class="y">&quot;x-ms-enum&quot;</span>: {
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                                <span class="y">&quot;modelAsString&quot;</span>: <span class="l">true</span>
+                              },
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies on which instance of the allowed days specified in daysOfWeek the maintenance occurs.&quot;</span>
+                            },
+                            <span class="y">&quot;dayOfWeek&quot;</span>: {
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                              <span class="y">&quot;enum&quot;</span>: [
+                                <span class="s">&quot;Sunday&quot;</span>,
+                                <span class="s">&quot;Monday&quot;</span>,
+                                <span class="s">&quot;Tuesday&quot;</span>,
+                                <span class="s">&quot;Wednesday&quot;</span>,
+                                <span class="s">&quot;Thursday&quot;</span>,
+                                <span class="s">&quot;Friday&quot;</span>,
+                                <span class="s">&quot;Saturday&quot;</span>
+                              ],
+                              <span class="y">&quot;x-ms-enum&quot;</span>: {
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;WeekDay&quot;</span>,
+                                <span class="y">&quot;modelAsString&quot;</span>: <span class="l">true</span>
+                              },
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies on which day of the week the maintenance occurs.&quot;</span>
+                            }
+                          },
+                          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;For schedules like: &#39;recur every month on the first Monday&#39; or &#39;recur every 3 months on last Friday&#39;.&quot;</span>,
+                          <span class="y">&quot;required&quot;</span>: [
+                            <span class="s">&quot;intervalMonths&quot;</span>,
+                            <span class="s">&quot;weekIndex&quot;</span>,
+                            <span class="s">&quot;dayOfWeek&quot;</span>
+                          ]
+                        }
+                      }
+                    },
+                    <span class="y">&quot;durationHours&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+                      <span class="y">&quot;format&quot;</span>: <span class="s">&quot;int32&quot;</span>,
+                      <span class="y">&quot;minimum&quot;</span>: <span class="l">4</span>,
+                      <span class="y">&quot;maximum&quot;</span>: <span class="l">24</span>,
+                      <span class="y">&quot;default&quot;</span>: <span class="l">24</span>,
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Length of maintenance window range from 4 to 24 hours.&quot;</span>
+                    },
+                    <span class="y">&quot;utcOffset&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                      <span class="y">&quot;pattern&quot;</span>: <span class="s">&quot;^(-|\\+)[0-9]{2}:[0-9]{2}$&quot;</span>,
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The UTC offset in format +/-HH:mm. For example, &#39;+05:30&#39; for IST and &#39;-07:00&#39; for PST. If not specified, the default is &#39;+00:00&#39;.&quot;</span>
+                    },
+                    <span class="y">&quot;startDate&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                      <span class="y">&quot;format&quot;</span>: <span class="s">&quot;date&quot;</span>,
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The date the maintenance window activates. If the current date is before this date, the maintenance window is inactive and will not be used for upgrades. If not specified, the maintenance window will be active right away.&quot;</span>
+                    },
+                    <span class="y">&quot;startTime&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                      <span class="y">&quot;pattern&quot;</span>: <span class="s">&quot;^\\d{2}:\\d{2}$&quot;</span>,
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The start time of the maintenance window. Accepted values are from &#39;00:00&#39; to &#39;23:59&#39;. &#39;utcOffset&#39; applies to this field. For example: &#39;02:00&#39; with &#39;utcOffset: +02:00&#39; means UTC time &#39;00:00&#39;.&quot;</span>
+                    },
+                    <span class="y">&quot;notAllowedDates&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+                      <span class="y">&quot;items&quot;</span>: {
+                        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                        <span class="y">&quot;properties&quot;</span>: {
+                          <span class="y">&quot;start&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                            <span class="y">&quot;format&quot;</span>: <span class="s">&quot;date&quot;</span>
+                          },
+                          <span class="y">&quot;end&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                            <span class="y">&quot;format&quot;</span>: <span class="s">&quot;date&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;description&quot;</span>: <span class="s">&quot;For example, between &#39;2022-12-23&#39; and &#39;2023-01-05&#39;.&quot;</span>,
+                        <span class="y">&quot;required&quot;</span>: [
+                          <span class="s">&quot;start&quot;</span>,
+                          <span class="s">&quot;end&quot;</span>
+                        ]
+                      },
+                      <span class="y">&quot;x-ms-identifiers&quot;</span>: []
+                    }
+                  },
+                  <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Maintenance window used to configure scheduled auto-upgrade for a Managed Cluster.&quot;</span>,
+                  <span class="y">&quot;required&quot;</span>: [
+                    <span class="s">&quot;schedule&quot;</span>,
+                    <span class="s">&quot;durationHours&quot;</span>,
+                    <span class="s">&quot;startTime&quot;</span>
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/maintenanceConfigurations&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationType&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;clusterName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;configurationType&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;maintenanceWindow&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/maintenanceConfigurations&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2024-02-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;clusterName&#39;), &#39;/&#39;, parameters(&#39;configurationType&#39;))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: <span class="s">&quot;[parameters(&#39;maintenanceWindow&#39;).properties]&quot;</span>
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;clusterName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;configurationType&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationType&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;maintenanceWindow&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;maintenanceWindow&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e1352e44-d34d-4e4d-a22e-451a15f759a1&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;e1352e44-d34d-4e4d-a22e-451a15f759a1&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/AKS_Maintenance_DINE.json">built-in-policies/policyDefinitions/Kubernetes/AKS_Maintenance_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Enforce Encryption-at-Rest with Customer Managed Keys (CMK) across Azure Services · Bylaw conversion gallery</title>
+<meta name="description" content="Help restrict and audit Azure services to use customer-managed keys for encryption at rest across supported services.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Enforce Encryption-at-Rest with Customer Managed Keys (CMK) across Azure Services</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 2.1.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Help restrict and audit Azure services to use customer-managed keys for encryption at rest across supported services.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>EnforceCMK.json &middot; 700 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Enforce Encryption-at-Rest with Customer Managed Keys (CMK) across Azure Services&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Help restrict and audit Azure services to use customer-managed keys for encryption at rest across supported services.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Sovereignty&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;SovereigntyLevel&quot;</span>: <span class="s">&quot;Level 2 - Encryption at-rest/in-transit&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This parameter lets you choose the effect of the policy. If you choose Audit, the policy will only audit resources for compliance. If you choose Deny (default), the policy will deny the creation of non-compliant resources. If you choose Disabled, the policy will not enforce compliance (useful, for example, as a second assignment to ignore a subset of non-compliant resources in a single resource group).&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;effect_deny&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Deny&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Deny effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;effect_audit&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Audit&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Audit effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;effect_auditIfNotExists&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-AuditIfNotExists&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support AuditIfNotExists effect.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;86efb160-8de7-451d-bc08-5d475b0aadae_supportedSKUs&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Supported SKUs for Azure Data Box Jobs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of SKUs that support customer-managed key encryption key for Azure Data Box Jobs&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DataBox&quot;</span>,
+          <span class="s">&quot;DataBoxHeavy&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;DataBox&quot;</span>,
+          <span class="s">&quot;DataBoxHeavy&quot;</span>
+        ]
+      },
+      <span class="y">&quot;2e94d99a-8a36-4563-bc77-810d8893b671_enableDoubleEncryption&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Double encryption should be enabled on Azure Recovery Services vaults for Backup&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Check if double encryption is enabled on Azure Recovery Services vaults for Backup.  For more details refer to https://aka.ms/AB-InfraEncryption.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;d6588149-9f06-462c-a076-56aece45b5ba_checkInfrastructureEncryption&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Check if Infrastructure Encryption is enabled on AzureBackup vaults.&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Check if Infrastructure Encryption is enabled on Azure Backup Vaults. For more details refer to https://aka.ms/az-backup-vault-infra-encryption-at-rest-with-cmk.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;67121cc7-ff39-4ab8-b7e3-95b84dab487d_excludedKinds&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Excluded Kinds in Azure AI Services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of excluded API kinds for customer-managed key, default is the list of API kinds that don&#39;t have data stored in Cognitive Services&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;CognitiveServices&quot;</span>,
+          <span class="s">&quot;ContentSafety&quot;</span>,
+          <span class="s">&quot;ImmersiveReader&quot;</span>,
+          <span class="s">&quot;HealthInsights&quot;</span>,
+          <span class="s">&quot;LUIS.Authoring&quot;</span>,
+          <span class="s">&quot;LUIS&quot;</span>,
+          <span class="s">&quot;QnAMaker&quot;</span>,
+          <span class="s">&quot;QnAMaker.V2&quot;</span>,
+          <span class="s">&quot;AIServices&quot;</span>,
+          <span class="s">&quot;MetricsAdvisor&quot;</span>,
+          <span class="s">&quot;SpeechTranslation&quot;</span>,
+          <span class="s">&quot;Internal.AllInOne&quot;</span>,
+          <span class="s">&quot;ConversationalLanguageUnderstanding&quot;</span>,
+          <span class="s">&quot;knowledge&quot;</span>,
+          <span class="s">&quot;TranscriptionIntelligence&quot;</span>,
+          <span class="s">&quot;HealthDecisionSupport&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnSynapseWorkspace&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f7d52b2d-e161-4dfa-a82b-55e564167385&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnStreamAnalytics&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/87ba29ef-1ab3-4d82-b763-87fcd4f531f7&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnCosmosDB&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1f905d99-2ab7-462c-a6b0-f709acca6c8f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnDataBox&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/86efb160-8de7-451d-bc08-5d475b0aadae&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;supportedSKUs&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;86efb160-8de7-451d-bc08-5d475b0aadae_supportedSKUs&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnContainerRegistry&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5b9159ae-1701-4a6f-9a7a-aa9c8ddd0580&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnContainerInstance&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0aa61e00-0a01-4a3c-9945-e93cffedf0e6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnLogSearchAlerts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/94c1f94d-33b0-4062-bd04-1cdc3e7eece2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnRecoveryServicesVault&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2e94d99a-8a36-4563-bc77-810d8893b671&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;enableDoubleEncryption&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;2e94d99a-8a36-4563-bc77-810d8893b671_enableDoubleEncryption&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnSavedQueriesInAzureMonitor&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fa298e57-9444-42ba-bf04-86e8470e32c7&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnOSAndDataDisk&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/702dd420-7fcc-42c5-afe8-4026edd20fe0&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAzureMonitorLogClusters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1f68a601-6e6d-4e42-babf-3f643a047ea2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAzureDataExplorer&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/81e74cea-30fd-40d5-802f-d72103c2aaaa&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnLogAnalyticsClustersDoubleEncryption&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ea0dfaed-95fb-448c-934e-d6e713ce393d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAutomationAccount&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/56a5ee18-2ae6-4810-86f7-18e39ce5629b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnMachineLearningWorkspace&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ba769a63-b8cc-4b2d-abf6-ac33c7204be8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysInAKSOnOSAndDataDisk&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7d7be79c-23ba-4033-84dd-45e2a5ccdd67&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnIoTHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2d7e144b-159c-44fc-95c1-ac3dbf5e6e54&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnIoTDPS&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/47031206-ce96-41f8-861b-6a915f3de284&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnHDInsight&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/64d314f6-6062-4780-a861-c23e8951bee5&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAIServices&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/67121cc7-ff39-4ab8-b7e3-95b84dab487d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedKinds&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;67121cc7-ff39-4ab8-b7e3-95b84dab487d_excludedKinds&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnStorageTable&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7c322315-e26d-4174-a99e-f49d351b4688&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAzureBatch&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/99e9ccd8-3db9-4592-b0d1-14b1715a4d8a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnStorageQueue&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f0e5abd0-2554-4736-b7c0-4ffef23475ef&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnDataFactory&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4ec52d6d-beb7-40c4-9a9e-fe753254690e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAppConfiguration&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/967a4b4b-2da9-43c1-b7d0-f98d0d74d0b1&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnPostgreSQLFlexibleServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/12c74c95-0efd-48da-b8d9-2a7d68470c92&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnSQLServer&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0a370ff3-6cab-4e85-8995-295fd854c5b8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnSQLManagedInstance&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ac01ad65-10e5-46df-bdd9-6b0cad13e1d2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnStorageEncryptionScopes&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b5ec538c-daa0-4006-8596-35468b9148e8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnHPCCacheAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/970f84d8-71b6-4091-9979-ace7e3fb6dbb&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAzureLoadTesting&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/65c4f833-1f2e-426c-8780-f6d7593bed7a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnBotService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/51522a96-0869-4791-82f3-981000c2c67f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnBackupVault&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d6588149-9f06-462c-a076-56aece45b5ba&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;checkInfrastructureEncryption&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;d6588149-9f06-462c-a076-56aece45b5ba_checkInfrastructureEncryption&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnRedisCacheEnterprise&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/09aa11bb-87ec-409f-bf0b-49b7c1561a87&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnDeviceUpdate&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/43c323f6-0329-4f7c-a19a-6e5a5690d042&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnLogicAppsISE&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1fafeaf6-7927-4059-a50a-8eb2a7a6f2b5&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAzureAISearch&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/356da939-f20a-4bb9-86f8-5db445b0e354&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_deny&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnEventHub&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a1ad735a-e96f-45d2-a7b2-9a4932cab7ec&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnStorageAccount&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6fac406b-40ca-413b-bf8e-0bf964659c25&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnMySQL&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/83cef61d-dbd1-4b20-a4fc-5fbc7da10833&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnPostgreSQL&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/18adea5e-f416-4d0f-8aa8-d24321e3e274&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_auditIfNotExists&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAPIforFHIR&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/051cba44-2429-45b9-9649-46cec11c7119&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnFHIRService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c42dee8c-0202-4a12-bd8e-3e171cbf64dd&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnDICOMService&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/14961b63-a1eb-4378-8725-7e84ca8db0e6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnHealthBot&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4d080fa5-a6d2-4f98-ba9c-f482d0d335c0&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnFluidRelay&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/46388f67-373c-4018-98d3-2b83172dd13a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnElasticSanVolumeGroup&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7698f4ed-80ce-4e13-b408-ee135fa400a5&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnArcSQLManagedInstance&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/413923f0-ff16-41ae-8583-90c5c5d9fa8f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnServiceBus&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9c376cb6-0545-4233-a22c-074540d4d935&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnContainerAppsEnvironment&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0253f0dc-b6de-4795-97ae-1ee0b4ffe3a6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnDatabricksWorkspace&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e687207c-8d66-460e-a8a5-12f95256116c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAzureManagedLustreFileSystems&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/49af39b4-9394-4043-b153-f4a67201368b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAzureNetAppFilesAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8855a114-45dd-4bb9-9953-4cc527764c90&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAzureRedHatOpenShiftClusters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ea4d0edd-1555-4917-8d8f-042f98fa6a0e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;customerManagedKeysOnAzureManagedInstanceCassandraDataCenters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e1d59f09-0884-4a5b-80cc-5ec5ed5cb984&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;2.0.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/f15f4d95-c59c-4395-9317-be6978d0743f&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f15f4d95-c59c-4395-9317-be6978d0743f&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f15f4d95-c59c-4395-9317-be6978d0743f.bylaw.ps1 &middot; 611 lines</span></div><pre><code># Converted from EnforceCMK.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;f15f4d95-c59c-4395-9317-be6978d0743f&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Enforce Encryption-at-Rest with Customer Managed Keys (CMK) across Azure Services&#39;</span>
+        Description   = <span class="s">&#39;Help restrict and audit Azure services to use customer-managed keys for encryption at rest across supported services.&#39;</span>
+        Version       = <span class="s">&#39;2.1.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Sovereignty&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;2.1.0-preview&#39;</span>
+        Metadata      = [ordered]@{ SovereigntyLevel = <span class="s">&#39;Level 2 - Encryption at-rest/in-transit&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;This parameter lets you choose the effect of the policy. If you choose Audit, the policy will only audit resources for compliance. If you choose Deny (default), the policy will deny the creation of non-compliant resources. If you choose Disabled, the policy will not enforce compliance (useful, for example, as a second assignment to ignore a subset of non-compliant resources in a single resource group).&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_deny @{
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Deny&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Deny effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_audit @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Audit&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Audit effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_auditIfNotExists @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-AuditIfNotExists&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support AuditIfNotExists effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> P86efb160_8de7_451d_bc08_5d475b0aadae_supportedSKUs @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DataBox&#39;</span>, <span class="s">&#39;DataBoxHeavy&#39;</span>)
+        Default       = @(<span class="s">&#39;DataBox&#39;</span>, <span class="s">&#39;DataBoxHeavy&#39;</span>)
+        DisplayName   = <span class="s">&#39;Supported SKUs for Azure Data Box Jobs&#39;</span>
+        Description   = <span class="s">&#39;The list of SKUs that support customer-managed key encryption key for Azure Data Box Jobs&#39;</span>
+        JsonName      = <span class="s">&#39;86efb160-8de7-451d-bc08-5d475b0aadae_supportedSKUs&#39;</span>
+    }
+    <span class="k">Parameter</span> P2e94d99a_8a36_4563_bc77_810d8893b671_enableDoubleEncryption @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Double encryption should be enabled on Azure Recovery Services vaults for Backup&#39;</span>
+        Description   = <span class="s">&#39;Check if double encryption is enabled on Azure Recovery Services vaults for Backup.  For more details refer to https://aka.ms/AB-InfraEncryption.&#39;</span>
+        JsonName      = <span class="s">&#39;2e94d99a-8a36-4563-bc77-810d8893b671_enableDoubleEncryption&#39;</span>
+    }
+    <span class="k">Parameter</span> D6588149_9f06_462c_a076_56aece45b5ba_checkInfrastructureEncryption @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Check if Infrastructure Encryption is enabled on AzureBackup vaults.&#39;</span>
+        Description   = <span class="s">&#39;Check if Infrastructure Encryption is enabled on Azure Backup Vaults. For more details refer to https://aka.ms/az-backup-vault-infra-encryption-at-rest-with-cmk.&#39;</span>
+        JsonName      = <span class="s">&#39;d6588149-9f06-462c-a076-56aece45b5ba_checkInfrastructureEncryption&#39;</span>
+    }
+    <span class="k">Parameter</span> P67121cc7_ff39_4ab8_b7e3_95b84dab487d_excludedKinds @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;CognitiveServices&#39;</span>, <span class="s">&#39;ContentSafety&#39;</span>, <span class="s">&#39;ImmersiveReader&#39;</span>, <span class="s">&#39;HealthInsights&#39;</span>, <span class="s">&#39;LUIS.Authoring&#39;</span>, <span class="s">&#39;LUIS&#39;</span>, <span class="s">&#39;QnAMaker&#39;</span>, <span class="s">&#39;QnAMaker.V2&#39;</span>, <span class="s">&#39;AIServices&#39;</span>, <span class="s">&#39;MetricsAdvisor&#39;</span>, <span class="s">&#39;SpeechTranslation&#39;</span>, <span class="s">&#39;Internal.AllInOne&#39;</span>, <span class="s">&#39;ConversationalLanguageUnderstanding&#39;</span>, <span class="s">&#39;knowledge&#39;</span>, <span class="s">&#39;TranscriptionIntelligence&#39;</span>, <span class="s">&#39;HealthDecisionSupport&#39;</span>)
+        DisplayName = <span class="s">&#39;Excluded Kinds in Azure AI Services&#39;</span>
+        Description = <span class="s">&#39;The list of excluded API kinds for customer-managed key, default is the list of API kinds that don&#39;&#39;t have data stored in Cognitive Services&#39;</span>
+        JsonName    = <span class="s">&#39;67121cc7-ff39-4ab8-b7e3-95b84dab487d_excludedKinds&#39;</span>
+    }
+
+    $customerManagedKeysOnSynapseWorkspace = @{
+        Id          = <span class="s">&#39;f7d52b2d-e161-4dfa-a82b-55e564167385&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnSynapseWorkspace&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnSynapseWorkspace
+
+    $customerManagedKeysOnStreamAnalytics = @{
+        Id          = <span class="s">&#39;87ba29ef-1ab3-4d82-b763-87fcd4f531f7&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnStreamAnalytics&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnStreamAnalytics
+
+    $customerManagedKeysOnCosmosDB = @{
+        Id          = <span class="s">&#39;1f905d99-2ab7-462c-a6b0-f709acca6c8f&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnCosmosDB&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnCosmosDB
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;86efb160-8de7-451d-bc08-5d475b0aadae&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;customerManagedKeysOnDataBox&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect        = (<span class="k">Param</span> Effect)
+            supportedSKUs = (<span class="k">Param</span> P86efb160_8de7_451d_bc08_5d475b0aadae_supportedSKUs)
+        })
+
+    $customerManagedKeysOnContainerRegistry = @{
+        Id          = <span class="s">&#39;5b9159ae-1701-4a6f-9a7a-aa9c8ddd0580&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnContainerRegistry&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnContainerRegistry
+
+    $customerManagedKeysOnContainerInstance = @{
+        Id          = <span class="s">&#39;0aa61e00-0a01-4a3c-9945-e93cffedf0e6&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnContainerInstance&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnContainerInstance
+
+    $customerManagedKeysOnLogSearchAlerts = @{
+        Id          = <span class="s">&#39;94c1f94d-33b0-4062-bd04-1cdc3e7eece2&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnLogSearchAlerts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnLogSearchAlerts
+
+    $customerManagedKeysOnRecoveryServicesVault = @{
+        Id          = <span class="s">&#39;2e94d99a-8a36-4563-bc77-810d8893b671&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnRecoveryServicesVault&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                 = (<span class="k">Param</span> Effect)
+            enableDoubleEncryption = (<span class="k">Param</span> P2e94d99a_8a36_4563_bc77_810d8893b671_enableDoubleEncryption)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnRecoveryServicesVault
+
+    $customerManagedKeysOnSavedQueriesInAzureMonitor = @{
+        Id          = <span class="s">&#39;fa298e57-9444-42ba-bf04-86e8470e32c7&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnSavedQueriesInAzureMonitor&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnSavedQueriesInAzureMonitor
+
+    $customerManagedKeysOnOSAndDataDisk = @{
+        Id          = <span class="s">&#39;702dd420-7fcc-42c5-afe8-4026edd20fe0&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnOSAndDataDisk&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnOSAndDataDisk
+
+    $customerManagedKeysOnAzureMonitorLogClusters = @{
+        Id          = <span class="s">&#39;1f68a601-6e6d-4e42-babf-3f643a047ea2&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAzureMonitorLogClusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureMonitorLogClusters
+
+    $customerManagedKeysOnAzureDataExplorer = @{
+        Id          = <span class="s">&#39;81e74cea-30fd-40d5-802f-d72103c2aaaa&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAzureDataExplorer&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureDataExplorer
+
+    $customerManagedKeysOnLogAnalyticsClustersDoubleEncryption = @{
+        Id          = <span class="s">&#39;ea0dfaed-95fb-448c-934e-d6e713ce393d&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnLogAnalyticsClustersDoubleEncryption&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnLogAnalyticsClustersDoubleEncryption
+
+    $customerManagedKeysOnAutomationAccount = @{
+        Id          = <span class="s">&#39;56a5ee18-2ae6-4810-86f7-18e39ce5629b&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAutomationAccount&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAutomationAccount
+
+    $customerManagedKeysOnMachineLearningWorkspace = @{
+        Id          = <span class="s">&#39;ba769a63-b8cc-4b2d-abf6-ac33c7204be8&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnMachineLearningWorkspace&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnMachineLearningWorkspace
+
+    $customerManagedKeysInAKSOnOSAndDataDisk = @{
+        Id          = <span class="s">&#39;7d7be79c-23ba-4033-84dd-45e2a5ccdd67&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysInAKSOnOSAndDataDisk&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysInAKSOnOSAndDataDisk
+
+    $customerManagedKeysOnIoTHub = @{
+        Id          = <span class="s">&#39;2d7e144b-159c-44fc-95c1-ac3dbf5e6e54&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnIoTHub&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnIoTHub
+
+    $customerManagedKeysOnIoTDPS = @{
+        Id          = <span class="s">&#39;47031206-ce96-41f8-861b-6a915f3de284&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnIoTDPS&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnIoTDPS
+
+    $customerManagedKeysOnHDInsight = @{
+        Id          = <span class="s">&#39;64d314f6-6062-4780-a861-c23e8951bee5&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnHDInsight&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnHDInsight
+
+    $customerManagedKeysOnAIServices = @{
+        Id          = <span class="s">&#39;67121cc7-ff39-4ab8-b7e3-95b84dab487d&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAIServices&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect        = (<span class="k">Param</span> Effect)
+            excludedKinds = (<span class="k">Param</span> P67121cc7_ff39_4ab8_b7e3_95b84dab487d_excludedKinds)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAIServices
+
+    $customerManagedKeysOnStorageTable = @{
+        Id          = <span class="s">&#39;7c322315-e26d-4174-a99e-f49d351b4688&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnStorageTable&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnStorageTable
+
+    $customerManagedKeysOnAzureBatch = @{
+        Id          = <span class="s">&#39;99e9ccd8-3db9-4592-b0d1-14b1715a4d8a&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAzureBatch&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureBatch
+
+    $customerManagedKeysOnStorageQueue = @{
+        Id          = <span class="s">&#39;f0e5abd0-2554-4736-b7c0-4ffef23475ef&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnStorageQueue&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnStorageQueue
+
+    $customerManagedKeysOnDataFactory = @{
+        Id          = <span class="s">&#39;4ec52d6d-beb7-40c4-9a9e-fe753254690e&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnDataFactory&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnDataFactory
+
+    $customerManagedKeysOnAppConfiguration = @{
+        Id          = <span class="s">&#39;967a4b4b-2da9-43c1-b7d0-f98d0d74d0b1&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAppConfiguration&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAppConfiguration
+
+    $customerManagedKeysOnPostgreSQLFlexibleServers = @{
+        Id          = <span class="s">&#39;12c74c95-0efd-48da-b8d9-2a7d68470c92&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnPostgreSQLFlexibleServers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnPostgreSQLFlexibleServers
+
+    $customerManagedKeysOnSQLServer = @{
+        Id          = <span class="s">&#39;0a370ff3-6cab-4e85-8995-295fd854c5b8&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnSQLServer&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnSQLServer
+
+    $customerManagedKeysOnSQLManagedInstance = @{
+        Id          = <span class="s">&#39;ac01ad65-10e5-46df-bdd9-6b0cad13e1d2&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnSQLManagedInstance&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnSQLManagedInstance
+
+    $customerManagedKeysOnStorageEncryptionScopes = @{
+        Id          = <span class="s">&#39;b5ec538c-daa0-4006-8596-35468b9148e8&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnStorageEncryptionScopes&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnStorageEncryptionScopes
+
+    $customerManagedKeysOnHPCCacheAccounts = @{
+        Id          = <span class="s">&#39;970f84d8-71b6-4091-9979-ace7e3fb6dbb&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnHPCCacheAccounts&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnHPCCacheAccounts
+
+    $customerManagedKeysOnAzureLoadTesting = @{
+        Id          = <span class="s">&#39;65c4f833-1f2e-426c-8780-f6d7593bed7a&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAzureLoadTesting&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureLoadTesting
+
+    $customerManagedKeysOnBotService = @{
+        Id          = <span class="s">&#39;51522a96-0869-4791-82f3-981000c2c67f&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnBotService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnBotService
+
+    $customerManagedKeysOnBackupVault = @{
+        Id          = <span class="s">&#39;d6588149-9f06-462c-a076-56aece45b5ba&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnBackupVault&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                        = (<span class="k">Param</span> Effect)
+            checkInfrastructureEncryption = (<span class="k">Param</span> D6588149_9f06_462c_a076_56aece45b5ba_checkInfrastructureEncryption)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnBackupVault
+
+    $customerManagedKeysOnRedisCacheEnterprise = @{
+        Id          = <span class="s">&#39;09aa11bb-87ec-409f-bf0b-49b7c1561a87&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnRedisCacheEnterprise&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnRedisCacheEnterprise
+
+    $customerManagedKeysOnDeviceUpdate = @{
+        Id          = <span class="s">&#39;43c323f6-0329-4f7c-a19a-6e5a5690d042&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnDeviceUpdate&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnDeviceUpdate
+
+    $customerManagedKeysOnLogicAppsISE = @{
+        Id          = <span class="s">&#39;1fafeaf6-7927-4059-a50a-8eb2a7a6f2b5&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnLogicAppsISE&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnLogicAppsISE
+
+    $customerManagedKeysOnAzureAISearch = @{
+        Id          = <span class="s">&#39;356da939-f20a-4bb9-86f8-5db445b0e354&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAzureAISearch&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_deny)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureAISearch
+
+    $customerManagedKeysOnEventHub = @{
+        Id          = <span class="s">&#39;a1ad735a-e96f-45d2-a7b2-9a4932cab7ec&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnEventHub&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnEventHub
+
+    $customerManagedKeysOnStorageAccount = @{
+        Id          = <span class="s">&#39;6fac406b-40ca-413b-bf8e-0bf964659c25&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnStorageAccount&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnStorageAccount
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;83cef61d-dbd1-4b20-a4fc-5fbc7da10833&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;customerManagedKeysOnMySQL&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+    }
+
+    $customerManagedKeysOnPostgreSQL = @{
+        Id          = <span class="s">&#39;18adea5e-f416-4d0f-8aa8-d24321e3e274&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnPostgreSQL&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_auditIfNotExists)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnPostgreSQL
+
+    $customerManagedKeysOnAPIforFHIR = @{
+        Id          = <span class="s">&#39;051cba44-2429-45b9-9649-46cec11c7119&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAPIforFHIR&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAPIforFHIR
+
+    $customerManagedKeysOnFHIRService = @{
+        Id          = <span class="s">&#39;c42dee8c-0202-4a12-bd8e-3e171cbf64dd&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnFHIRService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnFHIRService
+
+    $customerManagedKeysOnDICOMService = @{
+        Id          = <span class="s">&#39;14961b63-a1eb-4378-8725-7e84ca8db0e6&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnDICOMService&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnDICOMService
+
+    $customerManagedKeysOnHealthBot = @{
+        Id          = <span class="s">&#39;4d080fa5-a6d2-4f98-ba9c-f482d0d335c0&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnHealthBot&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnHealthBot
+
+    $customerManagedKeysOnFluidRelay = @{
+        Id          = <span class="s">&#39;46388f67-373c-4018-98d3-2b83172dd13a&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnFluidRelay&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnFluidRelay
+
+    $customerManagedKeysOnElasticSanVolumeGroup = @{
+        Id          = <span class="s">&#39;7698f4ed-80ce-4e13-b408-ee135fa400a5&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnElasticSanVolumeGroup&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnElasticSanVolumeGroup
+
+    $customerManagedKeysOnArcSQLManagedInstance = @{
+        Id          = <span class="s">&#39;413923f0-ff16-41ae-8583-90c5c5d9fa8f&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnArcSQLManagedInstance&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnArcSQLManagedInstance
+
+    $customerManagedKeysOnServiceBus = @{
+        Id          = <span class="s">&#39;9c376cb6-0545-4233-a22c-074540d4d935&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnServiceBus&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnServiceBus
+
+    $customerManagedKeysOnContainerAppsEnvironment = @{
+        Id          = <span class="s">&#39;0253f0dc-b6de-4795-97ae-1ee0b4ffe3a6&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnContainerAppsEnvironment&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnContainerAppsEnvironment
+
+    $customerManagedKeysOnDatabricksWorkspace = @{
+        Id          = <span class="s">&#39;e687207c-8d66-460e-a8a5-12f95256116c&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnDatabricksWorkspace&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnDatabricksWorkspace
+
+    $customerManagedKeysOnAzureManagedLustreFileSystems = @{
+        Id          = <span class="s">&#39;49af39b4-9394-4043-b153-f4a67201368b&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAzureManagedLustreFileSystems&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureManagedLustreFileSystems
+
+    $customerManagedKeysOnAzureNetAppFilesAccounts = @{
+        Id          = <span class="s">&#39;8855a114-45dd-4bb9-9953-4cc527764c90&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAzureNetAppFilesAccounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureNetAppFilesAccounts
+
+    $customerManagedKeysOnAzureRedHatOpenShiftClusters = @{
+        Id          = <span class="s">&#39;ea4d0edd-1555-4917-8d8f-042f98fa6a0e&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAzureRedHatOpenShiftClusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureRedHatOpenShiftClusters
+
+    $customerManagedKeysOnAzureManagedInstanceCassandraDataCenters = @{
+        Id          = <span class="s">&#39;e1d59f09-0884-4a5b-80cc-5ec5ed5cb984&#39;</span>
+        ReferenceId = <span class="s">&#39;customerManagedKeysOnAzureManagedInstanceCassandraDataCenters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @customerManagedKeysOnAzureManagedInstanceCassandraDataCenters
+}</code></pre></div>
+</div>
+<h2>Members (55)</h2><ul class="members">
+<li><a href="../../builtin/f7d52b2d-e161-4dfa-a82b-55e564167385/">Azure Synapse workspaces should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/87ba29ef-1ab3-4d82-b763-87fcd4f531f7/">Azure Stream Analytics jobs should use customer-managed keys to encrypt data</a></li>
+<li><a href="../../builtin/1f905d99-2ab7-462c-a6b0-f709acca6c8f/">Azure Cosmos DB accounts should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/86efb160-8de7-451d-bc08-5d475b0aadae/">Azure Data Box jobs should use a customer-managed key to encrypt the device unlock password</a></li>
+<li><a href="../../builtin/5b9159ae-1701-4a6f-9a7a-aa9c8ddd0580/">Container registries should be encrypted with a customer-managed key</a></li>
+<li><a href="../../builtin/0aa61e00-0a01-4a3c-9945-e93cffedf0e6/">Azure Container Instance container group should use customer-managed key for encryption</a></li>
+<li><a href="../../builtin/94c1f94d-33b0-4062-bd04-1cdc3e7eece2/">Azure Log Search Alerts over Log Analytics workspaces should use customer-managed keys</a></li>
+<li><a href="../../builtin/2e94d99a-8a36-4563-bc77-810d8893b671/">Azure Recovery Services vaults should use customer-managed keys for encrypting backup data</a></li>
+<li><a href="../../builtin/fa298e57-9444-42ba-bf04-86e8470e32c7/">Saved-queries in Azure Monitor should be saved in customer storage account for logs encryption</a></li>
+<li><a href="../../builtin/702dd420-7fcc-42c5-afe8-4026edd20fe0/">OS and data disks should be encrypted with a customer-managed key</a></li>
+<li><a href="../../builtin/1f68a601-6e6d-4e42-babf-3f643a047ea2/">Azure Monitor Logs clusters should be encrypted with customer-managed key</a></li>
+<li><a href="../../builtin/81e74cea-30fd-40d5-802f-d72103c2aaaa/">Azure Data Explorer encryption at rest should use a customer-managed key</a></li>
+<li><a href="../../builtin/ea0dfaed-95fb-448c-934e-d6e713ce393d/">Azure Monitor Logs clusters should be created with infrastructure-encryption enabled (double encryption)</a></li>
+<li><a href="../../builtin/56a5ee18-2ae6-4810-86f7-18e39ce5629b/">Azure Automation accounts should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/ba769a63-b8cc-4b2d-abf6-ac33c7204be8/">Azure Machine Learning workspaces should be encrypted with a customer-managed key</a></li>
+<li><a href="../../builtin/7d7be79c-23ba-4033-84dd-45e2a5ccdd67/">Both operating systems and data disks in Azure Kubernetes Service clusters should be encrypted by customer-managed keys</a></li>
+<li><a href="../../builtin/2d7e144b-159c-44fc-95c1-ac3dbf5e6e54/">[Preview]: Azure IoT Hub should use customer-managed key to encrypt data at rest</a></li>
+<li><a href="../../builtin/47031206-ce96-41f8-861b-6a915f3de284/">[Preview]: IoT Hub device provisioning service data should be encrypted using customer-managed keys (CMK)</a></li>
+<li><a href="../../builtin/64d314f6-6062-4780-a861-c23e8951bee5/">Azure HDInsight clusters should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/67121cc7-ff39-4ab8-b7e3-95b84dab487d/">Azure AI Services resources should encrypt data at rest with a customer-managed key (CMK)</a></li>
+<li><a href="../../builtin/7c322315-e26d-4174-a99e-f49d351b4688/">Table Storage should use customer-managed key for encryption</a></li>
+<li><a href="../../builtin/99e9ccd8-3db9-4592-b0d1-14b1715a4d8a/">Azure Batch account should use customer-managed keys to encrypt data</a></li>
+<li><a href="../../builtin/f0e5abd0-2554-4736-b7c0-4ffef23475ef/">Queue Storage should use customer-managed key for encryption</a></li>
+<li><a href="../../builtin/4ec52d6d-beb7-40c4-9a9e-fe753254690e/">Azure data factories should be encrypted with a customer-managed key</a></li>
+<li><a href="../../builtin/967a4b4b-2da9-43c1-b7d0-f98d0d74d0b1/">App Configuration should use a customer-managed key</a></li>
+<li><a href="../../builtin/12c74c95-0efd-48da-b8d9-2a7d68470c92/">PostgreSQL flexible servers should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/0a370ff3-6cab-4e85-8995-295fd854c5b8/">SQL servers should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/ac01ad65-10e5-46df-bdd9-6b0cad13e1d2/">SQL managed instances should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/b5ec538c-daa0-4006-8596-35468b9148e8/">Storage account encryption scopes should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/970f84d8-71b6-4091-9979-ace7e3fb6dbb/">HPC Cache accounts should use customer-managed key for encryption</a></li>
+<li><a href="../../builtin/65c4f833-1f2e-426c-8780-f6d7593bed7a/">Azure load testing resource should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/51522a96-0869-4791-82f3-981000c2c67f/">Bot Service should be encrypted with a customer-managed key</a></li>
+<li><a href="../../builtin/d6588149-9f06-462c-a076-56aece45b5ba/">Azure Backup Vaults should use customer-managed keys for encrypting backup data. Also an option to enforce Infra Encryption.</a></li>
+<li><a href="../../builtin/09aa11bb-87ec-409f-bf0b-49b7c1561a87/">Azure Cache for Redis Enterprise should use customer-managed keys for encrypting disk data</a></li>
+<li><a href="../../builtin/43c323f6-0329-4f7c-a19a-6e5a5690d042/">Azure Device Update accounts should use customer-managed key to encrypt data at rest</a></li>
+<li><a href="../../builtin/1fafeaf6-7927-4059-a50a-8eb2a7a6f2b5/">Logic Apps Integration Service Environment should be encrypted with customer-managed keys</a></li>
+<li><a href="../../builtin/356da939-f20a-4bb9-86f8-5db445b0e354/">Configure Azure AI Search services to enforce customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/a1ad735a-e96f-45d2-a7b2-9a4932cab7ec/">Event Hub namespaces should use a customer-managed key for encryption</a></li>
+<li><a href="../../builtin/6fac406b-40ca-413b-bf8e-0bf964659c25/">Storage accounts should use customer-managed key for encryption</a></li>
+<li><a href="../../builtin/83cef61d-dbd1-4b20-a4fc-5fbc7da10833/">MySQL servers should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/18adea5e-f416-4d0f-8aa8-d24321e3e274/">PostgreSQL servers should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/051cba44-2429-45b9-9649-46cec11c7119/">Azure API for FHIR should use a customer-managed key to encrypt data at rest</a></li>
+<li><a href="../../builtin/c42dee8c-0202-4a12-bd8e-3e171cbf64dd/">FHIR Service should use a customer-managed key to encrypt data at rest</a></li>
+<li><a href="../../builtin/14961b63-a1eb-4378-8725-7e84ca8db0e6/">DICOM Service should use a customer-managed key to encrypt data at rest</a></li>
+<li><a href="../../builtin/4d080fa5-a6d2-4f98-ba9c-f482d0d335c0/">Azure Health Bots should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/46388f67-373c-4018-98d3-2b83172dd13a/">Fluid Relay should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/7698f4ed-80ce-4e13-b408-ee135fa400a5/">ElasticSan Volume Group should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/413923f0-ff16-41ae-8583-90c5c5d9fa8f/">Customer managed key encryption must be used as part of CMK Encryption for Arc SQL managed instances.</a></li>
+<li><a href="../../builtin/9c376cb6-0545-4233-a22c-074540d4d935/">Service Bus Premium namespaces should use a customer-managed key for encryption in mission platforms</a></li>
+<li><a href="../../builtin/0253f0dc-b6de-4795-97ae-1ee0b4ffe3a6/">[Preview]: Container Apps environments should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/e687207c-8d66-460e-a8a5-12f95256116c/">[Preview]: Azure Databricks workspaces should use customer-managed keys for managed services</a></li>
+<li><a href="../../builtin/49af39b4-9394-4043-b153-f4a67201368b/">[Preview]: Azure Managed Lustre file systems should use customer-managed keys for encryption</a></li>
+<li><a href="../../builtin/8855a114-45dd-4bb9-9953-4cc527764c90/">[Preview]: Azure NetApp Files accounts should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/ea4d0edd-1555-4917-8d8f-042f98fa6a0e/">[Preview]: Azure Red Hat OpenShift clusters should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/e1d59f09-0884-4a5b-80cc-5ec5ed5cb984/">[Preview]: Azure Managed Instance for Apache Cassandra data centers should use customer-managed keys to encrypt disks and backup storage</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Sovereignty/EnforceCMK.json">built-in-policies/policySetDefinitions/Sovereignty/EnforceCMK.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

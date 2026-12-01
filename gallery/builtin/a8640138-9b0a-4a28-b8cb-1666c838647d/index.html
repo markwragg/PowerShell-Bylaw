@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Kubernetes cluster pod security baseline standards for Linux-based workloads · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative includes the policies for the Kubernetes cluster pod security baseline standards. This policy is generally available for Kubernetes Service (AKS), and preview for Azure Arc enabled Kubernetes. For instructions on using this policy, visit https://aka.ms/kubepolicydoc.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Kubernetes cluster pod security baseline standards for Linux-based workloads</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Initiative</span> <span class="badge">Version 1.4.0</span></p>
+<div class="description"><p>This initiative includes the policies for the Kubernetes cluster pod security baseline standards. This policy is generally available for Kubernetes Service (AKS), and preview for Azure Arc enabled Kubernetes. For instructions on using this policy, visit https://aka.ms/kubepolicydoc.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this initiative yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.allowedhostpaths.schema: Only the first has schema.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>PSPBaselineStandard.json &middot; 211 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kubernetes cluster pod security baseline standards for Linux-based workloads&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative includes the policies for the Kubernetes cluster pod security baseline standards. This policy is generally available for Kubernetes Service (AKS), and preview for Azure Arc enabled Kubernetes. For instructions on using this policy, visit https://aka.ms/kubepolicydoc.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.4.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.4.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;&#39;Audit&#39; allows a non-compliant resource to be created or updated, but flags it as non-compliant. &#39;Deny&#39; blocks the non-compliant resource creation or update. &#39;Disabled&#39; turns off the policy.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;excludedNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to exclude from policy evaluation.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;kube-system&quot;</span>,
+          <span class="s">&quot;gatekeeper-system&quot;</span>,
+          <span class="s">&quot;azure-arc&quot;</span>,
+          <span class="s">&quot;azure-extensions-usage-system&quot;</span>
+        ]
+      },
+      <span class="y">&quot;namespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace inclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to only include in policy evaluation. An empty list means the policy is applied to all resources in all namespaces.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedHostPaths&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed host paths&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The host paths allowed for pod hostPath volumes to use. Provide an empty paths list to block all host paths.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {
+          <span class="y">&quot;paths&quot;</span>: []
+        },
+        <span class="y">&quot;schema&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+          <span class="y">&quot;properties&quot;</span>: {
+            <span class="y">&quot;paths&quot;</span>: {
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+              <span class="y">&quot;items&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                <span class="y">&quot;properties&quot;</span>: {
+                  <span class="y">&quot;pathPrefix&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;readOnly&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;boolean&quot;</span>
+                  }
+                },
+                <span class="y">&quot;required&quot;</span>: [
+                  <span class="s">&quot;pathPrefix&quot;</span>,
+                  <span class="s">&quot;readOnly&quot;</span>
+                ],
+                <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+              }
+            }
+          },
+          <span class="y">&quot;required&quot;</span>: [
+            <span class="s">&quot;paths&quot;</span>
+          ],
+          <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/95edb821-ddaf-4404-9732-666045e056b4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;9.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;NoPrivilegedContainers&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/82985f06-dc18-4a48-bc1c-b9f4f0098cfe&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;BlockUsingHostNetwork&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowHostNetwork&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="l">false</span>
+          },
+          <span class="y">&quot;minPort&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="l">0</span>
+          },
+          <span class="y">&quot;maxPort&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="l">0</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;BlockUsingHostProcessIDAndIPC&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c26596ff-4d70-4e6a-9a30-c2506bd2f80c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ContainerCapabilities&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedCapabilities&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: [
+              <span class="s">&quot;CHOWN&quot;</span>,
+              <span class="s">&quot;DAC_OVERRIDE&quot;</span>,
+              <span class="s">&quot;FSETID&quot;</span>,
+              <span class="s">&quot;FOWNER&quot;</span>,
+              <span class="s">&quot;MKNOD&quot;</span>,
+              <span class="s">&quot;NET_RAW&quot;</span>,
+              <span class="s">&quot;SETGID&quot;</span>,
+              <span class="s">&quot;SETUID&quot;</span>,
+              <span class="s">&quot;SETFCAP&quot;</span>,
+              <span class="s">&quot;SETPCAP&quot;</span>,
+              <span class="s">&quot;NET_BIND_SERVICE&quot;</span>,
+              <span class="s">&quot;SYS_CHROOT&quot;</span>,
+              <span class="s">&quot;KILL&quot;</span>,
+              <span class="s">&quot;AUDIT_WRITE&quot;</span>
+            ]
+          },
+          <span class="y">&quot;requiredDropCapabilities&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: []
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/098fc59e-46c7-4d99-9b16-64990e543d75&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;NoHostPathVolume&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedHostPaths&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedHostPaths&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.4.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/a8640138-9b0a-4a28-b8cb-1666c838647d&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;a8640138-9b0a-4a28-b8cb-1666c838647d&quot;</span>
+}</code></pre></div>
+</div>
+<h2>Members (5)</h2><ul class="members">
+<li><a href="../../builtin/95edb821-ddaf-4404-9732-666045e056b4/">Kubernetes cluster should not allow privileged containers</a></li>
+<li><a href="../../builtin/82985f06-dc18-4a48-bc1c-b9f4f0098cfe/">[Preview]: Kubernetes cluster pods should only use approved host network and port list</a></li>
+<li><a href="../../builtin/47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8/">[Preview]: Kubernetes cluster containers should not share host namespaces</a></li>
+<li><a href="../../builtin/c26596ff-4d70-4e6a-9a30-c2506bd2f80c/">Kubernetes cluster containers should only use allowed capabilities</a></li>
+<li><a href="../../builtin/098fc59e-46c7-4d99-9b16-64990e543d75/">Kubernetes cluster pod hostPath volumes should only use allowed host paths</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Kubernetes/PSPBaselineStandard.json">built-in-policies/policySetDefinitions/Kubernetes/PSPBaselineStandard.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

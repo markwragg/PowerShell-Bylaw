@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Configure SSH security posture for Windows · Bylaw conversion gallery</title>
+<meta name="description" content="This policy configures SSH server security configuration on Windows Server 2019, 2022, and 2025 machines (Azure VMs and Arc-enabled machines). For more information including pre-requisites, settings in scope, defaults, and customization, see https://learn.microsoft.com/azure/osconfig/overviewsshpost">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Configure SSH security posture for Windows</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>This policy configures SSH server security configuration on Windows Server 2019, 2022, and 2025 machines (Azure VMs and Arc-enabled machines). For more information including pre-requisites, settings in scope, defaults, and customization, see https://learn.microsoft.com/azure/osconfig/overviewsshposture-control-windows.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3007: Metadata key &#39;guestConfiguration&#39; is longer than the 1024 characters Azure allows per metadata property.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>SecureShell_DINE.json &middot; 851 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Configure SSH security posture for Windows&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy configures SSH server security configuration on Windows Server 2019, 2022, and 2025 machines (Azure VMs and Arc-enabled machines). For more information including pre-requisites, settings in scope, defaults, and customization, see https://learn.microsoft.com/azure/osconfig/overviewsshposture-control-windows.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Guest Configuration&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;requiredProviders&quot;</span>: [
+        <span class="s">&quot;Microsoft.GuestConfiguration&quot;</span>
+      ],
+      <span class="y">&quot;guestConfiguration&quot;</span>: {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;SetSecureShell&quot;</span>,
+        <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.*&quot;</span>,
+        <span class="y">&quot;configurationParameter&quot;</span>: {
+          <span class="y">&quot;AllowGroups&quot;</span>: <span class="s">&quot;Ensure that the allowed groups for SSH are configured;Value&quot;</span>,
+          <span class="y">&quot;AllowUsers&quot;</span>: <span class="s">&quot;Ensure that the allowed users for SSH access are configured;Value&quot;</span>,
+          <span class="y">&quot;AuthenticationMethods&quot;</span>: <span class="s">&quot;Ensure that the authentication method for SSH is configured;Value&quot;</span>,
+          <span class="y">&quot;DenyGroups&quot;</span>: <span class="s">&quot;Ensure that the denied groups for SSH are configured;Value&quot;</span>,
+          <span class="y">&quot;DenyUsers&quot;</span>: <span class="s">&quot;Ensure that the denied users for SSH are configured;Value&quot;</span>,
+          <span class="y">&quot;SyslogFacility&quot;</span>: <span class="s">&quot;Ensure that the facility code used when logging messages for SSH is configured;Value&quot;</span>,
+          <span class="y">&quot;MaxAuthTries&quot;</span>: <span class="s">&quot;Ensure that the SSH MaxAuthTries is configured;Value&quot;</span>,
+          <span class="y">&quot;HostKey&quot;</span>: <span class="s">&quot;Ensure that the SSH HostKey is configured;Value&quot;</span>,
+          <span class="y">&quot;AuthorizedKeysFile&quot;</span>: <span class="s">&quot;Ensure that the authorized key file for SSH is configured;Value&quot;</span>,
+          <span class="y">&quot;GSSAPIAuthentication&quot;</span>: <span class="s">&quot;Ensure that GSSApiAuthentication for SSH is configured;Value&quot;</span>,
+          <span class="y">&quot;Banner&quot;</span>: <span class="s">&quot;Ensure that the SSH warning banner is configured;Value&quot;</span>,
+          <span class="y">&quot;Ciphers&quot;</span>: <span class="s">&quot;Ensure that appropriate ciphers are used for SSH;Value&quot;</span>,
+          <span class="y">&quot;MACs&quot;</span>: <span class="s">&quot;Ensure that only approved MAC algorithms are used;Value&quot;</span>,
+          <span class="y">&quot;ClientAliveCountMax&quot;</span>: <span class="s">&quot;Ensure that the SSH ClientAliveCountMax is configured;Value&quot;</span>,
+          <span class="y">&quot;Port&quot;</span>: <span class="s">&quot;Ensure that the SSH port is configured;Value&quot;</span>,
+          <span class="y">&quot;LoginGraceTime&quot;</span>: <span class="s">&quot;Ensure that the SSH LoginGraceTime is configured;Value&quot;</span>,
+          <span class="y">&quot;ClientAliveInterval&quot;</span>: <span class="s">&quot;Ensure that the SSH ClientAliveInterval is configured;Value&quot;</span>,
+          <span class="y">&quot;PermitEmptyPasswords&quot;</span>: <span class="s">&quot;Ensure that the SSH PermitEmptyPasswords is configured;Value&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Include Arc connected machines&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;By selecting this option, you agree to be charged monthly per Arc connected machine.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="s">&quot;true&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of this policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;AllowGroups&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed groups&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of user groups allowed to connect with SSH. Values are space-separated.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;administrators \&quot;openssh users\&quot;&quot;</span>
+      },
+      <span class="y">&quot;AllowUsers&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed users&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of users to be allowed to connect with SSH. Values are space-separated.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;AuthenticationMethods&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Authentication methods&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Authentication Method that can be used.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;any&quot;</span>,
+          <span class="s">&quot;password&quot;</span>,
+          <span class="s">&quot;publickey&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;any&quot;</span>
+      },
+      <span class="y">&quot;DenyGroups&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Denied groups&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of user groups to be denied to connect with SSH. Values are space-separated.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;DenyUsers&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Denied users&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of users to be denied to connect with SSH. Values are space-separated.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;SyslogFacility&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;System logging facility&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Gives the facility code that is used when logging messages.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DAEMON&quot;</span>,
+          <span class="s">&quot;USER&quot;</span>,
+          <span class="s">&quot;AUTH&quot;</span>,
+          <span class="s">&quot;LOCAL0&quot;</span>,
+          <span class="s">&quot;LOCAL1&quot;</span>,
+          <span class="s">&quot;LOCAL2&quot;</span>,
+          <span class="s">&quot;LOCAL3&quot;</span>,
+          <span class="s">&quot;LOCAL4&quot;</span>,
+          <span class="s">&quot;LOCAL5&quot;</span>,
+          <span class="s">&quot;LOCAL6&quot;</span>,
+          <span class="s">&quot;LOCAL7&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;LOCAL0&quot;</span>
+      },
+      <span class="y">&quot;MaxAuthTries&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Maximum authentication attempts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The maximum number of authentication attempts permitted per connection.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;6&quot;</span>
+      },
+      <span class="y">&quot;HostKey&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Host key&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies a file containing the private host key used by ssh&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;__PROGRAMDATA__/ssh/ssh_host_ecdsa_key&quot;</span>
+      },
+      <span class="y">&quot;AuthorizedKeysFile&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Authorized key file&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the file that contains the public keys used for user authentication.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;%programdata%/ssh/administrators_authorized_keys&quot;</span>
+      },
+      <span class="y">&quot;GSSAPIAuthentication&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;GSSAPI authentication&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether user authentication based on GSSAPI is allowed.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;Banner&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Banner&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The contents of the banner file that is sent to the remote user before authentication is allowed.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;#######################################################################\r\n\r\nAuthorized access only!\r\n\r\nIf you are not authorized to access or use this system, disconnect now!\r\n\r\n#######################################################################\r\n&quot;</span>
+      },
+      <span class="y">&quot;Ciphers&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed ciphers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of allowed ciphers. Values are comma-separated without space, e.g., aes128-ctr,aes192-ctr,aes256-ctr.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;aes128-ctr,aes192-ctr,aes256-ctr&quot;</span>
+      },
+      <span class="y">&quot;MACs&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MAC algorithms&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of available message authentication code (MAC) algorithms. Values are comma-separated without space, e.g., hmac-sha2-256,hmac-md5-96.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;hmac-sha2-256&quot;</span>
+      },
+      <span class="y">&quot;ClientAliveCountMax&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Number of client alive messages&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The number of client alive messages which may be sent without sshd receiving any messages back from the client.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;Port&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Port&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The SSH port.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;22&quot;</span>
+      },
+      <span class="y">&quot;LoginGraceTime&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Login grace time&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The time in seconds after which the server disconnects if the user has not successfully logged in.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;60&quot;</span>
+      },
+      <span class="y">&quot;ClientAliveInterval&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Client alive interval&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Timeout interval in seconds after which if no data has been received from the client, sshd will send a message to request a response.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;3600&quot;</span>
+      },
+      <span class="y">&quot;PermitEmptyPasswords&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Empty password permission&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Whether the server allows login to accounts with empty password strings.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: [
+              <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>,
+              <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets&quot;</span>,
+              <span class="s">&quot;Microsoft.HybridCompute/machines&quot;</span>,
+              <span class="s">&quot;Microsoft.ConnectedVMwarevSphere/virtualMachines&quot;</span>
+            ]
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>,
+                      <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;tags[&#39;aks-managed-orchestrator&#39;]&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;false&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;tags[&#39;aks-managed-poolName&#39;]&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;false&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                        <span class="y">&quot;in&quot;</span>: [
+                          <span class="s">&quot;esri&quot;</span>,
+                          <span class="s">&quot;incredibuild&quot;</span>,
+                          <span class="s">&quot;MicrosoftDynamicsAX&quot;</span>,
+                          <span class="s">&quot;MicrosoftSharepoint&quot;</span>,
+                          <span class="s">&quot;MicrosoftVisualStudio&quot;</span>,
+                          <span class="s">&quot;MicrosoftWindowsDesktop&quot;</span>,
+                          <span class="s">&quot;MicrosoftWindowsServerHPCPack&quot;</span>
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MicrosoftWindowsServer&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;anyOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2019*&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2022*&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2025*&quot;</span>
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;anyOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/osProfile.windowsConfiguration&quot;</span>,
+                                <span class="y">&quot;exists&quot;</span>: <span class="l">true</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&quot;</span>,
+                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;Windows*&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/VirtualMachineScaleSets/osProfile.windowsConfiguration&quot;</span>,
+                                <span class="y">&quot;exists&quot;</span>: <span class="l">true</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/virtualMachineProfile.storageProfile.osDisk.osType&quot;</span>,
+                                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;Windows*&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;anyOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                                <span class="y">&quot;exists&quot;</span>: <span class="l">false</span>
+                              },
+                              {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+                                    <span class="y">&quot;notLike&quot;</span>: <span class="s">&quot;SQL2008*&quot;</span>
+                                  },
+                                  {
+                                    <span class="y">&quot;anyOf&quot;</span>: [
+                                      {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2019*&quot;</span>
+                                      },
+                                      {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2022*&quot;</span>
+                                      },
+                                      {
+                                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageSKU&quot;</span>,
+                                        <span class="y">&quot;like&quot;</span>: <span class="s">&quot;2025*&quot;</span>
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/imageOffer&quot;</span>,
+                            <span class="y">&quot;like&quot;</span>: <span class="s">&quot;windows*&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osSku&quot;</span>,
+                            <span class="y">&quot;like&quot;</span>: <span class="s">&quot;Windows Server*&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ConnectedVMwarevSphere/virtualMachines&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ConnectedVMwarevSphere/virtualMachines/osProfile.osType&quot;</span>,
+                            <span class="y">&quot;like&quot;</span>: <span class="s">&quot;windows*&quot;</span>
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/088ab73d-1256-47ae-bea9-9de8e7131f31&quot;</span>
+          ],
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.GuestConfiguration/guestConfigurationAssignments&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;SetSecureShell$pid&#39;, uniqueString(policy().assignmentId, policy().definitionReferenceId))]&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.GuestConfiguration/guestConfigurationAssignments/complianceStatus&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Compliant&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.GuestConfiguration/guestConfigurationAssignments/parameterHash&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[base64(concat(&#39;Ensure that the allowed groups for SSH are configured;Value&#39;, &#39;=&#39;, parameters(&#39;AllowGroups&#39;), &#39;,&#39;, &#39;Ensure that the allowed users for SSH access are configured;Value&#39;, &#39;=&#39;, parameters(&#39;AllowUsers&#39;), &#39;,&#39;, &#39;Ensure that the authentication method for SSH is configured;Value&#39;, &#39;=&#39;, parameters(&#39;AuthenticationMethods&#39;), &#39;,&#39;, &#39;Ensure that the denied groups for SSH are configured;Value&#39;, &#39;=&#39;, parameters(&#39;DenyGroups&#39;), &#39;,&#39;, &#39;Ensure that the denied users for SSH are configured;Value&#39;, &#39;=&#39;, parameters(&#39;DenyUsers&#39;), &#39;,&#39;, &#39;Ensure that the facility code used when logging messages for SSH is configured;Value&#39;, &#39;=&#39;, parameters(&#39;SyslogFacility&#39;), &#39;,&#39;, &#39;Ensure that the SSH MaxAuthTries is configured;Value&#39;, &#39;=&#39;, parameters(&#39;MaxAuthTries&#39;), &#39;,&#39;, &#39;Ensure that the SSH HostKey is configured;Value&#39;, &#39;=&#39;, parameters(&#39;HostKey&#39;), &#39;,&#39;, &#39;Ensure that the authorized key file for SSH is configured;Value&#39;, &#39;=&#39;, parameters(&#39;AuthorizedKeysFile&#39;), &#39;,&#39;, &#39;Ensure that GSSApiAuthentication for SSH is configured;Value&#39;, &#39;=&#39;, parameters(&#39;GSSAPIAuthentication&#39;), &#39;,&#39;, &#39;Ensure that the SSH warning banner is configured;Value&#39;, &#39;=&#39;, parameters(&#39;Banner&#39;), &#39;,&#39;, &#39;Ensure that appropriate ciphers are used for SSH;Value&#39;, &#39;=&#39;, parameters(&#39;Ciphers&#39;), &#39;,&#39;, &#39;Ensure that only approved MAC algorithms are used;Value&#39;, &#39;=&#39;, parameters(&#39;MACs&#39;), &#39;,&#39;, &#39;Ensure that the SSH ClientAliveCountMax is configured;Value&#39;, &#39;=&#39;, parameters(&#39;ClientAliveCountMax&#39;), &#39;,&#39;, &#39;Ensure that the SSH port is configured;Value&#39;, &#39;=&#39;, parameters(&#39;Port&#39;), &#39;,&#39;, &#39;Ensure that the SSH LoginGraceTime is configured;Value&#39;, &#39;=&#39;, parameters(&#39;LoginGraceTime&#39;), &#39;,&#39;, &#39;Ensure that the SSH ClientAliveInterval is configured;Value&#39;, &#39;=&#39;, parameters(&#39;ClientAliveInterval&#39;), &#39;,&#39;, &#39;Ensure that the SSH PermitEmptyPasswords is configured;Value&#39;, &#39;=&#39;, parameters(&#39;PermitEmptyPasswords&#39;)))]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;type&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;type&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;assignmentName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(&#39;SetSecureShell$pid&#39;, uniqueString(policy().assignmentId, policy().definitionReferenceId))]&quot;</span>
+                },
+                <span class="y">&quot;AllowGroups&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AllowGroups&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;AllowUsers&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AllowUsers&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;AuthenticationMethods&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AuthenticationMethods&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;DenyGroups&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DenyGroups&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;DenyUsers&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DenyUsers&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;SyslogFacility&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SyslogFacility&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;MaxAuthTries&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MaxAuthTries&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;HostKey&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;HostKey&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;AuthorizedKeysFile&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AuthorizedKeysFile&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;GSSAPIAuthentication&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;GSSAPIAuthentication&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;Banner&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Banner&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;Ciphers&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Ciphers&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;MACs&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MACs&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;ClientAliveCountMax&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ClientAliveCountMax&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;Port&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Port&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;LoginGraceTime&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;LoginGraceTime&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;ClientAliveInterval&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ClientAliveInterval&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;PermitEmptyPasswords&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;PermitEmptyPasswords&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;type&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;assignmentName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;AllowGroups&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;AllowUsers&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;AuthenticationMethods&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;DenyGroups&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;DenyUsers&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;SyslogFacility&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;MaxAuthTries&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;HostKey&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;AuthorizedKeysFile&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;GSSAPIAuthentication&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;Banner&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;Ciphers&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;MACs&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;ClientAliveCountMax&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;Port&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;LoginGraceTime&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;ClientAliveInterval&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;PermitEmptyPasswords&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[equals(toLower(parameters(&#39;type&#39;)), toLower(&#39;Microsoft.Compute/virtualMachines&#39;))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2024-04-05&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/providers/guestConfigurationAssignments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/Microsoft.GuestConfiguration/&#39;, parameters(&#39;assignmentName&#39;))]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;guestConfiguration&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;SetSecureShell&quot;</span>,
+                        <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.*&quot;</span>,
+                        <span class="y">&quot;assignmentType&quot;</span>: <span class="s">&quot;ApplyAndAutoCorrect&quot;</span>,
+                        <span class="y">&quot;configurationParameter&quot;</span>: [
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the allowed groups for SSH are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AllowGroups&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the allowed users for SSH access are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AllowUsers&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the authentication method for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AuthenticationMethods&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the denied groups for SSH are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DenyGroups&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the denied users for SSH are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DenyUsers&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the facility code used when logging messages for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SyslogFacility&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH MaxAuthTries is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MaxAuthTries&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH HostKey is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;HostKey&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the authorized key file for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AuthorizedKeysFile&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that GSSApiAuthentication for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;GSSAPIAuthentication&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH warning banner is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Banner&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that appropriate ciphers are used for SSH;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Ciphers&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that only approved MAC algorithms are used;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MACs&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH ClientAliveCountMax is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ClientAliveCountMax&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH port is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Port&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH LoginGraceTime is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;LoginGraceTime&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH ClientAliveInterval is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ClientAliveInterval&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH PermitEmptyPasswords is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;PermitEmptyPasswords&#39;)]&quot;</span>
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[equals(toLower(parameters(&#39;type&#39;)), toLower(&#39;Microsoft.HybridCompute/machines&#39;))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2024-04-05&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/providers/guestConfigurationAssignments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/Microsoft.GuestConfiguration/&#39;, parameters(&#39;assignmentName&#39;))]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;guestConfiguration&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;SetSecureShell&quot;</span>,
+                        <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.*&quot;</span>,
+                        <span class="y">&quot;assignmentType&quot;</span>: <span class="s">&quot;ApplyAndAutoCorrect&quot;</span>,
+                        <span class="y">&quot;configurationParameter&quot;</span>: [
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the allowed groups for SSH are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AllowGroups&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the allowed users for SSH access are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AllowUsers&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the authentication method for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AuthenticationMethods&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the denied groups for SSH are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DenyGroups&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the denied users for SSH are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DenyUsers&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the facility code used when logging messages for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SyslogFacility&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH MaxAuthTries is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MaxAuthTries&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH HostKey is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;HostKey&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the authorized key file for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AuthorizedKeysFile&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that GSSApiAuthentication for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;GSSAPIAuthentication&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH warning banner is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Banner&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that appropriate ciphers are used for SSH;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Ciphers&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that only approved MAC algorithms are used;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MACs&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH ClientAliveCountMax is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ClientAliveCountMax&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH port is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Port&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH LoginGraceTime is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;LoginGraceTime&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH ClientAliveInterval is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ClientAliveInterval&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH PermitEmptyPasswords is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;PermitEmptyPasswords&#39;)]&quot;</span>
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[equals(toLower(parameters(&#39;type&#39;)), toLower(&#39;Microsoft.Compute/virtualMachineScaleSets&#39;))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2024-04-05&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/providers/guestConfigurationAssignments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/Microsoft.GuestConfiguration/&#39;, parameters(&#39;assignmentName&#39;))]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;guestConfiguration&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;SetSecureShell&quot;</span>,
+                        <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.*&quot;</span>,
+                        <span class="y">&quot;assignmentType&quot;</span>: <span class="s">&quot;ApplyAndAutoCorrect&quot;</span>,
+                        <span class="y">&quot;configurationParameter&quot;</span>: [
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the allowed groups for SSH are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AllowGroups&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the allowed users for SSH access are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AllowUsers&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the authentication method for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AuthenticationMethods&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the denied groups for SSH are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DenyGroups&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the denied users for SSH are configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DenyUsers&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the facility code used when logging messages for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SyslogFacility&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH MaxAuthTries is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MaxAuthTries&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH HostKey is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;HostKey&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the authorized key file for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AuthorizedKeysFile&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that GSSApiAuthentication for SSH is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;GSSAPIAuthentication&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH warning banner is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Banner&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that appropriate ciphers are used for SSH;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Ciphers&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that only approved MAC algorithms are used;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MACs&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH ClientAliveCountMax is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ClientAliveCountMax&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH port is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;Port&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH LoginGraceTime is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;LoginGraceTime&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH ClientAliveInterval is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ClientAliveInterval&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Ensure that the SSH PermitEmptyPasswords is configured;Value&quot;</span>,
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;PermitEmptyPasswords&#39;)]&quot;</span>
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/42830b63-79aa-4ea5-85dc-6baa719d7d7c&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;42830b63-79aa-4ea5-85dc-6baa719d7d7c&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/SecureShell_DINE.json">built-in-policies/policyDefinitions/Guest Configuration/SecureShell_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

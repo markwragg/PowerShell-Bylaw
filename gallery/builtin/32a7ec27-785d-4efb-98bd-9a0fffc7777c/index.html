@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Restrict Site Configuration Access Rules · Bylaw conversion gallery</title>
+<meta name="description" content="This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restrict Site Configuration Access Rules to Specified Sources.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
+<h1>Restrict Site Configuration Access Rules</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restrict Site Configuration Access Rules to Specified Sources.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AppConfigRestrictSiteAccessRules_Audit.json &middot; 131 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Restrict Site Configuration Access Rules&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restrict Site Configuration Access Rules to Specified Sources.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Mission&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;allowedServiceTags&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Service Tags&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of allowed Service Tags.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/ipSecurityRestrictions[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;not&quot;</span>: {
+                      <span class="y">&quot;anyOf&quot;</span>: [
+                        {
+                          <span class="y">&quot;allOf&quot;</span>: [
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Web/sites/config/ipSecurityRestrictions[*].tag&#39;)]&quot;</span>,
+                              <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ServiceTag&quot;</span>
+                            },
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Web/sites/config/ipSecurityRestrictions[*].ipAddress&#39;)]&quot;</span>,
+                              <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedServiceTags&#39;)]&quot;</span>
+                            }
+                          ]
+                        },
+                        {
+                          <span class="y">&quot;allOf&quot;</span>: [
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Web/sites/config/ipSecurityRestrictions[*].Action&#39;)]&quot;</span>,
+                              <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+                            },
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Web/sites/config/ipSecurityRestrictions[*].ipAddress&#39;)]&quot;</span>,
+                              <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Any&quot;</span>
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/scmIpSecurityRestrictions[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;not&quot;</span>: {
+                      <span class="y">&quot;anyOf&quot;</span>: [
+                        {
+                          <span class="y">&quot;allOf&quot;</span>: [
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Web/sites/config/scmIpSecurityRestrictions[*].tag&#39;)]&quot;</span>,
+                              <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ServiceTag&quot;</span>
+                            },
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Web/sites/config/scmIpSecurityRestrictions[*].ipAddress&#39;)]&quot;</span>,
+                              <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedServiceTags&#39;)]&quot;</span>
+                            }
+                          ]
+                        },
+                        {
+                          <span class="y">&quot;allOf&quot;</span>: [
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Web/sites/config/scmIpSecurityRestrictions[*].Action&#39;)]&quot;</span>,
+                              <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+                            },
+                            {
+                              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Web/sites/config/scmIpSecurityRestrictions[*].ipAddress&#39;)]&quot;</span>,
+                              <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Any&quot;</span>
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/32a7ec27-785d-4efb-98bd-9a0fffc7777c&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;32a7ec27-785d-4efb-98bd-9a0fffc7777c&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>32a7ec27-785d-4efb-98bd-9a0fffc7777c.bylaw.ps1 &middot; 56 lines</span></div><pre><code># Converted from AppConfigRestrictSiteAccessRules_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;32a7ec27-785d-4efb-98bd-9a0fffc7777c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Restrict Site Configuration Access Rules&#39;</span>
+        Description   = <span class="s">&#39;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. Restrict Site Configuration Access Rules to Specified Sources.&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedServiceTags @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed Service Tags&#39;</span>
+        Description = <span class="s">&#39;List of allowed Service Tags.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Web/sites/config&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;ipSecurityRestrictions is as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;ipSecurityRestrictions[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Web/sites/config/ipSecurityRestrictions[*].tag&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;ServiceTag&#39;</span>
+                    <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Web/sites/config/ipSecurityRestrictions[*].ipAddress&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedServiceTags)
+                }
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Web/sites/config/ipSecurityRestrictions[*].Action&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Deny&#39;</span>
+                    <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Web/sites/config/ipSecurityRestrictions[*].ipAddress&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Any&#39;</span>
+                }
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;scmIpSecurityRestrictions is as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;scmIpSecurityRestrictions[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Web/sites/config/scmIpSecurityRestrictions[*].tag&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;ServiceTag&#39;</span>
+                    <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Web/sites/config/scmIpSecurityRestrictions[*].ipAddress&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedServiceTags)
+                }
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Web/sites/config/scmIpSecurityRestrictions[*].Action&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Deny&#39;</span>
+                    <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Web/sites/config/scmIpSecurityRestrictions[*].ipAddress&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Any&#39;</span>
+                }
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Mission/AppConfigRestrictSiteAccessRules_Audit.json">built-in-policies/policyDefinitions/Mission/AppConfigRestrictSiteAccessRules_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

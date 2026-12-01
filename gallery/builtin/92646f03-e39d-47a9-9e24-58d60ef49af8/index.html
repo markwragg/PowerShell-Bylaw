@@ -1,0 +1,2017 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Motion Picture Association of America (MPAA) · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative includes audit and virtual machine extension deployment policies that address a subset of Motion Picture Association of America (MPAA) security and guidelines controls. Additional policies will be added in upcoming releases. For more information, visit https://aka.ms/mpaa-init.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/regulatory-compliance/">Regulatory Compliance</a> &rsaquo; Azure built-in policies</p>
+<h1>Motion Picture Association of America (MPAA)</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 4.7.0</span></p>
+<div class="description"><p>This initiative includes audit and virtual machine extension deployment policies that address a subset of Motion Picture Association of America (MPAA) security and guidelines controls. Additional policies will be added in upcoming releases. For more information, visit https://aka.ms/mpaa-init.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Media_audit.json &middot; 1137 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Motion Picture Association of America (MPAA)&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative includes audit and virtual machine extension deployment policies that address a subset of Motion Picture Association of America (MPAA) security and guidelines controls. Additional policies will be added in upcoming releases. For more information, visit https://aka.ms/mpaa-init.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;4.7.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Regulatory Compliance&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;4.7.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Include Arc connected servers for Guest Configuration policies&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Optionally choose to audit settings inside Arc connected servers using Guest Configuration policies. By selecting this option, you agree to be charged monthly per Arc connected machine.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;certificateThumbprints&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Certificate thumbprints that should exist under the Trusted Root&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A semicolon-separated list of certificate thumbprints that should exist under the Trusted Root certificate store (Cert:\\LocalMachine\\Root). e.g. THUMBPRINT1;THUMBPRINT2;THUMBPRINT3&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;applicationName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Application names to be installed on VMs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A semicolon-separated list of the names of the applications that should be installed. e.g. &#39;python; powershell&#39;&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;storagePrefix&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Storage Account Prefix for Regional Storage Account to deploy diagnostic settings for Network Security Groups&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This prefix will be combined with the network security group location to form the created storage account name.&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;rgName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource Group Name for Storage Account (must exist) to deploy diagnostic settings for Network Security Groups&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group that the storage account will be created in. This resource group must already exist.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;ExistingResourceGroups&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;diskEncryptionMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Virtual machines should encrypt temp disks, caches, and data flows between Compute and Storage resources&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring for VM disk encryption&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+      },
+      <span class="y">&quot;previewMonitorUnencryptedSQLDatabaseInAzureSecurityCenterEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Monitor unencrypted SQL database in Azure Security Center&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable monitoring of unencrypted SQL databases in Azure Security Center&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;metricName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Metric name on which alert rules should be configured in Batch accounts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The metric name that an alert rule must be enabled on&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;metricAlertsInBatchAccountPoolDeleteStartEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Metric alert rules should be configured on Batch accounts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable monitoring of metric alert rules on Batch account to enable the required metric&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+      },
+      <span class="y">&quot;disableUnrestrictedNetworkToStorageAccountMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Audit unrestricted network access to storage accounts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of network access to storage account&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;diagnosticsLogsInLogicAppsMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource logs in Logic Apps should be enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of resource logs in Logic Apps workflows&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;requiredRetentionDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Required retention (in days) of resource logs in Logic Apps workflows&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The required resource logs retention period in days&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;365&quot;</span>
+      },
+      <span class="y">&quot;vmssOsVulnerabilitiesMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Vulnerabilities in security configuration on your virtual machine scale sets should be remediated&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable monitoring of virtual machine scale sets OS vulnerabilities &quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+      },
+      <span class="y">&quot;systemSettingsUseCertificateRulesOnWindowsExecutablesForSoftwareRestrictionPolicies&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;System settings: Use Certificate Rules on Windows Executables for Software Restriction Policies&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether digital certificates are processed when software restriction policies are enabled and a user or process attempts to run software with an .exe file name extension. It enables or disables certificate rules (a type of software restriction policies rule). For certificate rules to take effect in software restriction policies, you must enable this policy setting.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;vulnerabilityAssessmentMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Vulnerabilities should be remediated by a Vulnerability Assessment solution&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the detection of VM vulnerabilities by a vulnerability assessment solution&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+      },
+      <span class="y">&quot;serverVulnerabilityAssessmentEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;A vulnerability assessment solution should be enabled on your virtual machines&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the detection of virtual machine vulnerabilities by Azure Security Center vulnerability assessment&quot;</span>
+        }
+      },
+      <span class="y">&quot;usersOrGroupsThatMayAccessThisComputerFromTheNetwork&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users or groups that may access this computer from the network&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which remote users on the network are permitted to connect to the computer. This does not include Remote Desktop Connection.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators, Authenticated Users&quot;</span>
+      },
+      <span class="y">&quot;usersOrGroupsThatMayLogOnLocally&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users or groups that may log on locally&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users or groups can interactively log on to the computer. Users who attempt to log on via Remote Desktop Connection or IIS also require this user right.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators&quot;</span>
+      },
+      <span class="y">&quot;usersOrGroupsThatMayLogOnThroughRemoteDesktopServices&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users or groups that may log on through Remote Desktop Services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users or groups are permitted to log on as a Terminal Services client, Remote Desktop, or for Remote Assistance.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators, Remote Desktop Users&quot;</span>
+      },
+      <span class="y">&quot;usersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users and groups that are denied access from the network&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users or groups are explicitly prohibited from connecting across the network.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Guests&quot;</span>
+      },
+      <span class="y">&quot;usersOrGroupsThatMayManageAuditingAndSecurityLog&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users or groups that may manage auditing and security log&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies users and groups permitted to change the auditing options for files and directories and clear the Security log.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators&quot;</span>
+      },
+      <span class="y">&quot;usersOrGroupsThatMayBackUpFilesAndDirectories&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users or groups that may back up files and directories&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies users and groups allowed to circumvent file and directory permissions to back up the system.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators, Backup Operators&quot;</span>
+      },
+      <span class="y">&quot;usersOrGroupsThatMayChangeTheSystemTime&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users or groups that may change the system time&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups are permitted to change the time and date on the internal clock of the computer.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators, LOCAL SERVICE&quot;</span>
+      },
+      <span class="y">&quot;usersOrGroupsThatMayChangeTheTimeZone&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users or groups that may change the time zone&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups are permitted to change the time zone of the computer.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators, LOCAL SERVICE&quot;</span>
+      },
+      <span class="y">&quot;usersOrGroupsThatMayCreateATokenObject&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users or groups that may create a token object&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups are permitted to create an access token, which may provide elevated rights to access sensitive data.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;No One&quot;</span>
+      },
+      <span class="y">&quot;usersAndGroupsThatAreDeniedLoggingOnAsABatchJob&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users and groups that are denied logging on as a batch job&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups are explicitly not permitted to log on to the computer as a batch job (i.e. scheduled task).&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Guests&quot;</span>
+      },
+      <span class="y">&quot;usersAndGroupsThatAreDeniedLoggingOnAsAService&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users and groups that are denied logging on as a service&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which service accounts are explicitly not permitted to register a process as a service.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Guests&quot;</span>
+      },
+      <span class="y">&quot;usersAndGroupsThatAreDeniedLocalLogon&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users and groups that are denied local logon&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups are explicitly not permitted to log on to the computer.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Guests&quot;</span>
+      },
+      <span class="y">&quot;usersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users and groups that are denied log on through Remote Desktop Services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups are explicitly not permitted to log on to the computer via Terminal Services/Remote Desktop Client.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Guests&quot;</span>
+      },
+      <span class="y">&quot;userAndGroupsThatMayForceShutdownFromARemoteSystem&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User and groups that may force shutdown from a remote system&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups are permitted to shut down the computer from a remote location on the network.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators&quot;</span>
+      },
+      <span class="y">&quot;usersAndGroupsThatMayRestoreFilesAndDirectories&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users and groups that may restore files and directories&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups are permitted to bypass file, directory, registry, and other persistent object permissions when restoring backed up files and directories.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators, Backup Operators&quot;</span>
+      },
+      <span class="y">&quot;usersAndGroupsThatMayShutDownTheSystem&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users and groups that may shut down the system&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups who are logged on locally to the computers in your environment are permitted to shut down the operating system with the Shut Down command.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators&quot;</span>
+      },
+      <span class="y">&quot;usersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Users or groups that may take ownership of files or other objects&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which users and groups are permitted to take ownership of files, folders, registry keys, processes, or threads. This user right bypasses any permissions that are in place to protect objects to give ownership to the specified user.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Administrators&quot;</span>
+      },
+      <span class="y">&quot;systemUpdatesMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;System updates should be installed on your machines&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable reporting of system updates&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+      },
+      <span class="y">&quot;sqlServerAuditingRetentionDaysMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;SQL servers should be configured with auditing retention days greater than 90 days&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of SQL servers with auditing retention period less than 90&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallDomainUseProfileSettings&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Domain): Use profile settings&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether Windows Firewall with Advanced Security uses the settings for the Domain profile to filter network traffic. If you select Off, Windows Firewall with Advanced Security will not use any of the firewall rules or connection security rules for this profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallDomainBehaviorForOutboundConnections&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Domain): Behavior for outbound connections&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the behavior for outbound connections for the Domain profile that do not match an outbound firewall rule. The default value of 0 means to allow connections, and a value of 1 means to block connections.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallDomainApplyLocalConnectionSecurityRules&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Domain): Apply local connection security rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether local administrators are allowed to create connection security rules that apply together with connection security rules configured by Group Policy for the Domain profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallDomainApplyLocalFirewallRules&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Domain): Apply local firewall rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether local administrators are allowed to create local firewall rules that apply together with firewall rules configured by Group Policy for the Domain profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallDomainDisplayNotifications&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Domain): Display notifications&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether Windows Firewall with Advanced Security displays notifications to the user when a program is blocked from receiving inbound connections, for the Domain profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPrivateUseProfileSettings&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Private): Use profile settings&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether Windows Firewall with Advanced Security uses the settings for the Private profile to filter network traffic. If you select Off, Windows Firewall with Advanced Security will not use any of the firewall rules or connection security rules for this profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPrivateBehaviorForOutboundConnections&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Private): Behavior for outbound connections&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the behavior for outbound connections for the Private profile that do not match an outbound firewall rule. The default value of 0 means to allow connections, and a value of 1 means to block connections.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPrivateApplyLocalConnectionSecurityRules&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Private): Apply local connection security rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether local administrators are allowed to create connection security rules that apply together with connection security rules configured by Group Policy for the Private profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPrivateApplyLocalFirewallRules&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Private): Apply local firewall rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether local administrators are allowed to create local firewall rules that apply together with firewall rules configured by Group Policy for the Private profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPrivateDisplayNotifications&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Private): Display notifications&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether Windows Firewall with Advanced Security displays notifications to the user when a program is blocked from receiving inbound connections, for the Private profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPublicUseProfileSettings&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Public): Use profile settings&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether Windows Firewall with Advanced Security uses the settings for the Public profile to filter network traffic. If you select Off, Windows Firewall with Advanced Security will not use any of the firewall rules or connection security rules for this profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPublicBehaviorForOutboundConnections&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Public): Behavior for outbound connections&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the behavior for outbound connections for the Public profile that do not match an outbound firewall rule. The default value of 0 means to allow connections, and a value of 1 means to block connections.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPublicApplyLocalConnectionSecurityRules&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Public): Apply local connection security rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether local administrators are allowed to create connection security rules that apply together with connection security rules configured by Group Policy for the Public profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPublicApplyLocalFirewallRules&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Public): Apply local firewall rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether local administrators are allowed to create local firewall rules that apply together with firewall rules configured by Group Policy for the Public profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPublicDisplayNotifications&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall (Public): Display notifications&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether Windows Firewall with Advanced Security displays notifications to the user when a program is blocked from receiving inbound connections, for the Public profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallDomainAllowUnicastResponse&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall: Domain: Allow unicast response&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether Windows Firewall with Advanced Security permits the local computer to receive unicast responses to its outgoing multicast or broadcast messages; for the Domain profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPrivateAllowUnicastResponse&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall: Private: Allow unicast response&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether Windows Firewall with Advanced Security permits the local computer to receive unicast responses to its outgoing multicast or broadcast messages; for the Private profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;windowsFirewallPublicAllowUnicastResponse&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Windows Firewall: Public: Allow unicast response&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether Windows Firewall with Advanced Security permits the local computer to receive unicast responses to its outgoing multicast or broadcast messages; for the Public profile.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;identityEnableMFAForWritePermissionsMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MFA should be enabled on accounts with write permissions in your subscription&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of MFA for accounts with write permissions in subscription&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+      },
+      <span class="y">&quot;namespaceAuthorizationRulesInServiceBusMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;All authorization rules except RootManageSharedAccessKey should be removed from Service Bus namespace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of Service Bus namespace authorization rules&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;kubernetesServiceRbacEnabledMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Role-Based Access Control (RBAC) should be used on Kubernetes Services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of Kubernetes Services without RBAC enabled&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;diagnosticsLogsInSearchServiceMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource logs in Search services should be enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of resource logs in Azure Search service&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;microsoftNetworkClientDigitallySignCommunicationsAlways&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Microsoft network client: Digitally sign communications (always)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether packet signing is required by the SMB client component.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;microsoftNetworkClientSendUnencryptedPasswordToThirdpartySMBServers&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Microsoft network client: Send unencrypted password to third-party SMB servers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether the SMB redirector will send plaintext passwords during authentication to third-party SMB servers that do not support password encryption. It is recommended that you disable this policy setting unless there is a strong business case to enable it.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;microsoftNetworkServerAmountOfIdleTimeRequiredBeforeSuspendingSession&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Microsoft network server: Amount of idle time required before suspending session&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies the amount of continuous idle time that must pass in an SMB session before the session is suspended because of inactivity. The format of the value is two integers separated by a comma, denoting an inclusive range.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1,15&quot;</span>
+      },
+      <span class="y">&quot;microsoftNetworkServerDigitallySignCommunicationsAlways&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Microsoft network server: Digitally sign communications (always)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether packet signing is required by the SMB server component.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;microsoftNetworkServerDisconnectClientsWhenLogonHoursExpire&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Microsoft network server: Disconnect clients when logon hours expire&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether to disconnect users who are connected to the local computer outside their user account&#39;s valid logon hours. This setting affects the Server Message Block (SMB) component. If you enable this policy setting you should also enable &#39;Network security: Force logoff when logon hours expire&#39;&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;disableIPForwardingMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;IP Forwarding on your virtual machine should be disabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of IP forwarding on virtual machines&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;threatDetectionTypesOnManagedInstanceMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Advanced Threat Protection types should be set to &#39;All&#39; in SQL Managed Instance advanced data security settings&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;It&#39;s recommended to enable all Advanced Threat Protection types on your SQL Managed Instance. Enabling all types protects against SQL injection, database vulnerabilities, and any other anomalous activities.&quot;</span>,
+          <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+      },
+      <span class="y">&quot;certificateStorePath&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Certificate store path containing the certificates to be checked for expiration&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The path to the certificate store containing the certificates to check the expiration dates of. Default value is &#39;Cert:&#39; which is the root certificate store path, so all certificates on the machine will be checked. Other example paths: &#39;Cert:\\LocalMachine&#39;, &#39;Cert:\\LocalMachine\\TrustedPublisher&#39;, &#39;Cert:\\CurrentUser&#39;&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Cert:&quot;</span>
+      },
+      <span class="y">&quot;expirationLimitInDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Expiration limit in days for certificates that are expiring under specified certificate store path&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;An integer indicating the number of days within which to check for certificates that are expiring. For example, if this value is 30, any certificate expiring within the next 30 days will cause this policy to be non-compliant.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;30&quot;</span>
+      },
+      <span class="y">&quot;certificateThumbprintsToInclude&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Certificate thumbprints to include while checking for expired certificates under specified certificate store path&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A semicolon-separated list of certificate thumbprints to check under the specified path. If a value is not specified, all certificates under the certificate store path will be checked. If a value is specified, no certificates other than those with the thumbprints specified will be checked. e.g. THUMBPRINT1;THUMBPRINT2;THUMBPRINT3&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;certificateThumbprintsToExclude&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Certificate thumbprints to exclude while checking for expired certificates under specified certificate store path&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A semicolon-separated list of certificate thumbprints to ignore while checking expired certificates. e.g. THUMBPRINT1;THUMBPRINT2;THUMBPRINT3&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;includeExpiredCertificates&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Include already expired certificates while checking for expired certificates under specified certificate store path&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Must be &#39;true&#39; or &#39;false&#39;. True indicates that any found certificates that have already expired will also make this policy non-compliant. False indicates that certificates that have expired will be be ignored under specified certificate store path.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;recoveryConsoleAllowFloppyCopyAndAccessToAllDrivesAndAllFolders&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Recovery console: Allow floppy copy and access to all drives and all folders&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether to make the Recovery Console SET command available, which allows setting of recovery console environment variables.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;accountsGuestAccountStatus&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Accounts: Guest account status&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies whether the local Guest account is disabled.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;networkAccessRemotelyAccessibleRegistryPaths&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Network access: Remotely accessible registry paths&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which registry paths will be accessible over the network, regardless of the users or groups listed in the access control list (ACL) of the `winreg` registry key.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;System\\CurrentControlSet\\Control\\ProductOptions|#|System\\CurrentControlSet\\Control\\Server Applications|#|Software\\Microsoft\\Windows NT\\CurrentVersion&quot;</span>
+      },
+      <span class="y">&quot;networkAccessRemotelyAccessibleRegistryPathsAndSubpaths&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Network access: Remotely accessible registry paths and sub-paths&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which registry paths and sub-paths will be accessible over the network, regardless of the users or groups listed in the access control list (ACL) of the `winreg` registry key.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;System\\CurrentControlSet\\Control\\Print\\Printers|#|System\\CurrentControlSet\\Services\\Eventlog|#|Software\\Microsoft\\OLAP Server|#|Software\\Microsoft\\Windows NT\\CurrentVersion\\Print|#|Software\\Microsoft\\Windows NT\\CurrentVersion\\Windows|#|System\\CurrentControlSet\\Control\\ContentIndex|#|System\\CurrentControlSet\\Control\\Terminal Server|#|System\\CurrentControlSet\\Control\\Terminal Server\\UserConfig|#|System\\CurrentControlSet\\Control\\Terminal Server\\DefaultUserConfiguration|#|Software\\Microsoft\\Windows NT\\CurrentVersion\\Perflib|#|System\\CurrentControlSet\\Services\\SysmonLog&quot;</span>
+      },
+      <span class="y">&quot;networkAccessSharesThatCanBeAccessedAnonymously&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Network access: Shares that can be accessed anonymously&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies which network shares can be accessed by anonymous users. The default configuration for this policy setting has little effect because all users have to be authenticated before they can access shared resources on the server.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;0&quot;</span>
+      },
+      <span class="y">&quot;externalAccountsWithOwnerPermissionsShouldBeRemovedFromYourSubscriptionEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;External accounts with owner permissions should be removed from your subscription&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of external acounts with owner permissions in subscription&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;sqlDbVulnerabilityAssesmentMonitoringEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;SQL databases should have vulnerability findings resolved&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the monitoring of Vulnerability Assessment scan results and recommendations for how to remediate database vulnerabilities.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;previewMonitorUnencryptedSQLDatabaseInAzureSecurityCenter&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/17k78e20-9358-41c9-923c-fb736d382a12&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;previewMonitorUnencryptedSQLDatabaseInAzureSecurityCenterEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;previewAuditWindowsVMsThatDoNotRestrictTheMinimumPasswordLengthTo14Characters&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a2d0e922-65d0-40c4-8f87-ea6da2d307a2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;deploydefaultMicrosoftIaaSAntimalwareextensionforWindowsServer&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2835b622-407b-4114-9198-6f7064cbe0dc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {}
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_AddSystemIdentityWhenNone&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3cf2ab00-13f1-4d0c-8971-2ac904541a7e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_AddSystemIdentityWhenUser&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/497dff13-db2a-4c0f-8603-28fa3b331ab6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_DeployExtensionWindows&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/385f5831-96d4-41db-9a3c-cd3af78aaae6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_DeployExtensionLinux&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/331e8ea8-378a-410f-a2e5-ae22f38bb0da&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disableUnrestrictedNetworkToStorageAccountMonitoring&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/34c877ad-507e-4c82-993e-3452a6e0ad3c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;disableUnrestrictedNetworkToStorageAccountMonitoringEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;diagnosticsLogsInLogicAppsMonitoring&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/34f95f76-5386-4de7-b824-0d8478470c9d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;diagnosticsLogsInLogicAppsMonitoringEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;requiredRetentionDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;RequiredRetentionDays&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;deployThreatDetectionOnSqlServers&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/36d49e87-48c4-4f2e-beed-ba4ed02b71f5&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {}
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureBaselineSecurityOptionsSystemsettings&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/12017595-5a75-4bb1-9d97-4c2c939ea3c3&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;systemSettingsUseCertificateRulesOnWindowsExecutablesForSoftwareRestrictionPolicies&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SystemSettingsUseCertificateRulesOnWindowsExecutablesForSoftwareRestrictionPolicies&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;serverVulnerabilityAssessment&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/501541f7-f7e7-4cd6-868c-4190fdad3ac9&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;serverVulnerabilityAssessmentEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureBaselineUserRightsAssignment&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e068b215-0026-4354-b347-8fb2766f73a2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersOrGroupsThatMayAccessThisComputerFromTheNetwork&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersOrGroupsThatMayAccessThisComputerFromTheNetwork&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersOrGroupsThatMayLogOnLocally&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersOrGroupsThatMayLogOnLocally&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersOrGroupsThatMayLogOnThroughRemoteDesktopServices&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersOrGroupsThatMayLogOnThroughRemoteDesktopServices&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersOrGroupsThatMayManageAuditingAndSecurityLog&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersOrGroupsThatMayManageAuditingAndSecurityLog&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersOrGroupsThatMayBackUpFilesAndDirectories&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersOrGroupsThatMayBackUpFilesAndDirectories&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersOrGroupsThatMayChangeTheSystemTime&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersOrGroupsThatMayChangeTheSystemTime&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersOrGroupsThatMayChangeTheTimeZone&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersOrGroupsThatMayChangeTheTimeZone&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersOrGroupsThatMayCreateATokenObject&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersOrGroupsThatMayCreateATokenObject&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersAndGroupsThatAreDeniedLoggingOnAsABatchJob&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersAndGroupsThatAreDeniedLoggingOnAsABatchJob&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersAndGroupsThatAreDeniedLoggingOnAsAService&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersAndGroupsThatAreDeniedLoggingOnAsAService&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersAndGroupsThatAreDeniedLocalLogon&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersAndGroupsThatAreDeniedLocalLogon&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAndGroupsThatMayForceShutdownFromARemoteSystem&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UserAndGroupsThatMayForceShutdownFromARemoteSystem&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersAndGroupsThatMayRestoreFilesAndDirectories&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersAndGroupsThatMayRestoreFilesAndDirectories&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersAndGroupsThatMayShutDownTheSystem&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersAndGroupsThatMayShutDownTheSystem&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;usersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;UsersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disableIPForwardingForNetworkInterfaces&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/88c0b9da-ce96-4b03-9635-f29a937e2900&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {}
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;sqlServerAuditingRetentionDaysMonitoring&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/89099bee-89e0-4b26-a5f4-165451757743&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlServerAuditingRetentionDaysMonitoringEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureBaselineWindowsFirewallProperties&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/35d9882c-993d-44e6-87d2-db66ce21b636&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallDomainUseProfileSettings&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallDomainUseProfileSettings&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallDomainBehaviorForOutboundConnections&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallDomainBehaviorForOutboundConnections&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallDomainApplyLocalConnectionSecurityRules&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallDomainApplyLocalConnectionSecurityRules&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallDomainApplyLocalFirewallRules&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallDomainApplyLocalFirewallRules&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallDomainDisplayNotifications&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallDomainDisplayNotifications&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPrivateUseProfileSettings&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPrivateUseProfileSettings&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPrivateBehaviorForOutboundConnections&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPrivateBehaviorForOutboundConnections&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPrivateApplyLocalConnectionSecurityRules&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPrivateApplyLocalConnectionSecurityRules&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPrivateApplyLocalFirewallRules&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPrivateApplyLocalFirewallRules&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPrivateDisplayNotifications&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPrivateDisplayNotifications&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPublicUseProfileSettings&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPublicUseProfileSettings&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPublicBehaviorForOutboundConnections&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPublicBehaviorForOutboundConnections&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPublicApplyLocalConnectionSecurityRules&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPublicApplyLocalConnectionSecurityRules&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPublicApplyLocalFirewallRules&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPublicApplyLocalFirewallRules&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPublicDisplayNotifications&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPublicDisplayNotifications&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallDomainAllowUnicastResponse&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallDomainAllowUnicastResponse&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPrivateAllowUnicastResponse&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPrivateAllowUnicastResponse&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;windowsFirewallPublicAllowUnicastResponse&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;WindowsFirewallPublicAllowUnicastResponse&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;namespaceAuthorizationRulesInServiceBusMonitoring&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a1817ec0-a368-432a-8057-8371e17ac6ee&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaceAuthorizationRulesInServiceBusMonitoringEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;kubernetesServiceRbacEnabledMonitoring&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ac4a19c2-fa67-49b4-8ae5-0b2e78c49457&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kubernetesServiceRbacEnabledMonitoringEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;diagnosticsLogsInSearchServiceMonitoring&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b4330a05-a843-4bc8-bf9a-cacce50c67f4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;diagnosticsLogsInSearchServiceMonitoringEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;requiredRetentionDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;RequiredRetentionDays&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureBaselineSecurityOptionsMicrosoftNetworkClient&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d6c69680-54f0-4349-af10-94dd05f4225e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;microsoftNetworkClientDigitallySignCommunicationsAlways&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MicrosoftNetworkClientDigitallySignCommunicationsAlways&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;microsoftNetworkClientSendUnencryptedPasswordToThirdpartySMBServers&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MicrosoftNetworkClientSendUnencryptedPasswordToThirdpartySMBServers&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;microsoftNetworkServerAmountOfIdleTimeRequiredBeforeSuspendingSession&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MicrosoftNetworkServerAmountOfIdleTimeRequiredBeforeSuspendingSession&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;microsoftNetworkServerDigitallySignCommunicationsAlways&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MicrosoftNetworkServerDigitallySignCommunicationsAlways&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;microsoftNetworkServerDisconnectClientsWhenLogonHoursExpire&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MicrosoftNetworkServerDisconnectClientsWhenLogonHoursExpire&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;disableIPForwardingMonitoring&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bd352bd5-2853-4985-bf0d-73806b4a5744&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;disableIPForwardingMonitoringEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CertificateExpiration&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1417908b-4bff-46ee-a2a6-4acc899320ab&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;certificateStorePath&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;CertificateStorePath&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;expirationLimitInDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ExpirationLimitInDays&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;certificateThumbprintsToInclude&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;CertificateThumbprintsToInclude&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;certificateThumbprintsToExclude&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;CertificateThumbprintsToExclude&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;includeExpiredCertificates&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeExpiredCertificates&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureBaselineSecurityOptionsRecoveryconsole&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f71be03e-e25b-4d0f-b8bc-9b3e309b66c0&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;recoveryConsoleAllowFloppyCopyAndAccessToAllDrivesAndAllFolders&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;RecoveryConsoleAllowFloppyCopyAndAccessToAllDrivesAndAllFolders&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureBaselineSecurityOptionsAccounts&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ee984370-154a-4ee8-9726-19d900e56fc0&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;accountsGuestAccountStatus&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;AccountsGuestAccountStatus&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;previewAuditLinuxVmAllowingRemoteConnectionsFromAccountsWithNoPasswords&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ea53dbee-c6c9-4f0e-9f9e-de0039b78023&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureBaselineSecurityOptionsNetworkAccess&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3ff60f98-7fa4-410a-9f7f-0b00f5afdbdd&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;networkAccessRemotelyAccessibleRegistryPaths&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;NetworkAccessRemotelyAccessibleRegistryPaths&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;networkAccessRemotelyAccessibleRegistryPathsAndSubpaths&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;NetworkAccessRemotelyAccessibleRegistryPathsAndSubpaths&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;networkAccessSharesThatCanBeAccessedAnonymously&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;NetworkAccessSharesThatCanBeAccessedAnonymously&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;externalAccountsWithOwnerPermissionsShouldBeRemovedFromYourSubscription&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/339353f6-2387-4a45-abe4-7f529d121046&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;externalAccountsWithOwnerPermissionsShouldBeRemovedFromYourSubscriptionEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;sqlDbVulnerabilityAssesmentMonitoring&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/feedbf84-6b99-488c-acc2-71c829aa5ffc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlDbVulnerabilityAssesmentMonitoringEffect&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;4.7.0&quot;</span>,
+      <span class="s">&quot;4.6.1&quot;</span>,
+      <span class="s">&quot;4.6.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;4.5.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;4.4.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;4.3.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;4.2.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;4.1.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/92646f03-e39d-47a9-9e24-58d60ef49af8&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;92646f03-e39d-47a9-9e24-58d60ef49af8&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>92646f03-e39d-47a9-9e24-58d60ef49af8.bylaw.ps1 &middot; 807 lines</span></div><pre><code># Converted from Media_audit.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;92646f03-e39d-47a9-9e24-58d60ef49af8&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Motion Picture Association of America (MPAA)&#39;</span>
+        Description   = <span class="s">&#39;This initiative includes audit and virtual machine extension deployment policies that address a subset of Motion Picture Association of America (MPAA) security and guidelines controls. Additional policies will be added in upcoming releases. For more information, visit https://aka.ms/mpaa-init.&#39;</span>
+        Version       = <span class="s">&#39;4.7.0&#39;</span>
+        Category      = <span class="s">&#39;Regulatory Compliance&#39;</span>
+        PolicyVersion = <span class="s">&#39;4.7.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers for Guest Configuration policies&#39;</span>
+        Description   = <span class="s">&#39;Optionally choose to audit settings inside Arc connected servers using Guest Configuration policies. By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
+    }
+    <span class="k">Parameter</span> CertificateThumbprints @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Certificate thumbprints that should exist under the Trusted Root&#39;</span>
+        Description = <span class="s">&#39;A semicolon-separated list of certificate thumbprints that should exist under the Trusted Root certificate store (Cert:\LocalMachine\Root). e.g. THUMBPRINT1;THUMBPRINT2;THUMBPRINT3&#39;</span>
+        Metadata    = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> ApplicationName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Application names to be installed on VMs&#39;</span>
+        Description = <span class="s">&#39;A semicolon-separated list of the names of the applications that should be installed. e.g. &#39;&#39;python; powershell&#39;&#39;&#39;</span>
+        Metadata    = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> StoragePrefix @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Storage Account Prefix for Regional Storage Account to deploy diagnostic settings for Network Security Groups&#39;</span>
+        Description = <span class="s">&#39;This prefix will be combined with the network security group location to form the created storage account name.&#39;</span>
+        Metadata    = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> RgName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Resource Group Name for Storage Account (must exist) to deploy diagnostic settings for Network Security Groups&#39;</span>
+        Description = <span class="s">&#39;The resource group that the storage account will be created in. This resource group must already exist.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;ExistingResourceGroups&#39;</span>; deprecated = $true }
+    }
+    <span class="k">Parameter</span> DiskEncryptionMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Virtual machines should encrypt temp disks, caches, and data flows between Compute and Storage resources&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring for VM disk encryption&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> PreviewMonitorUnencryptedSQLDatabaseInAzureSecurityCenterEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Monitor unencrypted SQL database in Azure Security Center&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable monitoring of unencrypted SQL databases in Azure Security Center&#39;</span>
+    }
+    <span class="k">Parameter</span> MetricName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Metric name on which alert rules should be configured in Batch accounts&#39;</span>
+        Description = <span class="s">&#39;The metric name that an alert rule must be enabled on&#39;</span>
+        Metadata    = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> MetricAlertsInBatchAccountPoolDeleteStartEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Metric alert rules should be configured on Batch accounts&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable monitoring of metric alert rules on Batch account to enable the required metric&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> DisableUnrestrictedNetworkToStorageAccountMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Audit unrestricted network access to storage accounts&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of network access to storage account&#39;</span>
+    }
+    <span class="k">Parameter</span> DiagnosticsLogsInLogicAppsMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Resource logs in Logic Apps should be enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of resource logs in Logic Apps workflows&#39;</span>
+    }
+    <span class="k">Parameter</span> RequiredRetentionDays @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;365&#39;</span>
+        DisplayName = <span class="s">&#39;Required retention (in days) of resource logs in Logic Apps workflows&#39;</span>
+        Description = <span class="s">&#39;The required resource logs retention period in days&#39;</span>
+    }
+    <span class="k">Parameter</span> VmssOsVulnerabilitiesMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Vulnerabilities in security configuration on your virtual machine scale sets should be remediated&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable monitoring of virtual machine scale sets OS vulnerabilities &#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> SystemSettingsUseCertificateRulesOnWindowsExecutablesForSoftwareRestrictionPolicies @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;System settings: Use Certificate Rules on Windows Executables for Software Restriction Policies&#39;</span>
+        Description = <span class="s">&#39;Specifies whether digital certificates are processed when software restriction policies are enabled and a user or process attempts to run software with an .exe file name extension. It enables or disables certificate rules (a type of software restriction policies rule). For certificate rules to take effect in software restriction policies, you must enable this policy setting.&#39;</span>
+    }
+    <span class="k">Parameter</span> VulnerabilityAssessmentMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Vulnerabilities should be remediated by a Vulnerability Assessment solution&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the detection of VM vulnerabilities by a vulnerability assessment solution&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> ServerVulnerabilityAssessmentEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;A vulnerability assessment solution should be enabled on your virtual machines&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the detection of virtual machine vulnerabilities by Azure Security Center vulnerability assessment&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayAccessThisComputerFromTheNetwork @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, Authenticated Users&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may access this computer from the network&#39;</span>
+        Description = <span class="s">&#39;Specifies which remote users on the network are permitted to connect to the computer. This does not include Remote Desktop Connection.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayLogOnLocally @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may log on locally&#39;</span>
+        Description = <span class="s">&#39;Specifies which users or groups can interactively log on to the computer. Users who attempt to log on via Remote Desktop Connection or IIS also require this user right.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayLogOnThroughRemoteDesktopServices @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, Remote Desktop Users&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may log on through Remote Desktop Services&#39;</span>
+        Description = <span class="s">&#39;Specifies which users or groups are permitted to log on as a Terminal Services client, Remote Desktop, or for Remote Assistance.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied access from the network&#39;</span>
+        Description = <span class="s">&#39;Specifies which users or groups are explicitly prohibited from connecting across the network.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayManageAuditingAndSecurityLog @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may manage auditing and security log&#39;</span>
+        Description = <span class="s">&#39;Specifies users and groups permitted to change the auditing options for files and directories and clear the Security log.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayBackUpFilesAndDirectories @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, Backup Operators&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may back up files and directories&#39;</span>
+        Description = <span class="s">&#39;Specifies users and groups allowed to circumvent file and directory permissions to back up the system.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayChangeTheSystemTime @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, LOCAL SERVICE&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may change the system time&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to change the time and date on the internal clock of the computer.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayChangeTheTimeZone @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, LOCAL SERVICE&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may change the time zone&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to change the time zone of the computer.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayCreateATokenObject @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;No One&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may create a token object&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to create an access token, which may provide elevated rights to access sensitive data.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedLoggingOnAsABatchJob @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied logging on as a batch job&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are explicitly not permitted to log on to the computer as a batch job (i.e. scheduled task).&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedLoggingOnAsAService @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied logging on as a service&#39;</span>
+        Description = <span class="s">&#39;Specifies which service accounts are explicitly not permitted to register a process as a service.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedLocalLogon @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied local logon&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are explicitly not permitted to log on to the computer.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied log on through Remote Desktop Services&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are explicitly not permitted to log on to the computer via Terminal Services/Remote Desktop Client.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAndGroupsThatMayForceShutdownFromARemoteSystem @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;User and groups that may force shutdown from a remote system&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to shut down the computer from a remote location on the network.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatMayRestoreFilesAndDirectories @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, Backup Operators&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that may restore files and directories&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to bypass file, directory, registry, and other persistent object permissions when restoring backed up files and directories.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatMayShutDownTheSystem @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that may shut down the system&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups who are logged on locally to the computers in your environment are permitted to shut down the operating system with the Shut Down command.&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may take ownership of files or other objects&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to take ownership of files, folders, registry keys, processes, or threads. This user right bypasses any permissions that are in place to protect objects to give ownership to the specified user.&#39;</span>
+    }
+    <span class="k">Parameter</span> SystemUpdatesMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;System updates should be installed on your machines&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable reporting of system updates&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> SqlServerAuditingRetentionDaysMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;SQL servers should be configured with auditing retention days greater than 90 days&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of SQL servers with auditing retention period less than 90&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallDomainUseProfileSettings @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Domain): Use profile settings&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Firewall with Advanced Security uses the settings for the Domain profile to filter network traffic. If you select Off, Windows Firewall with Advanced Security will not use any of the firewall rules or connection security rules for this profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallDomainBehaviorForOutboundConnections @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Domain): Behavior for outbound connections&#39;</span>
+        Description = <span class="s">&#39;Specifies the behavior for outbound connections for the Domain profile that do not match an outbound firewall rule. The default value of 0 means to allow connections, and a value of 1 means to block connections.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallDomainApplyLocalConnectionSecurityRules @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Domain): Apply local connection security rules&#39;</span>
+        Description = <span class="s">&#39;Specifies whether local administrators are allowed to create connection security rules that apply together with connection security rules configured by Group Policy for the Domain profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallDomainApplyLocalFirewallRules @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Domain): Apply local firewall rules&#39;</span>
+        Description = <span class="s">&#39;Specifies whether local administrators are allowed to create local firewall rules that apply together with firewall rules configured by Group Policy for the Domain profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallDomainDisplayNotifications @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Domain): Display notifications&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Firewall with Advanced Security displays notifications to the user when a program is blocked from receiving inbound connections, for the Domain profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPrivateUseProfileSettings @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Private): Use profile settings&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Firewall with Advanced Security uses the settings for the Private profile to filter network traffic. If you select Off, Windows Firewall with Advanced Security will not use any of the firewall rules or connection security rules for this profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPrivateBehaviorForOutboundConnections @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Private): Behavior for outbound connections&#39;</span>
+        Description = <span class="s">&#39;Specifies the behavior for outbound connections for the Private profile that do not match an outbound firewall rule. The default value of 0 means to allow connections, and a value of 1 means to block connections.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPrivateApplyLocalConnectionSecurityRules @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Private): Apply local connection security rules&#39;</span>
+        Description = <span class="s">&#39;Specifies whether local administrators are allowed to create connection security rules that apply together with connection security rules configured by Group Policy for the Private profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPrivateApplyLocalFirewallRules @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Private): Apply local firewall rules&#39;</span>
+        Description = <span class="s">&#39;Specifies whether local administrators are allowed to create local firewall rules that apply together with firewall rules configured by Group Policy for the Private profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPrivateDisplayNotifications @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Private): Display notifications&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Firewall with Advanced Security displays notifications to the user when a program is blocked from receiving inbound connections, for the Private profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPublicUseProfileSettings @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Public): Use profile settings&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Firewall with Advanced Security uses the settings for the Public profile to filter network traffic. If you select Off, Windows Firewall with Advanced Security will not use any of the firewall rules or connection security rules for this profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPublicBehaviorForOutboundConnections @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Public): Behavior for outbound connections&#39;</span>
+        Description = <span class="s">&#39;Specifies the behavior for outbound connections for the Public profile that do not match an outbound firewall rule. The default value of 0 means to allow connections, and a value of 1 means to block connections.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPublicApplyLocalConnectionSecurityRules @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Public): Apply local connection security rules&#39;</span>
+        Description = <span class="s">&#39;Specifies whether local administrators are allowed to create connection security rules that apply together with connection security rules configured by Group Policy for the Public profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPublicApplyLocalFirewallRules @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Public): Apply local firewall rules&#39;</span>
+        Description = <span class="s">&#39;Specifies whether local administrators are allowed to create local firewall rules that apply together with firewall rules configured by Group Policy for the Public profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPublicDisplayNotifications @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall (Public): Display notifications&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Firewall with Advanced Security displays notifications to the user when a program is blocked from receiving inbound connections, for the Public profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallDomainAllowUnicastResponse @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall: Domain: Allow unicast response&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Firewall with Advanced Security permits the local computer to receive unicast responses to its outgoing multicast or broadcast messages; for the Domain profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPrivateAllowUnicastResponse @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall: Private: Allow unicast response&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Firewall with Advanced Security permits the local computer to receive unicast responses to its outgoing multicast or broadcast messages; for the Private profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> WindowsFirewallPublicAllowUnicastResponse @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Windows Firewall: Public: Allow unicast response&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Firewall with Advanced Security permits the local computer to receive unicast responses to its outgoing multicast or broadcast messages; for the Public profile.&#39;</span>
+    }
+    <span class="k">Parameter</span> IdentityEnableMFAForWritePermissionsMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;MFA should be enabled on accounts with write permissions in your subscription&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of MFA for accounts with write permissions in subscription&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> NamespaceAuthorizationRulesInServiceBusMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;All authorization rules except RootManageSharedAccessKey should be removed from Service Bus namespace&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of Service Bus namespace authorization rules&#39;</span>
+    }
+    <span class="k">Parameter</span> KubernetesServiceRbacEnabledMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Role-Based Access Control (RBAC) should be used on Kubernetes Services&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of Kubernetes Services without RBAC enabled&#39;</span>
+    }
+    <span class="k">Parameter</span> DiagnosticsLogsInSearchServiceMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Resource logs in Search services should be enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of resource logs in Azure Search service&#39;</span>
+    }
+    <span class="k">Parameter</span> MicrosoftNetworkClientDigitallySignCommunicationsAlways @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Microsoft network client: Digitally sign communications (always)&#39;</span>
+        Description = <span class="s">&#39;Specifies whether packet signing is required by the SMB client component.&#39;</span>
+    }
+    <span class="k">Parameter</span> MicrosoftNetworkClientSendUnencryptedPasswordToThirdpartySMBServers @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Microsoft network client: Send unencrypted password to third-party SMB servers&#39;</span>
+        Description = <span class="s">&#39;Specifies whether the SMB redirector will send plaintext passwords during authentication to third-party SMB servers that do not support password encryption. It is recommended that you disable this policy setting unless there is a strong business case to enable it.&#39;</span>
+    }
+    <span class="k">Parameter</span> MicrosoftNetworkServerAmountOfIdleTimeRequiredBeforeSuspendingSession @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1,15&#39;</span>
+        DisplayName = <span class="s">&#39;Microsoft network server: Amount of idle time required before suspending session&#39;</span>
+        Description = <span class="s">&#39;Specifies the amount of continuous idle time that must pass in an SMB session before the session is suspended because of inactivity. The format of the value is two integers separated by a comma, denoting an inclusive range.&#39;</span>
+    }
+    <span class="k">Parameter</span> MicrosoftNetworkServerDigitallySignCommunicationsAlways @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Microsoft network server: Digitally sign communications (always)&#39;</span>
+        Description = <span class="s">&#39;Specifies whether packet signing is required by the SMB server component.&#39;</span>
+    }
+    <span class="k">Parameter</span> MicrosoftNetworkServerDisconnectClientsWhenLogonHoursExpire @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Microsoft network server: Disconnect clients when logon hours expire&#39;</span>
+        Description = <span class="s">&#39;Specifies whether to disconnect users who are connected to the local computer outside their user account&#39;&#39;s valid logon hours. This setting affects the Server Message Block (SMB) component. If you enable this policy setting you should also enable &#39;&#39;Network security: Force logoff when logon hours expire&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> DisableIPForwardingMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;IP Forwarding on your virtual machine should be disabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of IP forwarding on virtual machines&#39;</span>
+    }
+    <span class="k">Parameter</span> ThreatDetectionTypesOnManagedInstanceMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Advanced Threat Protection types should be set to &#39;&#39;All&#39;&#39; in SQL Managed Instance advanced data security settings&#39;</span>
+        Description   = <span class="s">&#39;It&#39;&#39;s recommended to enable all Advanced Threat Protection types on your SQL Managed Instance. Enabling all types protects against SQL injection, database vulnerabilities, and any other anomalous activities.&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> CertificateStorePath @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Cert:&#39;</span>
+        DisplayName = <span class="s">&#39;Certificate store path containing the certificates to be checked for expiration&#39;</span>
+        Description = <span class="s">&#39;The path to the certificate store containing the certificates to check the expiration dates of. Default value is &#39;&#39;Cert:&#39;&#39; which is the root certificate store path, so all certificates on the machine will be checked. Other example paths: &#39;&#39;Cert:\LocalMachine&#39;&#39;, &#39;&#39;Cert:\LocalMachine\TrustedPublisher&#39;&#39;, &#39;&#39;Cert:\CurrentUser&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> ExpirationLimitInDays @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;30&#39;</span>
+        DisplayName = <span class="s">&#39;Expiration limit in days for certificates that are expiring under specified certificate store path&#39;</span>
+        Description = <span class="s">&#39;An integer indicating the number of days within which to check for certificates that are expiring. For example, if this value is 30, any certificate expiring within the next 30 days will cause this policy to be non-compliant.&#39;</span>
+    }
+    <span class="k">Parameter</span> CertificateThumbprintsToInclude @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Certificate thumbprints to include while checking for expired certificates under specified certificate store path&#39;</span>
+        Description = <span class="s">&#39;A semicolon-separated list of certificate thumbprints to check under the specified path. If a value is not specified, all certificates under the certificate store path will be checked. If a value is specified, no certificates other than those with the thumbprints specified will be checked. e.g. THUMBPRINT1;THUMBPRINT2;THUMBPRINT3&#39;</span>
+    }
+    <span class="k">Parameter</span> CertificateThumbprintsToExclude @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Certificate thumbprints to exclude while checking for expired certificates under specified certificate store path&#39;</span>
+        Description = <span class="s">&#39;A semicolon-separated list of certificate thumbprints to ignore while checking expired certificates. e.g. THUMBPRINT1;THUMBPRINT2;THUMBPRINT3&#39;</span>
+    }
+    <span class="k">Parameter</span> IncludeExpiredCertificates @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include already expired certificates while checking for expired certificates under specified certificate store path&#39;</span>
+        Description   = <span class="s">&#39;Must be &#39;&#39;true&#39;&#39; or &#39;&#39;false&#39;&#39;. True indicates that any found certificates that have already expired will also make this policy non-compliant. False indicates that certificates that have expired will be be ignored under specified certificate store path.&#39;</span>
+    }
+    <span class="k">Parameter</span> RecoveryConsoleAllowFloppyCopyAndAccessToAllDrivesAndAllFolders @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Recovery console: Allow floppy copy and access to all drives and all folders&#39;</span>
+        Description = <span class="s">&#39;Specifies whether to make the Recovery Console SET command available, which allows setting of recovery console environment variables.&#39;</span>
+    }
+    <span class="k">Parameter</span> AccountsGuestAccountStatus @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Accounts: Guest account status&#39;</span>
+        Description = <span class="s">&#39;Specifies whether the local Guest account is disabled.&#39;</span>
+    }
+    <span class="k">Parameter</span> NetworkAccessRemotelyAccessibleRegistryPaths @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;System\CurrentControlSet\Control\ProductOptions|#|System\CurrentControlSet\Control\Server Applications|#|Software\Microsoft\Windows NT\CurrentVersion&#39;</span>
+        DisplayName = <span class="s">&#39;Network access: Remotely accessible registry paths&#39;</span>
+        Description = <span class="s">&#39;Specifies which registry paths will be accessible over the network, regardless of the users or groups listed in the access control list (ACL) of the `winreg` registry key.&#39;</span>
+    }
+    <span class="k">Parameter</span> NetworkAccessRemotelyAccessibleRegistryPathsAndSubpaths @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;System\CurrentControlSet\Control\Print\Printers|#|System\CurrentControlSet\Services\Eventlog|#|Software\Microsoft\OLAP Server|#|Software\Microsoft\Windows NT\CurrentVersion\Print|#|Software\Microsoft\Windows NT\CurrentVersion\Windows|#|System\CurrentControlSet\Control\ContentIndex|#|System\CurrentControlSet\Control\Terminal Server|#|System\CurrentControlSet\Control\Terminal Server\UserConfig|#|System\CurrentControlSet\Control\Terminal Server\DefaultUserConfiguration|#|Software\Microsoft\Windows NT\CurrentVersion\Perflib|#|System\CurrentControlSet\Services\SysmonLog&#39;</span>
+        DisplayName = <span class="s">&#39;Network access: Remotely accessible registry paths and sub-paths&#39;</span>
+        Description = <span class="s">&#39;Specifies which registry paths and sub-paths will be accessible over the network, regardless of the users or groups listed in the access control list (ACL) of the `winreg` registry key.&#39;</span>
+    }
+    <span class="k">Parameter</span> NetworkAccessSharesThatCanBeAccessedAnonymously @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Network access: Shares that can be accessed anonymously&#39;</span>
+        Description = <span class="s">&#39;Specifies which network shares can be accessed by anonymous users. The default configuration for this policy setting has little effect because all users have to be authenticated before they can access shared resources on the server.&#39;</span>
+    }
+    <span class="k">Parameter</span> ExternalAccountsWithOwnerPermissionsShouldBeRemovedFromYourSubscriptionEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;External accounts with owner permissions should be removed from your subscription&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of external acounts with owner permissions in subscription&#39;</span>
+    }
+    <span class="k">Parameter</span> SqlDbVulnerabilityAssesmentMonitoringEffect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;SQL databases should have vulnerability findings resolved&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the monitoring of Vulnerability Assessment scan results and recommendations for how to remediate database vulnerabilities.&#39;</span>
+    }
+
+    $previewMonitorUnencryptedSQLDatabaseInAzureSecurityCenter = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Authorization/policyDefinitions/17k78e20-9358-41c9-923c-fb736d382a12&#39;</span>
+        ReferenceId = <span class="s">&#39;previewMonitorUnencryptedSQLDatabaseInAzureSecurityCenter&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> PreviewMonitorUnencryptedSQLDatabaseInAzureSecurityCenterEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @previewMonitorUnencryptedSQLDatabaseInAzureSecurityCenter
+
+    $previewAuditWindowsVMsThatDoNotRestrictTheMinimumPasswordLengthTo14Characters = @{
+        Id          = <span class="s">&#39;a2d0e922-65d0-40c4-8f87-ea6da2d307a2&#39;</span>
+        ReferenceId = <span class="s">&#39;previewAuditWindowsVMsThatDoNotRestrictTheMinimumPasswordLengthTo14Characters&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @previewAuditWindowsVMsThatDoNotRestrictTheMinimumPasswordLengthTo14Characters
+
+    $deploydefaultMicrosoftIaaSAntimalwareextensionforWindowsServer = @{
+        Id          = <span class="s">&#39;2835b622-407b-4114-9198-6f7064cbe0dc&#39;</span>
+        ReferenceId = <span class="s">&#39;deploydefaultMicrosoftIaaSAntimalwareextensionforWindowsServer&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @deploydefaultMicrosoftIaaSAntimalwareextensionforWindowsServer
+
+    $prerequisiteAddSystemIdentityWhenNone = @{
+        Id          = <span class="s">&#39;3cf2ab00-13f1-4d0c-8971-2ac904541a7e&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_AddSystemIdentityWhenNone&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteAddSystemIdentityWhenNone
+
+    $prerequisiteAddSystemIdentityWhenUser = @{
+        Id          = <span class="s">&#39;497dff13-db2a-4c0f-8603-28fa3b331ab6&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_AddSystemIdentityWhenUser&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteAddSystemIdentityWhenUser
+
+    $prerequisiteDeployExtensionWindows = @{
+        Id          = <span class="s">&#39;385f5831-96d4-41db-9a3c-cd3af78aaae6&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_DeployExtensionWindows&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteDeployExtensionWindows
+
+    $prerequisiteDeployExtensionLinux = @{
+        Id          = <span class="s">&#39;331e8ea8-378a-410f-a2e5-ae22f38bb0da&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_DeployExtensionLinux&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteDeployExtensionLinux
+
+    $disableUnrestrictedNetworkToStorageAccountMonitoring = @{
+        Id          = <span class="s">&#39;34c877ad-507e-4c82-993e-3452a6e0ad3c&#39;</span>
+        ReferenceId = <span class="s">&#39;disableUnrestrictedNetworkToStorageAccountMonitoring&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> DisableUnrestrictedNetworkToStorageAccountMonitoringEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disableUnrestrictedNetworkToStorageAccountMonitoring
+
+    $diagnosticsLogsInLogicAppsMonitoring = @{
+        Id          = <span class="s">&#39;34f95f76-5386-4de7-b824-0d8478470c9d&#39;</span>
+        ReferenceId = <span class="s">&#39;diagnosticsLogsInLogicAppsMonitoring&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                = (<span class="k">Param</span> DiagnosticsLogsInLogicAppsMonitoringEffect)
+            requiredRetentionDays = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;RequiredRetentionDays&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @diagnosticsLogsInLogicAppsMonitoring
+
+    $deployThreatDetectionOnSqlServers = @{
+        Id          = <span class="s">&#39;36d49e87-48c4-4f2e-beed-ba4ed02b71f5&#39;</span>
+        ReferenceId = <span class="s">&#39;deployThreatDetectionOnSqlServers&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @deployThreatDetectionOnSqlServers
+
+    $azureBaselineSecurityOptionsSystemsettings = @{
+        Id          = <span class="s">&#39;12017595-5a75-4bb1-9d97-4c2c939ea3c3&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureBaselineSecurityOptionsSystemsettings&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            IncludeArcMachines                                                                  = (<span class="k">Param</span> IncludeArcMachines)
+            systemSettingsUseCertificateRulesOnWindowsExecutablesForSoftwareRestrictionPolicies = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;SystemSettingsUseCertificateRulesOnWindowsExecutablesForSoftwareRestrictionPolicies&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureBaselineSecurityOptionsSystemsettings
+
+    $serverVulnerabilityAssessment = @{
+        Id          = <span class="s">&#39;501541f7-f7e7-4cd6-868c-4190fdad3ac9&#39;</span>
+        ReferenceId = <span class="s">&#39;serverVulnerabilityAssessment&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ServerVulnerabilityAssessmentEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @serverVulnerabilityAssessment
+
+    $azureBaselineUserRightsAssignment = @{
+        Id          = <span class="s">&#39;e068b215-0026-4354-b347-8fb2766f73a2&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureBaselineUserRightsAssignment&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            IncludeArcMachines                                            = (<span class="k">Param</span> IncludeArcMachines)
+            usersOrGroupsThatMayAccessThisComputerFromTheNetwork          = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersOrGroupsThatMayAccessThisComputerFromTheNetwork&#39;&#39;)]&#39;</span>)
+            usersOrGroupsThatMayLogOnLocally                              = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersOrGroupsThatMayLogOnLocally&#39;&#39;)]&#39;</span>)
+            usersOrGroupsThatMayLogOnThroughRemoteDesktopServices         = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersOrGroupsThatMayLogOnThroughRemoteDesktopServices&#39;&#39;)]&#39;</span>)
+            usersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork&#39;&#39;)]&#39;</span>)
+            usersOrGroupsThatMayManageAuditingAndSecurityLog              = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersOrGroupsThatMayManageAuditingAndSecurityLog&#39;&#39;)]&#39;</span>)
+            usersOrGroupsThatMayBackUpFilesAndDirectories                 = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersOrGroupsThatMayBackUpFilesAndDirectories&#39;&#39;)]&#39;</span>)
+            usersOrGroupsThatMayChangeTheSystemTime                       = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersOrGroupsThatMayChangeTheSystemTime&#39;&#39;)]&#39;</span>)
+            usersOrGroupsThatMayChangeTheTimeZone                         = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersOrGroupsThatMayChangeTheTimeZone&#39;&#39;)]&#39;</span>)
+            usersOrGroupsThatMayCreateATokenObject                        = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersOrGroupsThatMayCreateATokenObject&#39;&#39;)]&#39;</span>)
+            usersAndGroupsThatAreDeniedLoggingOnAsABatchJob               = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersAndGroupsThatAreDeniedLoggingOnAsABatchJob&#39;&#39;)]&#39;</span>)
+            usersAndGroupsThatAreDeniedLoggingOnAsAService                = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersAndGroupsThatAreDeniedLoggingOnAsAService&#39;&#39;)]&#39;</span>)
+            usersAndGroupsThatAreDeniedLocalLogon                         = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersAndGroupsThatAreDeniedLocalLogon&#39;&#39;)]&#39;</span>)
+            usersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices  = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices&#39;&#39;)]&#39;</span>)
+            userAndGroupsThatMayForceShutdownFromARemoteSystem            = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UserAndGroupsThatMayForceShutdownFromARemoteSystem&#39;&#39;)]&#39;</span>)
+            usersAndGroupsThatMayRestoreFilesAndDirectories               = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersAndGroupsThatMayRestoreFilesAndDirectories&#39;&#39;)]&#39;</span>)
+            usersAndGroupsThatMayShutDownTheSystem                        = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersAndGroupsThatMayShutDownTheSystem&#39;&#39;)]&#39;</span>)
+            usersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects        = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;UsersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureBaselineUserRightsAssignment
+
+    $disableIPForwardingForNetworkInterfaces = @{
+        Id          = <span class="s">&#39;88c0b9da-ce96-4b03-9635-f29a937e2900&#39;</span>
+        ReferenceId = <span class="s">&#39;disableIPForwardingForNetworkInterfaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @disableIPForwardingForNetworkInterfaces
+
+    $sqlServerAuditingRetentionDaysMonitoring = @{
+        Id          = <span class="s">&#39;89099bee-89e0-4b26-a5f4-165451757743&#39;</span>
+        ReferenceId = <span class="s">&#39;sqlServerAuditingRetentionDaysMonitoring&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlServerAuditingRetentionDaysMonitoringEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @sqlServerAuditingRetentionDaysMonitoring
+
+    $azureBaselineWindowsFirewallProperties = @{
+        Id          = <span class="s">&#39;35d9882c-993d-44e6-87d2-db66ce21b636&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureBaselineWindowsFirewallProperties&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            IncludeArcMachines                                      = (<span class="k">Param</span> IncludeArcMachines)
+            windowsFirewallDomainUseProfileSettings                 = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallDomainUseProfileSettings&#39;&#39;)]&#39;</span>)
+            windowsFirewallDomainBehaviorForOutboundConnections     = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallDomainBehaviorForOutboundConnections&#39;&#39;)]&#39;</span>)
+            windowsFirewallDomainApplyLocalConnectionSecurityRules  = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallDomainApplyLocalConnectionSecurityRules&#39;&#39;)]&#39;</span>)
+            windowsFirewallDomainApplyLocalFirewallRules            = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallDomainApplyLocalFirewallRules&#39;&#39;)]&#39;</span>)
+            windowsFirewallDomainDisplayNotifications               = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallDomainDisplayNotifications&#39;&#39;)]&#39;</span>)
+            windowsFirewallPrivateUseProfileSettings                = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPrivateUseProfileSettings&#39;&#39;)]&#39;</span>)
+            windowsFirewallPrivateBehaviorForOutboundConnections    = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPrivateBehaviorForOutboundConnections&#39;&#39;)]&#39;</span>)
+            windowsFirewallPrivateApplyLocalConnectionSecurityRules = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPrivateApplyLocalConnectionSecurityRules&#39;&#39;)]&#39;</span>)
+            windowsFirewallPrivateApplyLocalFirewallRules           = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPrivateApplyLocalFirewallRules&#39;&#39;)]&#39;</span>)
+            windowsFirewallPrivateDisplayNotifications              = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPrivateDisplayNotifications&#39;&#39;)]&#39;</span>)
+            windowsFirewallPublicUseProfileSettings                 = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPublicUseProfileSettings&#39;&#39;)]&#39;</span>)
+            windowsFirewallPublicBehaviorForOutboundConnections     = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPublicBehaviorForOutboundConnections&#39;&#39;)]&#39;</span>)
+            windowsFirewallPublicApplyLocalConnectionSecurityRules  = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPublicApplyLocalConnectionSecurityRules&#39;&#39;)]&#39;</span>)
+            windowsFirewallPublicApplyLocalFirewallRules            = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPublicApplyLocalFirewallRules&#39;&#39;)]&#39;</span>)
+            windowsFirewallPublicDisplayNotifications               = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPublicDisplayNotifications&#39;&#39;)]&#39;</span>)
+            windowsFirewallDomainAllowUnicastResponse               = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallDomainAllowUnicastResponse&#39;&#39;)]&#39;</span>)
+            windowsFirewallPrivateAllowUnicastResponse              = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPrivateAllowUnicastResponse&#39;&#39;)]&#39;</span>)
+            windowsFirewallPublicAllowUnicastResponse               = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;WindowsFirewallPublicAllowUnicastResponse&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureBaselineWindowsFirewallProperties
+
+    $namespaceAuthorizationRulesInServiceBusMonitoring = @{
+        Id          = <span class="s">&#39;a1817ec0-a368-432a-8057-8371e17ac6ee&#39;</span>
+        ReferenceId = <span class="s">&#39;namespaceAuthorizationRulesInServiceBusMonitoring&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> NamespaceAuthorizationRulesInServiceBusMonitoringEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @namespaceAuthorizationRulesInServiceBusMonitoring
+
+    $kubernetesServiceRbacEnabledMonitoring = @{
+        Id          = <span class="s">&#39;ac4a19c2-fa67-49b4-8ae5-0b2e78c49457&#39;</span>
+        ReferenceId = <span class="s">&#39;kubernetesServiceRbacEnabledMonitoring&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> KubernetesServiceRbacEnabledMonitoringEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @kubernetesServiceRbacEnabledMonitoring
+
+    $diagnosticsLogsInSearchServiceMonitoring = @{
+        Id          = <span class="s">&#39;b4330a05-a843-4bc8-bf9a-cacce50c67f4&#39;</span>
+        ReferenceId = <span class="s">&#39;diagnosticsLogsInSearchServiceMonitoring&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                = (<span class="k">Param</span> DiagnosticsLogsInSearchServiceMonitoringEffect)
+            requiredRetentionDays = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;RequiredRetentionDays&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @diagnosticsLogsInSearchServiceMonitoring
+
+    $azureBaselineSecurityOptionsMicrosoftNetworkClient = @{
+        Id          = <span class="s">&#39;d6c69680-54f0-4349-af10-94dd05f4225e&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureBaselineSecurityOptionsMicrosoftNetworkClient&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            IncludeArcMachines                                                    = (<span class="k">Param</span> IncludeArcMachines)
+            microsoftNetworkClientDigitallySignCommunicationsAlways               = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;MicrosoftNetworkClientDigitallySignCommunicationsAlways&#39;&#39;)]&#39;</span>)
+            microsoftNetworkClientSendUnencryptedPasswordToThirdpartySMBServers   = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;MicrosoftNetworkClientSendUnencryptedPasswordToThirdpartySMBServers&#39;&#39;)]&#39;</span>)
+            microsoftNetworkServerAmountOfIdleTimeRequiredBeforeSuspendingSession = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;MicrosoftNetworkServerAmountOfIdleTimeRequiredBeforeSuspendingSession&#39;&#39;)]&#39;</span>)
+            microsoftNetworkServerDigitallySignCommunicationsAlways               = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;MicrosoftNetworkServerDigitallySignCommunicationsAlways&#39;&#39;)]&#39;</span>)
+            microsoftNetworkServerDisconnectClientsWhenLogonHoursExpire           = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;MicrosoftNetworkServerDisconnectClientsWhenLogonHoursExpire&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureBaselineSecurityOptionsMicrosoftNetworkClient
+
+    $disableIPForwardingMonitoring = @{
+        Id          = <span class="s">&#39;bd352bd5-2853-4985-bf0d-73806b4a5744&#39;</span>
+        ReferenceId = <span class="s">&#39;disableIPForwardingMonitoring&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> DisableIPForwardingMonitoringEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @disableIPForwardingMonitoring
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1417908b-4bff-46ee-a2a6-4acc899320ab&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;CertificateExpiration&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            IncludeArcMachines              = (<span class="k">Param</span> IncludeArcMachines)
+            certificateStorePath            = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;CertificateStorePath&#39;&#39;)]&#39;</span>)
+            expirationLimitInDays           = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;ExpirationLimitInDays&#39;&#39;)]&#39;</span>)
+            certificateThumbprintsToInclude = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;CertificateThumbprintsToInclude&#39;&#39;)]&#39;</span>)
+            certificateThumbprintsToExclude = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;CertificateThumbprintsToExclude&#39;&#39;)]&#39;</span>)
+            includeExpiredCertificates      = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;IncludeExpiredCertificates&#39;&#39;)]&#39;</span>)
+        })
+
+    $azureBaselineSecurityOptionsRecoveryconsole = @{
+        Id          = <span class="s">&#39;f71be03e-e25b-4d0f-b8bc-9b3e309b66c0&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureBaselineSecurityOptionsRecoveryconsole&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            IncludeArcMachines                                              = (<span class="k">Param</span> IncludeArcMachines)
+            recoveryConsoleAllowFloppyCopyAndAccessToAllDrivesAndAllFolders = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;RecoveryConsoleAllowFloppyCopyAndAccessToAllDrivesAndAllFolders&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureBaselineSecurityOptionsRecoveryconsole
+
+    $azureBaselineSecurityOptionsAccounts = @{
+        Id          = <span class="s">&#39;ee984370-154a-4ee8-9726-19d900e56fc0&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureBaselineSecurityOptionsAccounts&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            IncludeArcMachines         = (<span class="k">Param</span> IncludeArcMachines)
+            accountsGuestAccountStatus = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;AccountsGuestAccountStatus&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureBaselineSecurityOptionsAccounts
+
+    $previewAuditLinuxVmAllowingRemoteConnectionsFromAccountsWithNoPasswords = @{
+        Id          = <span class="s">&#39;ea53dbee-c6c9-4f0e-9f9e-de0039b78023&#39;</span>
+        ReferenceId = <span class="s">&#39;previewAuditLinuxVmAllowingRemoteConnectionsFromAccountsWithNoPasswords&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @previewAuditLinuxVmAllowingRemoteConnectionsFromAccountsWithNoPasswords
+
+    $azureBaselineSecurityOptionsNetworkAccess = @{
+        Id          = <span class="s">&#39;3ff60f98-7fa4-410a-9f7f-0b00f5afdbdd&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureBaselineSecurityOptionsNetworkAccess&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            IncludeArcMachines                                      = (<span class="k">Param</span> IncludeArcMachines)
+            networkAccessRemotelyAccessibleRegistryPaths            = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;NetworkAccessRemotelyAccessibleRegistryPaths&#39;&#39;)]&#39;</span>)
+            networkAccessRemotelyAccessibleRegistryPathsAndSubpaths = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;NetworkAccessRemotelyAccessibleRegistryPathsAndSubpaths&#39;&#39;)]&#39;</span>)
+            networkAccessSharesThatCanBeAccessedAnonymously         = (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;NetworkAccessSharesThatCanBeAccessedAnonymously&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureBaselineSecurityOptionsNetworkAccess
+
+    $externalAccountsWithOwnerPermissionsShouldBeRemovedFromYourSubscription = @{
+        Id          = <span class="s">&#39;339353f6-2387-4a45-abe4-7f529d121046&#39;</span>
+        ReferenceId = <span class="s">&#39;externalAccountsWithOwnerPermissionsShouldBeRemovedFromYourSubscription&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ExternalAccountsWithOwnerPermissionsShouldBeRemovedFromYourSubscriptionEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @externalAccountsWithOwnerPermissionsShouldBeRemovedFromYourSubscription
+
+    $sqlDbVulnerabilityAssesmentMonitoring = @{
+        Id          = <span class="s">&#39;feedbf84-6b99-488c-acc2-71c829aa5ffc&#39;</span>
+        ReferenceId = <span class="s">&#39;sqlDbVulnerabilityAssesmentMonitoring&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlDbVulnerabilityAssesmentMonitoringEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @sqlDbVulnerabilityAssesmentMonitoring
+}</code></pre></div>
+</div>
+<h2>Members (28)</h2><ul class="members">
+<li><a href="../../builtin/17k78e20-9358-41c9-923c-fb736d382a12/">Transparent Data Encryption on SQL databases should be enabled</a></li>
+<li><a href="../../builtin/a2d0e922-65d0-40c4-8f87-ea6da2d307a2/">Audit Windows machines that do not restrict the minimum password length to specified number of characters</a></li>
+<li><a href="../../builtin/2835b622-407b-4114-9198-6f7064cbe0dc/">Deploy default Microsoft IaaSAntimalware extension for Windows Server</a></li>
+<li><a href="../../builtin/3cf2ab00-13f1-4d0c-8971-2ac904541a7e/">Add system-assigned managed identity to enable Guest Configuration assignments on virtual machines with no identities</a></li>
+<li><a href="../../builtin/497dff13-db2a-4c0f-8603-28fa3b331ab6/">Add system-assigned managed identity to enable Guest Configuration assignments on VMs with a user-assigned identity</a></li>
+<li><a href="../../builtin/385f5831-96d4-41db-9a3c-cd3af78aaae6/">Deploy the Windows Guest Configuration extension to enable Guest Configuration assignments on Windows VMs</a></li>
+<li><a href="../../builtin/331e8ea8-378a-410f-a2e5-ae22f38bb0da/">Deploy the Linux Guest Configuration extension to enable Guest Configuration assignments on Linux VMs</a></li>
+<li><a href="../../builtin/34c877ad-507e-4c82-993e-3452a6e0ad3c/">Storage accounts should restrict network access</a></li>
+<li><a href="../../builtin/34f95f76-5386-4de7-b824-0d8478470c9d/">Resource logs in Logic Apps should be enabled</a></li>
+<li><a href="../../builtin/36d49e87-48c4-4f2e-beed-ba4ed02b71f5/">Configure Azure Defender to be enabled on SQL servers</a></li>
+<li><a href="../../builtin/12017595-5a75-4bb1-9d97-4c2c939ea3c3/">Windows machines should meet requirements for &#39;Security Options - System settings&#39;</a></li>
+<li><a href="../../builtin/501541f7-f7e7-4cd6-868c-4190fdad3ac9/">A vulnerability assessment solution should be enabled on your virtual machines</a></li>
+<li><a href="../../builtin/e068b215-0026-4354-b347-8fb2766f73a2/">Windows machines should meet requirements for &#39;User Rights Assignment&#39;</a></li>
+<li><a href="../../builtin/88c0b9da-ce96-4b03-9635-f29a937e2900/">Network interfaces should disable IP forwarding</a></li>
+<li><a href="../../builtin/89099bee-89e0-4b26-a5f4-165451757743/">SQL servers with auditing to storage account destination should be configured with 90 days retention or higher</a></li>
+<li><a href="../../builtin/35d9882c-993d-44e6-87d2-db66ce21b636/">Windows machines should meet requirements for &#39;Windows Firewall Properties&#39;</a></li>
+<li><a href="../../builtin/a1817ec0-a368-432a-8057-8371e17ac6ee/">All authorization rules except RootManageSharedAccessKey should be removed from Service Bus namespace</a></li>
+<li><a href="../../builtin/ac4a19c2-fa67-49b4-8ae5-0b2e78c49457/">Role-Based Access Control (RBAC) should be used on Kubernetes Services</a></li>
+<li><a href="../../builtin/b4330a05-a843-4bc8-bf9a-cacce50c67f4/">Resource logs in Search services should be enabled</a></li>
+<li><a href="../../builtin/d6c69680-54f0-4349-af10-94dd05f4225e/">Windows machines should meet requirements for &#39;Security Options - Microsoft Network Client&#39;</a></li>
+<li><a href="../../builtin/bd352bd5-2853-4985-bf0d-73806b4a5744/">IP Forwarding on your virtual machine should be disabled</a></li>
+<li><a href="../../builtin/1417908b-4bff-46ee-a2a6-4acc899320ab/">Audit Windows machines that contain certificates expiring within the specified number of days</a></li>
+<li><a href="../../builtin/f71be03e-e25b-4d0f-b8bc-9b3e309b66c0/">Windows machines should meet requirements for &#39;Security Options - Recovery console&#39;</a></li>
+<li><a href="../../builtin/ee984370-154a-4ee8-9726-19d900e56fc0/">Windows machines should meet requirements for &#39;Security Options - Accounts&#39;</a></li>
+<li><a href="../../builtin/ea53dbee-c6c9-4f0e-9f9e-de0039b78023/">Audit Linux machines that allow remote connections from accounts without passwords</a></li>
+<li><a href="../../builtin/3ff60f98-7fa4-410a-9f7f-0b00f5afdbdd/">Windows machines should meet requirements for &#39;Security Options - Network Access&#39;</a></li>
+<li><a href="../../builtin/339353f6-2387-4a45-abe4-7f529d121046/">Guest accounts with owner permissions on Azure resources should be removed</a></li>
+<li><a href="../../builtin/feedbf84-6b99-488c-acc2-71c829aa5ffc/">SQL databases should have vulnerability findings resolved</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Regulatory%20Compliance/Media_audit.json">built-in-policies/policySetDefinitions/Regulatory Compliance/Media_audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

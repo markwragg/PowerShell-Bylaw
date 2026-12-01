@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Workflow Automation for Microsoft Defender for Cloud alerts · Bylaw conversion gallery</title>
+<meta name="description" content="Enable automation of Microsoft Defender for Cloud alerts. This policy deploys a workflow automation with your conditions and triggers on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remedi">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy Workflow Automation for Microsoft Defender for Cloud alerts</h1>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 5.0.1</span></p>
+<div class="description"><p>Enable automation of Microsoft Defender for Cloud alerts. This policy deploys a workflow automation with your conditions and triggers on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_WorkflowAutomationAzureSecurityCenterAlerts_DINE.json &middot; 320 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Workflow Automation for Microsoft Defender for Cloud alerts&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable automation of Microsoft Defender for Cloud alerts. This policy deploys a workflow automation with your conditions and triggers on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;5.0.1&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;5.0.1&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;automationName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Automation name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is the automation name.&quot;</span>
+        }
+      },
+      <span class="y">&quot;resourceGroupName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group name where the workflow automation is created. If you enter a name for a resource group that doesn&#39;t exist, it&#39;ll be created in the subscription.&quot;</span>
+        }
+      },
+      <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location where the resource group and the workflow automation are created.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      },
+      <span class="y">&quot;createResourceGroup&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Create resource group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If a resource group does not exists in the scope, a new resource group will be created. If the resource group exists and this flag is set to &#39;true&#39; the policy will re-deploy the resource group. Please note this will reset any Azure Tag on the resource group.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;alertName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Alert name contains&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;String included in the required alert name. For a full reference list of Microsoft Defender for Cloud&#39;s alerts, see https://docs.microsoft.com/azure/security-center/alerts-reference.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;alertSeverities&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Alert severities&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Determines alert severities. Example: High;Medium;Low;&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;High&quot;</span>,
+          <span class="s">&quot;Medium&quot;</span>,
+          <span class="s">&quot;Low&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;High&quot;</span>,
+          <span class="s">&quot;Medium&quot;</span>,
+          <span class="s">&quot;Low&quot;</span>
+        ]
+      },
+      <span class="y">&quot;logicAppResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Logic App&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Logic App that is triggered.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Logic/workflows&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;logicAppTrigger&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Logic app trigger&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The trigger connector of the logic app that is triggered. Possible values: &#39;Manual (Incoming HTTP request)&#39;, &#39;When an Azure Security Center Alert is created or triggered&#39;.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Manual (Incoming HTTP request)&quot;</span>,
+          <span class="s">&quot;When an Azure Security Center Alert is created or triggered&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;deployIfNotExists&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/automations&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;automationName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;resourcegroup&quot;</span>,
+          <span class="y">&quot;ResourceGroupName&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/isEnabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;</span>,
+                <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[union(parameters(&#39;alertSeverities&#39;),if(equals(parameters(&#39;alertName&#39;), &#39;&#39;), array(&#39;3.&#39;), array(parameters(&#39;alertName&#39;))))]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;</span>,
+                <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[union(array(&#39;Severity&#39;),if(equals(parameters(&#39;alertName&#39;), &#39;&#39;), array(&#39;Version&#39;), array(&#39;AlertDisplayName&#39;)))]&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;alertSeverities&#39;)]&quot;</span>,
+                  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;alertSeverity&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;count&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;</span>,
+                      <span class="y">&quot;where&quot;</span>: {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Severity&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[current(&#39;alertSeverity&#39;)]&quot;</span>
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(parameters(&#39;alertSeverities&#39;))]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;westeurope&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;automationName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;createResourceGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;alertName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;alertSeverities&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;logicAppResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logicAppTrigger&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;guidValue&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;[newGuid()]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;scopeDescription&quot;</span>: <span class="s">&quot;scope for subscription {0}&quot;</span>,
+                  <span class="y">&quot;alertSeveritiesLength&quot;</span>: <span class="s">&quot;[length(parameters(&#39;alertSeverities&#39;))]&quot;</span>,
+                  <span class="y">&quot;alertSeveritiesLengthIfEmpty&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;alertSeveritiesLength&#39;), 0), 1, variables(&#39;alertSeveritiesLength&#39;))]&quot;</span>,
+                  <span class="y">&quot;severityMap&quot;</span>: {
+                    <span class="y">&quot;High&quot;</span>: <span class="s">&quot;high&quot;</span>,
+                    <span class="y">&quot;Medium&quot;</span>: <span class="s">&quot;medium&quot;</span>,
+                    <span class="y">&quot;Low&quot;</span>: <span class="s">&quot;low&quot;</span>
+                  },
+                  <span class="y">&quot;triggerMap&quot;</span>: {
+                    <span class="y">&quot;Manual (Incoming HTTP request)&quot;</span>: <span class="s">&quot;manual&quot;</span>,
+                    <span class="y">&quot;When an Azure Security Center Alert is created or triggered&quot;</span>: <span class="s">&quot;When_a_Microsoft_Defender_for_Cloud_alert_is_created_or_triggered&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[parameters(&#39;createResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;nestedAutomationDeployment&#39;, &#39;_&#39;, parameters(&#39;guidValue&#39;))]&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups/&#39;, parameters(&#39;resourceGroupName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;tags&quot;</span>: {},
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-01-01-preview&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;automationName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/automations&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: [],
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Workflow Automation for Microsoft Defender for Cloud alerts via policy&quot;</span>,
+                              <span class="y">&quot;isEnabled&quot;</span>: <span class="l">true</span>,
+                              <span class="y">&quot;scopes&quot;</span>: [
+                                {
+                                  <span class="y">&quot;description&quot;</span>: <span class="s">&quot;[replace(variables(&#39;scopeDescription&#39;),&#39;{0}&#39;, subscription().subscriptionId)]&quot;</span>,
+                                  <span class="y">&quot;scopePath&quot;</span>: <span class="s">&quot;[subscription().id]&quot;</span>
+                                }
+                              ],
+                              <span class="y">&quot;sources&quot;</span>: [
+                                {
+                                  <span class="y">&quot;eventSource&quot;</span>: <span class="s">&quot;Alerts&quot;</span>,
+                                  <span class="y">&quot;copy&quot;</span>: [
+                                    {
+                                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ruleSets&quot;</span>,
+                                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[variables(&#39;alertSeveritiesLengthIfEmpty&#39;)]&quot;</span>,
+                                      <span class="y">&quot;input&quot;</span>: {
+                                        <span class="y">&quot;rules&quot;</span>: [
+                                          {
+                                            <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;alertName&#39;), &#39;&#39;), &#39;Version&#39;, &#39;AlertDisplayName&#39;)]&quot;</span>,
+                                            <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                                            <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;alertName&#39;), &#39;&#39;), &#39;3.&#39;, parameters(&#39;alertName&#39;))]&quot;</span>,
+                                            <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                                          },
+                                          {
+                                            <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;Severity&quot;</span>,
+                                            <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                                            <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;[variables(&#39;severityMap&#39;)[parameters(&#39;alertSeverities&#39;)[mod(copyIndex(&#39;ruleSets&#39;), variables(&#39;alertSeveritiesLengthIfEmpty&#39;))]]]&quot;</span>,
+                                            <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              ],
+                              <span class="y">&quot;actions&quot;</span>: [
+                                {
+                                  <span class="y">&quot;actionType&quot;</span>: <span class="s">&quot;LogicApp&quot;</span>,
+                                  <span class="y">&quot;logicAppResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;logicAppResourceId&#39;)]&quot;</span>,
+                                  <span class="y">&quot;uri&quot;</span>: <span class="s">&quot;[listCallbackUrl(concat(parameters(&#39;logicAppResourceId&#39;), &#39;/triggers/&#39;, variables(&#39;triggerMap&#39;)[parameters(&#39;logicAppTrigger&#39;)]),&#39;2016-06-01&#39;).value]&quot;</span>
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;automationName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;automationName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;createResourceGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;createResourceGroup&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;alertName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;alertName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;alertSeverities&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;alertSeverities&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logicAppResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logicAppResourceId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logicAppTrigger&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logicAppTrigger&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;5.0.1&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f1525828-9a90-4fcf-be48-268cdd02361e&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f1525828-9a90-4fcf-be48-268cdd02361e&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f1525828-9a90-4fcf-be48-268cdd02361e.bylaw.ps1 &middot; 101 lines</span></div><pre><code># Converted from ASC_WorkflowAutomationAzureSecurityCenterAlerts_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;f1525828-9a90-4fcf-be48-268cdd02361e&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy Workflow Automation for Microsoft Defender for Cloud alerts&#39;</span>
+        Description   = <span class="s">&#39;Enable automation of Microsoft Defender for Cloud alerts. This policy deploys a workflow automation with your conditions and triggers on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.&#39;</span>
+        Version       = <span class="s">&#39;5.0.1&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        PolicyVersion = <span class="s">&#39;5.0.1&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> AutomationName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Automation name&#39;</span>
+        Description = <span class="s">&#39;This is the automation name.&#39;</span>
+    }
+    <span class="k">Parameter</span> ResourceGroupName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Resource group name&#39;</span>
+        Description = <span class="s">&#39;The resource group name where the workflow automation is created. If you enter a name for a resource group that doesn&#39;&#39;t exist, it&#39;&#39;ll be created in the subscription.&#39;</span>
+    }
+    <span class="k">Parameter</span> ResourceGroupLocation @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Resource group location&#39;</span>
+        Description = <span class="s">&#39;The location where the resource group and the workflow automation are created.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> CreateResourceGroup @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $true
+        DisplayName   = <span class="s">&#39;Create resource group&#39;</span>
+        Description   = <span class="s">&#39;If a resource group does not exists in the scope, a new resource group will be created. If the resource group exists and this flag is set to &#39;&#39;true&#39;&#39; the policy will re-deploy the resource group. Please note this will reset any Azure Tag on the resource group.&#39;</span>
+    }
+    <span class="k">Parameter</span> AlertName @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Alert name contains&#39;</span>
+        Description = <span class="s">&#39;String included in the required alert name. For a full reference list of Microsoft Defender for Cloud&#39;&#39;s alerts, see https://docs.microsoft.com/azure/security-center/alerts-reference.&#39;</span>
+    }
+    <span class="k">Parameter</span> AlertSeverities @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;High&#39;</span>, <span class="s">&#39;Medium&#39;</span>, <span class="s">&#39;Low&#39;</span>)
+        Default       = @(<span class="s">&#39;High&#39;</span>, <span class="s">&#39;Medium&#39;</span>, <span class="s">&#39;Low&#39;</span>)
+        DisplayName   = <span class="s">&#39;Alert severities&#39;</span>
+        Description   = <span class="s">&#39;Determines alert severities. Example: High;Medium;Low;&#39;</span>
+    }
+    <span class="k">Parameter</span> LogicAppResourceId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Logic App&#39;</span>
+        Description = <span class="s">&#39;The Logic App that is triggered.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Logic/workflows&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> LogicAppTrigger @{
+        Type          = <span class="s">&#39;String&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Manual (Incoming HTTP request)&#39;</span>, <span class="s">&#39;When an Azure Security Center Alert is created or triggered&#39;</span>)
+        DisplayName   = <span class="s">&#39;Logic app trigger&#39;</span>
+        Description   = <span class="s">&#39;The trigger connector of the logic app that is triggered. Possible values: &#39;&#39;Manual (Incoming HTTP request)&#39;&#39;, &#39;&#39;When an Azure Security Center Alert is created or triggered&#39;&#39;.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/automations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> AutomationName) <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> ResourceGroupName) <span class="p">-ExistenceScope</span> ResourceGroup {
+        <span class="k">Require</span> <span class="s">&#39;isEnabled, sources, ruleSets and 6 more are as required&#39;</span> {
+            <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> $true
+            <span class="k">Field</span> sources | <span class="k">Must</span> <span class="p">-Exist</span>
+            <span class="k">Each</span> <span class="s">&#39;sources[*]&#39;</span> {
+                <span class="k">Field</span> ruleSets | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">Each</span> <span class="s">&#39;ruleSets[*]&#39;</span> {
+                    <span class="k">Field</span> rules | <span class="k">Must</span> <span class="p">-Exist</span>
+                    <span class="k">Each</span> <span class="s">&#39;rules[*]&#39;</span> {
+                        <span class="k">Field</span> expectedValue | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Arm</span> <span class="s">&#39;[union(parameters(&#39;&#39;alertSeverities&#39;&#39;),if(equals(parameters(&#39;&#39;alertName&#39;&#39;), &#39;&#39;&#39;&#39;), array(&#39;&#39;3.&#39;&#39;), array(parameters(&#39;&#39;alertName&#39;&#39;))))]&#39;</span>) <span class="p">-Strict</span>
+                    }
+                }
+            }
+            <span class="k">Field</span> sources | <span class="k">Must</span> <span class="p">-Exist</span>
+            <span class="k">Each</span> <span class="s">&#39;sources[*]&#39;</span> {
+                <span class="k">Field</span> ruleSets | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">Each</span> <span class="s">&#39;ruleSets[*]&#39;</span> {
+                    <span class="k">Field</span> rules | <span class="k">Must</span> <span class="p">-Exist</span>
+                    <span class="k">Each</span> <span class="s">&#39;rules[*]&#39;</span> {
+                        <span class="k">Field</span> propertyJPath | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Arm</span> <span class="s">&#39;[union(array(&#39;&#39;Severity&#39;&#39;),if(equals(parameters(&#39;&#39;alertName&#39;&#39;), &#39;&#39;&#39;&#39;), array(&#39;&#39;Version&#39;&#39;), array(&#39;&#39;AlertDisplayName&#39;&#39;)))]&#39;</span>) <span class="p">-Strict</span>
+                    }
+                }
+            }
+            <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AlertSeverities) <span class="p">-Name</span> alertSeverity <span class="p">-Where</span> {
+                <span class="k">Condition</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;, &quot;where&quot;: { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;, &quot;equals&quot;: &quot;Severity&quot; }, { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;equals&quot;: &quot;[current(&#39;&#39;alertSeverity&#39;&#39;)]&quot; } ] } }, &quot;equals&quot;: 1 }&#39;</span>
+            } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> AlertSeverities <span class="p">-Length</span>)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/f1525828-9a90-4fcf-be48-268cdd02361e.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                automationName        = (<span class="k">Param</span> AutomationName)
+                resourceGroupName     = (<span class="k">Param</span> ResourceGroupName)
+                resourceGroupLocation = (<span class="k">Param</span> ResourceGroupLocation)
+                createResourceGroup   = (<span class="k">Param</span> CreateResourceGroup)
+                alertName             = (<span class="k">Param</span> AlertName)
+                alertSeverities       = (<span class="k">Param</span> AlertSeverities)
+                logicAppResourceId    = (<span class="k">Param</span> LogicAppResourceId)
+                logicAppTrigger       = (<span class="k">Param</span> LogicAppTrigger)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/f1525828-9a90-4fcf-be48-268cdd02361e.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/ASC_WorkflowAutomationAzureSecurityCenterAlerts_DINE.json">built-in-policies/policyDefinitions/Security Center/ASC_WorkflowAutomationAzureSecurityCenterAlerts_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

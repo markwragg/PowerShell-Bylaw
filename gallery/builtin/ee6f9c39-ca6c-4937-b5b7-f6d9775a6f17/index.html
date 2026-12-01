@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure secure communication protocols(TLS 1.1 or TLS 1.2) on Windows machine(including prerequisites) · Bylaw conversion gallery</title>
+<meta name="description" content="Creates a Guest Configuration assignment(including prerequisites) to configure specified secure protocol version(TLS 1.1 or TLS 1.2) on Windows machine. For details, visit https://aka.ms/SetSecureProtocol">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure secure communication protocols(TLS 1.1 or TLS 1.2) on Windows machine(including prerequisites)</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Creates a Guest Configuration assignment(including prerequisites) to configure specified secure protocol version(TLS 1.1 or TLS 1.2) on Windows machine. For details, visit https://aka.ms/SetSecureProtocol</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>SetSecureProtocol.json &middot; 101 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure secure communication protocols(TLS 1.1 or TLS 1.2) on Windows machine(including prerequisites)&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Creates a Guest Configuration assignment(including prerequisites) to configure specified secure protocol version(TLS 1.1 or TLS 1.2) on Windows machine. For details, visit https://aka.ms/SetSecureProtocol&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Guest Configuration&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Include Arc connected servers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;By selecting this option, you agree to be charged monthly per Arc connected machine.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="s">&quot;true&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;MinimumServerTLSVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Minimum Server TLS version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The minimum server TLS protocol version that should be enabled. Windows servers with lower server TLS versions will be set to desired version.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="s">&quot;true&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;1.1&quot;</span>,
+          <span class="s">&quot;1.2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2&quot;</span>
+      },
+      <span class="y">&quot;MinimumClientTLSVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Minimum Client TLS version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The minimum client TLS protocol version that should be enabled. Windows servers with lower client TLS versions will be set to desired version.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="s">&quot;true&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;1.1&quot;</span>,
+          <span class="s">&quot;1.2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1.2&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of this policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f40c7c00-b4e3-4068-a315-5fe81347a904&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_AddUserIdentity&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/385f5831-96d4-41db-9a3c-cd3af78aaae6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Prerequisite_DeployExtensionWindows&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/828ba269-bf7f-4082-83dd-633417bc391d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;GuestConfiguration_SetSecureProtocol&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;MinimumServerTLSVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MinimumServerTLSVersion&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;MinimumClientTLSVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MinimumClientTLSVersion&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/ee6f9c39-ca6c-4937-b5b7-f6d9775a6f17&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ee6f9c39-ca6c-4937-b5b7-f6d9775a6f17&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>ee6f9c39-ca6c-4937-b5b7-f6d9775a6f17.bylaw.ps1 &middot; 73 lines</span></div><pre><code># Converted from SetSecureProtocol.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;ee6f9c39-ca6c-4937-b5b7-f6d9775a6f17&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure secure communication protocols(TLS 1.1 or TLS 1.2) on Windows machine(including prerequisites)&#39;</span>
+        Description   = <span class="s">&#39;Creates a Guest Configuration assignment(including prerequisites) to configure specified secure protocol version(TLS 1.1 or TLS 1.2) on Windows machine. For details, visit https://aka.ms/SetSecureProtocol&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> MinimumServerTLSVersion @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;1.1&#39;</span>, <span class="s">&#39;1.2&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimum Server TLS version&#39;</span>
+        Description   = <span class="s">&#39;The minimum server TLS protocol version that should be enabled. Windows servers with lower server TLS versions will be set to desired version.&#39;</span>
+        JsonName      = <span class="s">&#39;MinimumServerTLSVersion&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> MinimumClientTLSVersion @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;1.1&#39;</span>, <span class="s">&#39;1.2&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimum Client TLS version&#39;</span>
+        Description   = <span class="s">&#39;The minimum client TLS protocol version that should be enabled. Windows servers with lower client TLS versions will be set to desired version.&#39;</span>
+        JsonName      = <span class="s">&#39;MinimumClientTLSVersion&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of this policy&#39;</span>
+    }
+
+    $prerequisiteAddUserIdentity = @{
+        Id          = <span class="s">&#39;f40c7c00-b4e3-4068-a315-5fe81347a904&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_AddUserIdentity&#39;</span>
+        Version     = <span class="s">&#39;2.*.*-preview&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteAddUserIdentity
+
+    $prerequisiteDeployExtensionWindows = @{
+        Id          = <span class="s">&#39;385f5831-96d4-41db-9a3c-cd3af78aaae6&#39;</span>
+        ReferenceId = <span class="s">&#39;Prerequisite_DeployExtensionWindows&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @prerequisiteDeployExtensionWindows
+
+    $guestConfigurationSetSecureProtocol = @{
+        Id          = <span class="s">&#39;828ba269-bf7f-4082-83dd-633417bc391d&#39;</span>
+        ReferenceId = <span class="s">&#39;GuestConfiguration_SetSecureProtocol&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            MinimumServerTLSVersion = (<span class="k">Param</span> MinimumServerTLSVersion)
+            MinimumClientTLSVersion = (<span class="k">Param</span> MinimumClientTLSVersion)
+            IncludeArcMachines      = (<span class="k">Param</span> IncludeArcMachines)
+            effect                  = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @guestConfigurationSetSecureProtocol
+}</code></pre></div>
+</div>
+<h2>Members (3)</h2><ul class="members">
+<li><a href="../../builtin/f40c7c00-b4e3-4068-a315-5fe81347a904/">[Preview]: Add user-assigned managed identity to enable Guest Configuration assignments on virtual machines</a></li>
+<li><a href="../../builtin/385f5831-96d4-41db-9a3c-cd3af78aaae6/">Deploy the Windows Guest Configuration extension to enable Guest Configuration assignments on Windows VMs</a></li>
+<li><a href="../../builtin/828ba269-bf7f-4082-83dd-633417bc391d/">Configure secure communication protocols(TLS 1.1 or TLS 1.2) on Windows machines</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Guest%20Configuration/SetSecureProtocol.json">built-in-policies/policySetDefinitions/Guest Configuration/SetSecureProtocol.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

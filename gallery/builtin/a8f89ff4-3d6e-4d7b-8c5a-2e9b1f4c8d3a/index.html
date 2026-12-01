@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure PostgreSQL flexible server to enable specified configuration · Bylaw conversion gallery</title>
+<meta name="description" content="Configures the specified PostgreSQL configuration setting to &#39;ON&#39; for PostgreSQL flexible servers. This consolidated policy supports enabling log_checkpoints, log_connections, log_disconnections, connection_throttle.enable, or require_secure_transport. See https://aka.ms/postgresql-security">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/postgresql/">PostgreSQL</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure PostgreSQL flexible server to enable specified configuration</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Configures the specified PostgreSQL configuration setting to &#39;ON&#39; for PostgreSQL flexible servers. This consolidated policy supports enabling log_checkpoints, log_connections, log_disconnections, connection_throttle.enable, or require_secure_transport. See https://aka.ms/postgresql-security</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>FlexibleServers_ConfigurationEnabled_DINE.json &middot; 105 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure PostgreSQL flexible server to enable specified configuration&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configures the specified PostgreSQL configuration setting to &#39;ON&#39; for PostgreSQL flexible servers. This consolidated policy supports enabling log_checkpoints, log_connections, log_disconnections, connection_throttle.enable, or require_secure_transport. See https://aka.ms/postgresql-security&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;PostgreSQL&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;configurationName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configuration Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The PostgreSQL configuration setting name to enable&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;log_checkpoints&quot;</span>,
+          <span class="s">&quot;log_connections&quot;</span>,
+          <span class="s">&quot;log_disconnections&quot;</span>,
+          <span class="s">&quot;connection_throttle.enable&quot;</span>,
+          <span class="s">&quot;require_secure_transport&quot;</span>
+        ]
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.DBforPostgreSQL/flexibleServers&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.DBforPostgreSQL/flexibleServers/configurations&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DBforPostgreSQL/flexibleServers/configurations/value&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ON&quot;</span>
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;serverName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;configurationName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationName&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;serverName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;configurationName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.DBforPostgreSQL/flexibleServers/configurations&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-12-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;serverName&#39;), &#39;/&#39;, parameters(&#39;configurationName&#39;))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;value&quot;</span>: <span class="s">&quot;ON&quot;</span>,
+                      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;user-override&quot;</span>
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a8f89ff4-3d6e-4d7b-8c5a-2e9b1f4c8d3a&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;a8f89ff4-3d6e-4d7b-8c5a-2e9b1f4c8d3a&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>a8f89ff4-3d6e-4d7b-8c5a-2e9b1f4c8d3a.bylaw.ps1 &middot; 37 lines</span></div><pre><code># Converted from FlexibleServers_ConfigurationEnabled_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;a8f89ff4-3d6e-4d7b-8c5a-2e9b1f4c8d3a&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure PostgreSQL flexible server to enable specified configuration&#39;</span>
+        Description   = <span class="s">&#39;Configures the specified PostgreSQL configuration setting to &#39;&#39;ON&#39;&#39; for PostgreSQL flexible servers. This consolidated policy supports enabling log_checkpoints, log_connections, log_disconnections, connection_throttle.enable, or require_secure_transport. See https://aka.ms/postgresql-security&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;PostgreSQL&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> ConfigurationName @{
+        Type          = <span class="s">&#39;String&#39;</span>
+        AllowedValues = @(<span class="s">&#39;log_checkpoints&#39;</span>, <span class="s">&#39;log_connections&#39;</span>, <span class="s">&#39;log_disconnections&#39;</span>, <span class="s">&#39;connection_throttle.enable&#39;</span>, <span class="s">&#39;require_secure_transport&#39;</span>)
+        DisplayName   = <span class="s">&#39;Configuration Name&#39;</span>
+        Description   = <span class="s">&#39;The PostgreSQL configuration setting name to enable&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DBforPostgreSQL/flexibleServers&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.DBforPostgreSQL/flexibleServers/configurations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> ConfigurationName) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;value is ON&#39;</span> {
+            <span class="k">Field</span> value | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;ON&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/a8f89ff4-3d6e-4d7b-8c5a-2e9b1f4c8d3a.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                serverName        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                configurationName = (<span class="k">Param</span> ConfigurationName)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/a8f89ff4-3d6e-4d7b-8c5a-2e9b1f4c8d3a.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/PostgreSQL/FlexibleServers_ConfigurationEnabled_DINE.json">built-in-policies/policyDefinitions/PostgreSQL/FlexibleServers_ConfigurationEnabled_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

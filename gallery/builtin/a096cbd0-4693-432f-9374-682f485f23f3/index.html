@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Function apps to only be accessible over HTTPS · Bylaw conversion gallery</title>
+<meta name="description" content="Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/app-service/">App Service</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure Function apps to only be accessible over HTTPS</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.1.0</span></p>
+<div class="description"><p>Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>FunctionApp_AuditHTTP_Modify.json &middot; 84 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Function apps to only be accessible over HTTPS&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;App Service&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Modify&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Modify&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Web/sites&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;kind&quot;</span>,
+            <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;functionapp&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;kind&quot;</span>,
+            <span class="y">&quot;notContains&quot;</span>: <span class="s">&quot;workflowapp&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;kind&quot;</span>,
+            <span class="y">&quot;notContains&quot;</span>: <span class="s">&quot;azurecontainerapps&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/httpsOnly&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;false&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/httpsOnly&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;false&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/de139f84-1756-47ae-9be6-808fbbe84772&quot;</span>
+          ],
+          <span class="y">&quot;conflictEffect&quot;</span>: <span class="s">&quot;audit&quot;</span>,
+          <span class="y">&quot;operations&quot;</span>: [
+            {
+              <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[greaterOrEquals(requestContext().apiVersion, &#39;2019-08-01&#39;)]&quot;</span>,
+              <span class="y">&quot;operation&quot;</span>: <span class="s">&quot;addOrReplace&quot;</span>,
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/httpsOnly&quot;</span>,
+              <span class="y">&quot;value&quot;</span>: <span class="l">true</span>
+            }
+          ]
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.1.0&quot;</span>,
+      <span class="s">&quot;2.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a096cbd0-4693-432f-9374-682f485f23f3&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;a096cbd0-4693-432f-9374-682f485f23f3&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>a096cbd0-4693-432f-9374-682f485f23f3.bylaw.ps1 &middot; 41 lines</span></div><pre><code># Converted from FunctionApp_AuditHTTP_Modify.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;a096cbd0-4693-432f-9374-682f485f23f3&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure Function apps to only be accessible over HTTPS&#39;</span>
+        Description   = <span class="s">&#39;Use of HTTPS ensures server/service authentication and protects data in transit from network layer eavesdropping attacks.&#39;</span>
+        Version       = <span class="s">&#39;2.1.0&#39;</span>
+        Category      = <span class="s">&#39;App Service&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.1.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Web/sites&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;functionapp&#39;</span>
+            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;workflowapp&#39;</span>
+            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;azurecontainerapps&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;httpsOnly exists&#39;</span> {
+            <span class="k">Field</span> httpsOnly | <span class="k">Must</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;httpsOnly is not false&#39;</span> {
+            <span class="k">Field</span> httpsOnly | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">Modify</span> <span class="p">-Role</span> <span class="s">&#39;Website Contributor&#39;</span> <span class="p">-ConflictEffect</span> Audit <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> httpsOnly | <span class="k">AddOrReplace</span> $true <span class="p">-Condition</span> (<span class="k">Arm</span> <span class="s">&#39;[greaterOrEquals(requestContext().apiVersion, &#39;&#39;2019-08-01&#39;&#39;)]&#39;</span>)
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/App%20Service/FunctionApp_AuditHTTP_Modify.json">built-in-policies/policyDefinitions/App Service/FunctionApp_AuditHTTP_Modify.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

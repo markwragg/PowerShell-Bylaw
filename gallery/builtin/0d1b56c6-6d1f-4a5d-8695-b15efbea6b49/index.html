@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Windows Azure Monitor Agent with user-assigned managed identity-based auth and associate with Data Collection Rule · Bylaw conversion gallery</title>
+<meta name="description" content="Monitor your Windows virtual machines and virtual machine scale sets by deploying the Azure Monitor Agent extension with user-assigned managed identity authentication and associating with specified Data Collection Rule. Azure Monitor Agent Deployment will occur on machines with supported OS images (">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy Windows Azure Monitor Agent with user-assigned managed identity-based auth and associate with Data Collection Rule</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 2.3.0</span></p>
+<div class="description"><p>Monitor your Windows virtual machines and virtual machine scale sets by deploying the Azure Monitor Agent extension with user-assigned managed identity authentication and associating with specified Data Collection Rule. Azure Monitor Agent Deployment will occur on machines with supported OS images (or machines matching the provided list of images) in supported regions.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AzureMonitor_WindowsPlatform_UAI_EnableDCR.json &middot; 213 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Windows Azure Monitor Agent with user-assigned managed identity-based auth and associate with Data Collection Rule&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Monitor your Windows virtual machines and virtual machine scale sets by deploying the Azure Monitor Agent extension with user-assigned managed identity authentication and associating with specified Data Collection Rule. Azure Monitor Agent Deployment will occur on machines with supported OS images (or machines matching the provided list of images) in supported regions.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.3.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.3.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;scopeToSupportedImages&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Scope Policy to Azure Monitor Agent-Supported Operating Systems&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If set to true, the policy will apply only to machines with supported operating systems. Otherwise, the policy will apply to all machines in the assignment scope. For supported operating systems, see https://aka.ms/AMAOverview.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;listOfWindowsImageIdToInclude&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Additional Virtual Machine Images&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of virtual machine images that have supported Windows OS to add to scope. Example values: &#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoStdImage&#39;&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;dcrResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Data Collection Rule Resource Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource Id of the Data Collection Rule that the virtual machines in scope should point to.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="s">&quot;true&quot;</span>
+        }
+      },
+      <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bring Your Own User-Assigned Managed Identity&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If set to true, Azure Monitor Agent will use the user-assigned managed identity specified via the &#39;User-Assigned Managed Identity ...&#39; parameters for authentication. Otherwise, Azure Monitor Agent will use the user-assigned managed identity /subscriptions/&lt;subscription-id&gt;/resourceGroups/built-in-identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/built-in-identity-&lt;location&gt; for authentication.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">false</span>,
+          <span class="l">true</span>
+        ]
+      },
+      <span class="y">&quot;userAssignedManagedIdentityName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;Bring Your Own User-Assigned Managed Identity&#39; is set to true.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;userAssignedManagedIdentityResourceGroup&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;User-Assigned Managed Identity Resource Group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;Bring Your Own User-Assigned Managed Identity&#39; is set to true.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Built-In-Identity-RG Location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location of the resource group &#39;Built-In-Identity-RG&#39; created by the initiative. This parameter is only used when &#39;Bring Your Own User-Assigned Managed Identity&#39; parameter is false.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;eastus&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d367bd60-64ca-4364-98ea-276775bddd94&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;addUserAssignedManagedIdentityVM&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedIdentityName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;identityResourceGroup&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityResourceGroup&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;builtInIdentityResourceGroupLocation&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/516187d4-ef64-4a1b-ad6b-a7348502976c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;addUserAssignedManagedIdentityVMSS&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedIdentityName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;identityResourceGroup&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityResourceGroup&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;builtInIdentityResourceGroupLocation&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;builtInIdentityResourceGroupLocation&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/637125fd-7c39-4b94-bb0a-d331faf333a9&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;deployAzureMonitoringAgentWindowsVMWithUAI&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityResourceGroup&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityResourceGroup&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;scopeToSupportedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;scopeToSupportedImages&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfWindowsImageIdToInclude&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfWindowsImageIdToInclude&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/98569e20-8f32-4f31-bf34-0e91590ae9d3&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;deployAzureMonitorAgentWindowsVMSSWithUAI&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnUserAssignedManagedIdentity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityResourceGroup&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userAssignedManagedIdentityResourceGroup&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;scopeToSupportedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;scopeToSupportedImages&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfWindowsImageIdToInclude&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfWindowsImageIdToInclude&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/eab1f514-22e3-42e3-9a1f-e1dc9199355c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;associateDataCollectionRuleWindowsWithUAI&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;scopeToSupportedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;scopeToSupportedImages&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;listOfWindowsImageIdToInclude&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;listOfWindowsImageIdToInclude&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dcrResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;resourceType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Microsoft.Insights/dataCollectionRules&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.3.0&quot;</span>,
+      <span class="s">&quot;2.2.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/0d1b56c6-6d1f-4a5d-8695-b15efbea6b49&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;0d1b56c6-6d1f-4a5d-8695-b15efbea6b49&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>0d1b56c6-6d1f-4a5d-8695-b15efbea6b49.bylaw.ps1 &middot; 130 lines</span></div><pre><code># Converted from AzureMonitor_WindowsPlatform_UAI_EnableDCR.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;0d1b56c6-6d1f-4a5d-8695-b15efbea6b49&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy Windows Azure Monitor Agent with user-assigned managed identity-based auth and associate with Data Collection Rule&#39;</span>
+        Description   = <span class="s">&#39;Monitor your Windows virtual machines and virtual machine scale sets by deploying the Azure Monitor Agent extension with user-assigned managed identity authentication and associating with specified Data Collection Rule. Azure Monitor Agent Deployment will occur on machines with supported OS images (or machines matching the provided list of images) in supported regions.&#39;</span>
+        Version       = <span class="s">&#39;2.3.0&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.3.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> ScopeToSupportedImages @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $true
+        DisplayName   = <span class="s">&#39;Scope Policy to Azure Monitor Agent-Supported Operating Systems&#39;</span>
+        Description   = <span class="s">&#39;If set to true, the policy will apply only to machines with supported operating systems. Otherwise, the policy will apply to all machines in the assignment scope. For supported operating systems, see https://aka.ms/AMAOverview.&#39;</span>
+    }
+    <span class="k">Parameter</span> ListOfWindowsImageIdToInclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Additional Virtual Machine Images&#39;</span>
+        Description = <span class="s">&#39;List of virtual machine images that have supported Windows OS to add to scope. Example values: &#39;&#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoStdImage&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> DcrResourceId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Data Collection Rule Resource Id&#39;</span>
+        Description = <span class="s">&#39;Resource Id of the Data Collection Rule that the virtual machines in scope should point to.&#39;</span>
+        Metadata    = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> BringYourOwnUserAssignedManagedIdentity @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($false, $true)
+        DisplayName   = <span class="s">&#39;Bring Your Own User-Assigned Managed Identity&#39;</span>
+        Description   = <span class="s">&#39;If set to true, Azure Monitor Agent will use the user-assigned managed identity specified via the &#39;&#39;User-Assigned Managed Identity ...&#39;&#39; parameters for authentication. Otherwise, Azure Monitor Agent will use the user-assigned managed identity /subscriptions/&lt;subscription-id&gt;/resourceGroups/built-in-identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/built-in-identity-&lt;location&gt; for authentication.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAssignedManagedIdentityName @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Name&#39;</span>
+        Description = <span class="s">&#39;The name of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;&#39;Bring Your Own User-Assigned Managed Identity&#39;&#39; is set to true.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAssignedManagedIdentityResourceGroup @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;User-Assigned Managed Identity Resource Group&#39;</span>
+        Description = <span class="s">&#39;The resource group of the user-assigned managed identity which Azure Monitor Agent will use for authentication when &#39;&#39;Bring Your Own User-Assigned Managed Identity&#39;&#39; is set to true.&#39;</span>
+    }
+    <span class="k">Parameter</span> BuiltInIdentityResourceGroupLocation @{
+        Default     = <span class="s">&#39;eastus&#39;</span>
+        DisplayName = <span class="s">&#39;Built-In-Identity-RG Location&#39;</span>
+        Description = <span class="s">&#39;The location of the resource group &#39;&#39;Built-In-Identity-RG&#39;&#39; created by the initiative. This parameter is only used when &#39;&#39;Bring Your Own User-Assigned Managed Identity&#39;&#39; parameter is false.&#39;</span>
+    }
+
+    $addUserAssignedManagedIdentityVM = @{
+        Id          = <span class="s">&#39;d367bd60-64ca-4364-98ea-276775bddd94&#39;</span>
+        ReferenceId = <span class="s">&#39;addUserAssignedManagedIdentityVM&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                                  = (<span class="k">Param</span> Effect)
+            bringYourOwnUserAssignedManagedIdentity = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+            userAssignedIdentityName                = (<span class="k">Param</span> UserAssignedManagedIdentityName)
+            identityResourceGroup                   = (<span class="k">Param</span> UserAssignedManagedIdentityResourceGroup)
+            builtInIdentityResourceGroupLocation    = (<span class="k">Param</span> BuiltInIdentityResourceGroupLocation)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @addUserAssignedManagedIdentityVM
+
+    $addUserAssignedManagedIdentityVMSS = @{
+        Id          = <span class="s">&#39;516187d4-ef64-4a1b-ad6b-a7348502976c&#39;</span>
+        ReferenceId = <span class="s">&#39;addUserAssignedManagedIdentityVMSS&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                                  = (<span class="k">Param</span> Effect)
+            bringYourOwnUserAssignedManagedIdentity = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+            userAssignedIdentityName                = (<span class="k">Param</span> UserAssignedManagedIdentityName)
+            identityResourceGroup                   = (<span class="k">Param</span> UserAssignedManagedIdentityResourceGroup)
+            builtInIdentityResourceGroupLocation    = (<span class="k">Param</span> BuiltInIdentityResourceGroupLocation)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @addUserAssignedManagedIdentityVMSS
+
+    $deployAzureMonitoringAgentWindowsVMWithUAI = @{
+        Id          = <span class="s">&#39;637125fd-7c39-4b94-bb0a-d331faf333a9&#39;</span>
+        ReferenceId = <span class="s">&#39;deployAzureMonitoringAgentWindowsVMWithUAI&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                                   = (<span class="k">Param</span> Effect)
+            bringYourOwnUserAssignedManagedIdentity  = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+            userAssignedManagedIdentityName          = (<span class="k">Param</span> UserAssignedManagedIdentityName)
+            userAssignedManagedIdentityResourceGroup = (<span class="k">Param</span> UserAssignedManagedIdentityResourceGroup)
+            scopeToSupportedImages                   = (<span class="k">Param</span> ScopeToSupportedImages)
+            listOfWindowsImageIdToInclude            = (<span class="k">Param</span> ListOfWindowsImageIdToInclude)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployAzureMonitoringAgentWindowsVMWithUAI
+
+    $deployAzureMonitorAgentWindowsVMSSWithUAI = @{
+        Id          = <span class="s">&#39;98569e20-8f32-4f31-bf34-0e91590ae9d3&#39;</span>
+        ReferenceId = <span class="s">&#39;deployAzureMonitorAgentWindowsVMSSWithUAI&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                                   = (<span class="k">Param</span> Effect)
+            bringYourOwnUserAssignedManagedIdentity  = (<span class="k">Param</span> BringYourOwnUserAssignedManagedIdentity)
+            userAssignedManagedIdentityName          = (<span class="k">Param</span> UserAssignedManagedIdentityName)
+            userAssignedManagedIdentityResourceGroup = (<span class="k">Param</span> UserAssignedManagedIdentityResourceGroup)
+            scopeToSupportedImages                   = (<span class="k">Param</span> ScopeToSupportedImages)
+            listOfWindowsImageIdToInclude            = (<span class="k">Param</span> ListOfWindowsImageIdToInclude)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployAzureMonitorAgentWindowsVMSSWithUAI
+
+    $associateDataCollectionRuleWindowsWithUAI = @{
+        Id          = <span class="s">&#39;eab1f514-22e3-42e3-9a1f-e1dc9199355c&#39;</span>
+        ReferenceId = <span class="s">&#39;associateDataCollectionRuleWindowsWithUAI&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                        = (<span class="k">Param</span> Effect)
+            scopeToSupportedImages        = (<span class="k">Param</span> ScopeToSupportedImages)
+            listOfWindowsImageIdToInclude = (<span class="k">Param</span> ListOfWindowsImageIdToInclude)
+            dcrResourceId                 = (<span class="k">Param</span> DcrResourceId)
+            resourceType                  = <span class="s">&#39;Microsoft.Insights/dataCollectionRules&#39;</span>
+        }
+    }
+    <span class="k">PolicyDefinition</span> @associateDataCollectionRuleWindowsWithUAI
+}</code></pre></div>
+</div>
+<h2>Members (5)</h2><ul class="members">
+<li><a href="../../builtin/d367bd60-64ca-4364-98ea-276775bddd94/">[Preview]: Configure Virtual Machines to use Built-In User-Assigned Managed Identity</a></li>
+<li><a href="../../builtin/516187d4-ef64-4a1b-ad6b-a7348502976c/">[Preview]: Assign Built-In User-Assigned Managed Identity to Virtual Machine Scale Sets</a></li>
+<li><a href="../../builtin/637125fd-7c39-4b94-bb0a-d331faf333a9/">Configure Windows virtual machines to run Azure Monitor Agent with user-assigned managed identity-based authentication</a></li>
+<li><a href="../../builtin/98569e20-8f32-4f31-bf34-0e91590ae9d3/">Configure Windows virtual machine scale sets to run Azure Monitor Agent with user-assigned managed identity-based authentication</a></li>
+<li><a href="../../builtin/eab1f514-22e3-42e3-9a1f-e1dc9199355c/">Configure Windows Machines to be associated with a Data Collection Rule or a Data Collection Endpoint</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Monitoring/AzureMonitor_WindowsPlatform_UAI_EnableDCR.json">built-in-policies/policySetDefinitions/Monitoring/AzureMonitor_WindowsPlatform_UAI_EnableDCR.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

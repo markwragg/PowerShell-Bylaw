@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deny - Minimum soft delete retention for Blob services · Bylaw conversion gallery</title>
+<meta name="description" content="Blob services must have the the minimum specified soft delete retention in days for blobs and containers.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage/">Storage</a> &rsaquo; Azure Community Policy</p>
+<h1>Deny - Minimum soft delete retention for Blob services</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0-preview</span></p>
+<div class="description"><p>Blob services must have the the minimum specified soft delete retention in days for blobs and containers.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 68 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;10fef8bf-2c9c-4a62-8848-6e92ac17dedd&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deny - Minimum soft delete retention for Blob services&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Blob services must have the the minimum specified soft delete retention in days for blobs and containers.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Storage&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;retentionInDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Retention in Days&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Minimum soft delete retention in days for blobs and containers.&quot;</span>
+        }
+      }     
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/containerDeleteRetentionPolicy.enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/containerDeleteRetentionPolicy.days&quot;</span>,
+                <span class="y">&quot;less&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionInDays&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/deleteRetentionPolicy.enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts/blobServices/deleteRetentionPolicy.days&quot;</span>,
+                <span class="y">&quot;less&quot;</span>: <span class="s">&quot;[parameters(&#39;retentionInDays&#39;)]&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>10fef8bf-2c9c-4a62-8848-6e92ac17dedd.bylaw.ps1 &middot; 44 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;10fef8bf-2c9c-4a62-8848-6e92ac17dedd&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deny - Minimum soft delete retention for Blob services&#39;</span>
+        Description = <span class="s">&#39;Blob services must have the the minimum specified soft delete retention in days for blobs and containers.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Category    = <span class="s">&#39;Storage&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> RetentionInDays @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        DisplayName = <span class="s">&#39;Retention in Days&#39;</span>
+        Description = <span class="s">&#39;Minimum soft delete retention in days for blobs and containers.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts/blobServices&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;containerDeleteRetentionPolicy.enabled is not false&#39;</span> {
+            <span class="k">Field</span> containerDeleteRetentionPolicy.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;containerDeleteRetentionPolicy.days is at least the RetentionInDays parameter&#39;</span> {
+            <span class="k">Field</span> containerDeleteRetentionPolicy.days | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> (<span class="k">Param</span> RetentionInDays) <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;deleteRetentionPolicy.enabled is not false&#39;</span> {
+            <span class="k">Field</span> deleteRetentionPolicy.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;deleteRetentionPolicy.days is at least the RetentionInDays parameter&#39;</span> {
+            <span class="k">Field</span> deleteRetentionPolicy.days | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> (<span class="k">Param</span> RetentionInDays) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Storage/deny-blob-softdelete-retention/azurepolicy.json">policyDefinitions/Storage/deny-blob-softdelete-retention/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

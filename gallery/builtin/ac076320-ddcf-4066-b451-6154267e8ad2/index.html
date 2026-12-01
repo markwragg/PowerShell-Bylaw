@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Enable Microsoft Defender for Cloud on your subscription · Bylaw conversion gallery</title>
+<meta name="description" content="Identifies existing subscriptions that aren&#39;t monitored by Microsoft Defender for Cloud and protects them with Defender for Cloud&#39;s free features. Subscriptions already monitored will be considered compliant. To register newly created subscriptions, open the compliance tab, select the relevant non-c">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Enable Microsoft Defender for Cloud on your subscription</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.1</span></p>
+<div class="description"><p>Identifies existing subscriptions that aren&#39;t monitored by Microsoft Defender for Cloud and protects them with Defender for Cloud&#39;s free features.<br>Subscriptions already monitored will be considered compliant.<br>To register newly created subscriptions, open the compliance tab, select the relevant non-compliant assignment, and create a remediation task.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_Register_To_Azure_Security_Center_DINE.json &middot; 71 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Microsoft Defender for Cloud on your subscription&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Identifies existing subscriptions that aren&#39;t monitored by Microsoft Defender for Cloud and protects them with Defender for Cloud&#39;s free features.\nSubscriptions already monitored will be considered compliant.\nTo register newly created subscriptions, open the compliance tab, select the relevant non-compliant assignment, and create a remediation task.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.1&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {},
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;deployIfNotExists&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;VirtualMachines&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/fb1c8493-542b-48eb-b624-b4c8fea62acd&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyof&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;microsoft.security/pricings/pricingTier&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;standard&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;microsoft.security/pricings/pricingTier&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;free&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;westeurope&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;VirtualMachines&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;free&quot;</span>
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.1&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ac076320-ddcf-4066-b451-6154267e8ad2&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ac076320-ddcf-4066-b451-6154267e8ad2&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>ac076320-ddcf-4066-b451-6154267e8ad2.bylaw.ps1 &middot; 26 lines</span></div><pre><code># Converted from ASC_Register_To_Azure_Security_Center_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;ac076320-ddcf-4066-b451-6154267e8ad2&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Enable Microsoft Defender for Cloud on your subscription&#39;</span>
+        Description   = <span class="s">&#39;Identifies existing subscriptions that aren&#39;&#39;t monitored by Microsoft Defender for Cloud and protects them with Defender for Cloud&#39;&#39;s free features.
+Subscriptions already monitored will be considered compliant.
+To register newly created subscriptions, open the compliance tab, select the relevant non-compliant assignment, and create a remediation task.&#39;</span>
+        Version       = <span class="s">&#39;1.0.1&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.1&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/pricings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Security Admin&#39;</span> <span class="p">-Name</span> <span class="s">&#39;VirtualMachines&#39;</span> <span class="p">-ExistenceScope</span> Subscription {
+        <span class="k">Require</span> <span class="s">&#39;pricingTier is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;standard&#39;</span>
+                <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;free&#39;</span>
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/ac076320-ddcf-4066-b451-6154267e8ad2.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westeurope&#39;</span>
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/ac076320-ddcf-4066-b451-6154267e8ad2.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/ASC_Register_To_Azure_Security_Center_DINE.json">built-in-policies/policyDefinitions/Security Center/ASC_Register_To_Azure_Security_Center_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

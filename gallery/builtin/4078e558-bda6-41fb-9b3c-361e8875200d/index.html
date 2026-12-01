@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Deprecated]: Windows machines should have Log Analytics agent installed on Azure Arc · Bylaw conversion gallery</title>
+<meta name="description" content="Machines are non-compliant if Log Analytics agent is not installed on Azure Arc enabled windows server.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
+<h1>[Deprecated]: Windows machines should have Log Analytics agent installed on Azure Arc</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.1.0-deprecated</span> <span class="badge flag">Deprecated</span></p>
+<div class="description"><p>Machines are non-compliant if Log Analytics agent is not installed on Azure Arc enabled windows server.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>WindowsLogAnalyticsAgentInstalled_AINE.json &middot; 83 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Deprecated]: Windows machines should have Log Analytics agent installed on Azure Arc&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Machines are non-compliant if Log Analytics agent is not installed on Azure Arc enabled windows server.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Guest Configuration&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0-deprecated&quot;</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;requiredProviders&quot;</span>: [
+        <span class="s">&quot;Microsoft.GuestConfiguration&quot;</span>
+      ],
+      <span class="y">&quot;guestConfiguration&quot;</span>: {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;WindowsLogAnalyticsAgentInstalled&quot;</span>,
+        <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.*&quot;</span>
+      }
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Include Arc connected servers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;By selecting this option, you agree to be charged monthly per Arc connected machine.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="s">&quot;true&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of this policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/imageOffer&quot;</span>,
+            <span class="y">&quot;like&quot;</span>: <span class="s">&quot;windows*&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.GuestConfiguration/guestConfigurationAssignments&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;WindowsLogAnalyticsAgentInstalled&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.GuestConfiguration/guestConfigurationAssignments/complianceStatus&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Compliant&quot;</span>
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.1.0&quot;</span>,
+      <span class="s">&quot;2.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4078e558-bda6-41fb-9b3c-361e8875200d&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;4078e558-bda6-41fb-9b3c-361e8875200d&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>4078e558-bda6-41fb-9b3c-361e8875200d.bylaw.ps1 &middot; 48 lines</span></div><pre><code># Converted from WindowsLogAnalyticsAgentInstalled_AINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;4078e558-bda6-41fb-9b3c-361e8875200d&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Deprecated]: Windows machines should have Log Analytics agent installed on Azure Arc&#39;</span>
+        Description   = <span class="s">&#39;Machines are non-compliant if Log Analytics agent is not installed on Azure Arc enabled windows server.&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        Version       = <span class="s">&#39;2.1.0-deprecated&#39;</span>
+        Deprecated    = $true
+        PolicyVersion = <span class="s">&#39;2.1.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+        Metadata      = [ordered]@{ requiredProviders = @(<span class="s">&#39;Microsoft.GuestConfiguration&#39;</span>); guestConfiguration = [ordered]@{ name = <span class="s">&#39;WindowsLogAnalyticsAgentInstalled&#39;</span>; version = <span class="s">&#39;1.*&#39;</span> } }
+    }
+
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of this policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Param</span> IncludeArcMachines | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imageOffer is not like windows*&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;windows*&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.GuestConfiguration/guestConfigurationAssignments&#39;</span> <span class="p">-Name</span> <span class="s">&#39;WindowsLogAnalyticsAgentInstalled&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;complianceStatus is Compliant&#39;</span> {
+            <span class="k">Field</span> complianceStatus | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Compliant&#39;</span>
+        }
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/WindowsLogAnalyticsAgentInstalled_AINE.json">built-in-policies/policyDefinitions/Guest Configuration/WindowsLogAnalyticsAgentInstalled_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

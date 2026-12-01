@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Deprecated]: Audit Linux VMs that do not have the specified applications installed · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative deploys the policy requirements and audits Linux virtual machines that do not have the specified applications installed. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
+<h1>[Deprecated]: Audit Linux VMs that do not have the specified applications installed</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0-deprecated</span> <span class="badge flag">Deprecated</span></p>
+<div class="description"><p>This initiative deploys the policy requirements and audits Linux virtual machines that do not have the specified applications installed. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>InstalledApplicationLinux.json &middot; 44 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Deprecated]: Audit Linux VMs that do not have the specified applications installed&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative deploys the policy requirements and audits Linux virtual machines that do not have the specified applications installed. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0-deprecated&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Guest Configuration&quot;</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;ApplicationName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Application names&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A semicolon-separated list of the names of the applications that should be installed. e.g. &#39;python; powershell&#39;&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4d1c04de-2172-403f-901b-90608c35c721&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Deploy_InstalledApplicationLinux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;ApplicationName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ApplicationName&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fee5cb2b-9d9b-410e-afe3-2902d90d0004&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;Audit_InstalledApplicationLinux&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/c937dcb4-4398-4b39-8d63-4a6be432252e&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;c937dcb4-4398-4b39-8d63-4a6be432252e&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c937dcb4-4398-4b39-8d63-4a6be432252e.bylaw.ps1 &middot; 36 lines</span></div><pre><code># Converted from InstalledApplicationLinux.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;c937dcb4-4398-4b39-8d63-4a6be432252e&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Deprecated]: Audit Linux VMs that do not have the specified applications installed&#39;</span>
+        Description   = <span class="s">&#39;This initiative deploys the policy requirements and audits Linux virtual machines that do not have the specified applications installed. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol&#39;</span>
+        Version       = <span class="s">&#39;1.1.0-deprecated&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        Deprecated    = $true
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> ApplicationName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Application names&#39;</span>
+        Description = <span class="s">&#39;A semicolon-separated list of the names of the applications that should be installed. e.g. &#39;&#39;python; powershell&#39;&#39;&#39;</span>
+        JsonName    = <span class="s">&#39;ApplicationName&#39;</span>
+    }
+
+    $deployInstalledApplicationLinux = @{
+        Id          = <span class="s">&#39;4d1c04de-2172-403f-901b-90608c35c721&#39;</span>
+        ReferenceId = <span class="s">&#39;Deploy_InstalledApplicationLinux&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = @{
+            ApplicationName = (<span class="k">Param</span> ApplicationName)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployInstalledApplicationLinux
+
+    $auditInstalledApplicationLinux = @{
+        Id          = <span class="s">&#39;fee5cb2b-9d9b-410e-afe3-2902d90d0004&#39;</span>
+        ReferenceId = <span class="s">&#39;Audit_InstalledApplicationLinux&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @auditInstalledApplicationLinux
+}</code></pre></div>
+</div>
+<h2>Members (2)</h2><ul class="members">
+<li><a href="../../builtin/4d1c04de-2172-403f-901b-90608c35c721/">[Deprecated]: Deploy prerequisites to audit Linux VMs that do not have the specified applications installed</a></li>
+<li><a href="../../builtin/fee5cb2b-9d9b-410e-afe3-2902d90d0004/">[Deprecated]: Show audit results from Linux VMs that do not have the specified applications installed</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Guest%20Configuration/InstalledApplicationLinux.json">built-in-policies/policySetDefinitions/Guest Configuration/InstalledApplicationLinux.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

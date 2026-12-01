@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Diagnostic Settings for Recovery Services Vault to Log Analytics workspace for resource specific categories. · Bylaw conversion gallery</title>
+<meta name="description" content="Deploy Diagnostic Settings for Recovery Services Vault to stream to Log Analytics workspace for Resource specific categories. If any of the Resource specific categories are not enabled, a new diagnostic setting is created.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/backup/">Backup</a> &rsaquo; Azure built-in policies</p>
+<h1>Deploy Diagnostic Settings for Recovery Services Vault to Log Analytics workspace for resource specific categories.</h1>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.2</span></p>
+<div class="description"><p>Deploy Diagnostic Settings for Recovery Services Vault to stream to Log Analytics workspace for Resource specific categories. If any of the Resource specific categories are not enabled, a new diagnostic setting is created.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>EnableRecoveryServiceVaultDiagnosticSetting_DINE.json &middot; 193 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Diagnostic Settings for Recovery Services Vault to Log Analytics workspace for resource specific categories.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy Diagnostic Settings for Recovery Services Vault to stream to Log Analytics workspace for Resource specific categories. If any of the Resource specific categories are not enabled, a new diagnostic setting is created.&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.2&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Backup&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.2&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;profileName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Profile name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The diagnostic settings profile name&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;setbypolicy_logAnalytics&quot;</span>
+      },
+      <span class="y">&quot;logAnalytics&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select Log Analytics workspace from dropdown list. If this workspace is outside of the scope of the assignment you must manually grant &#39;Log Analytics Contributor&#39; permissions (or similar) to the policy assignment&#39;s principal ID.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;tagName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Exclusion Tag Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the tag to use for excluding vaults from this policy. This should be used along with the Exclusion Tag Value parameter.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;tagValue&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Exclusion Tag Value&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Value of the tag to use for excluding vaults from this policy. This should be used along with the Exclusion Tag Name parameter.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allof&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.RecoveryServices/vaults&quot;</span>
+          },
+          {
+            <span class="y">&quot;not&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;,parameters(&#39;tagName&#39;), &#39;]&#39;)]&quot;</span>,
+              <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;tagValue&#39;)]&quot;</span>
+            }
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;deployIfNotExists&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allof&quot;</span>: [
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;allof&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*].Category&quot;</span>,
+                        <span class="y">&quot;in&quot;</span>: [
+                          <span class="s">&quot;CoreAzureBackup&quot;</span>,
+                          <span class="s">&quot;AddonAzureBackupJobs&quot;</span>,
+                          <span class="s">&quot;AddonAzureBackupAlerts&quot;</span>,
+                          <span class="s">&quot;AddonAzureBackupPolicy&quot;</span>,
+                          <span class="s">&quot;AddonAzureBackupStorage&quot;</span>,
+                          <span class="s">&quot;AddonAzureBackupProtectedInstance&quot;</span>
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*].Enabled&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;True&quot;</span>
+                      }
+                    ]
+                  }
+                },
+                <span class="y">&quot;Equals&quot;</span>: <span class="l">6</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/workspaceId&quot;</span>,
+                <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logAnalyticsDestinationType&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Dedicated&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/749f88d5-cbae-40b8-bcfc-e573ddc772fa&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;vaultName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logAnalytics&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;profileName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.RecoveryServices/vaults/providers/diagnosticSettings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2017-05-01-preview&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vaultName&#39;), &#39;/&#39;, &#39;Microsoft.Insights/&#39;, parameters(&#39;profileName&#39;))]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;workspaceId&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>,
+                      <span class="y">&quot;logAnalyticsDestinationType&quot;</span>: <span class="s">&quot;Dedicated&quot;</span>,
+                      <span class="y">&quot;metrics&quot;</span>: [],
+                      <span class="y">&quot;logs&quot;</span>: [
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;CoreAzureBackup&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;true&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AddonAzureBackupAlerts&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;true&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AddonAzureBackupJobs&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;true&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AddonAzureBackupPolicy&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;true&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AddonAzureBackupProtectedInstance&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;true&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AddonAzureBackupStorage&quot;</span>,
+                          <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;true&quot;</span>
+                        }
+                      ]
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {
+                  <span class="y">&quot;policy&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;logAnalytics&#39;), &#39;configured for resource logs for &#39;, &#39;: &#39;, parameters(&#39;vaultName&#39;), &#39;/&#39;, &#39;Microsoft.Insights/&#39;, parameters(&#39;profileName&#39;))]&quot;</span>
+                  }
+                }
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;logAnalytics&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vaultName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;profileName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.2&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c717fb0c-d118-4c43-ab3d-ece30ac81fb3&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;c717fb0c-d118-4c43-ab3d-ece30ac81fb3&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c717fb0c-d118-4c43-ab3d-ece30ac81fb3.bylaw.ps1 &middot; 57 lines</span></div><pre><code># Converted from EnableRecoveryServiceVaultDiagnosticSetting_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;c717fb0c-d118-4c43-ab3d-ece30ac81fb3&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy Diagnostic Settings for Recovery Services Vault to Log Analytics workspace for resource specific categories.&#39;</span>
+        Description   = <span class="s">&#39;Deploy Diagnostic Settings for Recovery Services Vault to stream to Log Analytics workspace for Resource specific categories. If any of the Resource specific categories are not enabled, a new diagnostic setting is created.&#39;</span>
+        Version       = <span class="s">&#39;1.0.2&#39;</span>
+        Category      = <span class="s">&#39;Backup&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.2&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> ProfileName @{
+        Default     = <span class="s">&#39;setbypolicy_logAnalytics&#39;</span>
+        DisplayName = <span class="s">&#39;Profile name&#39;</span>
+        Description = <span class="s">&#39;The diagnostic settings profile name&#39;</span>
+    }
+    <span class="k">Parameter</span> LogAnalytics @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace&#39;</span>
+        Description = <span class="s">&#39;Select Log Analytics workspace from dropdown list. If this workspace is outside of the scope of the assignment you must manually grant &#39;&#39;Log Analytics Contributor&#39;&#39; permissions (or similar) to the policy assignment&#39;&#39;s principal ID.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> TagName @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Exclusion Tag Name&#39;</span>
+        Description = <span class="s">&#39;Name of the tag to use for excluding vaults from this policy. This should be used along with the Exclusion Tag Value parameter.&#39;</span>
+    }
+    <span class="k">Parameter</span> TagValue @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Exclusion Tag Value&#39;</span>
+        Description = <span class="s">&#39;Value of the tag to use for excluding vaults from this policy. This should be used along with the Exclusion Tag Name parameter.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.RecoveryServices/vaults&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;[concat(&#39;&#39;&#39;&#39;tags[&#39;&#39;&#39;&#39;,parameters(&#39;&#39;&#39;&#39;tagName&#39;&#39;&#39;&#39;), &#39;&#39;&#39;&#39;]&#39;&#39;&#39;&#39;)] is as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;[concat(&#39;&#39;tags[&#39;&#39;,parameters(&#39;&#39;tagName&#39;&#39;), &#39;&#39;]&#39;&#39;)]&quot;, &quot;notEquals&quot;: &quot;[parameters(&#39;&#39;tagValue&#39;&#39;)]&quot; }&#39;</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Monitoring Contributor&#39;</span>, <span class="s">&#39;Log Analytics Contributor&#39;</span> {
+        <span class="k">Require</span> <span class="s">&#39;logs, Category, Enabled and 2 more are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;logs[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> Category | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;CoreAzureBackup&#39;</span>, <span class="s">&#39;AddonAzureBackupJobs&#39;</span>, <span class="s">&#39;AddonAzureBackupAlerts&#39;</span>, <span class="s">&#39;AddonAzureBackupPolicy&#39;</span>, <span class="s">&#39;AddonAzureBackupStorage&#39;</span>, <span class="s">&#39;AddonAzureBackupProtectedInstance&#39;</span>)
+                <span class="k">Field</span> Enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;True&#39;</span>
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">6</span>
+            <span class="k">Field</span> workspaceId | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;&#39;</span> <span class="p">-IfPresent</span>
+            <span class="k">Field</span> logAnalyticsDestinationType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Dedicated&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/c717fb0c-d118-4c43-ab3d-ece30ac81fb3.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                logAnalytics = (<span class="k">Param</span> LogAnalytics)
+                vaultName    = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                profileName  = (<span class="k">Param</span> ProfileName)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/c717fb0c-d118-4c43-ab3d-ece30ac81fb3.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Backup/EnableRecoveryServiceVaultDiagnosticSetting_DINE.json">built-in-policies/policyDefinitions/Backup/EnableRecoveryServiceVaultDiagnosticSetting_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

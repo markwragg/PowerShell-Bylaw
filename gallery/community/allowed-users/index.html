@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Control which user ID containers are run with in a Kubernetes Cluster · Bylaw conversion gallery</title>
+<meta name="description" content="This policy controls allowed user IDs for containers to run with in a Kubernetes Cluster. For instructions on using this policy, please visit https://aka.ms/kubepolicydoc.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure Community Policy</p>
+<h1>Control which user ID containers are run with in a Kubernetes Cluster</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Microsoft.Kubernetes.Data</span> <span class="badge">Version 1.0.0</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>This policy controls allowed user IDs for containers to run with in a Kubernetes Cluster. For instructions on using this policy, please visit https://aka.ms/kubepolicydoc.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6002">BYL6002</a> Its mode, Microsoft.Kubernetes.Data, is a resource provider mode, which language version 1.0 doesn&#39;t support.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 206 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Control which user ID containers are run with in a Kubernetes Cluster&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Microsoft.Kubernetes.Data&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy controls allowed user IDs for containers to run with in a Kubernetes Cluster. For instructions on using this policy, please visit https://aka.ms/kubepolicydoc.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;excludedNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to exclude from policy evaluation.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;kube-system&quot;</span>,
+          <span class="s">&quot;gatekeeper-system&quot;</span>,
+          <span class="s">&quot;azure-arc&quot;</span>
+        ]
+      },
+      <span class="y">&quot;runAsUserRule&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Run as User&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;RunAsUser controls the user ID that containers are allowed to run with&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;MustRunAs&quot;</span>,
+          <span class="s">&quot;MustRunAsNonRoot&quot;</span>,
+          <span class="s">&quot;RunAsAny&quot;</span>
+        ]
+      },
+      <span class="y">&quot;runAsUserRanges&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Valid user IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure what user IDs are valid for pods to use. An empty list means there is no restriction on user IDs used.&quot;</span>,
+          <span class="y">&quot;schema&quot;</span>: {
+            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;ranges&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+                <span class="y">&quot;items&quot;</span>: {
+                  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                  <span class="y">&quot;properties&quot;</span>: {
+                    <span class="y">&quot;min&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+                    },
+                    <span class="y">&quot;max&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;required&quot;</span>: [
+                    <span class="s">&quot;min&quot;</span>,
+                    <span class="s">&quot;max&quot;</span>
+                  ],
+                  <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+                }
+              }
+            },
+            <span class="y">&quot;required&quot;</span>: [
+              <span class="s">&quot;ranges&quot;</span>
+            ],
+            <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+          }
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {
+          <span class="y">&quot;ranges&quot;</span>: [
+            {
+              <span class="y">&quot;min&quot;</span>: <span class="l">100</span>,
+              <span class="y">&quot;max&quot;</span>: <span class="l">200</span>
+            }
+          ]
+        }
+      },
+      <span class="y">&quot;runAsGroupRule&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Run as Group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;RunAsGroup controls the group ID that containers are allowed to run with&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;MustRunAs&quot;</span>,
+          <span class="s">&quot;MayRunAs&quot;</span>,
+          <span class="s">&quot;RunAsAny&quot;</span>
+        ]
+      },
+      <span class="y">&quot;runAsGroupRanges&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Valid group IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure what group IDs are valid for pods to use. An empty list means there is no restriction on group IDs used. This is defined as a list of objects with a min and a max group id value. E.g. { \&quot;ranges\&quot;: [{\&quot;min\&quot;: 100, \&quot;max\&quot;: 200}] }&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {
+          <span class="y">&quot;ranges&quot;</span>: [
+            {
+              <span class="y">&quot;min&quot;</span>: <span class="l">100</span>,
+              <span class="y">&quot;max&quot;</span>: <span class="l">200</span>
+            }
+          ]
+        }
+      },
+      <span class="y">&quot;supplementalGroupsRule&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Supplemental Groups&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;SupplementalGroups controls the supplemental groups ID that pods are allowed to add&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;MustRunAs&quot;</span>,
+          <span class="s">&quot;MayRunAs&quot;</span>,
+          <span class="s">&quot;RunAsAny&quot;</span>
+        ]
+      },
+      <span class="y">&quot;supplementalGroupsRanges&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Valid supplmental group IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure what supplmental group IDs are valid for pods to use. An empty list means there is no restriction on supplmental group IDs used. This is defined as a list of objects with a min and a max supplmental group id value. E.g. { \&quot;ranges\&quot;: [{\&quot;min\&quot;: 100, \&quot;max\&quot;: 200}] }&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {
+          <span class="y">&quot;ranges&quot;</span>: [
+            {
+              <span class="y">&quot;min&quot;</span>: <span class="l">100</span>,
+              <span class="y">&quot;max&quot;</span>: <span class="l">200</span>
+            }
+          ]
+        }
+      },
+      <span class="y">&quot;fsGroupRule&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;FS Group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;FSGroup controls the fsgroup ID that containers are allowed to run with&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;MustRunAs&quot;</span>,
+          <span class="s">&quot;MayRunAs&quot;</span>,
+          <span class="s">&quot;RunAsAny&quot;</span>
+        ]
+      },
+      <span class="y">&quot;fsGroupRanges&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Valid fsgroup IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure what fsgroup IDs are valid for pods to use. An empty list means there is no restriction on fsgroup IDs used. This is defined as a list of objects with a min and a max fsgroup id value. E.g. { \&quot;ranges\&quot;: [{\&quot;min\&quot;: 100, \&quot;max\&quot;: 200}] }&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {
+          <span class="y">&quot;ranges&quot;</span>: [
+            {
+              <span class="y">&quot;min&quot;</span>: <span class="l">100</span>,
+              <span class="y">&quot;max&quot;</span>: <span class="l">200</span>
+            }
+          ]
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;in&quot;</span>: [
+          <span class="s">&quot;AKS Engine&quot;</span>,
+          <span class="s">&quot;Microsoft.Kubernetes/connectedClusters&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;constraintTemplate&quot;</span>: <span class="s">&quot;https://raw.githubusercontent.com/Azure/Community-Policy/master/policyDefinitions/Kubernetes/allowed-users/template.yaml&quot;</span>,
+          <span class="y">&quot;constraint&quot;</span>: <span class="s">&quot;https://raw.githubusercontent.com/Azure/Community-Policy/master/policyDefinitions/Kubernetes/allowed-users/constraint.yaml&quot;</span>,
+          <span class="y">&quot;values&quot;</span>: {
+            <span class="y">&quot;excludedNamespaces&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>,
+            <span class="y">&quot;runAsUserRule&quot;</span>: <span class="s">&quot;[parameters(&#39;runAsUserRule&#39;)]&quot;</span>,
+            <span class="y">&quot;runAsUserRanges&quot;</span>: <span class="s">&quot;[parameters(&#39;runAsUserRanges&#39;).ranges]&quot;</span>,
+            <span class="y">&quot;runAsGroupRule&quot;</span>: <span class="s">&quot;[parameters(&#39;runAsGroupRule&#39;)]&quot;</span>,
+            <span class="y">&quot;runAsGroupRanges&quot;</span>: <span class="s">&quot;[parameters(&#39;runAsGroupRanges&#39;).ranges]&quot;</span>,
+            <span class="y">&quot;supplementalGroupsRule&quot;</span>: <span class="s">&quot;[parameters(&#39;supplementalGroupsRule&#39;)]&quot;</span>,
+            <span class="y">&quot;supplementalGroupsRanges&quot;</span>: <span class="s">&quot;[parameters(&#39;supplementalGroupsRanges&#39;).ranges]&quot;</span>,
+            <span class="y">&quot;fsGroupRule&quot;</span>: <span class="s">&quot;[parameters(&#39;fsGroupRule&#39;)]&quot;</span>,
+            <span class="y">&quot;fsGroupRanges&quot;</span>: <span class="s">&quot;[parameters(&#39;fsGroupRanges&#39;).ranges]&quot;</span>
+          }
+        }
+      }
+    }
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;bc5dd487-c01f-4f8d-b0aa-b708e8f33711&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Kubernetes/allowed-users/azurepolicy.json">policyDefinitions/Kubernetes/allowed-users/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

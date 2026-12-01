@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Microsoft Defender for Cloud configuration · Bylaw conversion gallery</title>
+<meta name="description" content="Deploy Microsoft Defender for Cloud configuration">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>Deploy Microsoft Defender for Cloud configuration</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 2.4.2</span></p>
+<div class="description"><p>Deploy Microsoft Defender for Cloud configuration</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-MDFC-Config_20240319.alz_policy_set_definition.json &middot; 695 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Deploy-MDFC-Config_20240319&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy Microsoft Defender for Cloud configuration&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Microsoft Defender for Cloud configuration&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>,
+      <span class="y">&quot;replacesPolicy&quot;</span>: <span class="s">&quot;Deploy-MDFC-Config&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.4.2&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;ascExportResourceGroupLocation&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location where the resource group and the export to Log Analytics workspace configuration are created.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource Group location for the export to Log Analytics workspace configuration&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascExportResourceGroupName&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group name where the export to Log Analytics workspace configuration is created. If you enter a name for a resource group that doesn&#39;t exist, it&#39;ll be created in the subscription. Note that each resource group can only have one export to Log Analytics workspace configured.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource Group name for the export to Log Analytics workspace configuration&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForAIIsAIPromptEvidenceEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the AI Prompt Evidence add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;AI Prompt Evidence Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForArmSubPlan&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;PerSubscription&quot;</span>,
+          <span class="s">&quot;PerApiCall&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;PerSubscription&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select a Defender for Resource Manager plan&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Defender for Resource Manager plans&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForCspmIsAgentlessDiscoveryForKubernetesEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Agentless Discovery for Kubernetes add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Agentless Discovery for Kubernetes Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForCspmIsAgentlessVmScanningEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Agentless VM Scanning add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Agentless VM Scanning Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForCspmIsContainerRegistriesVulnerabilityAssessmentsEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Container Registries Vulnerability Assessments add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Registries Vulnerability Assessments Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForCspmIsEntraPermissionsManagementEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Permissions Management add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Permissions Management Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForCspmIsSensitiveDataDiscoveryEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Sensitive Data Discovery add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Sensitive Data Discovery Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForKeyVaultSubPlan&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;PerTransaction&quot;</span>,
+          <span class="s">&quot;PerKeyVault&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;PerKeyVault&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select a Defender for Key Vault plan&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Key Vaults bundle&#39;s sub plan&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForServersIsAgentlessVmScanningEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Agentless VM Scanning add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Agentless VM Scanning Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForServersIsMdeDesignatedSubscriptionEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the MDE Designated Subscription add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDE Designated Subscription Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForServersSubPlan&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;P1&quot;</span>,
+          <span class="s">&quot;P2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;P2&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select a Defender for Servers plan&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Defender for Servers plans&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForStorageCapGBPerMonthPerStorageAccount&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">5000</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Limit the GB scanned per month for each storage account within the subscription. Value must be an integer, 10GB or higher. Set to -1 for unlimited scanning&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Cap GB Per Month Per Storage Account&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>
+      },
+      <span class="y">&quot;ascForStorageIsOnUploadMalwareScanningEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Malware Scanning add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Malware Scanning Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;ascForStorageIsSensitiveDataDiscoveryEnabled&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Sensitive Data Threat Detection add-on feature&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Sensitive Data Threat Detection Enabled&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;attackPathSeverity&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Critical&quot;</span>,
+          <span class="s">&quot;High&quot;</span>,
+          <span class="s">&quot;Medium&quot;</span>,
+          <span class="s">&quot;Low&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Critical&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Defines the minimal attack path severity which will be sent as email notifications&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Attack path minimal severity&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;createResourceGroup&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If a resource group does not exists in the scope, a new resource group will be created. If the resource group exists and this flag is set to &#39;true&#39; the policy will re-deploy the resource group. Please note this will reset any Azure Tag on the resource group.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Create resource group&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>
+      },
+      <span class="y">&quot;emailSecurityContact&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Provide email address for Microsoft Defender for Cloud contact details&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Security contacts email address&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;enableAscForAI&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForAppServices&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForArm&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForContainers&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForCosmosDbs&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForCspm&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForKeyVault&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForOssDb&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForServers&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForServersVulnerabilityAssessments&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForSql&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForSqlOnVm&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableAscForStorage&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;enableTvmCheck&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;logAnalytics&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select Log Analytics workspace from dropdown list. If this workspace is outside of the scope of the assignment you must manually grant &#39;Log Analytics Contributor&#39; permissions (or similar) to the policy assignment&#39;s principal ID.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Primary Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;minimalSeverity&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;High&quot;</span>,
+          <span class="s">&quot;Medium&quot;</span>,
+          <span class="s">&quot;Low&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;High&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Defines the minimal alert severity which will be sent as email notifications&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Minimal severity&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="y">&quot;vulnerabilityAssessmentProvider&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;default&quot;</span>,
+          <span class="s">&quot;mdeTvm&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;mdeTvm&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select the vulnerability assessment solution to provision to machines.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Vulnerability assessment provider type&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForOssDb&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/44433aa3-7ec2-4002-93ea-65c65ff0310a&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForOssDb&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForServers&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForServersIsAgentlessVmScanningEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isMdeDesignatedSubscriptionEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForServersIsMdeDesignatedSubscriptionEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;subPlan&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForServersSubPlan&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5eb6d64a-4086-4d7a-92da-ec51aed0332d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForVM&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForServersVulnerabilityAssessments&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;vaType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vulnerabilityAssessmentProvider&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/13ce0167-8ca6-4048-8e6b-f996402e3c1b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForVMVulnerabilityAssessment&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForSqlOnVm&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/50ea7265-7d8c-429e-9a7d-ca1f410191c3&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForSqlServerVirtualMachines&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForAppServices&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b40e7bcd-a1e5-47fe-b9cf-2f534d0bfb7d&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForAppServices&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;capGBPerMonthPerStorageAccount&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForStorageCapGBPerMonthPerStorageAccount&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForStorage&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isOnUploadMalwareScanningEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForStorageIsOnUploadMalwareScanningEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isSensitiveDataDiscoveryEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForStorageIsSensitiveDataDiscoveryEnabled&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cfdc5972-75b3-4418-8ae1-7f5c36839390&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForStorageAccountsV2&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForContainers&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c9ddb292-b203-4738-aead-18e2716e858f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderforContainers&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForContainers&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalyticsWorkspaceResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/64def556-fbad-4622-930e-72d1d5589bf5&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderforKubernetes&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForContainers&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a8eff44f-8c92-45c3-a3fb-9880802d67a7&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;azurePolicyForKubernetes&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForKeyVault&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;subPlan&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForKeyVaultSubPlan&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1f725891-01c0-420a-9059-4fa46cb770b7&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForKeyVaults&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForArm&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;subPlan&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForArmSubPlan&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b7021b2b-08fd-4dc0-9de7-3c6ece09faf9&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForArm&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForSql&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b99b73e7-074b-4089-9395-b7236f094491&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForSqlPaas&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForCosmosDbs&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/82bf5b87-728b-4a74-ba4d-6123845cf542&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForCosmosDbs&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForAI&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAIPromptEvidenceEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForAIIsAIPromptEvidenceEnabled&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/359a48a3-351a-4618-bb32-f1628645694b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForAI&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAscForCspm&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAgentlessDiscoveryForKubernetesEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForCspmIsAgentlessDiscoveryForKubernetesEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForCspmIsAgentlessVmScanningEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isContainerRegistriesVulnerabilityAssessmentsEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForCspmIsContainerRegistriesVulnerabilityAssessmentsEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isEntraPermissionsManagementEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForCspmIsEntraPermissionsManagementEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isSensitiveDataDiscoveryEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascForCspmIsSensitiveDataDiscoveryEnabled&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/72f8cee7-2937-403d-84a1-a4e3e57f3c21&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;defenderForCspm&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;attackPathSeverity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;attackPathSeverity&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;emailSecurityContact&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;emailSecurityContact&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimalSeverity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;minimalSeverity&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-ASC-SecurityContacts&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;securityEmailContact&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;createResourceGroup&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;createResourceGroup&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascExportResourceGroupLocation&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;resourceGroupName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ascExportResourceGroupName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;workspaceResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ffb6f416-7bd2-4488-8828-56585fef2be9&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ascExport&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableTvmCheck&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/766e621d-ba95-4e43-a6f2-e945db3d7888&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;migrateToMdeTvm&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-MDFC-Config_20240319.bylaw.ps1 &middot; 339 lines</span></div><pre><code># Converted from Deploy-MDFC-Config_20240319.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;Deploy-MDFC-Config_20240319&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy Microsoft Defender for Cloud configuration&#39;</span>
+        Description = <span class="s">&#39;Deploy Microsoft Defender for Cloud configuration&#39;</span>
+        Category    = <span class="s">&#39;Security Center&#39;</span>
+        Version     = <span class="s">&#39;2.4.2&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>); replacesPolicy = <span class="s">&#39;Deploy-MDFC-Config&#39;</span>; source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> AscExportResourceGroupLocation @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Resource Group location for the export to Log Analytics workspace configuration&#39;</span>
+        Description = <span class="s">&#39;The location where the resource group and the export to Log Analytics workspace configuration are created.&#39;</span>
+    }
+    <span class="k">Parameter</span> AscExportResourceGroupName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Resource Group name for the export to Log Analytics workspace configuration&#39;</span>
+        Description = <span class="s">&#39;The resource group name where the export to Log Analytics workspace configuration is created. If you enter a name for a resource group that doesn&#39;&#39;t exist, it&#39;&#39;ll be created in the subscription. Note that each resource group can only have one export to Log Analytics workspace configured.&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForAIIsAIPromptEvidenceEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;AI Prompt Evidence Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the AI Prompt Evidence add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForArmSubPlan @{
+        AllowedValues = @(<span class="s">&#39;PerSubscription&#39;</span>, <span class="s">&#39;PerApiCall&#39;</span>)
+        Default       = <span class="s">&#39;PerSubscription&#39;</span>
+        DisplayName   = <span class="s">&#39;Defender for Resource Manager plans&#39;</span>
+        Description   = <span class="s">&#39;Select a Defender for Resource Manager plan&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForCspmIsAgentlessDiscoveryForKubernetesEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Agentless Discovery for Kubernetes Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Agentless Discovery for Kubernetes add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForCspmIsAgentlessVmScanningEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Agentless VM Scanning Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Agentless VM Scanning add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForCspmIsContainerRegistriesVulnerabilityAssessmentsEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Registries Vulnerability Assessments Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Container Registries Vulnerability Assessments add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForCspmIsEntraPermissionsManagementEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Permissions Management Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Permissions Management add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForCspmIsSensitiveDataDiscoveryEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Sensitive Data Discovery Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Sensitive Data Discovery add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForKeyVaultSubPlan @{
+        AllowedValues = @(<span class="s">&#39;PerTransaction&#39;</span>, <span class="s">&#39;PerKeyVault&#39;</span>)
+        Default       = <span class="s">&#39;PerKeyVault&#39;</span>
+        DisplayName   = <span class="s">&#39;Key Vaults bundle&#39;&#39;s sub plan&#39;</span>
+        Description   = <span class="s">&#39;Select a Defender for Key Vault plan&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForServersIsAgentlessVmScanningEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Agentless VM Scanning Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Agentless VM Scanning add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForServersIsMdeDesignatedSubscriptionEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;MDE Designated Subscription Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the MDE Designated Subscription add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForServersSubPlan @{
+        AllowedValues = @(<span class="s">&#39;P1&#39;</span>, <span class="s">&#39;P2&#39;</span>)
+        Default       = <span class="s">&#39;P2&#39;</span>
+        DisplayName   = <span class="s">&#39;Defender for Servers plans&#39;</span>
+        Description   = <span class="s">&#39;Select a Defender for Servers plan&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForStorageCapGBPerMonthPerStorageAccount @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">5000</span>
+        DisplayName = <span class="s">&#39;Cap GB Per Month Per Storage Account&#39;</span>
+        Description = <span class="s">&#39;Limit the GB scanned per month for each storage account within the subscription. Value must be an integer, 10GB or higher. Set to -1 for unlimited scanning&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForStorageIsOnUploadMalwareScanningEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Malware Scanning Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Malware Scanning add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AscForStorageIsSensitiveDataDiscoveryEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Sensitive Data Threat Detection Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Sensitive Data Threat Detection add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> AttackPathSeverity @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Critical&#39;</span>, <span class="s">&#39;High&#39;</span>, <span class="s">&#39;Medium&#39;</span>, <span class="s">&#39;Low&#39;</span>)
+        Default       = <span class="s">&#39;Critical&#39;</span>
+        DisplayName   = <span class="s">&#39;Attack path minimal severity&#39;</span>
+        Description   = <span class="s">&#39;Defines the minimal attack path severity which will be sent as email notifications&#39;</span>
+    }
+    <span class="k">Parameter</span> CreateResourceGroup @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $true
+        DisplayName   = <span class="s">&#39;Create resource group&#39;</span>
+        Description   = <span class="s">&#39;If a resource group does not exists in the scope, a new resource group will be created. If the resource group exists and this flag is set to &#39;&#39;true&#39;&#39; the policy will re-deploy the resource group. Please note this will reset any Azure Tag on the resource group.&#39;</span>
+    }
+    <span class="k">Parameter</span> EmailSecurityContact @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Security contacts email address&#39;</span>
+        Description = <span class="s">&#39;Provide email address for Microsoft Defender for Cloud contact details&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForAI @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForAppServices @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForArm @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForContainers @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForCosmosDbs @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForCspm @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForKeyVault @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForOssDb @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForServers @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForServersVulnerabilityAssessments @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForSql @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForSqlOnVm @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAscForStorage @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableTvmCheck @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> LogAnalytics @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Primary Log Analytics workspace&#39;</span>
+        Description = <span class="s">&#39;Select Log Analytics workspace from dropdown list. If this workspace is outside of the scope of the assignment you must manually grant &#39;&#39;Log Analytics Contributor&#39;&#39; permissions (or similar) to the policy assignment&#39;&#39;s principal ID.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span> }
+    }
+    <span class="k">Parameter</span> MinimalSeverity @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;High&#39;</span>, <span class="s">&#39;Medium&#39;</span>, <span class="s">&#39;Low&#39;</span>)
+        Default       = <span class="s">&#39;High&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimal severity&#39;</span>
+        Description   = <span class="s">&#39;Defines the minimal alert severity which will be sent as email notifications&#39;</span>
+    }
+    <span class="k">Parameter</span> VulnerabilityAssessmentProvider @{
+        AllowedValues = @(<span class="s">&#39;default&#39;</span>, <span class="s">&#39;mdeTvm&#39;</span>)
+        Default       = <span class="s">&#39;mdeTvm&#39;</span>
+        DisplayName   = <span class="s">&#39;Vulnerability assessment provider type&#39;</span>
+        Description   = <span class="s">&#39;Select the vulnerability assessment solution to provision to machines.&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;44433aa3-7ec2-4002-93ea-65c65ff0310a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForOssDb&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EnableAscForOssDb)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5eb6d64a-4086-4d7a-92da-ec51aed0332d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForVM&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                             = (<span class="k">Param</span> EnableAscForServers)
+            isAgentlessVmScanningEnabled       = (<span class="k">Param</span> AscForServersIsAgentlessVmScanningEnabled)
+            isMdeDesignatedSubscriptionEnabled = (<span class="k">Param</span> AscForServersIsMdeDesignatedSubscriptionEnabled)
+            subPlan                            = (<span class="k">Param</span> AscForServersSubPlan)
+        })
+
+    $defenderForVMVulnerabilityAssessment = @{
+        Id          = <span class="s">&#39;13ce0167-8ca6-4048-8e6b-f996402e3c1b&#39;</span>
+        ReferenceId = <span class="s">&#39;defenderForVMVulnerabilityAssessment&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect = (<span class="k">Param</span> EnableAscForServersVulnerabilityAssessments)
+            vaType = (<span class="k">Param</span> VulnerabilityAssessmentProvider)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @defenderForVMVulnerabilityAssessment
+
+    $defenderForSqlServerVirtualMachines = @{
+        Id          = <span class="s">&#39;50ea7265-7d8c-429e-9a7d-ca1f410191c3&#39;</span>
+        ReferenceId = <span class="s">&#39;defenderForSqlServerVirtualMachines&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> EnableAscForSqlOnVm)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @defenderForSqlServerVirtualMachines
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b40e7bcd-a1e5-47fe-b9cf-2f534d0bfb7d&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForAppServices&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EnableAscForAppServices)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;cfdc5972-75b3-4418-8ae1-7f5c36839390&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForStorageAccountsV2&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            capGBPerMonthPerStorageAccount   = (<span class="k">Param</span> AscForStorageCapGBPerMonthPerStorageAccount)
+            effect                           = (<span class="k">Param</span> EnableAscForStorage)
+            isOnUploadMalwareScanningEnabled = (<span class="k">Param</span> AscForStorageIsOnUploadMalwareScanningEnabled)
+            isSensitiveDataDiscoveryEnabled  = (<span class="k">Param</span> AscForStorageIsSensitiveDataDiscoveryEnabled)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c9ddb292-b203-4738-aead-18e2716e858f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderforContainers&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EnableAscForContainers)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;64def556-fbad-4622-930e-72d1d5589bf5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderforKubernetes&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                          = (<span class="k">Param</span> EnableAscForContainers)
+            logAnalyticsWorkspaceResourceId = (<span class="k">Param</span> LogAnalytics)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a8eff44f-8c92-45c3-a3fb-9880802d67a7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;azurePolicyForKubernetes&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EnableAscForContainers)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;1f725891-01c0-420a-9059-4fa46cb770b7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForKeyVaults&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect  = (<span class="k">Param</span> EnableAscForKeyVault)
+            subPlan = (<span class="k">Param</span> AscForKeyVaultSubPlan)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b7021b2b-08fd-4dc0-9de7-3c6ece09faf9&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForArm&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect  = (<span class="k">Param</span> EnableAscForArm)
+            subPlan = (<span class="k">Param</span> AscForArmSubPlan)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;b99b73e7-074b-4089-9395-b7236f094491&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForSqlPaas&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EnableAscForSql)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;82bf5b87-728b-4a74-ba4d-6123845cf542&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForCosmosDbs&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EnableAscForCosmosDbs)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;359a48a3-351a-4618-bb32-f1628645694b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForAI&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                    = (<span class="k">Param</span> EnableAscForAI)
+            isAIPromptEvidenceEnabled = (<span class="k">Param</span> AscForAIIsAIPromptEvidenceEnabled)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;72f8cee7-2937-403d-84a1-a4e3e57f3c21&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;defenderForCspm&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            effect                                               = (<span class="k">Param</span> EnableAscForCspm)
+            isAgentlessDiscoveryForKubernetesEnabled             = (<span class="k">Param</span> AscForCspmIsAgentlessDiscoveryForKubernetesEnabled)
+            isAgentlessVmScanningEnabled                         = (<span class="k">Param</span> AscForCspmIsAgentlessVmScanningEnabled)
+            isContainerRegistriesVulnerabilityAssessmentsEnabled = (<span class="k">Param</span> AscForCspmIsContainerRegistriesVulnerabilityAssessmentsEnabled)
+            isEntraPermissionsManagementEnabled                  = (<span class="k">Param</span> AscForCspmIsEntraPermissionsManagementEnabled)
+            isSensitiveDataDiscoveryEnabled                      = (<span class="k">Param</span> AscForCspmIsSensitiveDataDiscoveryEnabled)
+        })
+
+    $securityEmailContact = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-ASC-SecurityContacts&#39;</span>
+        ReferenceId = <span class="s">&#39;securityEmailContact&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            attackPathSeverity   = (<span class="k">Param</span> AttackPathSeverity)
+            emailSecurityContact = (<span class="k">Param</span> EmailSecurityContact)
+            minimalSeverity      = (<span class="k">Param</span> MinimalSeverity)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @securityEmailContact
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ffb6f416-7bd2-4488-8828-56585fef2be9&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ascExport&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            createResourceGroup   = (<span class="k">Param</span> CreateResourceGroup)
+            resourceGroupLocation = (<span class="k">Param</span> AscExportResourceGroupLocation)
+            resourceGroupName     = (<span class="k">Param</span> AscExportResourceGroupName)
+            workspaceResourceId   = (<span class="k">Param</span> LogAnalytics)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;766e621d-ba95-4e43-a6f2-e945db3d7888&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;migrateToMdeTvm&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*-preview&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> EnableTvmCheck)
+    }
+}</code></pre></div>
+</div>
+<h2>Members (18)</h2><ul class="members">
+<li><a href="../../builtin/44433aa3-7ec2-4002-93ea-65c65ff0310a/">Configure Azure Defender for open-source relational databases to be enabled</a></li>
+<li><a href="../../builtin/5eb6d64a-4086-4d7a-92da-ec51aed0332d/">Configure Microsoft Defender for Servers plan</a></li>
+<li><a href="../../builtin/13ce0167-8ca6-4048-8e6b-f996402e3c1b/">Configure machines to receive a vulnerability assessment provider</a></li>
+<li><a href="../../builtin/50ea7265-7d8c-429e-9a7d-ca1f410191c3/">Configure Azure Defender for SQL servers on machines to be enabled</a></li>
+<li><a href="../../builtin/b40e7bcd-a1e5-47fe-b9cf-2f534d0bfb7d/">Configure Azure Defender for App Service to be enabled</a></li>
+<li><a href="../../builtin/cfdc5972-75b3-4418-8ae1-7f5c36839390/">Configure Microsoft Defender for Storage to be enabled</a></li>
+<li><a href="../../builtin/c9ddb292-b203-4738-aead-18e2716e858f/">Configure Microsoft Defender for Containers to be enabled</a></li>
+<li><a href="../../builtin/64def556-fbad-4622-930e-72d1d5589bf5/">Configure Azure Kubernetes Service clusters to enable Defender profile</a></li>
+<li><a href="../../builtin/a8eff44f-8c92-45c3-a3fb-9880802d67a7/">Deploy Azure Policy Add-on to Azure Kubernetes Service clusters</a></li>
+<li><a href="../../builtin/1f725891-01c0-420a-9059-4fa46cb770b7/">Configure Microsoft Defender for Key Vault plan</a></li>
+<li><a href="../../builtin/b7021b2b-08fd-4dc0-9de7-3c6ece09faf9/">Configure Azure Defender for Resource Manager to be enabled</a></li>
+<li><a href="../../builtin/b99b73e7-074b-4089-9395-b7236f094491/">Configure Azure Defender for Azure SQL database to be enabled</a></li>
+<li><a href="../../builtin/82bf5b87-728b-4a74-ba4d-6123845cf542/">Configure Microsoft Defender for Azure Cosmos DB to be enabled</a></li>
+<li><a href="../../builtin/359a48a3-351a-4618-bb32-f1628645694b/">Configure Microsoft Defender threat protection for AI Services</a></li>
+<li><a href="../../builtin/72f8cee7-2937-403d-84a1-a4e3e57f3c21/">Configure Microsoft Defender CSPM plan</a></li>
+<li><a href="../../alz/deploy-asc-securitycontacts/">Deploy Microsoft Defender for Cloud Security Contacts</a></li>
+<li><a href="../../builtin/ffb6f416-7bd2-4488-8828-56585fef2be9/">Deploy export to Log Analytics workspace for Microsoft Defender for Cloud data</a></li>
+<li><a href="../../builtin/766e621d-ba95-4e43-a6f2-e945db3d7888/">Setup subscriptions to transition to an alternative vulnerability assessment solution</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_set_definitions/Deploy-MDFC-Config_20240319.alz_policy_set_definition.json">policy_set_definitions/Deploy-MDFC-Config_20240319.alz_policy_set_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

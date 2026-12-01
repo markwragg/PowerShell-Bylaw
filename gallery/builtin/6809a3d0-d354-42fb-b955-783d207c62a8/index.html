@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Data Factory linked service resource type should be in allow list · Bylaw conversion gallery</title>
+<meta name="description" content="Define the allow list of Azure Data Factory linked service types. Restricting allowed resource types enables control over the boundary of data movement. For example, restrict a scope to only allow blob storage with Data Lake Storage Gen1 and Gen2 for analytics or a scope to only allow SQL and Kusto ">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/data-factory/">Data Factory</a> &rsaquo; Azure built-in policies</p>
+<h1>Azure Data Factory linked service resource type should be in allow list</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.2.0</span></p>
+<div class="description"><p>Define the allow list of Azure Data Factory linked service types. Restricting allowed resource types enables control over the boundary of data movement. For example, restrict a scope to only allow blob storage with Data Lake Storage Gen1 and Gen2 for analytics or a scope to only allow SQL and Kusto access for real-time queries.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>LinkedService_ResourceType_Audit.json &middot; 171 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Data Factory linked service resource type should be in allow list&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Define the allow list of Azure Data Factory linked service types. Restricting allowed resource types enables control over the boundary of data movement. For example, restrict a scope to only allow blob storage with Data Lake Storage Gen1 and Gen2 for analytics or a scope to only allow SQL and Kusto access for real-time queries.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Data Factory&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;allowedLinkedServiceResourceTypes&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed linked service resource types&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of allowed linked service resource types.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AdlsGen2CosmosStructuredStream&quot;</span>,
+          <span class="s">&quot;AdobeExperiencePlatform&quot;</span>,
+          <span class="s">&quot;AdobeIntegration&quot;</span>,
+          <span class="s">&quot;AmazonRedshift&quot;</span>,
+          <span class="s">&quot;AmazonS3&quot;</span>,
+          <span class="s">&quot;AzureBlobFS&quot;</span>,
+          <span class="s">&quot;AzureBlobStorage&quot;</span>,
+          <span class="s">&quot;AzureDataExplorer&quot;</span>,
+          <span class="s">&quot;AzureDataLakeStore&quot;</span>,
+          <span class="s">&quot;AzureDataLakeStoreCosmosStructuredStream&quot;</span>,
+          <span class="s">&quot;AzureDataShare&quot;</span>,
+          <span class="s">&quot;AzureFileStorage&quot;</span>,
+          <span class="s">&quot;AzureKeyVault&quot;</span>,
+          <span class="s">&quot;AzureMariaDB&quot;</span>,
+          <span class="s">&quot;AzureMySql&quot;</span>,
+          <span class="s">&quot;AzurePostgreSql&quot;</span>,
+          <span class="s">&quot;AzureSearch&quot;</span>,
+          <span class="s">&quot;AzureSqlDatabase&quot;</span>,
+          <span class="s">&quot;AzureSqlDW&quot;</span>,
+          <span class="s">&quot;AzureSqlMI&quot;</span>,
+          <span class="s">&quot;AzureSynapseArtifacts&quot;</span>,
+          <span class="s">&quot;AzureTableStorage&quot;</span>,
+          <span class="s">&quot;Cassandra&quot;</span>,
+          <span class="s">&quot;CommonDataServiceForApps&quot;</span>,
+          <span class="s">&quot;CosmosDb&quot;</span>,
+          <span class="s">&quot;CosmosDbMongoDbApi&quot;</span>,
+          <span class="s">&quot;Db2&quot;</span>,
+          <span class="s">&quot;DynamicsCrm&quot;</span>,
+          <span class="s">&quot;FileServer&quot;</span>,
+          <span class="s">&quot;FtpServer&quot;</span>,
+          <span class="s">&quot;GitHub&quot;</span>,
+          <span class="s">&quot;GoogleCloudStorage&quot;</span>,
+          <span class="s">&quot;Hdfs&quot;</span>,
+          <span class="s">&quot;Hive&quot;</span>,
+          <span class="s">&quot;HttpServer&quot;</span>,
+          <span class="s">&quot;Informix&quot;</span>,
+          <span class="s">&quot;Kusto&quot;</span>,
+          <span class="s">&quot;MicrosoftAccess&quot;</span>,
+          <span class="s">&quot;MySql&quot;</span>,
+          <span class="s">&quot;Netezza&quot;</span>,
+          <span class="s">&quot;Odata&quot;</span>,
+          <span class="s">&quot;Odbc&quot;</span>,
+          <span class="s">&quot;Office365&quot;</span>,
+          <span class="s">&quot;Oracle&quot;</span>,
+          <span class="s">&quot;PostgreSql&quot;</span>,
+          <span class="s">&quot;PostgreSqlV2&quot;</span>,
+          <span class="s">&quot;Salesforce&quot;</span>,
+          <span class="s">&quot;SalesforceV2&quot;</span>,
+          <span class="s">&quot;SalesforceServiceCloud&quot;</span>,
+          <span class="s">&quot;SalesforceServiceCloudV2&quot;</span>,
+          <span class="s">&quot;SapBw&quot;</span>,
+          <span class="s">&quot;SapHana&quot;</span>,
+          <span class="s">&quot;SapOpenHub&quot;</span>,
+          <span class="s">&quot;SapTable&quot;</span>,
+          <span class="s">&quot;Sftp&quot;</span>,
+          <span class="s">&quot;SharePointOnlineList&quot;</span>,
+          <span class="s">&quot;Snowflake&quot;</span>,
+          <span class="s">&quot;SnowflakeV2&quot;</span>,
+          <span class="s">&quot;SqlServer&quot;</span>,
+          <span class="s">&quot;Sybase&quot;</span>,
+          <span class="s">&quot;Teradata&quot;</span>,
+          <span class="s">&quot;HDInsightOnDemand&quot;</span>,
+          <span class="s">&quot;HDInsight&quot;</span>,
+          <span class="s">&quot;AzureDataLakeAnalytics&quot;</span>,
+          <span class="s">&quot;AzureBatch&quot;</span>,
+          <span class="s">&quot;AzureFunction&quot;</span>,
+          <span class="s">&quot;AzureML&quot;</span>,
+          <span class="s">&quot;AzureMLService&quot;</span>,
+          <span class="s">&quot;MongoDb&quot;</span>,
+          <span class="s">&quot;GoogleBigQuery&quot;</span>,
+          <span class="s">&quot;GoogleBigQueryV2&quot;</span>,
+          <span class="s">&quot;Impala&quot;</span>,
+          <span class="s">&quot;ServiceNow&quot;</span>,
+          <span class="s">&quot;ServiceNowV2&quot;</span>,
+          <span class="s">&quot;Dynamics&quot;</span>,
+          <span class="s">&quot;AzureDatabricks&quot;</span>,
+          <span class="s">&quot;AmazonMWS&quot;</span>,
+          <span class="s">&quot;SapCloudForCustomer&quot;</span>,
+          <span class="s">&quot;SapEcc&quot;</span>,
+          <span class="s">&quot;Web&quot;</span>,
+          <span class="s">&quot;MongoDbAtlas&quot;</span>,
+          <span class="s">&quot;HBase&quot;</span>,
+          <span class="s">&quot;Spark&quot;</span>,
+          <span class="s">&quot;Phoenix&quot;</span>,
+          <span class="s">&quot;PayPal&quot;</span>,
+          <span class="s">&quot;Marketo&quot;</span>,
+          <span class="s">&quot;Responsys&quot;</span>,
+          <span class="s">&quot;SalesforceMarketingCloud&quot;</span>,
+          <span class="s">&quot;Presto&quot;</span>,
+          <span class="s">&quot;Square&quot;</span>,
+          <span class="s">&quot;Xero&quot;</span>,
+          <span class="s">&quot;Jira&quot;</span>,
+          <span class="s">&quot;Magento&quot;</span>,
+          <span class="s">&quot;Shopify&quot;</span>,
+          <span class="s">&quot;Concur&quot;</span>,
+          <span class="s">&quot;Hubspot&quot;</span>,
+          <span class="s">&quot;Zoho&quot;</span>,
+          <span class="s">&quot;Eloqua&quot;</span>,
+          <span class="s">&quot;QuickBooks&quot;</span>,
+          <span class="s">&quot;Couchbase&quot;</span>,
+          <span class="s">&quot;Drill&quot;</span>,
+          <span class="s">&quot;Greenplum&quot;</span>,
+          <span class="s">&quot;MariaDB&quot;</span>,
+          <span class="s">&quot;Vertica&quot;</span>,
+          <span class="s">&quot;MongoDbV2&quot;</span>,
+          <span class="s">&quot;OracleServiceCloud&quot;</span>,
+          <span class="s">&quot;GoogleAdWords&quot;</span>,
+          <span class="s">&quot;RestService&quot;</span>,
+          <span class="s">&quot;DynamicsAX&quot;</span>,
+          <span class="s">&quot;AzureDataCatalog&quot;</span>,
+          <span class="s">&quot;AzureDatabricksDeltaLake&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/type&quot;</span>,
+            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedLinkedServiceResourceTypes&#39;)]&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.2.0&quot;</span>,
+      <span class="s">&quot;1.1.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6809a3d0-d354-42fb-b955-783d207c62a8&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;6809a3d0-d354-42fb-b955-783d207c62a8&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>6809a3d0-d354-42fb-b955-783d207c62a8.bylaw.ps1 &middot; 34 lines</span></div><pre><code># Converted from LinkedService_ResourceType_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;6809a3d0-d354-42fb-b955-783d207c62a8&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Azure Data Factory linked service resource type should be in allow list&#39;</span>
+        Description   = <span class="s">&#39;Define the allow list of Azure Data Factory linked service types. Restricting allowed resource types enables control over the boundary of data movement. For example, restrict a scope to only allow blob storage with Data Lake Storage Gen1 and Gen2 for analytics or a scope to only allow SQL and Kusto access for real-time queries.&#39;</span>
+        Version       = <span class="s">&#39;1.2.0&#39;</span>
+        Category      = <span class="s">&#39;Data Factory&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.2.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedLinkedServiceResourceTypes @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AdlsGen2CosmosStructuredStream&#39;</span>, <span class="s">&#39;AdobeExperiencePlatform&#39;</span>, <span class="s">&#39;AdobeIntegration&#39;</span>, <span class="s">&#39;AmazonRedshift&#39;</span>, <span class="s">&#39;AmazonS3&#39;</span>, <span class="s">&#39;AzureBlobFS&#39;</span>, <span class="s">&#39;AzureBlobStorage&#39;</span>, <span class="s">&#39;AzureDataExplorer&#39;</span>, <span class="s">&#39;AzureDataLakeStore&#39;</span>, <span class="s">&#39;AzureDataLakeStoreCosmosStructuredStream&#39;</span>, <span class="s">&#39;AzureDataShare&#39;</span>, <span class="s">&#39;AzureFileStorage&#39;</span>, <span class="s">&#39;AzureKeyVault&#39;</span>, <span class="s">&#39;AzureMariaDB&#39;</span>, <span class="s">&#39;AzureMySql&#39;</span>, <span class="s">&#39;AzurePostgreSql&#39;</span>, <span class="s">&#39;AzureSearch&#39;</span>, <span class="s">&#39;AzureSqlDatabase&#39;</span>, <span class="s">&#39;AzureSqlDW&#39;</span>, <span class="s">&#39;AzureSqlMI&#39;</span>, <span class="s">&#39;AzureSynapseArtifacts&#39;</span>, <span class="s">&#39;AzureTableStorage&#39;</span>, <span class="s">&#39;Cassandra&#39;</span>, <span class="s">&#39;CommonDataServiceForApps&#39;</span>, <span class="s">&#39;CosmosDb&#39;</span>, <span class="s">&#39;CosmosDbMongoDbApi&#39;</span>, <span class="s">&#39;Db2&#39;</span>, <span class="s">&#39;DynamicsCrm&#39;</span>, <span class="s">&#39;FileServer&#39;</span>, <span class="s">&#39;FtpServer&#39;</span>, <span class="s">&#39;GitHub&#39;</span>, <span class="s">&#39;GoogleCloudStorage&#39;</span>, <span class="s">&#39;Hdfs&#39;</span>, <span class="s">&#39;Hive&#39;</span>, <span class="s">&#39;HttpServer&#39;</span>, <span class="s">&#39;Informix&#39;</span>, <span class="s">&#39;Kusto&#39;</span>, <span class="s">&#39;MicrosoftAccess&#39;</span>, <span class="s">&#39;MySql&#39;</span>, <span class="s">&#39;Netezza&#39;</span>, <span class="s">&#39;Odata&#39;</span>, <span class="s">&#39;Odbc&#39;</span>, <span class="s">&#39;Office365&#39;</span>, <span class="s">&#39;Oracle&#39;</span>, <span class="s">&#39;PostgreSql&#39;</span>, <span class="s">&#39;PostgreSqlV2&#39;</span>, <span class="s">&#39;Salesforce&#39;</span>, <span class="s">&#39;SalesforceV2&#39;</span>, <span class="s">&#39;SalesforceServiceCloud&#39;</span>, <span class="s">&#39;SalesforceServiceCloudV2&#39;</span>, <span class="s">&#39;SapBw&#39;</span>, <span class="s">&#39;SapHana&#39;</span>, <span class="s">&#39;SapOpenHub&#39;</span>, <span class="s">&#39;SapTable&#39;</span>, <span class="s">&#39;Sftp&#39;</span>, <span class="s">&#39;SharePointOnlineList&#39;</span>, <span class="s">&#39;Snowflake&#39;</span>, <span class="s">&#39;SnowflakeV2&#39;</span>, <span class="s">&#39;SqlServer&#39;</span>, <span class="s">&#39;Sybase&#39;</span>, <span class="s">&#39;Teradata&#39;</span>, <span class="s">&#39;HDInsightOnDemand&#39;</span>, <span class="s">&#39;HDInsight&#39;</span>, <span class="s">&#39;AzureDataLakeAnalytics&#39;</span>, <span class="s">&#39;AzureBatch&#39;</span>, <span class="s">&#39;AzureFunction&#39;</span>, <span class="s">&#39;AzureML&#39;</span>, <span class="s">&#39;AzureMLService&#39;</span>, <span class="s">&#39;MongoDb&#39;</span>, <span class="s">&#39;GoogleBigQuery&#39;</span>, <span class="s">&#39;GoogleBigQueryV2&#39;</span>, <span class="s">&#39;Impala&#39;</span>, <span class="s">&#39;ServiceNow&#39;</span>, <span class="s">&#39;ServiceNowV2&#39;</span>, <span class="s">&#39;Dynamics&#39;</span>, <span class="s">&#39;AzureDatabricks&#39;</span>, <span class="s">&#39;AmazonMWS&#39;</span>, <span class="s">&#39;SapCloudForCustomer&#39;</span>, <span class="s">&#39;SapEcc&#39;</span>, <span class="s">&#39;Web&#39;</span>, <span class="s">&#39;MongoDbAtlas&#39;</span>, <span class="s">&#39;HBase&#39;</span>, <span class="s">&#39;Spark&#39;</span>, <span class="s">&#39;Phoenix&#39;</span>, <span class="s">&#39;PayPal&#39;</span>, <span class="s">&#39;Marketo&#39;</span>, <span class="s">&#39;Responsys&#39;</span>, <span class="s">&#39;SalesforceMarketingCloud&#39;</span>, <span class="s">&#39;Presto&#39;</span>, <span class="s">&#39;Square&#39;</span>, <span class="s">&#39;Xero&#39;</span>, <span class="s">&#39;Jira&#39;</span>, <span class="s">&#39;Magento&#39;</span>, <span class="s">&#39;Shopify&#39;</span>, <span class="s">&#39;Concur&#39;</span>, <span class="s">&#39;Hubspot&#39;</span>, <span class="s">&#39;Zoho&#39;</span>, <span class="s">&#39;Eloqua&#39;</span>, <span class="s">&#39;QuickBooks&#39;</span>, <span class="s">&#39;Couchbase&#39;</span>, <span class="s">&#39;Drill&#39;</span>, <span class="s">&#39;Greenplum&#39;</span>, <span class="s">&#39;MariaDB&#39;</span>, <span class="s">&#39;Vertica&#39;</span>, <span class="s">&#39;MongoDbV2&#39;</span>, <span class="s">&#39;OracleServiceCloud&#39;</span>, <span class="s">&#39;GoogleAdWords&#39;</span>, <span class="s">&#39;RestService&#39;</span>, <span class="s">&#39;DynamicsAX&#39;</span>, <span class="s">&#39;AzureDataCatalog&#39;</span>, <span class="s">&#39;AzureDatabricksDeltaLake&#39;</span>)
+        DisplayName   = <span class="s">&#39;Allowed linked service resource types&#39;</span>
+        Description   = <span class="s">&#39;The list of allowed linked service resource types.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DataFactory/factories/linkedservices&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;type is one of the AllowedLinkedServiceResourceTypes parameter&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.DataFactory/factories/linkedservices/type&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedLinkedServiceResourceTypes)
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Data%20Factory/LinkedService_ResourceType_Audit.json">built-in-policies/policyDefinitions/Data Factory/LinkedService_ResourceType_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

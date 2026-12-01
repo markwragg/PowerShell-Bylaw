@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Kubernetes clusters with Flux v2 configuration using Bucket source and secrets in KeyVault · Bylaw conversion gallery</title>
+<meta name="description" content="Deploy a &#39;fluxConfiguration&#39; to Kubernetes clusters to assure that the clusters get their source of truth for workloads and configurations from the defined Bucket. This definition requires a Bucket SecretKey stored in Key Vault. For instructions, visit https://aka.ms/GitOpsFlux2Policy.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure Kubernetes clusters with Flux v2 configuration using Bucket source and secrets in KeyVault</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Deploy a &#39;fluxConfiguration&#39; to Kubernetes clusters to assure that the clusters get their source of truth for workloads and configurations from the defined Bucket. This definition requires a Bucket SecretKey stored in Key Vault. For instructions, visit https://aka.ms/GitOpsFlux2Policy.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>GitOps-Flux2-to-Kubernetes-cluster-Bucket-KVSecret_DINE.json &middot; 415 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Kubernetes clusters with Flux v2 configuration using Bucket source and secrets in KeyVault&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy a &#39;fluxConfiguration&#39; to Kubernetes clusters to assure that the clusters get their source of truth for workloads and configurations from the defined Bucket. This definition requires a Bucket SecretKey stored in Key Vault. For instructions, visit https://aka.ms/GitOpsFlux2Policy.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;configurationName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configuration Instance Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name for the fluxConfigurations resource in Azure. Maximum of 30 lowercase alphanumeric characters or hyphens. Must start and end with an alphanumeric character. Learn more about setting up GitOps configuration: https://aka.ms/doc-use-flux2.&quot;</span>
+        }
+      },
+      <span class="y">&quot;configurationNamespace&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configuration Namespace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The namespace in the cluster within which the Flux custom resources will be installed for this configuration. This can be an existing namespace or a new one that will be created when the configuration is deployed. Maximum of 63 lowercase alphanumeric characters or hyphens. Must start and end with an alphanumeric character.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;default&quot;</span>
+      },
+      <span class="y">&quot;configurationScope&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configuration Scope&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The permission scope for the Flux configuration. Possible values are &#39;cluster&#39; (create resources throughout cluster) or &#39;namespace&#39; (create resources only in namespace).&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;cluster&quot;</span>,
+          <span class="s">&quot;namespace&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;cluster&quot;</span>
+      },
+      <span class="y">&quot;bucketUrl&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bucket Url&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The URL for the Bucket. Formats supported: http://, https://, s3://.&quot;</span>
+        }
+      },
+      <span class="y">&quot;bucketName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bucket Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the Bucket.&quot;</span>
+        }
+      },
+      <span class="y">&quot;bucketTimeout&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bucket Timeout (seconds)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The maximum allowed time, in seconds, for syncing the Bucket source to the cluster, after which the sync fails and tries again in the next sync interval.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">600</span>
+      },
+      <span class="y">&quot;bucketSyncInterval&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bucket Sync Interval (seconds)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The time period, in seconds, between attempted syncs of the Bucket source to the cluster.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">600</span>
+      },
+      <span class="y">&quot;bucketAccessKey&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bucket Access Key&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Access key ID used to authenticate with the Bucket source.&quot;</span>
+        }
+      },
+      <span class="y">&quot;bucketInsecure&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bucket Insecure&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Communicate with a Bucket without TLS. Enter true or false.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;keyVaultSecretName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bucket-key Key Vault secret name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the Key Vault secret that holds the base64-encoded bucket secret key.&quot;</span>
+        }
+      },
+      <span class="y">&quot;keyVaultName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Key Vault name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the Key Vault that holds the Bucket-key Key Vault secret.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.KeyVault/vaults&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;kustomizationName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kustomization Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the Kustomization. Maximum of 30 lowercase alphanumeric characters or hyphen. Must start and end with an alphanumeric character.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;kustomization-1&quot;</span>
+      },
+      <span class="y">&quot;kustomizationPath&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kustomization Path&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The path within the source where the Kustomization will begin looking for manifests to reconcile. If left blank, the root path of the repository will be used.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;./&quot;</span>
+      },
+      <span class="y">&quot;kustomizationTimeout&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kustomization Timeout (seconds)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The sync timeout, in seconds, defines how long a Kustomization reconciliation will be allowed to continue before timing out.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">600</span>
+      },
+      <span class="y">&quot;kustomizationSyncInterval&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kustomization Sync Interval (seconds)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The sync interval, in seconds, defines how often the Kustomization reconciles the cluster with the manifests to ensure that the cluster remains in sync with the GitRepository or Bucket source. A Kustomization sync interval more frequent than the source sync interval can be used to catch and reconcile any cluster drift.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">600</span>
+      },
+      <span class="y">&quot;kustomizationRetryInterval&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kustomization Retry Interval (seconds)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The retry interval, in seconds, specifies how often the Kustomization will retry a previously failed reconciliation. If left blank, the value of the sync interval will be used.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">600</span>
+      },
+      <span class="y">&quot;kustomizationPrune&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kustomization Prune&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable prune to assure that objects are removed from the cluster if they are removed from the GitRepository or Bucket source or when this Kustomization or GitOps configuration is removed from the cluster.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;kustomizationForce&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kustomization Force&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable force to instruct the controller to recreate resources if they can&#39;t be changed due to an immutable field change.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;in&quot;</span>: [
+          <span class="s">&quot;Microsoft.Kubernetes/connectedClusters&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations/scope&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationScope&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations/namespace&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationNamespace&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations/bucket.url&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketUrl&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations/bucket.timeoutInSeconds&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketTimeout&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations/bucket.syncIntervalInSeconds&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketSyncInterval&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations/bucket.insecure&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketInsecure&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations/bucket.bucketName&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketName&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations/bucket.accessKey&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketAccessKey&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations/provisioningState&quot;</span>,
+                <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;Failed&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;clusterResourceType&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;clusterName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;configurationName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;configurationNamespace&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;configurationScope&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;sourceKind&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;bucketUrl&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;bucketName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;bucketTimeout&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                  },
+                  <span class="y">&quot;bucketSyncInterval&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                  },
+                  <span class="y">&quot;bucketAccessKey&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;bucketSecretKey&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;securestring&quot;</span>
+                  },
+                  <span class="y">&quot;bucketInsecure&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;kustomizationName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;kustomizationPath&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;kustomizationTimeout&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                  },
+                  <span class="y">&quot;kustomizationSyncInterval&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                  },
+                  <span class="y">&quot;kustomizationRetryInterval&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>
+                  },
+                  <span class="y">&quot;kustomizationPrune&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;kustomizationForce&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;suspend&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;comments&quot;</span>: <span class="s">&quot;Create a Flux configuration with Bucket source in the connected (ARC) or managed (AKS) cluster using a Key Vault secret.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationName&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-03-01&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationScope&#39;)]&quot;</span>,
+                      <span class="y">&quot;namespace&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationNamespace&#39;)]&quot;</span>,
+                      <span class="y">&quot;sourceKind&quot;</span>: <span class="s">&quot;[parameters(&#39;sourceKind&#39;)]&quot;</span>,
+                      <span class="y">&quot;bucket&quot;</span>: {
+                        <span class="y">&quot;url&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketUrl&#39;)]&quot;</span>,
+                        <span class="y">&quot;bucketName&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketName&#39;)]&quot;</span>,
+                        <span class="y">&quot;timeoutInSeconds&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketTimeout&#39;)]&quot;</span>,
+                        <span class="y">&quot;syncIntervalInSeconds&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketSyncInterval&#39;)]&quot;</span>,
+                        <span class="y">&quot;insecure&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketInsecure&#39;)]&quot;</span>,
+                        <span class="y">&quot;accessKey&quot;</span>: <span class="s">&quot;[if(not(empty(parameters(&#39;bucketAccessKey&#39;))), parameters(&#39;bucketAccessKey&#39;), json(&#39;null&#39;))]&quot;</span>
+                      },
+                      <span class="y">&quot;configurationProtectedSettings&quot;</span>: {
+                        <span class="y">&quot;bucketSecretKey&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketSecretKey&#39;)]&quot;</span>
+                      },
+                      <span class="y">&quot;kustomizations&quot;</span>: {
+                        <span class="y">&quot;[parameters(&#39;kustomizationName&#39;)]&quot;</span>: {
+                          <span class="y">&quot;path&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationPath&#39;)]&quot;</span>,
+                          <span class="y">&quot;timeoutInSeconds&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationTimeout&#39;)]&quot;</span>,
+                          <span class="y">&quot;syncIntervalInSeconds&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationSyncInterval&#39;)]&quot;</span>,
+                          <span class="y">&quot;retryIntervalInSeconds&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationRetryInterval&#39;)]&quot;</span>,
+                          <span class="y">&quot;prune&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationPrune&#39;)]&quot;</span>,
+                          <span class="y">&quot;force&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationForce&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;suspend&quot;</span>: <span class="s">&quot;[parameters(&#39;suspend&#39;)]&quot;</span>
+                    },
+                    <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;[concat(if(contains(toLower(parameters(&#39;clusterResourceType&#39;)), toLower(&#39;connectedclusters&#39;)),&#39;Microsoft.Kubernetes/connectedClusters/&#39;,&#39;Microsoft.ContainerService/managedClusters/&#39;),parameters(&#39;clusterName&#39;))]&quot;</span>
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;clusterName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;clusterResourceType&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;type&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;configurationName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;configurationNamespace&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationNamespace&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;configurationScope&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationScope&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;sourceKind&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Bucket&quot;</span>
+                },
+                <span class="y">&quot;bucketUrl&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketUrl&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;bucketName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;bucketTimeout&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketTimeout&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;bucketSyncInterval&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketSyncInterval&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;bucketAccessKey&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketAccessKey&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;bucketInsecure&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bucketInsecure&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kustomizationName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kustomizationPath&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationPath&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kustomizationTimeout&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationTimeout&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kustomizationSyncInterval&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationSyncInterval&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kustomizationRetryInterval&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationRetryInterval&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kustomizationPrune&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationPrune&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kustomizationForce&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kustomizationForce&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;suspend&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="l">false</span>
+                },
+                <span class="y">&quot;bucketSecretKey&quot;</span>: {
+                  <span class="y">&quot;reference&quot;</span>: {
+                    <span class="y">&quot;keyVault&quot;</span>: {
+                      <span class="y">&quot;id&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultName&#39;)]&quot;</span>
+                    },
+                    <span class="y">&quot;secretName&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultSecretName&#39;)]&quot;</span>
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5174c1db-ca42-e0d4-b320-4f1cf6a1fa93&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;5174c1db-ca42-e0d4-b320-4f1cf6a1fa93&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>5174c1db-ca42-e0d4-b320-4f1cf6a1fa93.bylaw.ps1 &middot; 167 lines</span></div><pre><code># Converted from GitOps-Flux2-to-Kubernetes-cluster-Bucket-KVSecret_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;5174c1db-ca42-e0d4-b320-4f1cf6a1fa93&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure Kubernetes clusters with Flux v2 configuration using Bucket source and secrets in KeyVault&#39;</span>
+        Description   = <span class="s">&#39;Deploy a &#39;&#39;fluxConfiguration&#39;&#39; to Kubernetes clusters to assure that the clusters get their source of truth for workloads and configurations from the defined Bucket. This definition requires a Bucket SecretKey stored in Key Vault. For instructions, visit https://aka.ms/GitOpsFlux2Policy.&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> ConfigurationName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Configuration Instance Name&#39;</span>
+        Description = <span class="s">&#39;The name for the fluxConfigurations resource in Azure. Maximum of 30 lowercase alphanumeric characters or hyphens. Must start and end with an alphanumeric character. Learn more about setting up GitOps configuration: https://aka.ms/doc-use-flux2.&#39;</span>
+    }
+    <span class="k">Parameter</span> ConfigurationNamespace @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;default&#39;</span>
+        DisplayName = <span class="s">&#39;Configuration Namespace&#39;</span>
+        Description = <span class="s">&#39;The namespace in the cluster within which the Flux custom resources will be installed for this configuration. This can be an existing namespace or a new one that will be created when the configuration is deployed. Maximum of 63 lowercase alphanumeric characters or hyphens. Must start and end with an alphanumeric character.&#39;</span>
+    }
+    <span class="k">Parameter</span> ConfigurationScope @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;cluster&#39;</span>, <span class="s">&#39;namespace&#39;</span>)
+        Default       = <span class="s">&#39;cluster&#39;</span>
+        DisplayName   = <span class="s">&#39;Configuration Scope&#39;</span>
+        Description   = <span class="s">&#39;The permission scope for the Flux configuration. Possible values are &#39;&#39;cluster&#39;&#39; (create resources throughout cluster) or &#39;&#39;namespace&#39;&#39; (create resources only in namespace).&#39;</span>
+    }
+    <span class="k">Parameter</span> BucketUrl @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Bucket Url&#39;</span>
+        Description = <span class="s">&#39;The URL for the Bucket. Formats supported: http://, https://, s3://.&#39;</span>
+    }
+    <span class="k">Parameter</span> BucketName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Bucket Name&#39;</span>
+        Description = <span class="s">&#39;The name of the Bucket.&#39;</span>
+    }
+    <span class="k">Parameter</span> BucketTimeout @{
+        Type        = <span class="s">&#39;integer&#39;</span>
+        Default     = <span class="l">600</span>
+        DisplayName = <span class="s">&#39;Bucket Timeout (seconds)&#39;</span>
+        Description = <span class="s">&#39;The maximum allowed time, in seconds, for syncing the Bucket source to the cluster, after which the sync fails and tries again in the next sync interval.&#39;</span>
+    }
+    <span class="k">Parameter</span> BucketSyncInterval @{
+        Type        = <span class="s">&#39;integer&#39;</span>
+        Default     = <span class="l">600</span>
+        DisplayName = <span class="s">&#39;Bucket Sync Interval (seconds)&#39;</span>
+        Description = <span class="s">&#39;The time period, in seconds, between attempted syncs of the Bucket source to the cluster.&#39;</span>
+    }
+    <span class="k">Parameter</span> BucketAccessKey @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Bucket Access Key&#39;</span>
+        Description = <span class="s">&#39;Access key ID used to authenticate with the Bucket source.&#39;</span>
+    }
+    <span class="k">Parameter</span> BucketInsecure @{
+        Type        = <span class="s">&#39;boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Bucket Insecure&#39;</span>
+        Description = <span class="s">&#39;Communicate with a Bucket without TLS. Enter true or false.&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultSecretName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Bucket-key Key Vault secret name&#39;</span>
+        Description = <span class="s">&#39;The name of the Key Vault secret that holds the base64-encoded bucket secret key.&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Key Vault name&#39;</span>
+        Description = <span class="s">&#39;The name of the Key Vault that holds the Bucket-key Key Vault secret.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.KeyVault/vaults&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> KustomizationName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;kustomization-1&#39;</span>
+        DisplayName = <span class="s">&#39;Kustomization Name&#39;</span>
+        Description = <span class="s">&#39;The name of the Kustomization. Maximum of 30 lowercase alphanumeric characters or hyphen. Must start and end with an alphanumeric character.&#39;</span>
+    }
+    <span class="k">Parameter</span> KustomizationPath @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;./&#39;</span>
+        DisplayName = <span class="s">&#39;Kustomization Path&#39;</span>
+        Description = <span class="s">&#39;The path within the source where the Kustomization will begin looking for manifests to reconcile. If left blank, the root path of the repository will be used.&#39;</span>
+    }
+    <span class="k">Parameter</span> KustomizationTimeout @{
+        Type        = <span class="s">&#39;integer&#39;</span>
+        Default     = <span class="l">600</span>
+        DisplayName = <span class="s">&#39;Kustomization Timeout (seconds)&#39;</span>
+        Description = <span class="s">&#39;The sync timeout, in seconds, defines how long a Kustomization reconciliation will be allowed to continue before timing out.&#39;</span>
+    }
+    <span class="k">Parameter</span> KustomizationSyncInterval @{
+        Type        = <span class="s">&#39;integer&#39;</span>
+        Default     = <span class="l">600</span>
+        DisplayName = <span class="s">&#39;Kustomization Sync Interval (seconds)&#39;</span>
+        Description = <span class="s">&#39;The sync interval, in seconds, defines how often the Kustomization reconciles the cluster with the manifests to ensure that the cluster remains in sync with the GitRepository or Bucket source. A Kustomization sync interval more frequent than the source sync interval can be used to catch and reconcile any cluster drift.&#39;</span>
+    }
+    <span class="k">Parameter</span> KustomizationRetryInterval @{
+        Type        = <span class="s">&#39;integer&#39;</span>
+        Default     = <span class="l">600</span>
+        DisplayName = <span class="s">&#39;Kustomization Retry Interval (seconds)&#39;</span>
+        Description = <span class="s">&#39;The retry interval, in seconds, specifies how often the Kustomization will retry a previously failed reconciliation. If left blank, the value of the sync interval will be used.&#39;</span>
+    }
+    <span class="k">Parameter</span> KustomizationPrune @{
+        Type        = <span class="s">&#39;boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Kustomization Prune&#39;</span>
+        Description = <span class="s">&#39;Enable prune to assure that objects are removed from the cluster if they are removed from the GitRepository or Bucket source or when this Kustomization or GitOps configuration is removed from the cluster.&#39;</span>
+    }
+    <span class="k">Parameter</span> KustomizationForce @{
+        Type        = <span class="s">&#39;boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Kustomization Force&#39;</span>
+        Description = <span class="s">&#39;Enable force to instruct the controller to recreate resources if they can&#39;&#39;t be changed due to an immutable field change.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type is not one of 2 values&#39;</span> {
+            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Kubernetes/connectedClusters&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.KubernetesConfiguration/fluxConfigurations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;scope, namespace, bucket.url and 6 more are as required&#39;</span> {
+            <span class="k">Field</span> scope | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ConfigurationScope)
+            <span class="k">Field</span> namespace | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ConfigurationNamespace)
+            <span class="k">Field</span> bucket.url | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> BucketUrl)
+            <span class="k">Field</span> bucket.timeoutInSeconds | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> BucketTimeout)
+            <span class="k">Field</span> bucket.syncIntervalInSeconds | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> BucketSyncInterval)
+            <span class="k">Field</span> bucket.insecure | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> BucketInsecure)
+            <span class="k">Field</span> bucket.bucketName | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> BucketName)
+            <span class="k">Field</span> bucket.accessKey | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> BucketAccessKey)
+            <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Failed&#39;</span> <span class="p">-IfPresent</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/5174c1db-ca42-e0d4-b320-4f1cf6a1fa93.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                clusterName                = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                clusterResourceType        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;type&#39;&#39;)]&#39;</span>)
+                configurationName          = (<span class="k">Param</span> ConfigurationName)
+                configurationNamespace     = (<span class="k">Param</span> ConfigurationNamespace)
+                configurationScope         = (<span class="k">Param</span> ConfigurationScope)
+                sourceKind                 = <span class="s">&#39;Bucket&#39;</span>
+                bucketUrl                  = (<span class="k">Param</span> BucketUrl)
+                bucketName                 = (<span class="k">Param</span> BucketName)
+                bucketTimeout              = (<span class="k">Param</span> BucketTimeout)
+                bucketSyncInterval         = (<span class="k">Param</span> BucketSyncInterval)
+                bucketAccessKey            = (<span class="k">Param</span> BucketAccessKey)
+                bucketInsecure             = (<span class="k">Param</span> BucketInsecure)
+                kustomizationName          = (<span class="k">Param</span> KustomizationName)
+                kustomizationPath          = (<span class="k">Param</span> KustomizationPath)
+                kustomizationTimeout       = (<span class="k">Param</span> KustomizationTimeout)
+                kustomizationSyncInterval  = (<span class="k">Param</span> KustomizationSyncInterval)
+                kustomizationRetryInterval = (<span class="k">Param</span> KustomizationRetryInterval)
+                kustomizationPrune         = (<span class="k">Param</span> KustomizationPrune)
+                kustomizationForce         = (<span class="k">Param</span> KustomizationForce)
+                suspend                    = $false
+                bucketSecretKey            = (<span class="k">KeyVaultSecret</span> <span class="p">-VaultId</span> (<span class="k">Param</span> KeyVaultName) <span class="p">-SecretName</span> (<span class="k">Param</span> KeyVaultSecretName))
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/5174c1db-ca42-e0d4-b320-4f1cf6a1fa93.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/GitOps-Flux2-to-Kubernetes-cluster-Bucket-KVSecret_DINE.json">built-in-policies/policyDefinitions/Kubernetes/GitOps-Flux2-to-Kubernetes-cluster-Bucket-KVSecret_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

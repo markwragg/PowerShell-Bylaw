@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Subscribe eligible Arc-enabled SQL Servers instances to Extended Security Updates. · Bylaw conversion gallery</title>
+<meta name="description" content="Subscribe eligible Arc-enabled SQL Servers instances with License Type set to Paid or PAYG to Extended Security Updates. More on extended security updates https://go.microsoft.com/fwlink/?linkid=2239401.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sql-server/">SQL Server</a> &rsaquo; Azure built-in policies</p>
+<h1>Subscribe eligible Arc-enabled SQL Servers instances to Extended Security Updates.</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Subscribe eligible Arc-enabled SQL Servers instances with License Type set to Paid or PAYG to Extended Security Updates. More on extended security updates https://go.microsoft.com/fwlink/?linkid=2239401.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ArcEnabledSQLServer_SubscribeESU_DINE.json &middot; 181 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Subscribe eligible Arc-enabled SQL Servers instances to Extended Security Updates.&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Subscribe eligible Arc-enabled SQL Servers instances with License Type set to Paid or PAYG to Extended Security Updates. More on extended security updates https://go.microsoft.com/fwlink/?linkid=2239401.&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;SQL Server&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;enableESU&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Extended Security Updates&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Should be true to enable the ESU subscription for every SQL Server instance in the selected scope, false otherwise.&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;WindowsAgent.SqlServer&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if (empty(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;)), 0, length(intersection(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;), createObject(&#39;LicenseType&#39;, &#39;PAYG&#39;))))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if (empty(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;)), 0, length(intersection(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;), createObject(&#39;LicenseType&#39;, &#39;Paid&#39;))))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/7392c568-9289-4bde-aaaa-b7131215889d&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7&quot;</span>
+          ],
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[field(&#39;fullName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/settings&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions/settings&quot;</span>,
+                <span class="y">&quot;ContainsKey&quot;</span>: <span class="s">&quot;enableExtendedSecurityUpdates&quot;</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(empty(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;)), 0, length(intersection(field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;), createObject(&#39;enableExtendedSecurityUpdates&#39;, parameters(&#39;enableESU&#39;)))))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+              }
+            ]
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;AfterProvisioningSuccess&quot;</span>,
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;extensionName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Resource name of the Arc server extension.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;enableESU&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Indicates the enablement/disablement of ESU.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;currentEpoch&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;int&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The current epoch.&quot;</span>
+                    },
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;[dateTimeToEpoch(utcNow())]&quot;</span>
+                  },
+                  <span class="y">&quot;vmLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location of the Arc server.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;agentName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the agent, i.e. WindowsAgent.SQLServer.&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;existingSettings&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                    <span class="y">&quot;metadata&quot;</span>: {
+                      <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Existing settings on the extension.&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;functions&quot;</span>: [],
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;vmExtensionPublisher&quot;</span>: <span class="s">&quot;Microsoft.AzureData&quot;</span>,
+                  <span class="y">&quot;esuSettings&quot;</span>: {
+                    <span class="y">&quot;enableExtendedSecurityUpdates&quot;</span>: <span class="s">&quot;[parameters(&#39;enableESU&#39;)]&quot;</span>,
+                    <span class="y">&quot;esuLastUpdatedTimestamp&quot;</span>: <span class="s">&quot;[dateTimeFromEpoch(parameters(&#39;currentEpoch&#39;))]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;extensionName&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/extensions&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;vmLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-11-10&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionPublisher&#39;)]&quot;</span>,
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[parameters(&#39;agentName&#39;)]&quot;</span>,
+                      <span class="y">&quot;settings&quot;</span>: <span class="s">&quot;[union(parameters(&#39;existingSettings&#39;), variables(&#39;esuSettings&#39;))]&quot;</span>
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;extensionName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;fullName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vmLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;agentName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;existingSettings&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableESU&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableESU&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f692cc79-76fb-4c61-8861-467e454ac6f8&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f692cc79-76fb-4c61-8861-467e454ac6f8&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f692cc79-76fb-4c61-8861-467e454ac6f8.bylaw.ps1 &middot; 54 lines</span></div><pre><code># Converted from ArcEnabledSQLServer_SubscribeESU_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;f692cc79-76fb-4c61-8861-467e454ac6f8&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Subscribe eligible Arc-enabled SQL Servers instances to Extended Security Updates.&#39;</span>
+        Description   = <span class="s">&#39;Subscribe eligible Arc-enabled SQL Servers instances with License Type set to Paid or PAYG to Extended Security Updates. More on extended security updates https://go.microsoft.com/fwlink/?linkid=2239401.&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        Category      = <span class="s">&#39;SQL Server&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableESU @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        DisplayName = <span class="s">&#39;Enable Extended Security Updates&#39;</span>
+        Description = <span class="s">&#39;Should be true to enable the ESU subscription for every SQL Server instance in the selected scope, false otherwise.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;WindowsAgent.SqlServer&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;settings is as required&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[if (empty(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;)), 0, length(intersection(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;), createObject(&#39;&#39;LicenseType&#39;&#39;, &#39;&#39;PAYG&#39;&#39;))))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">1</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;settings is as required&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[if (empty(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;)), 0, length(intersection(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;), createObject(&#39;&#39;LicenseType&#39;&#39;, &#39;&#39;Paid&#39;&#39;))))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">1</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.HybridCompute/machines/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Azure Extension for SQL Server Deployment&#39;</span>, <span class="s">&#39;Reader&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;fullName&#39;&#39;)]&#39;</span>) <span class="p">-EvaluationDelay</span> AfterProvisioningSuccess <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;settings is as required&#39;</span> {
+            <span class="k">Field</span> settings | <span class="k">Must</span> <span class="p">-Exist</span>
+            <span class="k">Field</span> settings | <span class="k">Must</span> <span class="p">-ContainKey</span> <span class="s">&#39;enableExtendedSecurityUpdates&#39;</span>
+            <span class="k">Arm</span> <span class="s">&#39;[if(empty(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;)), 0, length(intersection(field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;), createObject(&#39;&#39;enableExtendedSecurityUpdates&#39;&#39;, parameters(&#39;&#39;enableESU&#39;&#39;)))))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/f692cc79-76fb-4c61-8861-467e454ac6f8.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                extensionName    = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;fullName&#39;&#39;)]&#39;</span>)
+                vmLocation       = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                agentName        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                existingSettings = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.HybridCompute/machines/extensions/settings&#39;&#39;)]&#39;</span>)
+                enableESU        = (<span class="k">Param</span> EnableESU)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/f692cc79-76fb-4c61-8861-467e454ac6f8.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/SQL%20Server/ArcEnabledSQLServer_SubscribeESU_DINE.json">built-in-policies/policyDefinitions/SQL Server/ArcEnabledSQLServer_SubscribeESU_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

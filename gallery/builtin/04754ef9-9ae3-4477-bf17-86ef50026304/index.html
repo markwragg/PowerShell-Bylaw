@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure SQL Virtual Machines to automatically install Microsoft Defender for SQL and DCR with a user-defined LA workspace · Bylaw conversion gallery</title>
+<meta name="description" content="Microsoft Defender for SQL collects events from the agent and uses them to provide security alerts and tailored hardening tasks (recommendations). Create a resource group and a Data Collection Rule in the same region as the user-defined Log Analytics workspace.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure SQL Virtual Machines to automatically install Microsoft Defender for SQL and DCR with a user-defined LA workspace</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.10.0</span></p>
+<div class="description"><p>Microsoft Defender for SQL collects events from the agent and uses them to provide security alerts and tailored hardening tasks (recommendations). Create a resource group and a Data Collection Rule in the same region as the user-defined Log Analytics workspace.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>MDC_DfSQL_AMA_UserWorkspacePipeline_VM.json &middot; 476 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure SQL Virtual Machines to automatically install Microsoft Defender for SQL and DCR with a user-defined LA workspace&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Microsoft Defender for SQL collects events from the agent and uses them to provide security alerts and tailored hardening tasks (recommendations). Create a resource group and a Data Collection Rule in the same region as the user-defined Log Analytics workspace.&quot;</span>,
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.10.0&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.10.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;userWorkspaceResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Workspace Resource Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Workspace resource Id of the Log Analytics workspace destination for the Data Collection Rule.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>
+        }
+      },
+      <span class="y">&quot;workspaceRegion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Workspace region&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Region of the Log Analytics workspace destination for the Data Collection Rule.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        }
+      },
+      <span class="y">&quot;userWorkspaceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Workspace Id&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Workspace Id of the Log Analytics workspace destination for the Data Collection Rule.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable collection of SQL queries for security research&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the collection of SQL queries for security research.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;bringYourOwnDcr&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Bring your own DCR&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the use of a user-defined Data Collection Rule.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;bringYourOwnDcr&#39;)]&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.SqlVirtualMachine/SqlVirtualMachines&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(last(split(field(&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;), &#39;/&#39;)), &#39;/?&#39;)]&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SqlIaaSAgentLinux&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/publisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.SqlServer.Management&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AdvancedThreatProtection.Windows&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/publisher&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Azure.AzureDefenderForSQL&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/provisioningState&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;Succeeded&quot;</span>,
+                      <span class="s">&quot;Provisioning succeeded&quot;</span>
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;eastus&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;resourceGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceGroup().name]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[last(split(field(&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;), &#39;/&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;userWorkspaceResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userWorkspaceResourceId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;workspaceRegion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;userWorkspaceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userWorkspaceId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCollectionOfSqlQueriesForSecurityResearch&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;resourceGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;userWorkspaceResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;workspaceRegion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;userWorkspaceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;locationLongNameToShortMap&quot;</span>: {
+                    <span class="y">&quot;australiacentral&quot;</span>: <span class="s">&quot;CAU&quot;</span>,
+                    <span class="y">&quot;australiaeast&quot;</span>: <span class="s">&quot;EAU&quot;</span>,
+                    <span class="y">&quot;australiasoutheast&quot;</span>: <span class="s">&quot;SEAU&quot;</span>,
+                    <span class="y">&quot;brazilsouth&quot;</span>: <span class="s">&quot;CQ&quot;</span>,
+                    <span class="y">&quot;canadacentral&quot;</span>: <span class="s">&quot;CCA&quot;</span>,
+                    <span class="y">&quot;canadaeast&quot;</span>: <span class="s">&quot;CCA&quot;</span>,
+                    <span class="y">&quot;centralindia&quot;</span>: <span class="s">&quot;CIN&quot;</span>,
+                    <span class="y">&quot;centralus&quot;</span>: <span class="s">&quot;CUS&quot;</span>,
+                    <span class="y">&quot;eastasia&quot;</span>: <span class="s">&quot;EA&quot;</span>,
+                    <span class="y">&quot;eastus2euap&quot;</span>: <span class="s">&quot;eus2p&quot;</span>,
+                    <span class="y">&quot;eastus&quot;</span>: <span class="s">&quot;EUS&quot;</span>,
+                    <span class="y">&quot;eastus2&quot;</span>: <span class="s">&quot;EUS2&quot;</span>,
+                    <span class="y">&quot;francecentral&quot;</span>: <span class="s">&quot;PAR&quot;</span>,
+                    <span class="y">&quot;germanywestcentral&quot;</span>: <span class="s">&quot;DEWC&quot;</span>,
+                    <span class="y">&quot;japaneast&quot;</span>: <span class="s">&quot;EJP&quot;</span>,
+                    <span class="y">&quot;jioindiawest&quot;</span>: <span class="s">&quot;CIN&quot;</span>,
+                    <span class="y">&quot;koreacentral&quot;</span>: <span class="s">&quot;SE&quot;</span>,
+                    <span class="y">&quot;koreasouth&quot;</span>: <span class="s">&quot;SE&quot;</span>,
+                    <span class="y">&quot;northcentralus&quot;</span>: <span class="s">&quot;NCUS&quot;</span>,
+                    <span class="y">&quot;northeurope&quot;</span>: <span class="s">&quot;NEU&quot;</span>,
+                    <span class="y">&quot;norwayeast&quot;</span>: <span class="s">&quot;NOE&quot;</span>,
+                    <span class="y">&quot;southafricanorth&quot;</span>: <span class="s">&quot;JNB&quot;</span>,
+                    <span class="y">&quot;southcentralus&quot;</span>: <span class="s">&quot;SCUS&quot;</span>,
+                    <span class="y">&quot;southeastasia&quot;</span>: <span class="s">&quot;SEA&quot;</span>,
+                    <span class="y">&quot;southindia&quot;</span>: <span class="s">&quot;CIN&quot;</span>,
+                    <span class="y">&quot;swedencentral&quot;</span>: <span class="s">&quot;SEC&quot;</span>,
+                    <span class="y">&quot;switzerlandnorth&quot;</span>: <span class="s">&quot;CHN&quot;</span>,
+                    <span class="y">&quot;switzerlandwest&quot;</span>: <span class="s">&quot;CHW&quot;</span>,
+                    <span class="y">&quot;uaenorth&quot;</span>: <span class="s">&quot;DXB&quot;</span>,
+                    <span class="y">&quot;uksouth&quot;</span>: <span class="s">&quot;SUK&quot;</span>,
+                    <span class="y">&quot;ukwest&quot;</span>: <span class="s">&quot;WUK&quot;</span>,
+                    <span class="y">&quot;westcentralus&quot;</span>: <span class="s">&quot;WCUS&quot;</span>,
+                    <span class="y">&quot;westeurope&quot;</span>: <span class="s">&quot;WEU&quot;</span>,
+                    <span class="y">&quot;westindia&quot;</span>: <span class="s">&quot;CIN&quot;</span>,
+                    <span class="y">&quot;westus&quot;</span>: <span class="s">&quot;WUS&quot;</span>,
+                    <span class="y">&quot;westus2&quot;</span>: <span class="s">&quot;WUS2&quot;</span>
+                  },
+                  <span class="y">&quot;locationCode&quot;</span>: <span class="s">&quot;[if(contains(variables(&#39;locationLongNameToShortMap&#39;), parameters(&#39;workspaceRegion&#39;)), variables(&#39;locationLongNameToShortMap&#39;)[parameters(&#39;workspaceRegion&#39;)], parameters(&#39;workspaceRegion&#39;))]&quot;</span>,
+                  <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[subscription().subscriptionId]&quot;</span>,
+                  <span class="y">&quot;defaultRGName&quot;</span>: <span class="s">&quot;[concat(&#39;DefaultResourceGroup-&#39;, variables(&#39;locationCode&#39;))]&quot;</span>,
+                  <span class="y">&quot;defaultRGLocation&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceRegion&#39;)]&quot;</span>,
+                  <span class="y">&quot;dcrName&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;userWorkspaceId&#39;)), concat(&#39;MicrosoftDefenderForSQL-&#39;, parameters(&#39;workspaceRegion&#39;), &#39;-dcr&#39;), concat(&#39;D4SQL-&#39;, replace(parameters(&#39;userWorkspaceId&#39;), &#39;-&#39;, &#39;&#39;), &#39;-dcr&#39;))]&quot;</span>,
+                  <span class="y">&quot;dcrId&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, variables(&#39;subscriptionId&#39;), &#39;/resourceGroups/&#39;, variables(&#39;defaultRGName&#39;), &#39;/providers/Microsoft.Insights/dataCollectionRules/&#39;, variables(&#39;dcrName&#39;))]&quot;</span>,
+                  <span class="y">&quot;dcraName&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;),&#39;/Microsoft.Insights/MicrosoftDefenderForSQL-RulesAssociation&#39;)]&quot;</span>,
+                  <span class="y">&quot;deployDataCollectionRules&quot;</span>: <span class="s">&quot;[concat(&#39;deployDataCollectionRules-&#39;, uniqueString(deployment().name))]&quot;</span>,
+                  <span class="y">&quot;deployDataCollectionRulesAssociation&quot;</span>: <span class="s">&quot;[concat(&#39;deployDataCollectionRulesAssociation-&#39;, uniqueString(deployment().name))]&quot;</span>,
+                  <span class="y">&quot;deployDefenderForSQL&quot;</span>: <span class="s">&quot;[concat(&#39;deployDefenderForSQL-&#39;, uniqueString(deployment().name))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;defaultRGName&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-09-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[variables(&#39;defaultRGLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;tags&quot;</span>: {
+                      <span class="y">&quot;createdBy&quot;</span>: <span class="s">&quot;MicrosoftDefenderForSQL&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;deployDataCollectionRules&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-09-01&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[variables(&#39;defaultRGName&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[variables(&#39;defaultRGName&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;defaultRGLocation&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;defaultRGLocation&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;workspaceResourceId&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;userWorkspaceResourceId&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;dcrName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;dcrName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;dcrId&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;dcrId&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCollectionOfSqlQueriesForSecurityResearch&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;defaultRGLocation&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;workspaceResourceId&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;dcrName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;dcrId&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/dataCollectionRules&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;dcrName&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;defaultRGLocation&#39;)]&quot;</span>,
+                            <span class="y">&quot;tags&quot;</span>: {
+                              <span class="y">&quot;createdBy&quot;</span>: <span class="s">&quot;MicrosoftDefenderForSQL&quot;</span>
+                            },
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Data collection rule for Microsoft Defender for SQL. Deleting this rule will break the detection of security vulnerabilities.&quot;</span>,
+                              <span class="y">&quot;dataSources&quot;</span>: {
+                                <span class="y">&quot;extensions&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;extensionName&quot;</span>: <span class="s">&quot;MicrosoftDefenderForSQL&quot;</span>,
+                                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;MicrosoftDefenderForSQL&quot;</span>,
+                                    <span class="y">&quot;streams&quot;</span>: [
+                                      <span class="s">&quot;Microsoft-DefenderForSqlAlerts&quot;</span>,
+                                      <span class="s">&quot;Microsoft-DefenderForSqlLogins&quot;</span>,
+                                      <span class="s">&quot;Microsoft-DefenderForSqlTelemetry&quot;</span>,
+                                      <span class="s">&quot;Microsoft-DefenderForSqlScanEvents&quot;</span>,
+                                      <span class="s">&quot;Microsoft-DefenderForSqlScanResults&quot;</span>,
+                                      <span class="s">&quot;Microsoft-SqlAtpStatus-DefenderForSql&quot;</span>
+                                    ],
+                                    <span class="y">&quot;extensionSettings&quot;</span>: {
+                                      <span class="y">&quot;enableCollectionOfSqlQueriesForSecurityResearch&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCollectionOfSqlQueriesForSecurityResearch&#39;)]&quot;</span>
+                                    }
+                                  }
+                                ]
+                              },
+                              <span class="y">&quot;destinations&quot;</span>: {
+                                <span class="y">&quot;logAnalytics&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;workspaceResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceResourceId&#39;)]&quot;</span>,
+                                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;LogAnalyticsDest&quot;</span>
+                                  }
+                                ]
+                              },
+                              <span class="y">&quot;dataFlows&quot;</span>: [
+                                {
+                                  <span class="y">&quot;streams&quot;</span>: [
+                                    <span class="s">&quot;Microsoft-DefenderForSqlAlerts&quot;</span>,
+                                    <span class="s">&quot;Microsoft-DefenderForSqlLogins&quot;</span>,
+                                    <span class="s">&quot;Microsoft-DefenderForSqlTelemetry&quot;</span>,
+                                    <span class="s">&quot;Microsoft-DefenderForSqlScanEvents&quot;</span>,
+                                    <span class="s">&quot;Microsoft-DefenderForSqlScanResults&quot;</span>,
+                                    <span class="s">&quot;Microsoft-SqlAtpStatus-DefenderForSql&quot;</span>
+                                  ],
+                                  <span class="y">&quot;destinations&quot;</span>: [
+                                    <span class="s">&quot;LogAnalyticsDest&quot;</span>
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;deployDataCollectionRulesAssociation&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-09-01&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[variables(&#39;deployDataCollectionRules&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;dcrId&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;dcrId&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;dcraName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;dcraName&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;dcrId&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;dcraName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/providers/dataCollectionRuleAssociations&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;dcraName&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure association between SQL Virtual Machine and the Microsoft Defender for SQL user-defined DCR. Deleting this association will break the detection of security vulnerabilities for this SQL Virtual Machine.&quot;</span>,
+                              <span class="y">&quot;dataCollectionRuleId&quot;</span>: <span class="s">&quot;[parameters(&#39;dcrId&#39;)]&quot;</span>
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;deployDefenderForSQL&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-09-01&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[variables(&#39;deployDataCollectionRulesAssociation&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;location&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;vmName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vmName&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;location&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;vmName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/&#39;, &#39;MicrosoftDefenderForSQL&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2023-03-01&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;tags&quot;</span>: {
+                              <span class="y">&quot;createdBy&quot;</span>: <span class="s">&quot;MicrosoftDefenderForSQL&quot;</span>
+                            },
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;Microsoft.Azure.AzureDefenderForSQL&quot;</span>,
+                              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;AdvancedThreatProtection.Windows&quot;</span>,
+                              <span class="y">&quot;typeHandlerVersion&quot;</span>: <span class="s">&quot;2.0&quot;</span>,
+                              <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="l">true</span>,
+                              <span class="y">&quot;enableAutomaticUpgrade&quot;</span>: <span class="l">true</span>
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.10.0&quot;</span>,
+      <span class="s">&quot;1.9.0&quot;</span>,
+      <span class="s">&quot;1.8.0&quot;</span>,
+      <span class="s">&quot;1.7.0&quot;</span>,
+      <span class="s">&quot;1.6.0&quot;</span>,
+      <span class="s">&quot;1.5.0&quot;</span>,
+      <span class="s">&quot;1.4.0&quot;</span>,
+      <span class="s">&quot;1.3.1&quot;</span>,
+      <span class="s">&quot;1.3.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/04754ef9-9ae3-4477-bf17-86ef50026304&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;04754ef9-9ae3-4477-bf17-86ef50026304&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>04754ef9-9ae3-4477-bf17-86ef50026304.bylaw.ps1 &middot; 82 lines</span></div><pre><code># Converted from MDC_DfSQL_AMA_UserWorkspacePipeline_VM.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;04754ef9-9ae3-4477-bf17-86ef50026304&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure SQL Virtual Machines to automatically install Microsoft Defender for SQL and DCR with a user-defined LA workspace&#39;</span>
+        Description   = <span class="s">&#39;Microsoft Defender for SQL collects events from the agent and uses them to provide security alerts and tailored hardening tasks (recommendations). Create a resource group and a Data Collection Rule in the same region as the user-defined Log Analytics workspace.&#39;</span>
+        Version       = <span class="s">&#39;1.10.0&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.10.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> UserWorkspaceResourceId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Workspace Resource Id&#39;</span>
+        Description = <span class="s">&#39;Workspace resource Id of the Log Analytics workspace destination for the Data Collection Rule.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span> }
+    }
+    <span class="k">Parameter</span> WorkspaceRegion @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Workspace region&#39;</span>
+        Description = <span class="s">&#39;Region of the Log Analytics workspace destination for the Data Collection Rule.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> UserWorkspaceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Workspace Id&#39;</span>
+        Description = <span class="s">&#39;Workspace Id of the Log Analytics workspace destination for the Data Collection Rule.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableCollectionOfSqlQueriesForSecurityResearch @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Enable collection of SQL queries for security research&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the collection of SQL queries for security research.&#39;</span>
+    }
+    <span class="k">Parameter</span> BringYourOwnDcr @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Bring your own DCR&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the use of a user-defined Data Collection Rule.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">Param</span> BringYourOwnDcr | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(last(split(field(&#39;&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;&#39;), &#39;&#39;/&#39;&#39;)), &#39;&#39;/?&#39;&#39;)]&#39;</span>) <span class="p">-EvaluationDelay</span> AfterProvisioning <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;type, publisher and provisioningState are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;SqlIaaSAgentLinux&#39;</span>
+                    <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.SqlServer.Management&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AdvancedThreatProtection.Windows&#39;</span>
+                    <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Azure.AzureDefenderForSQL&#39;</span>
+                    <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Succeeded&#39;</span>, <span class="s">&#39;Provisioning succeeded&#39;</span>)
+                }
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/04754ef9-9ae3-4477-bf17-86ef50026304.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                resourceGroup                                   = (<span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span>)
+                location                                        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                vmName                                          = (<span class="k">Arm</span> <span class="s">&#39;[last(split(field(&#39;&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines/virtualMachineResourceId&#39;&#39;), &#39;&#39;/&#39;&#39;))]&#39;</span>)
+                userWorkspaceResourceId                         = (<span class="k">Param</span> UserWorkspaceResourceId)
+                workspaceRegion                                 = (<span class="k">Param</span> WorkspaceRegion)
+                userWorkspaceId                                 = (<span class="k">Param</span> UserWorkspaceId)
+                enableCollectionOfSqlQueriesForSecurityResearch = (<span class="k">Param</span> EnableCollectionOfSqlQueriesForSecurityResearch)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/04754ef9-9ae3-4477-bf17-86ef50026304.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/MDC_DfSQL_AMA_UserWorkspacePipeline_VM.json">built-in-policies/policyDefinitions/Security Center/MDC_DfSQL_AMA_UserWorkspacePipeline_VM.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

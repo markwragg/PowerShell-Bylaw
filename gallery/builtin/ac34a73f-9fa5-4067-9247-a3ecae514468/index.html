@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure disaster recovery on virtual machines by enabling replication via Azure Site Recovery · Bylaw conversion gallery</title>
+<meta name="description" content="Virtual machines without disaster recovery configurations are vulnerable to outages and other disruptions. If the virtual machine does not already have disaster recovery configured, this would initiate the same by enabling replication using preset configurations to facilitate business continuity. Yo">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/compute/">Compute</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure disaster recovery on virtual machines by enabling replication via Azure Site Recovery</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.1.1</span></p>
+<div class="description"><p>Virtual machines without disaster recovery configurations are vulnerable to outages and other disruptions. If the virtual machine does not already have disaster recovery configured, this would initiate the same by enabling replication using preset configurations to facilitate business continuity.  You can optionally include/exclude virtual machines containing a specified tag to control the scope of assignment. To learn more about disaster recovery, visit https://aka.ms/asr-doc.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>VirtualMachineReplication_AzureSiteRecovery_DINE.json &middot; 576 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure disaster recovery on virtual machines by enabling replication via Azure Site Recovery&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Virtual machines without disaster recovery configurations are vulnerable to outages and other disruptions. If the virtual machine does not already have disaster recovery configured, this would initiate the same by enabling replication using preset configurations to facilitate business continuity.  You can optionally include/exclude virtual machines containing a specified tag to control the scope of assignment. To learn more about disaster recovery, visit https://aka.ms/asr-doc.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.1&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Compute&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.1&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;sourceRegion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Source Region&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Region in which the source virtual machine is deployed&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        }
+      },
+      <span class="y">&quot;targetRegion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Target Region&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Region to be used to deploy the virtual machine in case of a disaster&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        }
+      },
+      <span class="y">&quot;targetResourceGroupId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Target Resource Group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource group to be used to create the virtual machine in the target region&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;existingResourceGroups&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        }
+      },
+      <span class="y">&quot;vaultResourceGroupId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Vault Resource Group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group containing the recovery services vault used for disaster recovery configurations&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;existingResourceGroups&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        }
+      },
+      <span class="y">&quot;vaultId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Recovery Services Vault&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Recovery services vault to be used for disaster recovery configurations&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.RecoveryServices/vaults&quot;</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        }
+      },
+      <span class="y">&quot;recoveryNetworkId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Recovery Virtual Network&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Id of an existing virtual network in the target region or name of the virtual network to be created in target region&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks&quot;</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;targetZone&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Target Availability Zone&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Availability zone in the designated target region to be used by virtual machines during disaster&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;cacheStorageAccountId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Cache storage account&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Existing cache storage account ID or prefix for the cache storage account name to be created in source region.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;tagName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Tag Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Name of the tag to use for including or excluding VMs in the scope of this policy. This should be used along with the tag value parameter.&quot;</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;tagValue&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Tag Values&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Values of the tag to use for including or excluding VMs in the scope of this policy (in case of multiple values, use a comma-separated list). This should be used along with the tag name parameter.&quot;</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;tagType&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Tag Type&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Tag type can be either Inclusion Tag or Exclusion Tag. Inclusion tag type will make sure VMs with tag name and tag value are included in replication, Exclusion tag type will make sure VMs with tag name and tag value are excluded from replication.&quot;</span>,
+          <span class="y">&quot;serviceName&quot;</span>: <span class="s">&quot;ASR&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Inclusion&quot;</span>,
+          <span class="s">&quot;Exclusion&quot;</span>,
+          <span class="s">&quot;&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;sourceRegion&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagType&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Inclusion&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;tagName&#39;), &#39;]&#39;)]&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;tagValue&#39;)]&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagType&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Exclusion&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[concat(&#39;tags[&#39;, parameters(&#39;tagName&#39;), &#39;]&#39;)]&quot;</span>,
+                    <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;tagValue&#39;)]&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;anyOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;tagName&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;tagValue&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;tagType&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/links&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;PT15M&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;ASR-Policy-Protect-*&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Resources/links/targetId&quot;</span>,
+                <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;/replicationProtectedItems/&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;apiVersion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;avSetId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;dataDiskIds&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                  },
+                  <span class="y">&quot;dataDisks&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                  },
+                  <span class="y">&quot;osDiskId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;ppgId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;recoveryNetworkId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;recoverySubscriptionId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;sourceRegion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;sourceResourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;targetRegion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;targetResourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;targetZone&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;vaultName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;vaultResourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;vmId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;vmZones&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>
+                  },
+                  <span class="y">&quot;cacheStorageAccountId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;avSetApiVersion&quot;</span>: <span class="s">&quot;2019-03-01&quot;</span>,
+                  <span class="y">&quot;deploymentApiVersion&quot;</span>: <span class="s">&quot;2017-05-10&quot;</span>,
+                  <span class="y">&quot;vmApiVersion&quot;</span>: <span class="s">&quot;2019-07-01&quot;</span>,
+                  <span class="y">&quot;ppgApiVersion&quot;</span>: <span class="s">&quot;2019-12-01&quot;</span>,
+                  <span class="y">&quot;storageAccountApiVersion&quot;</span>: <span class="s">&quot;2018-07-01&quot;</span>,
+                  <span class="y">&quot;portalLinkPrefix&quot;</span>: <span class="s">&quot;https://portal.azure.com/#@microsoft.onmicrosoft.com/resource&quot;</span>,
+                  <span class="y">&quot;schemaLink&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                  <span class="y">&quot;defaultAvSet&quot;</span>: <span class="s">&quot;defaultAvSet-asr&quot;</span>,
+                  <span class="y">&quot;defaultPPG&quot;</span>: <span class="s">&quot;defaultPPG-asr&quot;</span>,
+                  <span class="y">&quot;eligibilityResultsDefault&quot;</span>: <span class="s">&quot;default&quot;</span>,
+                  <span class="y">&quot;protectedItemSuffix&quot;</span>: <span class="s">&quot;-policy&quot;</span>,
+                  <span class="y">&quot;recoveryAvSetPrefix&quot;</span>: <span class="s">&quot;RecoveryAvSet-&quot;</span>,
+                  <span class="y">&quot;recoveryPPGPrefix&quot;</span>: <span class="s">&quot;RecoveryPPG-&quot;</span>,
+                  <span class="y">&quot;storagePrefix&quot;</span>: <span class="s">&quot;Storage-&quot;</span>,
+                  <span class="y">&quot;avSetType&quot;</span>: <span class="s">&quot;Microsoft.Compute/availabilitySets&quot;</span>,
+                  <span class="y">&quot;deploymentType&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                  <span class="y">&quot;networkType&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks&quot;</span>,
+                  <span class="y">&quot;ppgType&quot;</span>: <span class="s">&quot;Microsoft.Compute/proximityPlacementGroups&quot;</span>,
+                  <span class="y">&quot;replicationEligibilityResultsType&quot;</span>: <span class="s">&quot;Microsoft.RecoveryServices/replicationEligibilityResults&quot;</span>,
+                  <span class="y">&quot;storageType&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>,
+                  <span class="y">&quot;vaultType&quot;</span>: <span class="s">&quot;Microsoft.RecoveryServices/vaults&quot;</span>,
+                  <span class="y">&quot;avSetTemplateName&quot;</span>: <span class="s">&quot;[concat(variables(&#39;recoveryAvSetPrefix&#39;), last(split(parameters(&#39;vmId&#39;), &#39;/&#39;)))]&quot;</span>,
+                  <span class="y">&quot;avSetTemplateName64&quot;</span>: <span class="s">&quot;[if(greater(length(variables(&#39;avSetTemplateName&#39;)), 64), substring(variables(&#39;avSetTemplateName&#39;), 0, 64), variables(&#39;avSetTemplateName&#39;))]&quot;</span>,
+                  <span class="y">&quot;ppgTemplateName&quot;</span>: <span class="s">&quot;[concat(variables(&#39;recoveryPPGPrefix&#39;), last(split(parameters(&#39;vmId&#39;), &#39;/&#39;)))]&quot;</span>,
+                  <span class="y">&quot;ppgTemplateName64&quot;</span>: <span class="s">&quot;[if(greater(length(variables(&#39;ppgTemplateName&#39;)), 64), substring(variables(&#39;ppgTemplateName&#39;), 0, 64), variables(&#39;ppgTemplateName&#39;))]&quot;</span>,
+                  <span class="y">&quot;storageAccountTemplateName&quot;</span>: <span class="s">&quot;[concat(variables(&#39;storagePrefix&#39;), last(split(parameters(&#39;vmId&#39;), &#39;/&#39;)))]&quot;</span>,
+                  <span class="y">&quot;storageAccountTemplateName64&quot;</span>: <span class="s">&quot;[concat(variables(&#39;storagePrefix&#39;), uniqueString(variables(&#39;storageAccountTemplateName&#39;)))]&quot;</span>,
+                  <span class="y">&quot;replicationProtectedIntentTemplateName&quot;</span>: <span class="s">&quot;[concat(&#39;ASR-&#39;, parameters(&#39;sourceResourceGroupName&#39;), &#39;-&#39;, last(split(parameters(&#39;vmId&#39;), &#39;/&#39;)))]&quot;</span>,
+                  <span class="y">&quot;replicationProtectedIntentTemplateName64&quot;</span>: <span class="s">&quot;[if(greater(length(variables(&#39;replicationProtectedIntentTemplateName&#39;)), 64), substring(variables(&#39;replicationProtectedIntentTemplateName&#39;), 0, 64), variables(&#39;replicationProtectedIntentTemplateName&#39;))]&quot;</span>,
+                  <span class="y">&quot;vmDataDiskIds&quot;</span>: <span class="s">&quot;[array(parameters(&#39;dataDiskIds&#39;).rawValue)]&quot;</span>,
+                  <span class="y">&quot;vmDiskCount&quot;</span>: <span class="s">&quot;[add(length(array(parameters(&#39;dataDisks&#39;).rawValue)), int(1))]&quot;</span>,
+                  <span class="y">&quot;diskIds&quot;</span>: <span class="s">&quot;[concat(array(parameters(&#39;osDiskId&#39;)), array(parameters(&#39;dataDiskIds&#39;).rawValue))]&quot;</span>,
+                  <span class="y">&quot;vaultId&quot;</span>: <span class="s">&quot;[resourceId(parameters(&#39;vaultResourceGroupName&#39;), variables(&#39;vaultType&#39;), parameters(&#39;vaultName&#39;))]&quot;</span>,
+                  <span class="y">&quot;eligibilityResultsId&quot;</span>: <span class="s">&quot;[extensionResourceId(parameters(&#39;vmId&#39;), variables(&#39;replicationEligibilityResultsType&#39;), variables(&#39;eligibilityResultsDefault&#39;))]&quot;</span>,
+                  <span class="y">&quot;protectedIntentName&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vaultName&#39;), &#39;/&#39;, guid(resourceGroup().id, last(split(parameters(&#39;vmId&#39;), &#39;/&#39;))), variables(&#39;protectedItemSuffix&#39;))]&quot;</span>,
+                  <span class="y">&quot;recoveryAvSetName&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;avSetId&#39;)), variables(&#39;defaultAvSet&#39;), concat(last(split(parameters(&#39;avSetId&#39;), &#39;/&#39;)), &#39;-asr&#39;))]&quot;</span>,
+                  <span class="y">&quot;recoveryAvSetId&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;avSetId&#39;)), &#39;&#39;, resourceId(parameters(&#39;targetResourceGroupName&#39;), variables(&#39;avSetType&#39;), variables(&#39;recoveryAvSetName&#39;)))]&quot;</span>,
+                  <span class="y">&quot;recoveryAvType&quot;</span>: <span class="s">&quot;[if(not(empty(parameters(&#39;avSetId&#39;))), &#39;AvailabilitySet&#39;, if(not(empty(parameters(&#39;targetZone&#39;))), &#39;AvailabilityZone&#39;, &#39;Single&#39;))]&quot;</span>,
+                  <span class="y">&quot;recoveryAvZone&quot;</span>: <span class="s">&quot;[parameters(&#39;targetZone&#39;)]&quot;</span>,
+                  <span class="y">&quot;recoveryPPGName&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;ppgId&#39;)), variables(&#39;defaultPPG&#39;), concat(last(split(parameters(&#39;ppgId&#39;), &#39;/&#39;)), &#39;-asr&#39;))]&quot;</span>,
+                  <span class="y">&quot;recoveryPPGId&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;ppgId&#39;)), &#39;&#39;, resourceId(parameters(&#39;targetResourceGroupName&#39;), variables(&#39;ppgType&#39;), variables(&#39;recoveryPPGName&#39;)))]&quot;</span>,
+                  <span class="y">&quot;targetResourceGroupId&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, parameters(&#39;recoverySubscriptionId&#39;), &#39;/resourceGroups/&#39;, parameters(&#39;targetResourceGroupName&#39;))]&quot;</span>,
+                  <span class="y">&quot;storageAccountSKUName&quot;</span>: <span class="s">&quot;Standard_LRS&quot;</span>,
+                  <span class="y">&quot;storageAccountKind&quot;</span>: <span class="s">&quot;Storage&quot;</span>,
+                  <span class="y">&quot;cacheStorageAccountArmId&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;cacheStorageAccountId&#39;)),&#39;&#39;,if(contains(parameters(&#39;cacheStorageAccountId&#39;),&#39;/&#39;),parameters(&#39;cacheStorageAccountId&#39;),resourceId(parameters(&#39;vaultResourceGroupName&#39;), variables(&#39;storageType&#39;), parameters(&#39;cacheStorageAccountId&#39;))))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[not(empty(parameters(&#39;ppgId&#39;)))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;[variables(&#39;deploymentApiVersion&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;ppgTemplateName64&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;targetResourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;[variables(&#39;schemaLink&#39;)]&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[not(empty(parameters(&#39;ppgId&#39;)))]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;ppgType&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;recoveryPPGName&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;[variables(&#39;ppgApiVersion&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;targetRegion&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;proximityPlacementGroupType&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;ppgId&#39;)), &#39;Standard&#39;, reference(parameters(&#39;ppgId&#39;), variables(&#39;ppgApiVersion&#39;)).proximityPlacementGroupType)]&quot;</span>
+                            }
+                          }
+                        ]
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {}
+                    }
+                  },
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[not(empty(parameters(&#39;avSetId&#39;)))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;[variables(&#39;deploymentApiVersion&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;avSetTemplateName64&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;targetResourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;[variables(&#39;schemaLink&#39;)]&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[not(empty(parameters(&#39;avSetId&#39;)))]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;avSetType&#39;)]&quot;</span>,
+                            <span class="y">&quot;sku&quot;</span>: {
+                              <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;avSetId&#39;)), &#39;Aligned&#39;, reference(parameters(&#39;avSetId&#39;), variables(&#39;avSetApiVersion&#39;), &#39;Full&#39;).sku.name)]&quot;</span>
+                            },
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;recoveryAvSetName&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;[variables(&#39;avSetApiVersion&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;targetRegion&#39;)]&quot;</span>,
+                            <span class="y">&quot;tags&quot;</span>: {},
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;platformUpdateDomainCount&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;avSetId&#39;)), &#39;5&#39;, reference(parameters(&#39;avSetId&#39;), variables(&#39;avSetApiVersion&#39;)).platformUpdateDomainCount)]&quot;</span>,
+                              <span class="y">&quot;platformFaultDomainCount&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;avSetId&#39;)), &#39;2&#39;, reference(parameters(&#39;avSetId&#39;), variables(&#39;avSetApiVersion&#39;)).platformFaultDomainCount)]&quot;</span>,
+                              <span class="y">&quot;proximityPlacementGroup&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;ppgId&#39;)), json(&#39;null&#39;), json(concat(&#39;{&#39;, &#39;\&quot;id\&quot;&#39;, &#39;:&#39;, &#39;\&quot;&#39;, variables(&#39;recoveryPPGId&#39;), &#39;\&quot;&#39;, &#39;}&#39;)))]&quot;</span>
+                            }
+                          }
+                        ]
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {}
+                    },
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[variables(&#39;ppgTemplateName64&#39;)]&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[and(not(empty(parameters(&#39;cacheStorageAccountId&#39;))), not(contains(parameters(&#39;cacheStorageAccountId&#39;), &#39;/&#39;)))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;[variables(&#39;deploymentApiVersion&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;storageAccountTemplateName64&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;vaultResourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;[variables(&#39;schemaLink&#39;)]&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[and(not(empty(parameters(&#39;cacheStorageAccountId&#39;))), not(contains(parameters(&#39;cacheStorageAccountId&#39;), &#39;/&#39;)))]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;storageType&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;cacheStorageAccountId&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;[variables(&#39;storageAccountApiVersion&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;sourceRegion&#39;)]&quot;</span>,
+                            <span class="y">&quot;sku&quot;</span>: {
+                              <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;storageAccountSKUName&#39;)]&quot;</span>
+                            },
+                            <span class="y">&quot;kind&quot;</span>: <span class="s">&quot;[variables(&#39;storageAccountKind&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;supportsHttpsTrafficOnly&quot;</span>: <span class="l">true</span>
+                            }
+                          }
+                        ]
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {}
+                    }
+                  },
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;[variables(&#39;deploymentApiVersion&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;replicationProtectedIntentTemplateName64&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;vaultResourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;[variables(&#39;schemaLink&#39;)]&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[lessOrEquals(length(reference(variables(&#39;eligibilityResultsId&#39;), &#39;2018-07-10&#39;).errors), int(&#39;0&#39;))]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.RecoveryServices/vaults/replicationProtectionIntents&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;protectedIntentName&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;[parameters(&#39;apiVersion&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;providerSpecificDetails&quot;</span>: {
+                                <span class="y">&quot;instanceType&quot;</span>: <span class="s">&quot;A2A&quot;</span>,
+                                <span class="y">&quot;fabricObjectId&quot;</span>: <span class="s">&quot;[parameters(&#39;vmId&#39;)]&quot;</span>,
+                                <span class="y">&quot;primaryLocation&quot;</span>: <span class="s">&quot;[parameters(&#39;sourceRegion&#39;)]&quot;</span>,
+                                <span class="y">&quot;recoveryLocation&quot;</span>: <span class="s">&quot;[parameters(&#39;targetRegion&#39;)]&quot;</span>,
+                                <span class="y">&quot;recoverySubscriptionId&quot;</span>: <span class="s">&quot;[parameters(&#39;recoverySubscriptionId&#39;)]&quot;</span>,
+                                <span class="y">&quot;recoveryAvailabilityType&quot;</span>: <span class="s">&quot;[variables(&#39;recoveryAvType&#39;)]&quot;</span>,
+                                <span class="y">&quot;recoveryAvailabilityZone&quot;</span>: <span class="s">&quot;[variables(&#39;recoveryAvZone&#39;)]&quot;</span>,
+                                <span class="y">&quot;recoveryResourceGroupId&quot;</span>: <span class="s">&quot;[variables(&#39;targetResourceGroupId&#39;)]&quot;</span>,
+                                <span class="y">&quot;recoveryAvailabilitySetCustomInput&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;avSetId&#39;)), json(&#39;null&#39;), json(concat(&#39;{&#39;, &#39;\&quot;resourceType\&quot;&#39;, &#39;:&#39;, &#39;\&quot;Existing\&quot;,&#39;, &#39;\&quot;recoveryAvailabilitySetId\&quot;&#39;, &#39;:&#39;, &#39;\&quot;&#39;, variables(&#39;recoveryAvSetId&#39;), &#39;\&quot;&#39;, &#39;}&#39;)))]&quot;</span>,
+                                <span class="y">&quot;recoveryProximityPlacementGroupCustomInput&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;ppgId&#39;)), json(&#39;null&#39;), json(concat(&#39;{&#39;, &#39;\&quot;resourceType\&quot;&#39;, &#39;:&#39;, &#39;\&quot;Existing\&quot;,&#39;, &#39;\&quot;recoveryProximityPlacementGroupId\&quot;&#39;, &#39;:&#39;, &#39;\&quot;&#39;, variables(&#39;recoveryPPGId&#39;), &#39;\&quot;&#39;, &#39;}&#39;)))]&quot;</span>,
+                                <span class="y">&quot;recoveryVirtualNetworkCustomInput&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;recoveryNetworkId&#39;), &#39;/&#39;), json(concat(&#39;{&#39;, &#39;\&quot;resourceType\&quot;&#39;, &#39;:&#39;, &#39;\&quot;Existing\&quot;,&#39;, &#39;\&quot;recoveryVirtualNetworkId\&quot;&#39;, &#39;:&#39;, &#39;\&quot;&#39;, parameters(&#39;recoveryNetworkId&#39;), &#39;\&quot;&#39;, &#39;}&#39;)),if(empty(parameters(&#39;recoveryNetworkId&#39;)), json(&#39;null&#39;), json(concat(&#39;{&#39;, &#39;\&quot;resourceType\&quot;&#39;, &#39;:&#39;, &#39;\&quot;New\&quot;,&#39;, &#39;\&quot;recoveryVirtualNetworkName\&quot;&#39;, &#39;:&#39;, &#39;\&quot;&#39;, parameters(&#39;recoveryNetworkId&#39;), &#39;\&quot;&#39;, &#39;}&#39;))))]&quot;</span>,
+                                <span class="y">&quot;primaryStagingStorageAccountCustomInput&quot;</span>: <span class="s">&quot;[if(empty(variables(&#39;cacheStorageAccountArmId&#39;)),json(&#39;null&#39;),json(concat(&#39;{&#39;, &#39;\&quot;resourceType\&quot;&#39;, &#39;:&#39;, &#39;\&quot;Existing\&quot;,&#39;, &#39;\&quot;azureStorageAccountId\&quot;&#39;, &#39;:&#39;, &#39;\&quot;&#39;, variables(&#39;cacheStorageAccountArmId&#39;), &#39;\&quot;&#39;, &#39;}&#39;)))]&quot;</span>,
+                                <span class="y">&quot;vmDisks&quot;</span>: [],
+                                <span class="y">&quot;copy&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;vmManagedDisks&quot;</span>,
+                                    <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[variables(&#39;vmDiskCount&#39;)]&quot;</span>,
+                                    <span class="y">&quot;input&quot;</span>: {
+                                      <span class="y">&quot;diskId&quot;</span>: <span class="s">&quot;[if(equals(copyIndex(&#39;vmManagedDisks&#39;), int(0)), reference(parameters(&#39;vmId&#39;), variables(&#39;vmApiVersion&#39;)).storageProfile.osDisk.managedDisk.Id, reference(parameters(&#39;vmId&#39;), variables(&#39;vmApiVersion&#39;)).storageProfile.dataDisks[sub(copyIndex(&#39;vmManagedDisks&#39;), int(1))].managedDisk.id)]&quot;</span>,
+                                      <span class="y">&quot;recoveryResourceGroupCustomInput&quot;</span>: {
+                                        <span class="y">&quot;resourceType&quot;</span>: <span class="s">&quot;Existing&quot;</span>,
+                                        <span class="y">&quot;recoveryResourceGroupId&quot;</span>: <span class="s">&quot;[variables(&#39;targetResourceGroupId&#39;)]&quot;</span>
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        <span class="y">&quot;outputs&quot;</span>: {
+                          <span class="y">&quot;vmName&quot;</span>: {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[last(split(parameters(&#39;vmId&#39;), &#39;/&#39;))]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;availabilitySetUrl&quot;</span>: {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;avSetId&#39;)), &#39;&#39;, concat(variables(&#39;portalLinkPrefix&#39;), variables(&#39;recoveryAvSetId&#39;)))]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;proximityPlacementGroupUrl&quot;</span>: {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;ppgId&#39;)), &#39;&#39;, concat(variables(&#39;portalLinkPrefix&#39;), variables(&#39;recoveryPPGId&#39;)))]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;replicationEligibilityResults&quot;</span>: {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[reference(variables(&#39;eligibilityResultsId&#39;), parameters(&#39;apiVersion&#39;))]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>
+                          }
+                        }
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {}
+                    },
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[variables(&#39;ppgTemplateName64&#39;)]&quot;</span>,
+                      <span class="s">&quot;[variables(&#39;avSetTemplateName64&#39;)]&quot;</span>,
+                      <span class="s">&quot;[variables(&#39;storageAccountTemplateName64&#39;)]&quot;</span>
+                    ]
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;apiVersion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;2018-07-10&quot;</span>
+                },
+                <span class="y">&quot;avSetId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.Compute/virtualMachines/availabilitySet.id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;dataDiskIds&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: {
+                    <span class="y">&quot;rawValue&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.Compute/virtualMachines/storageProfile.dataDisks[*].managedDisk.id&#39;)]&quot;</span>,
+                    <span class="y">&quot;emptyArray&quot;</span>: []
+                  }
+                },
+                <span class="y">&quot;dataDisks&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: {
+                    <span class="y">&quot;rawValue&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.Compute/virtualMachines/storageProfile.dataDisks[*]&#39;)]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;osDiskId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.managedDisk.id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;ppgId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.Compute/virtualMachines/proximityPlacementGroup.id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;recoveryNetworkId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;recoveryNetworkId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;recoverySubscriptionId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[subscription().subscriptionId]&quot;</span>
+                },
+                <span class="y">&quot;sourceRegion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;sourceRegion&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;sourceResourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourcegroup().Name]&quot;</span>
+                },
+                <span class="y">&quot;targetRegion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;targetRegion&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;targetResourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[last(split(parameters(&#39;targetResourceGroupId&#39;), &#39;/&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;targetZone&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;targetZone&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vaultName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[last(split(parameters(&#39;vaultId&#39;), &#39;/&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;vaultResourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[last(split(parameters(&#39;vaultResourceGroupId&#39;), &#39;/&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;vmId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;vmZones&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: {
+                    <span class="y">&quot;rawValue&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.Compute/virtualMachines/zones&#39;)]&quot;</span>,
+                    <span class="y">&quot;emptyArray&quot;</span>: []
+                  }
+                },
+                <span class="y">&quot;cacheStorageAccountId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;cacheStorageAccountId&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.1.1&quot;</span>,
+      <span class="s">&quot;2.1.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ac34a73f-9fa5-4067-9247-a3ecae514468&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ac34a73f-9fa5-4067-9247-a3ecae514468&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>ac34a73f-9fa5-4067-9247-a3ecae514468.bylaw.ps1 &middot; 140 lines</span></div><pre><code># Converted from VirtualMachineReplication_AzureSiteRecovery_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;ac34a73f-9fa5-4067-9247-a3ecae514468&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure disaster recovery on virtual machines by enabling replication via Azure Site Recovery&#39;</span>
+        Description   = <span class="s">&#39;Virtual machines without disaster recovery configurations are vulnerable to outages and other disruptions. If the virtual machine does not already have disaster recovery configured, this would initiate the same by enabling replication using preset configurations to facilitate business continuity.  You can optionally include/exclude virtual machines containing a specified tag to control the scope of assignment. To learn more about disaster recovery, visit https://aka.ms/asr-doc.&#39;</span>
+        Version       = <span class="s">&#39;2.1.1&#39;</span>
+        Category      = <span class="s">&#39;Compute&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.1.1&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> SourceRegion @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Source Region&#39;</span>
+        Description = <span class="s">&#39;Region in which the source virtual machine is deployed&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span>; serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> TargetRegion @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Target Region&#39;</span>
+        Description = <span class="s">&#39;Region to be used to deploy the virtual machine in case of a disaster&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span>; serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> TargetResourceGroupId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Target Resource Group&#39;</span>
+        Description = <span class="s">&#39;Resource group to be used to create the virtual machine in the target region&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;existingResourceGroups&#39;</span>; assignPermissions = $true; serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> VaultResourceGroupId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Vault Resource Group&#39;</span>
+        Description = <span class="s">&#39;The resource group containing the recovery services vault used for disaster recovery configurations&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;existingResourceGroups&#39;</span>; assignPermissions = $true; serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> VaultId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Recovery Services Vault&#39;</span>
+        Description = <span class="s">&#39;Recovery services vault to be used for disaster recovery configurations&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.RecoveryServices/vaults&#39;</span>; serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> RecoveryNetworkId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Recovery Virtual Network&#39;</span>
+        Description = <span class="s">&#39;Id of an existing virtual network in the target region or name of the virtual network to be created in target region&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>; serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> TargetZone @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Target Availability Zone&#39;</span>
+        Description = <span class="s">&#39;Availability zone in the designated target region to be used by virtual machines during disaster&#39;</span>
+    }
+    <span class="k">Parameter</span> CacheStorageAccountId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Cache storage account&#39;</span>
+        Description = <span class="s">&#39;Existing cache storage account ID or prefix for the cache storage account name to be created in source region.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>; serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> TagName @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Tag Name&#39;</span>
+        Description = <span class="s">&#39;Name of the tag to use for including or excluding VMs in the scope of this policy. This should be used along with the tag value parameter.&#39;</span>
+        Metadata    = [ordered]@{ serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> TagValue @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Tag Values&#39;</span>
+        Description = <span class="s">&#39;Values of the tag to use for including or excluding VMs in the scope of this policy (in case of multiple values, use a comma-separated list). This should be used along with the tag name parameter.&#39;</span>
+        Metadata    = [ordered]@{ serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> TagType @{
+        AllowedValues = @(<span class="s">&#39;Inclusion&#39;</span>, <span class="s">&#39;Exclusion&#39;</span>, <span class="s">&#39;&#39;</span>)
+        Default       = <span class="s">&#39;&#39;</span>
+        DisplayName   = <span class="s">&#39;Tag Type&#39;</span>
+        Description   = <span class="s">&#39;Tag type can be either Inclusion Tag or Exclusion Tag. Inclusion tag type will make sure VMs with tag name and tag value are included in replication, Exclusion tag type will make sure VMs with tag name and tag value are excluded from replication.&#39;</span>
+        Metadata      = [ordered]@{ serviceName = <span class="s">&#39;ASR&#39;</span> }
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> SourceRegion)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> TagType | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Inclusion&#39;</span>
+                <span class="k">Tag</span> (<span class="k">Param</span> TagName) | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> TagValue) <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 2&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> TagType | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Exclusion&#39;</span>
+                <span class="k">Tag</span> (<span class="k">Param</span> TagName) | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> TagValue)
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 3&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;tagName&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+            <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;tagValue&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+            <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;tagType&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Resources/links&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Owner&#39;</span> <span class="p">-EvaluationDelay</span> PT15M <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;name is like ASR-Policy-Protect-* and targetId contains /replicationProtectedItems/&#39;</span> {
+            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;ASR-Policy-Protect-*&#39;</span>
+            <span class="k">Field</span> targetId | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;/replicationProtectedItems/&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/ac34a73f-9fa5-4067-9247-a3ecae514468.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                apiVersion              = <span class="s">&#39;2018-07-10&#39;</span>
+                avSetId                 = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.Compute/virtualMachines/availabilitySet.id&#39;&#39;)]&#39;</span>)
+                dataDiskIds             = [ordered]@{ rawValue = <span class="s">&#39;[field(&#39;&#39;Microsoft.Compute/virtualMachines/storageProfile.dataDisks[*].managedDisk.id&#39;&#39;)]&#39;</span>; emptyArray = @() }
+                dataDisks               = [ordered]@{ rawValue = <span class="s">&#39;[field(&#39;&#39;Microsoft.Compute/virtualMachines/storageProfile.dataDisks[*]&#39;&#39;)]&#39;</span> }
+                osDiskId                = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.managedDisk.id&#39;&#39;)]&#39;</span>)
+                ppgId                   = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.Compute/virtualMachines/proximityPlacementGroup.id&#39;&#39;)]&#39;</span>)
+                recoveryNetworkId       = (<span class="k">Param</span> RecoveryNetworkId)
+                recoverySubscriptionId  = (<span class="k">Arm</span> <span class="s">&#39;[subscription().subscriptionId]&#39;</span>)
+                sourceRegion            = (<span class="k">Param</span> SourceRegion)
+                sourceResourceGroupName = (<span class="k">Arm</span> <span class="s">&#39;[resourcegroup().Name]&#39;</span>)
+                targetRegion            = (<span class="k">Param</span> TargetRegion)
+                targetResourceGroupName = (<span class="k">Arm</span> <span class="s">&#39;[last(split(parameters(&#39;&#39;targetResourceGroupId&#39;&#39;), &#39;&#39;/&#39;&#39;))]&#39;</span>)
+                targetZone              = (<span class="k">Param</span> TargetZone)
+                vaultName               = (<span class="k">Arm</span> <span class="s">&#39;[last(split(parameters(&#39;&#39;vaultId&#39;&#39;), &#39;&#39;/&#39;&#39;))]&#39;</span>)
+                vaultResourceGroupName  = (<span class="k">Arm</span> <span class="s">&#39;[last(split(parameters(&#39;&#39;vaultResourceGroupId&#39;&#39;), &#39;&#39;/&#39;&#39;))]&#39;</span>)
+                vmId                    = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;id&#39;&#39;)]&#39;</span>)
+                vmZones                 = [ordered]@{ rawValue = <span class="s">&#39;[field(&#39;&#39;Microsoft.Compute/virtualMachines/zones&#39;&#39;)]&#39;</span>; emptyArray = @() }
+                cacheStorageAccountId   = (<span class="k">Param</span> CacheStorageAccountId)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/ac34a73f-9fa5-4067-9247-a3ecae514468.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Compute/VirtualMachineReplication_AzureSiteRecovery_DINE.json">built-in-policies/policyDefinitions/Compute/VirtualMachineReplication_AzureSiteRecovery_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

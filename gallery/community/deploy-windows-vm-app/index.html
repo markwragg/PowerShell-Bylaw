@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Windows VM Application · Bylaw conversion gallery</title>
+<meta name="description" content="This policy will deploy a vm application to Windows virtual machines. You will need to assign the managed identity the reader role to the Azure Compute Gallery where the application resides. Users or service principles deploying virtual machines will also need the reader role assigned to the Azure C">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/compute/">Compute</a> &rsaquo; Azure Community Policy</p>
+<h1>Deploy Windows VM Application</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy will deploy a vm application to Windows virtual machines. You will need to assign the managed identity the reader role to the Azure Compute Gallery where the application resides. Users or service principles deploying virtual machines will also need the reader role assigned to the Azure Compute Gallery for the policy to take effect during new virtual machine deployments</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 182 lines</span></div><pre><code>{
+	<span class="y">&quot;properties&quot;</span>: {
+		<span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Windows VM Application&quot;</span>,
+		<span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+		<span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy will deploy a vm application to Windows virtual machines. You will need to assign the managed identity the reader role to the Azure Compute Gallery where the application resides. Users or service principles deploying virtual machines will also need the reader role assigned to the Azure Compute Gallery for the policy to take effect during new virtual machine deployments&quot;</span>,
+		<span class="y">&quot;metadata&quot;</span>: {
+			<span class="y">&quot;category&quot;</span>: <span class="s">&quot;Compute&quot;</span>,
+			<span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+		},
+		<span class="y">&quot;parameters&quot;</span>: {
+			<span class="y">&quot;effect&quot;</span>: {
+				<span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+				<span class="y">&quot;metadata&quot;</span>: {
+					<span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+					<span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+				},
+				<span class="y">&quot;allowedValues&quot;</span>: [
+					<span class="s">&quot;DeployIfNotExists&quot;</span>,
+					<span class="s">&quot;AuditIfNotExists&quot;</span>,
+					<span class="s">&quot;Disabled&quot;</span>
+				],
+				<span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+			},
+			<span class="y">&quot;galleryApplication&quot;</span>: {
+				<span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+				<span class="y">&quot;metadata&quot;</span>: {
+					<span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VM Application Version&quot;</span>,
+					<span class="y">&quot;description&quot;</span>: <span class="s">&quot;The package reference id to vm application version to deploy&quot;</span>,
+					<span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;microsoft.compute/galleries/applications/versions&quot;</span>,
+					<span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+				}
+			},
+			<span class="y">&quot;enableAutomaticUpgrade&quot;</span>: {
+				<span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+				<span class="y">&quot;metadata&quot;</span>: {
+					<span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Automatic Upgrade&quot;</span>,
+					<span class="y">&quot;description&quot;</span>: <span class="s">&quot;If set to true, when a new Gallery Application version is available it will be automatically updated&quot;</span>,
+					<span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+				},
+				<span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+			},
+			<span class="y">&quot;treatFailureAsDeploymentFailure&quot;</span>: {
+				<span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+				<span class="y">&quot;metadata&quot;</span>: {
+					<span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Treat Failure As Deployment Failure&quot;</span>,
+					<span class="y">&quot;description&quot;</span>: <span class="s">&quot;Mark application failure as VM deployment failure for failure handling while being installed/updated/removed&quot;</span>,
+					<span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+				},
+				<span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+			},
+			<span class="y">&quot;configurationReference&quot;</span>: {
+				<span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+				<span class="y">&quot;metadata&quot;</span>: {
+					<span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configuration File Reference&quot;</span>,
+					<span class="y">&quot;description&quot;</span>: <span class="s">&quot;Optional, Specifies the uri to an azure blob that will replace the default configuration for the package if provided&quot;</span>,
+					<span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+				},
+				<span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+			}
+		},
+		<span class="y">&quot;policyRule&quot;</span>: {
+			<span class="y">&quot;if&quot;</span>: {
+				<span class="y">&quot;allOf&quot;</span>: [
+					{
+						<span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+						<span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>
+					},
+					{
+						<span class="y">&quot;anyOf&quot;</span>: [
+							{
+								<span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&quot;</span>,
+								<span class="y">&quot;contains&quot;</span>: <span class="s">&quot;Windows&quot;</span>
+							},
+							{
+								<span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imageOffer&quot;</span>,
+								<span class="y">&quot;contains&quot;</span>: <span class="s">&quot;Windows&quot;</span>
+							},
+							{
+								<span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+								<span class="y">&quot;contains&quot;</span>: <span class="s">&quot;microsoftsqlserver&quot;</span>
+							},
+							{
+								<span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/imagePublisher&quot;</span>,
+								<span class="y">&quot;contains&quot;</span>: <span class="s">&quot;microsoftwindowsdesktop&quot;</span>
+							}
+						]
+					}
+				]
+			},
+			<span class="y">&quot;then&quot;</span>: {
+				<span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+				<span class="y">&quot;details&quot;</span>: {
+					<span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>,
+					<span class="y">&quot;name&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>,
+					<span class="y">&quot;existenceCondition&quot;</span>: {
+						<span class="y">&quot;allOf&quot;</span>: [
+							{
+								<span class="y">&quot;count&quot;</span>: {
+									<span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/applicationProfile.galleryApplications[*]&quot;</span>,
+									<span class="y">&quot;where&quot;</span>: {
+										<span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/applicationProfile.galleryApplications[*].packageReferenceId&quot;</span>,
+										<span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;galleryApplication&#39;)]&quot;</span>
+									}
+								},
+								<span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+							}
+						]
+					},
+					<span class="y">&quot;roleDefinitionIds&quot;</span>: [
+						<span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c&quot;</span>,
+						<span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b9331d33-8a36-4f8c-b097-4f54124fdb44&quot;</span>
+					],
+					<span class="y">&quot;deployment&quot;</span>: {
+						<span class="y">&quot;properties&quot;</span>: {
+							<span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+							<span class="y">&quot;template&quot;</span>: {
+								<span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json&quot;</span>,
+								<span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+								<span class="y">&quot;parameters&quot;</span>: {
+									<span class="y">&quot;vmName&quot;</span>: {
+										<span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+									},
+									<span class="y">&quot;location&quot;</span>: {
+										<span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+									},
+									<span class="y">&quot;galleryApplication&quot;</span>: {
+										<span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+									},
+									<span class="y">&quot;enableAutomaticUpgrade&quot;</span>: {
+										<span class="y">&quot;type&quot;</span>: <span class="s">&quot;Bool&quot;</span>
+									},
+									<span class="y">&quot;treatFailureAsDeploymentFailure&quot;</span>: {
+										<span class="y">&quot;type&quot;</span>: <span class="s">&quot;Bool&quot;</span>
+									},
+									<span class="y">&quot;configurationReference&quot;</span>: {
+										<span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+									}
+								},
+								<span class="y">&quot;resources&quot;</span>: [
+									{
+										<span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2023-03-01&quot;</span>,
+										<span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/VMapplications&quot;</span>,
+										<span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/&#39;, split(parameters(&#39;galleryApplication&#39;), &#39;/&#39;)[10])]&quot;</span>,
+										<span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+										<span class="y">&quot;properties&quot;</span>: {
+											<span class="y">&quot;packageReferenceId&quot;</span>: <span class="s">&quot;[parameters(&#39;galleryApplication&#39;)]&quot;</span>,
+											<span class="y">&quot;enableAutomaticUpgrade&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAutomaticUpgrade&#39;)]&quot;</span>,
+											<span class="y">&quot;treatFailureAsDeploymentFailure&quot;</span>: <span class="s">&quot;[parameters(&#39;treatFailureAsDeploymentFailure&#39;)]&quot;</span>,
+											<span class="y">&quot;configurationReference&quot;</span>: <span class="s">&quot;&quot;</span>
+										}
+									}
+								]
+							},
+							<span class="y">&quot;parameters&quot;</span>: {
+								<span class="y">&quot;vmName&quot;</span>: {
+									<span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+								},
+								<span class="y">&quot;location&quot;</span>: {
+									<span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+								},
+								<span class="y">&quot;galleryApplication&quot;</span>: {
+									<span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;galleryApplication&#39;)]&quot;</span>
+								},
+								<span class="y">&quot;enableAutomaticUpgrade&quot;</span>: {
+									<span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAutomaticUpgrade&#39;)]&quot;</span>
+								},
+								<span class="y">&quot;treatFailureAsDeploymentFailure&quot;</span>: {
+									<span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;treatFailureAsDeploymentFailure&#39;)]&quot;</span>
+								},
+								<span class="y">&quot;configurationReference&quot;</span>: {
+									<span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;configurationReference&#39;)]&quot;</span>
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	<span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+	<span class="y">&quot;name&quot;</span>: <span class="s">&quot;25c202a4-16b4-403f-82d4-0dba3e3e689a&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>25c202a4-16b4-403f-82d4-0dba3e3e689a.bylaw.ps1 &middot; 79 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;25c202a4-16b4-403f-82d4-0dba3e3e689a&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy Windows VM Application&#39;</span>
+        Description = <span class="s">&#39;This policy will deploy a vm application to Windows virtual machines. You will need to assign the managed identity the reader role to the Azure Compute Gallery where the application resides. Users or service principles deploying virtual machines will also need the reader role assigned to the Azure Compute Gallery for the policy to take effect during new virtual machine deployments&#39;</span>
+        Category    = <span class="s">&#39;Compute&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> GalleryApplication @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;VM Application Version&#39;</span>
+        Description = <span class="s">&#39;The package reference id to vm application version to deploy&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;microsoft.compute/galleries/applications/versions&#39;</span>; portalReview = $true }
+    }
+    <span class="k">Parameter</span> EnableAutomaticUpgrade @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;Enable Automatic Upgrade&#39;</span>
+        Description = <span class="s">&#39;If set to true, when a new Gallery Application version is available it will be automatically updated&#39;</span>
+        Metadata    = [ordered]@{ portalReview = $true }
+    }
+    <span class="k">Parameter</span> TreatFailureAsDeploymentFailure @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Treat Failure As Deployment Failure&#39;</span>
+        Description = <span class="s">&#39;Mark application failure as VM deployment failure for failure handling while being installed/updated/removed&#39;</span>
+        Metadata    = [ordered]@{ portalReview = $true }
+    }
+    <span class="k">Parameter</span> ConfigurationReference @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Configuration File Reference&#39;</span>
+        Description = <span class="s">&#39;Optional, Specifies the uri to an azure blob that will replace the default configuration for the package if provided&#39;</span>
+        Metadata    = [ordered]@{ portalReview = $true }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;storageProfile.osDisk.osType does not contain Windows&#39;</span> {
+            <span class="k">Field</span> storageProfile.osDisk.osType | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;Windows&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imageOffer does not contain Windows&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;Windows&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher does not contain microsoftsqlserver&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;microsoftsqlserver&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;imagePublisher does not contain microsoftwindowsdesktop&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;microsoftwindowsdesktop&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Virtual Machine Contributor&#39;</span>, <span class="s">&#39;Managed Application Publisher Operator&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;applicationProfile.galleryApplications and packageReferenceId are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;applicationProfile.galleryApplications[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> packageReferenceId | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> GalleryApplication)
+            } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/25c202a4-16b4-403f-82d4-0dba3e3e689a.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName                          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location                        = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                galleryApplication              = (<span class="k">Param</span> GalleryApplication)
+                enableAutomaticUpgrade          = (<span class="k">Param</span> EnableAutomaticUpgrade)
+                treatFailureAsDeploymentFailure = (<span class="k">Param</span> TreatFailureAsDeploymentFailure)
+                configurationReference          = (<span class="k">Param</span> ConfigurationReference)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/25c202a4-16b4-403f-82d4-0dba3e3e689a.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Compute/deploy-windows-vm-app/azurepolicy.json">policyDefinitions/Compute/deploy-windows-vm-app/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

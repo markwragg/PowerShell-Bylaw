@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Control the use of Storage Accounts for Cloud in Mission Platforms · Bylaw conversion gallery</title>
+<meta name="description" content="This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This initiative deploys Azure policies for Storage Accounts ensuring boundary protection of this resource while it operates within the logically separated enclaves.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
+<h1>Control the use of Storage Accounts for Cloud in Mission Platforms</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This initiative deploys Azure policies for Storage Accounts ensuring boundary protection of this resource while it operates within the logically separated enclaves.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>StorageInitiative.json &middot; 157 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Control the use of Storage Accounts for Cloud in Mission Platforms&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This initiative deploys Azure policies for Storage Accounts ensuring boundary protection of this resource while it operates within the logically separated enclaves.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Mission&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;allowedAddressRanges&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of allowed IP address ranges (Allowed internet address ranges can be provided using CIDR notation in the form 10.0.0.0/24 or as individual IP addresses like 10.0.0.4)&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Address Ranges&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedVirtualNetworks&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of allowed Virtual Networks (Allowed Virtual Networks can be provided in Resource ID format)&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Virtual Networks&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;restrictExternalPeSa_excludedSubscriptionIDs&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of excluded Subscription Ids&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Excluded Subscription Ids&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;restrictSaRepltargets_storageAccountTargets&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Restrict storage account replication targets&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the enforcement to restrict storage account replication targets&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          {
+            <span class="y">&quot;saName&quot;</span>: <span class="s">&quot;&quot;</span>,
+            <span class="y">&quot;sourceSAs&quot;</span>: [],
+            <span class="y">&quot;destSAs&quot;</span>: []
+          }
+        ]
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7809fda1-ba27-48c1-9c63-1f5aee46ba89&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAccountShouldRestrictPublicAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/41a72361-06e3-4e80-832a-690bd0708bc1&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAccountShouldHaveRestrictedPublicAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAccountShouldUseHttpsTrafficOnly&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fe83a0eb-a853-422d-aac2-1bffd182c5d0&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAccountShouldUseTls12&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;minimumTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;TLS1_2&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/13502221-8df0-4414-9937-de9c5c4e396b&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAccountShouldDisablePublicBlobAccess&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b5ec538c-daa0-4006-8596-35468b9148e8&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAccountShouldUseCmkForEncryptionScopes&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7c322315-e26d-4174-a99e-f49d351b4688&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAccountShouldUseCmkForTableEncryption&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f0e5abd0-2554-4736-b7c0-4ffef23475ef&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAccountShouldUseCmkForQueueEncryption&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6edd7eda-6dd8-40f7-810d-67160c639cd9&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAccountShouldUsePrivateLink&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageAllowedIPRules&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d66025f8-6cad-476a-bbfb-3b66ae33f6ff&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;allowedAddressRanges&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedAddressRanges&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedVirtualNetworks&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedVirtualNetworks&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageDisableExternalReplication&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/6bebaf3c-2420-4459-b512-c0f77f3d0afb&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageEncryptWithCMK&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e089ecb6-8b98-4b7b-b26b-9bbee7385395&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageResticExternalPrivateEndPoint&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ead83ca5-588e-4a27-9d7c-f4df41484dd4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;excludedSubscriptionIDs&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrictExternalPeSa_excludedSubscriptionIDs&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;StorageRestricReplicationTargets&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0191f0f3-c1e5-4891-a2b4-908bb77b3c29&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;storageAccountTargets&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;restrictSaRepltargets_storageAccountTargets&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;storageAccountShouldRestrictNetworkAccessBenchMark&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/34c877ad-507e-4c82-993e-3452a6e0ad3c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/6954187c-f07c-4ed9-b292-96e32d1e36e5&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;6954187c-f07c-4ed9-b292-96e32d1e36e5&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>6954187c-f07c-4ed9-b292-96e32d1e36e5.bylaw.ps1 &middot; 137 lines</span></div><pre><code># Converted from StorageInitiative.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;6954187c-f07c-4ed9-b292-96e32d1e36e5&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Control the use of Storage Accounts for Cloud in Mission Platforms&#39;</span>
+        Description   = <span class="s">&#39;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This initiative deploys Azure policies for Storage Accounts ensuring boundary protection of this resource while it operates within the logically separated enclaves.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> AllowedAddressRanges @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed Address Ranges&#39;</span>
+        Description = <span class="s">&#39;The list of allowed IP address ranges (Allowed internet address ranges can be provided using CIDR notation in the form 10.0.0.0/24 or as individual IP addresses like 10.0.0.4)&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedVirtualNetworks @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed Virtual Networks&#39;</span>
+        Description = <span class="s">&#39;The list of allowed Virtual Networks (Allowed Virtual Networks can be provided in Resource ID format)&#39;</span>
+    }
+    <span class="k">Parameter</span> RestrictExternalPeSa_excludedSubscriptionIDs @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Excluded Subscription Ids&#39;</span>
+        Description = <span class="s">&#39;The list of excluded Subscription Ids&#39;</span>
+    }
+    <span class="k">Parameter</span> RestrictSaRepltargets_storageAccountTargets @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @([ordered]@{ saName = <span class="s">&#39;&#39;</span>; sourceSAs = @(); destSAs = @() })
+        DisplayName = <span class="s">&#39;Restrict storage account replication targets&#39;</span>
+        Description = <span class="s">&#39;Specify the enforcement to restrict storage account replication targets&#39;</span>
+    }
+
+    $storageAccountShouldRestrictPublicAccess = @{
+        Id          = <span class="s">&#39;7809fda1-ba27-48c1-9c63-1f5aee46ba89&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageAccountShouldRestrictPublicAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountShouldRestrictPublicAccess
+
+    $storageAccountShouldHaveRestrictedPublicAccess = @{
+        Id          = <span class="s">&#39;41a72361-06e3-4e80-832a-690bd0708bc1&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageAccountShouldHaveRestrictedPublicAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountShouldHaveRestrictedPublicAccess
+
+    $storageAccountShouldUseHttpsTrafficOnly = @{
+        Id          = <span class="s">&#39;404c3081-a854-4457-ae30-26a93ef643f9&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageAccountShouldUseHttpsTrafficOnly&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountShouldUseHttpsTrafficOnly
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;StorageAccountShouldUseTls12&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        minimumTlsVersion = <span class="s">&#39;TLS1_2&#39;</span>
+    }
+
+    $storageAccountShouldDisablePublicBlobAccess = @{
+        Id          = <span class="s">&#39;13502221-8df0-4414-9937-de9c5c4e396b&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageAccountShouldDisablePublicBlobAccess&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountShouldDisablePublicBlobAccess
+
+    $storageAccountShouldUseCmkForEncryptionScopes = @{
+        Id          = <span class="s">&#39;b5ec538c-daa0-4006-8596-35468b9148e8&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageAccountShouldUseCmkForEncryptionScopes&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountShouldUseCmkForEncryptionScopes
+
+    $storageAccountShouldUseCmkForTableEncryption = @{
+        Id          = <span class="s">&#39;7c322315-e26d-4174-a99e-f49d351b4688&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageAccountShouldUseCmkForTableEncryption&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountShouldUseCmkForTableEncryption
+
+    $storageAccountShouldUseCmkForQueueEncryption = @{
+        Id          = <span class="s">&#39;f0e5abd0-2554-4736-b7c0-4ffef23475ef&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageAccountShouldUseCmkForQueueEncryption&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountShouldUseCmkForQueueEncryption
+
+    $storageAccountShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;6edd7eda-6dd8-40f7-810d-67160c639cd9&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageAccountShouldUsePrivateLink&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountShouldUsePrivateLink
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;d66025f8-6cad-476a-bbfb-3b66ae33f6ff&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;StorageAllowedIPRules&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            allowedAddressRanges   = (<span class="k">Param</span> AllowedAddressRanges)
+            allowedVirtualNetworks = (<span class="k">Param</span> AllowedVirtualNetworks)
+        })
+
+    $storageDisableExternalReplication = @{
+        Id          = <span class="s">&#39;6bebaf3c-2420-4459-b512-c0f77f3d0afb&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageDisableExternalReplication&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageDisableExternalReplication
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e089ecb6-8b98-4b7b-b26b-9bbee7385395&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;StorageEncryptWithCMK&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span>
+
+    $storageResticExternalPrivateEndPoint = @{
+        Id          = <span class="s">&#39;ead83ca5-588e-4a27-9d7c-f4df41484dd4&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageResticExternalPrivateEndPoint&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            excludedSubscriptionIDs = (<span class="k">Param</span> RestrictExternalPeSa_excludedSubscriptionIDs)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @storageResticExternalPrivateEndPoint
+
+    $storageRestricReplicationTargets = @{
+        Id          = <span class="s">&#39;0191f0f3-c1e5-4891-a2b4-908bb77b3c29&#39;</span>
+        ReferenceId = <span class="s">&#39;StorageRestricReplicationTargets&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            storageAccountTargets = (<span class="k">Param</span> RestrictSaRepltargets_storageAccountTargets)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @storageRestricReplicationTargets
+
+    $storageAccountShouldRestrictNetworkAccessBenchMark = @{
+        Id          = <span class="s">&#39;34c877ad-507e-4c82-993e-3452a6e0ad3c&#39;</span>
+        ReferenceId = <span class="s">&#39;storageAccountShouldRestrictNetworkAccessBenchMark&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountShouldRestrictNetworkAccessBenchMark
+}</code></pre></div>
+</div>
+<h2>Members (15)</h2><ul class="members">
+<li><a href="../../builtin/7809fda1-ba27-48c1-9c63-1f5aee46ba89/">Storage Accounts should restrict network access through network ACL bypass configuration only.</a></li>
+<li><a href="../../builtin/41a72361-06e3-4e80-832a-690bd0708bc1/">Configure Storage Accounts to restrict network access through network ACL bypass configuration only.</a></li>
+<li><a href="../../builtin/404c3081-a854-4457-ae30-26a93ef643f9/">Secure transfer to storage accounts should be enabled</a></li>
+<li><a href="../../builtin/fe83a0eb-a853-422d-aac2-1bffd182c5d0/">Storage accounts should have the specified minimum TLS version</a></li>
+<li><a href="../../builtin/13502221-8df0-4414-9937-de9c5c4e396b/">Configure your Storage account public access to be disallowed</a></li>
+<li><a href="../../builtin/b5ec538c-daa0-4006-8596-35468b9148e8/">Storage account encryption scopes should use customer-managed keys to encrypt data at rest</a></li>
+<li><a href="../../builtin/7c322315-e26d-4174-a99e-f49d351b4688/">Table Storage should use customer-managed key for encryption</a></li>
+<li><a href="../../builtin/f0e5abd0-2554-4736-b7c0-4ffef23475ef/">Queue Storage should use customer-managed key for encryption</a></li>
+<li><a href="../../builtin/6edd7eda-6dd8-40f7-810d-67160c639cd9/">Storage accounts should use private link</a></li>
+<li><a href="../../builtin/d66025f8-6cad-476a-bbfb-3b66ae33f6ff/">Storage account should restrict IP rules in storage account firewall settings.</a></li>
+<li><a href="../../builtin/6bebaf3c-2420-4459-b512-c0f77f3d0afb/">Storage accounts should restrict cross tenant replication in Mission Platform products and services</a></li>
+<li><a href="../../builtin/e089ecb6-8b98-4b7b-b26b-9bbee7385395/">Storage accounts should use customer-managed key for encryption in Mission Platform products and services</a></li>
+<li><a href="../../builtin/ead83ca5-588e-4a27-9d7c-f4df41484dd4/">Storage Account should restrict external private endpoints linking to this tenant.</a></li>
+<li><a href="../../builtin/0191f0f3-c1e5-4891-a2b4-908bb77b3c29/">Storage account should restrict source and destination targets for specified storage account object replication policies.</a></li>
+<li><a href="../../builtin/34c877ad-507e-4c82-993e-3452a6e0ad3c/">Storage accounts should restrict network access</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Mission/StorageInitiative.json">built-in-policies/policySetDefinitions/Mission/StorageInitiative.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

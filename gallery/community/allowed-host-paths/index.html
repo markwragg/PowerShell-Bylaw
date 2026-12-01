@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Control allowed Host Paths on volumes in a Kubernetes Cluster · Bylaw conversion gallery</title>
+<meta name="description" content="This policy controls valid host paths that are allowed to be used by hostPath volumes in a Kubernetes Cluster. For instructions on using this policy, please visit https://aka.ms/kubepolicydoc.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure Community Policy</p>
+<h1>Control allowed Host Paths on volumes in a Kubernetes Cluster</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Microsoft.Kubernetes.Data</span> <span class="badge">Version 1.0.0</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>This policy controls valid host paths that are allowed to be used by hostPath volumes in a Kubernetes Cluster. For instructions on using this policy, please visit https://aka.ms/kubepolicydoc.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6002">BYL6002</a> Its mode, Microsoft.Kubernetes.Data, is a resource provider mode, which language version 1.0 doesn&#39;t support.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 106 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Control allowed Host Paths on volumes in a Kubernetes Cluster&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Microsoft.Kubernetes.Data&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy controls valid host paths that are allowed to be used by hostPath volumes in a Kubernetes Cluster. For instructions on using this policy, please visit https://aka.ms/kubepolicydoc.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;excludedNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to exclude from policy evaluation.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;kube-system&quot;</span>,
+          <span class="s">&quot;gatekeeper-system&quot;</span>,
+          <span class="s">&quot;azure-arc&quot;</span>
+        ]
+      },
+      <span class="y">&quot;allowedHostPaths&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed host paths&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure what hostPaths are valid for volumes to use. An empty list means there is no restriction on host paths used.&quot;</span>,
+          <span class="y">&quot;schema&quot;</span>: {
+            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;paths&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+                <span class="y">&quot;items&quot;</span>: {
+                  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                  <span class="y">&quot;properties&quot;</span>: {
+                    <span class="y">&quot;pathPrefix&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                    },
+                    <span class="y">&quot;readOnly&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;boolean&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;required&quot;</span>: [
+                    <span class="s">&quot;pathPrefix&quot;</span>,
+                    <span class="s">&quot;readOnly&quot;</span>
+                  ],
+                  <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+                }
+              }
+            },
+            <span class="y">&quot;required&quot;</span>: [
+              <span class="s">&quot;paths&quot;</span>
+            ],
+            <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+          }
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {
+          <span class="y">&quot;paths&quot;</span>: [
+            {
+              <span class="y">&quot;pathPrefix&quot;</span>: <span class="s">&quot;/dev/null&quot;</span>,
+              <span class="y">&quot;readOnly&quot;</span>: <span class="l">true</span>
+            }
+          ]
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;in&quot;</span>: [
+          <span class="s">&quot;AKS Engine&quot;</span>,
+          <span class="s">&quot;Microsoft.Kubernetes/connectedClusters&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;constraintTemplate&quot;</span>: <span class="s">&quot;https://raw.githubusercontent.com/Azure/Community-Policy/master/policyDefinitions/Kubernetes/allowed-host-paths/template.yaml&quot;</span>,
+          <span class="y">&quot;constraint&quot;</span>: <span class="s">&quot;https://raw.githubusercontent.com/Azure/Community-Policy/master/policyDefinitions/Kubernetes/allowed-host-paths/constraint.yaml&quot;</span>,
+          <span class="y">&quot;values&quot;</span>: {
+            <span class="y">&quot;excludedNamespaces&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>,
+            <span class="y">&quot;allowedHostPaths&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedHostPaths&#39;).paths]&quot;</span>
+          }
+        }
+      }
+    }
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;035822c0-0ab3-4622-8167-f3b9b8555c9c&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Kubernetes/allowed-host-paths/azurepolicy.json">policyDefinitions/Kubernetes/allowed-host-paths/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

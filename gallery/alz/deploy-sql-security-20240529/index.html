@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy SQL Database built-in SQL security configuration · Bylaw conversion gallery</title>
+<meta name="description" content="Deploy auditing, Alert, TDE and SQL vulnerability to SQL Databases when it not exist in the deployment">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sql/">SQL</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>Deploy SQL Database built-in SQL security configuration</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Deploy auditing, Alert, TDE and SQL vulnerability to SQL Databases when it not exist in the deployment</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-Sql-Security_20240529.alz_policy_set_definition.json &middot; 136 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Deploy-Sql-Security_20240529&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy auditing, Alert, TDE and SQL vulnerability to SQL Databases when it not exist in the deployment&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy SQL Database built-in SQL security configuration&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>,
+        <span class="s">&quot;AzureChinaCloud&quot;</span>,
+        <span class="s">&quot;AzureUSGovernment&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;SQL&quot;</span>,
+      <span class="y">&quot;replacesPolicy&quot;</span>: <span class="s">&quot;Deploy-Sql-Security&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;SqlDbAuditingSettingsDeploySqlSecurityEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy auditing settings to SQL Database when it not exist in the deployment&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy SQL database auditing settings&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;SqlDbSecurityAlertPoliciesDeploySqlSecurityEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy the security Alert Policies configuration with email admin accounts when it not exist in current configuration&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy SQL Database security Alert Policies configuration with email admin accounts&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;SqlDbTdeDeploySqlSecurityEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy the Transparent Data Encryption when it is not enabled in the deployment&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy SQL Database Transparent Data Encryption &quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;SqlDbVulnerabilityAssessmentsDeploySqlSecurityEffect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy SQL Database vulnerability Assessments when it not exist in the deployment. To the specific  storage account in the parameters&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy SQL Database vulnerability Assessments&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      },
+      <span class="y">&quot;vulnerabilityAssessmentsEmail&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The email address to send alerts&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;The email address to send alerts&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+      },
+      <span class="y">&quot;vulnerabilityAssessmentsStorageID&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The storage account ID to store assessments&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;The storage account ID to store assessments&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SqlDbTdeDeploySqlSecurityEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/86a912f6-9a06-4e26-b447-11b16ba8659f&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;SqlDbTdeDeploySqlSecurity&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SqlDbSecurityAlertPoliciesDeploySqlSecurityEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Sql-SecurityAlertPolicies&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;SqlDbSecurityAlertPoliciesDeploySqlSecurity&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SqlDbAuditingSettingsDeploySqlSecurityEffect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Sql-AuditingSettings&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;SqlDbAuditingSettingsDeploySqlSecurity&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;SqlDbVulnerabilityAssessmentsDeploySqlSecurityEffect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;vulnerabilityAssessmentsEmail&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vulnerabilityAssessmentsEmail&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;vulnerabilityAssessmentsStorageID&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vulnerabilityAssessmentsStorageID&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Sql-vulnerabilityAssessments_20230706&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;SqlDbVulnerabilityAssessmentsDeploySqlSecurity&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-Sql-Security_20240529.bylaw.ps1 &middot; 86 lines</span></div><pre><code># Converted from Deploy-Sql-Security_20240529.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;Deploy-Sql-Security_20240529&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy SQL Database built-in SQL security configuration&#39;</span>
+        Description = <span class="s">&#39;Deploy auditing, Alert, TDE and SQL vulnerability to SQL Databases when it not exist in the deployment&#39;</span>
+        Category    = <span class="s">&#39;SQL&#39;</span>
+        Version     = <span class="s">&#39;1.1.0&#39;</span>
+        Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); replacesPolicy = <span class="s">&#39;Deploy-Sql-Security&#39;</span>; source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> SqlDbAuditingSettingsDeploySqlSecurityEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Deploy SQL database auditing settings&#39;</span>
+        Description   = <span class="s">&#39;Deploy auditing settings to SQL Database when it not exist in the deployment&#39;</span>
+        JsonName      = <span class="s">&#39;SqlDbAuditingSettingsDeploySqlSecurityEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> SqlDbSecurityAlertPoliciesDeploySqlSecurityEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Deploy SQL Database security Alert Policies configuration with email admin accounts&#39;</span>
+        Description   = <span class="s">&#39;Deploy the security Alert Policies configuration with email admin accounts when it not exist in current configuration&#39;</span>
+        JsonName      = <span class="s">&#39;SqlDbSecurityAlertPoliciesDeploySqlSecurityEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> SqlDbTdeDeploySqlSecurityEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Deploy SQL Database Transparent Data Encryption &#39;</span>
+        Description   = <span class="s">&#39;Deploy the Transparent Data Encryption when it is not enabled in the deployment&#39;</span>
+        JsonName      = <span class="s">&#39;SqlDbTdeDeploySqlSecurityEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> SqlDbVulnerabilityAssessmentsDeploySqlSecurityEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Deploy SQL Database vulnerability Assessments&#39;</span>
+        Description   = <span class="s">&#39;Deploy SQL Database vulnerability Assessments when it not exist in the deployment. To the specific  storage account in the parameters&#39;</span>
+        JsonName      = <span class="s">&#39;SqlDbVulnerabilityAssessmentsDeploySqlSecurityEffect&#39;</span>
+    }
+    <span class="k">Parameter</span> VulnerabilityAssessmentsEmail @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;The email address to send alerts&#39;</span>
+        Description = <span class="s">&#39;The email address to send alerts&#39;</span>
+    }
+    <span class="k">Parameter</span> VulnerabilityAssessmentsStorageID @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;The storage account ID to store assessments&#39;</span>
+        Description = <span class="s">&#39;The storage account ID to store assessments&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;86a912f6-9a06-4e26-b447-11b16ba8659f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;SqlDbTdeDeploySqlSecurity&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> SqlDbTdeDeploySqlSecurityEffect)
+    }
+
+    $sqlDbSecurityAlertPoliciesDeploySqlSecurity = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Sql-SecurityAlertPolicies&#39;</span>
+        ReferenceId = <span class="s">&#39;SqlDbSecurityAlertPoliciesDeploySqlSecurity&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlDbSecurityAlertPoliciesDeploySqlSecurityEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @sqlDbSecurityAlertPoliciesDeploySqlSecurity
+
+    $sqlDbAuditingSettingsDeploySqlSecurity = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Sql-AuditingSettings&#39;</span>
+        ReferenceId = <span class="s">&#39;SqlDbAuditingSettingsDeploySqlSecurity&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> SqlDbAuditingSettingsDeploySqlSecurityEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @sqlDbAuditingSettingsDeploySqlSecurity
+
+    $sqlDbVulnerabilityAssessmentsDeploySqlSecurity = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Sql-vulnerabilityAssessments_20230706&#39;</span>
+        ReferenceId = <span class="s">&#39;SqlDbVulnerabilityAssessmentsDeploySqlSecurity&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            effect                            = (<span class="k">Param</span> SqlDbVulnerabilityAssessmentsDeploySqlSecurityEffect)
+            vulnerabilityAssessmentsEmail     = (<span class="k">Param</span> VulnerabilityAssessmentsEmail)
+            vulnerabilityAssessmentsStorageID = (<span class="k">Param</span> VulnerabilityAssessmentsStorageID)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @sqlDbVulnerabilityAssessmentsDeploySqlSecurity
+}</code></pre></div>
+</div>
+<h2>Members (4)</h2><ul class="members">
+<li><a href="../../builtin/86a912f6-9a06-4e26-b447-11b16ba8659f/">Deploy SQL DB transparent data encryption</a></li>
+<li><a href="../../alz/deploy-sql-securityalertpolicies/">Deploy SQL Database security Alert Policies configuration with email admin accounts</a></li>
+<li><a href="../../alz/deploy-sql-auditingsettings/">Deploy SQL database auditing settings</a></li>
+<li><a href="../../alz/deploy-sql-vulnerabilityassessments-20230706/">Deploy SQL Database Vulnerability Assessments</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_set_definitions/Deploy-Sql-Security_20240529.alz_policy_set_definition.json">policy_set_definitions/Deploy-Sql-Security_20240529.alz_policy_set_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

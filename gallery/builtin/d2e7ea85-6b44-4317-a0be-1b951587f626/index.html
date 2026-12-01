@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Kubernetes clusters should not grant CAP_SYS_ADMIN security capabilities · Bylaw conversion gallery</title>
+<meta name="description" content="To reduce the attack surface of your containers, restrict CAP_SYS_ADMIN Linux capabilities. For more information, see https://aka.ms/kubepolicydoc.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Kubernetes clusters should not grant CAP_SYS_ADMIN security capabilities</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Microsoft.Kubernetes.Data</span> <span class="badge">Version 5.1.0</span></p>
+<div class="description"><p>To reduce the attack surface of your containers, restrict CAP_SYS_ADMIN Linux capabilities. For more information, see https://aka.ms/kubepolicydoc.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6002">BYL6002</a> Its mode, Microsoft.Kubernetes.Data, is a resource provider mode, which language version 1.0 doesn&#39;t support.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ContainerDisallowedSysAdminCapability.json &middot; 168 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kubernetes clusters should not grant CAP_SYS_ADMIN security capabilities&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Microsoft.Kubernetes.Data&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;To reduce the attack surface of your containers, restrict CAP_SYS_ADMIN Linux capabilities. For more information, see https://aka.ms/kubepolicydoc.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;5.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;5.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;&#39;Audit&#39; allows a non-compliant resource to be created or updated, but flags it as non-compliant. &#39;Deny&#39; blocks the non-compliant resource creation or update. &#39;Disabled&#39; turns off the policy.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;audit&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;deny&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;disabled&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;excludedNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to exclude from policy evaluation. System namespaces \&quot;kube-system\&quot;, \&quot;gatekeeper-system\&quot; and \&quot;azure-arc\&quot; are always excluded by design. \&quot;azure-extensions-usage-system\&quot; is optional to remove.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;kube-system&quot;</span>,
+          <span class="s">&quot;gatekeeper-system&quot;</span>,
+          <span class="s">&quot;azure-arc&quot;</span>,
+          <span class="s">&quot;azure-extensions-usage-system&quot;</span>
+        ]
+      },
+      <span class="y">&quot;namespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace inclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to only include in policy evaluation. An empty list means the policy is applied to all resources in all namespaces.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;labelSelector&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kubernetes label selector&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Label query to select Kubernetes resources for policy evaluation. An empty label selector matches all Kubernetes resources.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {},
+        <span class="y">&quot;schema&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all resources.&quot;</span>,
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+          <span class="y">&quot;properties&quot;</span>: {
+            <span class="y">&quot;matchLabels&quot;</span>: {
+              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;matchLabels is a map of {key,value} pairs.&quot;</span>,
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+              <span class="y">&quot;additionalProperties&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+              },
+              <span class="y">&quot;minProperties&quot;</span>: <span class="l">1</span>
+            },
+            <span class="y">&quot;matchExpressions&quot;</span>: {
+              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;matchExpressions is a list of values, a key, and an operator.&quot;</span>,
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+              <span class="y">&quot;items&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                <span class="y">&quot;properties&quot;</span>: {
+                  <span class="y">&quot;key&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;key is the label key that the selector applies to.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;operator&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;operator represents a key&#39;s relationship to a set of values.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;enum&quot;</span>: [
+                      <span class="s">&quot;In&quot;</span>,
+                      <span class="s">&quot;NotIn&quot;</span>,
+                      <span class="s">&quot;Exists&quot;</span>,
+                      <span class="s">&quot;DoesNotExist&quot;</span>
+                    ]
+                  },
+                  <span class="y">&quot;values&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+                    <span class="y">&quot;items&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;required&quot;</span>: [
+                  <span class="s">&quot;key&quot;</span>,
+                  <span class="s">&quot;operator&quot;</span>
+                ],
+                <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+              },
+              <span class="y">&quot;minItems&quot;</span>: <span class="l">1</span>
+            }
+          },
+          <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+        }
+      },
+      <span class="y">&quot;excludedContainers&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Containers exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of InitContainers and Containers to exclude from policy evaluation. The identify is the name of container. Use an empty list to apply this policy to all containers in all namespaces.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;excludedImages&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Image exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of InitContainers and Containers to exclude from policy evaluation. The identifier is the image of container. Prefix-matching can be signified with `*`. For example: `myregistry.azurecr.io/istio:*`. It is recommended that users use the fully-qualified Docker image name (e.g. start with a domain name) in order to avoid unexpectedly exempting images from an untrusted repository.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;in&quot;</span>: [
+          <span class="s">&quot;Microsoft.Kubernetes/connectedClusters&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;templateInfo&quot;</span>: {
+            <span class="y">&quot;sourceType&quot;</span>: <span class="s">&quot;PublicURL&quot;</span>,
+            <span class="y">&quot;url&quot;</span>: <span class="s">&quot;https://store.policy.core.windows.net/kubernetes/container-disallowed-capabilities/v3/template.yaml&quot;</span>
+          },
+          <span class="y">&quot;apiGroups&quot;</span>: [
+            <span class="s">&quot;&quot;</span>
+          ],
+          <span class="y">&quot;kinds&quot;</span>: [
+            <span class="s">&quot;Pod&quot;</span>
+          ],
+          <span class="y">&quot;excludedNamespaces&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>,
+          <span class="y">&quot;namespaces&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>,
+          <span class="y">&quot;labelSelector&quot;</span>: <span class="s">&quot;[parameters(&#39;labelSelector&#39;)]&quot;</span>,
+          <span class="y">&quot;values&quot;</span>: {
+            <span class="y">&quot;disallowedCapabilities&quot;</span>: [
+              <span class="s">&quot;SYS_ADMIN&quot;</span>
+            ],
+            <span class="y">&quot;excludedContainers&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedContainers&#39;)]&quot;</span>,
+            <span class="y">&quot;excludedImages&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedImages&#39;)]&quot;</span>
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;5.1.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d2e7ea85-6b44-4317-a0be-1b951587f626&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;d2e7ea85-6b44-4317-a0be-1b951587f626&quot;</span>
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/ContainerDisallowedSysAdminCapability.json">built-in-policies/policyDefinitions/Kubernetes/ContainerDisallowedSysAdminCapability.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

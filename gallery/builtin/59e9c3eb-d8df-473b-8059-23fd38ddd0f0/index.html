@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Deprecated]: Enable Azure Monitor for Hybrid VMs with AMA · Bylaw conversion gallery</title>
+<meta name="description" content="Enable Azure Monitor for the hybrid virtual machines with AMA. Takes Log Analytics workspace as parameter and asks for an option to enable Processes and Dependencies.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
+<h1>[Deprecated]: Enable Azure Monitor for Hybrid VMs with AMA</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 2.1.2-preview</span> <span class="badge flag">Deprecated</span></p>
+<div class="description"><p>Enable Azure Monitor for the hybrid virtual machines with AMA. Takes Log Analytics workspace as parameter and asks for an option to enable Processes and Dependencies.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AzureMonitor_HybridVM_AMA.json &middot; 127 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Deprecated]: Enable Azure Monitor for Hybrid VMs with AMA&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable Azure Monitor for the hybrid virtual machines with AMA. Takes Log Analytics workspace as parameter and asks for an option to enable Processes and Dependencies.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.2-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.2-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;logAnalyticsWorkspace&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select Log Analytics workspace from dropdown list. If this workspace is outside of the scope of the assignment you must manually grant &#39;Log Analytics Contributor&#39; permissions (or similar) to the policy assignment&#39;s principal ID.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>
+        }
+      },
+      <span class="y">&quot;dataCollectionRuleName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Name of the Data Collection Rule(DCR)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is the name of the AMA-VMI Data Collection Rule(DCR)&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;ama-vmi-default&quot;</span>
+      },
+      <span class="y">&quot;enableProcessesAndDependencies&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Processes and Dependencies&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is the flag for enabling processes and dependencies data collection in VMInsights&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect for all constituent policies&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of each of the constituent policies in the initiative.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorAgent_Windows_HybridVM_Deploy&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/94f686d6-9a24-4e19-91f1-de937dc171a4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorAgent_Linux_HybridVM_Deploy&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/845857af-0333-4c5d-bbbc-6076697da122&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DependencyAgentExtension_AMA_Windows_HybridVM_Deploy&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/84cfed75-dfd4-421b-93df-725b479d356a&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;enableProcessesAndDependencies&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableProcessesAndDependencies&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DependencyAgentExtension_AMA_Linux_HybridVM_Deploy&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/08a4470f-b26d-428d-97f4-7e3e9c92b366&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;enableProcessesAndDependencies&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableProcessesAndDependencies&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VMInsightsDCR_DCRA_HybridVM_Deploy&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7c4214e9-ea57-487a-b38e-310ec09bc21d&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;workspaceResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalyticsWorkspace&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userGivenDcrName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataCollectionRuleName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;enableProcessesAndDependencies&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableProcessesAndDependencies&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.1.2-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/59e9c3eb-d8df-473b-8059-23fd38ddd0f0&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;59e9c3eb-d8df-473b-8059-23fd38ddd0f0&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>59e9c3eb-d8df-473b-8059-23fd38ddd0f0.bylaw.ps1 &middot; 92 lines</span></div><pre><code># Converted from AzureMonitor_HybridVM_AMA.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;59e9c3eb-d8df-473b-8059-23fd38ddd0f0&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Deprecated]: Enable Azure Monitor for Hybrid VMs with AMA&#39;</span>
+        Description   = <span class="s">&#39;Enable Azure Monitor for the hybrid virtual machines with AMA. Takes Log Analytics workspace as parameter and asks for an option to enable Processes and Dependencies.&#39;</span>
+        Version       = <span class="s">&#39;2.1.2-preview&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        Deprecated    = $true
+        PolicyVersion = <span class="s">&#39;2.1.2-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> LogAnalyticsWorkspace @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace&#39;</span>
+        Description = <span class="s">&#39;Select Log Analytics workspace from dropdown list. If this workspace is outside of the scope of the assignment you must manually grant &#39;&#39;Log Analytics Contributor&#39;&#39; permissions (or similar) to the policy assignment&#39;&#39;s principal ID.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span> }
+    }
+    <span class="k">Parameter</span> DataCollectionRuleName @{
+        Default     = <span class="s">&#39;ama-vmi-default&#39;</span>
+        DisplayName = <span class="s">&#39;Name of the Data Collection Rule(DCR)&#39;</span>
+        Description = <span class="s">&#39;This is the name of the AMA-VMI Data Collection Rule(DCR)&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableProcessesAndDependencies @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;Enable Processes and Dependencies&#39;</span>
+        Description   = <span class="s">&#39;This is the flag for enabling processes and dependencies data collection in VMInsights&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for all constituent policies&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of each of the constituent policies in the initiative.&#39;</span>
+    }
+
+    $azureMonitorAgentWindowsHybridVMDeploy = @{
+        Id          = <span class="s">&#39;94f686d6-9a24-4e19-91f1-de937dc171a4&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureMonitorAgent_Windows_HybridVM_Deploy&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureMonitorAgentWindowsHybridVMDeploy
+
+    $azureMonitorAgentLinuxHybridVMDeploy = @{
+        Id          = <span class="s">&#39;845857af-0333-4c5d-bbbc-6076697da122&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureMonitorAgent_Linux_HybridVM_Deploy&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureMonitorAgentLinuxHybridVMDeploy
+
+    $dependencyAgentExtensionAMAWindowsHybridVMDeploy = @{
+        Id          = <span class="s">&#39;84cfed75-dfd4-421b-93df-725b479d356a&#39;</span>
+        ReferenceId = <span class="s">&#39;DependencyAgentExtension_AMA_Windows_HybridVM_Deploy&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> Effect)
+            enableProcessesAndDependencies = (<span class="k">Param</span> EnableProcessesAndDependencies)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @dependencyAgentExtensionAMAWindowsHybridVMDeploy
+
+    $dependencyAgentExtensionAMALinuxHybridVMDeploy = @{
+        Id          = <span class="s">&#39;08a4470f-b26d-428d-97f4-7e3e9c92b366&#39;</span>
+        ReferenceId = <span class="s">&#39;DependencyAgentExtension_AMA_Linux_HybridVM_Deploy&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> Effect)
+            enableProcessesAndDependencies = (<span class="k">Param</span> EnableProcessesAndDependencies)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @dependencyAgentExtensionAMALinuxHybridVMDeploy
+
+    $vMInsightsDCRDCRAHybridVMDeploy = @{
+        Id          = <span class="s">&#39;7c4214e9-ea57-487a-b38e-310ec09bc21d&#39;</span>
+        ReferenceId = <span class="s">&#39;VMInsightsDCR_DCRA_HybridVM_Deploy&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> Effect)
+            workspaceResourceId            = (<span class="k">Param</span> LogAnalyticsWorkspace)
+            userGivenDcrName               = (<span class="k">Param</span> DataCollectionRuleName)
+            enableProcessesAndDependencies = (<span class="k">Param</span> EnableProcessesAndDependencies)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @vMInsightsDCRDCRAHybridVMDeploy
+}</code></pre></div>
+</div>
+<h2>Members (5)</h2><ul class="members">
+<li><a href="../../builtin/94f686d6-9a24-4e19-91f1-de937dc171a4/">Configure Windows Arc-enabled machines to run Azure Monitor Agent</a></li>
+<li><a href="../../builtin/845857af-0333-4c5d-bbbc-6076697da122/">Configure Linux Arc-enabled machines to run Azure Monitor Agent</a></li>
+<li><a href="../../builtin/84cfed75-dfd4-421b-93df-725b479d356a/">[Deprecated]: Configure Dependency agent on Azure Arc enabled Windows servers with Azure Monitoring Agent settings</a></li>
+<li><a href="../../builtin/08a4470f-b26d-428d-97f4-7e3e9c92b366/">[Deprecated]: Configure Dependency agent on Azure Arc enabled Linux servers with Azure Monitoring Agent settings</a></li>
+<li><a href="../../builtin/7c4214e9-ea57-487a-b38e-310ec09bc21d/">[Deprecated]: Deploy a VMInsights Data Collection Rule and Data Collection Rule Association for Arc Machines in the Resource Group</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Monitoring/AzureMonitor_HybridVM_AMA.json">built-in-policies/policySetDefinitions/Monitoring/AzureMonitor_HybridVM_AMA.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

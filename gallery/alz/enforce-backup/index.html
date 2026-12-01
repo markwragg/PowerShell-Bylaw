@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Enforce enhanced recovery and backup policies · Bylaw conversion gallery</title>
+<meta name="description" content="Enforce enhanced recovery and backup policies on assigned scopes.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/backup/">Backup</a> &rsaquo; Azure Landing Zones Library</p>
+<h1>Enforce enhanced recovery and backup policies</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Enforce enhanced recovery and backup policies on assigned scopes.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Enforce-Backup.1.0.0.alz_policy_set_definition.json &middot; 138 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Enforce-Backup&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enforce enhanced recovery and backup policies on assigned scopes.&quot;</span>,
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enforce enhanced recovery and backup policies&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;alzCloudEnvironments&quot;</span>: [
+        <span class="s">&quot;AzureCloud&quot;</span>,
+        <span class="s">&quot;AzureChinaCloud&quot;</span>,
+        <span class="s">&quot;AzureUSGovernment&quot;</span>
+      ],
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Backup&quot;</span>,
+      <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;checkAlwaysOnSoftDeleteOnly&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This parameter checks if Soft Delete is &#39;Locked&#39; for Backup Vaults in scope. Selecting &#39;true&#39; will mark only vaults with Soft Delete &#39;AlwaysOn&#39; as compliant. Selecting &#39;false&#39; will mark vaults that have Soft Delete either &#39;On&#39; or &#39;AlwaysOn&#39; as compliant.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;CheckAlwaysOnSoftDeleteOnly&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>
+      },
+      <span class="y">&quot;checkLockedImmutabilityOnly&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="l">true</span>,
+          <span class="l">false</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This parameter checks if Immutability is locked for Backup Vaults in scope. Selecting &#39;true&#39; will mark only vaults with Immutability &#39;Locked&#39; as compliant. Selecting &#39;false&#39; will mark vaults that have Immutability either &#39;Enabled&#39; or &#39;Locked&#39; as compliant.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;checkLockedImmutabilityOnly&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;checkLockedImmutabiltyOnly&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;checkLockedImmutabilityOnly&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2514263b-bc0d-4b06-ac3e-f262c0979018&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;BackupBVault-Immutability&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;checkLockedImmutabilityOnly&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;checkLockedImmutabilityOnly&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d6f6f560-14b7-49a4-9fc8-d2c3a9807868&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;BackupRVault-Immutability&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;checkAlwaysOnSoftDeleteOnly&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;checkAlwaysOnSoftDeleteOnly&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/9798d31d-6028-4dee-8643-46102185c016&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;BackupBVault-SoftDelete&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;checkAlwaysOnSoftDeleteOnly&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;checkAlwaysOnSoftDeleteOnly&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/31b8092a-36b8-434b-9af7-5ec844364148&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;BackupRVault-SoftDelete&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c58e083e-7982-4e24-afdc-be14d312389e&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;BackupBVault-MUA&quot;</span>
+      },
+      {
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*-preview&quot;</span>,
+        <span class="y">&quot;groupNames&quot;</span>: [],
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c7031eab-0fc0-4cd9-acd0-4497bd66d91a&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;BackupRVault-MUA&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;Custom&quot;</span>,
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+  },
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policySetDefinitions&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Enforce-Backup.bylaw.ps1 &middot; 85 lines</span></div><pre><code># Converted from Enforce-Backup.1.0.0.alz_policy_set_definition.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;Enforce-Backup&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Enforce enhanced recovery and backup policies&#39;</span>
+        Description   = <span class="s">&#39;Enforce enhanced recovery and backup policies on assigned scopes.&#39;</span>
+        Category      = <span class="s">&#39;Backup&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Metadata      = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> CheckAlwaysOnSoftDeleteOnly @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;CheckAlwaysOnSoftDeleteOnly&#39;</span>
+        Description   = <span class="s">&#39;This parameter checks if Soft Delete is &#39;&#39;Locked&#39;&#39; for Backup Vaults in scope. Selecting &#39;&#39;true&#39;&#39; will mark only vaults with Soft Delete &#39;&#39;AlwaysOn&#39;&#39; as compliant. Selecting &#39;&#39;false&#39;&#39; will mark vaults that have Soft Delete either &#39;&#39;On&#39;&#39; or &#39;&#39;AlwaysOn&#39;&#39; as compliant.&#39;</span>
+    }
+    <span class="k">Parameter</span> CheckLockedImmutabilityOnly @{
+        Type          = <span class="s">&#39;Boolean&#39;</span>
+        AllowedValues = @($true, $false)
+        Default       = $false
+        DisplayName   = <span class="s">&#39;checkLockedImmutabilityOnly&#39;</span>
+        Description   = <span class="s">&#39;This parameter checks if Immutability is locked for Backup Vaults in scope. Selecting &#39;&#39;true&#39;&#39; will mark only vaults with Immutability &#39;&#39;Locked&#39;&#39; as compliant. Selecting &#39;&#39;false&#39;&#39; will mark vaults that have Immutability either &#39;&#39;Enabled&#39;&#39; or &#39;&#39;Locked&#39;&#39; as compliant.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+
+    $backupBVaultImmutability = @{
+        Id          = <span class="s">&#39;2514263b-bc0d-4b06-ac3e-f262c0979018&#39;</span>
+        ReferenceId = <span class="s">&#39;BackupBVault-Immutability&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            checkLockedImmutabiltyOnly = (<span class="k">Param</span> CheckLockedImmutabilityOnly)
+            effect                     = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @backupBVaultImmutability
+
+    $backupRVaultImmutability = @{
+        Id          = <span class="s">&#39;d6f6f560-14b7-49a4-9fc8-d2c3a9807868&#39;</span>
+        ReferenceId = <span class="s">&#39;BackupRVault-Immutability&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            checkLockedImmutabilityOnly = (<span class="k">Param</span> CheckLockedImmutabilityOnly)
+            effect                      = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @backupRVaultImmutability
+
+    $backupBVaultSoftDelete = @{
+        Id          = <span class="s">&#39;9798d31d-6028-4dee-8643-46102185c016&#39;</span>
+        ReferenceId = <span class="s">&#39;BackupBVault-SoftDelete&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            checkAlwaysOnSoftDeleteOnly = (<span class="k">Param</span> CheckAlwaysOnSoftDeleteOnly)
+            effect                      = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @backupBVaultSoftDelete
+
+    $backupRVaultSoftDelete = @{
+        Id          = <span class="s">&#39;31b8092a-36b8-434b-9af7-5ec844364148&#39;</span>
+        ReferenceId = <span class="s">&#39;BackupRVault-SoftDelete&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            checkAlwaysOnSoftDeleteOnly = (<span class="k">Param</span> CheckAlwaysOnSoftDeleteOnly)
+            effect                      = (<span class="k">Param</span> Effect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @backupRVaultSoftDelete
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c58e083e-7982-4e24-afdc-be14d312389e&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;BackupBVault-MUA&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*-preview&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c7031eab-0fc0-4cd9-acd0-4497bd66d91a&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;BackupRVault-MUA&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*-preview&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect)
+    }
+}</code></pre></div>
+</div>
+<h2>Members (6)</h2><ul class="members">
+<li><a href="../../builtin/2514263b-bc0d-4b06-ac3e-f262c0979018/">Immutability must be enabled for backup vaults</a></li>
+<li><a href="../../builtin/d6f6f560-14b7-49a4-9fc8-d2c3a9807868/">Immutability must be enabled for Recovery Services vaults</a></li>
+<li><a href="../../builtin/9798d31d-6028-4dee-8643-46102185c016/">Soft delete should be enabled for Backup Vaults</a></li>
+<li><a href="../../builtin/31b8092a-36b8-434b-9af7-5ec844364148/">Soft delete must be enabled for Recovery Services Vaults.</a></li>
+<li><a href="../../builtin/c58e083e-7982-4e24-afdc-be14d312389e/">Multi-User Authorization (MUA) must be enabled for Backup Vaults.</a></li>
+<li><a href="../../builtin/c7031eab-0fc0-4cd9-acd0-4497bd66d91a/">Multi-User Authorization (MUA) must be enabled for Recovery Services Vaults.</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_set_definitions/Enforce-Backup.1.0.0.alz_policy_set_definition.json">policy_set_definitions/Enforce-Backup.1.0.0.alz_policy_set_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure selected Microsoft Defender for Cloud plans with managed extensions · Bylaw conversion gallery</title>
+<meta name="description" content="Configures selected Defender for Cloud plans through Microsoft.Security/batchPricings/global. Unselected plans remain unchanged. Extensions managed by this policy are enabled for selected plans.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure selected Microsoft Defender for Cloud plans with managed extensions</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Configures selected Defender for Cloud plans through Microsoft.Security/batchPricings/global. Unselected plans remain unchanged. Extensions managed by this policy are enabled for selected plans.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>MDC_All_Plans_Batch_DINE.json &middot; 515 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure selected Microsoft Defender for Cloud plans with managed extensions&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configures selected Defender for Cloud plans through Microsoft.Security/batchPricings/global. Unselected plans remain unchanged. Extensions managed by this policy are enabled for selected plans.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy the selected Defender plans through the batch pricing endpoint, or disable policy execution.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;enableCloudPosture&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender CSPM&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure CloudPosture as Standard; set false to leave it unchanged. Selecting this plan enables all 8 supported extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableContainers&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for Containers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure Containers as Standard; set false to leave it unchanged. Selecting this plan enables all 5 supported extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableAi&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for AI Services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure AI as Standard; set false to leave it unchanged. Selecting this plan enables all 3 supported extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableStorageAccounts&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for Storage&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure StorageAccounts as Standard; set false to leave it unchanged. Selecting this plan enables all 2 supported extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableVirtualMachines&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for Servers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure VirtualMachines as Standard and enable AgentlessVmScanning; set false to leave it unchanged.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableSqlServerVirtualMachines&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for SQL servers on machines&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure SqlServerVirtualMachines as Standard; set false to leave it unchanged. This plan has no extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableAppServices&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for App Service&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure AppServices as Standard; set false to leave it unchanged. This plan has no extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableSqlServers&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for Azure SQL databases&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure SqlServers as Standard; set false to leave it unchanged. This plan has no extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableKeyVaults&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for Key Vault&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure KeyVaults as Standard; set false to leave it unchanged. This plan has no extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableArm&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for Resource Manager&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure Arm as Standard; set false to leave it unchanged. This plan has no extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableOpenSourceRelationalDatabases&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for open-source relational databases&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure OpenSourceRelationalDatabases as Standard; set false to leave it unchanged. This plan has no extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableCosmosDbs&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for Cosmos DB&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure CosmosDbs as Standard; set false to leave it unchanged. This plan has no extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      },
+      <span class="y">&quot;enableApi&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Defender for APIs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Set true to configure Api as Standard; set false to leave it unchanged. This plan has no extensions.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">false</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCloudPosture&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableContainers&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAi&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableStorageAccounts&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableVirtualMachines&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableSqlServerVirtualMachines&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAppServices&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableSqlServers&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableKeyVaults&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableArm&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableOpenSourceRelationalDatabases&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCosmosDbs&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableApi&#39;)]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;global&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/fb1c8493-542b-48eb-b624-b4c8fea62acd&quot;</span>,
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/18d7d88d-d35e-4fb5-a5c3-7773c20a72d9&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;count&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*]&quot;</span>,
+              <span class="y">&quot;where&quot;</span>: {
+                <span class="y">&quot;anyOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableCloudPosture&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;CloudPosture&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                      },
+                      {
+                        <span class="y">&quot;count&quot;</span>: {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*]&quot;</span>,
+                          <span class="y">&quot;where&quot;</span>: {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;True&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].name&quot;</span>,
+                                <span class="y">&quot;in&quot;</span>: [
+                                  <span class="s">&quot;SensitiveDataDiscovery&quot;</span>,
+                                  <span class="s">&quot;ContainerRegistriesVulnerabilityAssessments&quot;</span>,
+                                  <span class="s">&quot;AgentlessDiscoveryForKubernetes&quot;</span>,
+                                  <span class="s">&quot;AgentlessVmScanning&quot;</span>,
+                                  <span class="s">&quot;EntraPermissionsManagement&quot;</span>,
+                                  <span class="s">&quot;ApiPosture&quot;</span>,
+                                  <span class="s">&quot;AgentlessServerlessPosture&quot;</span>,
+                                  <span class="s">&quot;ServerlessContainers&quot;</span>
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">8</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableContainers&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;Containers&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                      },
+                      {
+                        <span class="y">&quot;count&quot;</span>: {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*]&quot;</span>,
+                          <span class="y">&quot;where&quot;</span>: {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;True&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].name&quot;</span>,
+                                <span class="y">&quot;in&quot;</span>: [
+                                  <span class="s">&quot;ContainerRegistriesVulnerabilityAssessments&quot;</span>,
+                                  <span class="s">&quot;AgentlessDiscoveryForKubernetes&quot;</span>,
+                                  <span class="s">&quot;AgentlessVmScanning&quot;</span>,
+                                  <span class="s">&quot;ContainerSensor&quot;</span>,
+                                  <span class="s">&quot;ContainerIntegrityContribution&quot;</span>
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">5</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableAi&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;AI&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                      },
+                      {
+                        <span class="y">&quot;count&quot;</span>: {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*]&quot;</span>,
+                          <span class="y">&quot;where&quot;</span>: {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;True&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].name&quot;</span>,
+                                <span class="y">&quot;in&quot;</span>: [
+                                  <span class="s">&quot;AIPromptEvidence&quot;</span>,
+                                  <span class="s">&quot;AIPromptSharingWithPurview&quot;</span>,
+                                  <span class="s">&quot;AIModelScanner&quot;</span>
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">3</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableStorageAccounts&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;StorageAccounts&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;),&#39;DefenderForStorageV2&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                      },
+                      {
+                        <span class="y">&quot;count&quot;</span>: {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*]&quot;</span>,
+                          <span class="y">&quot;where&quot;</span>: {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;True&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].name&quot;</span>,
+                                <span class="y">&quot;in&quot;</span>: [
+                                  <span class="s">&quot;OnUploadMalwareScanning&quot;</span>,
+                                  <span class="s">&quot;SensitiveDataDiscovery&quot;</span>
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">2</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableVirtualMachines&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;VirtualMachines&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;),&#39;P2&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                      },
+                      {
+                        <span class="y">&quot;count&quot;</span>: {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*]&quot;</span>,
+                          <span class="y">&quot;where&quot;</span>: {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;True&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings/plansConfigurations[*].extensions[*].name&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AgentlessVmScanning&quot;</span>
+                              }
+                            ]
+                          }
+                        },
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+                      }
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableSqlServerVirtualMachines&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;SqlServerVirtualMachines&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableAppServices&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;AppServices&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableSqlServers&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;SqlServers&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableKeyVaults&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;KeyVaults&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;),&#39;PerKeyVault&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableArm&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;Arm&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;),&#39;PerSubscription&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableOpenSourceRelationalDatabases&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;OpenSourceRelationalDatabases&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableCosmosDbs&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;CosmosDbs&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[and(parameters(&#39;enableApi&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;),&#39;Api&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;),&#39;Standard&#39;),equals(current(&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;),&#39;P5&#39;))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  }
+                ]
+              }
+            },
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[add(add(add(add(add(add(add(add(add(add(add(add(if(parameters(&#39;enableCloudPosture&#39;),1,0),if(parameters(&#39;enableContainers&#39;),1,0)),if(parameters(&#39;enableAi&#39;),1,0)),if(parameters(&#39;enableStorageAccounts&#39;),1,0)),if(parameters(&#39;enableVirtualMachines&#39;),1,0)),if(parameters(&#39;enableSqlServerVirtualMachines&#39;),1,0)),if(parameters(&#39;enableAppServices&#39;),1,0)),if(parameters(&#39;enableSqlServers&#39;),1,0)),if(parameters(&#39;enableKeyVaults&#39;),1,0)),if(parameters(&#39;enableArm&#39;),1,0)),if(parameters(&#39;enableOpenSourceRelationalDatabases&#39;),1,0)),if(parameters(&#39;enableCosmosDbs&#39;),1,0)),if(parameters(&#39;enableApi&#39;),1,0))]&quot;</span>
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;westeurope&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;enableCloudPosture&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCloudPosture&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableContainers&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableContainers&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableAi&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAi&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableStorageAccounts&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableStorageAccounts&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableVirtualMachines&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableVirtualMachines&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableSqlServerVirtualMachines&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableSqlServerVirtualMachines&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableAppServices&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAppServices&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableSqlServers&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableSqlServers&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableKeyVaults&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableKeyVaults&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableArm&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableArm&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableOpenSourceRelationalDatabases&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableOpenSourceRelationalDatabases&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableCosmosDbs&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableCosmosDbs&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableApi&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableApi&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;enableCloudPosture&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableContainers&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableAi&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableStorageAccounts&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableVirtualMachines&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableSqlServerVirtualMachines&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableAppServices&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableSqlServers&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableKeyVaults&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableArm&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableOpenSourceRelationalDatabases&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableCosmosDbs&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;enableApi&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;plansConfigurations&quot;</span>: <span class="s">&quot;[concat(if(parameters(&#39;enableCloudPosture&#39;),createArray(createObject(&#39;planName&#39;,&#39;CloudPosture&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;,&#39;extensions&#39;,createArray(createObject(&#39;name&#39;,&#39;SensitiveDataDiscovery&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;ContainerRegistriesVulnerabilityAssessments&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;AgentlessDiscoveryForKubernetes&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;AgentlessVmScanning&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;EntraPermissionsManagement&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;ApiPosture&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;AgentlessServerlessPosture&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;ServerlessContainers&#39;,&#39;isEnabled&#39;,&#39;true&#39;))))),createArray()),if(parameters(&#39;enableContainers&#39;),createArray(createObject(&#39;planName&#39;,&#39;Containers&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;,&#39;extensions&#39;,createArray(createObject(&#39;name&#39;,&#39;ContainerRegistriesVulnerabilityAssessments&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;AgentlessDiscoveryForKubernetes&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;AgentlessVmScanning&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;ContainerSensor&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;ContainerIntegrityContribution&#39;,&#39;isEnabled&#39;,&#39;true&#39;))))),createArray()),if(parameters(&#39;enableAi&#39;),createArray(createObject(&#39;planName&#39;,&#39;AI&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;,&#39;extensions&#39;,createArray(createObject(&#39;name&#39;,&#39;AIPromptEvidence&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;AIPromptSharingWithPurview&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;AIModelScanner&#39;,&#39;isEnabled&#39;,&#39;true&#39;))))),createArray()),if(parameters(&#39;enableStorageAccounts&#39;),createArray(createObject(&#39;planName&#39;,&#39;StorageAccounts&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;,&#39;subPlan&#39;,&#39;DefenderForStorageV2&#39;,&#39;extensions&#39;,createArray(createObject(&#39;name&#39;,&#39;OnUploadMalwareScanning&#39;,&#39;isEnabled&#39;,&#39;true&#39;),createObject(&#39;name&#39;,&#39;SensitiveDataDiscovery&#39;,&#39;isEnabled&#39;,&#39;true&#39;))))),createArray()),if(parameters(&#39;enableVirtualMachines&#39;),createArray(createObject(&#39;planName&#39;,&#39;VirtualMachines&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;,&#39;subPlan&#39;,&#39;P2&#39;,&#39;extensions&#39;,createArray(createObject(&#39;name&#39;,&#39;AgentlessVmScanning&#39;,&#39;isEnabled&#39;,&#39;true&#39;))))),createArray()),if(parameters(&#39;enableSqlServerVirtualMachines&#39;),createArray(createObject(&#39;planName&#39;,&#39;SqlServerVirtualMachines&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;))),createArray()),if(parameters(&#39;enableAppServices&#39;),createArray(createObject(&#39;planName&#39;,&#39;AppServices&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;))),createArray()),if(parameters(&#39;enableSqlServers&#39;),createArray(createObject(&#39;planName&#39;,&#39;SqlServers&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;))),createArray()),if(parameters(&#39;enableKeyVaults&#39;),createArray(createObject(&#39;planName&#39;,&#39;KeyVaults&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;,&#39;subPlan&#39;,&#39;PerKeyVault&#39;))),createArray()),if(parameters(&#39;enableArm&#39;),createArray(createObject(&#39;planName&#39;,&#39;Arm&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;,&#39;subPlan&#39;,&#39;PerSubscription&#39;))),createArray()),if(parameters(&#39;enableOpenSourceRelationalDatabases&#39;),createArray(createObject(&#39;planName&#39;,&#39;OpenSourceRelationalDatabases&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;))),createArray()),if(parameters(&#39;enableCosmosDbs&#39;),createArray(createObject(&#39;planName&#39;,&#39;CosmosDbs&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;))),createArray()),if(parameters(&#39;enableApi&#39;),createArray(createObject(&#39;planName&#39;,&#39;Api&#39;,&#39;properties&#39;,createObject(&#39;pricingTier&#39;,&#39;Standard&#39;,&#39;subPlan&#39;,&#39;P5&#39;))),createArray()))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/batchPricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2026-07-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;global&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;plansConfigurations&quot;</span>: <span class="s">&quot;[variables(&#39;plansConfigurations&#39;)]&quot;</span>
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/27ac9ca0-9bc7-4f82-be36-a9023a132e01&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;27ac9ca0-9bc7-4f82-be36-a9023a132e01&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>27ac9ca0-9bc7-4f82-be36-a9023a132e01.bylaw.ps1 &middot; 219 lines</span></div><pre><code># Converted from MDC_All_Plans_Batch_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;27ac9ca0-9bc7-4f82-be36-a9023a132e01&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure selected Microsoft Defender for Cloud plans with managed extensions&#39;</span>
+        Description   = <span class="s">&#39;Configures selected Defender for Cloud plans through Microsoft.Security/batchPricings/global. Unselected plans remain unchanged. Extensions managed by this policy are enabled for selected plans.&#39;</span>
+        Category      = <span class="s">&#39;Security Center&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Deploy the selected Defender plans through the batch pricing endpoint, or disable policy execution.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableCloudPosture @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender CSPM&#39;</span>
+        Description = <span class="s">&#39;Set true to configure CloudPosture as Standard; set false to leave it unchanged. Selecting this plan enables all 8 supported extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableContainers @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for Containers&#39;</span>
+        Description = <span class="s">&#39;Set true to configure Containers as Standard; set false to leave it unchanged. Selecting this plan enables all 5 supported extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAi @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for AI Services&#39;</span>
+        Description = <span class="s">&#39;Set true to configure AI as Standard; set false to leave it unchanged. Selecting this plan enables all 3 supported extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableStorageAccounts @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for Storage&#39;</span>
+        Description = <span class="s">&#39;Set true to configure StorageAccounts as Standard; set false to leave it unchanged. Selecting this plan enables all 2 supported extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableVirtualMachines @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for Servers&#39;</span>
+        Description = <span class="s">&#39;Set true to configure VirtualMachines as Standard and enable AgentlessVmScanning; set false to leave it unchanged.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableSqlServerVirtualMachines @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for SQL servers on machines&#39;</span>
+        Description = <span class="s">&#39;Set true to configure SqlServerVirtualMachines as Standard; set false to leave it unchanged. This plan has no extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAppServices @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for App Service&#39;</span>
+        Description = <span class="s">&#39;Set true to configure AppServices as Standard; set false to leave it unchanged. This plan has no extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableSqlServers @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for Azure SQL databases&#39;</span>
+        Description = <span class="s">&#39;Set true to configure SqlServers as Standard; set false to leave it unchanged. This plan has no extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableKeyVaults @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for Key Vault&#39;</span>
+        Description = <span class="s">&#39;Set true to configure KeyVaults as Standard; set false to leave it unchanged. This plan has no extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableArm @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for Resource Manager&#39;</span>
+        Description = <span class="s">&#39;Set true to configure Arm as Standard; set false to leave it unchanged. This plan has no extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableOpenSourceRelationalDatabases @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for open-source relational databases&#39;</span>
+        Description = <span class="s">&#39;Set true to configure OpenSourceRelationalDatabases as Standard; set false to leave it unchanged. This plan has no extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableCosmosDbs @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for Cosmos DB&#39;</span>
+        Description = <span class="s">&#39;Set true to configure CosmosDbs as Standard; set false to leave it unchanged. This plan has no extensions.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableApi @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Configure Defender for APIs&#39;</span>
+        Description = <span class="s">&#39;Set true to configure Api as Standard; set false to leave it unchanged. This plan has no extensions.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">Param</span> EnableCloudPosture | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 2&#39;</span> {
+            <span class="k">Param</span> EnableContainers | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 3&#39;</span> {
+            <span class="k">Param</span> EnableAi | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 4&#39;</span> {
+            <span class="k">Param</span> EnableStorageAccounts | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 5&#39;</span> {
+            <span class="k">Param</span> EnableVirtualMachines | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 6&#39;</span> {
+            <span class="k">Param</span> EnableSqlServerVirtualMachines | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 7&#39;</span> {
+            <span class="k">Param</span> EnableAppServices | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 8&#39;</span> {
+            <span class="k">Param</span> EnableSqlServers | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 9&#39;</span> {
+            <span class="k">Param</span> EnableKeyVaults | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 10&#39;</span> {
+            <span class="k">Param</span> EnableArm | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 11&#39;</span> {
+            <span class="k">Param</span> EnableOpenSourceRelationalDatabases | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 12&#39;</span> {
+            <span class="k">Param</span> EnableCosmosDbs | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 13&#39;</span> {
+            <span class="k">Param</span> EnableApi | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/batchPricings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Security Admin&#39;</span>, <span class="s">&#39;User Access Administrator&#39;</span> <span class="p">-Name</span> <span class="s">&#39;global&#39;</span> <span class="p">-ExistenceScope</span> Subscription <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;plansConfigurations, extensions, isEnabled and 1 more are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;plansConfigurations[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">AnyOf</span> {
+                    <span class="k">AllOf</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableCloudPosture&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;CloudPosture&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                        <span class="k">Count</span> <span class="s">&#39;extensions[*]&#39;</span> <span class="p">-Where</span> {
+                            <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;True&#39;</span>
+                            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;SensitiveDataDiscovery&#39;</span>, <span class="s">&#39;ContainerRegistriesVulnerabilityAssessments&#39;</span>, <span class="s">&#39;AgentlessDiscoveryForKubernetes&#39;</span>, <span class="s">&#39;AgentlessVmScanning&#39;</span>, <span class="s">&#39;EntraPermissionsManagement&#39;</span>, <span class="s">&#39;ApiPosture&#39;</span>, <span class="s">&#39;AgentlessServerlessPosture&#39;</span>, <span class="s">&#39;ServerlessContainers&#39;</span>)
+                        } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">8</span>
+                    }
+                    <span class="k">AllOf</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableContainers&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;Containers&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                        <span class="k">Count</span> <span class="s">&#39;extensions[*]&#39;</span> <span class="p">-Where</span> {
+                            <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;True&#39;</span>
+                            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;ContainerRegistriesVulnerabilityAssessments&#39;</span>, <span class="s">&#39;AgentlessDiscoveryForKubernetes&#39;</span>, <span class="s">&#39;AgentlessVmScanning&#39;</span>, <span class="s">&#39;ContainerSensor&#39;</span>, <span class="s">&#39;ContainerIntegrityContribution&#39;</span>)
+                        } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">5</span>
+                    }
+                    <span class="k">AllOf</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableAi&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;AI&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                        <span class="k">Count</span> <span class="s">&#39;extensions[*]&#39;</span> <span class="p">-Where</span> {
+                            <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;True&#39;</span>
+                            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;AIPromptEvidence&#39;</span>, <span class="s">&#39;AIPromptSharingWithPurview&#39;</span>, <span class="s">&#39;AIModelScanner&#39;</span>)
+                        } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">3</span>
+                    }
+                    <span class="k">AllOf</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableStorageAccounts&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;StorageAccounts&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;&#39;),&#39;&#39;DefenderForStorageV2&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                        <span class="k">Count</span> <span class="s">&#39;extensions[*]&#39;</span> <span class="p">-Where</span> {
+                            <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;True&#39;</span>
+                            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;OnUploadMalwareScanning&#39;</span>, <span class="s">&#39;SensitiveDataDiscovery&#39;</span>)
+                        } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">2</span>
+                    }
+                    <span class="k">AllOf</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableVirtualMachines&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;VirtualMachines&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;&#39;),&#39;&#39;P2&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                        <span class="k">Count</span> <span class="s">&#39;extensions[*]&#39;</span> <span class="p">-Where</span> {
+                            <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;True&#39;</span>
+                            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AgentlessVmScanning&#39;</span>
+                        } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
+                    }
+                    <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableSqlServerVirtualMachines&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;SqlServerVirtualMachines&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableAppServices&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;AppServices&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableSqlServers&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;SqlServers&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableKeyVaults&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;KeyVaults&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;&#39;),&#39;&#39;PerKeyVault&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableArm&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;Arm&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;&#39;),&#39;&#39;PerSubscription&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableOpenSourceRelationalDatabases&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;OpenSourceRelationalDatabases&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableCosmosDbs&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;CosmosDbs&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[and(parameters(&#39;&#39;enableApi&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].planName&#39;&#39;),&#39;&#39;Api&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].pricingTier&#39;&#39;),&#39;&#39;Standard&#39;&#39;),equals(current(&#39;&#39;Microsoft.Security/batchPricings/plansConfigurations[*].subPlan&#39;&#39;),&#39;&#39;P5&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                }
+            } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[add(add(add(add(add(add(add(add(add(add(add(add(if(parameters(&#39;&#39;enableCloudPosture&#39;&#39;),1,0),if(parameters(&#39;&#39;enableContainers&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableAi&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableStorageAccounts&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableVirtualMachines&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableSqlServerVirtualMachines&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableAppServices&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableSqlServers&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableKeyVaults&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableArm&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableOpenSourceRelationalDatabases&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableCosmosDbs&#39;&#39;),1,0)),if(parameters(&#39;&#39;enableApi&#39;&#39;),1,0))]&#39;</span>)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/27ac9ca0-9bc7-4f82-be36-a9023a132e01.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                enableCloudPosture                  = (<span class="k">Param</span> EnableCloudPosture)
+                enableContainers                    = (<span class="k">Param</span> EnableContainers)
+                enableAi                            = (<span class="k">Param</span> EnableAi)
+                enableStorageAccounts               = (<span class="k">Param</span> EnableStorageAccounts)
+                enableVirtualMachines               = (<span class="k">Param</span> EnableVirtualMachines)
+                enableSqlServerVirtualMachines      = (<span class="k">Param</span> EnableSqlServerVirtualMachines)
+                enableAppServices                   = (<span class="k">Param</span> EnableAppServices)
+                enableSqlServers                    = (<span class="k">Param</span> EnableSqlServers)
+                enableKeyVaults                     = (<span class="k">Param</span> EnableKeyVaults)
+                enableArm                           = (<span class="k">Param</span> EnableArm)
+                enableOpenSourceRelationalDatabases = (<span class="k">Param</span> EnableOpenSourceRelationalDatabases)
+                enableCosmosDbs                     = (<span class="k">Param</span> EnableCosmosDbs)
+                enableApi                           = (<span class="k">Param</span> EnableApi)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/27ac9ca0-9bc7-4f82-be36-a9023a132e01.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/MDC_All_Plans_Batch_DINE.json">built-in-policies/policyDefinitions/Security Center/MDC_All_Plans_Batch_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

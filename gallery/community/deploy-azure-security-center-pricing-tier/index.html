@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Azure Security Center Pricing Tier · Bylaw conversion gallery</title>
+<meta name="description" content="This will configure the ASC tier for each service on a per subscription basis. The available options are Free or Standard.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure Community Policy</p>
+<h1>Deploy Azure Security Center Pricing Tier</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This will configure the ASC tier for each service on a per subscription basis. The available options are Free or Standard.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 684 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;337abb15-b4b8-490a-92b9-0e4aa72e99b4&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Azure Security Center Pricing Tier&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This will configure the ASC tier for each service on a per subscription basis. The available options are Free or Standard.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Security Center&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;virtualMachinesTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;virtualMachinesTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifiy whether you want to enable Standard tier for Virtual Machine resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;appServicesTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;appServicesTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for Azure App Service resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;sqlServersTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;sqlServersTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for PaaS SQL Service resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;sqlServerVirtualMachinesTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;sqlServerVirtualMachinesTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for SQL Server on VM resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;storageAccountsTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;storageAccountsTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for Storage Account resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;kubernetesServiceTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;kubernetesServiceTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for Kubernetes service resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;containerRegistryTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;containerRegistryTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for Container Registry resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;keyVaultsTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;keyVaultsTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for Key Vault resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;apiTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;apiTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for api resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;armTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;armTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for arm resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;dnsTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;dnsTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for dns resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;cosmosDbsTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;cosmosDbsTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for cosmosDb resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;openSourceRelationalDatabasesTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;openSourceRelationalDatabasesTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for openSourceRelationalDatabase resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;cloudPostureTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;cloudPostureTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for cloudPosture resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;containersTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;containersTier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify whether you want to enable Standard tier for containers resource type&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;anyOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;Subscription&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;Subscription&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;appServicesTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AppServices&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;containerRegistryTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ContainerRegistry&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultsTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;KeyVaults&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;kubernetesServiceTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;KubernetesService&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlServersTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SqlServers&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlServerVirtualMachinesTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SqlServerVirtualMachines&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountsTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;StorageAccounts&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;virtualMachinesTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;VirtualMachines&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;apiTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Api&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;armTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Arm&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;dnsTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Dns&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;cosmosDbsTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;CosmosDbs&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;openSourceRelationalDatabasesTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;OpenSourceRelationalDatabases&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;cloudPostureTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;CloudPosture&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;containersTier&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;name&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Containers&quot;</span>
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;eastus&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;virtualMachinesTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;virtualMachinesTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;appServicesTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;appServicesTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;sqlServersTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlServersTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;sqlServerVirtualMachinesTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlServerVirtualMachinesTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;storageAccountsTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountsTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;kubernetesServiceTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;kubernetesServiceTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;containerRegistryTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;containerRegistryTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;keyVaultsTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultsTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;apiTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;apiTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;armTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;armTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;dnsTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dnsTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;cosmosDbsTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;cosmosDbsTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;openSourceRelationalDatabasesTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;openSourceRelationalDatabasesTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;cloudPostureTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;cloudPostureTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;containersTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;containersTier&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;virtualMachinesTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;appServicesTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;sqlServersTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;sqlServerVirtualMachinesTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;storageAccountsTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;kubernetesServiceTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;containerRegistryTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;keyVaultsTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;apiTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;armTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;dnsTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;cosmosDbsTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;openSourceRelationalDatabasesTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;cloudPostureTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;containersTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {},
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;VirtualMachines&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;virtualMachinesTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;AppServices&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/VirtualMachines&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;appServicesTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;SqlServers&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/AppServices&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlServersTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;SqlServerVirtualMachines&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/SqlServers&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;sqlServerVirtualMachinesTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;StorageAccounts&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/SqlServerVirtualMachines&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountsTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;KubernetesService&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/StorageAccounts&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;kubernetesServiceTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ContainerRegistry&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/KubernetesService&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;containerRegistryTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;KeyVaults&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/ContainerRegistry&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;keyVaultsTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Api&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/KeyVaults&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;apiTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Arm&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/Api&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;armTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Dns&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/Arm&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;dnsTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;CosmosDbs&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/Dns&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;cosmosDbsTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;OpenSourceRelationalDatabases&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/CosmosDbs&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;openSourceRelationalDatabasesTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;CloudPosture&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/OpenSourceRelationalDatabases&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;cloudPostureTier&#39;)]&quot;</span>
+                    }
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-06-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Containers&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Security/pricings/CloudPosture&#39;)]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;[parameters(&#39;containersTier&#39;)]&quot;</span>
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>337abb15-b4b8-490a-92b9-0e4aa72e99b4.bylaw.ps1 &middot; 199 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;337abb15-b4b8-490a-92b9-0e4aa72e99b4&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy Azure Security Center Pricing Tier&#39;</span>
+        Description = <span class="s">&#39;This will configure the ASC tier for each service on a per subscription basis. The available options are Free or Standard.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Security Center&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> VirtualMachinesTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;virtualMachinesTier&#39;</span>
+        Description   = <span class="s">&#39;Specifiy whether you want to enable Standard tier for Virtual Machine resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> AppServicesTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;appServicesTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for Azure App Service resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> SqlServersTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;sqlServersTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for PaaS SQL Service resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> SqlServerVirtualMachinesTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;sqlServerVirtualMachinesTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for SQL Server on VM resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> StorageAccountsTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;storageAccountsTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for Storage Account resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> KubernetesServiceTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;kubernetesServiceTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for Kubernetes service resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> ContainerRegistryTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;containerRegistryTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for Container Registry resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> KeyVaultsTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;keyVaultsTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for Key Vault resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> ApiTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;apiTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for api resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> ArmTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;armTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for arm resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> DnsTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;dnsTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for dns resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> CosmosDbsTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;cosmosDbsTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for cosmosDb resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> OpenSourceRelationalDatabasesTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;openSourceRelationalDatabasesTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for openSourceRelationalDatabase resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> CloudPostureTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;cloudPostureTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for cloudPosture resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> ContainersTier @{
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;containersTier&#39;</span>
+        Description   = <span class="s">&#39;Specify whether you want to enable Standard tier for containers resource type&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type is not Microsoft.Security/pricings&#39;</span> {
+            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Security/pricings&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/pricings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Owner&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>) <span class="p">-ExistenceScope</span> Subscription <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;pricingTier and name are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> AppServicesTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AppServices&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ContainerRegistryTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;ContainerRegistry&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> KeyVaultsTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;KeyVaults&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> KubernetesServiceTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;KubernetesService&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> SqlServersTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;SqlServers&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> SqlServerVirtualMachinesTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;SqlServerVirtualMachines&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> StorageAccountsTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;StorageAccounts&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> VirtualMachinesTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;VirtualMachines&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ApiTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Api&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ArmTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Arm&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> DnsTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Dns&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> CosmosDbsTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;CosmosDbs&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> OpenSourceRelationalDatabasesTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;OpenSourceRelationalDatabases&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> CloudPostureTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;CloudPosture&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ContainersTier)
+                    <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Containers&#39;</span>
+                }
+            }
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/337abb15-b4b8-490a-92b9-0e4aa72e99b4.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;eastus&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                virtualMachinesTier               = (<span class="k">Param</span> VirtualMachinesTier)
+                appServicesTier                   = (<span class="k">Param</span> AppServicesTier)
+                sqlServersTier                    = (<span class="k">Param</span> SqlServersTier)
+                sqlServerVirtualMachinesTier      = (<span class="k">Param</span> SqlServerVirtualMachinesTier)
+                storageAccountsTier               = (<span class="k">Param</span> StorageAccountsTier)
+                kubernetesServiceTier             = (<span class="k">Param</span> KubernetesServiceTier)
+                containerRegistryTier             = (<span class="k">Param</span> ContainerRegistryTier)
+                keyVaultsTier                     = (<span class="k">Param</span> KeyVaultsTier)
+                apiTier                           = (<span class="k">Param</span> ApiTier)
+                armTier                           = (<span class="k">Param</span> ArmTier)
+                dnsTier                           = (<span class="k">Param</span> DnsTier)
+                cosmosDbsTier                     = (<span class="k">Param</span> CosmosDbsTier)
+                openSourceRelationalDatabasesTier = (<span class="k">Param</span> OpenSourceRelationalDatabasesTier)
+                cloudPostureTier                  = (<span class="k">Param</span> CloudPostureTier)
+                containersTier                    = (<span class="k">Param</span> ContainersTier)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/337abb15-b4b8-490a-92b9-0e4aa72e99b4.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Security%20Center/deploy-azure-security-center-pricing-tier/azurepolicy.json">policyDefinitions/Security Center/deploy-azure-security-center-pricing-tier/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

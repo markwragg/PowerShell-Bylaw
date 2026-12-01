@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Enable Essential Machine Management · Bylaw conversion gallery</title>
+<meta name="description" content="Policy initiative to enable Essential Machine Management for Azure Virtual Machines and Arc-enabled servers.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/essentialmanagement/">EssentialManagement</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Enable Essential Machine Management</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Policy initiative to enable Essential Machine Management for Azure Virtual Machines and Arc-enabled servers.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>EssentialManagement_Onboarding.json &middot; 318 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Enable Essential Machine Management&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Policy initiative to enable Essential Machine Management for Azure Virtual Machines and Arc-enabled servers.&quot;</span>,
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;EssentialManagement&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;dataCollectionRuleIdForChangeTracking&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is a required input for enabling Change Tracking Service by associating a Data Collection Rule with machines.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Data Collection Rule ID for Change Tracking&quot;</span>
+        }
+      },
+      <span class="y">&quot;dataCollectionRuleIdForAzureMonitor&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is a required input for enabling Azure Monitor Service by associating a Data Collection Rule with machines.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Data Collection Rule ID for Azure Monitor&quot;</span>
+        }
+      },
+      <span class="y">&quot;deployIfNotExistsPoliciesEffect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect for all deployIfNotExists constituent policies&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of each of the constituent deployIfNotExists policies in the initiative.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/59efceea-0c96-497e-a4a1-4eb2290dac15&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureUpdateManagerVm-Windows&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;osType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Windows&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/59efceea-0c96-497e-a4a1-4eb2290dac15&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureUpdateManagerVm-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;osType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Linux&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bfea026e-043f-4ff4-9d1b-bf301ca7ff46&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureUpdateManagerArc-Windows&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;osType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Windows&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bfea026e-043f-4ff4-9d1b-bf301ca7ff46&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureUpdateManagerArc-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;osType&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;Linux&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b6faa975-0add-4f35-8d1c-70bba45c4424&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ChangeTrackingDataCollectionRuleAssociationforVm-Windows&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataCollectionRuleIdForChangeTracking&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b6faa975-0add-4f35-8d1c-70bba45c4424&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorDataCollectionRuleAssociationforVm-Windows&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataCollectionRuleIdForAzureMonitor&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ad1eeff9-20d7-4c82-a04e-903acab0bfc1&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorforVm-Windows&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="l">false</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f08f556c-12ff-464d-a7de-40cb5b6cccec&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ChangeTrackingforVm-Windows&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bef2d677-e829-492d-9a3d-f5a20fda818f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ChangeTrackingDataCollectionRuleAssociationforVm-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataCollectionRuleIdForChangeTracking&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bef2d677-e829-492d-9a3d-f5a20fda818f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorDataCollectionRuleAssociationforVm-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataCollectionRuleIdForAzureMonitor&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/56d0ed2b-60fc-44bf-af81-a78c851b5fe1&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorforVm-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;bringYourOwnUserAssignedManagedIdentity&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="l">false</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ec88097d-843f-4a92-8471-78016d337ba4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ChangeTrackingforVm-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ef9fe2ce-a588-4edd-829c-6247069dcfdb&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ChangeTrackingDataCollectionRuleAssociationforArc-Windows&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataCollectionRuleIdForChangeTracking&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ef9fe2ce-a588-4edd-829c-6247069dcfdb&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorDataCollectionRuleAssociationforArc-Windows&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataCollectionRuleIdForAzureMonitor&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a7acfae7-9497-4a3f-a3b5-a16a50abbe2f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorforArc-Windows&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4bb303db-d051-4099-95d2-e3e1428a4cd5&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ChangeTrackingforArc-Windows&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/09a1f130-7697-42bc-8d84-8a9ea17e5192&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ChangeTrackingDataCollectionRuleAssociationforArc-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataCollectionRuleIdForChangeTracking&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/09a1f130-7697-42bc-8d84-8a9ea17e5192&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorDataCollectionRuleAssociationforArc-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;dcrResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;dataCollectionRuleIdForAzureMonitor&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/09a1f130-7697-42bc-8d84-8a9ea17e5187&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzureMonitorforArc-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/10caed8a-652c-4d1d-84e4-2805b7c07278&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ChangeTrackingforArc-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;deployIfNotExistsPoliciesEffect&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3cf2ab00-13f1-4d0c-8971-2ac904541a7e&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzurePolicyAndMachineConfigurationWithUserMi&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/497dff13-db2a-4c0f-8603-28fa3b331ab6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;4.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzurePolicyAndMachineConfigurationWithoutUserMi&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/385f5831-96d4-41db-9a3c-cd3af78aaae6&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzurePolicyAndMachineConfigurationforVm-Windows&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/331e8ea8-378a-410f-a2e5-ae22f38bb0da&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AzurePolicyAndMachineConfigurationforVm-Linux&quot;</span>
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/72650e9f-97bc-4b2a-ab5f-9781a9fcecbc&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;GuestConfigurationSecurityBaseline-Windows&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;true&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fc9b3da7-8347-4380-8e70-0a0361d8dedd&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;GuestConfigurationSecurityBaseline-Linux&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;true&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/2dde6d38-95d9-46cd-bb7c-18dabd06b923&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;2dde6d38-95d9-46cd-bb7c-18dabd06b923&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>2dde6d38-95d9-46cd-bb7c-18dabd06b923.bylaw.ps1 &middot; 221 lines</span></div><pre><code># Converted from EssentialManagement_Onboarding.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;2dde6d38-95d9-46cd-bb7c-18dabd06b923&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Enable Essential Machine Management&#39;</span>
+        Description   = <span class="s">&#39;Policy initiative to enable Essential Machine Management for Azure Virtual Machines and Arc-enabled servers.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Category      = <span class="s">&#39;EssentialManagement&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> DataCollectionRuleIdForChangeTracking @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Data Collection Rule ID for Change Tracking&#39;</span>
+        Description = <span class="s">&#39;This is a required input for enabling Change Tracking Service by associating a Data Collection Rule with machines.&#39;</span>
+    }
+    <span class="k">Parameter</span> DataCollectionRuleIdForAzureMonitor @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Data Collection Rule ID for Azure Monitor&#39;</span>
+        Description = <span class="s">&#39;This is a required input for enabling Azure Monitor Service by associating a Data Collection Rule with machines.&#39;</span>
+    }
+    <span class="k">Parameter</span> DeployIfNotExistsPoliciesEffect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for all deployIfNotExists constituent policies&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of each of the constituent deployIfNotExists policies in the initiative.&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;59efceea-0c96-497e-a4a1-4eb2290dac15&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AzureUpdateManagerVm-Windows&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        osType = <span class="s">&#39;Windows&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;59efceea-0c96-497e-a4a1-4eb2290dac15&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AzureUpdateManagerVm-Linux&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        osType = <span class="s">&#39;Linux&#39;</span>
+    }
+
+    $azureUpdateManagerArcWindows = @{
+        Id          = <span class="s">&#39;bfea026e-043f-4ff4-9d1b-bf301ca7ff46&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureUpdateManagerArc-Windows&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            osType = <span class="s">&#39;Windows&#39;</span>
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureUpdateManagerArcWindows
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;bfea026e-043f-4ff4-9d1b-bf301ca7ff46&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AzureUpdateManagerArc-Linux&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        osType = <span class="s">&#39;Linux&#39;</span>
+    }
+
+    $changeTrackingDataCollectionRuleAssociationforVmWindows = @{
+        Id          = <span class="s">&#39;b6faa975-0add-4f35-8d1c-70bba45c4424&#39;</span>
+        ReferenceId = <span class="s">&#39;ChangeTrackingDataCollectionRuleAssociationforVm-Windows&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            dcrResourceId = (<span class="k">Param</span> DataCollectionRuleIdForChangeTracking)
+            effect        = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @changeTrackingDataCollectionRuleAssociationforVmWindows
+
+    $azureMonitorDataCollectionRuleAssociationforVmWindows = @{
+        Id          = <span class="s">&#39;b6faa975-0add-4f35-8d1c-70bba45c4424&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureMonitorDataCollectionRuleAssociationforVm-Windows&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            dcrResourceId = (<span class="k">Param</span> DataCollectionRuleIdForAzureMonitor)
+            effect        = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureMonitorDataCollectionRuleAssociationforVmWindows
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ad1eeff9-20d7-4c82-a04e-903acab0bfc1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AzureMonitorforVm-Windows&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            bringYourOwnUserAssignedManagedIdentity = $false
+            effect                                  = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f08f556c-12ff-464d-a7de-40cb5b6cccec&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ChangeTrackingforVm-Windows&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+    }
+
+    $changeTrackingDataCollectionRuleAssociationforVmLinux = @{
+        Id          = <span class="s">&#39;bef2d677-e829-492d-9a3d-f5a20fda818f&#39;</span>
+        ReferenceId = <span class="s">&#39;ChangeTrackingDataCollectionRuleAssociationforVm-Linux&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            dcrResourceId = (<span class="k">Param</span> DataCollectionRuleIdForChangeTracking)
+            effect        = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @changeTrackingDataCollectionRuleAssociationforVmLinux
+
+    $azureMonitorDataCollectionRuleAssociationforVmLinux = @{
+        Id          = <span class="s">&#39;bef2d677-e829-492d-9a3d-f5a20fda818f&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureMonitorDataCollectionRuleAssociationforVm-Linux&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            dcrResourceId = (<span class="k">Param</span> DataCollectionRuleIdForAzureMonitor)
+            effect        = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureMonitorDataCollectionRuleAssociationforVmLinux
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;56d0ed2b-60fc-44bf-af81-a78c851b5fe1&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AzureMonitorforVm-Linux&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            bringYourOwnUserAssignedManagedIdentity = $false
+            effect                                  = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ec88097d-843f-4a92-8471-78016d337ba4&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ChangeTrackingforVm-Linux&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+    }
+
+    $changeTrackingDataCollectionRuleAssociationforArcWindows = @{
+        Id          = <span class="s">&#39;ef9fe2ce-a588-4edd-829c-6247069dcfdb&#39;</span>
+        ReferenceId = <span class="s">&#39;ChangeTrackingDataCollectionRuleAssociationforArc-Windows&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            dcrResourceId = (<span class="k">Param</span> DataCollectionRuleIdForChangeTracking)
+            effect        = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @changeTrackingDataCollectionRuleAssociationforArcWindows
+
+    $azureMonitorDataCollectionRuleAssociationforArcWindows = @{
+        Id          = <span class="s">&#39;ef9fe2ce-a588-4edd-829c-6247069dcfdb&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureMonitorDataCollectionRuleAssociationforArc-Windows&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            dcrResourceId = (<span class="k">Param</span> DataCollectionRuleIdForAzureMonitor)
+            effect        = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureMonitorDataCollectionRuleAssociationforArcWindows
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a7acfae7-9497-4a3f-a3b5-a16a50abbe2f&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AzureMonitorforArc-Windows&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;4bb303db-d051-4099-95d2-e3e1428a4cd5&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ChangeTrackingforArc-Windows&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+    }
+
+    $changeTrackingDataCollectionRuleAssociationforArcLinux = @{
+        Id          = <span class="s">&#39;09a1f130-7697-42bc-8d84-8a9ea17e5192&#39;</span>
+        ReferenceId = <span class="s">&#39;ChangeTrackingDataCollectionRuleAssociationforArc-Linux&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            dcrResourceId = (<span class="k">Param</span> DataCollectionRuleIdForChangeTracking)
+            effect        = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @changeTrackingDataCollectionRuleAssociationforArcLinux
+
+    $azureMonitorDataCollectionRuleAssociationforArcLinux = @{
+        Id          = <span class="s">&#39;09a1f130-7697-42bc-8d84-8a9ea17e5192&#39;</span>
+        ReferenceId = <span class="s">&#39;AzureMonitorDataCollectionRuleAssociationforArc-Linux&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = [ordered]@{
+            dcrResourceId = (<span class="k">Param</span> DataCollectionRuleIdForAzureMonitor)
+            effect        = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureMonitorDataCollectionRuleAssociationforArcLinux
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;09a1f130-7697-42bc-8d84-8a9ea17e5187&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AzureMonitorforArc-Linux&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;10caed8a-652c-4d1d-84e4-2805b7c07278&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ChangeTrackingforArc-Linux&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> DeployIfNotExistsPoliciesEffect)
+    }
+
+    $azurePolicyAndMachineConfigurationWithUserMi = @{
+        Id          = <span class="s">&#39;3cf2ab00-13f1-4d0c-8971-2ac904541a7e&#39;</span>
+        ReferenceId = <span class="s">&#39;AzurePolicyAndMachineConfigurationWithUserMi&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azurePolicyAndMachineConfigurationWithUserMi
+
+    $azurePolicyAndMachineConfigurationWithoutUserMi = @{
+        Id          = <span class="s">&#39;497dff13-db2a-4c0f-8603-28fa3b331ab6&#39;</span>
+        ReferenceId = <span class="s">&#39;AzurePolicyAndMachineConfigurationWithoutUserMi&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azurePolicyAndMachineConfigurationWithoutUserMi
+
+    $azurePolicyAndMachineConfigurationforVmWindows = @{
+        Id          = <span class="s">&#39;385f5831-96d4-41db-9a3c-cd3af78aaae6&#39;</span>
+        ReferenceId = <span class="s">&#39;AzurePolicyAndMachineConfigurationforVm-Windows&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azurePolicyAndMachineConfigurationforVmWindows
+
+    $azurePolicyAndMachineConfigurationforVmLinux = @{
+        Id          = <span class="s">&#39;331e8ea8-378a-410f-a2e5-ae22f38bb0da&#39;</span>
+        ReferenceId = <span class="s">&#39;AzurePolicyAndMachineConfigurationforVm-Linux&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azurePolicyAndMachineConfigurationforVmLinux
+
+    $guestConfigurationSecurityBaselineWindows = @{
+        Id          = <span class="s">&#39;72650e9f-97bc-4b2a-ab5f-9781a9fcecbc&#39;</span>
+        ReferenceId = <span class="s">&#39;GuestConfigurationSecurityBaseline-Windows&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = <span class="s">&#39;true&#39;</span>
+        }
+    }
+    <span class="k">PolicyDefinition</span> @guestConfigurationSecurityBaselineWindows
+
+    $guestConfigurationSecurityBaselineLinux = @{
+        Id          = <span class="s">&#39;fc9b3da7-8347-4380-8e70-0a0361d8dedd&#39;</span>
+        ReferenceId = <span class="s">&#39;GuestConfigurationSecurityBaseline-Linux&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = <span class="s">&#39;true&#39;</span>
+        }
+    }
+    <span class="k">PolicyDefinition</span> @guestConfigurationSecurityBaselineLinux
+}</code></pre></div>
+</div>
+<h2>Members (26)</h2><ul class="members">
+<li><a href="../../builtin/59efceea-0c96-497e-a4a1-4eb2290dac15/">Configure periodic checking for missing system updates on azure virtual machines</a></li>
+<li><a href="../../builtin/59efceea-0c96-497e-a4a1-4eb2290dac15/">Configure periodic checking for missing system updates on azure virtual machines</a></li>
+<li><a href="../../builtin/bfea026e-043f-4ff4-9d1b-bf301ca7ff46/">Configure periodic checking for missing system updates on azure Arc-enabled servers</a></li>
+<li><a href="../../builtin/bfea026e-043f-4ff4-9d1b-bf301ca7ff46/">Configure periodic checking for missing system updates on azure Arc-enabled servers</a></li>
+<li><a href="../../builtin/b6faa975-0add-4f35-8d1c-70bba45c4424/">Configure Windows Virtual Machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/b6faa975-0add-4f35-8d1c-70bba45c4424/">Configure Windows Virtual Machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/ad1eeff9-20d7-4c82-a04e-903acab0bfc1/">Configure Windows VMs to install AMA for ChangeTracking and Inventory with user-assigned managed identity</a></li>
+<li><a href="../../builtin/f08f556c-12ff-464d-a7de-40cb5b6cccec/">Configure ChangeTracking Extension for Windows virtual machines</a></li>
+<li><a href="../../builtin/bef2d677-e829-492d-9a3d-f5a20fda818f/">Configure Linux Virtual Machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/bef2d677-e829-492d-9a3d-f5a20fda818f/">Configure Linux Virtual Machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/56d0ed2b-60fc-44bf-af81-a78c851b5fe1/">Configure Linux VMs to install AMA for ChangeTracking and Inventory with user-assigned managed identity</a></li>
+<li><a href="../../builtin/ec88097d-843f-4a92-8471-78016d337ba4/">Configure ChangeTracking Extension for Linux virtual machines</a></li>
+<li><a href="../../builtin/ef9fe2ce-a588-4edd-829c-6247069dcfdb/">Configure Windows Arc-enabled machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/ef9fe2ce-a588-4edd-829c-6247069dcfdb/">Configure Windows Arc-enabled machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/a7acfae7-9497-4a3f-a3b5-a16a50abbe2f/">Configure Windows Arc-enabled machines to install AMA for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/4bb303db-d051-4099-95d2-e3e1428a4cd5/">Configure ChangeTracking Extension for Windows Arc machines</a></li>
+<li><a href="../../builtin/09a1f130-7697-42bc-8d84-8a9ea17e5192/">Configure Linux Arc-enabled machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/09a1f130-7697-42bc-8d84-8a9ea17e5192/">Configure Linux Arc-enabled machines to be associated with a Data Collection Rule for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/09a1f130-7697-42bc-8d84-8a9ea17e5187/">Configure Linux Arc-enabled machines to to install AMA for ChangeTracking and Inventory</a></li>
+<li><a href="../../builtin/10caed8a-652c-4d1d-84e4-2805b7c07278/">Configure ChangeTracking Extension for Linux Arc machines</a></li>
+<li><a href="../../builtin/3cf2ab00-13f1-4d0c-8971-2ac904541a7e/">Add system-assigned managed identity to enable Guest Configuration assignments on virtual machines with no identities</a></li>
+<li><a href="../../builtin/497dff13-db2a-4c0f-8603-28fa3b331ab6/">Add system-assigned managed identity to enable Guest Configuration assignments on VMs with a user-assigned identity</a></li>
+<li><a href="../../builtin/385f5831-96d4-41db-9a3c-cd3af78aaae6/">Deploy the Windows Guest Configuration extension to enable Guest Configuration assignments on Windows VMs</a></li>
+<li><a href="../../builtin/331e8ea8-378a-410f-a2e5-ae22f38bb0da/">Deploy the Linux Guest Configuration extension to enable Guest Configuration assignments on Linux VMs</a></li>
+<li><a href="../../builtin/72650e9f-97bc-4b2a-ab5f-9781a9fcecbc/">Windows machines should meet requirements of the Azure compute security baseline</a></li>
+<li><a href="../../builtin/fc9b3da7-8347-4380-8e70-0a0361d8dedd/">Linux machines should meet requirements for the Azure compute security baseline</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/EssentialManagement/EssentialManagement_Onboarding.json">built-in-policies/policySetDefinitions/EssentialManagement/EssentialManagement_Onboarding.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure periodic checking for missing system updates on azure Arc-enabled servers · Bylaw conversion gallery</title>
+<meta name="description" content="Configure auto-assessment (every 24 hours) for OS updates on Azure Arc-enabled servers. You can control the scope of assignment according to machine subscription, resource group, location or tag. Learn more about this for Windows: https://aka.ms/computevm-windowspatchassessmentmode, for Linux: https">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/azure-update-manager/">Azure Update Manager</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure periodic checking for missing system updates on azure Arc-enabled servers</h1>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">Modify</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.3.0</span></p>
+<div class="description"><p>Configure auto-assessment (every 24 hours) for OS updates on Azure Arc-enabled servers. You can control the scope of assignment according to machine subscription, resource group, location or tag. Learn more about this for Windows: https://aka.ms/computevm-windowspatchassessmentmode, for Linux: https://aka.ms/computevm-linuxpatchassessmentmode.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AzUpdateMgmtCenter_HCRP_AutoAssessmentMode_Modify.json &middot; 163 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure periodic checking for missing system updates on azure Arc-enabled servers&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure auto-assessment (every 24 hours) for OS updates on Azure Arc-enabled servers. You can control the scope of assignment according to machine subscription, resource group, location or tag. Learn more about this for Windows: https://aka.ms/computevm-windowspatchassessmentmode, for Linux: https://aka.ms/computevm-linuxpatchassessmentmode.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.3.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Azure Update Manager&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.3.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;assessmentMode&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Assessment mode&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Assessment mode for the machines.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;ImageDefault&quot;</span>,
+          <span class="s">&quot;AutomaticByPlatform&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AutomaticByPlatform&quot;</span>
+      },
+      <span class="y">&quot;osType&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;OS type&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;OS type for the machines.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Windows&quot;</span>,
+          <span class="s">&quot;Linux&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Windows&quot;</span>
+      },
+      <span class="y">&quot;locations&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Machines locations&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of locations from which machines need to be targeted.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;tagValues&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Tags on machines&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of tags that need to matched for getting target machines.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {}
+      },
+      <span class="y">&quot;tagOperator&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Tag operator&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Matching condition for resource tags&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;All&quot;</span>,
+          <span class="s">&quot;Any&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Any&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines&quot;</span>
+          },
+          {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[requestContext().apiVersion]&quot;</span>,
+            <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="s">&quot;2022-03-10&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osName&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;osType&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;locations&#39;))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>,
+                <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;locations&#39;)]&quot;</span>
+              }
+            ]
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;[if(equals(tolower(parameters(&#39;osType&#39;)), &#39;windows&#39;), &#39;Microsoft.HybridCompute/machines/osProfile.windowsConfiguration.patchSettings.assessmentMode&#39;, &#39;Microsoft.HybridCompute/machines/osProfile.linuxConfiguration.patchSettings.assessmentMode&#39;)]&quot;</span>,
+            <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;[parameters(&#39;assessmentMode&#39;)]&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;tagValues&#39;))]&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagOperator&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Any&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[greaterOrEquals(if(empty(field(&#39;tags&#39;)), 0, length(intersection(parameters(&#39;tagValues&#39;), field(&#39;tags&#39;)))), 1)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;tagOperator&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;All&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[equals(if(empty(field(&#39;tags&#39;)), 0, length(intersection(parameters(&#39;tagValues&#39;), field(&#39;tags&#39;)))), length(parameters(&#39;tagValues&#39;)))]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;modify&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/cd570a14-e51a-42ad-bac8-bafd67325302&quot;</span>
+          ],
+          <span class="y">&quot;conflictEffect&quot;</span>: <span class="s">&quot;audit&quot;</span>,
+          <span class="y">&quot;operations&quot;</span>: [
+            {
+              <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[equals(tolower(parameters(&#39;osType&#39;)), &#39;windows&#39;)]&quot;</span>,
+              <span class="y">&quot;operation&quot;</span>: <span class="s">&quot;addOrReplace&quot;</span>,
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osProfile.windowsConfiguration.patchSettings.assessmentMode&quot;</span>,
+              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;assessmentMode&#39;)]&quot;</span>
+            },
+            {
+              <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[equals(tolower(parameters(&#39;osType&#39;)), &#39;linux&#39;)]&quot;</span>,
+              <span class="y">&quot;operation&quot;</span>: <span class="s">&quot;addOrReplace&quot;</span>,
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.HybridCompute/machines/osProfile.linuxConfiguration.patchSettings.assessmentMode&quot;</span>,
+              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;assessmentMode&#39;)]&quot;</span>
+            }
+          ]
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;2.3.0&quot;</span>,
+      <span class="s">&quot;2.2.1&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bfea026e-043f-4ff4-9d1b-bf301ca7ff46&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;bfea026e-043f-4ff4-9d1b-bf301ca7ff46&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>bfea026e-043f-4ff4-9d1b-bf301ca7ff46.bylaw.ps1 &middot; 80 lines</span></div><pre><code># Converted from AzUpdateMgmtCenter_HCRP_AutoAssessmentMode_Modify.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;bfea026e-043f-4ff4-9d1b-bf301ca7ff46&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure periodic checking for missing system updates on azure Arc-enabled servers&#39;</span>
+        Description   = <span class="s">&#39;Configure auto-assessment (every 24 hours) for OS updates on Azure Arc-enabled servers. You can control the scope of assignment according to machine subscription, resource group, location or tag. Learn more about this for Windows: https://aka.ms/computevm-windowspatchassessmentmode, for Linux: https://aka.ms/computevm-linuxpatchassessmentmode.&#39;</span>
+        Version       = <span class="s">&#39;2.3.0&#39;</span>
+        Category      = <span class="s">&#39;Azure Update Manager&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.3.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> AssessmentMode @{
+        AllowedValues = @(<span class="s">&#39;ImageDefault&#39;</span>, <span class="s">&#39;AutomaticByPlatform&#39;</span>)
+        Default       = <span class="s">&#39;AutomaticByPlatform&#39;</span>
+        DisplayName   = <span class="s">&#39;Assessment mode&#39;</span>
+        Description   = <span class="s">&#39;Assessment mode for the machines.&#39;</span>
+    }
+    <span class="k">Parameter</span> OsType @{
+        AllowedValues = @(<span class="s">&#39;Windows&#39;</span>, <span class="s">&#39;Linux&#39;</span>)
+        Default       = <span class="s">&#39;Windows&#39;</span>
+        DisplayName   = <span class="s">&#39;OS type&#39;</span>
+        Description   = <span class="s">&#39;OS type for the machines.&#39;</span>
+    }
+    <span class="k">Parameter</span> Locations @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Machines locations&#39;</span>
+        Description = <span class="s">&#39;The list of locations from which machines need to be targeted.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> TagValues @{
+        Type        = <span class="s">&#39;Object&#39;</span>
+        Default     = [ordered]@{  }
+        DisplayName = <span class="s">&#39;Tags on machines&#39;</span>
+        Description = <span class="s">&#39;The list of tags that need to matched for getting target machines.&#39;</span>
+    }
+    <span class="k">Parameter</span> TagOperator @{
+        AllowedValues = @(<span class="s">&#39;All&#39;</span>, <span class="s">&#39;Any&#39;</span>)
+        Default       = <span class="s">&#39;Any&#39;</span>
+        DisplayName   = <span class="s">&#39;Tag operator&#39;</span>
+        Description   = <span class="s">&#39;Matching condition for resource tags&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[requestContext().apiVersion]&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="s">&#39;2022-03-10&#39;</span>
+            <span class="k">Field</span> osName | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> OsType)
+            <span class="k">AnyOf</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;locations&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> Locations)
+            }
+            <span class="k">Condition</span> <span class="s">&#39;{ &quot;field&quot;: &quot;[if(equals(tolower(parameters(&#39;&#39;osType&#39;&#39;)), &#39;&#39;windows&#39;&#39;), &#39;&#39;Microsoft.HybridCompute/machines/osProfile.windowsConfiguration.patchSettings.assessmentMode&#39;&#39;, &#39;&#39;Microsoft.HybridCompute/machines/osProfile.linuxConfiguration.patchSettings.assessmentMode&#39;&#39;)]&quot;, &quot;notEquals&quot;: &quot;[parameters(&#39;&#39;assessmentMode&#39;&#39;)]&quot; }&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;tagValues&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;tags are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> TagOperator | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Any&#39;</span>
+                <span class="k">Arm</span> <span class="s">&#39;[greaterOrEquals(if(empty(field(&#39;&#39;tags&#39;&#39;)), 0, length(intersection(parameters(&#39;&#39;tagValues&#39;&#39;), field(&#39;&#39;tags&#39;&#39;)))), 1)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;tags are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> TagOperator | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;All&#39;</span>
+                <span class="k">Arm</span> <span class="s">&#39;[equals(if(empty(field(&#39;&#39;tags&#39;&#39;)), 0, length(intersection(parameters(&#39;&#39;tagValues&#39;&#39;), field(&#39;&#39;tags&#39;&#39;)))), length(parameters(&#39;&#39;tagValues&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+            }
+        }
+    }
+
+    <span class="k">Modify</span> <span class="p">-Role</span> <span class="s">&#39;Azure Connected Machine Resource Administrator&#39;</span> <span class="p">-ConflictEffect</span> Audit {
+        <span class="k">Field</span> osProfile.windowsConfiguration.patchSettings.assessmentMode | <span class="k">AddOrReplace</span> (<span class="k">Param</span> AssessmentMode) <span class="p">-Condition</span> (<span class="k">Arm</span> <span class="s">&#39;[equals(tolower(parameters(&#39;&#39;osType&#39;&#39;)), &#39;&#39;windows&#39;&#39;)]&#39;</span>)
+        <span class="k">Field</span> osProfile.linuxConfiguration.patchSettings.assessmentMode | <span class="k">AddOrReplace</span> (<span class="k">Param</span> AssessmentMode) <span class="p">-Condition</span> (<span class="k">Arm</span> <span class="s">&#39;[equals(tolower(parameters(&#39;&#39;osType&#39;&#39;)), &#39;&#39;linux&#39;&#39;)]&#39;</span>)
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Azure%20Update%20Manager/AzUpdateMgmtCenter_HCRP_AutoAssessmentMode_Modify.json">built-in-policies/policyDefinitions/Azure Update Manager/AzUpdateMgmtCenter_HCRP_AutoAssessmentMode_Modify.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

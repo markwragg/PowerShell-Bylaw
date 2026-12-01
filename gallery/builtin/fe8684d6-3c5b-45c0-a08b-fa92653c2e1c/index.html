@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Stream Analytics job should connect to trusted inputs and outputs · Bylaw conversion gallery</title>
+<meta name="description" content="Ensure that Stream Analytics jobs do not have arbitrary Input, Output, or Function binding connections that are not defined in the allow-list. This checks that Stream Analytics jobs don&#39;t exfiltrate data by connecting to arbitrary sinks outside your organization.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/stream-analytics/">Stream Analytics</a> &rsaquo; Azure built-in policies</p>
+<h1>Stream Analytics job should connect to trusted inputs and outputs</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.2.0</span></p>
+<div class="description"><p>Ensure that Stream Analytics jobs do not have arbitrary Input, Output, or Function binding connections that are not defined in the allow-list. This checks that Stream Analytics jobs don&#39;t exfiltrate data by connecting to arbitrary sinks outside your organization.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>DataExfiltration_Audit.json &middot; 469 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Stream Analytics job should connect to trusted inputs and outputs&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Ensure that Stream Analytics jobs do not have arbitrary Input, Output, or Function binding connections that are not defined in the allow-list. This checks that Stream Analytics jobs don&#39;t exfiltrate data by connecting to arbitrary sinks outside your organization.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Stream Analytics&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.2.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The desired effect of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;allowedEventHubNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed Event Hub namespaces&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedSQLServers&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed SQL servers&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedStorageAccounts&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed storage accounts&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedCosmosAccounts&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed Cosmos DB accounts&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedAzureFunctionAccounts&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed Function Apps&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedIoTHubNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed IoT Hubs&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedMLWebServiceEndpoints&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed ML Web Service endpoints&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedServiceBusNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed Service Bus namespaces&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Used for Service Bus Queue and Service Bus Topic outputs.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedDataLakeAccounts&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed Data Lake Store accounts&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;allowedMLServicesEndpoints&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Azure Machine Learning service endpoints&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Azure Machine Learning service (Microsoft.MachineLearningServices) scoring endpoints permitted as function bindings. An empty list denies all Azure ML service function bindings.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;in&quot;</span>: [
+              <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs&quot;</span>,
+              <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs&quot;</span>,
+              <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/functions&quot;</span>,
+              <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs&quot;</span>
+            ]
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.EventHub/EventHub&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedEventHubNamespaces&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Sql/Server/Database&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-Sql-Server-Database.server&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedSQLServers&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/Table&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-Storage-Table.accountName&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedStorageAccounts&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/DocumentDB&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-Storage-DocumentDB.accountId&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedCosmosAccounts&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.AzureFunction&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-AzureFunction.functionAppName&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedAzureFunctionAccounts&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/Blob&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;count&quot;</span>: {
+                              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-Storage-Blob.storageAccounts[*]&quot;</span>,
+                              <span class="y">&quot;where&quot;</span>: {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-Storage-Blob.storageAccounts[*].accountName&quot;</span>,
+                                <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedStorageAccounts&#39;)]&quot;</span>
+                              }
+                            },
+                            <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ServiceBus/EventHub&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedEventHubNamespaces&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ServiceBus/Queue&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-ServiceBus-Queue.serviceBusNamespace&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedServiceBusNamespaces&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ServiceBus/Topic&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-ServiceBus-Topic.serviceBusNamespace&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedServiceBusNamespaces&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.DataLake/Accounts&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-DataLake-Accounts.accountName&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedDataLakeAccounts&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&quot;</span>,
+                        <span class="y">&quot;notIn&quot;</span>: [
+                          <span class="s">&quot;Microsoft.EventHub/EventHub&quot;</span>,
+                          <span class="s">&quot;Microsoft.Sql/Server/Database&quot;</span>,
+                          <span class="s">&quot;Microsoft.Storage/Table&quot;</span>,
+                          <span class="s">&quot;Microsoft.Storage/DocumentDB&quot;</span>,
+                          <span class="s">&quot;Microsoft.AzureFunction&quot;</span>,
+                          <span class="s">&quot;Microsoft.Storage/Blob&quot;</span>,
+                          <span class="s">&quot;Microsoft.ServiceBus/EventHub&quot;</span>,
+                          <span class="s">&quot;Microsoft.ServiceBus/Queue&quot;</span>,
+                          <span class="s">&quot;Microsoft.ServiceBus/Topic&quot;</span>,
+                          <span class="s">&quot;Microsoft.DataLake/Accounts&quot;</span>
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.EventHub/EventHub&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedEventHubNamespaces&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Devices/IotHubs&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-Devices-IotHubs.iotHubNamespace&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedIoTHubNamespaces&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Reference.datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Sql/Server/Database&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Reference.datasource.Microsoft-Sql-Server-Database.server&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedSQLServers&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/Blob&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;count&quot;</span>: {
+                              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-Storage-Blob.storageAccounts[*]&quot;</span>,
+                              <span class="y">&quot;where&quot;</span>: {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-Storage-Blob.storageAccounts[*].accountName&quot;</span>,
+                                <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedStorageAccounts&#39;)]&quot;</span>
+                              }
+                            },
+                            <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Reference.datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Storage/Blob&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;count&quot;</span>: {
+                              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Reference.datasource.Microsoft-Storage-Blob.storageAccounts[*]&quot;</span>,
+                              <span class="y">&quot;where&quot;</span>: {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Reference.datasource.Microsoft-Storage-Blob.storageAccounts[*].accountName&quot;</span>,
+                                <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedStorageAccounts&#39;)]&quot;</span>
+                              }
+                            },
+                            <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ServiceBus/EventHub&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedEventHubNamespaces&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.EventGrid/EventSubscriptions&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-EventGrid-EventSubscriptions.subscriber.serviceBusNamespace&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedEventHubNamespaces&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&quot;</span>,
+                        <span class="y">&quot;notIn&quot;</span>: [
+                          <span class="s">&quot;Microsoft.EventHub/EventHub&quot;</span>,
+                          <span class="s">&quot;Microsoft.Devices/IotHubs&quot;</span>,
+                          <span class="s">&quot;Microsoft.Sql/Server/Database&quot;</span>,
+                          <span class="s">&quot;Microsoft.Storage/Blob&quot;</span>,
+                          <span class="s">&quot;Microsoft.ServiceBus/EventHub&quot;</span>,
+                          <span class="s">&quot;Microsoft.EventGrid/EventSubscriptions&quot;</span>
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/functions&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/functions/binding.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.MachineLearning/WebService&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/functions/binding.Microsoft-MachineLearning-WebService.endpoint&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedMLWebServiceEndpoints&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/functions/binding.type&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.MachineLearningServices&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/functions/binding.Microsoft-MachineLearningServices.endpoint&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedMLServicesEndpoints&#39;)]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/functions/binding.type&quot;</span>,
+                        <span class="y">&quot;notIn&quot;</span>: [
+                          <span class="s">&quot;Microsoft.MachineLearning/WebService&quot;</span>,
+                          <span class="s">&quot;Microsoft.MachineLearningServices&quot;</span>,
+                          <span class="s">&quot;Microsoft.StreamAnalytics/JavascriptUdf&quot;</span>,
+                          <span class="s">&quot;Microsoft.StreamAnalytics/CLRUdf&quot;</span>
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/jobStorageAccount&quot;</span>,
+                            <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.StreamAnalytics/streamingjobs/jobStorageAccount.accountName&quot;</span>,
+                            <span class="y">&quot;notIn&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedStorageAccounts&#39;)]&quot;</span>
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.2.0&quot;</span>,
+      <span class="s">&quot;1.1.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fe8684d6-3c5b-45c0-a08b-fa92653c2e1c&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;fe8684d6-3c5b-45c0-a08b-fa92653c2e1c&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>fe8684d6-3c5b-45c0-a08b-fa92653c2e1c.bylaw.ps1 &middot; 201 lines</span></div><pre><code># Converted from DataExfiltration_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;fe8684d6-3c5b-45c0-a08b-fa92653c2e1c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Stream Analytics job should connect to trusted inputs and outputs&#39;</span>
+        Description   = <span class="s">&#39;Ensure that Stream Analytics jobs do not have arbitrary Input, Output, or Function binding connections that are not defined in the allow-list. This checks that Stream Analytics jobs don&#39;&#39;t exfiltrate data by connecting to arbitrary sinks outside your organization.&#39;</span>
+        Version       = <span class="s">&#39;1.2.0&#39;</span>
+        Category      = <span class="s">&#39;Stream Analytics&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.2.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;The desired effect of the policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedEventHubNamespaces @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;List of allowed Event Hub namespaces&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedSQLServers @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;List of allowed SQL servers&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedStorageAccounts @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;List of allowed storage accounts&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedCosmosAccounts @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;List of allowed Cosmos DB accounts&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedAzureFunctionAccounts @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;List of allowed Function Apps&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedIoTHubNamespaces @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;List of allowed IoT Hubs&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedMLWebServiceEndpoints @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;List of allowed ML Web Service endpoints&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedServiceBusNamespaces @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;List of allowed Service Bus namespaces&#39;</span>
+        Description = <span class="s">&#39;Used for Service Bus Queue and Service Bus Topic outputs.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedDataLakeAccounts @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;List of allowed Data Lake Store accounts&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedMLServicesEndpoints @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed Azure Machine Learning service endpoints&#39;</span>
+        Description = <span class="s">&#39;List of Azure Machine Learning service (Microsoft.MachineLearningServices) scoring endpoints permitted as function bindings. An empty list denies all Azure ML service function bindings.&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs&#39;</span>, <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs&#39;</span>, <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/functions&#39;</span>, <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs&#39;</span>)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;type, datasource.type, datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace and 9 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.EventHub/EventHub&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedEventHubNamespaces)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Sql/Server/Database&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-Sql-Server-Database.server&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedSQLServers)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Storage/Table&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-Storage-Table.accountName&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedStorageAccounts)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Storage/DocumentDB&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-Storage-DocumentDB.accountId&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedCosmosAccounts)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.AzureFunction&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-AzureFunction.functionAppName&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedAzureFunctionAccounts)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Storage/Blob&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Each</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-Storage-Blob.storageAccounts[*]&#39;</span> {
+                            <span class="k">Field</span> accountName | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedStorageAccounts) <span class="p">-Strict</span>
+                        }
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ServiceBus/EventHub&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedEventHubNamespaces)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ServiceBus/Queue&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-ServiceBus-Queue.serviceBusNamespace&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedServiceBusNamespaces)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ServiceBus/Topic&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-ServiceBus-Topic.serviceBusNamespace&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedServiceBusNamespaces)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DataLake/Accounts&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.Microsoft-DataLake-Accounts.accountName&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedDataLakeAccounts)
+                    }
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/outputs/datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.EventHub/EventHub&#39;</span>, <span class="s">&#39;Microsoft.Sql/Server/Database&#39;</span>, <span class="s">&#39;Microsoft.Storage/Table&#39;</span>, <span class="s">&#39;Microsoft.Storage/DocumentDB&#39;</span>, <span class="s">&#39;Microsoft.AzureFunction&#39;</span>, <span class="s">&#39;Microsoft.Storage/Blob&#39;</span>, <span class="s">&#39;Microsoft.ServiceBus/EventHub&#39;</span>, <span class="s">&#39;Microsoft.ServiceBus/Queue&#39;</span>, <span class="s">&#39;Microsoft.ServiceBus/Topic&#39;</span>, <span class="s">&#39;Microsoft.DataLake/Accounts&#39;</span>)
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;type, Stream.datasource.type, Stream.datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace and 7 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.EventHub/EventHub&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedEventHubNamespaces)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Devices/IotHubs&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-Devices-IotHubs.iotHubNamespace&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedIoTHubNamespaces)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Reference.datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Sql/Server/Database&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Reference.datasource.Microsoft-Sql-Server-Database.server&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedSQLServers)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Storage/Blob&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Each</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-Storage-Blob.storageAccounts[*]&#39;</span> {
+                            <span class="k">Field</span> accountName | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedStorageAccounts) <span class="p">-Strict</span>
+                        }
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Reference.datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Storage/Blob&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Each</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Reference.datasource.Microsoft-Storage-Blob.storageAccounts[*]&#39;</span> {
+                            <span class="k">Field</span> accountName | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedStorageAccounts) <span class="p">-Strict</span>
+                        }
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ServiceBus/EventHub&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-ServiceBus-EventHub.serviceBusNamespace&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedEventHubNamespaces)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.EventGrid/EventSubscriptions&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.Microsoft-EventGrid-EventSubscriptions.subscriber.serviceBusNamespace&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedEventHubNamespaces)
+                    }
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/inputs/Stream.datasource.type&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.EventHub/EventHub&#39;</span>, <span class="s">&#39;Microsoft.Devices/IotHubs&#39;</span>, <span class="s">&#39;Microsoft.Sql/Server/Database&#39;</span>, <span class="s">&#39;Microsoft.Storage/Blob&#39;</span>, <span class="s">&#39;Microsoft.ServiceBus/EventHub&#39;</span>, <span class="s">&#39;Microsoft.EventGrid/EventSubscriptions&#39;</span>)
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;type, binding.type, binding.Microsoft-MachineLearning-WebService.endpoint and 1 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/functions&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/functions/binding.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.MachineLearning/WebService&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/functions/binding.Microsoft-MachineLearning-WebService.endpoint&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedMLWebServiceEndpoints)
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/functions/binding.type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.MachineLearningServices&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/functions/binding.Microsoft-MachineLearningServices.endpoint&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedMLServicesEndpoints)
+                    }
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/functions/binding.type&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.MachineLearning/WebService&#39;</span>, <span class="s">&#39;Microsoft.MachineLearningServices&#39;</span>, <span class="s">&#39;Microsoft.StreamAnalytics/JavascriptUdf&#39;</span>, <span class="s">&#39;Microsoft.StreamAnalytics/CLRUdf&#39;</span>)
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;type, jobStorageAccount and jobStorageAccount.accountName are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/jobStorageAccount&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.StreamAnalytics/streamingjobs/jobStorageAccount.accountName&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedStorageAccounts)
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Stream%20Analytics/DataExfiltration_Audit.json">built-in-policies/policyDefinitions/Stream Analytics/DataExfiltration_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

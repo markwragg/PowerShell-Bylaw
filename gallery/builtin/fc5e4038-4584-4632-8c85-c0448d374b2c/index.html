@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: All Internet traffic should be routed via your deployed Azure Firewall · Bylaw conversion gallery</title>
+<meta name="description" content="Azure Security Center has identified that some of your subnets aren&#39;t protected with a next generation firewall. Protect your subnets from potential threats by restricting access to them with Azure Firewall or a supported next generation firewall">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: All Internet traffic should be routed via your deployed Azure Firewall</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 3.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Azure Security Center has identified that some of your subnets aren&#39;t protected with a next generation firewall. Protect your subnets from potential threats by restricting access to them with Azure Firewall or a supported next generation firewall</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_All_Internet_traffic_should_be_routed_via_Azure_Firewall.json &middot; 97 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: All Internet traffic should be routed via your deployed Azure Firewall&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Azure Security Center has identified that some of your subnets aren&#39;t protected with a next generation firewall. Protect your subnets from potential threats by restricting access to them with Azure Firewall or a supported next generation firewall&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Network&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;3.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable All Internet traffic should be routed via your deployed Azure Firewall&quot;</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks&quot;</span>
+          },
+          {
+            <span class="y">&quot;count&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets[*]&quot;</span>,
+              <span class="y">&quot;where&quot;</span>: {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;count&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets[*].ipConfigurations[*]&quot;</span>,
+                      <span class="y">&quot;where&quot;</span>: {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(field(&#39;Microsoft.Network/virtualNetworks/subnets[*].ipConfigurations[*].id&#39;))]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                      }
+                    },
+                    <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="l">2</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets[*].routeTable&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="l">false</span>
+                  },
+                  {
+                    <span class="y">&quot;not&quot;</span>: {
+                      <span class="y">&quot;anyOf&quot;</span>: [
+                        {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets[*].name&quot;</span>,
+                          <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AzureBastionSubnet&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets[*].name&quot;</span>,
+                          <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;GatewaySubnet&quot;</span>
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/azureFirewalls&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;count&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/azureFirewalls/ipConfigurations[*]&quot;</span>,
+              <span class="y">&quot;where&quot;</span>: {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/azureFirewalls/ipConfigurations[*].subnet.id&quot;</span>,
+                <span class="y">&quot;like&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/*/providers/Microsoft.Network/virtualNetworks/&#39;, first(split(field(&#39;fullName&#39;), &#39;/&#39;)), &#39;/subnets/AzureFirewallSubnet&#39;)]&quot;</span>
+              }
+            },
+            <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;3.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fc5e4038-4584-4632-8c85-c0448d374b2c&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;fc5e4038-4584-4632-8c85-c0448d374b2c&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>fc5e4038-4584-4632-8c85-c0448d374b2c.bylaw.ps1 &middot; 47 lines</span></div><pre><code># Converted from ASC_All_Internet_traffic_should_be_routed_via_Azure_Firewall.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;fc5e4038-4584-4632-8c85-c0448d374b2c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: All Internet traffic should be routed via your deployed Azure Firewall&#39;</span>
+        Description   = <span class="s">&#39;Azure Security Center has identified that some of your subnets aren&#39;&#39;t protected with a next generation firewall. Protect your subnets from potential threats by restricting access to them with Azure Firewall or a supported next generation firewall&#39;</span>
+        Version       = <span class="s">&#39;3.0.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Network&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;3.0.0-preview&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable All Internet traffic should be routed via your deployed Azure Firewall&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;subnets, ipConfigurations, routeTable and 2 more are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;subnets[*]&#39;</span> {
+                <span class="k">AnyOf</span> {
+                    <span class="k">Count</span> <span class="s">&#39;ipConfigurations[*]&#39;</span> <span class="p">-Where</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[empty(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].ipConfigurations[*].id&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $false
+                    } | <span class="k">Must</span> <span class="p">-BeLessThan</span> <span class="l">2</span>
+                    <span class="k">Field</span> routeTable | <span class="k">Must</span> <span class="p">-Exist</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AzureBastionSubnet&#39;</span> <span class="p">-Strict</span>
+                        <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;GatewaySubnet&#39;</span> <span class="p">-Strict</span>
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.Network/azureFirewalls&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;ipConfigurations, subnet.id and fullName are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;ipConfigurations[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> subnet.id | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;/subscriptions/&#39;&#39;, subscription().subscriptionId, &#39;&#39;/resourceGroups/*/providers/Microsoft.Network/virtualNetworks/&#39;&#39;, first(split(field(&#39;&#39;fullName&#39;&#39;), &#39;&#39;/&#39;&#39;)), &#39;&#39;/subnets/AzureFirewallSubnet&#39;&#39;)]&#39;</span>)
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
+        }
+    }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Network/ASC_All_Internet_traffic_should_be_routed_via_Azure_Firewall.json">built-in-policies/policyDefinitions/Network/ASC_All_Internet_traffic_should_be_routed_via_Azure_Firewall.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

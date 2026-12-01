@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Deploy Linux Diagnostic Agent to Collect Security Related Events · Bylaw conversion gallery</title>
+<meta name="description" content="This Policy will Deploy the Linux Diagnostic Agent and collect the following Logs: Syslog, Auth, AuthPriv; All logs are configured to collect informational detail. Additionaly, to account for VMs provisioned from custom images where the image SKU is blank this Policy is keyed to look for the storage">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure Community Policy</p>
+<h1>Deploy Linux Diagnostic Agent to Collect Security Related Events</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This Policy will Deploy the Linux Diagnostic Agent and collect the following Logs: Syslog, Auth, AuthPriv; All logs are configured to collect informational detail. Additionaly, to account for VMs provisioned from custom images where the image SKU is blank this Policy is keyed to look for the storageProfile.osDisk.osType property of a VM. This property does not exist at provisioning time, but is populated by the VM agent after provisioining, and so will not trigger an automatic remediation task to be created</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 178 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;84601dde-6803-4174-96fe-7eb6c0e1216c&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Deploy Linux Diagnostic Agent to Collect Security Related Events&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This Policy will Deploy the Linux Diagnostic Agent and collect the following Logs: Syslog, Auth, AuthPriv; All logs are configured to collect informational detail. Additionaly, to account for VMs provisioned from custom images where the image SKU is blank this Policy is keyed to look for the storageProfile.osDisk.osType property of a VM. This property does not exist at provisioning time, but is populated by the VM agent after provisioining, and so will not trigger an automatic remediation task to be created&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;storageAccountId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Storage Account&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is the Storage Account that all log data will be sent to.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Linux&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;LinuxDiagnostic&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/publisher&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Azure.Diagnostics&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions/provisioningState&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Succeeded&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;vmName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;storageAccountId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;vmExtensionName&quot;</span>: <span class="s">&quot;Microsoft.Insights.VMDiagnosticsSettings&quot;</span>,
+                  <span class="y">&quot;vmExtensionPublisher&quot;</span>: <span class="s">&quot;Microsoft.Azure.Diagnostics&quot;</span>,
+                  <span class="y">&quot;vmExtensionType&quot;</span>: <span class="s">&quot;LinuxDiagnostic&quot;</span>,
+                  <span class="y">&quot;vmExtensionTypeHandlerVersion&quot;</span>: <span class="s">&quot;4.0&quot;</span>,
+                  <span class="y">&quot;existingdiagnosticsStorageAccountName&quot;</span>: <span class="s">&quot;[last(split(parameters(&#39;storageAccountId&#39;), &#39;/&#39;))]&quot;</span>,
+                  <span class="y">&quot;wadmetricsresourceid&quot;</span>: <span class="s">&quot;[concat(&#39;/subscriptions/&#39;, subscription().subscriptionId, &#39;/resourceGroups/&#39;, resourceGroup().name , &#39;/providers/&#39;, &#39;Microsoft.Compute/virtualMachines/&#39;)]&quot;</span>,
+                  <span class="y">&quot;accountSasProperties&quot;</span>: {
+                    <span class="y">&quot;signedServices&quot;</span>: <span class="s">&quot;q&quot;</span>,
+                    <span class="y">&quot;signedPermission&quot;</span>: <span class="s">&quot;rwc&quot;</span>,
+                    <span class="y">&quot;signedExpiry&quot;</span>: <span class="s">&quot;2050-01-01T00:00:01Z&quot;</span>,
+                    <span class="y">&quot;signedResourceTypes&quot;</span>: <span class="s">&quot;o&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;vmName&#39;), &#39;/&#39;, variables(&#39;vmExtensionName&#39;))]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;publisher&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionPublisher&#39;)]&quot;</span>,
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionType&#39;)]&quot;</span>,
+                      <span class="y">&quot;autoUpgradeMinorVersion&quot;</span>: <span class="l">true</span>,
+                      <span class="y">&quot;typeHandlerVersion&quot;</span>: <span class="s">&quot;[variables(&#39;vmExtensionTypeHandlerVersion&#39;)]&quot;</span>,
+                      <span class="y">&quot;protectedSettings&quot;</span>: {
+                        <span class="y">&quot;storageAccountName&quot;</span>: <span class="s">&quot;[variables(&#39;existingdiagnosticsStorageAccountName&#39;)]&quot;</span>,
+                        <span class="y">&quot;storageAccountSasToken&quot;</span>: <span class="s">&quot;[listAccountSas(parameters(&#39;storageAccountId&#39;), &#39;2018-07-01&#39;, variables(&#39;accountSasProperties&#39;)).accountSasToken]&quot;</span>
+                      },
+                      <span class="y">&quot;settings&quot;</span>: {
+                        <span class="y">&quot;StorageAccount&quot;</span>: <span class="s">&quot;[variables(&#39;existingdiagnosticsStorageAccountName&#39;)]&quot;</span>,
+                        <span class="y">&quot;ladCfg&quot;</span>: {
+                          <span class="y">&quot;diagnosticMonitorConfiguration&quot;</span>: {
+                            <span class="y">&quot;eventVolume&quot;</span>: <span class="s">&quot;Medium&quot;</span>,
+                            <span class="y">&quot;metrics&quot;</span>: {
+                              <span class="y">&quot;metricAggregation&quot;</span>: [
+                                {
+                                  <span class="y">&quot;scheduledTransferPeriod&quot;</span>: <span class="s">&quot;PT1M&quot;</span>
+                                },
+                                {
+                                  <span class="y">&quot;scheduledTransferPeriod&quot;</span>: <span class="s">&quot;PT1H&quot;</span>
+                                }
+                              ],
+                              <span class="y">&quot;resourceId&quot;</span>: <span class="s">&quot;[variables(&#39;wadmetricsresourceid&#39;)]&quot;</span>
+                            },
+                            <span class="y">&quot;performanceCounters&quot;</span>: {
+                              <span class="y">&quot;performanceCounterConfiguration&quot;</span>: []
+                            },
+                            <span class="y">&quot;syslogEvents&quot;</span>: {
+                              <span class="y">&quot;syslogEventConfiguration&quot;</span>: {
+                                <span class="y">&quot;LOG_AUTH&quot;</span>: <span class="s">&quot;LOG_INFO&quot;</span>,
+                                <span class="y">&quot;LOG_AUTHPRIV&quot;</span>: <span class="s">&quot;LOG_INFO&quot;</span>,
+                                <span class="y">&quot;LOG_SYSLOG&quot;</span>: <span class="s">&quot;LOG_INFO&quot;</span>,
+                                <span class="y">&quot;LOG_CRON&quot;</span>: <span class="s">&quot;LOG_INFO&quot;</span>,
+                                <span class="y">&quot;LOG_MAIL&quot;</span>: <span class="s">&quot;LOG_INFO&quot;</span>
+                              }
+                            }
+                          },
+                          <span class="y">&quot;sampleRateInSeconds&quot;</span>: <span class="l">15</span>
+                        }
+                      }
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {
+                  <span class="y">&quot;policy&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[concat(&#39;Enabled Linux diagnostic extension for VM&#39;, &#39;: &#39;, parameters(&#39;vmName&#39;))]&quot;</span>
+                  }
+                }
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;vmName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;storageAccountId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;storageAccountId&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>84601dde-6803-4174-96fe-7eb6c0e1216c.bylaw.ps1 &middot; 44 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;84601dde-6803-4174-96fe-7eb6c0e1216c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy Linux Diagnostic Agent to Collect Security Related Events&#39;</span>
+        Description = <span class="s">&#39;This Policy will Deploy the Linux Diagnostic Agent and collect the following Logs: Syslog, Auth, AuthPriv; All logs are configured to collect informational detail. Additionaly, to account for VMs provisioned from custom images where the image SKU is blank this Policy is keyed to look for the storageProfile.osDisk.osType property of a VM. This property does not exist at provisioning time, but is populated by the VM agent after provisioining, and so will not trigger an automatic remediation task to be created&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Monitoring&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> StorageAccountId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Storage Account&#39;</span>
+        Description = <span class="s">&#39;This is the Storage Account that all log data will be sent to.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;storageProfile.osDisk.osType is not Linux&#39;</span> {
+            <span class="k">Field</span> storageProfile.osDisk.osType | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Linux&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Log Analytics Contributor&#39;</span>, <span class="s">&#39;Storage Account Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;type is LinuxDiagnostic, publisher is Microsoft.Azure.Diagnostics and provisioningState is Succeeded&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions/type&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;LinuxDiagnostic&#39;</span>
+            <span class="k">Field</span> publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Azure.Diagnostics&#39;</span>
+            <span class="k">Field</span> provisioningState | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Succeeded&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/84601dde-6803-4174-96fe-7eb6c0e1216c.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName           = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location         = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                storageAccountId = (<span class="k">Param</span> StorageAccountId)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/84601dde-6803-4174-96fe-7eb6c0e1216c.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Monitoring/deploy-linux-diagnostic-agent-to-collect-security-related-events/azurepolicy.json">policyDefinitions/Monitoring/deploy-linux-diagnostic-agent-to-collect-security-related-events/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

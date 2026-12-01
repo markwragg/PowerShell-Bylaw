@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Diagnostic Settings for all Web App Service Plan SKUs · Bylaw conversion gallery</title>
+<meta name="description" content="Custom Policy Definition that references the App Service Plan of an App Service and deploys the appropriate diagnostic settings">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/app-service/">App Service</a> &rsaquo; Azure Community Policy</p>
+<h1>Configure Diagnostic Settings for all Web App Service Plan SKUs</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Custom Policy Definition that references the App Service Plan of an App Service and deploys the appropriate diagnostic settings</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 283 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;b910b71b-efca-439e-a9a5-96c067b19c64&quot;</span>,
+  <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Diagnostic Settings for all Web App Service Plan SKUs&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Custom Policy Definition that references the App Service Plan of an App Service and deploys the appropriate diagnostic settings&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;App Service&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;logsEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Logs Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If True Logs will be enabled&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;metricsEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Metrics Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If True Metrics will be enabled&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;True&quot;</span>,
+          <span class="s">&quot;False&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;True&quot;</span>
+      },
+      <span class="y">&quot;profileName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Profile Name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This is the name of your diagnostics settings resource&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;EnabledByPolicy&quot;</span>
+      },
+      <span class="y">&quot;logAnalytics&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select Log Analytics workspace from the dropdown list. If this workspace is outside of the scope of the assignment you must manually grant &#39;Log Analytics Contributor&#39; permissions (or similar) to the policy assignment&#39;s principal ID.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Web/sites&quot;</span>,
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;kind&quot;</span>,
+            <span class="y">&quot;notContains&quot;</span>: <span class="s">&quot;functionapp&quot;</span>
+          },
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;kind&quot;</span>,
+            <span class="y">&quot;notContains&quot;</span>: <span class="s">&quot;linux&quot;</span>
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;count&quot;</span>: {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*]&quot;</span>,
+                    <span class="y">&quot;where&quot;</span>: {
+                      <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>,
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/logs[*].enabled&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+                }
+              },
+              {
+                <span class="y">&quot;not&quot;</span>: {
+                  <span class="y">&quot;count&quot;</span>: {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/metrics[*]&quot;</span>,
+                    <span class="y">&quot;where&quot;</span>: {
+                      <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>,
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/diagnosticSettings/metrics[*].enabled&quot;</span>
+                    }
+                  },
+                  <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+                }
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[toLower(replace(field(&#39;location&#39;), &#39; &#39;,&#39;&#39;))]&quot;</span>
+                },
+                <span class="y">&quot;logsEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;metricsEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;profileName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;serverFarm&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;Microsoft.Web/sites/serverFarmId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logAnalytics&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logsEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;metricsEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;profileName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;serverFarm&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logAnalytics&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2018-02-01&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;nestedDeployment&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;location&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;logsEnabled&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;metricsEnabled&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;profileName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;resourceName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;sku&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[reference(parameters(&#39;serverFarm&#39;), &#39;2022-03-01&#39;,&#39;Full&#39;).sku.tier]&quot;</span>
+                        },
+                        <span class="y">&quot;logAnalytics&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;location&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;logsEnabled&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;metricsEnabled&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;profileName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;resourceName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;sku&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;logAnalytics&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;variables&quot;</span>: {
+                          <span class="y">&quot;logNamesOrderSpecific&quot;</span>: [
+                            <span class="s">&quot;AppServiceHTTPLogs&quot;</span>,
+                            <span class="s">&quot;AppServiceConsoleLogs&quot;</span>,
+                            <span class="s">&quot;AppServiceAppLogs&quot;</span>,
+                            <span class="s">&quot;AppServiceAuditLogs&quot;</span>,
+                            <span class="s">&quot;AppServiceIPSecAuditLogs&quot;</span>,
+                            <span class="s">&quot;AppServicePlatformLogs&quot;</span>,
+                            <span class="s">&quot;AppServiceFileAuditLogs&quot;</span>,
+                            <span class="s">&quot;AppServiceAntivirusScanAuditLogs&quot;</span>
+                          ]
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-05-01-preview&quot;</span>,
+                            <span class="y">&quot;dependsOn&quot;</span>: [],
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;resourceName&#39;), &#39;/&#39;, &#39;Microsoft.Insights/&#39;, parameters(&#39;profileName&#39;))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;workspaceId&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>,
+                              <span class="y">&quot;copy&quot;</span>: [
+                                {
+                                  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;logs&quot;</span>,
+                                  <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;sku&#39;), &#39;Premium&#39;),8,6)]&quot;</span>,
+                                  <span class="y">&quot;input&quot;</span>: {
+                                    <span class="y">&quot;category&quot;</span>: <span class="s">&quot;[variables(&#39;logNamesOrderSpecific&#39;)[copyIndex(&#39;logs&#39;)]]&quot;</span>,
+                                    <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;logsEnabled&#39;)]&quot;</span>
+                                  }
+                                }
+                              ],
+                              <span class="y">&quot;metrics&quot;</span>: [
+                                {
+                                  <span class="y">&quot;category&quot;</span>: <span class="s">&quot;AllMetrics&quot;</span>,
+                                  <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;metricsEnabled&#39;)]&quot;</span>
+                                }
+                              ]
+                            },
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/providers/diagnosticSettings&quot;</span>
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>b910b71b-efca-439e-a9a5-96c067b19c64.bylaw.ps1 &middot; 72 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;b910b71b-efca-439e-a9a5-96c067b19c64&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Configure Diagnostic Settings for all Web App Service Plan SKUs&#39;</span>
+        Description = <span class="s">&#39;Custom Policy Definition that references the App Service Plan of an App Service and deploys the appropriate diagnostic settings&#39;</span>
+        Category    = <span class="s">&#39;App Service&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> LogsEnabled @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;Logs Enabled&#39;</span>
+        Description   = <span class="s">&#39;If True Logs will be enabled&#39;</span>
+    }
+    <span class="k">Parameter</span> MetricsEnabled @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;Metrics Enabled&#39;</span>
+        Description   = <span class="s">&#39;If True Metrics will be enabled&#39;</span>
+    }
+    <span class="k">Parameter</span> ProfileName @{
+        Default     = <span class="s">&#39;EnabledByPolicy&#39;</span>
+        DisplayName = <span class="s">&#39;Profile Name&#39;</span>
+        Description = <span class="s">&#39;This is the name of your diagnostics settings resource&#39;</span>
+    }
+    <span class="k">Parameter</span> LogAnalytics @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace&#39;</span>
+        Description = <span class="s">&#39;Select Log Analytics workspace from the dropdown list. If this workspace is outside of the scope of the assignment you must manually grant &#39;&#39;Log Analytics Contributor&#39;&#39; permissions (or similar) to the policy assignment&#39;&#39;s principal ID.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span>; assignPermissions = $true }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Web/sites&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;functionapp&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;kind contains linux&#39;</span> {
+            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;linux&#39;</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> ProfileName) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;logs, enabled and metrics are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;logs[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> LogsEnabled)
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+            <span class="k">Count</span> <span class="s">&#39;metrics[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> MetricsEnabled)
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/b910b71b-efca-439e-a9a5-96c067b19c64.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                location       = (<span class="k">Arm</span> <span class="s">&#39;[toLower(replace(field(&#39;&#39;location&#39;&#39;), &#39;&#39; &#39;&#39;,&#39;&#39;&#39;&#39;))]&#39;</span>)
+                logsEnabled    = (<span class="k">Param</span> LogsEnabled)
+                metricsEnabled = (<span class="k">Param</span> MetricsEnabled)
+                profileName    = (<span class="k">Param</span> ProfileName)
+                resourceName   = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                serverFarm     = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;Microsoft.Web/sites/serverFarmId&#39;&#39;)]&#39;</span>)
+                logAnalytics   = (<span class="k">Param</span> LogAnalytics)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/b910b71b-efca-439e-a9a5-96c067b19c64.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/App%20Service/configure-diagnostic-settings-for-all-web-app-service-plan-skus/azurepolicy.json">policyDefinitions/App Service/configure-diagnostic-settings-for-all-web-app-service-plan-skus/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Audit machines with insecure password security settings · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative deploys the policy requirements and audits machines with insecure password security settings. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
+<h1>Audit machines with insecure password security settings</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>This initiative deploys the policy requirements and audits machines with insecure password security settings. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>WindowsPasswordSettingsAINE.json &middot; 167 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Audit machines with insecure password security settings&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative deploys the policy requirements and audits machines with insecure password security settings. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Guest Configuration&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Include Arc connected servers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;By selecting this option, you agree to be charged monthly per Arc connected machine.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;MaximumPasswordAge&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Maximum password age&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Maximum password age setting determines the period of time (in days) that a password can be used before the system requires the user to change it.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;70&quot;</span>
+      },
+      <span class="y">&quot;MinimumPasswordAge&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Minimum password age&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Minimum password age setting determines the period of time (in days) that a password must be used before the user can change it.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;1&quot;</span>
+      },
+      <span class="y">&quot;EnforcePasswordHistory&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enforce password history&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Enforce password history setting determines the number of unique new passwords that must be associated with a user account before an old password can be reused.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;24&quot;</span>
+      },
+      <span class="y">&quot;MinimumPasswordLength&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Minimum password length&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Minimum password length setting determines the least number of characters that can make up a password for a user account.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;14&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4ceb8dc2-559c-478b-a15b-733fbf1e3738&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AINE_MaximumPasswordAge&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;MaximumPasswordAge&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MaximumPasswordAge&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/237b38db-ca4d-4259-9e47-7882441ca2c0&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AINE_MinimumPasswordAge&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;MinimumPasswordAge&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MinimumPasswordAge&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bf16e0bb-31e1-4646-8202-60a235cc7e74&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AINE_PasswordMustMeetComplexityRequirements&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/da0f98fe-a24b-4ad5-af69-bd0400233661&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AINE_StorePasswordsUsingReversibleEncryption&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5b054a0d-39e2-4d53-bea3-9734cad2c69b&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AINE_EnforcePasswordHistory&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;EnforcePasswordHistory&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;EnforcePasswordHistory&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a2d0e922-65d0-40c4-8f87-ea6da2d307a2&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;2.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AINE_MinimumPasswordLength&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;MinimumPasswordLength&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MinimumPasswordLength&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ea53dbee-c6c9-4f0e-9f9e-de0039b78023&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AINE_PasswordPolicy_msid110&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e6955644-301c-44b5-a4c4-528577de6861&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AINE_PasswordPolicy_msid121&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f6ec09a3-78bf-4f8f-99dc-6c77182d0f99&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;3.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;AINE_PasswordPolicy_msid232&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;IncludeArcMachines&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;IncludeArcMachines&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.1.0&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/095e4ed9-c835-4ab6-9439-b5644362a06c&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;095e4ed9-c835-4ab6-9439-b5644362a06c&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>095e4ed9-c835-4ab6-9439-b5644362a06c.bylaw.ps1 &middot; 100 lines</span></div><pre><code># Converted from WindowsPasswordSettingsAINE.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;095e4ed9-c835-4ab6-9439-b5644362a06c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Audit machines with insecure password security settings&#39;</span>
+        Description   = <span class="s">&#39;This initiative deploys the policy requirements and audits machines with insecure password security settings. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
+    }
+    <span class="k">Parameter</span> MaximumPasswordAge @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;70&#39;</span>
+        DisplayName = <span class="s">&#39;Maximum password age&#39;</span>
+        Description = <span class="s">&#39;The Maximum password age setting determines the period of time (in days) that a password can be used before the system requires the user to change it.&#39;</span>
+        JsonName    = <span class="s">&#39;MaximumPasswordAge&#39;</span>
+    }
+    <span class="k">Parameter</span> MinimumPasswordAge @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Minimum password age&#39;</span>
+        Description = <span class="s">&#39;The Minimum password age setting determines the period of time (in days) that a password must be used before the user can change it.&#39;</span>
+        JsonName    = <span class="s">&#39;MinimumPasswordAge&#39;</span>
+    }
+    <span class="k">Parameter</span> EnforcePasswordHistory @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;24&#39;</span>
+        DisplayName = <span class="s">&#39;Enforce password history&#39;</span>
+        Description = <span class="s">&#39;The Enforce password history setting determines the number of unique new passwords that must be associated with a user account before an old password can be reused.&#39;</span>
+        JsonName    = <span class="s">&#39;EnforcePasswordHistory&#39;</span>
+    }
+    <span class="k">Parameter</span> MinimumPasswordLength @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;14&#39;</span>
+        DisplayName = <span class="s">&#39;Minimum password length&#39;</span>
+        Description = <span class="s">&#39;The Minimum password length setting determines the least number of characters that can make up a password for a user account.&#39;</span>
+        JsonName    = <span class="s">&#39;MinimumPasswordLength&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;4ceb8dc2-559c-478b-a15b-733fbf1e3738&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_MaximumPasswordAge&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+            MaximumPasswordAge = (<span class="k">Param</span> MaximumPasswordAge)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;237b38db-ca4d-4259-9e47-7882441ca2c0&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_MinimumPasswordAge&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+            MinimumPasswordAge = (<span class="k">Param</span> MinimumPasswordAge)
+        })
+
+    $aINEPasswordMustMeetComplexityRequirements = @{
+        Id          = <span class="s">&#39;bf16e0bb-31e1-4646-8202-60a235cc7e74&#39;</span>
+        ReferenceId = <span class="s">&#39;AINE_PasswordMustMeetComplexityRequirements&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @aINEPasswordMustMeetComplexityRequirements
+
+    $aINEStorePasswordsUsingReversibleEncryption = @{
+        Id          = <span class="s">&#39;da0f98fe-a24b-4ad5-af69-bd0400233661&#39;</span>
+        ReferenceId = <span class="s">&#39;AINE_StorePasswordsUsingReversibleEncryption&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @aINEStorePasswordsUsingReversibleEncryption
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;5b054a0d-39e2-4d53-bea3-9734cad2c69b&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_EnforcePasswordHistory&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            IncludeArcMachines     = (<span class="k">Param</span> IncludeArcMachines)
+            EnforcePasswordHistory = (<span class="k">Param</span> EnforcePasswordHistory)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a2d0e922-65d0-40c4-8f87-ea6da2d307a2&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_MinimumPasswordLength&#39;</span> <span class="p">-Version</span> <span class="s">&#39;2.*.*&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+            IncludeArcMachines    = (<span class="k">Param</span> IncludeArcMachines)
+            MinimumPasswordLength = (<span class="k">Param</span> MinimumPasswordLength)
+        })
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;ea53dbee-c6c9-4f0e-9f9e-de0039b78023&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_PasswordPolicy_msid110&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;e6955644-301c-44b5-a4c4-528577de6861&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_PasswordPolicy_msid121&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;f6ec09a3-78bf-4f8f-99dc-6c77182d0f99&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AINE_PasswordPolicy_msid232&#39;</span> <span class="p">-Version</span> <span class="s">&#39;3.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines)
+    }
+}</code></pre></div>
+</div>
+<h2>Members (9)</h2><ul class="members">
+<li><a href="../../builtin/4ceb8dc2-559c-478b-a15b-733fbf1e3738/">Audit Windows machines that do not have the maximum password age set to specified number of days</a></li>
+<li><a href="../../builtin/237b38db-ca4d-4259-9e47-7882441ca2c0/">Audit Windows machines that do not have the minimum password age set to specified number of days</a></li>
+<li><a href="../../builtin/bf16e0bb-31e1-4646-8202-60a235cc7e74/">Audit Windows machines that do not have the password complexity setting enabled</a></li>
+<li><a href="../../builtin/da0f98fe-a24b-4ad5-af69-bd0400233661/">Audit Windows machines that do not store passwords using reversible encryption</a></li>
+<li><a href="../../builtin/5b054a0d-39e2-4d53-bea3-9734cad2c69b/">Audit Windows machines that allow re-use of the passwords after the specified number of unique passwords</a></li>
+<li><a href="../../builtin/a2d0e922-65d0-40c4-8f87-ea6da2d307a2/">Audit Windows machines that do not restrict the minimum password length to specified number of characters</a></li>
+<li><a href="../../builtin/ea53dbee-c6c9-4f0e-9f9e-de0039b78023/">Audit Linux machines that allow remote connections from accounts without passwords</a></li>
+<li><a href="../../builtin/e6955644-301c-44b5-a4c4-528577de6861/">Audit Linux machines that do not have the passwd file permissions set to 0644</a></li>
+<li><a href="../../builtin/f6ec09a3-78bf-4f8f-99dc-6c77182d0f99/">Audit Linux machines that have accounts without passwords</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Guest%20Configuration/WindowsPasswordSettingsAINE.json">built-in-policies/policySetDefinitions/Guest Configuration/WindowsPasswordSettingsAINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

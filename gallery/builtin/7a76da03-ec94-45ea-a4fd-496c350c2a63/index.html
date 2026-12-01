@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Enforce Encryption-in-Use across Azure Services · Bylaw conversion gallery</title>
+<meta name="description" content="Help restrict and audit Azure Services to only allow Azure Confidential Compute (ACC) VM SKUs or ACC backed PaaS Services and associated SKUs">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Enforce Encryption-in-Use across Azure Services</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>Help restrict and audit Azure Services to only allow Azure Confidential Compute (ACC) VM SKUs or ACC backed PaaS Services and associated SKUs</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>EnforceEncryptionInUse.json &middot; 392 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Enforce Encryption-in-Use across Azure Services&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Help restrict and audit Azure Services to only allow Azure Confidential Compute (ACC) VM SKUs or ACC backed PaaS Services and associated SKUs&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Sovereignty&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>,
+      <span class="y">&quot;SovereigntyLevel&quot;</span>: <span class="s">&quot;Level 3 - Encryption in use&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect_audit&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect-Audit&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This effect applies to policies that support Audit effect.&quot;</span>
+        }
+      },
+      <span class="y">&quot;allowedVirtualMachineSKUs&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;Standard_DC1s_v2&quot;</span>,
+          <span class="s">&quot;Standard_DC2s_v2&quot;</span>,
+          <span class="s">&quot;Standard_DC4s_v2&quot;</span>,
+          <span class="s">&quot;Standard_DC8_v2&quot;</span>,
+          <span class="s">&quot;Standard_DC1s_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC2s_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC4s_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC8s_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC16s_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC24s_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC32s_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC48s_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC1ds_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC2ds_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC4ds_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC8ds_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC16ds_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC24ds_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC32ds_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC48ds_v3&quot;</span>,
+          <span class="s">&quot;Standard_DC2ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC2as_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC4ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC4as_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC8ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC8as_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC16ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC16as_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC32ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC32as_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC48ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC48as_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC64ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC64as_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC96ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC96as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC2ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC2as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC4ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC4as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC8ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC8as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC16ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC16as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC20ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC20as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC32ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC32as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC48ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC48as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC64ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC64as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC96ads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC96as_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC96iads_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC96ias_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC2es_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC4es_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC8es_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC16es_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC32es_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC48es_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC64es_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC96es_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC2eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC4eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC8eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC16eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC32eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC48eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC64eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_DC96eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC2es_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC4es_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC8es_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC16es_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC32es_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC48es_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC64es_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC128es_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC128ies_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC2eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC4eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC8eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC16eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC32eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC48eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC64eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC128eds_v5&quot;</span>,
+          <span class="s">&quot;Standard_EC128ieds_v5&quot;</span>,
+          <span class="s">&quot;Standard_NCC40ads_H100_v5&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of VM SKUs approved for usage, which by default is the set of SKUs backed by Azure Confidential Computing&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed VM SKUs to use&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;vmSKUs&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+      },
+      <span class="y">&quot;allowedResourceTypes&quot;</span>: {
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;Microsoft.Attestation/attestationProviders&quot;</span>,
+          <span class="s">&quot;Microsoft.Attestation/attestationProviders/privateEndpointConnections&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/availabilitySets&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/capacityReservationGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/capacityReservationGroups/capacityReservations&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/cloudServices&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/cloudServices/networkInterfaces&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/cloudServices/publicIPAddresses&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/cloudServices/roleInstances&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/cloudServices/roleInstances/networkInterfaces&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/cloudServices/roles&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/diskAccesses&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/diskEncryptionSets&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/disks&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/galleries&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/galleries/applications&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/galleries/applications/versions&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/galleries/images&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/galleries/images/versions&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/hostGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/hostGroups/hosts&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/images&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/artifactPublishers&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/capsoperations&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/cloudServiceOsFamilies&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/cloudServiceOsVersions&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/communityGalleries&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/csoperations&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/diagnosticOperations&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/diagnostics&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/diskoperations&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/edgeZones&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/edgeZones/publishers&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/edgeZones/vmimages&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/galleries&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/logAnalytics&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/operations&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/publishers&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/recommendations&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/runCommands&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/sharedGalleries&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/spotEvictionRates&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/spotPriceHistory&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/usages&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/virtualMachines&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/virtualMachineScaleSets&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/locations/vmSizes&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/operations&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/proximityPlacementGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/restorePointCollections&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/restorePointCollections/restorePoints&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/restorePointCollections/restorePoints/diskRestorePoints&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/sharedVMImages&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/sharedVMImages/versions&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/snapshots&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/sshPublicKeys&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachines&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachines/applications&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachines/extensions&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachines/metricDefinitions&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachines/runCommands&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/applications&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/extensions&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/networkInterfaces&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/publicIPAddresses&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/virtualMachines&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/virtualMachines/extensions&quot;</span>,
+          <span class="s">&quot;Microsoft.Compute/virtualMachineScaleSets/virtualMachines/networkInterfaces&quot;</span>,
+          <span class="s">&quot;Microsoft.ConfidentialLedger/checkNameAvailability&quot;</span>,
+          <span class="s">&quot;Microsoft.ConfidentialLedger/Ledgers&quot;</span>,
+          <span class="s">&quot;Microsoft.ConfidentialLedger/Locations&quot;</span>,
+          <span class="s">&quot;Microsoft.ConfidentialLedger/Locations/operations&quot;</span>,
+          <span class="s">&quot;Microsoft.ConfidentialLedger/Locations/operationstatuses&quot;</span>,
+          <span class="s">&quot;Microsoft.ConfidentialLedger/ManagedCCFs&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerInstance/containerGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>,
+          <span class="s">&quot;Microsoft.ContainerService/managedClusters/agentPools&quot;</span>,
+          <span class="s">&quot;Microsoft.Databricks/workspaces&quot;</span>,
+          <span class="s">&quot;Microsoft.Databricks/workspaces/privateEndpointConnections&quot;</span>,
+          <span class="s">&quot;Microsoft.Databricks/workspaces/privateLinkResources&quot;</span>,
+          <span class="s">&quot;Microsoft.Databricks/workspaces/virtualNetworkPeerings&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/applicationGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/applicationGroups/applications&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/applicationGroups/desktops&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/hostPools&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/hostPools/activeSessionHostConfigurations&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/hostPools/msixPackages&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/hostPools/privateEndpointConnections&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/hostPools/sessionHostConfigurations&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/hostPools/sessionHostManagements&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/hostPools/sessionHosts&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/hostPools/sessionHosts/userSessions&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/workspaces&quot;</span>,
+          <span class="s">&quot;Microsoft.DesktopVirtualization/workspaces/privateEndpointConnections&quot;</span>,
+          <span class="s">&quot;Microsoft.HardwareSecurityModules/dedicatedHSMs&quot;</span>,
+          <span class="s">&quot;Microsoft.HardwareSecurityModules/locations&quot;</span>,
+          <span class="s">&quot;Microsoft.HardwareSecurityModules/locations/operationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.HardwareSecurityModules/operations&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/checkMhsmNameAvailability&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/checkNameAvailability&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/deletedManagedHSMs&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/deletedVaults&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/hsmPools&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/locations&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/locations/deletedManagedHSMs&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/locations/deletedVaults&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/locations/managedHsmOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/locations/notifyNetworkSecurityPerimeterUpdatesAvailable&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/locations/operationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/managedHSMs&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/managedHSMs/keys&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/managedHSMs/privateEndpointConnections&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/operations&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/vaults&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/vaults/accessPolicies&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/vaults/eventGridFilters&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/vaults/keys&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/vaults/keys/versions&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/vaults/privateEndpointConnections&quot;</span>,
+          <span class="s">&quot;Microsoft.KeyVault/vaults/secrets&quot;</span>,
+          <span class="s">&quot;Microsoft.Kubernetes/connectedClusters&quot;</span>,
+          <span class="s">&quot;Microsoft.Kubernetes/locations&quot;</span>,
+          <span class="s">&quot;Microsoft.Kubernetes/locations/operationStatuses&quot;</span>,
+          <span class="s">&quot;Microsoft.Kubernetes/Operations&quot;</span>,
+          <span class="s">&quot;Microsoft.Kubernetes/registeredSubscriptions&quot;</span>,
+          <span class="s">&quot;Microsoft.KubernetesConfiguration/extensions&quot;</span>,
+          <span class="s">&quot;Microsoft.KubernetesConfiguration/fluxConfigurations&quot;</span>,
+          <span class="s">&quot;Microsoft.KubernetesConfiguration/operations&quot;</span>,
+          <span class="s">&quot;Microsoft.KubernetesConfiguration/privateLinkScopes&quot;</span>,
+          <span class="s">&quot;Microsoft.KubernetesConfiguration/privateLinkScopes/privateEndpointConnectionProxies&quot;</span>,
+          <span class="s">&quot;Microsoft.KubernetesConfiguration/privateLinkScopes/privateEndpointConnections&quot;</span>,
+          <span class="s">&quot;Microsoft.KubernetesConfiguration/sourceControlConfigurations&quot;</span>,
+          <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/ddosProtectionPlans&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/loadBalancers&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/networkInterfaces&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/networkSecurityGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/privateDnsZones&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/privateDnsZones/virtualNetworkLinks&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/privateEndpoints&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/privateEndpoints/privateDnsZoneGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/publicIPAddresses&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/routeTables&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/virtualNetworks&quot;</span>,
+          <span class="s">&quot;Microsoft.Network/virtualNetworks/subnets&quot;</span>,
+          <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/connectionPoliciesAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/connectionPoliciesOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/instanceFailoverGroupAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/instanceFailoverGroupOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/instanceFailoverGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/longTermRetentionBackupAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/longTermRetentionBackupOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/longTermRetentionBackups&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/longTermRetentionPolicyAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/longTermRetentionPolicyOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/longTermRetentionServers&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/managedDatabaseMoveAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/managedDatabaseMoveOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/managedInstanceDtcAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/managedShortTermRetentionPolicyAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/managedShortTermRetentionPolicyOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/notifyAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/notifyNetworkSecurityPerimeterUpdatesAvailable&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/outboundFirewallRulesAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/outboundFirewallRulesOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/privateEndpointConnectionAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/privateEndpointConnectionOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/privateEndpointConnectionProxyAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/privateEndpointConnectionProxyOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/replicationLinksAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/replicationLinksOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/serverTrustGroupAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/serverTrustGroupOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/serverTrustGroups&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/shortTermRetentionPolicyAzureAsyncOperation&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/shortTermRetentionPolicyOperationResults&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/locations/syncDatabaseIds&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/advancedThreatProtectionSettings&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/advisors&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/auditingPolicies&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/auditingSettings&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/connectionPolicies&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/advancedThreatProtectionSettings&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/advisors&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/auditingPolicies&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/auditingSettings&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/backupLongTermRetentionPolicies&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/extendedAuditingSettings&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/geoBackupPolicies&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/ledgerDigestUploads&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/securityAlertPolicies&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/transparentDataEncryption&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/databases/vulnerabilityAssessments&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/devOpsAuditingSettings&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/encryptionProtector&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/extendedAuditingSettings&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/firewallRules&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/keys&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/securityAlertPolicies&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/sqlVulnerabilityAssessments&quot;</span>,
+          <span class="s">&quot;Microsoft.Sql/servers/vulnerabilityAssessments&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of Azure resource types approved for usage, which by default is the set of resource types that have a SKU backed by Azure Confidential Computing or resource types that do not process customer data.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;List of allowed Azure resource types to use&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;resourceTypes&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;trustedLaunchForVM&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c95b54ad-0614-4633-ab29-104b01235cbf&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;trustedLaunchForDiskAndOSImage&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b03bb370-5249-4ea4-9fce-2552e87e45fa&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect_audit&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedVirtualMachineSizeSKUs&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cccc23c7-8427-4f53-ad12-b6a63eb452b3&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;listOfAllowedSKUs&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedVirtualMachineSKUs&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;allowedResourceTypes&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a08ec900-254a-4555-9bf5-e42af04b5c5c&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;listOfResourceTypesAllowed&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedResourceTypes&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/7a76da03-ec94-45ea-a4fd-496c350c2a63&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;7a76da03-ec94-45ea-a4fd-496c350c2a63&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>7a76da03-ec94-45ea-a4fd-496c350c2a63.bylaw.ps1 &middot; 62 lines</span></div><pre><code># Converted from EnforceEncryptionInUse.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;7a76da03-ec94-45ea-a4fd-496c350c2a63&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Enforce Encryption-in-Use across Azure Services&#39;</span>
+        Description   = <span class="s">&#39;Help restrict and audit Azure Services to only allow Azure Confidential Compute (ACC) VM SKUs or ACC backed PaaS Services and associated SKUs&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Sovereignty&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Metadata      = [ordered]@{ SovereigntyLevel = <span class="s">&#39;Level 3 - Encryption in use&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> Effect_audit @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect-Audit&#39;</span>
+        Description   = <span class="s">&#39;This effect applies to policies that support Audit effect.&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedVirtualMachineSKUs @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;Standard_DC1s_v2&#39;</span>, <span class="s">&#39;Standard_DC2s_v2&#39;</span>, <span class="s">&#39;Standard_DC4s_v2&#39;</span>, <span class="s">&#39;Standard_DC8_v2&#39;</span>, <span class="s">&#39;Standard_DC1s_v3&#39;</span>, <span class="s">&#39;Standard_DC2s_v3&#39;</span>, <span class="s">&#39;Standard_DC4s_v3&#39;</span>, <span class="s">&#39;Standard_DC8s_v3&#39;</span>, <span class="s">&#39;Standard_DC16s_v3&#39;</span>, <span class="s">&#39;Standard_DC24s_v3&#39;</span>, <span class="s">&#39;Standard_DC32s_v3&#39;</span>, <span class="s">&#39;Standard_DC48s_v3&#39;</span>, <span class="s">&#39;Standard_DC1ds_v3&#39;</span>, <span class="s">&#39;Standard_DC2ds_v3&#39;</span>, <span class="s">&#39;Standard_DC4ds_v3&#39;</span>, <span class="s">&#39;Standard_DC8ds_v3&#39;</span>, <span class="s">&#39;Standard_DC16ds_v3&#39;</span>, <span class="s">&#39;Standard_DC24ds_v3&#39;</span>, <span class="s">&#39;Standard_DC32ds_v3&#39;</span>, <span class="s">&#39;Standard_DC48ds_v3&#39;</span>, <span class="s">&#39;Standard_DC2ads_v5&#39;</span>, <span class="s">&#39;Standard_DC2as_v5&#39;</span>, <span class="s">&#39;Standard_DC4ads_v5&#39;</span>, <span class="s">&#39;Standard_DC4as_v5&#39;</span>, <span class="s">&#39;Standard_DC8ads_v5&#39;</span>, <span class="s">&#39;Standard_DC8as_v5&#39;</span>, <span class="s">&#39;Standard_DC16ads_v5&#39;</span>, <span class="s">&#39;Standard_DC16as_v5&#39;</span>, <span class="s">&#39;Standard_DC32ads_v5&#39;</span>, <span class="s">&#39;Standard_DC32as_v5&#39;</span>, <span class="s">&#39;Standard_DC48ads_v5&#39;</span>, <span class="s">&#39;Standard_DC48as_v5&#39;</span>, <span class="s">&#39;Standard_DC64ads_v5&#39;</span>, <span class="s">&#39;Standard_DC64as_v5&#39;</span>, <span class="s">&#39;Standard_DC96ads_v5&#39;</span>, <span class="s">&#39;Standard_DC96as_v5&#39;</span>, <span class="s">&#39;Standard_EC2ads_v5&#39;</span>, <span class="s">&#39;Standard_EC2as_v5&#39;</span>, <span class="s">&#39;Standard_EC4ads_v5&#39;</span>, <span class="s">&#39;Standard_EC4as_v5&#39;</span>, <span class="s">&#39;Standard_EC8ads_v5&#39;</span>, <span class="s">&#39;Standard_EC8as_v5&#39;</span>, <span class="s">&#39;Standard_EC16ads_v5&#39;</span>, <span class="s">&#39;Standard_EC16as_v5&#39;</span>, <span class="s">&#39;Standard_EC20ads_v5&#39;</span>, <span class="s">&#39;Standard_EC20as_v5&#39;</span>, <span class="s">&#39;Standard_EC32ads_v5&#39;</span>, <span class="s">&#39;Standard_EC32as_v5&#39;</span>, <span class="s">&#39;Standard_EC48ads_v5&#39;</span>, <span class="s">&#39;Standard_EC48as_v5&#39;</span>, <span class="s">&#39;Standard_EC64ads_v5&#39;</span>, <span class="s">&#39;Standard_EC64as_v5&#39;</span>, <span class="s">&#39;Standard_EC96ads_v5&#39;</span>, <span class="s">&#39;Standard_EC96as_v5&#39;</span>, <span class="s">&#39;Standard_EC96iads_v5&#39;</span>, <span class="s">&#39;Standard_EC96ias_v5&#39;</span>, <span class="s">&#39;Standard_DC2es_v5&#39;</span>, <span class="s">&#39;Standard_DC4es_v5&#39;</span>, <span class="s">&#39;Standard_DC8es_v5&#39;</span>, <span class="s">&#39;Standard_DC16es_v5&#39;</span>, <span class="s">&#39;Standard_DC32es_v5&#39;</span>, <span class="s">&#39;Standard_DC48es_v5&#39;</span>, <span class="s">&#39;Standard_DC64es_v5&#39;</span>, <span class="s">&#39;Standard_DC96es_v5&#39;</span>, <span class="s">&#39;Standard_DC2eds_v5&#39;</span>, <span class="s">&#39;Standard_DC4eds_v5&#39;</span>, <span class="s">&#39;Standard_DC8eds_v5&#39;</span>, <span class="s">&#39;Standard_DC16eds_v5&#39;</span>, <span class="s">&#39;Standard_DC32eds_v5&#39;</span>, <span class="s">&#39;Standard_DC48eds_v5&#39;</span>, <span class="s">&#39;Standard_DC64eds_v5&#39;</span>, <span class="s">&#39;Standard_DC96eds_v5&#39;</span>, <span class="s">&#39;Standard_EC2es_v5&#39;</span>, <span class="s">&#39;Standard_EC4es_v5&#39;</span>, <span class="s">&#39;Standard_EC8es_v5&#39;</span>, <span class="s">&#39;Standard_EC16es_v5&#39;</span>, <span class="s">&#39;Standard_EC32es_v5&#39;</span>, <span class="s">&#39;Standard_EC48es_v5&#39;</span>, <span class="s">&#39;Standard_EC64es_v5&#39;</span>, <span class="s">&#39;Standard_EC128es_v5&#39;</span>, <span class="s">&#39;Standard_EC128ies_v5&#39;</span>, <span class="s">&#39;Standard_EC2eds_v5&#39;</span>, <span class="s">&#39;Standard_EC4eds_v5&#39;</span>, <span class="s">&#39;Standard_EC8eds_v5&#39;</span>, <span class="s">&#39;Standard_EC16eds_v5&#39;</span>, <span class="s">&#39;Standard_EC32eds_v5&#39;</span>, <span class="s">&#39;Standard_EC48eds_v5&#39;</span>, <span class="s">&#39;Standard_EC64eds_v5&#39;</span>, <span class="s">&#39;Standard_EC128eds_v5&#39;</span>, <span class="s">&#39;Standard_EC128ieds_v5&#39;</span>, <span class="s">&#39;Standard_NCC40ads_H100_v5&#39;</span>)
+        DisplayName = <span class="s">&#39;List of allowed VM SKUs to use&#39;</span>
+        Description = <span class="s">&#39;The list of VM SKUs approved for usage, which by default is the set of SKUs backed by Azure Confidential Computing&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;vmSKUs&#39;</span> }
+    }
+    <span class="k">Parameter</span> AllowedResourceTypes @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;Microsoft.Attestation/attestationProviders&#39;</span>, <span class="s">&#39;Microsoft.Attestation/attestationProviders/privateEndpointConnections&#39;</span>, <span class="s">&#39;Microsoft.Compute/availabilitySets&#39;</span>, <span class="s">&#39;Microsoft.Compute/capacityReservationGroups&#39;</span>, <span class="s">&#39;Microsoft.Compute/capacityReservationGroups/capacityReservations&#39;</span>, <span class="s">&#39;Microsoft.Compute/cloudServices&#39;</span>, <span class="s">&#39;Microsoft.Compute/cloudServices/networkInterfaces&#39;</span>, <span class="s">&#39;Microsoft.Compute/cloudServices/publicIPAddresses&#39;</span>, <span class="s">&#39;Microsoft.Compute/cloudServices/roleInstances&#39;</span>, <span class="s">&#39;Microsoft.Compute/cloudServices/roleInstances/networkInterfaces&#39;</span>, <span class="s">&#39;Microsoft.Compute/cloudServices/roles&#39;</span>, <span class="s">&#39;Microsoft.Compute/diskAccesses&#39;</span>, <span class="s">&#39;Microsoft.Compute/diskEncryptionSets&#39;</span>, <span class="s">&#39;Microsoft.Compute/disks&#39;</span>, <span class="s">&#39;Microsoft.Compute/galleries&#39;</span>, <span class="s">&#39;Microsoft.Compute/galleries/applications&#39;</span>, <span class="s">&#39;Microsoft.Compute/galleries/applications/versions&#39;</span>, <span class="s">&#39;Microsoft.Compute/galleries/images&#39;</span>, <span class="s">&#39;Microsoft.Compute/galleries/images/versions&#39;</span>, <span class="s">&#39;Microsoft.Compute/hostGroups&#39;</span>, <span class="s">&#39;Microsoft.Compute/hostGroups/hosts&#39;</span>, <span class="s">&#39;Microsoft.Compute/images&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/artifactPublishers&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/capsoperations&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/cloudServiceOsFamilies&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/cloudServiceOsVersions&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/communityGalleries&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/csoperations&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/diagnosticOperations&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/diagnostics&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/diskoperations&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/edgeZones&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/edgeZones/publishers&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/edgeZones/vmimages&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/galleries&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/logAnalytics&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/operations&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/publishers&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/recommendations&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/runCommands&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/sharedGalleries&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/spotEvictionRates&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/spotPriceHistory&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/usages&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/virtualMachineScaleSets&#39;</span>, <span class="s">&#39;Microsoft.Compute/locations/vmSizes&#39;</span>, <span class="s">&#39;Microsoft.Compute/operations&#39;</span>, <span class="s">&#39;Microsoft.Compute/proximityPlacementGroups&#39;</span>, <span class="s">&#39;Microsoft.Compute/restorePointCollections&#39;</span>, <span class="s">&#39;Microsoft.Compute/restorePointCollections/restorePoints&#39;</span>, <span class="s">&#39;Microsoft.Compute/restorePointCollections/restorePoints/diskRestorePoints&#39;</span>, <span class="s">&#39;Microsoft.Compute/sharedVMImages&#39;</span>, <span class="s">&#39;Microsoft.Compute/sharedVMImages/versions&#39;</span>, <span class="s">&#39;Microsoft.Compute/snapshots&#39;</span>, <span class="s">&#39;Microsoft.Compute/sshPublicKeys&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachines/applications&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachines/metricDefinitions&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachines/runCommands&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/applications&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/extensions&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/networkInterfaces&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/publicIPAddresses&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/virtualMachines/extensions&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/virtualMachines/networkInterfaces&#39;</span>, <span class="s">&#39;Microsoft.ConfidentialLedger/checkNameAvailability&#39;</span>, <span class="s">&#39;Microsoft.ConfidentialLedger/Ledgers&#39;</span>, <span class="s">&#39;Microsoft.ConfidentialLedger/Locations&#39;</span>, <span class="s">&#39;Microsoft.ConfidentialLedger/Locations/operations&#39;</span>, <span class="s">&#39;Microsoft.ConfidentialLedger/Locations/operationstatuses&#39;</span>, <span class="s">&#39;Microsoft.ConfidentialLedger/ManagedCCFs&#39;</span>, <span class="s">&#39;Microsoft.ContainerInstance/containerGroups&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters/agentPools&#39;</span>, <span class="s">&#39;Microsoft.Databricks/workspaces&#39;</span>, <span class="s">&#39;Microsoft.Databricks/workspaces/privateEndpointConnections&#39;</span>, <span class="s">&#39;Microsoft.Databricks/workspaces/privateLinkResources&#39;</span>, <span class="s">&#39;Microsoft.Databricks/workspaces/virtualNetworkPeerings&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/applicationGroups&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/applicationGroups/applications&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/applicationGroups/desktops&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/hostPools&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/hostPools/activeSessionHostConfigurations&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/hostPools/msixPackages&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/hostPools/privateEndpointConnections&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/hostPools/sessionHostConfigurations&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/hostPools/sessionHostManagements&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/hostPools/sessionHosts&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/hostPools/sessionHosts/userSessions&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/workspaces&#39;</span>, <span class="s">&#39;Microsoft.DesktopVirtualization/workspaces/privateEndpointConnections&#39;</span>, <span class="s">&#39;Microsoft.HardwareSecurityModules/dedicatedHSMs&#39;</span>, <span class="s">&#39;Microsoft.HardwareSecurityModules/locations&#39;</span>, <span class="s">&#39;Microsoft.HardwareSecurityModules/locations/operationResults&#39;</span>, <span class="s">&#39;Microsoft.HardwareSecurityModules/operations&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/checkMhsmNameAvailability&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/checkNameAvailability&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/deletedManagedHSMs&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/deletedVaults&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/hsmPools&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/locations&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/locations/deletedManagedHSMs&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/locations/deletedVaults&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/locations/managedHsmOperationResults&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/locations/notifyNetworkSecurityPerimeterUpdatesAvailable&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/locations/operationResults&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/managedHSMs&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/managedHSMs/keys&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/managedHSMs/privateEndpointConnections&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/operations&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/vaults&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/vaults/accessPolicies&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/vaults/eventGridFilters&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/vaults/keys&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/vaults/keys/versions&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/vaults/privateEndpointConnections&#39;</span>, <span class="s">&#39;Microsoft.KeyVault/vaults/secrets&#39;</span>, <span class="s">&#39;Microsoft.Kubernetes/connectedClusters&#39;</span>, <span class="s">&#39;Microsoft.Kubernetes/locations&#39;</span>, <span class="s">&#39;Microsoft.Kubernetes/locations/operationStatuses&#39;</span>, <span class="s">&#39;Microsoft.Kubernetes/Operations&#39;</span>, <span class="s">&#39;Microsoft.Kubernetes/registeredSubscriptions&#39;</span>, <span class="s">&#39;Microsoft.KubernetesConfiguration/extensions&#39;</span>, <span class="s">&#39;Microsoft.KubernetesConfiguration/fluxConfigurations&#39;</span>, <span class="s">&#39;Microsoft.KubernetesConfiguration/operations&#39;</span>, <span class="s">&#39;Microsoft.KubernetesConfiguration/privateLinkScopes&#39;</span>, <span class="s">&#39;Microsoft.KubernetesConfiguration/privateLinkScopes/privateEndpointConnectionProxies&#39;</span>, <span class="s">&#39;Microsoft.KubernetesConfiguration/privateLinkScopes/privateEndpointConnections&#39;</span>, <span class="s">&#39;Microsoft.KubernetesConfiguration/sourceControlConfigurations&#39;</span>, <span class="s">&#39;Microsoft.ManagedIdentity/userAssignedIdentities&#39;</span>, <span class="s">&#39;Microsoft.Network/ddosProtectionPlans&#39;</span>, <span class="s">&#39;Microsoft.Network/loadBalancers&#39;</span>, <span class="s">&#39;Microsoft.Network/networkInterfaces&#39;</span>, <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span>, <span class="s">&#39;Microsoft.Network/privateDnsZones&#39;</span>, <span class="s">&#39;Microsoft.Network/privateDnsZones/virtualNetworkLinks&#39;</span>, <span class="s">&#39;Microsoft.Network/privateEndpoints&#39;</span>, <span class="s">&#39;Microsoft.Network/privateEndpoints/privateDnsZoneGroups&#39;</span>, <span class="s">&#39;Microsoft.Network/publicIPAddresses&#39;</span>, <span class="s">&#39;Microsoft.Network/routeTables&#39;</span>, <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>, <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span>, <span class="s">&#39;Microsoft.Resources/deployments&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/connectionPoliciesAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/connectionPoliciesOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/instanceFailoverGroupAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/instanceFailoverGroupOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/instanceFailoverGroups&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/longTermRetentionBackupAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/longTermRetentionBackupOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/longTermRetentionBackups&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/longTermRetentionPolicyAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/longTermRetentionPolicyOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/longTermRetentionServers&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/managedDatabaseMoveAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/managedDatabaseMoveOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/managedInstanceDtcAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/managedShortTermRetentionPolicyAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/managedShortTermRetentionPolicyOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/notifyAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/notifyNetworkSecurityPerimeterUpdatesAvailable&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/outboundFirewallRulesAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/outboundFirewallRulesOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/privateEndpointConnectionAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/privateEndpointConnectionOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/privateEndpointConnectionProxyAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/privateEndpointConnectionProxyOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/replicationLinksAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/replicationLinksOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/serverTrustGroupAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/serverTrustGroupOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/serverTrustGroups&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/shortTermRetentionPolicyAzureAsyncOperation&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/shortTermRetentionPolicyOperationResults&#39;</span>, <span class="s">&#39;Microsoft.Sql/locations/syncDatabaseIds&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/advancedThreatProtectionSettings&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/advisors&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/auditingPolicies&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/auditingSettings&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/connectionPolicies&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/advancedThreatProtectionSettings&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/advisors&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/auditingPolicies&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/auditingSettings&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/backupLongTermRetentionPolicies&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/extendedAuditingSettings&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/geoBackupPolicies&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/ledgerDigestUploads&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/securityAlertPolicies&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/transparentDataEncryption&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/databases/vulnerabilityAssessments&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/devOpsAuditingSettings&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/encryptionProtector&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/extendedAuditingSettings&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/firewallRules&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/keys&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/securityAlertPolicies&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/sqlVulnerabilityAssessments&#39;</span>, <span class="s">&#39;Microsoft.Sql/servers/vulnerabilityAssessments&#39;</span>)
+        DisplayName = <span class="s">&#39;List of allowed Azure resource types to use&#39;</span>
+        Description = <span class="s">&#39;The list of Azure resource types approved for usage, which by default is the set of resource types that have a SKU backed by Azure Confidential Computing or resource types that do not process customer data.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;resourceTypes&#39;</span> }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;c95b54ad-0614-4633-ab29-104b01235cbf&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;trustedLaunchForVM&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> Effect_audit)
+    }
+
+    $trustedLaunchForDiskAndOSImage = @{
+        Id          = <span class="s">&#39;b03bb370-5249-4ea4-9fce-2552e87e45fa&#39;</span>
+        ReferenceId = <span class="s">&#39;trustedLaunchForDiskAndOSImage&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_audit)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @trustedLaunchForDiskAndOSImage
+
+    $allowedVirtualMachineSizeSKUs = @{
+        Id          = <span class="s">&#39;cccc23c7-8427-4f53-ad12-b6a63eb452b3&#39;</span>
+        ReferenceId = <span class="s">&#39;allowedVirtualMachineSizeSKUs&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Parameters  = @{
+            listOfAllowedSKUs = (<span class="k">Param</span> AllowedVirtualMachineSKUs)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @allowedVirtualMachineSizeSKUs
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a08ec900-254a-4555-9bf5-e42af04b5c5c&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;allowedResourceTypes&#39;</span> <span class="p">-Version</span> <span class="s">&#39;1.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        listOfResourceTypesAllowed = (<span class="k">Param</span> AllowedResourceTypes)
+    }
+}</code></pre></div>
+</div>
+<h2>Members (4)</h2><ul class="members">
+<li><a href="../../builtin/c95b54ad-0614-4633-ab29-104b01235cbf/">Virtual Machine should have TrustedLaunch enabled</a></li>
+<li><a href="../../builtin/b03bb370-5249-4ea4-9fce-2552e87e45fa/">Disks and OS image should support TrustedLaunch</a></li>
+<li><a href="../../builtin/cccc23c7-8427-4f53-ad12-b6a63eb452b3/">Allowed virtual machine size SKUs</a></li>
+<li><a href="../../builtin/a08ec900-254a-4555-9bf5-e42af04b5c5c/">Allowed resource types</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Sovereignty/EnforceEncryptionInUse.json">built-in-policies/policySetDefinitions/Sovereignty/EnforceEncryptionInUse.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

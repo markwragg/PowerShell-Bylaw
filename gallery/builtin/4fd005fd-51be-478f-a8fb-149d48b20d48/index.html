@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>[Preview]: Kubernetes cluster should follow the security control recommendations of Center for Internet Security (CIS) Kubernetes benchmark · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative includes the policies for the security recommendation for Center for Internet Security (CIS) Kubernetes benchmark, you can use this initiative to stay compliant with CIS Kubernetes benchmark. For more information of CIS compliance, visit: https://aka.ms/aks/cis-kubernetes">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>[Preview]: Kubernetes cluster should follow the security control recommendations of Center for Internet Security (CIS) Kubernetes benchmark</h1>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<div class="description"><p>This initiative includes the policies for the security recommendation for Center for Internet Security (CIS) Kubernetes benchmark, you can use this initiative to stay compliant with CIS Kubernetes benchmark. For more information of CIS compliance, visit: https://aka.ms/aks/cis-kubernetes</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> can't convert this initiative yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3002: DisplayName is 139 characters; Azure allows at most 128.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AKS_CISBenchmark.json &middot; 321 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;[Preview]: Kubernetes cluster should follow the security control recommendations of Center for Internet Security (CIS) Kubernetes benchmark&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative includes the policies for the security recommendation for Center for Internet Security (CIS) Kubernetes benchmark, you can use this initiative to stay compliant with CIS Kubernetes benchmark. For more information of CIS compliance, visit: https://aka.ms/aks/cis-kubernetes&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">true</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0-preview&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;&#39;Audit&#39; allows a non-compliant resource to be created or updated, but flags it as non-compliant. &#39;Disabled&#39; turns off the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;namespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace inclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to only include in policy evaluation. An empty list means the policy is applied to all resources in all namespaces.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;excludedNamespaces&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Namespace exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;List of Kubernetes namespaces to exclude from policy evaluation. System namespaces \&quot;kube-system\&quot;, \&quot;gatekeeper-system\&quot; and \&quot;azure-arc\&quot; are always excluded by design. \&quot;azure-extensions-usage-system\&quot; is optional to remove.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;kube-system&quot;</span>,
+          <span class="s">&quot;gatekeeper-system&quot;</span>,
+          <span class="s">&quot;azure-arc&quot;</span>,
+          <span class="s">&quot;azure-extensions-usage-system&quot;</span>
+        ]
+      },
+      <span class="y">&quot;excludedImages&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Image exclusions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The list of InitContainers and Containers to exclude from policy evaluation. The identifier is the image of container. Prefix-matching can be signified with `*`. For example: `myregistry.azurecr.io/istio:*`. It is recommended that users use the fully-qualified Docker image name (e.g. start with a domain name) in order to avoid unexpectedly exempting images from an untrusted repository.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;labelSelector&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Kubernetes label selector&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Label query to select Kubernetes resources for policy evaluation. An empty label selector matches all Kubernetes resources.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {},
+        <span class="y">&quot;schema&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all resources.&quot;</span>,
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+          <span class="y">&quot;properties&quot;</span>: {
+            <span class="y">&quot;matchLabels&quot;</span>: {
+              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;matchLabels is a map of {key,value} pairs.&quot;</span>,
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+              <span class="y">&quot;additionalProperties&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+              },
+              <span class="y">&quot;minProperties&quot;</span>: <span class="l">1</span>
+            },
+            <span class="y">&quot;matchExpressions&quot;</span>: {
+              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;matchExpressions is a list of values, a key, and an operator.&quot;</span>,
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+              <span class="y">&quot;items&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                <span class="y">&quot;properties&quot;</span>: {
+                  <span class="y">&quot;key&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;key is the label key that the selector applies to.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;operator&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;operator represents a key&#39;s relationship to a set of values.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;enum&quot;</span>: [
+                      <span class="s">&quot;In&quot;</span>,
+                      <span class="s">&quot;NotIn&quot;</span>,
+                      <span class="s">&quot;Exists&quot;</span>,
+                      <span class="s">&quot;DoesNotExist&quot;</span>
+                    ]
+                  },
+                  <span class="y">&quot;values&quot;</span>: {
+                    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty.&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+                    <span class="y">&quot;items&quot;</span>: {
+                      <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                    }
+                  }
+                },
+                <span class="y">&quot;required&quot;</span>: [
+                  <span class="s">&quot;key&quot;</span>,
+                  <span class="s">&quot;operator&quot;</span>
+                ],
+                <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+              },
+              <span class="y">&quot;minItems&quot;</span>: <span class="l">1</span>
+            }
+          },
+          <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+        }
+      },
+      <span class="y">&quot;allowedHostPaths&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed host paths&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The host paths allowed for pod hostPath volumes to use. Provide an empty paths list to block all host paths.&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {
+          <span class="y">&quot;paths&quot;</span>: []
+        },
+        <span class="y">&quot;schema&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+          <span class="y">&quot;properties&quot;</span>: {
+            <span class="y">&quot;paths&quot;</span>: {
+              <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+              <span class="y">&quot;items&quot;</span>: {
+                <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+                <span class="y">&quot;properties&quot;</span>: {
+                  <span class="y">&quot;pathPrefix&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;readOnly&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;boolean&quot;</span>
+                  }
+                },
+                <span class="y">&quot;required&quot;</span>: [
+                  <span class="s">&quot;pathPrefix&quot;</span>,
+                  <span class="s">&quot;readOnly&quot;</span>
+                ],
+                <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+              }
+            }
+          },
+          <span class="y">&quot;required&quot;</span>: [
+            <span class="s">&quot;paths&quot;</span>
+          ],
+          <span class="y">&quot;additionalProperties&quot;</span>: <span class="l">false</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ca8d5704-aa2b-40cf-b110-dc19052825ad&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CIS5.1.1-NoWildcardsInRoles&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;labelSelector&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;labelSelector&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a3dc4946-dba6-43e6-950d-f96532848c9f&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;1.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CIS5.1.3-NoClusterAdminRole&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;labelSelector&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;labelSelector&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/95edb821-ddaf-4404-9732-666045e056b4&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;9.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CIS5.2.2-NoPrivilegedContainers&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;labelSelector&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;labelSelector&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedImages&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;5.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CIS5.2.3-5.2.4-BlockUsingHostProcessIDAndIPC&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;labelSelector&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;labelSelector&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedImages&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/82985f06-dc18-4a48-bc1c-b9f4f0098cfe&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CIS5.2.5-BlockUsingHostNetwork&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;labelSelector&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;labelSelector&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowHostNetwork&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="l">false</span>
+          },
+          <span class="y">&quot;minPort&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="l">0</span>
+          },
+          <span class="y">&quot;maxPort&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="l">0</span>
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedImages&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;7.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CIS5.2.6-NoPrivilegeEscalation&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;labelSelector&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;labelSelector&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedImages&#39;)]&quot;</span>
+          }
+        }
+      },
+      {
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/098fc59e-46c7-4d99-9b16-64990e543d75&quot;</span>,
+        <span class="y">&quot;definitionVersion&quot;</span>: <span class="s">&quot;6.*.*&quot;</span>,
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;CIS5.2.12-NoHostPathVolume&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedNamespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedNamespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;namespaces&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;namespaces&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;labelSelector&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;labelSelector&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowedHostPaths&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedHostPaths&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedImages&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;excludedImages&#39;)]&quot;</span>
+          }
+        }
+      }
+    ],
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/4fd005fd-51be-478f-a8fb-149d48b20d48&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;4fd005fd-51be-478f-a8fb-149d48b20d48&quot;</span>
+}</code></pre></div>
+</div>
+<h2>Members (7)</h2><ul class="members">
+<li><a href="../../builtin/ca8d5704-aa2b-40cf-b110-dc19052825ad/">Kubernetes clusters should minimize wildcard use in role and cluster role</a></li>
+<li><a href="../../builtin/a3dc4946-dba6-43e6-950d-f96532848c9f/">Kubernetes clusters should ensure that the cluster-admin role is only used where required</a></li>
+<li><a href="../../builtin/95edb821-ddaf-4404-9732-666045e056b4/">Kubernetes cluster should not allow privileged containers</a></li>
+<li><a href="../../builtin/47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8/">[Preview]: Kubernetes cluster containers should not share host namespaces</a></li>
+<li><a href="../../builtin/82985f06-dc18-4a48-bc1c-b9f4f0098cfe/">[Preview]: Kubernetes cluster pods should only use approved host network and port list</a></li>
+<li><a href="../../builtin/1c6e92c9-99f0-4e55-9cf2-0c234dc48f99/">Kubernetes clusters should not allow container privilege escalation</a></li>
+<li><a href="../../builtin/098fc59e-46c7-4d99-9b16-64990e543d75/">Kubernetes cluster pod hostPath volumes should only use allowed host paths</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policySetDefinitions/Kubernetes/AKS_CISBenchmark.json">built-in-policies/policySetDefinitions/Kubernetes/AKS_CISBenchmark.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

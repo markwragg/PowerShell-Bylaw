@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Azure Kubernetes Service clusters to enable Defender profile · Bylaw conversion gallery</title>
+<meta name="description" content="Microsoft Defender for Containers provides cloud-native Kubernetes security capabilities including environment hardening, workload protection, and run-time protection. When you enable the SecurityProfile.Defender on your Azure Kubernetes Service cluster, an agent is deployed to your cluster to colle">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure Azure Kubernetes Service clusters to enable Defender profile</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 4.3.0</span></p>
+<div class="description"><p>Microsoft Defender for Containers provides cloud-native Kubernetes security capabilities including environment hardening, workload protection, and run-time protection. When you enable the SecurityProfile.Defender on your Azure Kubernetes Service cluster, an agent is deployed to your cluster to collect security event data. Learn more about Microsoft Defender for Containers: https://docs.microsoft.com/azure/defender-for-cloud/defender-for-containers-introduction?tabs=defender-for-container-arch-aks.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_Azure_Defender_AKS_SecurityProfile_DINE.json &middot; 310 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Azure Kubernetes Service clusters to enable Defender profile&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Microsoft Defender for Containers provides cloud-native Kubernetes security capabilities including environment hardening, workload protection, and run-time protection. When you enable the SecurityProfile.Defender on your Azure Kubernetes Service cluster, an agent is deployed to your cluster to collect security event data. Learn more about Microsoft Defender for Containers: https://docs.microsoft.com/azure/defender-for-cloud/defender-for-containers-introduction?tabs=defender-for-container-arch-aks.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;4.3.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Kubernetes&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;4.3.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;logAnalyticsWorkspaceResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;LogAnalyticsWorkspaceResourceId&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Optional Log Analytics workspace resource id. If provided, will be used as part of the feature configuration. Otherwise, default workspace will be provisioned. Value format should be &#39;/subscriptions/XXX/resourcegroups/XXX/providers/Microsoft.OperationalInsights/workspaces/XXX&#39;.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;PT30M&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/securityProfile.defender.securityMonitoring.enabled&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+          },
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/5e93ba01-8f92-4c7a-b12a-801e3df23824&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/8bb6f106-b146-4ee6-a3f9-b9c5a96e0ae5&quot;</span>
+          ],
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;westeurope&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;clusterRegion&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;clusterResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;id&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;clusterName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logAnalyticsWorkspaceResourceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalyticsWorkspaceResourceId&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;clusterRegion&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;clusterResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;clusterName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logAnalyticsWorkspaceResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;locationLongNameToShortMap&quot;</span>: {
+                    <span class="y">&quot;australiacentral&quot;</span>: <span class="s">&quot;CAU&quot;</span>,
+                    <span class="y">&quot;australiacentral2&quot;</span>: <span class="s">&quot;CBR2&quot;</span>,
+                    <span class="y">&quot;australiaeast&quot;</span>: <span class="s">&quot;EAU&quot;</span>,
+                    <span class="y">&quot;australiasoutheast&quot;</span>: <span class="s">&quot;SEAU&quot;</span>,
+                    <span class="y">&quot;brazilsouth&quot;</span>: <span class="s">&quot;CQ&quot;</span>,
+                    <span class="y">&quot;brazilsoutheast&quot;</span>: <span class="s">&quot;BRSE&quot;</span>,
+                    <span class="y">&quot;canadacentral&quot;</span>: <span class="s">&quot;CCA&quot;</span>,
+                    <span class="y">&quot;canadaeast&quot;</span>: <span class="s">&quot;YQ&quot;</span>,
+                    <span class="y">&quot;centralindia&quot;</span>: <span class="s">&quot;CIN&quot;</span>,
+                    <span class="y">&quot;centralus&quot;</span>: <span class="s">&quot;CUS&quot;</span>,
+                    <span class="y">&quot;eastasia&quot;</span>: <span class="s">&quot;EA&quot;</span>,
+                    <span class="y">&quot;eastus&quot;</span>: <span class="s">&quot;EUS&quot;</span>,
+                    <span class="y">&quot;eastus2&quot;</span>: <span class="s">&quot;EUS2&quot;</span>,
+                    <span class="y">&quot;eastus2euap&quot;</span>: <span class="s">&quot;eus2p&quot;</span>,
+                    <span class="y">&quot;germanynorth&quot;</span>: <span class="s">&quot;DEN&quot;</span>,
+                    <span class="y">&quot;germanywestcentral&quot;</span>: <span class="s">&quot;DEWC&quot;</span>,
+                    <span class="y">&quot;francecentral&quot;</span>: <span class="s">&quot;PAR&quot;</span>,
+                    <span class="y">&quot;francesouth&quot;</span>: <span class="s">&quot;MRS&quot;</span>,
+                    <span class="y">&quot;israelcentral&quot;</span>: <span class="s">&quot;ILC&quot;</span>,
+                    <span class="y">&quot;italynorth&quot;</span>: <span class="s">&quot;ITN&quot;</span>,
+                    <span class="y">&quot;japaneast&quot;</span>: <span class="s">&quot;EJP&quot;</span>,
+                    <span class="y">&quot;japanwest&quot;</span>: <span class="s">&quot;OS&quot;</span>,
+                    <span class="y">&quot;jioindiacentral&quot;</span>: <span class="s">&quot;JINC&quot;</span>,
+                    <span class="y">&quot;jioindiawest&quot;</span>: <span class="s">&quot;JINW&quot;</span>,
+                    <span class="y">&quot;koreacentral&quot;</span>: <span class="s">&quot;SE&quot;</span>,
+                    <span class="y">&quot;koreasouth&quot;</span>: <span class="s">&quot;PS&quot;</span>,
+                    <span class="y">&quot;mexicocentral&quot;</span>: <span class="s">&quot;MXC&quot;</span>,
+                    <span class="y">&quot;northcentralus&quot;</span>: <span class="s">&quot;NCUS&quot;</span>,
+                    <span class="y">&quot;northeurope&quot;</span>: <span class="s">&quot;NEU&quot;</span>,
+                    <span class="y">&quot;norwayeast&quot;</span>: <span class="s">&quot;NOE&quot;</span>,
+                    <span class="y">&quot;norwaywest&quot;</span>: <span class="s">&quot;NOW&quot;</span>,
+                    <span class="y">&quot;polandcentral&quot;</span>: <span class="s">&quot;PLC&quot;</span>,
+                    <span class="y">&quot;qatarcentral&quot;</span>: <span class="s">&quot;QLC&quot;</span>,
+                    <span class="y">&quot;southafricanorth&quot;</span>: <span class="s">&quot;JNB&quot;</span>,
+                    <span class="y">&quot;southafricawest&quot;</span>: <span class="s">&quot;CPT&quot;</span>,
+                    <span class="y">&quot;southcentralus&quot;</span>: <span class="s">&quot;SCUS&quot;</span>,
+                    <span class="y">&quot;southeastasia&quot;</span>: <span class="s">&quot;SEA&quot;</span>,
+                    <span class="y">&quot;southindia&quot;</span>: <span class="s">&quot;MA&quot;</span>,
+                    <span class="y">&quot;spaincentral&quot;</span>: <span class="s">&quot;ESC&quot;</span>,
+                    <span class="y">&quot;swedencentral&quot;</span>: <span class="s">&quot;SEC&quot;</span>,
+                    <span class="y">&quot;switzerlandnorth&quot;</span>: <span class="s">&quot;CHN&quot;</span>,
+                    <span class="y">&quot;switzerlandwest&quot;</span>: <span class="s">&quot;CHW&quot;</span>,
+                    <span class="y">&quot;uaecentral&quot;</span>: <span class="s">&quot;AUH&quot;</span>,
+                    <span class="y">&quot;uaenorth&quot;</span>: <span class="s">&quot;DXB&quot;</span>,
+                    <span class="y">&quot;uksouth&quot;</span>: <span class="s">&quot;SUK&quot;</span>,
+                    <span class="y">&quot;ukwest&quot;</span>: <span class="s">&quot;WUK&quot;</span>,
+                    <span class="y">&quot;westcentralus&quot;</span>: <span class="s">&quot;WCUS&quot;</span>,
+                    <span class="y">&quot;westeurope&quot;</span>: <span class="s">&quot;WEU&quot;</span>,
+                    <span class="y">&quot;westus&quot;</span>: <span class="s">&quot;WUS&quot;</span>,
+                    <span class="y">&quot;westus2&quot;</span>: <span class="s">&quot;WUS2&quot;</span>,
+                    <span class="y">&quot;westus3&quot;</span>: <span class="s">&quot;USW3&quot;</span>,
+                    <span class="y">&quot;usgovvirginia&quot;</span>: <span class="s">&quot;USGV&quot;</span>,
+                    <span class="y">&quot;usgovarizona&quot;</span>: <span class="s">&quot;USGA&quot;</span>,
+                    <span class="y">&quot;chinaeast3&quot;</span>: <span class="s">&quot;NE3&quot;</span>,
+                    <span class="y">&quot;chinanorth3&quot;</span>: <span class="s">&quot;NN3&quot;</span>,
+                    <span class="y">&quot;chinaeast2&quot;</span>: <span class="s">&quot;E2&quot;</span>
+                  },
+                  <span class="y">&quot;locationCode&quot;</span>: <span class="s">&quot;[variables(&#39;locationLongNameToShortMap&#39;)[parameters(&#39;clusterRegion&#39;)]]&quot;</span>,
+                  <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[subscription().subscriptionId]&quot;</span>,
+                  <span class="y">&quot;shouldProvisionDefaultWorkspace&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;logAnalyticsWorkspaceResourceId&#39;))]&quot;</span>,
+                  <span class="y">&quot;defaultRGName&quot;</span>: <span class="s">&quot;[concat(&#39;DefaultResourceGroup-&#39;, variables(&#39;locationCode&#39;))]&quot;</span>,
+                  <span class="y">&quot;workspaceName&quot;</span>: <span class="s">&quot;[concat(&#39;DefaultWorkspace-&#39;, variables(&#39;subscriptionId&#39;),&#39;-&#39;, variables(&#39;locationCode&#39;))]&quot;</span>,
+                  <span class="y">&quot;deployDefaultAscResourceGroup&quot;</span>: <span class="s">&quot;[concat(&#39;deployDefaultAscResourceGroup-&#39;, uniqueString(deployment().name))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[variables(&#39;shouldProvisionDefaultWorkspace&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;defaultRGName&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-05-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;clusterRegion&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[variables(&#39;shouldProvisionDefaultWorkspace&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[variables(&#39;deployDefaultAscResourceGroup&#39;)]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-06-01&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[variables(&#39;defaultRGName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;clusterRegion&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;clusterRegion&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;workspaceName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;workspaceName&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;clusterRegion&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;workspaceName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceName&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-06-01&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;clusterRegion&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;sku&quot;</span>: {
+                                <span class="y">&quot;name&quot;</span>: <span class="s">&quot;pernode&quot;</span>
+                              },
+                              <span class="y">&quot;retentionInDays&quot;</span>: <span class="l">30</span>,
+                              <span class="y">&quot;features&quot;</span>: {
+                                <span class="y">&quot;searchVersion&quot;</span>: <span class="l">1</span>
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups&#39;, variables(&#39;defaultRGName&#39;))]&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;securityprofile-deploy-&#39;, uniqueString(parameters(&#39;clusterResourceId&#39;)))]&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-10-01&quot;</span>,
+                    <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[variables(&#39;subscriptionId&#39;)]&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[split(parameters(&#39;clusterResourceId&#39;),&#39;/&#39;)[4]]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;workspaceResourceId&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[if(variables(&#39;shouldProvisionDefaultWorkspace&#39;), concat(&#39;/subscriptions/&#39;, variables(&#39;subscriptionId&#39;), &#39;/resourcegroups/&#39;, variables(&#39;defaultRGName&#39;), &#39;/providers/Microsoft.OperationalInsights/workspaces/&#39;, variables(&#39;workspaceName&#39;)), parameters(&#39;logAnalyticsWorkspaceResourceId&#39;))]&quot;</span>
+                        },
+                        <span class="y">&quot;clusterName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;clusterName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;clusterRegion&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;clusterRegion&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;aksClusterContent&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[reference(parameters(&#39;clusterResourceId&#39;), &#39;2022-06-01&#39;, &#39;Full&#39;)]&quot;</span>
+                        }
+                      },
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;workspaceResourceId&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;clusterName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;clusterRegion&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;aksClusterContent&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/ManagedClusters&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;clusterName&#39;)]&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2022-06-01&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;clusterRegion&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;securityProfile&quot;</span>: {
+                                <span class="y">&quot;defender&quot;</span>: {
+                                  <span class="y">&quot;securityMonitoring&quot;</span>: {
+                                    <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>
+                                  },
+                                  <span class="y">&quot;logAnalyticsWorkspaceResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;workspaceResourceId&#39;)]&quot;</span>
+                                }
+                              },
+                              <span class="y">&quot;nodeResourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;aksClusterContent&#39;).properties.nodeResourceGroup]&quot;</span>,
+                              <span class="y">&quot;enableRBAC&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;enableRBAC&#39;), parameters(&#39;aksClusterContent&#39;).properties.enableRBAC, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;enablePodSecurityPolicy&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;enablePodSecurityPolicy&#39;), parameters(&#39;aksClusterContent&#39;).properties.enablePodSecurityPolicy, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;networkProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;networkProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.networkProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;aadProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;aadProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.aadProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;autoScalerProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;autoScalerProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.autoScalerProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;apiServerAccessProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;apiServerAccessProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.apiServerAccessProfile, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;diskEncryptionSetID&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;diskEncryptionSetID&#39;), parameters(&#39;aksClusterContent&#39;).properties.diskEncryptionSetID, json(&#39;null&#39;))]&quot;</span>,
+                              <span class="y">&quot;identityProfile&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;aksClusterContent&#39;).properties, &#39;identityProfile&#39;), parameters(&#39;aksClusterContent&#39;).properties.identityProfile, json(&#39;null&#39;))]&quot;</span>
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[variables(&#39;deployDefaultAscResourceGroup&#39;)]&quot;</span>
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;4.3.0&quot;</span>,
+      <span class="s">&quot;4.2.0&quot;</span>,
+      <span class="s">&quot;4.1.0&quot;</span>,
+      <span class="s">&quot;4.0.4&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/64def556-fbad-4622-930e-72d1d5589bf5&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;64def556-fbad-4622-930e-72d1d5589bf5&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>64def556-fbad-4622-930e-72d1d5589bf5.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from ASC_Azure_Defender_AKS_SecurityProfile_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;64def556-fbad-4622-930e-72d1d5589bf5&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure Azure Kubernetes Service clusters to enable Defender profile&#39;</span>
+        Description   = <span class="s">&#39;Microsoft Defender for Containers provides cloud-native Kubernetes security capabilities including environment hardening, workload protection, and run-time protection. When you enable the SecurityProfile.Defender on your Azure Kubernetes Service cluster, an agent is deployed to your cluster to collect security event data. Learn more about Microsoft Defender for Containers: https://docs.microsoft.com/azure/defender-for-cloud/defender-for-containers-introduction?tabs=defender-for-container-arch-aks.&#39;</span>
+        Version       = <span class="s">&#39;4.3.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;4.3.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> LogAnalyticsWorkspaceResourceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;LogAnalyticsWorkspaceResourceId&#39;</span>
+        Description = <span class="s">&#39;Optional Log Analytics workspace resource id. If provided, will be used as part of the feature configuration. Otherwise, default workspace will be provisioned. Value format should be &#39;&#39;/subscriptions/XXX/resourcegroups/XXX/providers/Microsoft.OperationalInsights/workspaces/XXX&#39;&#39;.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.OperationalInsights/workspaces&#39;</span>; assignPermissions = $true }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Defender Containers Sensor&#39;</span>, <span class="s">&#39;Defender Kubernetes Agent Operator&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>) <span class="p">-EvaluationDelay</span> PT30M <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;securityProfile.defender.securityMonitoring.enabled is true&#39;</span> {
+            <span class="k">Field</span> securityProfile.defender.securityMonitoring.enabled | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/64def556-fbad-4622-930e-72d1d5589bf5.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westeurope&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                clusterRegion                   = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                clusterResourceId               = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;id&#39;&#39;)]&#39;</span>)
+                clusterName                     = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                logAnalyticsWorkspaceResourceId = (<span class="k">Param</span> LogAnalyticsWorkspaceResourceId)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/64def556-fbad-4622-930e-72d1d5589bf5.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/ASC_Azure_Defender_AKS_SecurityProfile_DINE.json">built-in-policies/policyDefinitions/Kubernetes/ASC_Azure_Defender_AKS_SecurityProfile_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

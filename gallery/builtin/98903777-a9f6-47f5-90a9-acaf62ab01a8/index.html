@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure subscriptions to enable service health alert monitoring rule · Bylaw conversion gallery</title>
+<meta name="description" content="Assignable at the subscription or management group level, this policy ensures that each subscription has a service health alert rule configured with alert conditions and mapping to action groups as specified in the policy parameters. By default creates a resource group, alert rule and action group c">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
+<h1>Configure subscriptions to enable service health alert monitoring rule</h1>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.5.0</span></p>
+<div class="description"><p>Assignable at the subscription or management group level, this policy ensures that each subscription has a service health alert rule configured with alert conditions and mapping to action groups as specified in the policy parameters. By default creates a resource group, alert rule and action group configured to send emails to subscription owners for all service health events.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ServiceHealthSubscriptionLevelAlertRules_DINE.json &middot; 749 lines</span></div><pre><code>{
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure subscriptions to enable service health alert monitoring rule&quot;</span>,
+    <span class="y">&quot;policyType&quot;</span>: <span class="s">&quot;BuiltIn&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Assignable at the subscription or management group level, this policy ensures that each subscription has a service health alert rule configured with alert conditions and mapping to action groups as specified in the policy parameters. By default creates a resource group, alert rule and action group configured to send emails to subscription owners for all service health events.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.5.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Monitoring&quot;</span>
+    },
+    <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.5.0&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Deploy, audit, or disable this policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;enableAlertRule&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Alert rule enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The state of the alert rule(enabled or disabled) created by this policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;alertRuleName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Alert rule name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the alert rule created by this policy. If this is updated after the policy has created resources it can result in duplicate alerts. Please set \&quot;Alert rule enabled\&quot; parameter to false and remediate before updating this value&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;ServiceHealthSubscriptionAlertRule&quot;</span>
+      },
+      <span class="y">&quot;eventTypes&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Alert rule event types&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The alert rule will check for a service health alert for the following incident types.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Service Issues&quot;</span>,
+          <span class="s">&quot;Planned Maintenance&quot;</span>,
+          <span class="s">&quot;Health Advisories&quot;</span>,
+          <span class="s">&quot;Security Advisories&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;Service Issues&quot;</span>,
+          <span class="s">&quot;Planned Maintenance&quot;</span>,
+          <span class="s">&quot;Health Advisories&quot;</span>,
+          <span class="s">&quot;Security Advisories&quot;</span>
+        ]
+      },
+      <span class="y">&quot;customProperties&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Alert rule custom properties&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;A key-value pair object of custom properties to be applied to the service health alert rule created by this policy. Custom properties are included with alert notifications and can be used to filter and route alerts&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {}
+      },
+      <span class="y">&quot;actionGroups&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Existing action group resource ids&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource ids of existing action groups in the Management Group/Subscription (depending on policy assignment scope) to be used to send alerts.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: []
+      },
+      <span class="y">&quot;createNewActionGroup&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;New action group creation&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;If set to true policy creates a new action group for alerts. If set to false, no new action group is created. This creates an action group in each subscription. Use &#39;Existing action group resource ids&#39; parameter to use a single action group across subscriptions.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;newActionGroupName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;New action group name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Action group name used to create new action group. If the name is updated after the action group is created it can result in duplicate action groups. Only one &#39;New action group&#39; will be assigned to the alert rule. Use &#39;Existing action group resource ids&#39; parameter to assign multiple action groups.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;ag-ServiceHealthAlertActionGroup&quot;</span>
+      },
+      <span class="y">&quot;actionGroupRoleIds&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;New action group roles to email&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Arm built-in roles to notify using the new action group. Updates/Compliance state changes do not trigger based on this parameter. Update alert rule parameters above or action group name to trigger an update/re-creation&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Contributor&quot;</span>,
+          <span class="s">&quot;Owner&quot;</span>,
+          <span class="s">&quot;Reader&quot;</span>,
+          <span class="s">&quot;Monitoring Reader&quot;</span>,
+          <span class="s">&quot;Monitoring Contributor&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;Owner&quot;</span>
+        ]
+      },
+      <span class="y">&quot;actionGroupResources&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;New action group resources&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resources to be used by the new action group to send alerts. Resources specified must already exist. Updates/Compliance state changes do not trigger based on this parameter. Update alert rule parameters above or action group name to trigger an update or create new respectively&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {
+          <span class="y">&quot;actionGroupEmail&quot;</span>: [],
+          <span class="y">&quot;logicappResourceId&quot;</span>: <span class="s">&quot;&quot;</span>,
+          <span class="y">&quot;logicappCallbackUrl&quot;</span>: <span class="s">&quot;&quot;</span>,
+          <span class="y">&quot;eventHubResourceId&quot;</span>: [],
+          <span class="y">&quot;webhookServiceUri&quot;</span>: [],
+          <span class="y">&quot;functionResourceId&quot;</span>: <span class="s">&quot;&quot;</span>,
+          <span class="y">&quot;functionTriggerUrl&quot;</span>: <span class="s">&quot;&quot;</span>
+        }
+      },
+      <span class="y">&quot;resourceGroupName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource group name used if necessary to create the alert rule or action group. If this is updated after resources are created it can result in duplicate alert rules and action groups. Please set \&quot;Alert rule enabled\&quot; parameter to false and remediate before updating this value&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;rg-serviceHealthAlert&quot;</span>
+      },
+      <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Location used to create the resource group&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;centralus&quot;</span>
+      },
+      <span class="y">&quot;additionalTags&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource tags&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Tags on the resources created by this policy.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: {
+          <span class="y">&quot;_created_by_policy&quot;</span>: <span class="l">true</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/47be4a87-7950-4631-9daf-b664a405f074&quot;</span>
+          ],
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;resourceGroup&quot;</span>,
+          <span class="y">&quot;resourceGroupName&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts/enabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAlertRule&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].field&#39;)]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;category&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].equals&#39;)]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ServiceHealth&quot;</span>
+                      }
+                    ]
+                  }
+                },
+                <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="l">1</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].field&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;properties.incidentType&quot;</span>
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Health Advisories&#39;), add(length(parameters(&#39;eventTypes&#39;)), 2), length(parameters(&#39;eventTypes&#39;)))]&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].field&#39;)]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;properties.incidentType&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;anyOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;)]&quot;</span>,
+                            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Service Issues&#39;), createArray(&#39;Incident&#39;), createArray())]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;)]&quot;</span>,
+                            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Planned Maintenance&#39;), createArray(&#39;Maintenance&#39;), createArray())]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;)]&quot;</span>,
+                            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Security Advisories&#39;), createArray(&#39;Security&#39;), createArray())]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;)]&quot;</span>,
+                            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Health Advisories&#39;), createArray(&#39;Informational&#39;), createArray())]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;)]&quot;</span>,
+                            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Health Advisories&#39;), createArray(&#39;ActionRequired&#39;), createArray())]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[current(&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;)]&quot;</span>,
+                            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Health Advisories&#39;), createArray(&#39;Retirement&#39;), createArray())]&quot;</span>
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Health Advisories&#39;), add(length(parameters(&#39;eventTypes&#39;)), 2), length(parameters(&#39;eventTypes&#39;)))]&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts/actions.actionGroups[*]&quot;</span>
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[add(length(parameters(&#39;actionGroups&#39;)), if(equals(parameters(&#39;createNewActionGroup&#39;), &#39;true&#39;), 1, 0))]&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts/actions.actionGroups[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;anyOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts/actions.actionGroups[*].actionGroupId&quot;</span>,
+                            <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[parameters(&#39;actionGroups&#39;)]&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts/actions.actionGroups[*].actionGroupId&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[format(&#39;/subscriptions/{0}/resourceGroups/{1}/providers/Microsoft.Insights/actionGroups/{2}&#39;, subscription().subscriptionId, parameters(&#39;resourceGroupName&#39;), parameters(&#39;newActionGroupName&#39;))]&quot;</span>
+                          }
+                        ]
+                      },
+                      {
+                        <span class="y">&quot;anyOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[empty(parameters(&#39;customProperties&#39;))]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Insights/ActivityLogAlerts/actions.actionGroups[*].webhookProperties&quot;</span>,
+                                <span class="y">&quot;exists&quot;</span>: <span class="l">false</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[equals(current(&#39;Microsoft.Insights/ActivityLogAlerts/actions.actionGroups[*].webhookProperties&#39;), parameters(&#39;customProperties&#39;))]&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[add(length(parameters(&#39;actionGroups&#39;)), if(equals(parameters(&#39;createNewActionGroup&#39;), &#39;true&#39;), 1, 0))]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;westUS&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;resourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;alertRuleName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;additionalTags&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                  },
+                  <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;eventTypes&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+                  },
+                  <span class="y">&quot;enableAlertRule&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;actionGroups&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+                  },
+                  <span class="y">&quot;newActionGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;createNewActionGroup&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                  },
+                  <span class="y">&quot;actionGroupRoleIds&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+                  },
+                  <span class="y">&quot;actionGroupResources&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>
+                  },
+                  <span class="y">&quot;customProperties&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Object&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;varDefaultResourceGroupTags&quot;</span>: {
+                    <span class="y">&quot;SHAPolicy_RG&quot;</span>: <span class="l">true</span>
+                  },
+                  <span class="y">&quot;varDefaultActionGroupTags&quot;</span>: {
+                    <span class="y">&quot;SHAPolicy_AG&quot;</span>: <span class="l">true</span>
+                  },
+                  <span class="y">&quot;varDefaultAlertTags&quot;</span>: {
+                    <span class="y">&quot;SHAPolicy_SI&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Service Issues&#39;), &#39;true&#39;, &#39;false&#39;)]&quot;</span>,
+                    <span class="y">&quot;SHAPolicy_PM&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Planned Maintenance&#39;), &#39;true&#39;, &#39;false&#39;)]&quot;</span>,
+                    <span class="y">&quot;SHAPolicy_HA&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Health Advisories&#39;), &#39;true&#39;, &#39;false&#39;)]&quot;</span>,
+                    <span class="y">&quot;SHAPolicy_SA&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;eventTypes&#39;), &#39;Security Advisories&#39;), &#39;true&#39;, &#39;false&#39;)]&quot;</span>
+                  },
+                  <span class="y">&quot;varIncidentTypeMapping&quot;</span>: {
+                    <span class="y">&quot;Service Issues&quot;</span>: [
+                      <span class="s">&quot;Incident&quot;</span>
+                    ],
+                    <span class="y">&quot;Planned Maintenance&quot;</span>: [
+                      <span class="s">&quot;Maintenance&quot;</span>
+                    ],
+                    <span class="y">&quot;Health Advisories&quot;</span>: [
+                      <span class="s">&quot;ActionRequired&quot;</span>,
+                      <span class="s">&quot;Informational&quot;</span>,
+                      <span class="s">&quot;Retirement&quot;</span>
+                    ],
+                    <span class="y">&quot;Security Advisories&quot;</span>: [
+                      <span class="s">&quot;Security&quot;</span>
+                    ]
+                  },
+                  <span class="y">&quot;createAlertRulesForTypes&quot;</span>: <span class="s">&quot;[union(if(contains(parameters(&#39;eventTypes&#39;), &#39;Service Issues&#39;), variables(&#39;varIncidentTypeMapping&#39;)[&#39;Service Issues&#39;], createArray()), if(contains(parameters(&#39;eventTypes&#39;), &#39;Planned Maintenance&#39;), variables(&#39;varIncidentTypeMapping&#39;)[&#39;Planned Maintenance&#39;], createArray()), if(contains(parameters(&#39;eventTypes&#39;), &#39;Health Advisories&#39;), variables(&#39;varIncidentTypeMapping&#39;)[&#39;Health Advisories&#39;], createArray()), if(contains(parameters(&#39;eventTypes&#39;), &#39;Security Advisories&#39;), variables(&#39;varIncidentTypeMapping&#39;)[&#39;Security Advisories&#39;], createArray()))]&quot;</span>,
+                  <span class="y">&quot;varArmRoleGuidMap&quot;</span>: {
+                    <span class="y">&quot;Owner&quot;</span>: <span class="s">&quot;8e3af657-a8ff-443c-a75c-2fe8c4bcb635&quot;</span>,
+                    <span class="y">&quot;Reader&quot;</span>: <span class="s">&quot;acdd72a7-3385-48ef-bd42-f606fba81ae7&quot;</span>,
+                    <span class="y">&quot;Contributor&quot;</span>: <span class="s">&quot;b24988ac-6180-42a0-ab88-20f7382dd24c&quot;</span>,
+                    <span class="y">&quot;Monitoring Reader&quot;</span>: <span class="s">&quot;43d0d8ad-25c7-4714-9337-8ba259a9fe05&quot;</span>,
+                    <span class="y">&quot;Monitoring Contributor&quot;</span>: <span class="s">&quot;749f88d5-cbae-40b8-bcfc-e573ddc772fa&quot;</span>
+                  },
+                  <span class="y">&quot;copy&quot;</span>: [
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;varLogicAppReceivers&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).logicappResourceId)), 0, 1)]&quot;</span>,
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;serial&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).logicappResourceId)), &#39;SHLA&#39;, concat(&#39;SHLA-&#39;, last(split(parameters(&#39;actionGroupResources&#39;).logicappResourceId, &#39;/&#39;))))]&quot;</span>,
+                        <span class="y">&quot;resourceId&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).logicappResourceId)), null(), trim(parameters(&#39;actionGroupResources&#39;).logicappResourceId))]&quot;</span>,
+                        <span class="y">&quot;callbackUrl&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).logicappCallbackUrl)), null(), trim(parameters(&#39;actionGroupResources&#39;).logicappCallbackUrl))]&quot;</span>,
+                        <span class="y">&quot;useCommonAlertSchema&quot;</span>: <span class="l">true</span>
+                      }
+                    },
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;varAzureFunctionReceivers&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).functionResourceId)), 0, 1)]&quot;</span>,
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;serial&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).functionResourceId)), &#39;SHFunc&#39;, concat(&#39;SHFunc-&#39;, last(split(parameters(&#39;actionGroupResources&#39;).functionResourceId, &#39;/&#39;))))]&quot;</span>,
+                        <span class="y">&quot;functionAppResourceId&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).functionResourceId)), null(), split(trim(parameters(&#39;actionGroupResources&#39;).functionResourceId),&#39;/functions/&#39;)[0])]&quot;</span>,
+                        <span class="y">&quot;functionName&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).functionResourceId)), null(), if(greaterOrEquals(length(split(trim(parameters(&#39;actionGroupResources&#39;).functionResourceId), &#39;/&#39;)), 11), split(trim(parameters(&#39;actionGroupResources&#39;).functionResourceId), &#39;/&#39;)[10], &#39;defaultName&#39;))]&quot;</span>,
+                        <span class="y">&quot;httpTriggerUrl&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).functionTriggerUrl)), null(), trim(parameters(&#39;actionGroupResources&#39;).functionTriggerUrl))]&quot;</span>,
+                        <span class="y">&quot;useCommonAlertSchema&quot;</span>: <span class="l">true</span>
+                      }
+                    },
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;varEmailReceivers&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).actionGroupEmail)), 0, length(parameters(&#39;actionGroupResources&#39;).actionGroupEmail))]&quot;</span>,
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;serial&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;SHMail-&#39;,parameters(&#39;actionGroupResources&#39;).actionGroupEmail[copyIndex(&#39;varEmailReceivers&#39;)])]&quot;</span>,
+                        <span class="y">&quot;emailAddress&quot;</span>: <span class="s">&quot;[trim(parameters(&#39;actionGroupResources&#39;).actionGroupEmail[copyIndex(&#39;varEmailReceivers&#39;)])]&quot;</span>,
+                        <span class="y">&quot;useCommonAlertSchema&quot;</span>: <span class="l">true</span>
+                      }
+                    },
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;varArmRoleReceivers&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[length(parameters(&#39;actionGroupRoleIds&#39;))]&quot;</span>,
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;serial&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;SHARM-&#39;, parameters(&#39;actionGroupRoleIds&#39;)[copyIndex(&#39;varArmRoleReceivers&#39;)])]&quot;</span>,
+                        <span class="y">&quot;roleId&quot;</span>: <span class="s">&quot;[variables(&#39;varArmRoleGuidMap&#39;)[parameters(&#39;actionGroupRoleIds&#39;)[copyIndex(&#39;varArmRoleReceivers&#39;)]]]&quot;</span>,
+                        <span class="y">&quot;useCommonAlertSchema&quot;</span>: <span class="l">true</span>
+                      }
+                    },
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;varEventHubReceivers&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).eventHubResourceId)), 0, length(parameters(&#39;actionGroupResources&#39;).eventHubResourceId))]&quot;</span>,
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;serial&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).eventHubResourceId[copyIndex(&#39;varEventHubReceivers&#39;)])), &#39;SHLA&#39;, concat(&#39;SHLA-&#39;, last(split(parameters(&#39;actionGroupResources&#39;).eventHubResourceId[copyIndex(&#39;varEventHubReceivers&#39;)], &#39;/&#39;))))]&quot;</span>,
+                        <span class="y">&quot;subscriptionId&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;actionGroupResources&#39;).eventHubResourceId), null(), split(trim(parameters(&#39;actionGroupResources&#39;).eventHubResourceId[copyIndex(&#39;varEventHubReceivers&#39;)]),&#39;/&#39;)[2])]&quot;</span>,
+                        <span class="y">&quot;eventHubNameSpace&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;actionGroupResources&#39;).eventHubResourceId), null(), split(trim(parameters(&#39;actionGroupResources&#39;).eventHubResourceId[copyIndex(&#39;varEventHubReceivers&#39;)]),&#39;/&#39;)[8])]&quot;</span>,
+                        <span class="y">&quot;eventHubName&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;actionGroupResources&#39;).eventHubResourceId), null(), split(trim(parameters(&#39;actionGroupResources&#39;).eventHubResourceId[copyIndex(&#39;varEventHubReceivers&#39;)]),&#39;/&#39;)[10])]&quot;</span>,
+                        <span class="y">&quot;useCommonAlertSchema&quot;</span>: <span class="l">true</span>,
+                        <span class="y">&quot;tenantId&quot;</span>: <span class="s">&quot;[subscription().tenantId]&quot;</span>
+                      }
+                    },
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;varWebhookReceivers&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[if(or(empty(parameters(&#39;actionGroupResources&#39;)), empty(parameters(&#39;actionGroupResources&#39;).webhookServiceUri)), 0, length(parameters(&#39;actionGroupResources&#39;).webhookServiceUri))]&quot;</span>,
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;serial&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;SHWh-&#39;,parameters(&#39;actionGroupResources&#39;).webhookServiceUri[copyIndex(&#39;varWebhookReceivers&#39;)])]&quot;</span>,
+                        <span class="y">&quot;identifierUri&quot;</span>: <span class="s">&quot;null()&quot;</span>,
+                        <span class="y">&quot;objectId&quot;</span>: <span class="s">&quot;null()&quot;</span>,
+                        <span class="y">&quot;serviceUri&quot;</span>: <span class="s">&quot;[trim(parameters(&#39;actionGroupResources&#39;).webhookServiceUri[copyIndex(&#39;varWebhookReceivers&#39;)])]&quot;</span>,
+                        <span class="y">&quot;useCommonAlertSchema&quot;</span>: <span class="l">true</span>,
+                        <span class="y">&quot;tenantId&quot;</span>: <span class="s">&quot;null()&quot;</span>,
+                        <span class="y">&quot;useAadAuth&quot;</span>: <span class="s">&quot;false&quot;</span>
+                      }
+                    },
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;formattedActionGroups&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[length(parameters(&#39;actionGroups&#39;))]&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;actionGroupId&quot;</span>: <span class="s">&quot;[parameters(&#39;actionGroups&#39;)[copyIndex(&#39;formattedActionGroups&#39;)]]&quot;</span>,
+                        <span class="y">&quot;webhookProperties&quot;</span>: <span class="s">&quot;[parameters(&#39;customProperties&#39;)]&quot;</span>
+                      }
+                    },
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;incidentTypeConditions&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[length(variables(&#39;createAlertRulesForTypes&#39;))]&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;properties.incidentType&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[variables(&#39;createAlertRulesForTypes&#39;)[copyIndex(&#39;incidentTypeConditions&#39;)]]&quot;</span>
+                      }
+                    }
+                  ]
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2021-04-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>,
+                    <span class="y">&quot;tags&quot;</span>: <span class="s">&quot;[union(variables(&#39;varDefaultResourceGroupTags&#39;),parameters(&#39;additionalTags&#39;))]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[concat(&#39;Microsoft.Resources/resourceGroups/&#39;, parameters(&#39;resourceGroupName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;SH-ActionGroupDeployment&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;additionalTags&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                          },
+                          <span class="y">&quot;createNewActionGroup&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                          },
+                          <span class="y">&quot;newActionGroupName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                          },
+                          <span class="y">&quot;emailReceivers&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                          },
+                          <span class="y">&quot;armRoleReceivers&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                          },
+                          <span class="y">&quot;logicAppReceivers&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                          },
+                          <span class="y">&quot;eventHubReceivers&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                          },
+                          <span class="y">&quot;webhookReceivers&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                          },
+                          <span class="y">&quot;azureFunctionReceivers&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                          },
+                          <span class="y">&quot;defaultActionGroupTags&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;condition&quot;</span>: <span class="s">&quot;[equals(parameters(&#39;createNewActionGroup&#39;), &#39;true&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/actionGroups&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2023-01-01&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;newActionGroupName&#39;)]&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;global&quot;</span>,
+                            <span class="y">&quot;tags&quot;</span>: <span class="s">&quot;[union(parameters(&#39;additionalTags&#39;),parameters(&#39;defaultActionGroupTags&#39;))]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;groupShortName&quot;</span>: <span class="s">&quot;SHA-AG&quot;</span>,
+                              <span class="y">&quot;enabled&quot;</span>: <span class="l">true</span>,
+                              <span class="y">&quot;emailReceivers&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;emailReceivers&#39;)), null(), parameters(&#39;emailReceivers&#39;))]&quot;</span>,
+                              <span class="y">&quot;armRoleReceivers&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;armRoleReceivers&#39;)), null(), parameters(&#39;armRoleReceivers&#39;))]&quot;</span>,
+                              <span class="y">&quot;logicAppReceivers&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;logicAppReceivers&#39;)), null(), parameters(&#39;logicAppReceivers&#39;))]&quot;</span>,
+                              <span class="y">&quot;eventHubReceivers&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;eventHubReceivers&#39;)), null(), parameters(&#39;eventHubReceivers&#39;))]&quot;</span>,
+                              <span class="y">&quot;webhookReceivers&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;webhookReceivers&#39;)), null(), parameters(&#39;webhookReceivers&#39;))]&quot;</span>,
+                              <span class="y">&quot;azureFunctionReceivers&quot;</span>: <span class="s">&quot;[if(empty(parameters(&#39;azureFunctionReceivers&#39;)), null(), parameters(&#39;azureFunctionReceivers&#39;))]&quot;</span>
+                            }
+                          }
+                        ]
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;additionalTags&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;additionalTags&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;createNewActionGroup&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;createNewActionGroup&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;newActionGroupName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;newActionGroupName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;emailReceivers&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;varEmailReceivers&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;armRoleReceivers&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;varArmRoleReceivers&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;logicAppReceivers&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;varLogicAppReceivers&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;eventHubReceivers&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;varEventHubReceivers&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;webhookReceivers&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;varWebhookReceivers&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;azureFunctionReceivers&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;varAzureFunctionReceivers&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;defaultActionGroupTags&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;varDefaultActionGroupTags&#39;)]&quot;</span>
+                        }
+                      }
+                    }
+                  },
+                  {
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;SH-ActionGroupDeployment&quot;</span>
+                    ],
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;SH-CombinedAlertRuleDeployment&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;expressionEvaluationOptions&quot;</span>: {
+                        <span class="y">&quot;scope&quot;</span>: <span class="s">&quot;inner&quot;</span>
+                      },
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {
+                          <span class="y">&quot;additionalTags&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                          },
+                          <span class="y">&quot;alertRuleName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;enableAlertRule&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                          },
+                          <span class="y">&quot;incidentConditions&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+                          },
+                          <span class="y">&quot;actionGroups&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+                          },
+                          <span class="y">&quot;newActionGroupName&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                          },
+                          <span class="y">&quot;createNewActionGroup&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+                          },
+                          <span class="y">&quot;defaultAlertTag&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                          },
+                          <span class="y">&quot;customProperties&quot;</span>: {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>
+                          }
+                        },
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Insights/activityLogAlerts&quot;</span>,
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2020-10-01&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;global&quot;</span>,
+                            <span class="y">&quot;tags&quot;</span>: <span class="s">&quot;[union(parameters(&#39;additionalTags&#39;),parameters(&#39;defaultAlertTag&#39;))]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;alertRuleName&#39;)]&quot;</span>,
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;enabled&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAlertRule&#39;)]&quot;</span>,
+                              <span class="y">&quot;scopes&quot;</span>: [
+                                <span class="s">&quot;[subscription().id]&quot;</span>
+                              ],
+                              <span class="y">&quot;condition&quot;</span>: {
+                                <span class="y">&quot;allOf&quot;</span>: [
+                                  {
+                                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;category&quot;</span>,
+                                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ServiceHealth&quot;</span>
+                                  },
+                                  {
+                                    <span class="y">&quot;anyOf&quot;</span>: <span class="s">&quot;[parameters(&#39;incidentConditions&#39;)]&quot;</span>
+                                  }
+                                ]
+                              },
+                              <span class="y">&quot;actions&quot;</span>: {
+                                <span class="y">&quot;actionGroups&quot;</span>: <span class="s">&quot;[concat(if(empty(parameters(&#39;actionGroups&#39;)), createArray(), parameters(&#39;actionGroups&#39;)), if(equals(parameters(&#39;createNewActionGroup&#39;), &#39;false&#39;), createArray(), createArray(createObject(&#39;actionGroupId&#39;, resourceId(&#39;Microsoft.Insights/actionGroups&#39;, parameters(&#39;newActionGroupName&#39;)), &#39;webhookProperties&#39;, parameters(&#39;customProperties&#39;)))))]&quot;</span>
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      <span class="y">&quot;parameters&quot;</span>: {
+                        <span class="y">&quot;additionalTags&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;additionalTags&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;alertRuleName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;alertRuleName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;incidentConditions&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;incidentTypeConditions&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;enableAlertRule&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAlertRule&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;actionGroups&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;formattedActionGroups&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;newActionGroupName&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;newActionGroupName&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;createNewActionGroup&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;createNewActionGroup&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;defaultAlertTag&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[variables(&#39;varDefaultAlertTags&#39;)]&quot;</span>
+                        },
+                        <span class="y">&quot;customProperties&quot;</span>: {
+                          <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;customProperties&#39;)]&quot;</span>
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;resourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;alertRuleName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;alertRuleName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;additionalTags&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;additionalTags&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceGroupLocation&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupLocation&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;eventTypes&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;eventTypes&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;enableAlertRule&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableAlertRule&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;actionGroups&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;actionGroups&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;createNewActionGroup&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;createNewActionGroup&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;newActionGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;newActionGroupName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;actionGroupRoleIds&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;actionGroupRoleIds&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;actionGroupResources&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;actionGroupResources&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;customProperties&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;customProperties&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    <span class="y">&quot;versions&quot;</span>: [
+      <span class="s">&quot;1.5.0&quot;</span>,
+      <span class="s">&quot;1.4.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.3.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.2.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.1.0-PREVIEW&quot;</span>,
+      <span class="s">&quot;1.0.0-PREVIEW&quot;</span>
+    ]
+  },
+  <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/98903777-a9f6-47f5-90a9-acaf62ab01a8&quot;</span>,
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;98903777-a9f6-47f5-90a9-acaf62ab01a8&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>98903777-a9f6-47f5-90a9-acaf62ab01a8.bylaw.ps1 &middot; 132 lines</span></div><pre><code># Converted from ServiceHealthSubscriptionLevelAlertRules_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;98903777-a9f6-47f5-90a9-acaf62ab01a8&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure subscriptions to enable service health alert monitoring rule&#39;</span>
+        Description   = <span class="s">&#39;Assignable at the subscription or management group level, this policy ensures that each subscription has a service health alert rule configured with alert conditions and mapping to action groups as specified in the policy parameters. By default creates a resource group, alert rule and action group configured to send emails to subscription owners for all service health events.&#39;</span>
+        Version       = <span class="s">&#39;1.5.0&#39;</span>
+        Category      = <span class="s">&#39;Monitoring&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.5.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Deploy, audit, or disable this policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> EnableAlertRule @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Alert rule enabled&#39;</span>
+        Description   = <span class="s">&#39;The state of the alert rule(enabled or disabled) created by this policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> AlertRuleName @{
+        Default     = <span class="s">&#39;ServiceHealthSubscriptionAlertRule&#39;</span>
+        DisplayName = <span class="s">&#39;Alert rule name&#39;</span>
+        Description = <span class="s">&#39;The name of the alert rule created by this policy. If this is updated after the policy has created resources it can result in duplicate alerts. Please set &quot;Alert rule enabled&quot; parameter to false and remediate before updating this value&#39;</span>
+    }
+    <span class="k">Parameter</span> EventTypes @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Service Issues&#39;</span>, <span class="s">&#39;Planned Maintenance&#39;</span>, <span class="s">&#39;Health Advisories&#39;</span>, <span class="s">&#39;Security Advisories&#39;</span>)
+        Default       = @(<span class="s">&#39;Service Issues&#39;</span>, <span class="s">&#39;Planned Maintenance&#39;</span>, <span class="s">&#39;Health Advisories&#39;</span>, <span class="s">&#39;Security Advisories&#39;</span>)
+        DisplayName   = <span class="s">&#39;Alert rule event types&#39;</span>
+        Description   = <span class="s">&#39;The alert rule will check for a service health alert for the following incident types.&#39;</span>
+    }
+    <span class="k">Parameter</span> CustomProperties @{
+        Type        = <span class="s">&#39;Object&#39;</span>
+        Default     = [ordered]@{  }
+        DisplayName = <span class="s">&#39;Alert rule custom properties&#39;</span>
+        Description = <span class="s">&#39;A key-value pair object of custom properties to be applied to the service health alert rule created by this policy. Custom properties are included with alert notifications and can be used to filter and route alerts&#39;</span>
+    }
+    <span class="k">Parameter</span> ActionGroups @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Existing action group resource ids&#39;</span>
+        Description = <span class="s">&#39;The resource ids of existing action groups in the Management Group/Subscription (depending on policy assignment scope) to be used to send alerts.&#39;</span>
+    }
+    <span class="k">Parameter</span> CreateNewActionGroup @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;New action group creation&#39;</span>
+        Description   = <span class="s">&#39;If set to true policy creates a new action group for alerts. If set to false, no new action group is created. This creates an action group in each subscription. Use &#39;&#39;Existing action group resource ids&#39;&#39; parameter to use a single action group across subscriptions.&#39;</span>
+    }
+    <span class="k">Parameter</span> NewActionGroupName @{
+        Default     = <span class="s">&#39;ag-ServiceHealthAlertActionGroup&#39;</span>
+        DisplayName = <span class="s">&#39;New action group name&#39;</span>
+        Description = <span class="s">&#39;Action group name used to create new action group. If the name is updated after the action group is created it can result in duplicate action groups. Only one &#39;&#39;New action group&#39;&#39; will be assigned to the alert rule. Use &#39;&#39;Existing action group resource ids&#39;&#39; parameter to assign multiple action groups.&#39;</span>
+    }
+    <span class="k">Parameter</span> ActionGroupRoleIds @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Contributor&#39;</span>, <span class="s">&#39;Owner&#39;</span>, <span class="s">&#39;Reader&#39;</span>, <span class="s">&#39;Monitoring Reader&#39;</span>, <span class="s">&#39;Monitoring Contributor&#39;</span>)
+        Default       = @(<span class="s">&#39;Owner&#39;</span>)
+        DisplayName   = <span class="s">&#39;New action group roles to email&#39;</span>
+        Description   = <span class="s">&#39;Arm built-in roles to notify using the new action group. Updates/Compliance state changes do not trigger based on this parameter. Update alert rule parameters above or action group name to trigger an update/re-creation&#39;</span>
+    }
+    <span class="k">Parameter</span> ActionGroupResources @{
+        Type        = <span class="s">&#39;Object&#39;</span>
+        Default     = [ordered]@{ actionGroupEmail = @(); logicappResourceId = <span class="s">&#39;&#39;</span>; logicappCallbackUrl = <span class="s">&#39;&#39;</span>; eventHubResourceId = @(); webhookServiceUri = @(); functionResourceId = <span class="s">&#39;&#39;</span>; functionTriggerUrl = <span class="s">&#39;&#39;</span> }
+        DisplayName = <span class="s">&#39;New action group resources&#39;</span>
+        Description = <span class="s">&#39;Resources to be used by the new action group to send alerts. Resources specified must already exist. Updates/Compliance state changes do not trigger based on this parameter. Update alert rule parameters above or action group name to trigger an update or create new respectively&#39;</span>
+    }
+    <span class="k">Parameter</span> ResourceGroupName @{
+        Default     = <span class="s">&#39;rg-serviceHealthAlert&#39;</span>
+        DisplayName = <span class="s">&#39;Resource group name&#39;</span>
+        Description = <span class="s">&#39;Resource group name used if necessary to create the alert rule or action group. If this is updated after resources are created it can result in duplicate alert rules and action groups. Please set &quot;Alert rule enabled&quot; parameter to false and remediate before updating this value&#39;</span>
+    }
+    <span class="k">Parameter</span> ResourceGroupLocation @{
+        Default     = <span class="s">&#39;centralus&#39;</span>
+        DisplayName = <span class="s">&#39;Resource group location&#39;</span>
+        Description = <span class="s">&#39;Location used to create the resource group&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> AdditionalTags @{
+        Type        = <span class="s">&#39;Object&#39;</span>
+        Default     = [ordered]@{ _created_by_policy = $true }
+        DisplayName = <span class="s">&#39;Resource tags&#39;</span>
+        Description = <span class="s">&#39;Tags on the resources created by this policy.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Insights/ActivityLogAlerts&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Monitoring Policy Contributor&#39;</span> <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> ResourceGroupName) <span class="p">-ExistenceScope</span> ResourceGroup <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;enabled, condition.allOf, actions.actionGroups and 3 more are as required&#39;</span> {
+            <span class="k">Field</span> enabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> EnableAlertRule)
+            <span class="k">Count</span> <span class="s">&#39;condition.allOf[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].field&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;category&#39;</span>
+                <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].equals&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;ServiceHealth&#39;</span>
+            } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*]&quot;, &quot;where&quot;: { &quot;value&quot;: &quot;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].field&#39;&#39;)]&quot;, &quot;equals&quot;: &quot;properties.incidentType&quot; } }, &quot;equals&quot;: &quot;[if(contains(parameters(&#39;&#39;eventTypes&#39;&#39;), &#39;&#39;Health Advisories&#39;&#39;), add(length(parameters(&#39;&#39;eventTypes&#39;&#39;)), 2), length(parameters(&#39;&#39;eventTypes&#39;&#39;)))]&quot; }&#39;</span>
+            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*]&quot;, &quot;where&quot;: { &quot;allOf&quot;: [ { &quot;value&quot;: &quot;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].field&#39;&#39;)]&quot;, &quot;equals&quot;: &quot;properties.incidentType&quot; }, { &quot;anyOf&quot;: [ { &quot;value&quot;: &quot;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;&#39;)]&quot;, &quot;in&quot;: &quot;[if(contains(parameters(&#39;&#39;eventTypes&#39;&#39;), &#39;&#39;Service Issues&#39;&#39;), createArray(&#39;&#39;Incident&#39;&#39;), createArray())]&quot; }, { &quot;value&quot;: &quot;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;&#39;)]&quot;, &quot;in&quot;: &quot;[if(contains(parameters(&#39;&#39;eventTypes&#39;&#39;), &#39;&#39;Planned Maintenance&#39;&#39;), createArray(&#39;&#39;Maintenance&#39;&#39;), createArray())]&quot; }, { &quot;value&quot;: &quot;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;&#39;)]&quot;, &quot;in&quot;: &quot;[if(contains(parameters(&#39;&#39;eventTypes&#39;&#39;), &#39;&#39;Security Advisories&#39;&#39;), createArray(&#39;&#39;Security&#39;&#39;), createArray())]&quot; }, { &quot;value&quot;: &quot;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;&#39;)]&quot;, &quot;in&quot;: &quot;[if(contains(parameters(&#39;&#39;eventTypes&#39;&#39;), &#39;&#39;Health Advisories&#39;&#39;), createArray(&#39;&#39;Informational&#39;&#39;), createArray())]&quot; }, { &quot;value&quot;: &quot;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;&#39;)]&quot;, &quot;in&quot;: &quot;[if(contains(parameters(&#39;&#39;eventTypes&#39;&#39;), &#39;&#39;Health Advisories&#39;&#39;), createArray(&#39;&#39;ActionRequired&#39;&#39;), createArray())]&quot; }, { &quot;value&quot;: &quot;[current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/condition.allOf[*].anyOf[*].equals&#39;&#39;)]&quot;, &quot;in&quot;: &quot;[if(contains(parameters(&#39;&#39;eventTypes&#39;&#39;), &#39;&#39;Health Advisories&#39;&#39;), createArray(&#39;&#39;Retirement&#39;&#39;), createArray())]&quot; } ] } ] } }, &quot;equals&quot;: &quot;[if(contains(parameters(&#39;&#39;eventTypes&#39;&#39;), &#39;&#39;Health Advisories&#39;&#39;), add(length(parameters(&#39;&#39;eventTypes&#39;&#39;)), 2), length(parameters(&#39;&#39;eventTypes&#39;&#39;)))]&quot; }&#39;</span>
+            <span class="k">Count</span> <span class="s">&#39;actions.actionGroups[*]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[add(length(parameters(&#39;&#39;actionGroups&#39;&#39;)), if(equals(parameters(&#39;&#39;createNewActionGroup&#39;&#39;), &#39;&#39;true&#39;&#39;), 1, 0))]&#39;</span>)
+            <span class="k">Count</span> <span class="s">&#39;actions.actionGroups[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">AnyOf</span> {
+                    <span class="k">Field</span> actionGroupId | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ActionGroups)
+                    <span class="k">Field</span> actionGroupId | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[format(&#39;&#39;/subscriptions/{0}/resourceGroups/{1}/providers/Microsoft.Insights/actionGroups/{2}&#39;&#39;, subscription().subscriptionId, parameters(&#39;&#39;resourceGroupName&#39;&#39;), parameters(&#39;&#39;newActionGroupName&#39;&#39;))]&#39;</span>)
+                }
+                <span class="k">AnyOf</span> {
+                    <span class="k">AllOf</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;customProperties&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                        <span class="k">Field</span> webhookProperties | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                    }
+                    <span class="k">Arm</span> <span class="s">&#39;[equals(current(&#39;&#39;Microsoft.Insights/ActivityLogAlerts/actions.actionGroups[*].webhookProperties&#39;&#39;), parameters(&#39;&#39;customProperties&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                }
+            } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[add(length(parameters(&#39;&#39;actionGroups&#39;&#39;)), if(equals(parameters(&#39;&#39;createNewActionGroup&#39;&#39;), &#39;&#39;true&#39;&#39;), 1, 0))]&#39;</span>)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/98903777-a9f6-47f5-90a9-acaf62ab01a8.json&#39;</span> <span class="p">-Scope</span> Subscription <span class="p">-Location</span> <span class="s">&#39;westUS&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                resourceGroupName     = (<span class="k">Param</span> ResourceGroupName)
+                alertRuleName         = (<span class="k">Param</span> AlertRuleName)
+                additionalTags        = (<span class="k">Param</span> AdditionalTags)
+                resourceGroupLocation = (<span class="k">Param</span> ResourceGroupLocation)
+                eventTypes            = (<span class="k">Param</span> EventTypes)
+                enableAlertRule       = (<span class="k">Param</span> EnableAlertRule)
+                actionGroups          = (<span class="k">Param</span> ActionGroups)
+                createNewActionGroup  = (<span class="k">Param</span> CreateNewActionGroup)
+                newActionGroupName    = (<span class="k">Param</span> NewActionGroupName)
+                actionGroupRoleIds    = (<span class="k">Param</span> ActionGroupRoleIds)
+                actionGroupResources  = (<span class="k">Param</span> ActionGroupResources)
+                customProperties      = (<span class="k">Param</span> CustomProperties)
+            })
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/98903777-a9f6-47f5-90a9-acaf62ab01a8.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Monitoring/ServiceHealthSubscriptionLevelAlertRules_DINE.json">built-in-policies/policyDefinitions/Monitoring/ServiceHealthSubscriptionLevelAlertRules_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.8.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>
