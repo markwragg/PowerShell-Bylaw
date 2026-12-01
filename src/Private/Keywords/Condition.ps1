@@ -78,7 +78,7 @@ function Condition {
         "Condition in $context needs -Violation (the condition finds a non-compliant resource, and is emitted as written) or -Compliant (it is the compliant state, and is emitted as not(...))."
     }
     elseif (-not $inverted -and $form -ne 'AsWritten') {
-        $block = if ($context -eq 'Where') { 'Count -Where' } else { $context }
+        $block = if ($context -eq 'Where') { '-Where' } else { $context }
         "Condition -$form is only for Require and Each. In $block, conditions are emitted as written, so leave out -$form."
     }
     if ($formError) {

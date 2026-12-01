@@ -129,11 +129,7 @@ function ConvertTo-BylawCompliance {
     }
 
     if ($Node -is [BylawEach]) {
-        $elementViolations = foreach ($child in $Node.Children) {
-            ConvertTo-BylawViolation -Node $child -InEach $true
-        }
-        $where = [BylawGroup]::new([BylawGroupKind]::AnyOf, [object[]] @($elementViolations))
-        $where.Location = $Node.Location
+        $where = Get-BylawEachViolationWhere -Each $Node
         $count = [BylawCountCondition]::new($Node.Field, $where, 'equals', [BylawLiteral]::new(0))
         $count.Location = $Node.Location
         $count.Origin = $Node
@@ -159,6 +155,29 @@ function ConvertTo-BylawCompliance {
         return New-BylawGuardedCondition -Kind AnyOf -Exists $false -Condition $condition
     }
     $condition
+}
+
+function Get-BylawEachViolationWhere {
+    # The where of the count an Each compiles to: the elements that break it. Without -Where, an
+    # element that violates any statement; with it, an element that matches the selection, as
+    # written, and violates the requirement (ADR-0049):
+    #   allOf[ <selection>, anyOf[ <violations> ] ]
+    param([Parameter(Mandatory)] [BylawEach] $Each)
+
+    $elementViolations = foreach ($child in $Each.Children) {
+        ConvertTo-BylawViolation -Node $child -InEach $true
+    }
+    $violation = [BylawGroup]::new([BylawGroupKind]::AnyOf, [object[]] @($elementViolations))
+    $violation.Location = $Each.Location
+    if ($null -eq $Each.Where) {
+        return $violation
+    }
+    $selections = foreach ($child in $Each.Where.Children) {
+        ConvertTo-BylawApplicabilityCondition -Node $child
+    }
+    $where = [BylawGroup]::new([BylawGroupKind]::AllOf, [object[]] (@($selections) + $violation))
+    $where.Location = $Each.Location
+    $where
 }
 
 function ConvertTo-BylawApplicabilityCondition {
@@ -256,11 +275,7 @@ function ConvertTo-BylawViolation {
     }
 
     if ($Node -is [BylawEach]) {
-        $elementViolations = foreach ($child in $Node.Children) {
-            ConvertTo-BylawViolation -Node $child -InEach $true
-        }
-        $where = [BylawGroup]::new([BylawGroupKind]::AnyOf, [object[]] @($elementViolations))
-        $where.Location = $Node.Location
+        $where = Get-BylawEachViolationWhere -Each $Node
         $count = [BylawCountCondition]::new($Node.Field, $where, 'greater', [BylawLiteral]::new(0))
         $count.Location = $Node.Location
         $count.Origin = $Node

@@ -10,7 +10,7 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | `Resource 'type' { }` | The resource type the rule applies to, and the type short field names resolve against. `Resource *` applies to every type; use standard fields such as `location`, or full aliases. Every policy has one `Resource`, but the `{ }` after it is optional: `Resource 'type'` on its own, with no requirements, selects every resource of the type, as an `AuditIfNotExists` or `DeployIfNotExists` policy often does. |
 | `When { }` | Conditions that decide whether the policy applies. Written and emitted as is. |
 | `Require 'description' { }` | A requirement a compliant resource meets. All `Require` blocks must hold, and so must all `Must` statements inside one. |
-| `Each path[*] { }` | A condition on every element of an array. Can be nested. A missing or empty array passes. See [Array properties](array-properties.md#every-element-each). |
+| `Each path[*] { }` | A condition on every element of an array, or with `-Where { }` on the elements it chooses. Can be nested. A missing or empty array passes. See [Array properties](array-properties.md#every-element-each). |
 | `AnyOf { }` | Alternatives: holds when any statement inside it holds. Works in `When`, `Require` and `Each`. |
 | `Field name` | A field: a short name, a standard field (`name`, `type`, `location`, `tags`, ...), or a full alias. `-AllowUnknownAlias` accepts an alias missing from the snapshot. |
 | `Element` | The element itself, inside `Each` over an array of plain values, or in a field count's `-Where`. |
@@ -44,21 +44,18 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
     | `DefinitionGroup 'name'` | Inside `Initiative`: a policy definition group, such as a regulatory compliance control. |
     | `Arm '[...]'` | A raw ARM template expression, for anything else. |
 
-Statements combine with AND. For alternatives, use `AnyOf`. Here a rule is acceptable if it is outbound, or denies traffic, or doesn't come from the internet:
+Statements combine with AND. For alternatives, use `AnyOf`. Here a storage account is acceptable if public network access is disabled, or its firewall denies by default:
 
 ```powershell
-Require 'No rule allows inbound traffic from the internet' {
-    Each securityRules[*] {
-        AnyOf {
-            Field direction | Must -Not -Be 'Inbound'
-            Field access | Must -Not -Be 'Allow'
-            Field sourceAddressPrefix | Must -Not -BeIn '*', 'Internet'
-        }
+Require 'Not open to every network' {
+    AnyOf {
+        Field publicNetworkAccess | Must -Be 'Disabled'
+        Field networkAcls.defaultAction | Must -Be 'Deny'
     }
 }
 ```
 
-[Array properties](array-properties.md) covers `Each` and `Count` in full: nested arrays, arrays of plain values, and what happens when an array is missing or empty.
+For a requirement on some elements of an array, such as the inbound rules that allow traffic, use `Each -Where` rather than `AnyOf`. [Array properties](array-properties.md) covers `Each`, `Each -Where` and `Count` in full: nested arrays, arrays of plain values, and what happens when an array is missing or empty.
 
 Keywords other than `Policy` and `Initiative` exist only inside those blocks, so they don't clash with commands of the same name, and calling them elsewhere gives a clear error. `Must` was chosen over `Should` so Bylaw and Pester can be used in the same session.
 

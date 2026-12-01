@@ -1548,6 +1548,27 @@ function Get-BylawEachStatement {
         return $null
     }
     $before = $Context.EscapeHatch
+    # Each -Where: the conjuncts that select elements, as written, and the requirement (ADR-0049).
+    $split = Split-BylawEachWhere -Where $where
+    if ($null -ne $split -and $split.Requirement.Count -eq 0) {
+        # Every conjunct selects: Count -Where { ... } | Must -Be 0 reads as written.
+        return $null
+    }
+    if ($null -ne $split) {
+        $selection = @(foreach ($conjunct in $split.Selection) {
+                Get-BylawSelectionStatement -Condition $conjunct -Context $Context -ArrayAlias ([string] $field) -InWhere $true -CurrentArray ([string] $field)
+            })
+        $requirement = if ($split.Requirement.Count -eq 1) { $split.Requirement[0] } else { [ordered]@{ allOf = @($split.Requirement) } }
+        $body = @(Get-BylawViolationStatement -Condition $requirement -Context $Context -ArrayAlias ([string] $field) -InEach $true -Container 'And')
+        if ($Context.EscapeHatch -eq $before) {
+            $lines = @(Format-BylawBlock -Header "Each $path -Where" -Body $selection)
+            $block = @(Format-BylawBlock -Header 'Requirement' -Body $body)
+            $lines[$lines.Count - 1] = '} {'
+            return @($lines) + @($block | Select-Object -Skip 1)
+        }
+        # Only clearer when both blocks are the language's own: write it as before.
+        $Context.EscapeHatch = $before
+    }
     $body = @(Get-BylawViolationStatement -Condition $where -Context $Context -ArrayAlias ([string] $field) -InEach $true -Container 'And')
     if ($Context.EscapeHatch -ne $before) {
         # Each is only clearer than Count when its statements are the language's own.
@@ -1555,6 +1576,76 @@ function Get-BylawEachStatement {
         return $null
     }
     Format-BylawBlock -Header "Each $path" -Body $body
+}
+
+function Split-BylawEachWhere {
+    # The conjuncts of a count's where that select elements, and the rest, the requirement
+    # (ADR-0049); $null when the where isn't an allOf of two or more conjuncts, or nothing selects.
+    # A selection is a field or value condition with a positive operator. exists is left out, as it
+    # is part of a missing-field guard, and so is a condition on a field the requirement also tests,
+    # so that a field's conditions stay together.
+    param([Parameter(Mandatory)] [AllowNull()] [object] $Where)
+
+    if (-not (Test-BylawGroupCondition -Condition $Where -Kind 'allOf')) {
+        return $null
+    }
+    $conjuncts = @(foreach ($conjunct in (Get-BylawDictionaryValue -Dictionary $Where -Key 'allOf')) { $conjunct })
+    if ($conjuncts.Count -lt 2) {
+        return $null
+    }
+    $positive = 'equals', 'in', 'like', 'match', 'matchInsensitively', 'contains', 'containsKey'
+    $candidates = [System.Collections.Generic.List[object]]::new()
+    $requirement = [System.Collections.Generic.List[object]]::new()
+    foreach ($conjunct in $conjuncts) {
+        $leaf = Get-BylawLeafCondition -Condition $conjunct
+        if ($null -ne $leaf -and $leaf.Operator -in $positive) {
+            $candidates.Add([pscustomobject]@{ Condition = $conjunct; Leaf = $leaf })
+        }
+        else {
+            $requirement.Add($conjunct)
+        }
+    }
+    $tested = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($conjunct in $requirement) {
+        foreach ($name in Get-BylawConditionFieldName -Condition $conjunct) {
+            $null = $tested.Add($name)
+        }
+    }
+    $selection = [System.Collections.Generic.List[object]]::new()
+    foreach ($candidate in $candidates) {
+        if ($candidate.Leaf.Subject -eq 'field' -and $tested.Contains([string] $candidate.Leaf.Target)) {
+            $requirement.Add($candidate.Condition)
+        }
+        else {
+            $selection.Add($candidate.Condition)
+        }
+    }
+    if ($selection.Count -eq 0) {
+        return $null
+    }
+    [pscustomobject]@{ Selection = $selection.ToArray(); Requirement = $requirement.ToArray() }
+}
+
+function Get-BylawConditionFieldName {
+    # Every field a condition names, at any depth: the field keys of its leaves and counts.
+    param([AllowNull()] [object] $Condition)
+
+    if ($Condition -is [System.Collections.IDictionary]) {
+        foreach ($key in @($Condition.Keys)) {
+            $value = $Condition[$key]
+            if ([string] $key -eq 'field' -and $value -is [string]) {
+                $value
+            }
+            else {
+                Get-BylawConditionFieldName -Condition $value
+            }
+        }
+    }
+    elseif ($Condition -is [System.Collections.IList]) {
+        foreach ($item in $Condition) {
+            Get-BylawConditionFieldName -Condition $item
+        }
+    }
 }
 
 function ConvertTo-BylawArrayPathSource {
@@ -1618,6 +1709,11 @@ function Get-BylawCountStatement {
     $mustOperator, $negated = $script:BylawDecompileOperators[$compliant]
     $not = if ($negated) { '-Not ' } else { '' }
     $value = ConvertTo-BylawSourceValue -Value $Condition[$operatorKey] -Context $Context -InWhere $false
+    # A count is never negative, so "at most 0" and "less than 1" are "none": Must -Be 0 (ADR-0049).
+    $number = $Condition[$operatorKey]
+    if (($number -is [int] -or $number -is [long]) -and (($compliant -eq 'lessOrEquals' -and $number -eq 0) -or ($compliant -eq 'less' -and $number -eq 1))) {
+        $mustOperator, $not, $value = 'Be', '', '0'
+    }
     $tail = "| Must $not-$mustOperator $value"
     if ($null -eq $where) {
         return "$header $tail"
