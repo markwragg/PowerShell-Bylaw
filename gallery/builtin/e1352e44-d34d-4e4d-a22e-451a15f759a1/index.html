@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
 <h1>Deploy Planned Maintenance to schedule and control upgrades for your Azure Kubernetes Service (AKS) cluster</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
 <div class="description"><p>Planned Maintenance allows you to schedule weekly maintenance windows to perform updates and minimize workload impact. Once scheduled, upgrades occur only during the window you selected. Learn more at: https://aka.ms/aks/planned-maintenance</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.maintenancewindow.schema: Only the first has schema.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AKS_Maintenance_DINE.json &middot; 313 lines</span></div><pre><code>{
@@ -344,7 +342,208 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e1352e44-d34d-4e4d-a22e-451a15f759a1&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;e1352e44-d34d-4e4d-a22e-451a15f759a1&quot;</span>
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>e1352e44-d34d-4e4d-a22e-451a15f759a1.bylaw.ps1 &middot; 200 lines</span></div><pre><code># Converted from AKS_Maintenance_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;e1352e44-d34d-4e4d-a22e-451a15f759a1&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Deploy Planned Maintenance to schedule and control upgrades for your Azure Kubernetes Service (AKS) cluster&#39;</span>
+        Description   = <span class="s">&#39;Planned Maintenance allows you to schedule weekly maintenance windows to perform updates and minimize workload impact. Once scheduled, upgrades occur only during the window you selected. Learn more at: https://aka.ms/aks/planned-maintenance&#39;</span>
+        Version       = <span class="s">&#39;1.1.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.1.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        Metadata      = [ordered]@{ portalReview = $true }
+    }
+    <span class="k">Parameter</span> ConfigurationType @{
+        Type          = <span class="s">&#39;String&#39;</span>
+        AllowedValues = @(<span class="s">&#39;aksManagedAutoUpgradeSchedule&#39;</span>, <span class="s">&#39;aksManagedNodeOSUpgradeSchedule&#39;</span>)
+        DisplayName   = <span class="s">&#39;Planned Maintenance Configuration Type&#39;</span>
+        Description   = <span class="s">&#39;The planned maintenance configuration type for the policy. Only aksManagedAutoUpgradeSchedule and aksManagedNodeOSUpgradeSchedule are allowed. Each assignment can only assign one type&#39;</span>
+    }
+    <span class="k">Parameter</span> MaintenanceWindow @{
+        Type        = <span class="s">&#39;Object&#39;</span>
+        DisplayName = <span class="s">&#39;Maintenance Window Configuration&#39;</span>
+        Description = <span class="s">&#39;Use a JSON file create a maintenance configuration. Learn more at https://aka.ms/aks/planned-maintenance#add-a-maintenance-window-configuration-with-a-json-file&#39;</span>
+        Schema      = [ordered]@{
+            type = <span class="s">&#39;object&#39;</span>
+            required = @(<span class="s">&#39;properties&#39;</span>)
+            properties = [ordered]@{
+                properties = [ordered]@{
+                    type = <span class="s">&#39;object&#39;</span>
+                    required = @(<span class="s">&#39;maintenanceWindow&#39;</span>)
+                    properties = [ordered]@{
+                        maintenanceWindow = [ordered]@{
+                            type = <span class="s">&#39;object&#39;</span>
+                            properties = [ordered]@{
+                                schedule = [ordered]@{
+                                    type = <span class="s">&#39;object&#39;</span>
+                                    properties = [ordered]@{
+                                        daily = [ordered]@{
+                                            type = <span class="s">&#39;object&#39;</span>
+                                            properties = [ordered]@{
+                                                intervalDays = [ordered]@{
+                                                    type = <span class="s">&#39;integer&#39;</span>
+                                                    format = <span class="s">&#39;int32&#39;</span>
+                                                    minimum = <span class="l">1</span>
+                                                    maximum = <span class="l">7</span>
+                                                    description = <span class="s">&#39;Specifies the number of days between each set of occurrences.&#39;</span>
+                                                }
+                                            }
+                                            description = <span class="s">&#39;For schedules like: &#39;&#39;recur every day&#39;&#39; or &#39;&#39;recur every 3 days&#39;&#39;.&#39;</span>
+                                            required = @(<span class="s">&#39;intervalDays&#39;</span>)
+                                        }
+                                        weekly = [ordered]@{
+                                            type = <span class="s">&#39;object&#39;</span>
+                                            properties = [ordered]@{
+                                                intervalWeeks = [ordered]@{
+                                                    type = <span class="s">&#39;integer&#39;</span>
+                                                    format = <span class="s">&#39;int32&#39;</span>
+                                                    minimum = <span class="l">1</span>
+                                                    maximum = <span class="l">4</span>
+                                                    description = <span class="s">&#39;Specifies the number of weeks between each set of occurrences.&#39;</span>
+                                                }
+                                                dayOfWeek = [ordered]@{
+                                                    type = <span class="s">&#39;string&#39;</span>
+                                                    enum = @(<span class="s">&#39;Sunday&#39;</span>, <span class="s">&#39;Monday&#39;</span>, <span class="s">&#39;Tuesday&#39;</span>, <span class="s">&#39;Wednesday&#39;</span>, <span class="s">&#39;Thursday&#39;</span>, <span class="s">&#39;Friday&#39;</span>, <span class="s">&#39;Saturday&#39;</span>)
+                                                    <span class="s">&#39;x-ms-enum&#39;</span> = [ordered]@{
+                                                        name = <span class="s">&#39;WeekDay&#39;</span>
+                                                        modelAsString = $true
+                                                    }
+                                                    description = <span class="s">&#39;Specifies on which day of the week the maintenance occurs.&#39;</span>
+                                                }
+                                            }
+                                            description = <span class="s">&#39;For schedules like: &#39;&#39;recur every Monday&#39;&#39; or &#39;&#39;recur every 3 weeks on Wednesday&#39;&#39;.&#39;</span>
+                                            required = @(<span class="s">&#39;intervalWeeks&#39;</span>, <span class="s">&#39;dayOfWeek&#39;</span>)
+                                        }
+                                        absoluteMonthly = [ordered]@{
+                                            type = <span class="s">&#39;object&#39;</span>
+                                            properties = [ordered]@{
+                                                intervalMonths = [ordered]@{
+                                                    type = <span class="s">&#39;integer&#39;</span>
+                                                    format = <span class="s">&#39;int32&#39;</span>
+                                                    minimum = <span class="l">1</span>
+                                                    maximum = <span class="l">6</span>
+                                                    description = <span class="s">&#39;Specifies the number of months between each set of occurrences.&#39;</span>
+                                                }
+                                                dayOfMonth = [ordered]@{
+                                                    type = <span class="s">&#39;integer&#39;</span>
+                                                    format = <span class="s">&#39;int32&#39;</span>
+                                                    minimum = <span class="l">1</span>
+                                                    maximum = <span class="l">31</span>
+                                                    description = <span class="s">&#39;The date of the month.&#39;</span>
+                                                }
+                                            }
+                                            description = <span class="s">&#39;For schedules like: &#39;&#39;recur every month on the 15th&#39;&#39; or &#39;&#39;recur every 3 months on the 20th&#39;&#39;.&#39;</span>
+                                            required = @(<span class="s">&#39;intervalMonths&#39;</span>, <span class="s">&#39;dayOfMonth&#39;</span>)
+                                        }
+                                        relativeMonthly = [ordered]@{
+                                            type = <span class="s">&#39;object&#39;</span>
+                                            properties = [ordered]@{
+                                                intervalMonths = [ordered]@{
+                                                    type = <span class="s">&#39;integer&#39;</span>
+                                                    format = <span class="s">&#39;int32&#39;</span>
+                                                    minimum = <span class="l">1</span>
+                                                    maximum = <span class="l">6</span>
+                                                    description = <span class="s">&#39;Specifies the number of months between each set of occurrences.&#39;</span>
+                                                }
+                                                weekIndex = [ordered]@{
+                                                    type = <span class="s">&#39;string&#39;</span>
+                                                    enum = @(<span class="s">&#39;First&#39;</span>, <span class="s">&#39;Second&#39;</span>, <span class="s">&#39;Third&#39;</span>, <span class="s">&#39;Fourth&#39;</span>, <span class="s">&#39;Last&#39;</span>)
+                                                    <span class="s">&#39;x-ms-enum&#39;</span> = [ordered]@{
+                                                        name = <span class="s">&#39;type&#39;</span>
+                                                        modelAsString = $true
+                                                    }
+                                                    description = <span class="s">&#39;Specifies on which instance of the allowed days specified in daysOfWeek the maintenance occurs.&#39;</span>
+                                                }
+                                                dayOfWeek = [ordered]@{
+                                                    type = <span class="s">&#39;string&#39;</span>
+                                                    enum = @(<span class="s">&#39;Sunday&#39;</span>, <span class="s">&#39;Monday&#39;</span>, <span class="s">&#39;Tuesday&#39;</span>, <span class="s">&#39;Wednesday&#39;</span>, <span class="s">&#39;Thursday&#39;</span>, <span class="s">&#39;Friday&#39;</span>, <span class="s">&#39;Saturday&#39;</span>)
+                                                    <span class="s">&#39;x-ms-enum&#39;</span> = [ordered]@{
+                                                        name = <span class="s">&#39;WeekDay&#39;</span>
+                                                        modelAsString = $true
+                                                    }
+                                                    description = <span class="s">&#39;Specifies on which day of the week the maintenance occurs.&#39;</span>
+                                                }
+                                            }
+                                            description = <span class="s">&#39;For schedules like: &#39;&#39;recur every month on the first Monday&#39;&#39; or &#39;&#39;recur every 3 months on last Friday&#39;&#39;.&#39;</span>
+                                            required = @(<span class="s">&#39;intervalMonths&#39;</span>, <span class="s">&#39;weekIndex&#39;</span>, <span class="s">&#39;dayOfWeek&#39;</span>)
+                                        }
+                                    }
+                                }
+                                durationHours = [ordered]@{
+                                    type = <span class="s">&#39;integer&#39;</span>
+                                    format = <span class="s">&#39;int32&#39;</span>
+                                    minimum = <span class="l">4</span>
+                                    maximum = <span class="l">24</span>
+                                    default = <span class="l">24</span>
+                                    description = <span class="s">&#39;Length of maintenance window range from 4 to 24 hours.&#39;</span>
+                                }
+                                utcOffset = [ordered]@{
+                                    type = <span class="s">&#39;string&#39;</span>
+                                    pattern = <span class="s">&#39;^(-|\+)[0-9]{2}:[0-9]{2}$&#39;</span>
+                                    description = <span class="s">&#39;The UTC offset in format +/-HH:mm. For example, &#39;&#39;+05:30&#39;&#39; for IST and &#39;&#39;-07:00&#39;&#39; for PST. If not specified, the default is &#39;&#39;+00:00&#39;&#39;.&#39;</span>
+                                }
+                                startDate = [ordered]@{
+                                    type = <span class="s">&#39;string&#39;</span>
+                                    format = <span class="s">&#39;date&#39;</span>
+                                    description = <span class="s">&#39;The date the maintenance window activates. If the current date is before this date, the maintenance window is inactive and will not be used for upgrades. If not specified, the maintenance window will be active right away.&#39;</span>
+                                }
+                                startTime = [ordered]@{
+                                    type = <span class="s">&#39;string&#39;</span>
+                                    pattern = <span class="s">&#39;^\d{2}:\d{2}$&#39;</span>
+                                    description = <span class="s">&#39;The start time of the maintenance window. Accepted values are from &#39;&#39;00:00&#39;&#39; to &#39;&#39;23:59&#39;&#39;. &#39;&#39;utcOffset&#39;&#39; applies to this field. For example: &#39;&#39;02:00&#39;&#39; with &#39;&#39;utcOffset: +02:00&#39;&#39; means UTC time &#39;&#39;00:00&#39;&#39;.&#39;</span>
+                                }
+                                notAllowedDates = [ordered]@{
+                                    type = <span class="s">&#39;array&#39;</span>
+                                    items = [ordered]@{
+                                        type = <span class="s">&#39;object&#39;</span>
+                                        properties = [ordered]@{
+                                            start = [ordered]@{
+                                                type = <span class="s">&#39;string&#39;</span>
+                                                format = <span class="s">&#39;date&#39;</span>
+                                            }
+                                            end = [ordered]@{
+                                                type = <span class="s">&#39;string&#39;</span>
+                                                format = <span class="s">&#39;date&#39;</span>
+                                            }
+                                        }
+                                        description = <span class="s">&#39;For example, between &#39;&#39;2022-12-23&#39;&#39; and &#39;&#39;2023-01-05&#39;&#39;.&#39;</span>
+                                        required = @(<span class="s">&#39;start&#39;</span>, <span class="s">&#39;end&#39;</span>)
+                                    }
+                                    <span class="s">&#39;x-ms-identifiers&#39;</span> = @()
+                                }
+                            }
+                            description = <span class="s">&#39;Maintenance window used to configure scheduled auto-upgrade for a Managed Cluster.&#39;</span>
+                            required = @(<span class="s">&#39;schedule&#39;</span>, <span class="s">&#39;durationHours&#39;</span>, <span class="s">&#39;startTime&#39;</span>)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters/maintenanceConfigurations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;name is the ConfigurationType parameter&#39;</span> {
+            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ConfigurationType)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/e1352e44-d34d-4e4d-a22e-451a15f759a1.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                clusterName       = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                configurationType = (<span class="k">Param</span> ConfigurationType)
+                maintenanceWindow = (<span class="k">Param</span> MaintenanceWindow)
+            })
+    }
+}</code></pre></div>
 </div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/e1352e44-d34d-4e4d-a22e-451a15f759a1.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/AKS_Maintenance_DINE.json">built-in-policies/policyDefinitions/Kubernetes/AKS_Maintenance_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>

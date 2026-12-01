@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
 <h1>[Preview]: [Preview]: Use Image Integrity to ensure only trusted images are deployed</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0-preview</span> <span class="badge flag">Preview</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0-preview</span> <span class="badge flag">Preview</span></p>
 <div class="description"><p>Use Image Integrity to ensure AKS clusters deploy only trusted images by enabling the Image Integrity and Azure Policy Add-Ons on AKS clusters. Image Integrity Add-On and Azure Policy Add-On are both pre-requisites to using Image Integrity to verify if image is signed upon deployment. For more info, visit https://aka.ms/aks/image-integrity.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this initiative yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.labelselector.schema: Only the first has schema.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AKS_ImageIntegrity.json &middot; 153 lines</span></div><pre><code>{
@@ -183,6 +181,109 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/af28bf8b-c669-4dd3-9137-1e68fdc61bd6&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;af28bf8b-c669-4dd3-9137-1e68fdc61bd6&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>af28bf8b-c669-4dd3-9137-1e68fdc61bd6.bylaw.ps1 &middot; 103 lines</span></div><pre><code># Converted from AKS_ImageIntegrity.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;af28bf8b-c669-4dd3-9137-1e68fdc61bd6&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: [Preview]: Use Image Integrity to ensure only trusted images are deployed&#39;</span>
+        Description   = <span class="s">&#39;Use Image Integrity to ensure AKS clusters deploy only trusted images by enabling the Image Integrity and Azure Policy Add-Ons on AKS clusters. Image Integrity Add-On and Azure Policy Add-On are both pre-requisites to using Image Integrity to verify if image is signed upon deployment. For more info, visit https://aka.ms/aks/image-integrity.&#39;</span>
+        Version       = <span class="s">&#39;1.1.0-preview&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.1.0-preview&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;verification effect&#39;</span>
+        Description   = <span class="s">&#39;Enable the image integrity and verification polices&#39;</span>
+    }
+    <span class="k">Parameter</span> ExcludedNamespaces @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;kube-system&#39;</span>, <span class="s">&#39;gatekeeper-system&#39;</span>, <span class="s">&#39;azure-arc&#39;</span>, <span class="s">&#39;azure-extensions-usage-system&#39;</span>)
+        DisplayName = <span class="s">&#39;Namespace exclusions&#39;</span>
+        Description = <span class="s">&#39;List of Kubernetes namespaces to exclude from policy evaluation.&#39;</span>
+    }
+    <span class="k">Parameter</span> ExcludedImages @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Image exclusions&#39;</span>
+        Description = <span class="s">&#39;The list of InitContainers and Containers to exclude from policy evaluation. The identifier is the image of container. Prefix-matching can be signified with `*`. For example: `myregistry.azurecr.io/istio:*`. It is recommended that users use the fully-qualified Docker image name (e.g. start with a domain name) in order to avoid unexpectedly exempting images from an untrusted repository.&#39;</span>
+    }
+    <span class="k">Parameter</span> LabelSelector @{
+        Type        = <span class="s">&#39;object&#39;</span>
+        Default     = [ordered]@{  }
+        DisplayName = <span class="s">&#39;Kubernetes label selector&#39;</span>
+        Description = <span class="s">&#39;Label query to select Kubernetes resources for policy evaluation. An empty label selector matches all Kubernetes resources.&#39;</span>
+        Schema      = [ordered]@{
+            description = <span class="s">&#39;A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all resources.&#39;</span>
+            type = <span class="s">&#39;object&#39;</span>
+            properties = [ordered]@{
+                matchLabels = [ordered]@{
+                    description = <span class="s">&#39;matchLabels is a map of {key,value} pairs.&#39;</span>
+                    type = <span class="s">&#39;object&#39;</span>
+                    additionalProperties = [ordered]@{ type = <span class="s">&#39;string&#39;</span> }
+                    minProperties = <span class="l">1</span>
+                }
+                matchExpressions = [ordered]@{
+                    description = <span class="s">&#39;matchExpressions is a list of values, a key, and an operator.&#39;</span>
+                    type = <span class="s">&#39;array&#39;</span>
+                    items = [ordered]@{
+                        type = <span class="s">&#39;object&#39;</span>
+                        properties = [ordered]@{
+                            key = [ordered]@{
+                                description = <span class="s">&#39;key is the label key that the selector applies to.&#39;</span>
+                                type = <span class="s">&#39;string&#39;</span>
+                            }
+                            operator = [ordered]@{
+                                description = <span class="s">&#39;operator represents a key&#39;&#39;s relationship to a set of values.&#39;</span>
+                                type = <span class="s">&#39;string&#39;</span>
+                                enum = @(<span class="s">&#39;In&#39;</span>, <span class="s">&#39;NotIn&#39;</span>, <span class="s">&#39;Exists&#39;</span>, <span class="s">&#39;DoesNotExist&#39;</span>)
+                            }
+                            values = [ordered]@{
+                                description = <span class="s">&#39;values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty.&#39;</span>
+                                type = <span class="s">&#39;array&#39;</span>
+                                items = [ordered]@{ type = <span class="s">&#39;string&#39;</span> }
+                            }
+                        }
+                        required = @(<span class="s">&#39;key&#39;</span>, <span class="s">&#39;operator&#39;</span>)
+                        additionalProperties = $false
+                    }
+                    minItems = <span class="l">1</span>
+                }
+            }
+            additionalProperties = $false
+        }
+    }
+
+    $deployAKSImageIntegrity = @{
+        Id          = <span class="s">&#39;5dc99dae-cfb2-42cc-8762-9aae02b74e27&#39;</span>
+        ReferenceId = <span class="s">&#39;deployAKSImageIntegrity&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Arm</span> <span class="s">&#39;[if(equals(parameters(&#39;&#39;effect&#39;&#39;), &#39;&#39;Disabled&#39;&#39;), &#39;&#39;Disabled&#39;&#39;, &#39;&#39;DeployIfNotExists&#39;&#39;)]&#39;</span>)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @deployAKSImageIntegrity
+
+    <span class="k">PolicyDefinition</span> <span class="p">-Id</span> <span class="s">&#39;a8eff44f-8c92-45c3-a3fb-9880802d67a7&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;deployAKSPolicyAddOn&#39;</span> <span class="p">-Version</span> <span class="s">&#39;4.*.*&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Arm</span> <span class="s">&#39;[if(equals(parameters(&#39;&#39;effect&#39;&#39;), &#39;&#39;Disabled&#39;&#39;), &#39;&#39;Disabled&#39;&#39;, &#39;&#39;DeployIfNotExists&#39;&#39;)]&#39;</span>)
+    }
+
+    $imageIntegrityNotationVerification = @{
+        Id          = <span class="s">&#39;cf426bb8-b320-4321-8545-1b784a5df3a4&#39;</span>
+        ReferenceId = <span class="s">&#39;imageIntegrityNotationVerification&#39;</span>
+        Version     = <span class="s">&#39;1.*.*-preview&#39;</span>
+        Parameters  = [ordered]@{
+            effect             = (<span class="k">Param</span> Effect)
+            excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces)
+            excludedImages     = (<span class="k">Param</span> ExcludedImages)
+            labelSelector      = (<span class="k">Param</span> LabelSelector)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @imageIntegrityNotationVerification
 }</code></pre></div>
 </div>
 <h2>Members (3)</h2><ul class="members">

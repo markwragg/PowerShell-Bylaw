@@ -23,10 +23,12 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
 <h1>Prevent route with next hop type Internet - nexthop FW</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy should prevent that there should be no nexthop that is to the Internet.<br>All routes should be next hop Azure Firewall.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.description: The values differ: &quot;This policy should prevent that there should be no nexthop that is to the Internet.\nAll routes should be next hop A... and &quot;This policy should prevent that there should be no nexthop that is to the Internet.\n All routes should be next hop ....</li>
+</ul>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 75 lines</span></div><pre><code>{
@@ -103,52 +105,6 @@
       }
     }
   }
-}</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>8eed80dc-bb35-4d7f-9cce-5be046ab0c7c.bylaw.ps1 &middot; 46 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
-<span class="k">Policy</span> <span class="s">&#39;8eed80dc-bb35-4d7f-9cce-5be046ab0c7c&#39;</span> {
-
-    <span class="k">Properties</span> @{
-        DisplayName = <span class="s">&#39;Prevent route with next hop type Internet - nexthop FW&#39;</span>
-        Description = <span class="s">&#39;This policy should prevent that there should be no nexthop that is to the Internet.
-All routes should be next hop Azure Firewall.&#39;</span>
-        Category    = <span class="s">&#39;Network&#39;</span>
-        Version     = <span class="s">&#39;1.0.0&#39;</span>
-        Mode        = <span class="s">&#39;All&#39;</span>
-    }
-
-    <span class="k">Parameter</span> Effect @{
-        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
-        Default       = <span class="s">&#39;Audit&#39;</span>
-        DisplayName   = <span class="s">&#39;Effect&#39;</span>
-        Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
-    }
-
-    <span class="k">Resource</span> * {
-
-        <span class="k">Require</span> <span class="s">&#39;type, routes, nextHopType and 2 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/routeTables&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/routeTables/routes[*]&#39;</span> {
-                    <span class="k">Field</span> nextHopType | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span>
-                }
-                <span class="k">Count</span> <span class="s">&#39;Microsoft.Network/routeTables/subnets[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Field</span> id | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;AzureFirewallSubnet&#39;</span>
-                } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;type, nextHopType, subnets and 1 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/routeTables/routes&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/routeTables/routes/nextHopType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Count</span> <span class="s">&#39;Microsoft.Network/routeTables/subnets[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Field</span> id | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;AzureFirewallSubnet&#39;</span>
-                } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
-            }
-        }
-    }
-
-    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Network/prevent-route-with-next-hop-type-internet-nexthop-fw/azurepolicy.json">policyDefinitions/Network/prevent-route-with-next-hop-type-internet-nexthop-fw/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>

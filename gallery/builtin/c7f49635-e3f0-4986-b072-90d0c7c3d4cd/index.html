@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure built-in policies</p>
 <h1>Azure Kubernetes Service clusters should be a member of an Azure Kubernetes Fleet Manager.</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode indexed</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>Detect and report any AKS clusters that are not members of an Azure Kubernetes Fleet Manager. To learn more, visit https://aka.ms/kubernetes-fleet/policy</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.policyRule.then.details.roledefinitionids: Only the first has roledefinitionids.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AKS_Detect_Non_Fleet_Manager_Member_Audit.json &middot; 79 lines</span></div><pre><code>{
@@ -109,6 +107,48 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c7f49635-e3f0-4986-b072-90d0c7c3d4cd&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;c7f49635-e3f0-4986-b072-90d0c7c3d4cd&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c7f49635-e3f0-4986-b072-90d0c7c3d4cd.bylaw.ps1 &middot; 42 lines</span></div><pre><code># Converted from AKS_Detect_Non_Fleet_Manager_Member_Audit.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;c7f49635-e3f0-4986-b072-90d0c7c3d4cd&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Azure Kubernetes Service clusters should be a member of an Azure Kubernetes Fleet Manager.&#39;</span>
+        Description   = <span class="s">&#39;Detect and report any AKS clusters that are not members of an Azure Kubernetes Fleet Manager. To learn more, visit https://aka.ms/kubernetes-fleet/policy&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Kubernetes&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> Skip_cluster_tag @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Skip cluster tag&#39;</span>
+        Description = <span class="s">&#39;Optional. The resource tag to put on any AKS cluster in scope you intend to skip from being evaluated by this policy. The tag value must be set to &#39;&#39;true&#39;&#39;.&#39;</span>
+        JsonName    = <span class="s">&#39;skip-cluster-tag&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;FL_*&#39;</span>
+                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;hub&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;tag (Param Skip_cluster_tag) is true&#39;</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> Skip_cluster_tag) | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.ContainerService/fleetMemberships&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Azure Kubernetes Service Contributor Role&#39;</span> <span class="p">-Name</span> <span class="s">&#39;default&#39;</span> <span class="p">-ExistenceScope</span> ResourceGroup <span class="p">-Effect</span> (<span class="k">Param</span> Effect)
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Kubernetes/AKS_Detect_Non_Fleet_Manager_Member_Audit.json">built-in-policies/policyDefinitions/Kubernetes/AKS_Detect_Non_Fleet_Manager_Member_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>

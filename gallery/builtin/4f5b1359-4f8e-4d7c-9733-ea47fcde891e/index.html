@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/regulatory-compliance/">Regulatory Compliance</a> &rsaquo; Azure built-in policies</p>
 <h1>New Zealand ISM</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Initiative</span> <span class="badge">Version 1.11.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.11.0</span></p>
 <div class="description"><p>NZISM v3.8. The New Zealand Information Security Manual (NZISM) details processes and controls essential for the protection of all New Zealand Government information and systems. This initiative includes policies that address a subset of NZISM controls. Additional policies will be added in upcoming releases. For full details on controls, please refer to https://www.nzism.gcsb.govt.nz/ism-document. This policy set includes definitions that have a Deny effect by default.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this initiative yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.labelselector-1.schema: Only the first has schema.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>NewZealand_ISM.json &middot; 2860 lines</span></div><pre><code>{
@@ -2890,6 +2888,2143 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/4f5b1359-4f8e-4d7c-9733-ea47fcde891e&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;4f5b1359-4f8e-4d7c-9733-ea47fcde891e&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>4f5b1359-4f8e-4d7c-9733-ea47fcde891e.bylaw.ps1 &middot; 2137 lines</span></div><pre><code># Converted from NewZealand_ISM.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;4f5b1359-4f8e-4d7c-9733-ea47fcde891e&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;New Zealand ISM&#39;</span>
+        Description   = <span class="s">&#39;NZISM v3.8. The New Zealand Information Security Manual (NZISM) details processes and controls essential for the protection of all New Zealand Government information and systems. This initiative includes policies that address a subset of NZISM controls. Additional policies will be added in upcoming releases. For full details on controls, please refer to https://www.nzism.gcsb.govt.nz/ism-document. This policy set includes definitions that have a Deny effect by default.&#39;</span>
+        Category      = <span class="s">&#39;Regulatory Compliance&#39;</span>
+        Version       = <span class="s">&#39;1.11.0&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.11.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Namespaces_1 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Namespace inclusions&#39;</span>
+        Description = <span class="s">&#39;List of Kubernetes namespaces to only include in policy evaluation. An empty list means the policy is applied to all resources in all namespaces.&#39;</span>
+        JsonName    = <span class="s">&#39;namespaces-1&#39;</span>
+    }
+    <span class="k">Parameter</span> EvaluatedSkuNames_2 @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Enterprise&#39;</span>)
+        Default       = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Enterprise&#39;</span>)
+        DisplayName   = <span class="s">&#39;Azure Spring Cloud SKU Names&#39;</span>
+        Description   = <span class="s">&#39;List of Azure Spring Cloud SKUs against which this policy will be evaluated.&#39;</span>
+        JsonName      = <span class="s">&#39;evaluatedSkuNames-2&#39;</span>
+    }
+    <span class="k">Parameter</span> Warn_1 @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $false
+        DisplayName = <span class="s">&#39;Warn&#39;</span>
+        Description = <span class="s">&#39;Whether or not to return warnings back to the user in the kubectl cli&#39;</span>
+        JsonName    = <span class="s">&#39;warn-1&#39;</span>
+    }
+    <span class="k">Parameter</span> NotAvailableMachineState_1 @{
+        AllowedValues = @(<span class="s">&#39;Compliant&#39;</span>, <span class="s">&#39;Non-Compliant&#39;</span>)
+        Default       = <span class="s">&#39;Compliant&#39;</span>
+        DisplayName   = <span class="s">&#39;Status if Windows Defender is not available on machine&#39;</span>
+        Description   = <span class="s">&#39;Windows Defender Exploit Guard is only available starting with Windows 10/Windows Server with update 1709. Setting this value to &#39;&#39;Non-Compliant&#39;&#39; shows machines with older versions on which Windows Defender Exploit Guard is not available (such as Windows Server 2012 R2) as non-compliant. Setting this value to &#39;&#39;Compliant&#39;&#39; shows these machines as compliant.&#39;</span>
+        JsonName      = <span class="s">&#39;NotAvailableMachineState-1&#39;</span>
+    }
+    <span class="k">Parameter</span> Setting_1 @{
+        AllowedValues = @(<span class="s">&#39;enabled&#39;</span>, <span class="s">&#39;disabled&#39;</span>)
+        Default       = <span class="s">&#39;enabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Desired Auditing setting&#39;</span>
+        JsonName      = <span class="s">&#39;setting-1&#39;</span>
+    }
+    <span class="k">Parameter</span> EvaluatedSkuNames_1 @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Developer&#39;</span>, <span class="s">&#39;Basic&#39;</span>, <span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Premium&#39;</span>, <span class="s">&#39;Consumption&#39;</span>)
+        Default       = @(<span class="s">&#39;Developer&#39;</span>, <span class="s">&#39;Premium&#39;</span>)
+        DisplayName   = <span class="s">&#39;API Management SKU Names&#39;</span>
+        Description   = <span class="s">&#39;List of API Management SKUs against which this policy will be evaluated.&#39;</span>
+        JsonName      = <span class="s">&#39;evaluatedSkuNames-1&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedECNames_1 @{
+        Type          = <span class="s">&#39;Array&#39;</span>
+        AllowedValues = @(<span class="s">&#39;P-256&#39;</span>, <span class="s">&#39;P-256K&#39;</span>, <span class="s">&#39;P-384&#39;</span>, <span class="s">&#39;P-521&#39;</span>)
+        Default       = @(<span class="s">&#39;P-256&#39;</span>, <span class="s">&#39;P-256K&#39;</span>, <span class="s">&#39;P-384&#39;</span>, <span class="s">&#39;P-521&#39;</span>)
+        DisplayName   = <span class="s">&#39;Allowed elliptic curve names&#39;</span>
+        Description   = <span class="s">&#39;The list of allowed curve names for elliptic curve cryptography certificates.&#39;</span>
+        JsonName      = <span class="s">&#39;allowedECNames-1&#39;</span>
+    }
+    <span class="k">Parameter</span> LinuxPythonVersion_1 @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Linux Python version&#39;</span>
+        Description = <span class="s">&#39;Specify a supported Python version for App Service&#39;</span>
+        JsonName    = <span class="s">&#39;LinuxPythonVersion-1&#39;</span>
+    }
+    <span class="k">Parameter</span> ForbiddenIPAddresses_1 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Forbidden IP addresses&#39;</span>
+        Description = <span class="s">&#39;Array with forbidden public IP addresses. An empty array is evaluated as there are no forbidden IP addresses.&#39;</span>
+        JsonName    = <span class="s">&#39;forbiddenIPAddresses-1&#39;</span>
+    }
+    <span class="k">Parameter</span> ExcludedKinds_1 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;CognitiveServices&#39;</span>, <span class="s">&#39;ContentSafety&#39;</span>, <span class="s">&#39;ImmersiveReader&#39;</span>, <span class="s">&#39;HealthInsights&#39;</span>, <span class="s">&#39;LUIS.Authoring&#39;</span>, <span class="s">&#39;LUIS&#39;</span>, <span class="s">&#39;QnAMaker&#39;</span>, <span class="s">&#39;QnAMaker.V2&#39;</span>, <span class="s">&#39;AIServices&#39;</span>, <span class="s">&#39;MetricsAdvisor&#39;</span>, <span class="s">&#39;SpeechTranslation&#39;</span>, <span class="s">&#39;Internal.AllInOne&#39;</span>, <span class="s">&#39;ConversationalLanguageUnderstanding&#39;</span>, <span class="s">&#39;knowledge&#39;</span>, <span class="s">&#39;TranscriptionIntelligence&#39;</span>, <span class="s">&#39;HealthDecisionSupport&#39;</span>)
+        DisplayName = <span class="s">&#39;Excluded Kinds&#39;</span>
+        Description = <span class="s">&#39;The list of excluded API kinds for customer-managed key, default is the list of API kinds that don&#39;&#39;t have data stored in Cognitive Services&#39;</span>
+        JsonName    = <span class="s">&#39;excludedKinds-1&#39;</span>
+    }
+    <span class="k">Parameter</span> ExcludedNamespaces_1 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;kube-system&#39;</span>, <span class="s">&#39;gatekeeper-system&#39;</span>, <span class="s">&#39;azure-arc&#39;</span>, <span class="s">&#39;azure-extensions-usage-system&#39;</span>)
+        DisplayName = <span class="s">&#39;Namespace exclusions&#39;</span>
+        Description = <span class="s">&#39;List of Kubernetes namespaces to exclude from policy evaluation. System namespaces &quot;kube-system&quot;, &quot;gatekeeper-system&quot; and &quot;azure-arc&quot; are always excluded by design. &quot;azure-extensions-usage-system&quot; is optional to remove.&#39;</span>
+        JsonName    = <span class="s">&#39;excludedNamespaces-1&#39;</span>
+    }
+    <span class="k">Parameter</span> EndpointType_1 @{
+        AllowedValues = @(<span class="s">&#39;Management&#39;</span>, <span class="s">&#39;Git&#39;</span>, <span class="s">&#39;Gateway Configuration&#39;</span>)
+        Default       = <span class="s">&#39;Management&#39;</span>
+        DisplayName   = <span class="s">&#39;Public Endpoint Type&#39;</span>
+        Description   = <span class="s">&#39;Public Endpoint Type for which to enforce the access check&#39;</span>
+        JsonName      = <span class="s">&#39;endpointType-1&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedIPAddresses_1 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Allowed IP addresses&#39;</span>
+        Description = <span class="s">&#39;Array with allowed public IP addresses. An empty array is evaluated as to allow all IPs.&#39;</span>
+        JsonName    = <span class="s">&#39;allowedIPAddresses-1&#39;</span>
+    }
+    <span class="k">Parameter</span> MinimumRSAKeySize_1 @{
+        Type          = <span class="s">&#39;Integer&#39;</span>
+        AllowedValues = @(<span class="l">2048</span>, <span class="l">3072</span>, <span class="l">4096</span>)
+        Default       = <span class="l">2048</span>
+        DisplayName   = <span class="s">&#39;Minimum RSA key size&#39;</span>
+        Description   = <span class="s">&#39;The minimum key size for RSA keys.&#39;</span>
+        JsonName      = <span class="s">&#39;minimumRSAKeySize-1&#39;</span>
+    }
+    <span class="k">Parameter</span> IncludeArcMachines_1 @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines-1&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> RequiredRetentionDays_1 @{
+        Default     = <span class="s">&#39;365&#39;</span>
+        DisplayName = <span class="s">&#39;Required retention (days)&#39;</span>
+        Description = <span class="s">&#39;The required resource logs retention in days&#39;</span>
+        JsonName    = <span class="s">&#39;requiredRetentionDays-1&#39;</span>
+    }
+    <span class="k">Parameter</span> ExcludedContainers_1 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Containers exclusions&#39;</span>
+        Description = <span class="s">&#39;The list of InitContainers and Containers to exclude from policy evaluation. The identify is the name of container. Use an empty list to apply this policy to all containers in all namespaces.&#39;</span>
+        JsonName    = <span class="s">&#39;excludedContainers-1&#39;</span>
+    }
+    <span class="k">Parameter</span> ModeRequirement_1 @{
+        AllowedValues = @(<span class="s">&#39;Prevention&#39;</span>, <span class="s">&#39;Detection&#39;</span>)
+        Default       = <span class="s">&#39;Detection&#39;</span>
+        DisplayName   = <span class="s">&#39;Mode Requirement&#39;</span>
+        Description   = <span class="s">&#39;Mode required for all WAF policies&#39;</span>
+        JsonName      = <span class="s">&#39;modeRequirement-1&#39;</span>
+    }
+    <span class="k">Parameter</span> MinimumTLSVersion_1 @{
+        AllowedValues = @(<span class="s">&#39;1.1&#39;</span>, <span class="s">&#39;1.2&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimum TLS version&#39;</span>
+        Description   = <span class="s">&#39;The minimum TLS protocol version that should be enabled. Windows machines with lower TLS versions will be marked as non-compliant.&#39;</span>
+        JsonName      = <span class="s">&#39;MinimumTLSVersion-1&#39;</span>
+    }
+    <span class="k">Parameter</span> ExcludedImages_1 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Image exclusions&#39;</span>
+        Description = <span class="s">&#39;The list of InitContainers and Containers to exclude from policy evaluation. The identifier is the image of container. Prefix-matching can be signified with `*`. For example: `myregistry.azurecr.io/istio:*`. It is recommended that users use the fully-qualified Docker image name (e.g. start with a domain name) in order to avoid unexpectedly exempting images from an untrusted repository.&#39;</span>
+        JsonName    = <span class="s">&#39;excludedImages-1&#39;</span>
+        Metadata    = [ordered]@{ portalReview = $true }
+    }
+    <span class="k">Parameter</span> RestrictIPAddresses_1 @{
+        AllowedValues = @(<span class="s">&#39;Yes&#39;</span>, <span class="s">&#39;No&#39;</span>)
+        Default       = <span class="s">&#39;No&#39;</span>
+        DisplayName   = <span class="s">&#39;Would you like to restrict specific IP addresses?&#39;</span>
+        Description   = <span class="s">&#39;Select (Yes) to allow or forbid a list of IP addresses. If (No), the list of IP addresses won&#39;&#39;t have any effect in the policy enforcement&#39;</span>
+        JsonName      = <span class="s">&#39;restrictIPAddresses-1&#39;</span>
+    }
+    <span class="k">Parameter</span> Source_1 @{
+        AllowedValues = @(<span class="s">&#39;All&#39;</span>, <span class="s">&#39;Generated&#39;</span>, <span class="s">&#39;Original&#39;</span>)
+        Default       = <span class="s">&#39;Original&#39;</span>
+        DisplayName   = <span class="s">&#39;Source&#39;</span>
+        Description   = <span class="s">&#39;The source k8s object for constraint evaluation. &#39;&#39;Original&#39;&#39; means only evaluate against the specific GroupVersionKind specified in the policy definition. &#39;&#39;Generated&#39;&#39; means only evaluate against k8s objects generated by Gatekeeper ExpansionTemplates. &#39;&#39;All&#39;&#39; means evaluate against both the original object and any generated ones.&#39;</span>
+        JsonName      = <span class="s">&#39;source-1&#39;</span>
+    }
+    <span class="k">Parameter</span> LinuxPHPVersion_1 @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Linux PHP version&#39;</span>
+        Description = <span class="s">&#39;Specify a supported PHP version for App Service&#39;</span>
+        JsonName    = <span class="s">&#39;LinuxPHPVersion-1&#39;</span>
+    }
+    <span class="k">Parameter</span> LabelSelector_1 @{
+        Type        = <span class="s">&#39;Object&#39;</span>
+        Default     = [ordered]@{  }
+        DisplayName = <span class="s">&#39;Kubernetes label selector&#39;</span>
+        Description = <span class="s">&#39;Label query to select Kubernetes resources for policy evaluation. An empty label selector matches all Kubernetes resources.&#39;</span>
+        JsonName    = <span class="s">&#39;labelSelector-1&#39;</span>
+        Schema      = [ordered]@{
+            description = <span class="s">&#39;A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all resources.&#39;</span>
+            type = <span class="s">&#39;object&#39;</span>
+            properties = [ordered]@{
+                matchLabels = [ordered]@{
+                    description = <span class="s">&#39;matchLabels is a map of {key,value} pairs.&#39;</span>
+                    type = <span class="s">&#39;object&#39;</span>
+                    additionalProperties = [ordered]@{ type = <span class="s">&#39;string&#39;</span> }
+                    minProperties = <span class="l">1</span>
+                }
+                matchExpressions = [ordered]@{
+                    description = <span class="s">&#39;matchExpressions is a list of values, a key, and an operator.&#39;</span>
+                    type = <span class="s">&#39;array&#39;</span>
+                    items = [ordered]@{
+                        type = <span class="s">&#39;object&#39;</span>
+                        properties = [ordered]@{
+                            key = [ordered]@{
+                                description = <span class="s">&#39;key is the label key that the selector applies to.&#39;</span>
+                                type = <span class="s">&#39;string&#39;</span>
+                            }
+                            operator = [ordered]@{
+                                description = <span class="s">&#39;operator represents a key&#39;&#39;s relationship to a set of values.&#39;</span>
+                                type = <span class="s">&#39;string&#39;</span>
+                                enum = @(<span class="s">&#39;In&#39;</span>, <span class="s">&#39;NotIn&#39;</span>, <span class="s">&#39;Exists&#39;</span>, <span class="s">&#39;DoesNotExist&#39;</span>)
+                            }
+                            values = [ordered]@{
+                                description = <span class="s">&#39;values is an array of string values. If the operator is In or NotIn, the values array must be non-empty. If the operator is Exists or DoesNotExist, the values array must be empty.&#39;</span>
+                                type = <span class="s">&#39;array&#39;</span>
+                                items = [ordered]@{ type = <span class="s">&#39;string&#39;</span> }
+                            }
+                        }
+                        required = @(<span class="s">&#39;key&#39;</span>, <span class="s">&#39;operator&#39;</span>)
+                        additionalProperties = $false
+                    }
+                    minItems = <span class="l">1</span>
+                }
+            }
+            additionalProperties = $false
+        }
+    }
+    <span class="k">Parameter</span> MinimumTlsVersion_2 @{
+        AllowedValues = @(<span class="s">&#39;TLS1_0&#39;</span>, <span class="s">&#39;TLS1_1&#39;</span>, <span class="s">&#39;TLS1_2&#39;</span>)
+        Default       = <span class="s">&#39;TLS1_2&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimum TLS Version&#39;</span>
+        Description   = <span class="s">&#39;Minimum version of TLS required to access data in this storage account&#39;</span>
+        JsonName      = <span class="s">&#39;minimumTlsVersion-2&#39;</span>
+    }
+    <span class="k">Parameter</span> Audit_effect_1 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;A deprecate audit effect parameter&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;audit_effect-1&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> Audit_effect_2 @{
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;A deprecate audit or deny effect parameter&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;audit-effect-2&#39;</span>
+        Metadata      = [ordered]@{ portalReview = $true; deprecated = $true }
+    }
+    <span class="k">Parameter</span> AuditEffectAzureKeyVaultsShouldUsePrivateLink @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Key Vaults should use private link&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> AuditEffectAzureMachineLearningComputeInstancesShouldBeRecreated @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Machine Learning compute instances should be recreated to get the latest software updates&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> AuditEffectKubernetesClusterShouldNotAllowPrivilegedContainers @{
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Kubernetes cluster should not allow privileged containers&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        Metadata      = [ordered]@{ portalReview = $true }
+    }
+    <span class="k">Parameter</span> AuditEffectKubernetesClustersShouldBeAccessibleOnlyOverHTTPS @{
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Kubernetes clusters should be accessible only over HTTPS&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        Metadata      = [ordered]@{ portalReview = $true }
+    }
+    <span class="k">Parameter</span> Deny_effect_1 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Audit, deny or disable the execution of the policy&#39;</span>
+        Description   = <span class="s">&#39;Audit, deny or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;deny_effect-1&#39;</span>
+    }
+    <span class="k">Parameter</span> LinuxJavaVersion_1 @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Linux Java version&#39;</span>
+        Description = <span class="s">&#39;Specify a supported Java version for App Service&#39;</span>
+        JsonName    = <span class="s">&#39;LinuxJavaVersion-1&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_06.2.5.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_06.2.5.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;06. Information security monitoring&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD conduct vulnerability assessments in order to establish a baseline. This SHOULD be done: before a system is first used; after any significant incident; after a significant change to the system; after changes to standards, policies and guidelines; when specified by an ITSM or system owner.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_06.2.6.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_06.2.6.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;06. Information security monitoring&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD analyse and treat all vulnerabilities and subsequent security risks to their systems identified during a vulnerability assessment.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_06.4.5.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_06.4.5.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;06. Information security monitoring&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies MUST determine availability and recovery requirements for their systems and implement measures consistent with the agency&#39;&#39;s SRMP to support them.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_07.1.7.C.02&#39;</span> <span class="p">-Category</span> <span class="s">&#39;07. Information Security Incidents&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD develop, implement and maintain tools and procedures covering the detection of potential information security incidents, incorporating: user awareness and training; counter-measures against malicious code, known attack methods and types; intrusion detection strategies; data egress monitoring &amp; control; access control anomalies; audit analysis; system integrity checking; and vulnerability assessments.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_07.2.22.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_07.2.22.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;07. Information Security Incidents&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies that outsource their information technology services and functions MUST ensure that the service provider advises and consults with the agency when an information security incident occurs.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_10.8.35.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;10. Infrastructure&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Security architectures MUST apply the principles of separation and segregation.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_12.4.4.C.02&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_12.4.4.C.02&#39;</span> <span class="p">-Category</span> <span class="s">&#39;12. Product Security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies MUST implement a patch management strategy, including an evaluation or testing process.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_14.1.8.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_14.1.8.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;14. Software security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD develop a hardened SOE for workstations and servers, covering several requirements detailed here https://www.nzism.gcsb.govt.nz/ism-document#SubSection-15020&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_14.1.9.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;14. Software security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies MUST ensure that for all servers and workstations: a technical specification is agreed for each platform with specified controls; a standard configuration created and updated for each operating system type and version; system users do not have the ability to install or disable software without approval; and installed software and operating system patching is up to date.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_14.2.4.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_14.2.4.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;14. Software security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD implement application allow listing as part of the SOE for workstations, servers and any other network device.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_14.5.8.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;14. Software security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD follow the documentation provided in the Open Web Application Security Project guide to building secure Web applications and Web services.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_16.1.32.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;16. Access Control and Passwords&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies MUST ensure that all system users are: uniquely identifiable; and authenticated on each occasion that access is granted to a system.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_16.3.5.C.02&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_16.3.5.C.02&#39;</span> <span class="p">-Category</span> <span class="s">&#39;16. Access Control and Passwords&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD: ensure strong change management practices are implemented; ensure that the use of privileged accounts is controlled and accountable; ensure that system administrators are assigned an individual account for the performance of their administration tasks; keep privileged accounts to a minimum; and allow the use of privileged accounts for  administrative work only.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_16.4.30.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_16.4.30.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;16. Access Control and Passwords&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies MUST establish a Privileged Access Management (PAM) policy.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_16.4.32.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_16.4.32.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;16. Access Control and Passwords&#39;</span> <span class="p">-Description</span> <span class="s">&#39;As part of a Privileged Access Management (PAM) policy, agencies MUST establish and implement a strong approval and authorisation process before any privileged access credentials are issued.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.1.55.C.03&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.1.55.C.03&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies MUST encrypt aggregated agency data using an approved algorithm and protocol over insecure or unprotected networks such as the Internet, public infrastructure or non-agency controlled networks when the compromise of the aggregated data would present a significant impact to the agency.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.1.58.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.1.58.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD establish cryptoperiods for all keys and cryptographic implementations in their systems and operations.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.2.19.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.2.19.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies using DH, for the approved use of agreeing on encryption session keys, MUST use a modulus of at least 3072 bits.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.2.22.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.2.22.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies using ECDH, for the approved use of agreeing on encryption session keys, MUST implement the curve P-384 (prime moduli).&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.2.24.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.2.24.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies using RSA, for the approved use of digital signatures and passing encryption session keys or similar keys, MUST use a modulus of at least 3072 bits.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.4.16.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.4.16.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD use the current version of TLS (version 1.3).&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.5.6.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.5.6.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;The settings that SHOULD be implemented when using SSH areoutlined on the NCSC website for this control https://www.nzism.gcsb.govt.nz/ism-document#SubSection-15978&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.5.7.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.5.7.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD use public key-based authentication before using password-based authentication.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.9.35.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.9.35.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Before personnel are granted cryptographic system administrator access, agencies MUST ensure the requirements for access are met.  For a full list see the control published here https://www.nzism.gcsb.govt.nz/ism-document#SubSection-16122&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_17.9.36.C.02&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_17.9.36.C.02&#39;</span> <span class="p">-Category</span> <span class="s">&#39;17. Cryptography&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Areas in which cryptographic system material is used SHOULD be separated from other areas and designated as a controlled cryptography area.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_18.1.10.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_18.1.10.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;18. Network security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD keep the network configuration under the control of a network management authority.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_18.1.13.C.02&#39;</span> <span class="p">-Category</span> <span class="s">&#39;18. Network security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD implement network access controls on all networks.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_18.4.7.C.02&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_18.4.7.C.02&#39;</span> <span class="p">-Category</span> <span class="s">&#39;18. Network security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD develop, implement and maintain an intrusion detection strategy that includes: appropriate intrusion detection mechanisms, including network-based IDS/IPSs and host-based IDS/IPSs as necessary; the audit analysis of event logs, including IDS/IPS logs; a periodic audit of intrusion detection procedures; information security awareness and training programs; and a documented IRP.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_18.4.8.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_18.4.8.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;18. Network security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies SHOULD deploy IDS/IPSs in all gateways between the agency�s networks and unsecure public networks or BYOD wireless networks.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_22.1.24.C.03&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_22.1.24.C.03&#39;</span> <span class="p">-Category</span> <span class="s">&#39;22. Enterprise systems security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies intending to adopt cloud technologies or services SHOULD apply controls to detect and prevent unauthorised data transfers and multiple or large scale data transfers to offshore locations and entities.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_22.1.24.C.04&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_22.1.24.C.04&#39;</span> <span class="p">-Category</span> <span class="s">&#39;22. Enterprise systems security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies intending to adopt cloud technologies or services SHOULD consider the use of encryption for data in transit and at rest.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_23.3.19.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_23.3.19.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;23. Public Cloud Security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Where administration interfaces or portals are accessible from the internet, privileged accounts MUST be configured to use multiple factors of authentication.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_23.4.10.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_23.4.10.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;23. Public Cloud Security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies MUST apply the principle of least privilege and configure service endpoints to restrict access to authorised parties.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_23.4.9.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;23. Public Cloud Security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;For each cloud service, agencies MUST ensure that the mechanisms used to protect data meet agency requirements.&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/New_Zealand_ISM_23.5.11.C.01&#39;</span> <span class="p">-Category</span> <span class="s">&#39;23. Public Cloud Security&#39;</span> <span class="p">-Description</span> <span class="s">&#39;Agencies MUST ensure that logs associated with public cloud services are collected, protected, and that their integrity can be confirmed in accordance with the agency�s documented logging requirements.&#39;</span>
+
+    $aVulnerabilityAssessmentSolutionShouldBeEnabledOnYourVirtualMachines = @{
+        Id          = <span class="s">&#39;501541f7-f7e7-4cd6-868c-4190fdad3ac9&#39;</span>
+        ReferenceId = <span class="s">&#39;A vulnerability assessment solution should be enabled on your virtual machines&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.2.5.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aVulnerabilityAssessmentSolutionShouldBeEnabledOnYourVirtualMachines
+
+    $vulnerabilityAssessmentShouldBeEnabledOnSQLManagedInstance = @{
+        Id          = <span class="s">&#39;1b7aa243-30e4-4c9e-bca8-d0d3022b634a&#39;</span>
+        ReferenceId = <span class="s">&#39;Vulnerability assessment should be enabled on SQL Managed Instance&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.2.5.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @vulnerabilityAssessmentShouldBeEnabledOnSQLManagedInstance
+
+    $vulnerabilityAssessmentShouldBeEnabledOnYourSQLServers = @{
+        Id          = <span class="s">&#39;ef2a8f2a-b3d9-49cd-a8a8-9a3aaaf647d9&#39;</span>
+        ReferenceId = <span class="s">&#39;Vulnerability assessment should be enabled on your SQL servers&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.2.5.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @vulnerabilityAssessmentShouldBeEnabledOnYourSQLServers
+
+    $sQLDatabasesShouldHaveVulnerabilityFindingsResolved = @{
+        Id          = <span class="s">&#39;feedbf84-6b99-488c-acc2-71c829aa5ffc&#39;</span>
+        ReferenceId = <span class="s">&#39;SQL databases should have vulnerability findings resolved&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.2.6.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @sQLDatabasesShouldHaveVulnerabilityFindingsResolved
+
+    $sQLServersOnMachinesShouldHaveVulnerabilityFindingsResolved = @{
+        Id          = <span class="s">&#39;6ba6d016-e7c3-4842-b8f2-4992ebc0d72d&#39;</span>
+        ReferenceId = <span class="s">&#39;SQL servers on machines should have vulnerability findings resolved&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.2.6.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @sQLServersOnMachinesShouldHaveVulnerabilityFindingsResolved
+
+    $machinesShouldHaveSecretFindingsResolved = @{
+        Id          = <span class="s">&#39;3ac7c827-eea2-4bde-acc7-9568cd320efa&#39;</span>
+        ReferenceId = <span class="s">&#39;Machines should have secret findings resolved&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.2.6.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @machinesShouldHaveSecretFindingsResolved
+
+    $azureRegistryContainerImagesShouldHaveVulnerabilitiesResolvedPoweredByMicrosoftDefenderVulnerabilityManagement = @{
+        Id          = <span class="s">&#39;090c7b07-b4ed-4561-ad20-e9075f3ccaff&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure registry container images should have vulnerabilities resolved (powered by Microsoft Defender Vulnerability Management)&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.2.6.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureRegistryContainerImagesShouldHaveVulnerabilitiesResolvedPoweredByMicrosoftDefenderVulnerabilityManagement
+
+    $azureRunningContainerImagesShouldHaveVulnerabilitiesResolvedPoweredByMicrosoftDefenderVulnerabilityManagement = @{
+        Id          = <span class="s">&#39;17f4b1cc-c55c-4d94-b1f9-2978f6ac2957&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure running container images should have vulnerabilities resolved (powered by Microsoft Defender Vulnerability Management)&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.2.6.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureRunningContainerImagesShouldHaveVulnerabilitiesResolvedPoweredByMicrosoftDefenderVulnerabilityManagement
+
+    $configureMicrosoftDefenderForContainersToBeEnabled = @{
+        Id          = <span class="s">&#39;c9ddb292-b203-4738-aead-18e2716e858f&#39;</span>
+        ReferenceId = <span class="s">&#39;Configure Microsoft Defender for Containers to be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.2.6.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @configureMicrosoftDefenderForContainersToBeEnabled
+
+    $auditVirtualMachinesWithoutDisasterRecoveryConfigured = @{
+        Id          = <span class="s">&#39;0015ea4d-51ff-4ce3-8d8c-f3f8f0179a56&#39;</span>
+        ReferenceId = <span class="s">&#39;Audit virtual machines without disaster recovery configured&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_06.4.5.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @auditVirtualMachinesWithoutDisasterRecoveryConfigured
+
+    $azureDefenderForAppServiceShouldBeEnabled = @{
+        Id          = <span class="s">&#39;2913021d-f2fd-4f3d-b958-22354e2bdbcb&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for App Service should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForAppServiceShouldBeEnabled
+
+    $azureDefenderForAzureSQLDatabaseServersShouldBeEnabled = @{
+        Id          = <span class="s">&#39;7fe3b40f-802b-4cdd-8bd4-fd799c948cc2&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for Azure SQL Database servers should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForAzureSQLDatabaseServersShouldBeEnabled
+
+    $azureDefenderForKeyVaultShouldBeEnabled = @{
+        Id          = <span class="s">&#39;0e6763cc-5078-4e64-889d-ff4d9a839047&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for Key Vault should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForKeyVaultShouldBeEnabled
+
+    $azureDefenderForOpenSourceRelationalDatabasesShouldBeEnabled = @{
+        Id          = <span class="s">&#39;0a9fbe0d-c5c4-4da8-87d8-f4fd77338835&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for open-source relational databases should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForOpenSourceRelationalDatabasesShouldBeEnabled
+
+    $azureDefenderForResourceManagerShouldBeEnabled = @{
+        Id          = <span class="s">&#39;c3d20c29-b36d-48fe-808b-99a87530ad99&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for Resource Manager should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForResourceManagerShouldBeEnabled
+
+    $azureDefenderForServersShouldBeEnabled = @{
+        Id          = <span class="s">&#39;4da35fc9-c9e7-4960-aec9-797fe7d9051d&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for servers should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForServersShouldBeEnabled
+
+    $azureDefenderForSQLServersOnMachinesShouldBeEnabled = @{
+        Id          = <span class="s">&#39;6581d072-105e-4418-827f-bd446d56421b&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for SQL servers on machines should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForSQLServersOnMachinesShouldBeEnabled
+
+    $azureDefenderForSQLShouldBeEnabledForUnprotectedAzureSQLServers = @{
+        Id          = <span class="s">&#39;abfb4388-5bf4-4ad7-ba82-2cd2f41ceae9&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for SQL should be enabled for unprotected Azure SQL servers&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForSQLShouldBeEnabledForUnprotectedAzureSQLServers
+
+    $azureDefenderForSQLShouldBeEnabledForUnprotectedSQLManagedInstances = @{
+        Id          = <span class="s">&#39;abfb7388-5bf4-4ad7-ba99-2cd2f41cebb9&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for SQL should be enabled for unprotected SQL Managed Instances&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForSQLShouldBeEnabledForUnprotectedSQLManagedInstances
+
+    $azureKubernetesServiceClustersShouldHaveDefenderProfileEnabled = @{
+        Id          = <span class="s">&#39;a1840de2-8088-4ea8-b153-b4c723e9cb01&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Kubernetes Service clusters should have Defender profile enabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureKubernetesServiceClustersShouldHaveDefenderProfileEnabled
+
+    $microsoftDefenderForContainersShouldBeEnabled = @{
+        Id          = <span class="s">&#39;1c988dd6-ade4-430f-a608-2a3e5b0a6d38&#39;</span>
+        ReferenceId = <span class="s">&#39;Microsoft Defender for Containers should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @microsoftDefenderForContainersShouldBeEnabled
+
+    $microsoftDefenderForStorageShouldBeEnabled = @{
+        Id          = <span class="s">&#39;640d2586-54d2-465f-877f-9ffc1d2109f4&#39;</span>
+        ReferenceId = <span class="s">&#39;Microsoft Defender for Storage should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @microsoftDefenderForStorageShouldBeEnabled
+
+    $microsoftDefenderForAPIsShouldBeEnabled = @{
+        Id          = <span class="s">&#39;7926a6d1-b268-4586-8197-e8ae90c877d7&#39;</span>
+        ReferenceId = <span class="s">&#39;Microsoft Defender for APIs should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @microsoftDefenderForAPIsShouldBeEnabled
+
+    $microsoftDefenderForAzureCosmosDBShouldBeEnabled = @{
+        Id          = <span class="s">&#39;adbe85b5-83e6-4350-ab58-bf3a4f736e5e&#39;</span>
+        ReferenceId = <span class="s">&#39;Microsoft Defender for Azure Cosmos DB should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @microsoftDefenderForAzureCosmosDBShouldBeEnabled
+
+    $microsoftDefenderForSQLShouldBeEnabledForUnprotectedSynapseWorkspaces = @{
+        Id          = <span class="s">&#39;d31e5c31-63b2-4f12-887b-e49456834fa1&#39;</span>
+        ReferenceId = <span class="s">&#39;Microsoft Defender for SQL should be enabled for unprotected Synapse workspaces&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @microsoftDefenderForSQLShouldBeEnabledForUnprotectedSynapseWorkspaces
+
+    $azureDefenderForSQLShouldBeEnabledForUnprotectedPostgreSQLFlexibleServers = @{
+        Id          = <span class="s">&#39;d38668f5-d155-42c7-ab3d-9b57b50f8fbf&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Defender for SQL should be enabled for unprotected PostgreSQL flexible servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.1.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDefenderForSQLShouldBeEnabledForUnprotectedPostgreSQLFlexibleServers
+
+    $emailNotificationForHighSeverityAlertsShouldBeEnabled = @{
+        Id          = <span class="s">&#39;6e2593d9-add6-4083-9c9b-4b7d2188c899&#39;</span>
+        ReferenceId = <span class="s">&#39;Email notification for high severity alerts should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.2.22.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @emailNotificationForHighSeverityAlertsShouldBeEnabled
+
+    $emailNotificationToSubscriptionOwnerForHighSeverityAlertsShouldBeEnabled = @{
+        Id          = <span class="s">&#39;0b15565f-aa9e-48ba-8619-45960f2c314d&#39;</span>
+        ReferenceId = <span class="s">&#39;Email notification to subscription owner for high severity alerts should be enabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.2.22.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @emailNotificationToSubscriptionOwnerForHighSeverityAlertsShouldBeEnabled
+
+    $subscriptionsShouldHaveAContactEmailAddressForSecurityIssues = @{
+        Id          = <span class="s">&#39;4f4f78b8-e367-4b10-a341-d9a4ad5cf1c7&#39;</span>
+        ReferenceId = <span class="s">&#39;Subscriptions should have a contact email address for security issues&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_07.2.22.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @subscriptionsShouldHaveAContactEmailAddressForSecurityIssues
+
+    $aPIManagementServicesShouldUseAVirtualNetwork = @{
+        Id          = <span class="s">&#39;ef619a2c-cc4d-4d03-b2ba-8c94a834d85b&#39;</span>
+        ReferenceId = <span class="s">&#39;API Management services should use a virtual network&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+        Parameters  = @{
+            evaluatedSkuNames = (<span class="k">Param</span> EvaluatedSkuNames_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @aPIManagementServicesShouldUseAVirtualNetwork
+
+    $appConfigurationShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;ca610c1d-041c-4332-9d88-7ed3094967c7&#39;</span>
+        ReferenceId = <span class="s">&#39;App Configuration should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appConfigurationShouldUsePrivateLink
+
+    $azureAPIForFHIRShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;1ee56206-5dd1-42ab-b02d-8aae8b1634ce&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure API for FHIR should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureAPIForFHIRShouldUsePrivateLink
+
+    $azureCacheForRedisShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;7803067c-7d34-46e3-8c79-0ca68fc4036d&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Cache for Redis should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureCacheForRedisShouldUsePrivateLink
+
+    $azureEventGridDomainsShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;9830b652-8523-49cc-b1b3-e17dce1127ca&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Event Grid domains should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureEventGridDomainsShouldUsePrivateLink
+
+    $azureEventGridTopicsShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;4b90e17e-8448-49db-875e-bd83fb6f804f&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Event Grid topics should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureEventGridTopicsShouldUsePrivateLink
+
+    $azureKeyVaultsShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;a6abeaec-4d90-4a02-805f-6b26c4d3fbe9&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Key Vaults should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+        Parameters  = @{
+            audit_effect = (<span class="k">Param</span> AuditEffectAzureKeyVaultsShouldUsePrivateLink)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureKeyVaultsShouldUsePrivateLink
+
+    $azureMachineLearningWorkspacesShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;45e05259-1eb5-4f70-9574-baf73e9d219b&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Machine Learning workspaces should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureMachineLearningWorkspacesShouldUsePrivateLink
+
+    $azureSignalRServiceShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;2393d2cf-a342-44cd-a2e2-fe0188fd1234&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure SignalR Service should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureSignalRServiceShouldUsePrivateLink
+
+    $azureSpringCloudShouldUseNetworkInjection = @{
+        Id          = <span class="s">&#39;af35e2a4-ef96-44e7-a9ae-853dd97032c4&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Spring Cloud should use network injection&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+        Parameters  = @{
+            evaluatedSkuNames = (<span class="k">Param</span> EvaluatedSkuNames_2)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureSpringCloudShouldUseNetworkInjection
+
+    $containerRegistriesShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;e8eef0a8-67cf-4eb4-9386-14b0e78733d4&#39;</span>
+        ReferenceId = <span class="s">&#39;Container registries should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @containerRegistriesShouldUsePrivateLink
+
+    $privateEndpointConnectionsOnAzureSQLDatabaseShouldBeEnabled = @{
+        Id          = <span class="s">&#39;7698e800-9299-47a6-b3b6-5a0fee576eed&#39;</span>
+        ReferenceId = <span class="s">&#39;Private endpoint connections on Azure SQL Database should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointConnectionsOnAzureSQLDatabaseShouldBeEnabled
+
+    $privateEndpointConnectionsOnBatchAccountsShouldBeEnabled = @{
+        Id          = <span class="s">&#39;009a0c92-f5b4-4776-9b66-4ed2b4775563&#39;</span>
+        ReferenceId = <span class="s">&#39;Private endpoint connections on Batch accounts should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointConnectionsOnBatchAccountsShouldBeEnabled
+
+    $privateEndpointShouldBeEnabledForMariaDBServers = @{
+        Id          = <span class="s">&#39;0a1302fb-a631-4106-9753-f3d494733990&#39;</span>
+        ReferenceId = <span class="s">&#39;Private endpoint should be enabled for MariaDB servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointShouldBeEnabledForMariaDBServers
+
+    $privateEndpointShouldBeEnabledForMySQLServers = @{
+        Id          = <span class="s">&#39;7595c971-233d-4bcf-bd18-596129188c49&#39;</span>
+        ReferenceId = <span class="s">&#39;Private endpoint should be enabled for MySQL servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointShouldBeEnabledForMySQLServers
+
+    $privateEndpointShouldBeEnabledForPostgreSQLServers = @{
+        Id          = <span class="s">&#39;0564d078-92f5-4f97-8398-b9f58a51f70b&#39;</span>
+        ReferenceId = <span class="s">&#39;Private endpoint should be enabled for PostgreSQL servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @privateEndpointShouldBeEnabledForPostgreSQLServers
+
+    $publicNetworkAccessShouldBeDisabledForMySQLFlexibleServers = @{
+        Id          = <span class="s">&#39;c9299215-ae47-4f50-9c54-8a392f68a052&#39;</span>
+        ReferenceId = <span class="s">&#39;Public network access should be disabled for MySQL flexible servers&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @publicNetworkAccessShouldBeDisabledForMySQLFlexibleServers
+
+    $publicNetworkAccessShouldBeDisabledForPostgreSQLFlexibleServers = @{
+        Id          = <span class="s">&#39;5e1de0e3-42cb-4ebc-a86d-61d0c619ca48&#39;</span>
+        ReferenceId = <span class="s">&#39;Public network access should be disabled for PostgreSQL flexible servers&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @publicNetworkAccessShouldBeDisabledForPostgreSQLFlexibleServers
+
+    $storageAccountsShouldRestrictNetworkAccessUsingVirtualNetworkRules = @{
+        Id          = <span class="s">&#39;2a1a9cdf-e04d-429a-8416-3bfb72a1b26f&#39;</span>
+        ReferenceId = <span class="s">&#39;Storage accounts should restrict network access using virtual network rules&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountsShouldRestrictNetworkAccessUsingVirtualNetworkRules
+
+    $storageAccountsShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;6edd7eda-6dd8-40f7-810d-67160c639cd9&#39;</span>
+        ReferenceId = <span class="s">&#39;Storage accounts should use private link&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountsShouldUsePrivateLink
+
+    $vMImageBuilderTemplatesShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;2154edb9-244f-4741-9970-660785bccdaa&#39;</span>
+        ReferenceId = <span class="s">&#39;VM Image Builder templates should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @vMImageBuilderTemplatesShouldUsePrivateLink
+
+    $azureDatabricksClustersShouldDisablePublicIP = @{
+        Id          = <span class="s">&#39;51c1490f-3319-459c-bbbc-7f391bbed753&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Databricks Clusters should disable public IP&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDatabricksClustersShouldDisablePublicIP
+
+    $azureDatabricksWorkspacesShouldDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;0e7849de-b939-4c50-ab48-fc6b0f5eeba2&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Databricks Workspaces should disable public network access&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDatabricksWorkspacesShouldDisablePublicNetworkAccess
+
+    $azureDatabricksWorkspacesShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;258823f2-4595-4b52-b333-cc96192710d8&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Databricks Workspaces should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDatabricksWorkspacesShouldUsePrivateLink
+
+    $azureMachineLearningWorkspacesShouldDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;438c38d2-3772-465a-a9cc-7a6666a275ce&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Machine Learning Workspaces should disable public network access&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureMachineLearningWorkspacesShouldDisablePublicNetworkAccess
+
+    $azureCosmosDBShouldDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;797b37f7-06b8-444c-b1ad-fc62867f335a&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Cosmos DB should disable public network access&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureCosmosDBShouldDisablePublicNetworkAccess
+
+    $azureDatabricksWorkspacesShouldBeInAVirtualNetwork = @{
+        Id          = <span class="s">&#39;9c25c9e4-ee12-4882-afd2-11fb9d87893f&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Databricks Workspaces should be in a virtual network&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDatabricksWorkspacesShouldBeInAVirtualNetwork
+
+    $azureSQLManagedInstancesShouldDisablePublicNetworkAccess = @{
+        Id          = <span class="s">&#39;9dfea752-dd46-4766-aed1-c355fa93fb91&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure SQL Managed Instances should disable public network access&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureSQLManagedInstancesShouldDisablePublicNetworkAccess
+
+    $aPIManagementShouldDisablePublicNetworkAccessToTheServiceConfigurationEndpoints = @{
+        Id          = <span class="s">&#39;df73bd95-24da-4a4f-96b9-4e8b94b402bd&#39;</span>
+        ReferenceId = <span class="s">&#39;API Management should disable public network access to the service configuration endpoints&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+        Parameters  = @{
+            endpointType = (<span class="k">Param</span> EndpointType_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @aPIManagementShouldDisablePublicNetworkAccessToTheServiceConfigurationEndpoints
+
+    $cosmosDBAccountsShouldUsePrivateLink = @{
+        Id          = <span class="s">&#39;58440f8a-10c5-4151-bdce-dfbaad4a20b7&#39;</span>
+        ReferenceId = <span class="s">&#39;CosmosDB accounts should use private link&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBAccountsShouldUsePrivateLink
+
+    $azureMachineLearningComputesShouldBeInAVirtualNetwork = @{
+        Id          = <span class="s">&#39;7804b5c7-01dc-4723-969b-ae300cc07ff1&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Machine Learning Computes should be in a virtual network&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_10.8.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureMachineLearningComputesShouldBeInAVirtualNetwork
+
+    $machinesShouldBeConfiguredToPeriodicallyCheckForMissingSystemUpdates = @{
+        Id          = <span class="s">&#39;bd876905-5b84-4f73-ab2d-2e7a7c4568d9&#39;</span>
+        ReferenceId = <span class="s">&#39;Machines should be configured to periodically check for missing system updates&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_12.4.4.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @machinesShouldBeConfiguredToPeriodicallyCheckForMissingSystemUpdates
+
+    $azureMachineLearningComputeInstancesShouldBeRecreatedToGetTheLatestSoftwareUpdates = @{
+        Id          = <span class="s">&#39;f110a506-2dcb-422e-bcea-d533fc8c35e2&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Machine Learning compute instances should be recreated to get the latest software updates&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_12.4.4.C.02&#39;</span>
+        Parameters  = @{
+            effects = (<span class="k">Param</span> AuditEffectAzureMachineLearningComputeInstancesShouldBeRecreated)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureMachineLearningComputeInstancesShouldBeRecreatedToGetTheLatestSoftwareUpdates
+
+    $appServiceAppsShouldHaveRemoteDebuggingTurnedOff = @{
+        Id          = <span class="s">&#39;cb510bfd-1cba-4d9f-a230-cb0976f4bb71&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps should have remote debugging turned off&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldHaveRemoteDebuggingTurnedOff
+
+    $functionAppsShouldHaveRemoteDebuggingTurnedOff = @{
+        Id          = <span class="s">&#39;0e60b895-3786-45da-8377-9c6b4b6ac5f9&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps should have remote debugging turned off&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsShouldHaveRemoteDebuggingTurnedOff
+
+    $managementPortsShouldBeClosedOnYourVirtualMachines = @{
+        Id          = <span class="s">&#39;22730e10-96f6-4aac-ad84-9383d35b5917&#39;</span>
+        ReferenceId = <span class="s">&#39;Management ports should be closed on your virtual machines&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @managementPortsShouldBeClosedOnYourVirtualMachines
+
+    $azurePolicyAddOnForKubernetesServiceAKSShouldBeInstalledAndEnabledOnYourClusters = @{
+        Id          = <span class="s">&#39;0a15ec92-a229-4763-bb14-0ea34a568f8d&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Policy Add-on for Kubernetes service (AKS) should be installed and enabled on your clusters&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azurePolicyAddOnForKubernetesServiceAKSShouldBeInstalledAndEnabledOnYourClusters
+
+    $roleBasedAccessControlRBACShouldBeUsedOnKubernetesServices = @{
+        Id          = <span class="s">&#39;ac4a19c2-fa67-49b4-8ae5-0b2e78c49457&#39;</span>
+        ReferenceId = <span class="s">&#39;Role-Based Access Control (RBAC) should be used on Kubernetes Services&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @roleBasedAccessControlRBACShouldBeUsedOnKubernetesServices
+
+    $guestConfigurationExtensionShouldBeInstalledOnYourMachines = @{
+        Id          = <span class="s">&#39;ae89ebca-1c92-4898-ac2c-9f63decb045c&#39;</span>
+        ReferenceId = <span class="s">&#39;Guest Configuration extension should be installed on your machines&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @guestConfigurationExtensionShouldBeInstalledOnYourMachines
+
+    $kubernetesClusterContainersShouldNotShareHostProcessIDOrHostIPCNamespace = @{
+        Id          = <span class="s">&#39;47a1ee2f-2a2a-4576-bf2a-e0e36709c2b8&#39;</span>
+        ReferenceId = <span class="s">&#39;Kubernetes cluster containers should not share host process ID or host IPC namespace&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces_1)
+            source             = (<span class="k">Param</span> Source_1)
+            warn               = (<span class="k">Param</span> Warn_1)
+            labelSelector      = (<span class="k">Param</span> LabelSelector_1)
+            excludedImages     = (<span class="k">Param</span> ExcludedImages_1)
+            namespaces         = (<span class="k">Param</span> Namespaces_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @kubernetesClusterContainersShouldNotShareHostProcessIDOrHostIPCNamespace
+
+    $kubernetesClusterContainersShouldRunWithAReadOnlyRootFileSystem = @{
+        Id          = <span class="s">&#39;df49d893-a74c-421d-bc95-c663042e5b80&#39;</span>
+        ReferenceId = <span class="s">&#39;Kubernetes cluster containers should run with a read only root file system&#39;</span>
+        Version     = <span class="s">&#39;6.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces_1)
+            source             = (<span class="k">Param</span> Source_1)
+            warn               = (<span class="k">Param</span> Warn_1)
+            labelSelector      = (<span class="k">Param</span> LabelSelector_1)
+            excludedContainers = (<span class="k">Param</span> ExcludedContainers_1)
+            excludedImages     = (<span class="k">Param</span> ExcludedImages_1)
+            namespaces         = (<span class="k">Param</span> Namespaces_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @kubernetesClusterContainersShouldRunWithAReadOnlyRootFileSystem
+
+    $kubernetesClusterShouldNotAllowPrivilegedContainers = @{
+        Id          = <span class="s">&#39;95edb821-ddaf-4404-9732-666045e056b4&#39;</span>
+        ReferenceId = <span class="s">&#39;Kubernetes cluster should not allow privileged containers&#39;</span>
+        Version     = <span class="s">&#39;9.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces_1)
+            source             = (<span class="k">Param</span> Source_1)
+            warn               = (<span class="k">Param</span> Warn_1)
+            labelSelector      = (<span class="k">Param</span> LabelSelector_1)
+            excludedContainers = (<span class="k">Param</span> ExcludedContainers_1)
+            excludedImages     = (<span class="k">Param</span> ExcludedImages_1)
+            namespaces         = (<span class="k">Param</span> Namespaces_1)
+            effect             = (<span class="k">Param</span> AuditEffectKubernetesClusterShouldNotAllowPrivilegedContainers)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @kubernetesClusterShouldNotAllowPrivilegedContainers
+
+    $kubernetesClustersShouldBeAccessibleOnlyOverHTTPS = @{
+        Id          = <span class="s">&#39;1a5b4dca-0b6f-4cf5-907c-56316bc1bf3d&#39;</span>
+        ReferenceId = <span class="s">&#39;Kubernetes clusters should be accessible only over HTTPS&#39;</span>
+        Version     = <span class="s">&#39;8.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces_1)
+            namespaces         = (<span class="k">Param</span> Namespaces_1)
+            warn               = (<span class="k">Param</span> Warn_1)
+            source             = (<span class="k">Param</span> Source_1)
+            labelSelector      = (<span class="k">Param</span> LabelSelector_1)
+            effect             = (<span class="k">Param</span> AuditEffectKubernetesClustersShouldBeAccessibleOnlyOverHTTPS)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @kubernetesClustersShouldBeAccessibleOnlyOverHTTPS
+
+    $kubernetesClustersShouldDisableAutomountingAPICredentials = @{
+        Id          = <span class="s">&#39;423dd1ba-798e-40e4-9c4d-b6902674b423&#39;</span>
+        ReferenceId = <span class="s">&#39;Kubernetes clusters should disable automounting API credentials&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces_1)
+            source             = (<span class="k">Param</span> Source_1)
+            warn               = (<span class="k">Param</span> Warn_1)
+            labelSelector      = (<span class="k">Param</span> LabelSelector_1)
+            excludedImages     = (<span class="k">Param</span> ExcludedImages_1)
+            namespaces         = (<span class="k">Param</span> Namespaces_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @kubernetesClustersShouldDisableAutomountingAPICredentials
+
+    $kubernetesClustersShouldNotAllowContainerPrivilegeEscalation = @{
+        Id          = <span class="s">&#39;1c6e92c9-99f0-4e55-9cf2-0c234dc48f99&#39;</span>
+        ReferenceId = <span class="s">&#39;Kubernetes clusters should not allow container privilege escalation&#39;</span>
+        Version     = <span class="s">&#39;7.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces_1)
+            source             = (<span class="k">Param</span> Source_1)
+            warn               = (<span class="k">Param</span> Warn_1)
+            labelSelector      = (<span class="k">Param</span> LabelSelector_1)
+            excludedContainers = (<span class="k">Param</span> ExcludedContainers_1)
+            excludedImages     = (<span class="k">Param</span> ExcludedImages_1)
+            namespaces         = (<span class="k">Param</span> Namespaces_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @kubernetesClustersShouldNotAllowContainerPrivilegeEscalation
+
+    $kubernetesClustersShouldNotGrantCAPSYSADMINSecurityCapabilities = @{
+        Id          = <span class="s">&#39;d2e7ea85-6b44-4317-a0be-1b951587f626&#39;</span>
+        ReferenceId = <span class="s">&#39;Kubernetes clusters should not grant CAP_SYS_ADMIN security capabilities&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces_1)
+            excludedContainers = (<span class="k">Param</span> ExcludedContainers_1)
+            namespaces         = (<span class="k">Param</span> Namespaces_1)
+            excludedImages     = (<span class="k">Param</span> ExcludedImages_1)
+            labelSelector      = (<span class="k">Param</span> LabelSelector_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @kubernetesClustersShouldNotGrantCAPSYSADMINSecurityCapabilities
+
+    $kubernetesClustersShouldNotUseTheDefaultNamespace = @{
+        Id          = <span class="s">&#39;9f061a12-e40d-4183-a00e-171812443373&#39;</span>
+        ReferenceId = <span class="s">&#39;Kubernetes clusters should not use the default namespace&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            excludedNamespaces = (<span class="k">Param</span> ExcludedNamespaces_1)
+            namespaces         = (<span class="k">Param</span> Namespaces_1)
+            warn               = (<span class="k">Param</span> Warn_1)
+            source             = (<span class="k">Param</span> Source_1)
+            labelSelector      = (<span class="k">Param</span> LabelSelector_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @kubernetesClustersShouldNotUseTheDefaultNamespace
+
+    $managementPortsOfVirtualMachinesShouldBeProtectedWithJustInTimeNetworkAccessControl = @{
+        Id          = <span class="s">&#39;b0f33259-77d7-4c9e-aac6-3aabcfae693c&#39;</span>
+        ReferenceId = <span class="s">&#39;Management ports of virtual machines should be protected with just-in-time network access control&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @managementPortsOfVirtualMachinesShouldBeProtectedWithJustInTimeNetworkAccessControl
+
+    $microsoftAntimalwareForAzureShouldBeConfiguredToAutomaticallyUpdateProtectionSignatures = @{
+        Id          = <span class="s">&#39;c43e4a30-77cb-48ab-a4dd-93f175c63b57&#39;</span>
+        ReferenceId = <span class="s">&#39;Microsoft Antimalware for Azure should be configured to automatically update protection signatures&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @microsoftAntimalwareForAzureShouldBeConfiguredToAutomaticallyUpdateProtectionSignatures
+
+    $microsoftIaaSAntimalwareExtensionShouldBeDeployedOnWindowsServers = @{
+        Id          = <span class="s">&#39;9b597639-28e4-48eb-b506-56b05d366257&#39;</span>
+        ReferenceId = <span class="s">&#39;Microsoft IaaSAntimalware extension should be deployed on Windows servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @microsoftIaaSAntimalwareExtensionShouldBeDeployedOnWindowsServers
+
+    $virtualMachinesGuestConfigurationExtensionShouldBeDeployedWithSystemAssignedManagedIdentity = @{
+        Id          = <span class="s">&#39;d26f7642-7545-4e18-9b75-8c9bbdee3a9a&#39;</span>
+        ReferenceId = <span class="s">&#39;Virtual machines- Guest Configuration extension should be deployed with system-assigned managed identity&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @virtualMachinesGuestConfigurationExtensionShouldBeDeployedWithSystemAssignedManagedIdentity
+
+    $windowsDefenderExploitGuardShouldBeEnabledOnYourMachines = @{
+        Id          = <span class="s">&#39;bed48b13-6647-468e-aa2f-1af1d3f4dd40&#39;</span>
+        ReferenceId = <span class="s">&#39;Windows Defender Exploit Guard should be enabled on your machines&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.1.9.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            NotAvailableMachineState = (<span class="k">Param</span> NotAvailableMachineState_1)
+            IncludeArcMachines       = (<span class="k">Param</span> IncludeArcMachines_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @windowsDefenderExploitGuardShouldBeEnabledOnYourMachines
+
+    $appServiceAppsShouldHaveAuthenticationEnabled = @{
+        Id          = <span class="s">&#39;95bccee9-a7f8-4bec-9ee9-62c3473701fc&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps should have authentication enabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldHaveAuthenticationEnabled
+
+    $appServiceAppsShouldNotHaveCORSConfiguredToAllowEveryResourceToAccessYourApps = @{
+        Id          = <span class="s">&#39;5744710e-cc2f-4ee8-8809-3b11e89f4bc9&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps should not have CORS configured to allow every resource to access your apps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldNotHaveCORSConfiguredToAllowEveryResourceToAccessYourApps
+
+    $appServiceAppsShouldOnlyBeAccessibleOverHTTPS = @{
+        Id          = <span class="s">&#39;a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps should only be accessible over HTTPS&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldOnlyBeAccessibleOverHTTPS
+
+    $appServiceAppsShouldRequireFTPSOnly = @{
+        Id          = <span class="s">&#39;4d24b6d4-5e53-4a4f-a7f4-618fa573ee4b&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps should require FTPS only&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldRequireFTPSOnly
+
+    $appServiceAppsShouldUseLatestHTTPVersion = @{
+        Id          = <span class="s">&#39;8c122334-9d20-4eb8-89ea-ac9a705b74ae&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps should use latest -HTTP Version-&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldUseLatestHTTPVersion
+
+    $appServiceAppsThatUseJavaShouldUseASpecifiedJavaVersion = @{
+        Id          = <span class="s">&#39;496223c3-ad65-4ecd-878a-bae78737e9ed&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps that use Java should use a specified -Java version-&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+        Parameters  = @{
+            LinuxJavaVersion = (<span class="k">Param</span> LinuxJavaVersion_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsThatUseJavaShouldUseASpecifiedJavaVersion
+
+    $appServiceAppsThatUsePHPShouldUseASpecifiedPHPVersion = @{
+        Id          = <span class="s">&#39;7261b898-8a84-4db8-9e04-18527132abb3&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps that use PHP should use a specified -PHP version-&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+        Parameters  = @{
+            LinuxPHPVersion = (<span class="k">Param</span> LinuxPHPVersion_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsThatUsePHPShouldUseASpecifiedPHPVersion
+
+    $appServiceAppsThatUsePythonShouldUseASpecifiedPythonVersion = @{
+        Id          = <span class="s">&#39;7008174a-fd10-4ef0-817e-fc820a951d73&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps that use Python should use a specified -Python version-&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+        Parameters  = @{
+            LinuxPythonVersion = (<span class="k">Param</span> LinuxPythonVersion_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsThatUsePythonShouldUseASpecifiedPythonVersion
+
+    $functionAppsShouldHaveAuthenticationEnabled = @{
+        Id          = <span class="s">&#39;c75248c1-ea1d-4a9c-8fc9-29a6aabd5da8&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps should have authentication enabled&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsShouldHaveAuthenticationEnabled
+
+    $functionAppsShouldNotHaveCORSConfiguredToAllowEveryResourceToAccessYourApps = @{
+        Id          = <span class="s">&#39;0820b7b9-23aa-4725-a1ce-ae4558f718e5&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps should not have CORS configured to allow every resource to access your apps&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsShouldNotHaveCORSConfiguredToAllowEveryResourceToAccessYourApps
+
+    $functionAppsShouldOnlyBeAccessibleOverHTTPS = @{
+        Id          = <span class="s">&#39;6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps should only be accessible over HTTPS&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsShouldOnlyBeAccessibleOverHTTPS
+
+    $functionAppsShouldRequireFTPSOnly = @{
+        Id          = <span class="s">&#39;399b2637-a50f-4f95-96f8-3a145476eb15&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps should require FTPS only&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsShouldRequireFTPSOnly
+
+    $functionAppsShouldUseLatestHTTPVersion = @{
+        Id          = <span class="s">&#39;e2c1c086-2d84-4019-bff3-c44ccd95113c&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps should use latest -HTTP Version-&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsShouldUseLatestHTTPVersion
+
+    $functionAppsThatUseJavaShouldUseASpecifiedJavaVersion = @{
+        Id          = <span class="s">&#39;9d0b6ea4-93e2-4578-bf2f-6bb17d22b4bc&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps that use Java should use a specified -Java version-&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+        Parameters  = @{
+            LinuxJavaVersion = (<span class="k">Param</span> LinuxJavaVersion_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsThatUseJavaShouldUseASpecifiedJavaVersion
+
+    $functionAppsThatUsePythonShouldUseASpecifiedPythonVersion = @{
+        Id          = <span class="s">&#39;7238174a-fd10-4ef0-817e-fc820a951d73&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps that use Python should use a specified -Python version-&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_14.5.8.C.01&#39;</span>
+        Parameters  = @{
+            LinuxPythonVersion = (<span class="k">Param</span> LinuxPythonVersion_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsThatUsePythonShouldUseASpecifiedPythonVersion
+
+    $appServiceAppsShouldUseManagedIdentity = @{
+        Id          = <span class="s">&#39;2b9ad585-36bc-4615-b300-fd4435808332&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps should use managed identity&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldUseManagedIdentity
+
+    $azureSQLDatabaseShouldHaveMicrosoftEntraOnlyAuthenticationEnabledDuringCreation = @{
+        Id          = <span class="s">&#39;abda6d70-9778-44e7-84a8-06713e6db027&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure SQL Database should have Microsoft Entra-only authentication enabled during creation&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureSQLDatabaseShouldHaveMicrosoftEntraOnlyAuthenticationEnabledDuringCreation
+
+    $cosmosDBDatabaseAccountsShouldHaveLocalAuthenticationMethodsDisabled = @{
+        Id          = <span class="s">&#39;5450f5bd-9c72-4390-a9c4-a7aba4edfdd2&#39;</span>
+        ReferenceId = <span class="s">&#39;Cosmos DB database accounts should have local authentication methods disabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cosmosDBDatabaseAccountsShouldHaveLocalAuthenticationMethodsDisabled
+
+    $functionAppsShouldUseManagedIdentity = @{
+        Id          = <span class="s">&#39;0da106f2-4ca3-48e8-bc85-c638fe6aea8f&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps should use managed identity&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsShouldUseManagedIdentity
+
+    $serviceFabricClustersShouldOnlyUseAzureActiveDirectoryForClientAuthentication = @{
+        Id          = <span class="s">&#39;b54ed75b-3e1a-44ac-a333-05ba39b99ff0&#39;</span>
+        ReferenceId = <span class="s">&#39;Service Fabric clusters should only use Azure Active Directory for client authentication&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @serviceFabricClustersShouldOnlyUseAzureActiveDirectoryForClientAuthentication
+
+    $aPIManagementCallsToAPIBackendsShouldBeAuthenticated = @{
+        Id          = <span class="s">&#39;c15dcc82-b93c-4dcb-9332-fbf121685b54&#39;</span>
+        ReferenceId = <span class="s">&#39;API Management calls to API backends should be authenticated&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aPIManagementCallsToAPIBackendsShouldBeAuthenticated
+
+    $storageAccountsShouldPreventSharedKeyAccess = @{
+        Id          = <span class="s">&#39;8c6a50c6-9ffd-4ae7-986f-5fa6111f9a54&#39;</span>
+        ReferenceId = <span class="s">&#39;Storage accounts should prevent shared key access&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountsShouldPreventSharedKeyAccess
+
+    $azureSQLManagedInstanceShouldHaveMicrosoftEntraOnlyAuthenticationEnabled = @{
+        Id          = <span class="s">&#39;0c28c3fb-c244-42d5-a9bf-f35f2999577b&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure SQL Managed Instance should have Microsoft Entra-only authentication enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureSQLManagedInstanceShouldHaveMicrosoftEntraOnlyAuthenticationEnabled
+
+    $aMicrosoftEntraAdministratorShouldBeProvisionedForMySQLServers = @{
+        Id          = <span class="s">&#39;146412e9-005c-472b-9e48-c87b72ac229e&#39;</span>
+        ReferenceId = <span class="s">&#39;A Microsoft Entra administrator should be provisioned for MySQL servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aMicrosoftEntraAdministratorShouldBeProvisionedForMySQLServers
+
+    $synapseWorkspacesShouldUseOnlyMicrosoftEntraIdentitiesForAuthenticationDuringWorkspaceCreation = @{
+        Id          = <span class="s">&#39;2158ddbe-fefa-408e-b43f-d4faef8ff3b8&#39;</span>
+        ReferenceId = <span class="s">&#39;Synapse Workspaces should use only Microsoft Entra identities for authentication during workspace creation&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @synapseWorkspacesShouldUseOnlyMicrosoftEntraIdentitiesForAuthenticationDuringWorkspaceCreation
+
+    $azureMySQLFlexibleServerShouldHaveMicrosoftEntraOnlyAuthenticationEnabled = @{
+        Id          = <span class="s">&#39;40e85574-ef33-47e8-a854-7a65c7500560&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure MySQL flexible server should have Microsoft Entra Only Authentication enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureMySQLFlexibleServerShouldHaveMicrosoftEntraOnlyAuthenticationEnabled
+
+    $synapseWorkspacesShouldHaveMicrosoftEntraOnlyAuthenticationEnabled = @{
+        Id          = <span class="s">&#39;6ea81a52-5ca7-4575-9669-eaa910b7edf8&#39;</span>
+        ReferenceId = <span class="s">&#39;Synapse Workspaces should have Microsoft Entra-only authentication enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @synapseWorkspacesShouldHaveMicrosoftEntraOnlyAuthenticationEnabled
+
+    $azureAIServicesResourcesShouldHaveKeyAccessDisabledDisableLocalAuthentication = @{
+        Id          = <span class="s">&#39;71ef260a-8f18-47b7-abcb-62d0673d94dc&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure AI Services resources should have key access disabled (disable local authentication)&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureAIServicesResourcesShouldHaveKeyAccessDisabledDisableLocalAuthentication
+
+    $azureSQLManagedInstancesShouldHaveMicrosoftEntraOnlyAuthenticationEnabledDuringCreation = @{
+        Id          = <span class="s">&#39;78215662-041e-49ed-a9dd-5385911b3a1f&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure SQL Managed Instances should have Microsoft Entra-only authentication enabled during creation&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureSQLManagedInstancesShouldHaveMicrosoftEntraOnlyAuthenticationEnabledDuringCreation
+
+    $azureSQLDatabaseShouldHaveMicrosoftEntraOnlyAuthenticationEnabled = @{
+        Id          = <span class="s">&#39;b3a22bc9-66de-45fb-98fa-00f5df42f41a&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure SQL Database should have Microsoft Entra-only authentication enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureSQLDatabaseShouldHaveMicrosoftEntraOnlyAuthenticationEnabled
+
+    $aMicrosoftEntraAdministratorShouldBeProvisionedForPostgreSQLServers = @{
+        Id          = <span class="s">&#39;b4dec045-250a-48c2-b5cc-e0c4eec8b5b4&#39;</span>
+        ReferenceId = <span class="s">&#39;A Microsoft Entra administrator should be provisioned for PostgreSQL servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aMicrosoftEntraAdministratorShouldBeProvisionedForPostgreSQLServers
+
+    $azureMachineLearningComputesShouldHaveLocalAuthenticationMethodsDisabled = @{
+        Id          = <span class="s">&#39;e96a9a5f-07ca-471b-9bc5-6a0f33cbd68f&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Machine Learning Computes should have local authentication methods disabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureMachineLearningComputesShouldHaveLocalAuthenticationMethodsDisabled
+
+    $aPIEndpointsInAzureAPIManagementShouldBeAuthenticated = @{
+        Id          = <span class="s">&#39;8ac833bd-f505-48d5-887e-c993a1d3eea0&#39;</span>
+        ReferenceId = <span class="s">&#39;API endpoints in Azure API Management should be authenticated&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.1.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aPIEndpointsInAzureAPIManagementShouldBeAuthenticated
+
+    $aMaximumOf3OwnersShouldBeDesignatedForYourSubscription = @{
+        Id          = <span class="s">&#39;4f11b553-d42e-4e3a-89be-32ca364cad4c&#39;</span>
+        ReferenceId = <span class="s">&#39;A maximum of 3 owners should be designated for your subscription&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.3.5.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aMaximumOf3OwnersShouldBeDesignatedForYourSubscription
+
+    $blockedAccountsWithOwnerPermissionsOnAzureResourcesShouldBeRemoved = @{
+        Id          = <span class="s">&#39;0cfea604-3201-4e14-88fc-fae4c427a6c5&#39;</span>
+        ReferenceId = <span class="s">&#39;Blocked accounts with owner permissions on Azure resources should be removed&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.4.30.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @blockedAccountsWithOwnerPermissionsOnAzureResourcesShouldBeRemoved
+
+    $blockedAccountsWithReadAndWritePermissionsOnAzureResourcesShouldBeRemoved = @{
+        Id          = <span class="s">&#39;8d7e1fde-fe26-4b5f-8108-f8e432cbc2be&#39;</span>
+        ReferenceId = <span class="s">&#39;Blocked accounts with read and write permissions on Azure resources should be removed&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.4.30.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @blockedAccountsWithReadAndWritePermissionsOnAzureResourcesShouldBeRemoved
+
+    $guestAccountsWithOwnerPermissionsOnAzureResourcesShouldBeRemoved = @{
+        Id          = <span class="s">&#39;339353f6-2387-4a45-abe4-7f529d121046&#39;</span>
+        ReferenceId = <span class="s">&#39;Guest accounts with owner permissions on Azure resources should be removed&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.4.30.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @guestAccountsWithOwnerPermissionsOnAzureResourcesShouldBeRemoved
+
+    $guestAccountsWithReadPermissionsOnAzureResourcesShouldBeRemoved = @{
+        Id          = <span class="s">&#39;e9ac8f8e-ce22-4355-8f04-99b911d6be52&#39;</span>
+        ReferenceId = <span class="s">&#39;Guest accounts with read permissions on Azure resources should be removed&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.4.30.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @guestAccountsWithReadPermissionsOnAzureResourcesShouldBeRemoved
+
+    $guestAccountsWithWritePermissionsOnAzureResourcesShouldBeRemoved = @{
+        Id          = <span class="s">&#39;94e1c2ac-cbbe-4cac-a2b5-389c812dee87&#39;</span>
+        ReferenceId = <span class="s">&#39;Guest accounts with write permissions on Azure resources should be removed&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.4.30.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @guestAccountsWithWritePermissionsOnAzureResourcesShouldBeRemoved
+
+    $thereShouldBeMoreThanOneOwnerAssignedToYourSubscription = @{
+        Id          = <span class="s">&#39;09024ccc-0c5f-475e-9457-b7c0d9ed487b&#39;</span>
+        ReferenceId = <span class="s">&#39;There should be more than one owner assigned to your subscription&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.4.30.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @thereShouldBeMoreThanOneOwnerAssignedToYourSubscription
+
+    $anAzureActiveDirectoryAdministratorShouldBeProvisionedForSQLServers = @{
+        Id          = <span class="s">&#39;1f314764-cb73-4fc9-b863-8eca98ac36e9&#39;</span>
+        ReferenceId = <span class="s">&#39;An Azure Active Directory administrator should be provisioned for SQL servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_16.4.32.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @anAzureActiveDirectoryAdministratorShouldBeProvisionedForSQLServers
+
+    $aPIManagementAPIsShouldUseOnlyEncryptedProtocols = @{
+        Id          = <span class="s">&#39;ee7495e7-3ba7-40b6-bfee-c29e22cc75d4&#39;</span>
+        ReferenceId = <span class="s">&#39;API Management APIs should use only encrypted protocols&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.1.55.C.03&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aPIManagementAPIsShouldUseOnlyEncryptedProtocols
+
+    $keyVaultKeysShouldHaveAnExpirationDate = @{
+        Id          = <span class="s">&#39;152b15f7-8e1f-4c1f-ab71-8c010ba5dbc0&#39;</span>
+        ReferenceId = <span class="s">&#39;Key Vault keys should have an expiration date&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.1.58.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @keyVaultKeysShouldHaveAnExpirationDate
+
+    $keyVaultSecretsShouldHaveAnExpirationDate = @{
+        Id          = <span class="s">&#39;98728c90-32c7-4049-8429-847dc0f4fe37&#39;</span>
+        ReferenceId = <span class="s">&#39;Key Vault secrets should have an expiration date&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.1.58.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @keyVaultSecretsShouldHaveAnExpirationDate
+
+    $storageAccountKeysShouldNotBeExpired = @{
+        Id          = <span class="s">&#39;044985bb-afe1-42cd-8a36-9d5d42424537&#39;</span>
+        ReferenceId = <span class="s">&#39;Storage account keys should not be expired&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.1.58.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountKeysShouldNotBeExpired
+
+    $keysUsingRSACryptographyShouldHaveASpecifiedMinimumKeySize = @{
+        Id          = <span class="s">&#39;82067dbb-e53b-4e06-b631-546d197452d9&#39;</span>
+        ReferenceId = <span class="s">&#39;Keys using RSA cryptography should have a specified minimum key size&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.2.19.C.01&#39;</span>
+        Parameters  = @{
+            minimumRSAKeySize = (<span class="k">Param</span> MinimumRSAKeySize_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @keysUsingRSACryptographyShouldHaveASpecifiedMinimumKeySize
+
+    $keysUsingEllipticCurveCryptographyShouldHaveTheSpecifiedCurveNames = @{
+        Id          = <span class="s">&#39;ff25f3c8-b739-4538-9d07-3d6d25cfb255&#39;</span>
+        ReferenceId = <span class="s">&#39;Keys using elliptic curve cryptography should have the specified curve names&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.2.22.C.01&#39;</span>
+        Parameters  = @{
+            allowedECNames = (<span class="k">Param</span> AllowedECNames_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @keysUsingEllipticCurveCryptographyShouldHaveTheSpecifiedCurveNames
+
+    $certificatesUsingRSACryptographyShouldHaveTheSpecifiedMinimumKeySize = @{
+        Id          = <span class="s">&#39;cee51871-e572-4576-855c-047c820360f0&#39;</span>
+        ReferenceId = <span class="s">&#39;Certificates using RSA cryptography should have the specified minimum key size&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.2.24.C.01&#39;</span>
+        Parameters  = @{
+            minimumRSAKeySize = (<span class="k">Param</span> MinimumRSAKeySize_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @certificatesUsingRSACryptographyShouldHaveTheSpecifiedMinimumKeySize
+
+    $appServiceAppsShouldUseTheLatestTLSVersion = @{
+        Id          = <span class="s">&#39;f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps should use the latest TLS version&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.4.16.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldUseTheLatestTLSVersion
+
+    $functionAppsShouldUseTheLatestTLSVersion = @{
+        Id          = <span class="s">&#39;f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span>
+        ReferenceId = <span class="s">&#39;Function apps should use the latest TLS version&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.4.16.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @functionAppsShouldUseTheLatestTLSVersion
+
+    $windowsMachinesShouldBeConfiguredToUseSecureCommunicationProtocols = @{
+        Id          = <span class="s">&#39;5752e6d6-1206-46d8-8ab1-ecc2f71a8112&#39;</span>
+        ReferenceId = <span class="s">&#39;Windows machines should be configured to use secure communication protocols&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.4.16.C.01&#39;</span>
+        Parameters  = [ordered]@{
+            MinimumTLSVersion  = (<span class="k">Param</span> MinimumTLSVersion_1)
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @windowsMachinesShouldBeConfiguredToUseSecureCommunicationProtocols
+
+    $azureSQLDatabaseShouldBeRunningTLSVersion12OrNewer = @{
+        Id          = <span class="s">&#39;32e6bbec-16b6-44c2-be37-c5b672d103cf&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure SQL Database should be running TLS version 1.2 or newer&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.4.16.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureSQLDatabaseShouldBeRunningTLSVersion12OrNewer
+
+    $storageAccountsShouldHaveTheSpecifiedMinimumTLSVersion = @{
+        Id          = <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span>
+        ReferenceId = <span class="s">&#39;Storage accounts should have the specified minimum TLS version&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.4.16.C.01&#39;</span>
+        Parameters  = @{
+            minimumTlsVersion = (<span class="k">Param</span> MinimumTlsVersion_2)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountsShouldHaveTheSpecifiedMinimumTLSVersion
+
+    $iPForwardingOnYourVirtualMachineShouldBeDisabled = @{
+        Id          = <span class="s">&#39;bd352bd5-2853-4985-bf0d-73806b4a5744&#39;</span>
+        ReferenceId = <span class="s">&#39;IP Forwarding on your virtual machine should be disabled&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.5.6.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @iPForwardingOnYourVirtualMachineShouldBeDisabled
+
+    $authenticationToLinuxMachinesShouldRequireSSHKeys = @{
+        Id          = <span class="s">&#39;630c64f9-8b6b-4c64-b511-6544ceff6fd6&#39;</span>
+        ReferenceId = <span class="s">&#39;Authentication to Linux machines should require SSH keys&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.5.7.C.01&#39;</span>
+        Parameters  = @{
+            IncludeArcMachines = (<span class="k">Param</span> IncludeArcMachines_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @authenticationToLinuxMachinesShouldRequireSSHKeys
+
+    $azureKeyVaultShouldUseRBACPermissionModel = @{
+        Id          = <span class="s">&#39;12d4fa5e-1f9f-4c21-97a9-b99b3c6611b5&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Key Vault should use RBAC permission model&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.9.35.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureKeyVaultShouldUseRBACPermissionModel
+
+    $aPIManagementSecretNamedValuesShouldBeStoredInAzureKeyVault = @{
+        Id          = <span class="s">&#39;f1cc7827-022c-473e-836e-5a51cae0b249&#39;</span>
+        ReferenceId = <span class="s">&#39;API Management secret named values should be stored in Azure Key Vault&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_17.9.36.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aPIManagementSecretNamedValuesShouldBeStoredInAzureKeyVault
+
+    $allNetworkPortsShouldBeRestrictedOnNetworkSecurityGroupsAssociatedToYourVirtualMachine = @{
+        Id          = <span class="s">&#39;9daedab3-fb2d-461e-b861-71790eead4f6&#39;</span>
+        ReferenceId = <span class="s">&#39;All network ports should be restricted on network security groups associated to your virtual machine&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @allNetworkPortsShouldBeRestrictedOnNetworkSecurityGroupsAssociatedToYourVirtualMachine
+
+    $authorizedIPRangesShouldBeDefinedOnKubernetesServices = @{
+        Id          = <span class="s">&#39;0e246bcf-5f6f-4f87-bc6f-775d4712c7ea&#39;</span>
+        ReferenceId = <span class="s">&#39;Authorized IP ranges should be defined on Kubernetes Services&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @authorizedIPRangesShouldBeDefinedOnKubernetesServices
+
+    $azureAIServicesResourcesShouldRestrictNetworkAccess = @{
+        Id          = <span class="s">&#39;037eea7a-bd0a-46c5-9a66-03aea78705d3&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure AI Services resources should restrict network access&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureAIServicesResourcesShouldRestrictNetworkAccess
+
+    $azureCosmosDBAccountsShouldHaveFirewallRules = @{
+        Id          = <span class="s">&#39;862e97cf-49fc-4a5c-9de4-40d4e2e7c8eb&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Cosmos DB accounts should have firewall rules&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Deny_effect_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureCosmosDBAccountsShouldHaveFirewallRules
+
+    $azureKeyVaultShouldHaveFirewallEnabled = @{
+        Id          = <span class="s">&#39;55615ac9-af46-4a59-874e-391cc3dfb490&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Key Vault should have firewall enabled&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+        Parameters  = [ordered]@{
+            allowedIPAddresses   = (<span class="k">Param</span> AllowedIPAddresses_1)
+            forbiddenIPAddresses = (<span class="k">Param</span> ForbiddenIPAddresses_1)
+            restrictIPAddresses  = (<span class="k">Param</span> RestrictIPAddresses_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureKeyVaultShouldHaveFirewallEnabled
+
+    $containerRegistriesShouldNotAllowUnrestrictedNetworkAccess = @{
+        Id          = <span class="s">&#39;d0793b48-0edc-4296-a390-4c75d1bdfd71&#39;</span>
+        ReferenceId = <span class="s">&#39;Container registries should not allow unrestricted network access&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @containerRegistriesShouldNotAllowUnrestrictedNetworkAccess
+
+    $cORSShouldNotAllowEveryDomainToAccessYourAPIForFHIR = @{
+        Id          = <span class="s">&#39;0fea8f8a-4169-495d-8307-30ec335f387d&#39;</span>
+        ReferenceId = <span class="s">&#39;CORS should not allow every domain to access your API for FHIR&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @cORSShouldNotAllowEveryDomainToAccessYourAPIForFHIR
+
+    $enforceSSLConnectionShouldBeEnabledForMySQLDatabaseServers = @{
+        Id          = <span class="s">&#39;e802a67a-daf5-4436-9ea6-f6d821dd0c5d&#39;</span>
+        ReferenceId = <span class="s">&#39;Enforce SSL connection should be enabled for MySQL database servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @enforceSSLConnectionShouldBeEnabledForMySQLDatabaseServers
+
+    $enforceSSLConnectionShouldBeEnabledForPostgreSQLDatabaseServers = @{
+        Id          = <span class="s">&#39;d158790f-bfb0-486c-8631-2dc6b4e8e6af&#39;</span>
+        ReferenceId = <span class="s">&#39;Enforce SSL connection should be enabled for PostgreSQL database servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @enforceSSLConnectionShouldBeEnabledForPostgreSQLDatabaseServers
+
+    $internetFacingVirtualMachinesShouldBeProtectedWithNetworkSecurityGroups = @{
+        Id          = <span class="s">&#39;f6de0be7-9a8a-4b8a-b349-43cf02d22f7c&#39;</span>
+        ReferenceId = <span class="s">&#39;Internet-facing virtual machines should be protected with network security groups&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @internetFacingVirtualMachinesShouldBeProtectedWithNetworkSecurityGroups
+
+    $nonInternetFacingVirtualMachinesShouldBeProtectedWithNetworkSecurityGroups = @{
+        Id          = <span class="s">&#39;bb91dfba-c30d-4263-9add-9c2384e659a6&#39;</span>
+        ReferenceId = <span class="s">&#39;Non-internet-facing virtual machines should be protected with network security groups&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @nonInternetFacingVirtualMachinesShouldBeProtectedWithNetworkSecurityGroups
+
+    $onlySecureConnectionsToYourAzureCacheForRedisShouldBeEnabled = @{
+        Id          = <span class="s">&#39;22bee202-a82f-4305-9a2a-6d7f44d4dedb&#39;</span>
+        ReferenceId = <span class="s">&#39;Only secure connections to your Azure Cache for Redis should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @onlySecureConnectionsToYourAzureCacheForRedisShouldBeEnabled
+
+    $publicNetworkAccessOnAzureSQLDatabaseShouldBeDisabled = @{
+        Id          = <span class="s">&#39;1b8ca024-1d5c-4dec-8995-b1a932b41780&#39;</span>
+        ReferenceId = <span class="s">&#39;Public network access on Azure SQL Database should be disabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @publicNetworkAccessOnAzureSQLDatabaseShouldBeDisabled
+
+    $publicNetworkAccessShouldBeDisabledForMariaDBServers = @{
+        Id          = <span class="s">&#39;fdccbe47-f3e3-4213-ad5d-ea459b2fa077&#39;</span>
+        ReferenceId = <span class="s">&#39;Public network access should be disabled for MariaDB servers&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @publicNetworkAccessShouldBeDisabledForMariaDBServers
+
+    $publicNetworkAccessShouldBeDisabledForMySQLServers = @{
+        Id          = <span class="s">&#39;d9844e8a-1437-4aeb-a32c-0c992f056095&#39;</span>
+        ReferenceId = <span class="s">&#39;Public network access should be disabled for MySQL servers&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @publicNetworkAccessShouldBeDisabledForMySQLServers
+
+    $publicNetworkAccessShouldBeDisabledForPostgreSQLServers = @{
+        Id          = <span class="s">&#39;b52376f7-9612-48a1-81cd-1ffe4b61032c&#39;</span>
+        ReferenceId = <span class="s">&#39;Public network access should be disabled for PostgreSQL servers&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @publicNetworkAccessShouldBeDisabledForPostgreSQLServers
+
+    $secureTransferToStorageAccountsShouldBeEnabled = @{
+        Id          = <span class="s">&#39;404c3081-a854-4457-ae30-26a93ef643f9&#39;</span>
+        ReferenceId = <span class="s">&#39;Secure transfer to storage accounts should be enabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @secureTransferToStorageAccountsShouldBeEnabled
+
+    $storageAccountsShouldRestrictNetworkAccess = @{
+        Id          = <span class="s">&#39;34c877ad-507e-4c82-993e-3452a6e0ad3c&#39;</span>
+        ReferenceId = <span class="s">&#39;Storage accounts should restrict network access&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountsShouldRestrictNetworkAccess
+
+    $subnetsShouldBeAssociatedWithANetworkSecurityGroup = @{
+        Id          = <span class="s">&#39;e71308d3-144b-4262-b144-efdc3cc90517&#39;</span>
+        ReferenceId = <span class="s">&#39;Subnets should be associated with a Network Security Group&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.1.13.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @subnetsShouldBeAssociatedWithANetworkSecurityGroup
+
+    $azureDDoSProtectionShouldBeEnabled = @{
+        Id          = <span class="s">&#39;a7aca53f-2ed4-4466-a25e-0b45ade68efd&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure DDoS Protection should be enabled&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.4.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureDDoSProtectionShouldBeEnabled
+
+    $connectionThrottlingShouldBeEnabledForPostgreSQLDatabaseServers = @{
+        Id          = <span class="s">&#39;5345bb39-67dc-4960-a1bf-427e16b9a0bd&#39;</span>
+        ReferenceId = <span class="s">&#39;Connection throttling should be enabled for PostgreSQL database servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.4.7.C.02&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @connectionThrottlingShouldBeEnabledForPostgreSQLDatabaseServers
+
+    $allAuthorizationRulesExceptRootManageSharedAccessKeyShouldBeRemovedFromServiceBusNamespace = @{
+        Id          = <span class="s">&#39;a1817ec0-a368-432a-8057-8371e17ac6ee&#39;</span>
+        ReferenceId = <span class="s">&#39;All authorization rules except RootManageSharedAccessKey should be removed from Service Bus namespace&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.4.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @allAuthorizationRulesExceptRootManageSharedAccessKeyShouldBeRemovedFromServiceBusNamespace
+
+    $azureWebApplicationFirewallShouldBeEnabledForAzureFrontDoorEntryPoints = @{
+        Id          = <span class="s">&#39;055aa869-bc98-4af8-bafc-23f1ab6ffe2c&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Web Application Firewall should be enabled for Azure Front Door entry-points&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.4.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureWebApplicationFirewallShouldBeEnabledForAzureFrontDoorEntryPoints
+
+    $webApplicationFirewallWAFShouldBeEnabledForApplicationGateway = @{
+        Id          = <span class="s">&#39;564feb30-bf6a-4854-b4bb-0d2d2d1e6c66&#39;</span>
+        ReferenceId = <span class="s">&#39;Web Application Firewall (WAF) should be enabled for Application Gateway&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.4.8.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @webApplicationFirewallWAFShouldBeEnabledForApplicationGateway
+
+    $webApplicationFirewallWAFShouldUseTheSpecifiedModeForApplicationGateway = @{
+        Id          = <span class="s">&#39;12430be1-6cc8-4527-a9a8-e3d38f250096&#39;</span>
+        ReferenceId = <span class="s">&#39;Web Application Firewall (WAF) should use the specified mode for Application Gateway&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.4.8.C.01&#39;</span>
+        Parameters  = @{
+            modeRequirement = (<span class="k">Param</span> ModeRequirement_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @webApplicationFirewallWAFShouldUseTheSpecifiedModeForApplicationGateway
+
+    $webApplicationFirewallWAFShouldUseTheSpecifiedModeForAzureFrontDoorService = @{
+        Id          = <span class="s">&#39;425bea59-a659-4cbb-8d31-34499bd030b8&#39;</span>
+        ReferenceId = <span class="s">&#39;Web Application Firewall (WAF) should use the specified mode for Azure Front Door Service&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_18.4.8.C.01&#39;</span>
+        Parameters  = @{
+            modeRequirement = (<span class="k">Param</span> ModeRequirement_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @webApplicationFirewallWAFShouldUseTheSpecifiedModeForAzureFrontDoorService
+
+    $aPIEndpointsThatAreUnusedShouldBeDisabledAndRemovedFromTheAzureAPIManagementService = @{
+        Id          = <span class="s">&#39;c8acafaf-3d23-44d1-9624-978ef0f8652c&#39;</span>
+        ReferenceId = <span class="s">&#39;API endpoints that are unused should be disabled and removed from the Azure API Management service&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_22.1.24.C.03&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aPIEndpointsThatAreUnusedShouldBeDisabledAndRemovedFromTheAzureAPIManagementService
+
+    $virtualMachinesAndVirtualMachineScaleSetsShouldHaveEncryptionAtHostEnabled = @{
+        Id          = <span class="s">&#39;fc4d8e41-e223-45ea-9bf5-eada37891d87&#39;</span>
+        ReferenceId = <span class="s">&#39;Virtual machines and virtual machine scale sets should have encryption at host enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_22.1.24.C.04&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @virtualMachinesAndVirtualMachineScaleSetsShouldHaveEncryptionAtHostEnabled
+
+    $aPIManagementSubscriptionsShouldNotBeScopedToAllAPIs = @{
+        Id          = <span class="s">&#39;3aa03346-d8c5-4994-a5bc-7652c2a2aef1&#39;</span>
+        ReferenceId = <span class="s">&#39;API Management subscriptions should not be scoped to all APIs&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.10.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aPIManagementSubscriptionsShouldNotBeScopedToAllAPIs
+
+    $aPIManagementDirectManagementEndpointShouldNotBeEnabled = @{
+        Id          = <span class="s">&#39;b741306c-968e-4b67-b916-5675e5c709f4&#39;</span>
+        ReferenceId = <span class="s">&#39;API Management direct management endpoint should not be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.10.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aPIManagementDirectManagementEndpointShouldNotBeEnabled
+
+    $aPIManagementCallsToAPIBackendsShouldNotBypassCertificateThumbprintOrNameValidation = @{
+        Id          = <span class="s">&#39;92bb331d-ac71-416a-8c91-02f2cb734ce4&#39;</span>
+        ReferenceId = <span class="s">&#39;API Management calls to API backends should not bypass certificate thumbprint or name validation&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.10.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @aPIManagementCallsToAPIBackendsShouldNotBypassCertificateThumbprintOrNameValidation
+
+    $automationAccountVariablesShouldBeEncrypted = @{
+        Id          = <span class="s">&#39;3657f5a0-770e-44a3-b44e-9431ba1e9735&#39;</span>
+        ReferenceId = <span class="s">&#39;Automation account variables should be encrypted&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @automationAccountVariablesShouldBeEncrypted
+
+    $azureCosmosDBAccountsShouldUseCustomerManagedKeysToEncryptDataAtRest = @{
+        Id          = <span class="s">&#39;1f905d99-2ab7-462c-a6b0-f709acca6c8f&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Cosmos DB accounts should use customer-managed keys to encrypt data at rest&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureCosmosDBAccountsShouldUseCustomerManagedKeysToEncryptDataAtRest
+
+    $azureKeyVaultManagedHSMShouldHavePurgeProtectionEnabled = @{
+        Id          = <span class="s">&#39;c39ba22d-4428-4149-b981-70acb31fc383&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Key Vault Managed HSM should have purge protection enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureKeyVaultManagedHSMShouldHavePurgeProtectionEnabled
+
+    $azureMachineLearningWorkspacesShouldBeEncryptedWithACustomerManagedKey = @{
+        Id          = <span class="s">&#39;ba769a63-b8cc-4b2d-abf6-ac33c7204be8&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure Machine Learning workspaces should be encrypted with a customer-managed key&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @azureMachineLearningWorkspacesShouldBeEncryptedWithACustomerManagedKey
+
+    $azureAIServicesResourcesShouldEncryptDataAtRestWithACustomerManagedKeyCMK = @{
+        Id          = <span class="s">&#39;67121cc7-ff39-4ab8-b7e3-95b84dab487d&#39;</span>
+        ReferenceId = <span class="s">&#39;Azure AI Services resources should encrypt data at rest with a customer-managed key (CMK)&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+        Parameters  = @{
+            excludedKinds = (<span class="k">Param</span> ExcludedKinds_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @azureAIServicesResourcesShouldEncryptDataAtRestWithACustomerManagedKeyCMK
+
+    $containerRegistriesShouldBeEncryptedWithACustomerManagedKey = @{
+        Id          = <span class="s">&#39;5b9159ae-1701-4a6f-9a7a-aa9c8ddd0580&#39;</span>
+        ReferenceId = <span class="s">&#39;Container registries should be encrypted with a customer-managed key&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @containerRegistriesShouldBeEncryptedWithACustomerManagedKey
+
+    $diskEncryptionShouldBeEnabledOnAzureDataExplorer = @{
+        Id          = <span class="s">&#39;f4b53539-8df9-40e4-86c6-6b607703bd4e&#39;</span>
+        ReferenceId = <span class="s">&#39;Disk encryption should be enabled on Azure Data Explorer&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @diskEncryptionShouldBeEnabledOnAzureDataExplorer
+
+    $keyVaultsShouldHaveDeletionProtectionEnabled = @{
+        Id          = <span class="s">&#39;0b60c0b2-2dc2-4e1c-b5c9-abbed971de53&#39;</span>
+        ReferenceId = <span class="s">&#39;Key vaults should have deletion protection enabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @keyVaultsShouldHaveDeletionProtectionEnabled
+
+    $keyVaultsShouldHaveSoftDeleteEnabled = @{
+        Id          = <span class="s">&#39;1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d&#39;</span>
+        ReferenceId = <span class="s">&#39;Key vaults should have soft delete enabled&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @keyVaultsShouldHaveSoftDeleteEnabled
+
+    $mySQLServersShouldUseCustomerManagedKeysToEncryptDataAtRest = @{
+        Id          = <span class="s">&#39;83cef61d-dbd1-4b20-a4fc-5fbc7da10833&#39;</span>
+        ReferenceId = <span class="s">&#39;MySQL servers should use customer-managed keys to encrypt data at rest&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @mySQLServersShouldUseCustomerManagedKeysToEncryptDataAtRest
+
+    $postgreSQLServersShouldUseCustomerManagedKeysToEncryptDataAtRest = @{
+        Id          = <span class="s">&#39;18adea5e-f416-4d0f-8aa8-d24321e3e274&#39;</span>
+        ReferenceId = <span class="s">&#39;PostgreSQL servers should use customer-managed keys to encrypt data at rest&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @postgreSQLServersShouldUseCustomerManagedKeysToEncryptDataAtRest
+
+    $requireEncryptionOnDataLakeStoreAccounts = @{
+        Id          = <span class="s">&#39;a7ff3161-0087-490a-9ad9-ad6217f4f43a&#39;</span>
+        ReferenceId = <span class="s">&#39;Require encryption on Data Lake Store accounts&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @requireEncryptionOnDataLakeStoreAccounts
+
+    $serviceFabricClustersShouldHaveTheClusterProtectionLevelPropertySetToEncryptAndSign = @{
+        Id          = <span class="s">&#39;617c02be-7f02-4efd-8836-3180d47b6c68&#39;</span>
+        ReferenceId = <span class="s">&#39;Service Fabric clusters should have the ClusterProtectionLevel property set to EncryptAndSign&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @serviceFabricClustersShouldHaveTheClusterProtectionLevelPropertySetToEncryptAndSign
+
+    $sQLManagedInstancesShouldUseCustomerManagedKeysToEncryptDataAtRest = @{
+        Id          = <span class="s">&#39;ac01ad65-10e5-46df-bdd9-6b0cad13e1d2&#39;</span>
+        ReferenceId = <span class="s">&#39;SQL managed instances should use customer-managed keys to encrypt data at rest&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @sQLManagedInstancesShouldUseCustomerManagedKeysToEncryptDataAtRest
+
+    $sQLServersShouldUseCustomerManagedKeysToEncryptDataAtRest = @{
+        Id          = <span class="s">&#39;0a370ff3-6cab-4e85-8995-295fd854c5b8&#39;</span>
+        ReferenceId = <span class="s">&#39;SQL servers should use customer-managed keys to encrypt data at rest&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @sQLServersShouldUseCustomerManagedKeysToEncryptDataAtRest
+
+    $storageAccountsShouldUseCustomerManagedKeyForEncryption = @{
+        Id          = <span class="s">&#39;6fac406b-40ca-413b-bf8e-0bf964659c25&#39;</span>
+        ReferenceId = <span class="s">&#39;Storage accounts should use customer-managed key for encryption&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @storageAccountsShouldUseCustomerManagedKeyForEncryption
+
+    $transparentDataEncryptionOnSQLDatabasesShouldBeEnabled = @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Authorization/policyDefinitions/17k78e20-9358-41c9-923c-fb736d382a12&#39;</span>
+        ReferenceId = <span class="s">&#39;Transparent Data Encryption on SQL databases should be enabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.4.9.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @transparentDataEncryptionOnSQLDatabasesShouldBeEnabled
+
+    $appServiceAppsShouldHaveResourceLogsEnabled = @{
+        Id          = <span class="s">&#39;91a78b24-f231-4a8a-8da9-02c35b2b6510&#39;</span>
+        ReferenceId = <span class="s">&#39;App Service apps should have resource logs enabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @appServiceAppsShouldHaveResourceLogsEnabled
+
+    $auditUsageOfCustomRBACRoles = @{
+        Id          = <span class="s">&#39;a451c1ef-c6ca-483d-87ed-f49761e3ffb5&#39;</span>
+        ReferenceId = <span class="s">&#39;Audit usage of custom RBAC roles&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @auditUsageOfCustomRBACRoles
+
+    $auditingOnSQLServerShouldBeEnabled = @{
+        Id          = <span class="s">&#39;a6fb4358-5bf4-4ad7-ba82-2cd2f41ce5e9&#39;</span>
+        ReferenceId = <span class="s">&#39;Auditing on SQL server should be enabled&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            setting = (<span class="k">Param</span> Setting_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @auditingOnSQLServerShouldBeEnabled
+
+    $disconnectionsShouldBeLoggedForPostgreSQLDatabaseServers = @{
+        Id          = <span class="s">&#39;eb6f77b9-bd53-4e35-a23d-7f65d5f0e446&#39;</span>
+        ReferenceId = <span class="s">&#39;Disconnections should be logged for PostgreSQL database servers.&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @disconnectionsShouldBeLoggedForPostgreSQLDatabaseServers
+
+    $logConnectionsShouldBeEnabledForPostgreSQLDatabaseServers = @{
+        Id          = <span class="s">&#39;eb6f77b9-bd53-4e35-a23d-7f65d5f0e442&#39;</span>
+        ReferenceId = <span class="s">&#39;Log connections should be enabled for PostgreSQL database servers&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @logConnectionsShouldBeEnabledForPostgreSQLDatabaseServers
+
+    $resourceLogsInAzureDataLakeStoreShouldBeEnabled = @{
+        Id          = <span class="s">&#39;057ef27e-665e-4328-8ea3-04b3122bd9fb&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Azure Data Lake Store should be enabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInAzureDataLakeStoreShouldBeEnabled
+
+    $resourceLogsInAzureKubernetesServiceShouldBeEnabled = @{
+        Id          = <span class="s">&#39;245fc9df-fa96-4414-9a0b-3738c2f7341c&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Azure Kubernetes Service should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInAzureKubernetesServiceShouldBeEnabled
+
+    $resourceLogsInAzureStreamAnalyticsShouldBeEnabled = @{
+        Id          = <span class="s">&#39;f9be5368-9bf5-4b84-9e0a-7850da98bb46&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Azure Stream Analytics should be enabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInAzureStreamAnalyticsShouldBeEnabled
+
+    $resourceLogsInBatchAccountsShouldBeEnabled = @{
+        Id          = <span class="s">&#39;428256e6-1fac-4f48-a757-df34c2b3336d&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Batch accounts should be enabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInBatchAccountsShouldBeEnabled
+
+    $resourceLogsInDataLakeAnalyticsShouldBeEnabled = @{
+        Id          = <span class="s">&#39;c95c74d9-38fe-4f0d-af86-0c7d626a315c&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Data Lake Analytics should be enabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInDataLakeAnalyticsShouldBeEnabled
+
+    $resourceLogsInEventHubShouldBeEnabled = @{
+        Id          = <span class="s">&#39;83a214f7-d01a-484b-91a9-ed54470c9a6a&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Event Hub should be enabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInEventHubShouldBeEnabled
+
+    $resourceLogsInIoTHubShouldBeEnabled = @{
+        Id          = <span class="s">&#39;383856f8-de7f-44a2-81fc-e5135b5c2aa4&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in IoT Hub should be enabled&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInIoTHubShouldBeEnabled
+
+    $resourceLogsInKeyVaultShouldBeEnabled = @{
+        Id          = <span class="s">&#39;cf820ca0-f99e-4f3e-84fb-66e913812d21&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Key Vault should be enabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInKeyVaultShouldBeEnabled
+
+    $resourceLogsInLogicAppsShouldBeEnabled = @{
+        Id          = <span class="s">&#39;34f95f76-5386-4de7-b824-0d8478470c9d&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Logic Apps should be enabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInLogicAppsShouldBeEnabled
+
+    $resourceLogsInSearchServicesShouldBeEnabled = @{
+        Id          = <span class="s">&#39;b4330a05-a843-4bc8-bf9a-cacce50c67f4&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Search services should be enabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInSearchServicesShouldBeEnabled
+
+    $resourceLogsInServiceBusShouldBeEnabled = @{
+        Id          = <span class="s">&#39;f8d36e2f-389b-4ee4-898d-21aeb69a0f45&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Service Bus should be enabled&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInServiceBusShouldBeEnabled
+
+    $sQLServersWithAuditingToStorageAccountDestinationShouldBeConfiguredWith90DaysRetentionOrHigher = @{
+        Id          = <span class="s">&#39;89099bee-89e0-4b26-a5f4-165451757743&#39;</span>
+        ReferenceId = <span class="s">&#39;SQL servers with auditing to storage account destination should be configured with 90 days retention or higher&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @sQLServersWithAuditingToStorageAccountDestinationShouldBeConfiguredWith90DaysRetentionOrHigher
+
+    $sQLServerTargetedAutoprovisioningShouldBeEnabledForSQLServersOnMachinesPlan = @{
+        Id          = <span class="s">&#39;c6283572-73bb-4deb-bf2c-7a2b8f7462cb&#39;</span>
+        ReferenceId = <span class="s">&#39;SQL server-targeted autoprovisioning should be enabled for SQL servers on machines plan&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+    }
+    <span class="k">PolicyDefinition</span> @sQLServerTargetedAutoprovisioningShouldBeEnabledForSQLServersOnMachinesPlan
+
+    $resourceLogsInAzureMachineLearningWorkspacesShouldBeEnabled = @{
+        Id          = <span class="s">&#39;afe0c3be-ba3b-4544-ba52-0c99672a8ad6&#39;</span>
+        ReferenceId = <span class="s">&#39;Resource logs in Azure Machine Learning Workspaces should be enabled&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;New_Zealand_ISM_23.5.11.C.01&#39;</span>
+        Parameters  = @{
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_1)
+        }
+    }
+    <span class="k">PolicyDefinition</span> @resourceLogsInAzureMachineLearningWorkspacesShouldBeEnabled
 }</code></pre></div>
 </div>
 <h2>Members (205)</h2><ul class="members">

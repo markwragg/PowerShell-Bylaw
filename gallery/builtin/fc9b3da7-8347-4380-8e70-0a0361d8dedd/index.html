@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
 <h1>Linux machines should meet requirements for the Azure compute security baseline</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0</span></p>
 <div class="description"><p>Requires that prerequisites are deployed to the policy assignment scope. For details, visit https://aka.ms/gcpol. Machines are non-compliant if the machine is not configured correctly for one of the recommendations in the Azure compute security baseline.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.8/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.tagfilter.schema: Only the first has schema.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>AzureLinuxBaseline_AINE.json &middot; 558 lines</span></div><pre><code>{
@@ -589,7 +587,194 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fc9b3da7-8347-4380-8e70-0a0361d8dedd&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;fc9b3da7-8347-4380-8e70-0a0361d8dedd&quot;</span>
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>fc9b3da7-8347-4380-8e70-0a0361d8dedd.bylaw.ps1 &middot; 186 lines</span></div><pre><code># Converted from AzureLinuxBaseline_AINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;fc9b3da7-8347-4380-8e70-0a0361d8dedd&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Linux machines should meet requirements for the Azure compute security baseline&#39;</span>
+        Description   = <span class="s">&#39;Requires that prerequisites are deployed to the policy assignment scope. For details, visit https://aka.ms/gcpol. Machines are non-compliant if the machine is not configured correctly for one of the recommendations in the Azure compute security baseline.&#39;</span>
+        Version       = <span class="s">&#39;3.0.0&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        PolicyVersion = <span class="s">&#39;3.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+        Metadata      = [ordered]@{ requiredProviders = @(<span class="s">&#39;Microsoft.GuestConfiguration&#39;</span>); guestConfiguration = [ordered]@{ name = <span class="s">&#39;AzureLinuxBaseline&#39;</span>; version = <span class="s">&#39;1.*&#39;</span>; configurationParameter = [ordered]@{ BaselineSettings = <span class="s">&#39;AzureLinuxBaseline;BaselineSettings&#39;</span> } } }
+    }
+
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> ArcKind @{
+        AllowedValues = @(<span class="s">&#39;AWS&#39;</span>, <span class="s">&#39;GCP&#39;</span>, <span class="s">&#39;None&#39;</span>)
+        Default       = <span class="s">&#39;None&#39;</span>
+        DisplayName   = <span class="s">&#39;Arc machine cloud provider kind&#39;</span>
+        Description   = <span class="s">&#39;Optional filter applied to every evaluated resource (Azure VM and Arc machine). Only resources whose &#39;&#39;kind&#39;&#39; matches this value are evaluated. Use &#39;&#39;None&#39;&#39; to disable this filter. Azure VMs do not have a &#39;&#39;kind&#39;&#39; value, so setting this to AWS/GCP will exclude them from evaluation.&#39;</span>
+        JsonName      = <span class="s">&#39;ArcKind&#39;</span>
+    }
+    <span class="k">Parameter</span> TagFilter @{
+        Type        = <span class="s">&#39;Object&#39;</span>
+        Default     = [ordered]@{ mode = <span class="s">&#39;AnyTags&#39;</span>; tags = @() }
+        DisplayName = <span class="s">&#39;Inclusion Tags&#39;</span>
+        Description = <span class="s">&#39;Optional inclusion tags filtering to limit which resources the policy applies to. Add any number of name/value pairs to the &#39;&#39;tags&#39;&#39; array. Use AnyTags when any one tag can match, or AllTags when all specified tags must match. Leave &#39;&#39;tags&#39;&#39; empty to apply the policy to all matching resources.&#39;</span>
+        Schema      = [ordered]@{
+            type = <span class="s">&#39;object&#39;</span>
+            properties = [ordered]@{
+                mode = [ordered]@{ type = <span class="s">&#39;string&#39;</span>; enum = @(<span class="s">&#39;AnyTags&#39;</span>, <span class="s">&#39;AllTags&#39;</span>) }
+                tags = [ordered]@{
+                    type = <span class="s">&#39;array&#39;</span>
+                    items = [ordered]@{
+                        type = <span class="s">&#39;object&#39;</span>
+                        properties = [ordered]@{
+                            name = [ordered]@{ type = <span class="s">&#39;string&#39;</span> }
+                            value = [ordered]@{ type = <span class="s">&#39;string&#39;</span> }
+                        }
+                        required = @(<span class="s">&#39;name&#39;</span>, <span class="s">&#39;value&#39;</span>)
+                        additionalProperties = $false
+                    }
+                }
+            }
+            required = @(<span class="s">&#39;mode&#39;</span>, <span class="s">&#39;tags&#39;</span>)
+            additionalProperties = $false
+        }
+    }
+    <span class="k">Parameter</span> BaselineSettings @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Baseline Settings&#39;</span>
+        Description = <span class="s">&#39;A customized Baseline Security JSON payload, for customizing security rules&#39;</span>
+        JsonName    = <span class="s">&#39;BaselineSettings&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;MachineConfiguration/BaselineSettings&#39;</span>; portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of this policy&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> RemediationLocation @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Remediation Location&#39;</span>
+        Description = <span class="s">&#39;Location to use for including devices in the scope for Remediation affects of this policy. If wildcard, all location are included in scope for DeployAndAutoCorrect, if empty, all devices will be Audited only, even after creating a Remediation Task.&#39;</span>
+        JsonName    = <span class="s">&#39;RemediationLocation&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span>; portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>)
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;microsoft-aks&#39;</span>, <span class="s">&#39;qubole-inc&#39;</span>, <span class="s">&#39;datastax&#39;</span>, <span class="s">&#39;couchbase&#39;</span>, <span class="s">&#39;scalegrid&#39;</span>, <span class="s">&#39;checkpoint&#39;</span>, <span class="s">&#39;paloaltonetworks&#39;</span>, <span class="s">&#39;debian&#39;</span>, <span class="s">&#39;credativ&#39;</span>)
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Oracle&#39;</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;cis-win*&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Suse&#39;</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;11*&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Canonical&#39;</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;dsvm-win*&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">AnyOf</span> {
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.linuxConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Linux*&#39;</span>
+                            }
+                            <span class="k">AnyOf</span> {
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;OpenLogic&#39;</span>, <span class="s">&#39;RedHat&#39;</span>, <span class="s">&#39;credativ&#39;</span>, <span class="s">&#39;Suse&#39;</span>, <span class="s">&#39;Canonical&#39;</span>, <span class="s">&#39;microsoft-dsvm&#39;</span>, <span class="s">&#39;cloudera&#39;</span>, <span class="s">&#39;microsoft-ads&#39;</span>, <span class="s">&#39;center-for-internet-security-inc&#39;</span>, <span class="s">&#39;Oracle&#39;</span>, <span class="s">&#39;AzureDatabricks&#39;</span>, <span class="s">&#39;azureopenshift&#39;</span>)
+                            }
+                        }
+                    }
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Param</span> IncludeArcMachines | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                    <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span>
+                }
+            }
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> ArcKind | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span>
+                <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ArcKind)
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[length(parameters(&#39;&#39;tagFilter&#39;&#39;).tags)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;tags are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).mode]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;AnyTags&#39;</span>
+                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).tags]&#39;</span>) <span class="p">-Name</span> tagItem <span class="p">-Where</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[if(contains(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).value, &#39;&#39;&quot;&#39;&#39;)), equals(substring(string(field(&#39;&#39;tags&#39;&#39;)), add(indexOf(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;)), add(length(current(&#39;&#39;tagItem&#39;&#39;).name), 4)), length(current(&#39;&#39;tagItem&#39;&#39;).value)), current(&#39;&#39;tagItem&#39;&#39;).value), false())]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;tags are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).mode]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;AllTags&#39;</span>
+                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).tags]&#39;</span>) <span class="p">-Name</span> tagItem <span class="p">-Where</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[if(contains(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).value, &#39;&#39;&quot;&#39;&#39;)), equals(substring(string(field(&#39;&#39;tags&#39;&#39;)), add(indexOf(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;)), add(length(current(&#39;&#39;tagItem&#39;&#39;).name), 4)), length(current(&#39;&#39;tagItem&#39;&#39;).value)), current(&#39;&#39;tagItem&#39;&#39;).value), false())]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[length(parameters(&#39;&#39;tagFilter&#39;&#39;).tags)]&#39;</span>)
+            }
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.GuestConfiguration/guestConfigurationAssignments&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Guest Configuration Resource Contributor&#39;</span> <span class="p">-Name</span> <span class="s">&#39;AzureLinuxBaseline&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;complianceStatus is Compliant&#39;</span> {
+            <span class="k">Field</span> complianceStatus | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Compliant&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/fc9b3da7-8347-4380-8e70-0a0361d8dedd.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName            = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                type              = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;type&#39;&#39;)]&#39;</span>)
+                tags              = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;tags&#39;&#39;)]&#39;</span>)
+                configurationName = <span class="s">&#39;AzureLinuxBaseline&#39;</span>
+                BaselineSettings  = (<span class="k">Param</span> BaselineSettings)
+                InclusionLocation = (<span class="k">Param</span> RemediationLocation)
+            })
+    }
+}</code></pre></div>
 </div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/fc9b3da7-8347-4380-8e70-0a0361d8dedd.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/AzureLinuxBaseline_AINE.json">built-in-policies/policyDefinitions/Guest Configuration/AzureLinuxBaseline_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
