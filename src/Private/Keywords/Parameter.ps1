@@ -9,6 +9,7 @@ function Parameter {
         One-line form:  Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Deny
         Hashtable form: Parameter Locations @{ Type = 'Array'; Metadata = @{ strongType = 'location' } }
                         Parameter @{ Name = 'Locations'; Type = 'Array' }
+                        Parameter Window @{ Type = 'Object'; Schema = [ordered]@{ type = 'object' } }
 
         The hashtable form takes the same options as keys, one per line if you like (ADR-0021).
         When -Type is omitted it is inferred from -Default or -AllowedValues.
@@ -27,7 +28,7 @@ function Parameter {
     [CmdletBinding()]
     param(
         # Parameter name, or a hashtable with the keys Name, Type, AllowedValues, Default,
-        # DisplayName, Description, JsonName and Metadata.
+        # DisplayName, Description, JsonName, Metadata and Schema.
         [Parameter(Mandatory, Position = 0)]
         [object] $Name,
 
@@ -56,7 +57,11 @@ function Parameter {
         [string] $JsonName,
 
         # Other parameter metadata, such as @{ strongType = 'location' }.
-        [System.Collections.IDictionary] $Metadata
+        [System.Collections.IDictionary] $Metadata,
+
+        # A JSON Schema that Azure validates an Object parameter's value against at assignment,
+        # emitted as written. Use [ordered]@{ } to keep its keys in order.
+        [System.Collections.IDictionary] $Schema
     )
 
     $location = [BylawSourceLocation]::FromInvocation($MyInvocation, 'Parameter')
@@ -91,7 +96,7 @@ function Parameter {
             )
             return
         }
-        $validKeys = @('Name', 'Type', 'AllowedValues', 'Default', 'DisplayName', 'Description', 'JsonName', 'Metadata')
+        $validKeys = @('Name', 'Type', 'AllowedValues', 'Default', 'DisplayName', 'Description', 'JsonName', 'Metadata', 'Schema')
         foreach ($key in $table.Keys) {
             $canonical = $validKeys | Where-Object { $_ -eq $key } | Select-Object -First 1
             if (-not $canonical) {
@@ -154,6 +159,15 @@ function Parameter {
     $parameter.DisplayName = $spec['DisplayName']
     $parameter.Description = $spec['Description']
     $parameter.Metadata = $spec['Metadata']
+    if ($spec.ContainsKey('Schema')) {
+        if ($spec['Schema'] -isnot [System.Collections.IDictionary]) {
+            Add-BylawDiagnostic -Severity Error -Code 'BYL1015' -Location $location -Message (
+                "Parameter '$parameterName' has a Schema that isn't a hashtable. Give the JSON Schema as [ordered]@{ type = 'object'; ... }."
+            )
+            return
+        }
+        $parameter.Schema = $spec['Schema']
+    }
     if ($spec.ContainsKey('AllowedValues')) {
         $parameter.AllowedValues = @($spec['AllowedValues'])
     }

@@ -40,6 +40,8 @@ Chosen option: "Errors for definite mismatches, warnings for likely mistakes".
 
 * A parameter that is declared but never used.
 * A `String` parameter with no `AllowedValues` that is used as an effect. This is already an error under ADR-0017, so it is listed here only for completeness.
+* An empty `AllowedValues`, which Azure treats as no restriction (BYL3035, added 2026-12-01).
+* A `Schema` on a parameter that isn't an `Object` (BYL3036, added 2026-12-01). Azure documents `schema` only for `Object` parameters, but it doesn't reject one on another type, so this is a warning rather than an error.
 
 Parameter types follow Azure: `String`, `Array`, `Object`, `Boolean`, `Integer`, `Float`, `DateTime`. When `Type` isn't given, every `Parameter` form infers it from `Default` and `AllowedValues`. If inference is ambiguous, the build fails and asks for an explicit `-Type`.
 
@@ -60,9 +62,17 @@ Parameter @{ Name = 'Sku'; Type = 'String'; AllowedValues = 'a', 'b'; Default = 
 ```
 
 * The one-line form suits a short declaration. A long one would need backtick line continuation, which Bylaw files don't use, so it goes in a hashtable after the name, one option per line. That keeps the name first, as in the one-line form and in `Policy 'name' { }`.
-* The hashtable keys are the option names `Type`, `AllowedValues`, `Default`, `DisplayName`, `Description`, `JsonName` and `Metadata`, matched ignoring case. The form with `Name` inside the hashtable also suits declarations built as data.
+* The hashtable keys are the option names `Type`, `AllowedValues`, `Default`, `DisplayName`, `Description`, `JsonName`, `Metadata` and `Schema`, matched ignoring case. The form with `Name` inside the hashtable also suits declarations built as data.
 * These are BYL1015: an unknown key, a hashtable together with named options such as `-Type`, a `Name` key in a hashtable after a name, two hashtables, a second argument that isn't a hashtable, and a missing or empty name.
 * Splatting (`Parameter Sku @options`) also works, because `Parameter` is a PowerShell function. It isn't the documented form, because the options sit away from the declaration, and a misspelled key is a PowerShell binding error, not a Bylaw diagnostic that lists the valid keys.
+
+### Parameter schema
+
+Added 2026-12-01, for issue #71. A parameter's `schema` is a JSON Schema that Azure validates the assigned value against, following the Json.NET Schema 2019-09 implementation. Microsoft documents it only for `Object` parameters. Azure's built-in definitions use it on 197 Object parameters, mostly in Kubernetes and Guest Configuration, and none on other types except as `null`.
+
+* `Schema` takes a hashtable, given as `[ordered]@{ }` to keep its keys in order, and is emitted as written after `defaultValue`. Anything else is BYL1015. Bylaw doesn't interpret it: a schema is data for Azure, and Bylaw has no equivalent of its keywords to offer instead.
+* `ConvertTo-Bylaw` writes it back as an `[ordered]` hashtable, one key per line where it doesn't fit on one, as Kubernetes schemas often don't.
+* Bylaw doesn't check that `Default` and `AllowedValues` match the schema, as Azure requires. PowerShell's `Test-Json -Schema` could, but it uses a different JSON Schema implementation from Azure's, so it could disagree with Azure. That is left for later.
 
 ### Consequences
 

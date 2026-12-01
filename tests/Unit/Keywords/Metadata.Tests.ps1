@@ -81,6 +81,23 @@ Describe 'Parameter' {
         $parameter.HasDefault | Should -BeFalse
     }
 
+    It 'takes a JSON Schema for an Object parameter, in either form, and emits it as written after the default' -ForEach @(
+        @{ Form = "Parameter Window @{ Type = 'Object'; Default = @{ days = 1 }; Schema = [ordered]@{ type = 'object'; required = @('days'); properties = [ordered]@{ days = [ordered]@{ type = 'integer'; minimum = 1 } } } }" }
+        @{ Form = "Parameter Window -Type Object -Default @{ days = 1 } -Schema ([ordered]@{ type = 'object'; required = @('days'); properties = [ordered]@{ days = [ordered]@{ type = 'integer'; minimum = 1 } } })" }
+    ) {
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Extra $Form -Requirements "Require 'r' { Field publicNetworkAccess | Must -Be (Arm `"[string(parameters('window').days)]`") }")
+        $result.Diagnostics | Should -BeNullOrEmpty
+        $result.Policy.Parameters[0].Schema['type'] | Should -Be 'object'
+        $json = InModuleScope Bylaw -Parameters @{ Policy = $result.Policy } { param($Policy) (Invoke-BylawEmitter -Policy $Policy -Format PlainJson).Text }
+        $json -replace '\s+', '' | Should -BeLike '*"defaultValue":{"days":1},"schema":{"type":"object","required":`["days"`],"properties":{"days":{"type":"integer","minimum":1}}}*'
+    }
+
+    It 'rejects a Schema that isn''t a hashtable' {
+        $result = Invoke-BylawTestScript -Script (Format-BylawTestPolicy -Extra "Parameter Window @{ Type = 'Object'; Schema = 'object' }")
+        $result.Codes | Should -Contain 'BYL1015'
+        ($result.Diagnostics | Where-Object Code -EQ 'BYL1015').Message | Should -BeLike "*Window*Schema that isn't a hashtable*"
+    }
+
     It 'accepts the name before a hashtable of options' {
         $extra = "Parameter Classifications @{`n    Type = 'Array'`n    Default = 'Public', 'Private'`n    DisplayName = 'Allowed values'`n    Description = 'Allowed classifications'`n}"
         $result = Invoke-BylawTestScript -Script (Format-BylawTestPolicy -Extra $extra)

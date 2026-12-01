@@ -6,7 +6,7 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 |---|---|
 | `Policy 'name' { }` | One policy definition. The name becomes the definition's `name` and its file name, so renaming it creates a new definition. Any name Azure accepts that is also a safe file name works, such as `Deny-Storage-minTLS` (ADR-0010); lowercase with hyphens is the suggested style for new policies. Names are unique across a build, ignoring case. |
 | `Properties @{ }` | `DisplayName`, `Description`, `Category`, `Version`, `PolicyVersion`, `Mode`, `Preview`, `Deprecated`, `Metadata`. EPAC output needs `Category` and `Version`. `Version` is `metadata.version`; `PolicyVersion` is the top-level `version` of Azure's custom policy versioning, which is in preview, and only plain JSON output writes it. `Mode` is `All` (the default) or `Indexed`. Unknown keys fail the build. |
-| `Parameter Name` | A policy parameter, with `-Type`, `-AllowedValues`, `-Default`, `-DisplayName`, `-Description`, `-JsonName`, `-Metadata`. `AllowedLocations` is emitted as `allowedLocations`. For a long declaration, give the options as a hashtable after the name, one per line: `Parameter AllowedLocations @{ Type = 'Array'; Default = 'uksouth' }`. See [Parameters](#parameters). |
+| `Parameter Name` | A policy parameter, with `-Type`, `-AllowedValues`, `-Default`, `-DisplayName`, `-Description`, `-JsonName`, `-Metadata`, `-Schema`. `AllowedLocations` is emitted as `allowedLocations`. For a long declaration, give the options as a hashtable after the name, one per line: `Parameter AllowedLocations @{ Type = 'Array'; Default = 'uksouth' }`. See [Parameters](#parameters). |
 | `Resource 'type' { }` | The resource type the rule applies to, and the type short field names resolve against. `Resource *` applies to every type; use standard fields such as `location`, or full aliases. Every policy has one `Resource`, but the `{ }` after it is optional: `Resource 'type'` on its own, with no requirements, selects every resource of the type, as an `AuditIfNotExists` or `DeployIfNotExists` policy often does. |
 | `When { }` | Conditions that decide whether the policy applies. Written and emitted as is. |
 | `Require 'description' { }` | A requirement a compliant resource meets. All `Require` blocks must hold, and so must all `Must` statements inside one. |
@@ -74,7 +74,22 @@ Parameter AllowedValues @{
 }
 ```
 
-The keys are the option names: `Type`, `AllowedValues`, `Default`, `DisplayName`, `Description`, `JsonName` and `Metadata`. An unknown key fails the build, and so does mixing the hashtable with `-Type` and the other options. The name can also go inside the hashtable as `Name`, as in `Parameter @{ Name = 'AllowedValues'; ... }`. When `Type` is left out, it is inferred from `Default` or `AllowedValues`.
+The keys are the option names: `Type`, `AllowedValues`, `Default`, `DisplayName`, `Description`, `JsonName`, `Metadata` and `Schema`. An unknown key fails the build, and so does mixing the hashtable with `-Type` and the other options. The name can also go inside the hashtable as `Name`, as in `Parameter @{ Name = 'AllowedValues'; ... }`. When `Type` is left out, it is inferred from `Default` or `AllowedValues`.
+
+`Schema` is a [JSON Schema](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-parameters) that Azure checks an `Object` parameter's value against when the policy is assigned. It is emitted as written, so give it as `[ordered]@{ }` to keep its keys in order. Azure documents it only for `Object` parameters, so on any other type it is a warning (BYL3036).
+
+```powershell
+Parameter MaintenanceWindow @{
+    Type   = 'Object'
+    Schema = [ordered]@{
+        type       = 'object'
+        required   = @('schedule')
+        properties = [ordered]@{
+            schedule = [ordered]@{ type = 'string'; enum = @('Daily', 'Weekly') }
+        }
+    }
+}
+```
 
 ## PowerShell in policy files
 

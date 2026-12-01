@@ -705,6 +705,8 @@ class BylawParameter : BylawNode {
     [bool] $HasDefault
     # Additional parameter metadata (e.g. strongType), from the hashtable form.
     [System.Collections.IDictionary] $Metadata
+    # A JSON Schema Azure validates an Object parameter's value against, emitted as written.
+    [System.Collections.IDictionary] $Schema
 
     BylawParameter() {}
 

@@ -273,6 +273,15 @@ Describe 'Compare-BylawDefinition' {
             (Compare-TestDefinition -Left $empty -Right $empty.Replace('[ ]', '[ "a" ]')).Result | Should -Be 'Different'
         }
 
+        It 'treats a parameter''s null schema as none, and still compares one that is set' {
+            $members = '"policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ]'
+            $none = "{ ""properties"": { ""displayName"": ""I"", ""parameters"": { ""x"": { ""type"": ""Object"" } }, $members } }"
+            (Compare-TestDefinition -Left $none.Replace('"Object" }', '"Object", "schema": null }') -Right $none).Result | Should -Be 'Equivalent'
+            $set = Compare-TestDefinition -Left $none.Replace('"Object" }', '"Object", "schema": { "type": "object", "required": [ "a" ] } }') -Right $none.Replace('"Object" }', '"Object", "schema": { "type": "object", "required": [ "b" ] } }')
+            $set.Result | Should -Be 'Different'
+            $set.Differences.Path | Should -Contain 'properties.parameters.x.schema.required'
+        }
+
         It 'treats a deployment''s empty parameters object as none, as it passes the template nothing' {
             $then = '"then": { "effect": "DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] }PARAMETERS } } } }'
             $policy = '{ "properties": { "displayName": "P", "mode": "Indexed", "policyRule": { "if": { "field": "type", "equals": "Microsoft.Compute/virtualMachines" }, THEN } } }'.Replace('THEN', $then)
