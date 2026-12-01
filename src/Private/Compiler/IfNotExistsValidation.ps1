@@ -92,6 +92,10 @@ function Test-BylawIfNotExistsEffect {
         Test-BylawEvaluationDelayParameter -Parameter $Policy.FindParameter($Effect.EvaluationDelay.Name) -Location $Effect.EvaluationDelay.Location -Add $Add
     }
 
+    if ($Effect -is [BylawAuditIfNotExists] -and $Effect.Roles.Count -gt 0) {
+        & $Add 'BYL3096' "AuditIfNotExists -Role has no effect: Azure uses roles only to deploy or modify, and AuditIfNotExists does neither. Remove -Role, unless the definition must match one that has roleDefinitionIds." $Effect.Location ([BylawSeverity]::Warning)
+        Resolve-BylawEffectRole -Effect $Effect -Add $Add
+    }
     if ($Effect -is [BylawDeployIfNotExists]) {
         Resolve-BylawEffectRole -Effect $Effect -Add $Add
         Test-BylawDeployment -Deployment $Effect.Deployment -Policy $Policy -Add $Add

@@ -554,6 +554,14 @@ DeployIfNotExists 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups' -Rol
             Adr         = '0030'
         }
         @{
+            Code        = 'BYL3096'
+            Severity    = 'Warning'
+            Title       = 'AuditIfNotExists with roles'
+            Explanation = 'AuditIfNotExists only audits, so Azure doesn''t use the roles it is given: roles are for the managed identity that DeployIfNotExists and Modify use to change resources. Azure accepts them, and some built-in policies, such as AADDisableLocalAuth_Linux_AINE, have them, so ConvertTo-Bylaw keeps them.'
+            Fix         = 'Remove -Role, unless the definition must match one that has roleDefinitionIds.'
+            Adr         = '0030'
+        }
+        @{
             Code        = 'BYL3100'
             Severity    = 'Error'
             Title       = 'Count compared with something other than a whole number'

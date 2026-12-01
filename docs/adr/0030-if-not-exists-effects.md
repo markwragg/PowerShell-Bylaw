@@ -65,6 +65,7 @@ AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
 ### The effect
 
 * `AuditIfNotExists` emits the effect `AuditIfNotExists`. `-Effect (Param Effect)` may allow `AuditIfNotExists` and `Disabled`.
+* `AuditIfNotExists` also takes `-Role`, which emits `roleDefinitionIds` after the existence condition, with a warning that it has no effect (BYL3096). Azure uses roles only for the managed identity that deploys or modifies, but it accepts them under `auditIfNotExists`, and some built-in policies have them, such as `AADDisableLocalAuth_Linux_AINE` and `AKS_Detect_Non_Fleet_Manager_Member_Audit`, whose effects can only be `AuditIfNotExists` or `Disabled`. Keeping them, rather than having the comparison ignore them, means `ConvertTo-Bylaw` writes a file that builds back to the definition exactly (ADR-0039). Added 2026-12-01 (#72).
 * `DeployIfNotExists` emits the effect `DeployIfNotExists`, and also takes `-Role` (ADR-0022) and a deployment (ADR-0031). `-Effect (Param Effect)` may allow `DeployIfNotExists`, `AuditIfNotExists` and `Disabled`. Two ALZ policies allow all three. The keyword sets the details and `-Effect` sets `then.effect`: under `AuditIfNotExists`, Azure ignores the roles and deployment and only reports.
 * A literal effect gets a generated EPAC parameter: `AuditIfNotExists` and `Disabled`, or `DeployIfNotExists` and `Disabled`. These are the values built-in and ALZ policies use: 70 of the 74 ALZ DeployIfNotExists policies allow exactly those two.
 

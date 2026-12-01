@@ -327,6 +327,28 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             Get-Message $result 'BYL3092' | Should -BeLike "-$Parameter has no effect*is a child of 'Microsoft.Compute/virtualMachines'*"
         }
 
+        It 'takes -Role, warning (BYL3096) that it has no effect, and emits roleDefinitionIds after the existence condition' {
+            $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type '$Extension' -Role 'Virtual Machine Contributor', 'b24988ac-6180-42a0-ab88-20f7382dd24c' { Require 'Antimalware' { Field publisher | Must -Be 'Microsoft.Azure.Security' } }"
+            Get-Message $result 'BYL3096' | Should -BeLike 'AuditIfNotExists -Role has no effect*'
+            $details = Get-AineDetail $result
+            $details.Keys | Should -Be @('type', 'existenceCondition', 'roleDefinitionIds')
+            $details['roleDefinitionIds'] | Should -Be @(
+                '/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c'
+                '/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c'
+            )
+        }
+
+        It 'reports a role AuditIfNotExists -Role can''t resolve (BYL3060)' {
+            $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type '$Extension' -Role 'Not A Real Role'"
+            $result.Errors | Should -Contain 'BYL3060'
+        }
+
+        It 'does not warn about roles, or emit roleDefinitionIds, without -Role' {
+            $result = Invoke-AineCompile
+            $result.Codes | Should -Not -Contain 'BYL3096'
+            (Get-AineDetail $result).Keys | Should -Not -Contain 'roleDefinitionIds'
+        }
+
         It 'does not warn about -ExistenceScope for a type that is not a child' {
             $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' -ExistenceScope Subscription"
             $result.Codes | Should -Not -Contain 'BYL3092'

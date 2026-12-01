@@ -470,6 +470,11 @@ class BylawIfNotExists : BylawEffect {
     [System.Collections.Generic.List[object]] $Requirements = [System.Collections.Generic.List[object]]::new()
     # The compliant existence condition, set by the inversion pass. $null without Require blocks.
     [BylawCondition] $ExistenceCondition
+    # -Role values as written (ADR-0022). DeployIfNotExists needs them; AuditIfNotExists may have
+    # them, though Azure doesn't use them, as some built-in policies do.
+    [string[]] $Roles = @()
+    # Full role definition IDs, in the order written, set by the validation pass.
+    [string[]] $RoleDefinitionIds = @()
 
     BylawIfNotExists() {}
 
@@ -504,11 +509,8 @@ class BylawDeployment : BylawNode {
 
 class BylawDeployIfNotExists : BylawIfNotExists {
     # DeployIfNotExists ... -Role ... { Require ...; Deployment ... } (ADR-0030, ADR-0031).
-    # Value is the literal 'DeployIfNotExists', or the -Effect parameter or expression.
-    # -Role values as written (ADR-0022).
-    [string[]] $Roles = @()
-    # Full role definition IDs, in the order written, set by the validation pass.
-    [string[]] $RoleDefinitionIds = @()
+    # Value is the literal 'DeployIfNotExists', or the -Effect parameter or expression. Roles are
+    # in BylawIfNotExists.
     [BylawDeployment] $Deployment
 
     BylawDeployIfNotExists() {}
