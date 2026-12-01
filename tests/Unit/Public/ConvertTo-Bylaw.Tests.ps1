@@ -443,6 +443,27 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeNullOrEmpty
         }
 
+        It 'converts a policy without a mode as Indexed, with a warning (BYL6012)' {
+            $result = (Format-TestDefinition -Name 'no-mode' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }').Replace('"mode": "Indexed", ', '') | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -Match "\n\s+Mode\s+= 'Indexed'\n"
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6012').Message | Should -BeLike '*no mode*Indexed*New-AzPolicyDefinition*All*'
+        }
+
+        It 'doesn''t warn about the mode of a policy that has one, or of an initiative' {
+            @($Results['strict-not-be'].Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6012'
+            $initiative = '{ "name": "no-mode-set", "properties": { "displayName": "I", "policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cccc23c7-8427-4f53-ad12-b6a63eb452b3" } ] } }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $initiative.Status | Should -Be 'Converted' -Because (($initiative.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            @($initiative.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6012'
+            $initiative.Script | Should -Not -Match '\n\s+Mode\s+='
+        }
+
+        It 'converts a built-in definition, ignoring the versions Azure sets' {
+            $result = (Format-TestDefinition -Name 'built-in' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }').Replace('"policyType": "Custom"', '"policyType": "BuiltIn", "versions": [ "2.0.0", "1.0.0" ]') | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -Not -BeLike '*versions*'
+        }
+
         It 'reports JSON it can''t read as BYL6001' {
             $Results['not-json'].Status | Should -Be 'Failed'
             $Results['not-json'].Diagnostics.Code | Should -Contain 'BYL6001'

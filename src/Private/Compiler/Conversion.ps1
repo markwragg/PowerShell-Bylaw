@@ -85,6 +85,9 @@ function ConvertTo-BylawConversion {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6002', "$($converted.Problem)", $location))
         return $result
     }
+    if ($converted.ModeMissing) {
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6012', "The definition has no mode, so it is converted as Mode = 'Indexed': Azure treats a policy without a mode as Indexed. If it was deployed with New-AzPolicyDefinition, which uses All when the mode is missing, set Mode = 'All' to match.", $location))
+    }
     if ($converted.ReferenceIds.Count -gt 0) {
         # Members without a policyDefinitionReferenceId, named by the decompiler: the proof
         # compares a copy of the input with those names filled in, leaving the input as it is.

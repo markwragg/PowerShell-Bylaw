@@ -93,5 +93,13 @@
             Fix         = 'Convert only one copy: remove the others from the input, or give -Path the folders to convert. If the definitions are different, give them different names.'
             Adr         = '0039'
         }
+        @{
+            Code        = 'BYL6012'
+            Severity    = 'Warning'
+            Title       = 'Policy with no mode converted as Indexed'
+            Explanation = 'The policy definition has no mode. Azure documents that a null mode is the same as Indexed, so the converted file sets Mode = ''Indexed'', and the compiled definition is equivalent to the input. Bylaw writes Indexed because its own default, when Mode is left out, is All. Azure PowerShell''s New-AzPolicyDefinition is the exception: it sets the mode to All when the definition has none, so a definition deployed that way is All in Azure. Many built-in policies, such as the Microsoft Managed Control policies, have no mode.'
+            Fix         = 'Nothing, if the definition was deployed with the Azure CLI, an ARM or Bicep template, EPAC or the REST API. If it was deployed with New-AzPolicyDefinition, check its mode in Azure, and set Mode = ''All'' if that is what it has.'
+            Adr         = '0039'
+        }
     )
 }

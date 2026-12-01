@@ -53,7 +53,7 @@ function ConvertTo-BylawPolicySource {
     if ($properties -isnot [System.Collections.IDictionary]) {
         $properties = $Definition
     }
-    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; Templates = [ordered]@{}; ReferenceIds = [ordered]@{} }
+    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; ModeMissing = $false; Templates = [ordered]@{}; ReferenceIds = [ordered]@{} }
     $fail = { param($Message) $result.Problem = $Message; $result }
 
     $isInitiative = $null -ne (Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions')
@@ -103,6 +103,7 @@ function ConvertTo-BylawPolicySource {
     if ($mode -and $mode -notin 'All', 'Indexed') {
         return & $fail "Its mode, $mode, is a resource provider mode, which language version 1.0 doesn't support."
     }
+    $result.ModeMissing = -not $isInitiative -and -not $mode
     # Parameters, with the DSL name each JSON name is written as.
     $parameterData = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
     $parameters = [System.Collections.Generic.List[object]]::new()
@@ -1172,6 +1173,11 @@ function Get-BylawPropertiesSource {
     $mode = Get-BylawDictionaryValue -Dictionary $Properties -Key 'mode'
     if ($mode) {
         $entries['Mode'] = if ($mode -eq 'Indexed') { 'Indexed' } else { 'All' }
+    }
+    elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $Properties -Key 'policyRule')) {
+        # A policy without a mode: Azure documents a null mode as the same as Indexed, and Bylaw's
+        # default is All, so it is written (BYL6012).
+        $entries['Mode'] = 'Indexed'
     }
     if ($other.Count -gt 0) {
         $entries['Metadata'] = $other

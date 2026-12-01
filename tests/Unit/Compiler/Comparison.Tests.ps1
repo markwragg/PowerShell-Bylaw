@@ -204,6 +204,19 @@ Describe 'Compare-BylawDefinition' {
             $result.Differences.Path | Should -Contain $Path
         }
 
+        It 'ignores versions, which Azure sets on built-in and deployed definitions' {
+            $other = $Base.Replace('"displayName": "P"', '"displayName": "P", "policyType": "BuiltIn", "versions": [ "1.0.0", "1.1.0" ]')
+            (Compare-TestDefinition -Left $Base -Right $other).Result | Should -Be 'Equivalent'
+        }
+
+        It 'treats a policy without a mode as Indexed, as Azure does' {
+            $none = $Base.Replace('"mode": "Indexed", ', '')
+            (Compare-TestDefinition -Left $none -Right $Base).Result | Should -Be 'Equivalent'
+            $all = Compare-TestDefinition -Left $none -Right $Base.Replace('"mode": "Indexed"', '"mode": "All"')
+            $all.Result | Should -Be 'Different'
+            $all.Differences.Path | Should -Contain 'properties.mode'
+        }
+
         It 'compares role definition IDs by GUID' {
             $left = '{ "properties": { "policyRule": { "if": { "field": "type", "equals": "x" }, "then": { "effect": "modify", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4A9AE827-6DC8-4573-8AC7-8239D42AA03F" ], "operations": [] } } } } }'
             $right = $left.Replace('/providers/Microsoft.Authorization/roleDefinitions/4A9AE827-6DC8-4573-8AC7-8239D42AA03F', '/providers/microsoft.authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f')
