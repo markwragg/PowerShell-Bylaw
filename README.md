@@ -356,6 +356,8 @@ The guide is on the [documentation site](https://bylaw.cloud/latest/), with the 
 ./build/build.ps1 -Task Test -ExcludeTag Alz      # everything but the ALZ test, about 3 minutes quicker; -Tag Alz runs only it
 ./build/build.ps1 -Task Docs                      # generate the wiki pages into out/wiki
 ./build/build.ps1 -Task Site                      # build the documentation site into out/site-src/site, after pip install -r build/requirements-site.txt
+./build/build.ps1 -Task Gallery                   # build the conversion gallery into out/gallery; -GallerySource alz for the quick part
+./build/gallery/Sync-GallerySources.ps1          # pin the gallery's sources at their latest commits, if they've moved (weekly in CI, as a pull request)
 ./build/alz/Get-AlzCoverage.ps1                   # convert the pinned ALZ copy, writing out/alz-coverage.md
 ./build/alz/Get-AlzCoverage.ps1 -UpdateBaseline   # record results in tests/Alz/baseline.json and tests/Alz/converted
 ./build/alz/Update-AlzSnapshot.ps1 -Commit <sha>  # pin another ALZ commit, then update the baseline
