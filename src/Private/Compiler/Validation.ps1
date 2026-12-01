@@ -724,6 +724,10 @@ function Get-BylawAssertion {
         $index++
         if ($node -is [BylawEach] -or $node -is [BylawConditionGroup]) {
             $queue.InsertRange($index, $node.Children)
+            # The statements in an Each -Where (ADR-0049).
+            if ($node -is [BylawEach] -and $null -ne $node.Where) {
+                $queue.InsertRange($index, $node.Where.Children)
+            }
         }
         elseif ($node -is [BylawAssertion]) {
             $node

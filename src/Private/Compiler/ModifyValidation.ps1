@@ -178,6 +178,9 @@ function Get-BylawRequirementFieldName {
             if ($node -is [BylawEach] -and $node.Field.Resolved) {
                 $null = $names.Add($node.Field.Resolved)
             }
+            if ($node -is [BylawEach] -and $null -ne $node.Where) {
+                $queue.AddRange($node.Where.Children)
+            }
         }
         elseif ($node -is [BylawAssertion] -and $node.Subject -is [BylawCount]) {
             # Count path[*] checks the array, and its -Where the element fields (ADR-0032).

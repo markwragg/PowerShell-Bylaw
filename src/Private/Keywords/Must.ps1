@@ -189,7 +189,7 @@ function New-BylawAssertion {
         '-IfPresent and -Strict are not valid in When, which is not inverted (ADR-0004).'
     }
     elseif (($ifPresent -or $strict) -and $context -eq 'Where') {
-        '-IfPresent and -Strict are not valid in Count -Where, which selects what to count and is emitted as written (ADR-0032).'
+        '-IfPresent and -Strict are not valid in -Where, which selects elements and is emitted as written (ADR-0032, ADR-0049).'
     }
     elseif ($ifPresent -and $context -eq 'Each') {
         '-IfPresent is not needed inside Each: element fields are already lenient. Use -Strict to make a missing element field a violation.'

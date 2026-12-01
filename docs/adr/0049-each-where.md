@@ -88,10 +88,13 @@ With several statements in `-Where`, each is a conjunct of the `allOf`, which is
 
 Where the decompiler writes an `Each` for a violation `count(a[*] where W) greater 0` today (ADR-0039, ADR-0045), and `W` is an `allOf`, it splits the conjuncts:
 
-* **Selection:** conjuncts that are a field or value condition with a positive operator (`equals`, `in`, `like`, `match`, `matchInsensitively`, `contains`, `containsKey`, or `exists: true`), written into `-Where` as they are.
+* **Selection:** conjuncts that are a field or value condition with a positive operator (`equals`, `in`, `like`, `match`, `matchInsensitively`, `contains` or `containsKey`), written into `-Where` as they are.
 * **Requirement:** the other conjuncts, inverted into the block, as the whole `where` is today.
+* `exists` stays in the requirement, since in a flattened `where` it is usually part of a missing-field guard, and so does a condition on a field the requirement also tests, so that a field's conditions stay together. Without this, a guarded requirement would be split into `-Where { Field x | Must -Exist } { Field x | Must -Be … -Strict }`, which is equivalent but harder to read. (Amended 2026-12-01, during implementation: the first draft listed `exists: true` as a selection.)
 
-It writes `-Where` only when both parts are non-empty. When every conjunct is a selection, it writes `Count a[*] -Where { ... } | Must -Be 0`, which reads as written. Every conversion is still proven equivalent (ADR-0041), so the split can only change how the file reads, not what it means: a split that doesn't compile back to the same rule fails the proof, and the decompiler falls back to today's form.
+It writes `-Where` only when both parts are non-empty, and both can be written without `Condition`; otherwise it writes the `Each` as before. When every conjunct is a selection, it writes `Count a[*] -Where { ... } | Must -Be 0`, which reads as written. Every conversion is still proven equivalent (ADR-0041), so the split can only change how the file reads, not what it means.
+
+A count compared with "at most 0" or "less than 1" is written `| Must -Be 0`, since a count is never negative (ADR-0041 step 5). This applies to every converted count, not only those from this split: 15 counts in the Azure Landing Zones Library read `| Must -Be 0` instead of `| Must -BeLessOrEqual 0` or `| Must -BeLessThan 1`.
 
 ### Diagnostics
 
@@ -104,7 +107,7 @@ It writes `-Where` only when both parts are non-empty. When every conjunct is a 
 * Good, because `-Where` means the same in `Each` and `Count`, and `When` and `Require` already teach the as-written and inverted split.
 * Good, because the output and the proof are unchanged, so there is no new risk in what Azure evaluates.
 * Bad, because there are three ways to say "no element matches": `Each` with negated statements, `Each -Where` with a requirement, and `Count -Where | Must -Be 0`. The Array properties guide shows which to use.
-* Bad, because the selection and the requirement differ on missing fields: a missing field in `-Where` doesn't match, and a missing field in the block is compliant. Both lead to compliant, but the guide must say why.
+* Bad, because the selection and the requirement differ on missing fields: a missing field in `-Where` is tested as Azure tests it, so it doesn't match a positive selection, and a missing field in the block is compliant unless `-Strict`. Both usually lead to compliant, but the guide must say why.
 
 ### Confirmation
 

@@ -17,7 +17,7 @@ The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tes
 | [storage-require-baseline](storage/storage-require-baseline.bylaw.ps1) | A PowerShell loop that generates one `Require` block per setting: see [PowerShell in a policy file](#powershell-in-a-policy-file) for more |
 | [key-vault-require-recovery](key-vault/key-vault-require-recovery.bylaw.ps1) | A comparison with a parameter value, `-IfPresent`, and a literal effect (Bylaw generates the effect parameter) |
 | [key-vault-deny-purge-permission](key-vault/key-vault-deny-purge-permission.bylaw.ps1) | Nested `Each`, and `Element` for arrays of plain values |
-| [network-deny-inbound-from-internet](network/network-deny-inbound-from-internet.bylaw.ps1) | `AnyOf` and `AllOf` inside `Each`: a rule is acceptable if any alternative holds |
+| [network-deny-inbound-from-internet](network/network-deny-inbound-from-internet.bylaw.ps1) | `Each -Where`: a requirement on the inbound rules that allow traffic, not on every rule |
 | [compute-linux-vm-standards](compute/compute-linux-vm-standards.bylaw.ps1) | `When` to narrow the resources, `-BeIn` with a parameter, `-BeLike` |
 | [general-allowed-locations](general/general-allowed-locations.bylaw.ps1) | `Resource *` for every resource type, with `location` |
 | [general-require-tag](general/general-require-tag.bylaw.ps1) | `Resource *` with `-ContainKey` and a parameter value |

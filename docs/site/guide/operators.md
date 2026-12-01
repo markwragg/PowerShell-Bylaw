@@ -42,7 +42,7 @@ If a resource doesn't set a property that a `Require` checks, Bylaw treats it as
 | `When` | not treated specially; operators are emitted as written | |
 | The array of an `Each` | compliant: a missing or empty array has no elements to break the condition | add `Field path \| Must -Exist` to require it, or `Count path[*] \| Must -BeGreaterThan 0` |
 | An existence condition (`AuditIfNotExists`, `DeployIfNotExists`) | a related resource without the field doesn't count | `Must -IfPresent`, as in `Require` |
-| `Count -Where` | not treated specially; emitted as written, like `When` | |
+| `-Where` (of `Each` or `Count`) | not treated specially; emitted as written, like `When` | |
 
 Some operators already give the right answer on a missing field, and others don't. `notEquals` finds a missing value, so `Must -Be 'Disabled'` needs nothing extra. `equals` doesn't, so for `Must -Not -Be 'X'` Bylaw adds an `exists` check:
 

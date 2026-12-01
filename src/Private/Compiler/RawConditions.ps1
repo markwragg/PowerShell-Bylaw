@@ -25,6 +25,9 @@ function Get-BylawRawStatement {
         $index++
         if ($node -is [BylawEach] -or $node -is [BylawConditionGroup]) {
             $queue.InsertRange($index, $node.Children)
+            if ($node -is [BylawEach] -and $null -ne $node.Where) {
+                $queue.InsertRange($index, $node.Where.Children)
+            }
         }
         elseif ($node -is [BylawAssertion] -and $node.Subject -is [BylawCount]) {
             $queue.InsertRange($index, $node.Subject.Children)

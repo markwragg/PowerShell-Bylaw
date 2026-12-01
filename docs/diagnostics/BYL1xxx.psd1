@@ -104,7 +104,7 @@ Field allowBlobPublicAccess | Must -Be $false
             Code        = 'BYL1010'
             Severity    = 'Error'
             Title       = '-IfPresent or -Strict where it doesn''t apply'
-            Explanation = '-IfPresent makes a missing field compliant, and -Strict makes a missing field on an array element a violation. They only mean something where Bylaw adds missing-field checks: -IfPresent in Require, and -Strict inside Each. They can''t be used together, and When and Count -Where are emitted as written, so neither applies there.'
+            Explanation = '-IfPresent makes a missing field compliant, and -Strict makes a missing field on an array element a violation. They only mean something where Bylaw adds missing-field checks: -IfPresent in Require, and -Strict inside Each. They can''t be used together, and When and -Where (of Each or Count) are emitted as written, so neither applies there.'
             Fix         = 'Remove the switch, or move the statement to where it applies. In When, write the missing-field case out with -Exist if you need it.'
             Adr         = '0004'
         }
@@ -126,8 +126,8 @@ Field allowBlobPublicAccess | Must -Be $false
             Code        = 'BYL1013'
             Severity    = 'Error'
             Title       = 'Empty block'
-            Explanation = 'A block that should hold statements is missing or has none: When, Require, Each, AnyOf or AllOf without a Must, Modify or Append without an operation, or Count -Where without a condition. An empty block would emit an empty condition, which Azure rejects or which matches everything.'
-            Fix         = 'Add the statements the block needs, or remove it. For Count, leave out -Where to count every element.'
+            Explanation = 'A block that should hold statements is missing or has none: When, Require, Each, AnyOf or AllOf without a Must, Modify or Append without an operation, or a -Where (of Each or Count) without a condition. An empty block would emit an empty condition, which Azure rejects or which matches everything.'
+            Fix         = 'Add the statements the block needs, or remove it. Leave out an empty -Where: Count then counts every element, and Each applies to every element.'
         }
         @{
             Code        = 'BYL1014'
