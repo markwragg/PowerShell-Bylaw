@@ -18,34 +18,31 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | `Effect` | `Audit`, `Deny` or `Disabled`, or `(Param Effect)`. The other effects have their own keywords, in place of `Effect`. |
 | `Param Name` | A parameter's value, for example `Must -BeIn (Param AllowedLocations)`. `Param Name -Length` is the number of members of an `Array` parameter (or characters of a `String`), `[length(parameters('name'))]`. Write `Param Name` or `(Param Name)`, not `Param(Name)`: at the start of a block, PowerShell reads `param(` as a parameter declaration. |
 
-<details>
-<summary>More keywords: tags, counts, other effects, initiatives and raw conditions</summary>
+??? note "More keywords: tags, counts, other effects, initiatives and raw conditions"
 
-| Keyword | Purpose |
-|---|---|
-| `AllOf { }` | Inside `AnyOf`, one alternative made of several statements that must all hold. |
-| `Tag name` | A tag field, `tags['name']`. `Tag (Param TagName)` takes the name from a parameter. |
-| `ResourceGroupTag name` | The resource group's value for a tag, for example `Tag CostCenter \| Must -Be (ResourceGroupTag CostCenter)`. |
-| `Count path[*]`, `Count -Value list` | The number of array elements, or list members, that match `-Where`, piped to `Must`. See [Counts](counts.md#counts). |
-| `Current [name]` | Inside `Count -Where`: the element or member being counted. |
-| `Condition @{ }` | A raw policy condition, for what Bylaw's keywords can't express. In `Require` and `Each` it needs `-Violation` or `-Compliant`. See [Raw conditions](raw-conditions.md#raw-conditions). |
-| `Modify -Role ... { }` | The `modify` effect: what to change on a non-compliant resource. See [Modify](effects.md#modify). |
-| `... \| AddOrReplace v` | Inside `Modify`: sets the piped field or tag to `v`. |
-| `... \| Add v` | Inside `Modify`: sets the piped field or tag to `v` only if it has no value. Inside `Append`: adds `v` to the request. |
-| `... \| Remove` | Inside `Modify`: removes the piped tag. Only tags can be removed. |
-| `Append { }` | The `append` effect: values to add to a create or update request. See [Append, DenyAction and Manual](effects.md#append-denyaction-and-manual). |
-| `DenyAction Delete` | The `denyAction` effect: blocks deleting matching resources. |
-| `Manual` | The `manual` effect: owners attest compliance. |
-| `AuditIfNotExists ... { }` | The `auditIfNotExists` effect: audits a resource with no related resource in the compliant state. See [Related resources](effects.md#related-resources-auditifnotexists-and-deployifnotexists). |
-| `DeployIfNotExists ... -Role ... { }` | The `deployIfNotExists` effect: the same, and deploys a template to fix it. |
-| `Deployment` | Inside `DeployIfNotExists`: the template to deploy, and the values passed to it. |
-| `KeyVaultSecret` | A Key Vault secret passed to a template parameter in `Deployment -Parameters`, read when the template is deployed. |
-| `Initiative 'name' { }` | An initiative (policy set definition), alongside `Policy`. It takes `Properties`, `Parameter`, `PolicyDefinition` and `DefinitionGroup`. See [Initiatives](initiatives.md#initiatives). |
-| `PolicyDefinition 'name'`, `PolicyDefinition -Id ...` | Inside `Initiative`: a policy it includes, from this build by name, or any definition by ID. |
-| `DefinitionGroup 'name'` | Inside `Initiative`: a policy definition group, such as a regulatory compliance control. |
-| `Arm '[...]'` | A raw ARM template expression, for anything else. |
-
-</details>
+    | Keyword | Purpose |
+    |---|---|
+    | `AllOf { }` | Inside `AnyOf`, one alternative made of several statements that must all hold. |
+    | `Tag name` | A tag field, `tags['name']`. `Tag (Param TagName)` takes the name from a parameter. |
+    | `ResourceGroupTag name` | The resource group's value for a tag, for example `Tag CostCenter \| Must -Be (ResourceGroupTag CostCenter)`. |
+    | `Count path[*]`, `Count -Value list` | The number of array elements, or list members, that match `-Where`, piped to `Must`. See [Counts](counts.md#counts). |
+    | `Current [name]` | Inside `Count -Where`: the element or member being counted. |
+    | `Condition @{ }` | A raw policy condition, for what Bylaw's keywords can't express. In `Require` and `Each` it needs `-Violation` or `-Compliant`. See [Raw conditions](raw-conditions.md#raw-conditions). |
+    | `Modify -Role ... { }` | The `modify` effect: what to change on a non-compliant resource. See [Modify](effects.md#modify). |
+    | `... \| AddOrReplace v` | Inside `Modify`: sets the piped field or tag to `v`. |
+    | `... \| Add v` | Inside `Modify`: sets the piped field or tag to `v` only if it has no value. Inside `Append`: adds `v` to the request. |
+    | `... \| Remove` | Inside `Modify`: removes the piped tag. Only tags can be removed. |
+    | `Append { }` | The `append` effect: values to add to a create or update request. See [Append, DenyAction and Manual](effects.md#append-denyaction-and-manual). |
+    | `DenyAction Delete` | The `denyAction` effect: blocks deleting matching resources. |
+    | `Manual` | The `manual` effect: owners attest compliance. |
+    | `AuditIfNotExists ... { }` | The `auditIfNotExists` effect: audits a resource with no related resource in the compliant state. See [Related resources](effects.md#related-resources-auditifnotexists-and-deployifnotexists). |
+    | `DeployIfNotExists ... -Role ... { }` | The `deployIfNotExists` effect: the same, and deploys a template to fix it. |
+    | `Deployment` | Inside `DeployIfNotExists`: the template to deploy, and the values passed to it. |
+    | `KeyVaultSecret` | A Key Vault secret passed to a template parameter in `Deployment -Parameters`, read when the template is deployed. |
+    | `Initiative 'name' { }` | An initiative (policy set definition), alongside `Policy`. It takes `Properties`, `Parameter`, `PolicyDefinition` and `DefinitionGroup`. See [Initiatives](initiatives.md#initiatives). |
+    | `PolicyDefinition 'name'`, `PolicyDefinition -Id ...` | Inside `Initiative`: a policy it includes, from this build by name, or any definition by ID. |
+    | `DefinitionGroup 'name'` | Inside `Initiative`: a policy definition group, such as a regulatory compliance control. |
+    | `Arm '[...]'` | A raw ARM template expression, for anything else. |
 
 `Each` over objects uses the element's fields. Over plain values, it uses `Element`:
 
