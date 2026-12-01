@@ -255,14 +255,25 @@ Describe 'Compare-BylawDefinition' {
             (Compare-TestDefinition -Left $left -Right $left.Replace('"displayName": "I",', '"displayName": "I", "parameters": { },')).Result | Should -Be 'Equivalent'
         }
 
-        It 'treats an empty <Case> as none, as the portal shows nothing for either' -ForEach @(
-            @{ Case = 'description'; Empty = '"displayName": "I", "description": "",'; None = '"displayName": "I",' }
-            @{ Case = 'parameter display name'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "" } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String" } },' }
-            @{ Case = 'parameter description'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "X", "description": "" } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "X" } } },' }
-            @{ Case = 'parameter metadata'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String" } },' }
+        It 'treats <Case> as none, as the portal shows nothing for it' -ForEach @(
+            @{ Case = 'an empty description'; Empty = '"displayName": "I", "description": "",'; None = '"displayName": "I",' }
+            @{ Case = 'an empty parameter display name'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "" } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String" } },' }
+            @{ Case = 'an empty parameter description'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "X", "description": "" } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "X" } } },' }
+            @{ Case = 'empty parameter metadata'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String" } },' }
+            # null, as some Community Policy definitions have (#104).
+            @{ Case = 'a null description'; Empty = '"displayName": "I", "description": null,'; None = '"displayName": "I",' }
+            @{ Case = 'a null parameter display name'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": null } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String" } },' }
+            @{ Case = 'a null parameter description'; Empty = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "X", "description": null } } },'; None = '"displayName": "I", "parameters": { "x": { "type": "String", "metadata": { "displayName": "X" } } },' }
         ) {
             $members = '"policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ]'
             (Compare-TestDefinition -Left "{ ""properties"": { $Empty $members } }" -Right "{ ""properties"": { $None $members } }").Result | Should -Be 'Equivalent'
+        }
+
+        It 'still tells a parameter description from none' {
+            $members = '"policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ]'
+            $set = "{ ""properties"": { ""displayName"": ""I"", ""parameters"": { ""x"": { ""type"": ""String"", ""metadata"": { ""displayName"": ""X"", ""description"": ""Says something."" } } }, $members } }"
+            $none = "{ ""properties"": { ""displayName"": ""I"", ""parameters"": { ""x"": { ""type"": ""String"", ""metadata"": { ""displayName"": ""X"" } } }, $members } }"
+            (Compare-TestDefinition -Left $set -Right $none).Result | Should -Be 'Different'
         }
 
         It 'treats a parameter''s empty allowedValues as none, as it restricts nothing' {
