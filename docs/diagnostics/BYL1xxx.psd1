@@ -476,8 +476,8 @@ Count securityRules[*] | Must -BeLessOrEqual 10
             Code        = 'BYL1053'
             Severity    = 'Error'
             Title       = 'Invalid definition version'
-            Explanation = 'PolicyDefinition -Version is the definitionVersion Azure uses to pick a version of the member: a major version, then a minor version or *, then a patch or *, optionally with -preview.'
-            Fix         = 'Use a version such as ''1.*.*'' or ''2.1.*''.'
+            Explanation = 'PolicyDefinition -Version is the definitionVersion Azure uses to pick a version of the member: a major version above 0, then a minor version or *, then optionally .*, and optionally -preview, each number without leading zeros. The patch is always * or left out: Azure always takes the newest patch, and rejects a fixed one, such as 1.0.3, on an initiative member as on an assignment.'
+            Fix         = 'Use a version such as ''1.*.*'' or ''2.1.*''. For a fixed patch, replace it with *: ''1.0.3'' becomes ''1.0.*''.'
             Adr         = '0033'
         }
         @{
