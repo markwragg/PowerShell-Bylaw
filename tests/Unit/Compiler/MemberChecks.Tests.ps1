@@ -166,7 +166,7 @@ Describe 'Initiative member checks (ADR-0034)' {
     It 'checks -Version <Version> against version 1.2.0 as <Expected>' -ForEach @(
         @{ Version = '1.*.*'; Expected = 'a match' }
         @{ Version = '1.2.*'; Expected = 'a match' }
-        @{ Version = '1.2.0'; Expected = 'a match' }
+        @{ Version = '1.2'; Expected = 'a match' }
         @{ Version = '1.3.*'; Expected = 'BYL3126' }
         @{ Version = '2.*.*'; Expected = 'BYL3126' }
     ) {
@@ -187,7 +187,10 @@ Describe 'Initiative member checks (ADR-0034)' {
 
     It 'checks -Version <Version> against PolicyVersion 2.0.0, not Version, as <Expected>' -ForEach @(
         @{ Version = '2.*.*'; Expected = 'a match' }
+        @{ Version = '2.0'; Expected = 'a match' }
+        @{ Version = '2.*'; Expected = 'a match' }
         @{ Version = '1.2.*'; Expected = 'BYL3126' }
+        @{ Version = '2.1'; Expected = 'BYL3126' }
     ) {
         $result = Invoke-MemberBuild -Policy (Get-PolicyText -PolicyVersion '2.0.0') -Format PlainJson -Body "PolicyDefinition 'storage-tier' -Version '$Version' -Parameters @{ tier = 'Hot' }"
         ($result.Warnings -join "`n") | Should -Not -BeLike '*BYL3129*'

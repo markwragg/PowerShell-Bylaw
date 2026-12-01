@@ -61,14 +61,6 @@ function Invoke-BylawInitiativeValidation {
             }
         }
 
-        # Azure always takes a member's patch versions: Learn says "All patch changes must be
-        # autoingested", and an assignment whose definitionVersion fixes the patch fails (#120).
-        # Learn doesn't say what a member does with one, so it's a warning.
-        if ($member.Version -match '^(?<prefix>\d+\.(\d+|\*)\.)\d+(?<suffix>(-preview)?)$') {
-            $suggested = "$($Matches['prefix'])*$($Matches['suffix'])"
-            & $add 'BYL3116' "PolicyDefinition '$($member.ReferenceId)' pins version $($member.Version), which fixes the patch. Azure always takes the newest patch, and rejects an assignment whose definitionVersion fixes one. Use -Version '$suggested'." $member.Location ([BylawSeverity]::Warning)
-        }
-
         foreach ($entry in $member.Parameters.GetEnumerator()) {
             foreach ($reference in Get-BylawValueParameterReference -Value $entry.Value) {
                 if ($null -eq $Initiative.FindParameter($reference.Name)) {

@@ -202,18 +202,19 @@ $(Format-Initiative -Body "PolicyDefinition 'p'")
         }
 
         It 'accepts -Version <Version>' -ForEach @(
+            # The forms Azure accepted in a sandbox run (#120).
             @{ Version = '1.*.*' }, @{ Version = '2.1.*' }, @{ Version = '6.*.*-preview' }, @{ Version = '6.2.*-preview' }
+            @{ Version = '2.*' }, @{ Version = '2.0' }, @{ Version = '10.20.*' }
         ) {
             (Invoke-InitiativeScript -Script (Format-Initiative -Body "PolicyDefinition 'p' -Version '$Version'")).Diagnostics | Should -BeNullOrEmpty
         }
 
-        It 'warns (BYL3116) for -Version <Version>, which fixes the patch, and suggests <Suggested>' -ForEach @(
+        It 'reports BYL1053 for -Version <Version>, which fixes the patch, and suggests <Suggested>' -ForEach @(
             @{ Version = '1.0.3'; Suggested = '1.0.*' }, @{ Version = '1.*.2'; Suggested = '1.*.*' }, @{ Version = '6.2.1-preview'; Suggested = '6.2.*-preview' }
         ) {
             $result = Invoke-InitiativeScript -Script (Format-Initiative -Body "PolicyDefinition 'p' -Version '$Version'")
-            $result.Errors | Should -BeNullOrEmpty
-            $result.Codes | Should -Be @('BYL3116')
-            Get-Message $result 'BYL3116' | Should -BeExactly "PolicyDefinition 'p' pins version $Version, which fixes the patch. Azure always takes the newest patch, and rejects an assignment whose definitionVersion fixes one. Use -Version '$Suggested'."
+            $result.Codes | Should -Be @('BYL1053')
+            Get-Message $result 'BYL1053' | Should -BeExactly "-Version '$Version' fixes the patch, which Azure rejects: it always takes the newest patch. Use -Version '$Suggested'."
         }
 
         It 'reports <Code> for <Case>' -ForEach @(
@@ -223,7 +224,10 @@ $(Format-Initiative -Body "PolicyDefinition 'p'")
             @{ Code = 'BYL1056'; Case = 'an empty -ReferenceId'; Body = "PolicyDefinition 'p' -ReferenceId ''" }
             @{ Code = 'BYL1053'; Case = 'a -Version of 1'; Body = "PolicyDefinition 'p' -Version '1'" }
             @{ Code = 'BYL1053'; Case = 'a -Version with * for the major version'; Body = "PolicyDefinition 'p' -Version '*.*.*'" }
-            @{ Code = 'BYL1053'; Case = 'a -Version with a patch after *'; Body = "PolicyDefinition 'p' -Version '1.*'" }
+            @{ Code = 'BYL1053'; Case = 'a -Version with a fixed patch after *'; Body = "PolicyDefinition 'p' -Version '1.*.0'" }
+            @{ Code = 'BYL1053'; Case = 'a -Version with major version 0, which Azure rejects'; Body = "PolicyDefinition 'p' -Version '0.*.*'" }
+            @{ Code = 'BYL1053'; Case = 'a -Version with a leading zero, which Azure rejects'; Body = "PolicyDefinition 'p' -Version '02.*.*'" }
+            @{ Code = 'BYL1053'; Case = 'a -Version with a leading zero in the minor version'; Body = "PolicyDefinition 'p' -Version '2.00.*'" }
             @{ Code = 'BYL1057'; Case = 'an empty -Group'; Body = "PolicyDefinition 'p' -Group ''" }
             @{ Code = 'BYL1002'; Case = 'Count in an initiative'; Body = "PolicyDefinition 'p' -Parameters @{ a = (Count -Value @(1)) }" }
             @{ Code = 'BYL1020'; Case = 'a Param in a hashtable value'; Body = "Parameter P -Default x; PolicyDefinition 'p' -Parameters @{ a = @{ b = (Param P) } }" }

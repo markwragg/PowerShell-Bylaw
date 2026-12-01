@@ -1,7 +1,9 @@
 # PolicyDefinition and DefinitionGroup, inside Initiative (ADR-0033).
 
-# definitionVersion: a major version, then a minor version or *, then a patch or *, optionally -preview.
-$script:BylawDefinitionVersionPattern = '^\d+\.(\d+|\*)\.(\d+|\*)(-preview)?$'
+# definitionVersion, as Azure accepts it (measured 2026-12-01, #120): {major}.{minor|*}[.*][-preview],
+# each number without leading zeros, and the major version above 0. The patch is always * or left
+# out: Azure always takes the newest patch, and rejects 1.0.3 on an initiative member or assignment.
+$script:BylawDefinitionVersionPattern = '^[1-9]\d*\.(0|[1-9]\d*|\*)(\.\*)?(-preview)?$'
 
 function PolicyDefinition {
     <#
@@ -39,8 +41,8 @@ function PolicyDefinition {
         # Values for the member's parameters: a literal, Param, Arm or ResourceGroupTag.
         [System.Collections.IDictionary] $Parameters,
 
-        # The definition version to use, e.g. '1.*.*', or '1.2.*' to pin the minor version. Leave the
-        # patch as *: Azure always takes the newest patch (BYL3116).
+        # The definition version to use, e.g. '1.*.*', or '1.2.*' to pin the minor version. The patch
+        # is always *: Azure always takes the newest patch, and rejects a fixed one (BYL1053).
         [string] $Version,
 
         # The definition groups the member belongs to.
@@ -96,9 +98,14 @@ function PolicyDefinition {
 
     if ($PSBoundParameters.ContainsKey('Version')) {
         if ($Version -notmatch $script:BylawDefinitionVersionPattern) {
-            Add-BylawDiagnostic -Severity Error -Code 'BYL1053' -Location $location -Message (
-                "-Version '$Version' is not a definition version. Use a major version, then a minor version or *, then a patch or *, e.g. '1.*.*' or '2.1.*'."
-            )
+            # A fixed patch, such as 1.0.3, is the likely mistake, so it gets its own advice.
+            $message = if ($Version -match '^(?<prefix>\d+\.(\d+|\*)\.)\d+(?<suffix>(-preview)?)$') {
+                "-Version '$Version' fixes the patch, which Azure rejects: it always takes the newest patch. Use -Version '$($Matches['prefix'])*$($Matches['suffix'])'."
+            }
+            else {
+                "-Version '$Version' is not a definition version. Use a major version above 0, then a minor version or *, then optionally .*, e.g. '1.*.*' or '2.1.*', without leading zeros."
+            }
+            Add-BylawDiagnostic -Severity Error -Code 'BYL1053' -Location $location -Message $message
             $valid = $false
         }
         $member.Version = $Version
