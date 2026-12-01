@@ -143,7 +143,7 @@ Build-Bylaw: Build failed with 1 error, shown above.
 
 ### Enterprise Policy as Code (EPAC)
 
-For an [EPAC](https://github.com/Azure/enterprise-azure-policy-as-code) project, set the format once in a `bylaw.json` file at the root of your policies (see [bylaw.json](https://wragg.io/PowerShell-Bylaw/latest/guide/building/#bylawjson)), or add `-Format Epac` to a build:
+For an [EPAC](https://github.com/Azure/enterprise-azure-policy-as-code) project, set the format once in a `bylaw.json` file at the root of your policies (see [bylaw.json](https://bylaw.cloud/latest/guide/building/#bylawjson)), or add `-Format Epac` to a build:
 
 ```json
 {
@@ -208,10 +208,10 @@ EPAC files have a `$schema`, and Bylaw generates what EPAC's schema requires. A 
 ## Next steps
 
 - **See a bigger example:** [Before and after](#before-and-after) shows a policy with several requirements, and what Bylaw turns it into.
-- **Write your own:** [Writing policies](https://wragg.io/PowerShell-Bylaw/latest/guide/writing-policies/) lists the keywords, and [Operators](https://wragg.io/PowerShell-Bylaw/latest/guide/operators/#operators) what `Must` can check.
-- **Bring your existing policies:** [Converting existing policies](https://wragg.io/PowerShell-Bylaw/latest/guide/converting/).
+- **Write your own:** [Writing policies](https://bylaw.cloud/latest/guide/writing-policies/) lists the keywords, and [Operators](https://bylaw.cloud/latest/guide/operators/#operators) what `Must` can check.
+- **Bring your existing policies:** [Converting existing policies](https://bylaw.cloud/latest/guide/converting/).
 - **Browse more:** [examples/](examples/README.md) has policies for every effect, counts and initiatives, each with the JSON it compiles to.
-- **Look something up:** the [documentation site](https://wragg.io/PowerShell-Bylaw/latest/) has the [guide](#guide), help for every command and keyword, and a page for every diagnostic code, for each version of Bylaw.
+- **Look something up:** the [documentation site](https://bylaw.cloud/latest/) has the [guide](#guide), help for every command and keyword, and a page for every diagnostic code, for each version of Bylaw.
 
 ## Before and after
 
@@ -329,21 +329,21 @@ What the compiler did:
 - Short field names became full aliases. `kind` and `type` are standard fields, so they stay as written.
 - `When` narrows the resources the policy applies to. It is not inverted.
 
-[examples/](examples/README.md) has twenty-eight more policies and three initiatives, each with the JSON it compiles to: tag inheritance with `Modify`, every other effect, counts, initiatives built from those policies, and files that use PowerShell to generate requirements and whole policies (see [PowerShell in policy files](https://wragg.io/PowerShell-Bylaw/latest/guide/writing-policies/#powershell-in-policy-files)).
+[examples/](examples/README.md) has twenty-eight more policies and three initiatives, each with the JSON it compiles to: tag inheritance with `Modify`, every other effect, counts, initiatives built from those policies, and files that use PowerShell to generate requirements and whole policies (see [PowerShell in policy files](https://bylaw.cloud/latest/guide/writing-policies/#powershell-in-policy-files)).
 
 ## Guide
 
-The guide is on the [documentation site](https://wragg.io/PowerShell-Bylaw/latest/), with the reference for every command, keyword and diagnostic, for each version of Bylaw:
+The guide is on the [documentation site](https://bylaw.cloud/latest/), with the reference for every command, keyword and diagnostic, for each version of Bylaw:
 
-- [Writing policies](https://wragg.io/PowerShell-Bylaw/latest/guide/writing-policies/)
-- [Operators and missing fields](https://wragg.io/PowerShell-Bylaw/latest/guide/operators/)
-- [Counts](https://wragg.io/PowerShell-Bylaw/latest/guide/counts/)
-- [Raw conditions](https://wragg.io/PowerShell-Bylaw/latest/guide/raw-conditions/)
-- [Effects](https://wragg.io/PowerShell-Bylaw/latest/guide/effects/)
-- [Initiatives](https://wragg.io/PowerShell-Bylaw/latest/guide/initiatives/)
-- [Converting existing policies](https://wragg.io/PowerShell-Bylaw/latest/guide/converting/)
-- [Building](https://wragg.io/PowerShell-Bylaw/latest/guide/building/)
-- [Testing policies](https://wragg.io/PowerShell-Bylaw/latest/guide/testing/)
+- [Writing policies](https://bylaw.cloud/latest/guide/writing-policies/)
+- [Operators and missing fields](https://bylaw.cloud/latest/guide/operators/)
+- [Counts](https://bylaw.cloud/latest/guide/counts/)
+- [Raw conditions](https://bylaw.cloud/latest/guide/raw-conditions/)
+- [Effects](https://bylaw.cloud/latest/guide/effects/)
+- [Initiatives](https://bylaw.cloud/latest/guide/initiatives/)
+- [Converting existing policies](https://bylaw.cloud/latest/guide/converting/)
+- [Building](https://bylaw.cloud/latest/guide/building/)
+- [Testing policies](https://bylaw.cloud/latest/guide/testing/)
 
 ## Development
 

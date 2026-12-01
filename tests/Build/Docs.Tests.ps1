@@ -292,6 +292,20 @@ Describe 'The landing page (ADR-0048)' {
         Test-Path (Join-Path $LandingOut 'bylaw-logo.png') | Should -BeTrue
     }
 
+    It 'writes the custom domain from site_url to CNAME, for GitHub Pages' {
+        $siteUrl = ([regex]::Match([System.IO.File]::ReadAllText((Join-Path $SourceRoot '../docs/site/mkdocs.yml')), '(?m)^site_url:\s*(?<url>\S+)')).Groups['url'].Value
+        ([System.IO.File]::ReadAllText((Join-Path $LandingOut 'CNAME'))).Trim() | Should -Be ([uri] $siteUrl).Host
+    }
+
+    It 'writes no CNAME for a site under a path, such as a repository''s Pages address' {
+        $sitePath = Join-Path $TestDrive 'path-site'
+        $null = New-Item -ItemType Directory -Path $sitePath -Force
+        Set-Content -Path (Join-Path $sitePath 'mkdocs.yml') -Value 'site_url: https://example.github.io/Repo/'
+        $out = Join-Path $TestDrive 'path-landing'
+        $null = New-LandingPage -SourceRoot $SourceRoot -OutputPath $out -SiteConfigPath (Join-Path $sitePath 'mkdocs.yml')
+        Test-Path (Join-Path $out 'CNAME') | Should -BeFalse
+    }
+
     It 'links only to pages the site has, under latest' {
         $siteDocs = Join-Path $TestDrive 'landing-site/docs'
         $null = New-SiteSource -SourceRoot $SourceRoot -OutputPath (Split-Path -Parent $siteDocs)
