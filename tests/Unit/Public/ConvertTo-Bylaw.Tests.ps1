@@ -39,6 +39,9 @@ BeforeAll {
         'not-value-contains'     = Format-TestDefinition -Name 'not-value-contains' -If "{ ""not"": { ""value"": ""[replace(field('$storage/minimumTlsVersion'), ' ', '')]"", ""contains"": ""TLS"" } }"
         'not-value-current'      = Format-TestDefinition -Name 'not-value-current' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""value"": ""[current('$nsg/securityRules[*].access')]"", ""equals"": ""Deny"" } } }, ""greater"": 0 }"
         'not-value-ordering'     = Format-TestDefinition -Name 'not-value-ordering' -If '{ "not": { "value": "[requestContext().apiVersion]", "greaterOrEquals": "2020-09-01" } }'
+        'each-where'             = Format-TestDefinition -Name 'each-where' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""allOf"": [ { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }, { ""field"": ""$nsg/securityRules[*].access"", ""equals"": ""Allow"" }, { ""field"": ""$nsg/securityRules[*].sourceAddressPrefix"", ""notIn"": [ ""10.0.0.0/8"", ""VirtualNetwork"" ] } ] } }, ""greater"": 0 }"
+        'count-none'             = Format-TestDefinition -Name 'count-none' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""allOf"": [ { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }, { ""field"": ""$nsg/securityRules[*].access"", ""equals"": ""Allow"" } ] } }, ""greater"": 0 }"
+        'each-where-same-field'  = Format-TestDefinition -Name 'each-where-same-field' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""allOf"": [ { ""field"": ""$nsg/securityRules[*].access"", ""equals"": ""Allow"" }, { ""field"": ""$nsg/securityRules[*].priority"", ""exists"": true }, { ""field"": ""$nsg/securityRules[*].priority"", ""less"": 100 } ] } }, ""greater"": 0 }"
         'not-negated'            = Format-TestDefinition -Name 'not-negated' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""notLike"": ""TLS1_*"" } }"
         'not-exists'             = Format-TestDefinition -Name 'not-exists' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true } }"
         'not-element'            = Format-TestDefinition -Name 'not-element' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""not"": { ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" } } }, ""greater"": 0 }"
@@ -138,6 +141,12 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'not-field'; Expected = "Field minimumTlsVersion | Must -Be 'TLS1_2'`n" }
             @{ Case = 'not-negated'; Expected = "Field minimumTlsVersion | Must -Not -BeLike 'TLS1_*' -IfPresent" }
             @{ Case = 'not-value-like'; Expected = "Arm '[resourceGroup().name]' | Must -BeLike 'FL_*'" }
+            # ADR-0049: the conditions that select elements go in -Where, the rest in the requirement.
+            @{ Case = 'each-where'; Expected = "Each 'securityRules[*]' -Where {`n                Field direction | Must -Be 'Inbound'`n                Field access | Must -Be 'Allow'`n            } {`n                Field sourceAddressPrefix | Must -BeIn @('10.0.0.0/8', 'VirtualNetwork') -Strict`n            }" }
+            # Every condition selects: no element may match them all.
+            @{ Case = 'count-none'; Expected = "Count 'securityRules[*]' -Where {`n                Field direction | Must -Be 'Inbound'`n                Field access | Must -Be 'Allow'`n            } | Must -Be 0" }
+            # A field the requirement tests stays with it, guard and all, rather than in -Where.
+            @{ Case = 'each-where-same-field'; Expected = "Each 'securityRules[*]' -Where {`n                Field access | Must -Be 'Allow'`n            } {`n                AnyOf {`n                    Field priority | Must -Not -Exist`n                    Field priority | Must -BeGreaterOrEqual 100`n                }`n            }" }
             @{ Case = 'not-value-contains'; Expected = "| Must -ContainText 'TLS'" }
             @{ Case = 'not-value-current'; Expected = "Arm '[current(''Microsoft.Network/networkSecurityGroups/securityRules[*].access'')]' | Must -Not -Be 'Deny'" }
             @{ Case = 'not-exists'; Expected = "Field minimumTlsVersion | Must -Exist`n" }

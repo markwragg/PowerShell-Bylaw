@@ -629,6 +629,9 @@ class BylawEach : BylawNode {
     [BylawFieldRef] $Field
     # BylawAssertion, nested BylawEach and BylawConditionGroup nodes, in source order.
     [System.Collections.Generic.List[object]] $Children = [System.Collections.Generic.List[object]]::new()
+    # The -Where selection (ADR-0049), or $null: a field count on the same array, whose Children are
+    # emitted as written, like Count -Where. It shares Field, so Current resolves to the element.
+    [BylawCount] $Where
 
     BylawEach() {}
 

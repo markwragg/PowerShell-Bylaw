@@ -197,7 +197,9 @@ function Resolve-BylawNodeAlias {
             # The array itself didn't resolve; its children would only repeat the error.
             return
         }
-        foreach ($child in $Node.Children) {
+        # The -Where selection shares the Each's field, so only its statements need resolving.
+        $statements = @($Node.Children) + @(if ($null -ne $Node.Where) { $Node.Where.Children })
+        foreach ($child in $statements) {
             Resolve-BylawNodeAlias -Node $child -Context $Context -ArrayAlias $resolved
         }
     }

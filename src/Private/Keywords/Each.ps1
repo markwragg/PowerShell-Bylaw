@@ -19,6 +19,17 @@ function Each {
                 Element | Must -Not -Be 'purge'
             }
         }
+
+    .EXAMPLE
+        Each securityRules[*] -Where {
+            Field direction | Must -Be 'Inbound'
+            Field access | Must -Be 'Allow'
+        } {
+            Field sourceAddressPrefix | Must -Not -BeIn '*', 'Internet'
+        }
+
+        Every inbound rule that allows traffic must not come from the internet. -Where selects the
+        elements, as written, like Count -Where (ADR-0049).
     #>
     [CmdletBinding()]
     param(
@@ -29,7 +40,11 @@ function Each {
 
         # The requirement every element must meet.
         [Parameter(Mandatory, Position = 1)]
-        [scriptblock] $Body
+        [scriptblock] $Body,
+
+        # Selects the elements the requirement applies to, emitted as written, like Count -Where.
+        # Without it, every element must meet the requirement.
+        [scriptblock] $Where
     )
 
     $location = [BylawSourceLocation]::FromInvocation($MyInvocation, 'Each')
@@ -51,6 +66,29 @@ function Each {
     $field.Location = $location
     $node = [BylawEach]::new($field)
     $node.Location = $location
+    if ($PSBoundParameters.ContainsKey('Where')) {
+        # A field count on the same array holds the selection, so Current, Element and the rules
+        # of Count -Where apply unchanged (ADR-0049).
+        $selection = [BylawCount]::new()
+        $selection.Field = $field
+        $selection.Location = $location
+        $diagnosticsBefore = $script:BylawDiagnostics.Count
+        $whereFrame = Enter-BylawFrame -Keyword 'Where' -Node $selection
+        try {
+            Invoke-BylawBlock -Body $Where
+        }
+        finally {
+            Exit-BylawFrame -Frame $whereFrame
+        }
+        $innerErrors = @($script:BylawDiagnostics | Select-Object -Skip $diagnosticsBefore | Where-Object Severity -EQ ([BylawSeverity]::Error)).Count
+        if ($selection.Children.Count -eq 0 -and $innerErrors -eq 0) {
+            Add-BylawDiagnostic -Severity Error -Code 'BYL1013' -Location $location -Message (
+                "Each -Where is empty. Add the condition that selects the elements the requirement applies to, or leave out -Where for every element."
+            )
+            return
+        }
+        $node.Where = $selection
+    }
     Invoke-BylawContainer -Keyword 'Each' -Node $node -Body $Body -Location $location
     $parent.Node.Children.Add($node)
 }
