@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.8/decisions/0033-initiatives/">
+        <link rel="canonical" href="https://bylaw.cloud/0.9/decisions/0033-initiatives/">
       
       
       
@@ -3673,6 +3673,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#options-in-a-hashtable" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Options in a hashtable
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4500,6 +4511,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#options-in-a-hashtable" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Options in a hashtable
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4666,10 +4688,10 @@
 <ul>
 <li><code>PolicyDefinition 'policy-name'</code> includes a policy from the same build, by its <code>Policy</code> name, matched ignoring case. Whether it exists is checked once every file has compiled (ADR-0034).</li>
 <li><code>PolicyDefinition -Id '/providers/Microsoft.Authorization/policyDefinitions/&lt;guid&gt;'</code> includes a built-in policy. Built-in policies are named by GUID, so <code>-Id &lt;guid&gt;</code> on its own is short for that ID, and keeps the line short. Any other definition ID, such as a custom definition deployed outside this build, is also accepted: <code>-Id</code> emits the ID as written.</li>
-<li>When a member's arguments make a long line, they can be splatted from a hashtable: <code>PolicyDefinition @member</code>. Bylaw needs no syntax of its own for this.</li>
+<li>When a member's options make a long line, they go in a hashtable, one per line: see <a href="#options-in-a-hashtable">Options in a hashtable</a>.</li>
 <li><code>-ReferenceId</code> is the member's <code>policyDefinitionReferenceId</code>. It defaults to the policy name for a member from the build, and is required for <code>-Id</code>. Reference IDs are unique within an initiative, ignoring case. A policy can be a member more than once, with different reference IDs, as 15 ALZ members are.</li>
 <li><code>-Parameters @{ name = value }</code> passes values to the member's parameters. A value is a literal, <code>Param</code> (an initiative parameter), <code>Arm</code>, or <code>ResourceGroupTag</code>. Each is emitted as <code>{ "value": ... }</code>. An <code>[ordered]</code> hashtable keeps its order, and a plain one is sorted, as for <code>Deployment -Parameters</code> (ADR-0031). Names are emitted as written and matched against the member's parameters ignoring case, as ARM does (ADR-0034).</li>
-<li><code>-Version '1.*.*'</code> emits <code>definitionVersion</code>. It is a major version, then a minor version or <code>*</code>, then a patch or <code>*</code>, with an optional <code>-preview</code> suffix: <code>^\d+\.(\d+|\*)\.(\d+|\*)(-preview)?$</code>. For a member from the build, the pattern must match the policy's <code>Version</code> (ADR-0034).</li>
+<li><code>-Version '1.*.*'</code> emits <code>definitionVersion</code>. It is what Azure accepts, <code>{major}.{minor|*}[.*][-preview]</code>: a major version above 0, then a minor version or <code>*</code>, then optionally <code>.*</code>, with an optional <code>-preview</code> suffix, each number without leading zeros: <code>^[1-9]\d*\.(0|[1-9]\d*|\*)(\.\*)?(-preview)?$</code>. Amended 2026-12-01 (#120): the pattern was <code>^\d+\.(\d+|\*)\.(\d+|\*)(-preview)?$</code>, from Learn, until a sandbox run showed that Azure rejects a fixed patch such as <code>1.0.3</code>, on an initiative member as on an assignment, and a major version of 0 or a leading zero, and accepts two segments, such as <code>2.*</code> and <code>2.0</code>. For a member from the build, the pattern must match the policy's <code>Version</code> (ADR-0034).</li>
 <li><code>-Group</code> names the member's policy definition groups (<code>groupNames</code>).</li>
 <li>The name matches the initiative's <code>policyDefinitions</code> array, as <code>DefinitionGroup</code> matches <code>policyDefinitionGroups</code>. It was first <code>Member</code>, but outside an <code>Initiative</code> PowerShell runs <code>Get-Member</code> for <code>Member</code>, adding the <code>Get-</code> prefix itself, so a stray <code>Member</code> would run silently instead of giving Bylaw's error (ADR-0005). <code>Include</code> was also considered, but psake has an <code>Include</code> function.</li>
 </ul>
@@ -4677,16 +4699,54 @@
 <ul>
 <li><code>DefinitionGroup 'name' -DisplayName ... -Category ... -Description ... -AdditionalMetadataId ...</code> declares a policy definition group. Only the name is required.</li>
 <li>A <code>PolicyDefinition -Group</code> value that no <code>DefinitionGroup</code> declares is a compile error. A group no member uses was an error too, until 2026-11-30, when it became a warning (BYL3114), one for all of an initiative's empty groups: Azure allows them, and regulatory compliance initiatives declare a group for every control of a standard, including those no policy checks, so they show in the compliance view. Azure Community Policy's NZISM initiative has 151 groups, of which 29 have members.</li>
+<li>Its options can go in a hashtable, as a member's can (below).</li>
 <li>The name matches Azure's <code>policyDefinitionGroups</code> property and Learn's "policy definition group". <code>PolicyGroup</code> was considered, but reads as a group of policies in its own right, which is what an initiative is. Plain <code>Group</code> can't be used, because PowerShell's <code>group</code> alias for <code>Group-Object</code> would run instead of a function of that name (ADR-0005).</li>
 </ul>
+<h3 id="options-in-a-hashtable">Options in a hashtable<a class="headerlink" href="#options-in-a-hashtable" title="Permanent link">&para;</a></h3>
+<p>Added 2026-12-01. <code>PolicyDefinition</code> and <code>DefinitionGroup</code> take their options in the three forms <code>Parameter</code> takes (ADR-0021): named parameters, a hashtable after the name, or a hashtable with <code>Name</code> as one of its keys. The keys are the option names, matched ignoring case.</p>
+<div class="highlight"><pre><span></span><code><span class="n">DefinitionGroup</span> <span class="s1">'Compute &amp; VM Security'</span> <span class="n">-Category</span> <span class="s1">'Compute'</span> <span class="n">-DisplayName</span> <span class="s1">'Compute &amp; VM Security'</span>
+
+<span class="n">DefinitionGroup</span> <span class="s1">'Compute &amp; VM Security'</span> <span class="p">@{</span>
+    <span class="n">Category</span>    <span class="p">=</span> <span class="s1">'Compute'</span>
+    <span class="n">DisplayName</span> <span class="p">=</span> <span class="s1">'Compute &amp; VM Security'</span>
+    <span class="n">Description</span> <span class="p">=</span> <span class="s1">'The policies that cover compute and VM security'</span>
+<span class="p">}</span>
+
+<span class="n">PolicyDefinition</span> <span class="s1">'tags-inherit-from-resource-group'</span> <span class="p">@{</span>
+    <span class="n">ReferenceId</span> <span class="p">=</span> <span class="s1">'inherit-cost-center'</span>
+    <span class="n">Parameters</span>  <span class="p">=</span> <span class="p">@{</span> <span class="n">tagName</span> <span class="p">=</span> <span class="s1">'CostCenter'</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">PolicyDefinition</span> <span class="p">@{</span>
+    <span class="n">Id</span>          <span class="p">=</span> <span class="s1">'9798d31d-6028-4dee-8643-46102185c016'</span>
+    <span class="n">ReferenceId</span> <span class="p">=</span> <span class="s1">'BackupVaultSoftDelete'</span>
+    <span class="n">Version</span>     <span class="p">=</span> <span class="s1">'1.*.*-preview'</span>
+    <span class="nb">Group </span>      <span class="p">=</span> <span class="s1">'SoftDelete'</span><span class="p">,</span> <span class="s1">'Backup &amp; Recoverability'</span>
+    <span class="n">Parameters</span>  <span class="p">=</span> <span class="no">[ordered]</span><span class="p">@{</span> <span class="n">effect</span> <span class="p">=</span> <span class="s1">'Audit'</span><span class="p">;</span> <span class="n">checkAlwaysOnSoftDeleteOnly</span> <span class="p">=</span> <span class="nv">$true</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>A member by <code>-Id</code> has no name, so all its options go in the hashtable. Most long members are built-ins by <code>-Id</code>, since an ID takes up much of the line.</li>
+<li>The hashtable's values are checked as named parameters would be: strings, a list of names for <code>Group</code>, and a hashtable for <code>Parameters</code>. The rules for each option are the same in every form. An unknown key, a value of the wrong kind, the name both before the hashtable and inside it, two hashtables, a second argument that isn't a hashtable, or a hashtable together with named options, is BYL1064, which lists the valid keys.</li>
+<li><code>ConvertTo-Bylaw</code> writes a member or group in the hashtable form when the one-line form's first line would be longer than 120 characters, counting a member's <code>-Parameters @{</code>. Otherwise it writes the one-line form.</li>
+<li>Splatting, <code>PolicyDefinition @member</code>, still works, because these keywords are PowerShell functions, but it isn't the documented form.</li>
+</ul>
+<p>The first version of this ADR left long members to splatting, and <code>ConvertTo-Bylaw</code> wrote a variable for each long member, named after its reference ID, such as <code>$member6BackupEnableSoftDeleteBackUpVaults</code>, then <code>PolicyDefinition @member6BackupEnableSoftDeleteBackUpVaults</code>. Groups had no way to break a long line, so a group with a long name, display name and description converted to one line of 150 characters or more. The options considered were:</p>
+<ul>
+<li><strong>A hashtable after the name, as <code>Parameter</code> takes (chosen).</strong> One form for every keyword's long declarations, with the options next to the keyword. Keys are checked by Bylaw, with a message that lists the valid ones. It costs each keyword a check of the hashtable's values, which PowerShell's parameter binding does for named options. The checks are shared by a helper, <code>Resolve-BylawOptionTable</code>, which other keywords can use.</li>
+<li><strong>Splatting from a variable.</strong> PowerShell has no inline splatting: <code>PolicyDefinition @{ ... }</code> passes the hashtable as an argument, not as named options, so a splat needs a variable. Each member then takes two statements, and a generated variable name, away from the keyword it belongs to. A misspelled key is a PowerShell binding error rather than a Bylaw diagnostic, and ADR-0047's restricted mode doesn't allow splatting, so converted initiatives couldn't be compiled in it.</li>
+<li><strong>Backtick line continuation.</strong> Bylaw files don't use it (SPEC.md): a space after a backtick silently ends the statement.</li>
+</ul>
+<p>Other keywords that make long lines may take the same form. In the files <code>ConvertTo-Bylaw</code> makes from the Azure Landing Zones Library, the keywords with the most lines over 120 characters, after <code>PolicyDefinition</code>, are <code>DeployIfNotExists</code> and <code>Deployment</code>. <code>Deployment</code> takes the form too, with the hashtable as its only argument, since it has no name (ADR-0031). <code>DeployIfNotExists</code> and <code>AuditIfNotExists</code> are left for their own decision: they already take a type and a block as positional arguments, so a hashtable between them changes how their arguments are read. The other long lines are long values, such as descriptions, <code>Arm</code> expressions and <code>-BeIn</code> lists, which a hashtable wouldn't shorten.</p>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Good, because initiatives and policies are written the same way, in the same files, and checked together.</li>
+<li>Good, because a long member or group is one statement in the hashtable form <code>Parameter</code> uses, with its keys checked.</li>
 <li>Good, because built-in members, most members in practice, need only an ID.</li>
 <li>Bad, because a built-in member's parameters can't be checked offline: Bylaw has no snapshot of built-in definitions. ADR-0034 explains what is checked.</li>
 </ul>
 <h3 id="confirmation">Confirmation<a class="headerlink" href="#confirmation" title="Permanent link">&para;</a></h3>
-<p>Unit tests cover each keyword, option and error, references to policies in the same file and in other files, built-in members, repeated members, versions and groups. Golden tests cover an initiative in EPAC and plain JSON.</p>
+<p>Unit tests cover each keyword, option and error, in the named and hashtable forms, references to policies in the same file and in other files, built-in members, repeated members, versions and groups. Golden tests cover an initiative in EPAC and plain JSON.</p>
 <h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="headerlink" href="#pros-and-cons-of-the-options" title="Permanent link">&para;</a></h2>
 <h3 id="initiative-with-policydefinition"><code>Initiative</code> with <code>PolicyDefinition</code><a class="headerlink" href="#initiative-with-policydefinition" title="Permanent link">&para;</a></h3>
 <ul>

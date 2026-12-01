@@ -1,0 +1,6455 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Write Azure Policy in a Pester-style PowerShell language, and compile it to policy definition JSON.">
+      
+      
+      
+        <link rel="canonical" href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL1xxx/">
+      
+      
+      
+      
+        <link rel="prev" href="../Diagnostics/">
+      
+      
+        <link rel="next" href="../Diagnostics-BYL2xxx/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/bylaw-logo.png">
+      <meta name="generator" content="zensical-0.1.4">
+    
+    
+      
+        <title>BYL1xxx: Front end - Bylaw</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="https://bylaw.cloud/" title="Bylaw" class="md-header__button md-logo" aria-label="Bylaw" data-md-component="logo">
+      
+  <img src="../../assets/bylaw-logo.png" alt="Bylaw">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Bylaw
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              BYL1xxx: Front end
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/markwragg/PowerShell-Bylaw" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markwragg/PowerShell-Bylaw
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="https://bylaw.cloud/" title="Bylaw" class="md-nav__button md-logo" aria-label="Bylaw" data-md-component="logo">
+      
+  <img src="../../assets/bylaw-logo.png" alt="Bylaw">
+
+    </a>
+    Bylaw
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/markwragg/PowerShell-Bylaw" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markwragg/PowerShell-Bylaw
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/writing-policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Writing policies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Operators and missing fields
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/array-properties/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Array properties
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/raw-conditions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Raw conditions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/effects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Effects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/initiatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Initiatives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/converting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converting existing policies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/building/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Building
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Testing policies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://bylaw.cloud/gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Policy gallery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commands
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Commands
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Build-Bylaw/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ConvertTo-Bylaw/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ConvertTo-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Update-BylawAliasCache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Update-BylawAliasCache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Update-BylawRoleCache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Update-BylawRoleCache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Keywords
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Keywords
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Policy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Initiative/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Initiative
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Add/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Add
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AddOrReplace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  AddOrReplace
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AllOf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  AllOf
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AnyOf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  AnyOf
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Append/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Append
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Arm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Arm
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AuditIfNotExists/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  AuditIfNotExists
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Condition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Condition
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Count/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Count
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Current/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Current
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DefinitionGroup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  DefinitionGroup
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DenyAction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  DenyAction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DeployIfNotExists/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  DeployIfNotExists
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deployment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Each/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Each
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Effect
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Element/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Element
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Field/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Field
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../KeyVaultSecret/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  KeyVaultSecret
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Manual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manual
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Modify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modify
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Must/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Must
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Param/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Param
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Parameter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Parameter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PolicyDefinition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  PolicyDefinition
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Properties/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Properties
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Remove/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Remove
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Require/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Require
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Resource/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resource
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ResourceGroupTag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ResourceGroupTag
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Tag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tag
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../When/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  When
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnostics
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Diagnostics
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BYL1xxx: Front end
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BYL1xxx: Front end
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#byl1001" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1001
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1002" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1002
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1003" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1003
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1004" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1004
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1005" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1005
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1006" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1006
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1007" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1007
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1008" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1008
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1009" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1009
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1010" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1010
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1011" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1011
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1012" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1012
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1013" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1013
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1014" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1014
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1015" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1015
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1016" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1016
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1017" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1017
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1019
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1020" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1020
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1021" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1021
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1022" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1022
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1023" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1023
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1024" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1024
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1025" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1025
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1026" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1026
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1027" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1027
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1028" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1028
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1029" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1029
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1030" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1030
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1031" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1031
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1032" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1032
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1033" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1033
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1034" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1034
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1035" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1035
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1036" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1036
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1037" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1037
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1038" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1038
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1039" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1039
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1040" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1040
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1041" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1041
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1043" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1043
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1044" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1044
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1045" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1045
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1046" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1046
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1047" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1047
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1048" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1048
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1049" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1049
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1050" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1050
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1051" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1051
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1052" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1052
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1053" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1053
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1054" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1054
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1055" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1055
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1056" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1056
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1057" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1057
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1059" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1059
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1060" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1060
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1061" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1061
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1062" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1062
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1063" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1063
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1064" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1064
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Diagnostics-BYL2xxx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BYL2xxx: Aliases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Diagnostics-BYL3xxx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BYL3xxx: Validation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Diagnostics-BYL4xxx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BYL4xxx: Output
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Diagnostics-BYL5xxx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BYL5xxx: Build and settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Diagnostics-BYL6xxx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BYL6xxx: Conversion
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../decisions/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisions
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Decisions
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  All decisions
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  All decisions
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0001-record-architecture-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0001: Record architecture decisions as MADR files
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0002-desired-state-semantics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0002: Authors describe the compliant state; the compiler inverts it
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0003-requirements-combine-with-and/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0003: Multiple Require blocks and multiple Must statements combine with AND
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0004-strict-missing-field-behaviour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0004: Missing fields fail requirements by default (strict), with explicit leniency
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0005-keyword-scoping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0005: Only Policy and the utility cmdlets are exported; inner keywords exist only inside Policy
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0006-intermediate-representation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0006: Keywords build an IR of PowerShell classes; passes transform it; emitters serialise it
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0007-compile-only/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0007: Bylaw compiles policy definitions and never deploys them
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0008-bundled-alias-snapshot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0008: Resolve and validate aliases offline against a bundled snapshot
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0009-deterministic-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0009: Byte-identical output from a canonical JSON writer
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0010-definition-name-stability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0010: The definition name comes only from Policy 'name', and can be any name Azure accepts that is also a safe file name
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0011-output-formats-and-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0011: Plain definition JSON is the default output, with EPAC one setting away, one file per policy
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0012-language-versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0012: The language version is set in a bylaw.json project settings file, defaulting to 1.0
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0013-discovery-by-convention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0013: Build-Bylaw discovers *.bylaw.ps1 files recursively; names are unique across a build
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0014-runspace-isolation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0014: Each source file is compiled in a fresh runspace
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0015-must-operator-vocabulary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0015: Must operator names follow PowerShell expectations, not raw Azure operator names
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0016-properties-mapping-and-defaults/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0016: How Properties keys map into the definition, and their defaults
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0017-effects-in-language-version-1-0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0017: Effects supported in language version 1.0, and how they are validated
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0018-parameter-name-casing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0018: Parameter name casing in emitted JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0019-provenance-metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0019: Provenance metadata in emitted definitions
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--proposed" title="Proposed">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0020-arm-expression-helpers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0020: Which typed ARM expression helpers ship in v1
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0021-parameter-usage-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0021: Compile-time validation of parameter declarations and usage
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0022-modify-role-resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0022: Resolving built-in role names for Modify -Role
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0023-epac-schema-conformance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0023: Conforming to the EPAC policy definition schema
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0024-modify-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0024: Modify is a block that replaces Effect, with operations that take their field from the pipeline
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0025-value-conditions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0025: Must can test an expression as well as a field, emitting a value condition
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0026-anyof-and-allof-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0026: AnyOf and AllOf groups let a requirement have alternatives
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0027-plain-json-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0027: Plain JSON output is a policy definition with name and properties, emitted as written
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0028-denyaction-and-manual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0028: DenyAction and Manual are keywords that take the place of Effect
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--superseded by ADR-0017"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0029-append-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0029: Append is a block of Add operations, like Modify
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0030-if-not-exists-effects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0030: AuditIfNotExists and DeployIfNotExists describe the related resource's compliant state
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0031-deployment-templates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0031: DeployIfNotExists takes its template from a JSON file or a hashtable, with checked parameters
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0032-count-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0032: Count is piped to Must, for field counts and value counts
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0033-initiatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0033: Initiative is a top-level keyword like Policy, with PolicyDefinition for each policy it includes
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0034-initiative-member-checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0034: Initiative members are checked against the emitted definitions after every file has compiled
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0035-initiative-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0035: Initiatives are emitted as EPAC policy set definitions or plain JSON, to their own output folder
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0036-release-process/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0036: Releases are published from main when CHANGELOG.md has a "## !Deploy" heading
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0037-wiki-documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0037: Reference documentation is generated from the source and published to the GitHub wiki
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0038-policy-behaviour-tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0038: Policies are tested against example resources with a local evaluator
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--proposed" title="Proposed">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0039-decompiler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0039: ConvertTo-Bylaw turns policy JSON into Bylaw files that compile back to the same rule
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0040-raw-conditions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0040: Condition writes a raw policy condition, for what the language can't express
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0041-semantic-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0041: Definitions are compared by meaning, through a normal form and a truth table over their conditions
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0042-alz-coverage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0042: A pinned copy of the Azure Landing Zones Library is test data, with a coverage report and a regression baseline
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0043-key-vault-secret/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0043: A KeyVaultSecret keyword passes a Key Vault secret to a deployment template parameter
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0044-caller-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0044: A Caller keyword tests the identity making the request
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--proposed" title="Proposed">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0045-negated-conditions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0045: ConvertTo-Bylaw rewrites negated and `[*]` conditions into forms the language has, rather than the language gaining a Not group or bare `[*]` fields
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0046-data-refresh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0046: The bundled role map and alias snapshot are refreshed weekly from a sandbox, signed in by OIDC, through a reviewed pull request
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0047-restricted-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0047: A restricted mode compiles only policy files made of keywords and literals, checked before they run
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--proposed" title="Proposed">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0048-documentation-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0048: A versioned documentation site, built with Zensical and published to GitHub Pages, beside the wiki
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0049-each-where/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0049: Each takes a -Where block that selects the elements its requirement applies to
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0050-conversion-gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0050: A conversion gallery of Azure's built-in policies, Community Policy and the ALZ library, generated at each release
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#byl1001" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1001
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1002" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1002
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1003" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1003
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1004" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1004
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1005" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1005
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1006" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1006
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1007" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1007
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1008" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1008
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1009" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1009
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1010" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1010
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1011" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1011
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1012" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1012
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1013" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1013
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1014" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1014
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1015" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1015
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1016" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1016
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1017" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1017
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1019
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1020" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1020
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1021" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1021
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1022" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1022
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1023" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1023
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1024" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1024
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1025" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1025
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1026" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1026
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1027" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1027
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1028" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1028
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1029" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1029
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1030" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1030
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1031" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1031
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1032" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1032
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1033" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1033
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1034" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1034
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1035" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1035
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1036" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1036
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1037" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1037
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1038" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1038
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1039" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1039
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1040" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1040
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1041" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1041
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1043" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1043
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1044" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1044
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1045" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1045
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1046" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1046
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1047" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1047
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1048" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1048
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1049" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1049
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1050" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1050
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1051" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1051
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1052" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1052
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1053" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1053
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1054" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1054
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1055" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1055
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1056" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1056
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1057" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1057
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1059" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1059
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1060" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1060
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1061" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1061
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1062" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1062
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1063" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1063
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1064" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1064
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="byl1xxx-front-end">BYL1xxx: Front end<a class="headerlink" href="#byl1xxx-front-end" title="Permanent link">&para;</a></h1>
+<p>Reported while a .bylaw.ps1 file runs, when a keyword is used in the wrong place or with the wrong arguments. They point at the line of the keyword.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Severity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#byl1001">BYL1001</a></td>
+<td>Error</td>
+<td>Keyword used outside a Policy block</td>
+</tr>
+<tr>
+<td><a href="#byl1002">BYL1002</a></td>
+<td>Error</td>
+<td>Keyword in the wrong block</td>
+</tr>
+<tr>
+<td><a href="#byl1003">BYL1003</a></td>
+<td>Error</td>
+<td>Nested Policy or Initiative</td>
+</tr>
+<tr>
+<td><a href="#byl1004">BYL1004</a></td>
+<td>Error</td>
+<td>Keyword used more than once</td>
+</tr>
+<tr>
+<td><a href="#byl1005">BYL1005</a></td>
+<td>Error</td>
+<td>Policy has no Resource block</td>
+</tr>
+<tr>
+<td><a href="#byl1006">BYL1006</a></td>
+<td>Error</td>
+<td>Policy has no effect</td>
+</tr>
+<tr>
+<td><a href="#byl1007">BYL1007</a></td>
+<td>Error</td>
+<td>Field or count not piped to anything</td>
+</tr>
+<tr>
+<td><a href="#byl1008">BYL1008</a></td>
+<td>Error</td>
+<td>Must has nothing to test</td>
+</tr>
+<tr>
+<td><a href="#byl1009">BYL1009</a></td>
+<td>Error</td>
+<td>Must needs exactly one operator</td>
+</tr>
+<tr>
+<td><a href="#byl1010">BYL1010</a></td>
+<td>Error</td>
+<td>-IfPresent or -Strict where it doesn't apply</td>
+</tr>
+<tr>
+<td><a href="#byl1011">BYL1011</a></td>
+<td>Error</td>
+<td>Unknown Properties key</td>
+</tr>
+<tr>
+<td><a href="#byl1012">BYL1012</a></td>
+<td>Error</td>
+<td>Properties value of the wrong type</td>
+</tr>
+<tr>
+<td><a href="#byl1013">BYL1013</a></td>
+<td>Error</td>
+<td>Empty block</td>
+</tr>
+<tr>
+<td><a href="#byl1014">BYL1014</a></td>
+<td>Error</td>
+<td>Policy or Initiative stopped by an error</td>
+</tr>
+<tr>
+<td><a href="#byl1015">BYL1015</a></td>
+<td>Error</td>
+<td>Invalid Parameter declaration</td>
+</tr>
+<tr>
+<td><a href="#byl1016">BYL1016</a></td>
+<td>Error</td>
+<td>Each needs an array path ending in [*]</td>
+</tr>
+<tr>
+<td><a href="#byl1017">BYL1017</a></td>
+<td>Error</td>
+<td>Require needs a description</td>
+</tr>
+<tr>
+<td><a href="#byl1019">BYL1019</a></td>
+<td>Error</td>
+<td>Effect needs an effect name or a parameter</td>
+</tr>
+<tr>
+<td><a href="#byl1020">BYL1020</a></td>
+<td>Error</td>
+<td>Param or Arm inside an array or hashtable value</td>
+</tr>
+<tr>
+<td><a href="#byl1021">BYL1021</a></td>
+<td>Error</td>
+<td>Invalid resource type</td>
+</tr>
+<tr>
+<td><a href="#byl1022">BYL1022</a></td>
+<td>Error</td>
+<td>AllOf outside AnyOf</td>
+</tr>
+<tr>
+<td><a href="#byl1023">BYL1023</a></td>
+<td>Error</td>
+<td>Invalid tag name</td>
+</tr>
+<tr>
+<td><a href="#byl1024">BYL1024</a></td>
+<td>Error</td>
+<td>Expression tested where only a field can be</td>
+</tr>
+<tr>
+<td><a href="#byl1025">BYL1025</a></td>
+<td>Error</td>
+<td>Field used as a value</td>
+</tr>
+<tr>
+<td><a href="#byl1026">BYL1026</a></td>
+<td>Error</td>
+<td>More than one effect</td>
+</tr>
+<tr>
+<td><a href="#byl1027">BYL1027</a></td>
+<td>Error</td>
+<td>Operation with the wrong value</td>
+</tr>
+<tr>
+<td><a href="#byl1028">BYL1028</a></td>
+<td>Error</td>
+<td>-Condition needs an Arm expression</td>
+</tr>
+<tr>
+<td><a href="#byl1029">BYL1029</a></td>
+<td>Error</td>
+<td>Invalid -ConflictEffect</td>
+</tr>
+<tr>
+<td><a href="#byl1030">BYL1030</a></td>
+<td>Error</td>
+<td>-Effect needs a parameter</td>
+</tr>
+<tr>
+<td><a href="#byl1031">BYL1031</a></td>
+<td>Error</td>
+<td>Operation needs a field</td>
+</tr>
+<tr>
+<td><a href="#byl1032">BYL1032</a></td>
+<td>Error</td>
+<td>Role needed for remediation</td>
+</tr>
+<tr>
+<td><a href="#byl1033">BYL1033</a></td>
+<td>Error</td>
+<td>DenyAction supports only Delete</td>
+</tr>
+<tr>
+<td><a href="#byl1034">BYL1034</a></td>
+<td>Error</td>
+<td>Invalid -CascadeBehavior</td>
+</tr>
+<tr>
+<td><a href="#byl1035">BYL1035</a></td>
+<td>Error</td>
+<td>Invalid -DefaultState</td>
+</tr>
+<tr>
+<td><a href="#byl1036">BYL1036</a></td>
+<td>Error</td>
+<td>Operation not allowed in Append</td>
+</tr>
+<tr>
+<td><a href="#byl1037">BYL1037</a></td>
+<td>Error</td>
+<td>-Condition in Append</td>
+</tr>
+<tr>
+<td><a href="#byl1038">BYL1038</a></td>
+<td>Error</td>
+<td>IfNotExists effect needs -Type</td>
+</tr>
+<tr>
+<td><a href="#byl1039">BYL1039</a></td>
+<td>Error</td>
+<td>Invalid name or location value</td>
+</tr>
+<tr>
+<td><a href="#byl1040">BYL1040</a></td>
+<td>Error</td>
+<td>Invalid scope</td>
+</tr>
+<tr>
+<td><a href="#byl1041">BYL1041</a></td>
+<td>Error</td>
+<td>Invalid -EvaluationDelay</td>
+</tr>
+<tr>
+<td><a href="#byl1043">BYL1043</a></td>
+<td>Error</td>
+<td>DeployIfNotExists needs a Deployment</td>
+</tr>
+<tr>
+<td><a href="#byl1044">BYL1044</a></td>
+<td>Error</td>
+<td>Deployment needs one template</td>
+</tr>
+<tr>
+<td><a href="#byl1045">BYL1045</a></td>
+<td>Error</td>
+<td>Invalid deployment template</td>
+</tr>
+<tr>
+<td><a href="#byl1046">BYL1046</a></td>
+<td>Error</td>
+<td>Subscription deployment needs -Location</td>
+</tr>
+<tr>
+<td><a href="#byl1047">BYL1047</a></td>
+<td>Error</td>
+<td>Invalid Count</td>
+</tr>
+<tr>
+<td><a href="#byl1048">BYL1048</a></td>
+<td>Error</td>
+<td>Invalid Count -Name</td>
+</tr>
+<tr>
+<td><a href="#byl1049">BYL1049</a></td>
+<td>Error</td>
+<td>Nested value count needs -Name</td>
+</tr>
+<tr>
+<td><a href="#byl1050">BYL1050</a></td>
+<td>Error</td>
+<td>Invalid Current</td>
+</tr>
+<tr>
+<td><a href="#byl1051">BYL1051</a></td>
+<td>Error</td>
+<td>Operator a count doesn't take</td>
+</tr>
+<tr>
+<td><a href="#byl1052">BYL1052</a></td>
+<td>Error</td>
+<td>Count used as a value</td>
+</tr>
+<tr>
+<td><a href="#byl1053">BYL1053</a></td>
+<td>Error</td>
+<td>Invalid definition version</td>
+</tr>
+<tr>
+<td><a href="#byl1054">BYL1054</a></td>
+<td>Error</td>
+<td>Initiative has no members</td>
+</tr>
+<tr>
+<td><a href="#byl1055">BYL1055</a></td>
+<td>Error</td>
+<td>PolicyDefinition needs a name or -Id</td>
+</tr>
+<tr>
+<td><a href="#byl1056">BYL1056</a></td>
+<td>Error</td>
+<td>Missing or empty -ReferenceId</td>
+</tr>
+<tr>
+<td><a href="#byl1057">BYL1057</a></td>
+<td>Error</td>
+<td>Missing definition group name</td>
+</tr>
+<tr>
+<td><a href="#byl1059">BYL1059</a></td>
+<td>Error</td>
+<td>Tag named with Current</td>
+</tr>
+<tr>
+<td><a href="#byl1060">BYL1060</a></td>
+<td>Error</td>
+<td>Invalid raw condition</td>
+</tr>
+<tr>
+<td><a href="#byl1061">BYL1061</a></td>
+<td>Error</td>
+<td>Condition needs -Violation or -Compliant</td>
+</tr>
+<tr>
+<td><a href="#byl1062">BYL1062</a></td>
+<td>Error</td>
+<td>KeyVaultSecret takes a string, Param or Arm</td>
+</tr>
+<tr>
+<td><a href="#byl1063">BYL1063</a></td>
+<td>Error</td>
+<td>KeyVaultSecret outside Deployment -Parameters</td>
+</tr>
+<tr>
+<td><a href="#byl1064">BYL1064</a></td>
+<td>Error</td>
+<td>Invalid PolicyDefinition, DefinitionGroup or Deployment hashtable</td>
+</tr>
+</tbody>
+</table>
+<h2 id="byl1001">BYL1001<a class="headerlink" href="#byl1001" title="Permanent link">&para;</a></h2>
+<p><strong>Keyword used outside a Policy block</strong> (error)</p>
+<p>Bylaw's keywords only exist while a Policy or Initiative block runs, so they don't clash with other commands. A keyword such as Field, Param or Arm was used outside one, at the top of the file or in a function called from outside the block.</p>
+<p><strong>To fix it:</strong> Move the statement inside a Policy or Initiative block. To share statements between policies, put them in a scriptblock or function and call it from inside each block.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'storage-tls'</span> <span class="p">{</span>
+    <span class="n">Resource</span> <span class="s1">'Microsoft.Storage/storageAccounts'</span> <span class="p">{</span>
+        <span class="n">Require</span> <span class="s1">'TLS 1.2'</span> <span class="p">{</span>
+            <span class="n">Field</span> <span class="n">minimumTlsVersion</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'TLS1_2'</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+    <span class="n">Effect</span> <span class="n">Deny</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0005-keyword-scoping/">ADR-0005</a>.</p>
+<h2 id="byl1002">BYL1002<a class="headerlink" href="#byl1002" title="Permanent link">&para;</a></h2>
+<p><strong>Keyword in the wrong block</strong> (error)</p>
+<p>Each keyword can only be used inside certain blocks: for example Require goes inside Resource, and Must inside When, Require, Each or a group. The message names the blocks it is allowed in. It is also reported for Element in a value count, where the member is Current, and for Tag inside Each, where field names refer to the array element.</p>
+<p><strong>To fix it:</strong> Move the keyword into one of the blocks the message names. The keyword's wiki page lists them under Used in.</p>
+<p>See <a href="../../decisions/0005-keyword-scoping/">ADR-0005</a>.</p>
+<h2 id="byl1003">BYL1003<a class="headerlink" href="#byl1003" title="Permanent link">&para;</a></h2>
+<p><strong>Nested Policy or Initiative</strong> (error)</p>
+<p>A Policy or Initiative was declared inside another one. Each is a definition of its own, so it must be at the top level of the file.</p>
+<p><strong>To fix it:</strong> Move the inner Policy or Initiative out, after the closing brace of the outer one. A file can hold several of them.</p>
+<h2 id="byl1004">BYL1004<a class="headerlink" href="#byl1004" title="Permanent link">&para;</a></h2>
+<p><strong>Keyword used more than once</strong> (error)</p>
+<p>Properties and Resource can appear only once in a Policy, and Deployment only once in a DeployIfNotExists. The message gives the line of the first one.</p>
+<p><strong>To fix it:</strong> Merge the two into one: all the properties in one Properties hashtable, or all the requirements in one Resource. A policy has one resource type; for several, use one policy each, or Resource * with a type condition in When.</p>
+<h2 id="byl1005">BYL1005<a class="headerlink" href="#byl1005" title="Permanent link">&para;</a></h2>
+<p><strong>Policy has no Resource block</strong> (error)</p>
+<p>A policy needs a Resource block: it sets the resource type the policy applies to, and holds the When and Require blocks.</p>
+<p><strong>To fix it:</strong> Add Resource '<type>' { ... } for one resource type, or Resource * { ... } for every type.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Storage/storageAccounts'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'TLS 1.2'</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">minimumTlsVersion</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'TLS1_2'</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="byl1006">BYL1006<a class="headerlink" href="#byl1006" title="Permanent link">&para;</a></h2>
+<p><strong>Policy has no effect</strong> (error)</p>
+<p>Every policy has exactly one effect, which says what Azure does with a non-compliant resource. None of the effect keywords was used.</p>
+<p><strong>To fix it:</strong> Add Effect Audit, Effect Deny or Effect (Param Effect), or one of the effect blocks: Modify, Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists.</p>
+<p>See <a href="../../decisions/0017-effects-in-language-version-1-0/">ADR-0017</a>.</p>
+<h2 id="byl1007">BYL1007<a class="headerlink" href="#byl1007" title="Permanent link">&para;</a></h2>
+<p><strong>Field or count not piped to anything</strong> (error)</p>
+<p>Field, Tag, Element and Count only describe what to test. On their own they do nothing, so a line with one that isn't piped to Must (or, in Modify, to an operation) is almost certainly a mistake.</p>
+<p><strong>To fix it:</strong> Pipe it to Must with an operator, or inside Modify and Append to AddOrReplace, Add or Remove.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Field</span> <span class="n">publicNetworkAccess</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Disabled'</span>
+<span class="n">Count</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLessOrEqual</span> <span class="n">10</span>
+</code></pre></div>
+<h2 id="byl1008">BYL1008<a class="headerlink" href="#byl1008" title="Permanent link">&para;</a></h2>
+<p><strong>Must has nothing to test</strong> (error)</p>
+<p>Must tests what is piped to it, and nothing was: it was called on its own, or after something that isn't a field, tag, element, count or value.</p>
+<p><strong>To fix it:</strong> Pipe a Field, Tag, Element or Count, or a value such as ResourceGroupTag, Param or Arm, to Must.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Field</span> <span class="n">publicNetworkAccess</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Disabled'</span>
+</code></pre></div>
+<h2 id="byl1009">BYL1009<a class="headerlink" href="#byl1009" title="Permanent link">&para;</a></h2>
+<p><strong>Must needs exactly one operator</strong> (error)</p>
+<p>Each Must statement tests one thing, so it takes one operator, such as -Be or -BeIn. It had none or several. -Not, -IfPresent and -Strict change an operator and don't count as one.</p>
+<p><strong>To fix it:</strong> Use one operator per Must. To test several things, write several Must statements: in a Require, they must all hold.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Field</span> <span class="n">minimumTlsVersion</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="s1">'TLS1_2'</span><span class="p">,</span> <span class="s1">'TLS1_3'</span>
+<span class="n">Field</span> <span class="n">allowBlobPublicAccess</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="nv">$false</span>
+</code></pre></div>
+<h2 id="byl1010">BYL1010<a class="headerlink" href="#byl1010" title="Permanent link">&para;</a></h2>
+<p><strong>-IfPresent or -Strict where it doesn't apply</strong> (error)</p>
+<p>-IfPresent makes a missing field compliant, and -Strict makes a missing field on an array element a violation. They only mean something where Bylaw adds missing-field checks: -IfPresent in Require, and -Strict inside Each. They can't be used together, and When and -Where (of Each or Count) are emitted as written, so neither applies there.</p>
+<p><strong>To fix it:</strong> Remove the switch, or move the statement to where it applies. In When, write the missing-field case out with -Exist if you need it.</p>
+<p>See <a href="../../decisions/0004-strict-missing-field-behaviour/">ADR-0004</a>.</p>
+<h2 id="byl1011">BYL1011<a class="headerlink" href="#byl1011" title="Permanent link">&para;</a></h2>
+<p><strong>Unknown Properties key</strong> (error)</p>
+<p>Properties only takes the keys Bylaw knows how to emit, so a misspelled key fails instead of being dropped. The message suggests the closest key. An initiative has no Mode: each member policy has its own.</p>
+<p><strong>To fix it:</strong> Use one of the keys the message lists: DisplayName, Description, Category, Version, Mode, Preview, Deprecated or Metadata. Put other metadata in Metadata.</p>
+<h2 id="byl1012">BYL1012<a class="headerlink" href="#byl1012" title="Permanent link">&para;</a></h2>
+<p><strong>Properties value of the wrong type</strong> (error)</p>
+<p>DisplayName, Description, Category, Version and Mode are strings, Preview and Deprecated are $true or $false, and Metadata is a hashtable.</p>
+<p><strong>To fix it:</strong> Give the key a value of the type the message names, e.g. Version = '1.0.0' in quotes, or Preview = $true.</p>
+<h2 id="byl1013">BYL1013<a class="headerlink" href="#byl1013" title="Permanent link">&para;</a></h2>
+<p><strong>Empty block</strong> (error)</p>
+<p>A block that should hold statements is missing or has none: When, Require, Each, AnyOf or AllOf without a Must, Modify or Append without an operation, or a -Where (of Each or Count) without a condition. An empty block would emit an empty condition, which Azure rejects or which matches everything.</p>
+<p><strong>To fix it:</strong> Add the statements the block needs, or remove it. Leave out an empty -Where: Count then counts every element, and Each applies to every element.</p>
+<h2 id="byl1014">BYL1014<a class="headerlink" href="#byl1014" title="Permanent link">&para;</a></h2>
+<p><strong>Policy or Initiative stopped by an error</strong> (error)</p>
+<p>PowerShell raised an error while the block ran, for example a mistyped command, a failing expression or a throw in your own code. Bylaw reports it with the block's name and stops compiling that definition.</p>
+<p><strong>To fix it:</strong> Read the error in the message: it is PowerShell's own. Fix the line it points to, as you would in any script.</p>
+<h2 id="byl1015">BYL1015<a class="headerlink" href="#byl1015" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid Parameter declaration</strong> (error)</p>
+<p>A Parameter was declared in a way Bylaw can't use: no name, a name with characters other than letters, digits and underscores, a name declared twice, an unknown type or option, a type that can't be inferred, or the hashtable form mixed with named options.</p>
+<p><strong>To fix it:</strong> Give the parameter a name, and its options either as named parameters or as one hashtable. Add -Type when there's no default or allowed values to infer it from.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">Effect</span> <span class="n">-AllowedValues</span> <span class="n">Audit</span><span class="p">,</span> <span class="n">Deny</span><span class="p">,</span> <span class="n">Disabled</span> <span class="n">-Default</span> <span class="n">Audit</span>
+<span class="k">Parameter</span> <span class="n">AllowedLocations</span> <span class="p">@{</span> <span class="nb">Type </span><span class="p">=</span> <span class="s1">'Array'</span><span class="p">;</span> <span class="n">Metadata</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">strongType</span> <span class="p">=</span> <span class="s1">'location'</span> <span class="p">}</span> <span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0021-parameter-usage-validation/">ADR-0021</a>.</p>
+<h2 id="byl1016">BYL1016<a class="headerlink" href="#byl1016" title="Permanent link">&para;</a></h2>
+<p>*<em>Each needs an array path ending in [<em>]</em></em> (error)</p>
+<p>Each goes through the elements of an array, so its path must name an array with [*] at the end, as Azure's aliases do.</p>
+<p><strong>To fix it:</strong> Add [<em>] to the path, e.g. networkAcls.ipRules[</em>].</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Each</span> <span class="n">networkAcls</span><span class="p">.</span><span class="n">ipRules</span><span class="p">[*]</span> <span class="p">{</span>
+    <span class="n">Field</span> <span class="n">value</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'0.0.0.0/0'</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="byl1017">BYL1017<a class="headerlink" href="#byl1017" title="Permanent link">&para;</a></h2>
+<p><strong>Require needs a description</strong> (error)</p>
+<p>Every Require is named with what it requires, so the source reads as a list of requirements and error messages can refer to them.</p>
+<p><strong>To fix it:</strong> Give the Require a description before its block.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'Public network access is disabled'</span> <span class="p">{</span>
+    <span class="n">Field</span> <span class="n">publicNetworkAccess</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Disabled'</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="byl1019">BYL1019<a class="headerlink" href="#byl1019" title="Permanent link">&para;</a></h2>
+<p><strong>Effect needs an effect name or a parameter</strong> (error)</p>
+<p>Effect takes the name of an effect, or a Param that holds one. Something else was given, such as a number or an expression.</p>
+<p><strong>To fix it:</strong> Use Effect Deny (or Audit or Disabled), or Effect (Param Effect).</p>
+<h2 id="byl1020">BYL1020<a class="headerlink" href="#byl1020" title="Permanent link">&para;</a></h2>
+<p><strong>Param or Arm inside an array or hashtable value</strong> (error)</p>
+<p>Azure Policy can only use a parameter or an expression as a whole value. An array that mixes literals with Param or Arm, or a hashtable with Param or Arm inside it, has no JSON form.</p>
+<p><strong>To fix it:</strong> Use one parameter for the whole value: an Array parameter for a list, or an Object parameter for a hashtable.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">AllowedValues</span> <span class="n">-Type</span> <span class="n">Array</span> <span class="n">-Default</span> <span class="p">@(</span><span class="s1">'a'</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">)</span>
+<span class="n">Field</span> <span class="n">kind</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="p">(</span><span class="k">Param</span> <span class="n">AllowedValues</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="byl1021">BYL1021<a class="headerlink" href="#byl1021" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid resource type</strong> (error)</p>
+<p>Resource takes a resource type in the form Namespace/type, such as Microsoft.Storage/storageAccounts, with child types after further slashes.</p>
+<p><strong>To fix it:</strong> Correct the type, or use Resource * for a policy that applies to every type.</p>
+<h2 id="byl1022">BYL1022<a class="headerlink" href="#byl1022" title="Permanent link">&para;</a></h2>
+<p><strong>AllOf outside AnyOf</strong> (error)</p>
+<p>Statements in When, Require, Each and Count -Where already all have to hold, so AllOf is only needed inside AnyOf, to make one alternative out of several statements.</p>
+<p><strong>To fix it:</strong> Remove the AllOf and keep its statements.</p>
+<p>See <a href="../../decisions/0026-anyof-and-allof-groups/">ADR-0026</a>.</p>
+<h2 id="byl1023">BYL1023<a class="headerlink" href="#byl1023" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid tag name</strong> (error)</p>
+<p>Tag and ResourceGroupTag take a tag name or a Param that holds one. A literal name can't contain ', [ or ], because it is written inside tags['...']. In a field count, Current is an array element, not a tag name.</p>
+<p><strong>To fix it:</strong> Use the tag's name, or Tag (Param TagName). For a tag name with those characters, write the expression with Arm.</p>
+<p>See <a href="../../decisions/0020-arm-expression-helpers/">ADR-0020</a>.</p>
+<h2 id="byl1024">BYL1024<a class="headerlink" href="#byl1024" title="Permanent link">&para;</a></h2>
+<p><strong>Expression tested where only a field can be</strong> (error)</p>
+<p>A value condition tests an expression such as ResourceGroupTag or Arm, not a field. An expression is never missing, so -Exist, -IfPresent and -Strict don't apply to it, and testing one inside Each isn't supported yet.</p>
+<p><strong>To fix it:</strong> Use -Not -Be '' to require a value, and remove -IfPresent or -Strict. Inside Each, test the expression in a separate Require or in When.</p>
+<p>See <a href="../../decisions/0025-value-conditions/">ADR-0025</a>.</p>
+<h2 id="byl1025">BYL1025<a class="headerlink" href="#byl1025" title="Permanent link">&para;</a></h2>
+<p><strong>Field used as a value</strong> (error)</p>
+<p>A Field describes what to test, so it goes on the left of Must, not as the value to compare with.</p>
+<p><strong>To fix it:</strong> Pipe the field to Must. To compare two fields, write the other one with Arm.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Field</span> <span class="n">location</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="p">(</span><span class="n">Arm</span> <span class="s1">'[resourceGroup().location]'</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="byl1026">BYL1026<a class="headerlink" href="#byl1026" title="Permanent link">&para;</a></h2>
+<p><strong>More than one effect</strong> (error)</p>
+<p>A policy has exactly one effect. Two effect keywords were used, for example Effect and Modify. The message gives the line of the first.</p>
+<p><strong>To fix it:</strong> Keep one. To let an assignment choose, use an effect parameter: Effect (Param Effect), or -Effect (Param Effect) on Modify, DenyAction and the other effect blocks.</p>
+<p>See <a href="../../decisions/0017-effects-in-language-version-1-0/">ADR-0017</a>.</p>
+<h2 id="byl1027">BYL1027<a class="headerlink" href="#byl1027" title="Permanent link">&para;</a></h2>
+<p><strong>Operation with the wrong value</strong> (error)</p>
+<p>AddOrReplace and Add need the value to set. Remove takes none: it removes the field.</p>
+<p><strong>To fix it:</strong> Give AddOrReplace and Add a value, and remove the value from Remove.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Tag</span> <span class="n">Environment</span> <span class="p">|</span> <span class="n">AddOrReplace</span> <span class="s1">'Production'</span>
+<span class="n">Tag</span> <span class="n">TempResource</span> <span class="p">|</span> <span class="n">Remove</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0024-modify-effect/">ADR-0024</a>.</p>
+<h2 id="byl1028">BYL1028<a class="headerlink" href="#byl1028" title="Permanent link">&para;</a></h2>
+<p><strong>-Condition needs an Arm expression</strong> (error)</p>
+<p>A Modify operation's -Condition is an ARM expression that is true or false, evaluated by Azure for each resource.</p>
+<p><strong>To fix it:</strong> Pass an Arm expression.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Tag</span> <span class="n">Environment</span> <span class="p">|</span> <span class="n">AddOrReplace</span> <span class="s1">'Production'</span> <span class="n">-Condition</span> <span class="p">(</span><span class="n">Arm</span> <span class="s2">"[equals(parameters('mode'), 'strict')]"</span><span class="p">)</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0024-modify-effect/">ADR-0024</a>.</p>
+<h2 id="byl1029">BYL1029<a class="headerlink" href="#byl1029" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid -ConflictEffect</strong> (error)</p>
+<p>Modify's -ConflictEffect says what happens when two Modify policies change the same field. Azure accepts Audit, Deny and Disabled.</p>
+<p><strong>To fix it:</strong> Use -ConflictEffect Audit, Deny or Disabled.</p>
+<p>See <a href="../../decisions/0024-modify-effect/">ADR-0024</a>.</p>
+<h2 id="byl1030">BYL1030<a class="headerlink" href="#byl1030" title="Permanent link">&para;</a></h2>
+<p><strong>-Effect needs a parameter</strong> (error)</p>
+<p>On Modify, Append, DenyAction, Manual and the IfNotExists effects, -Effect is only for letting an assignment choose the effect, so it takes a Param or an Arm expression, not a literal. Without it, the effect is the keyword's own.</p>
+<p><strong>To fix it:</strong> Use -Effect (Param Effect), with a parameter whose allowed values include the keyword's effect and Disabled, or leave -Effect out.</p>
+<h2 id="byl1031">BYL1031<a class="headerlink" href="#byl1031" title="Permanent link">&para;</a></h2>
+<p><strong>Operation needs a field</strong> (error)</p>
+<p>AddOrReplace, Add and Remove change the field piped to them, and nothing was.</p>
+<p><strong>To fix it:</strong> Pipe a Field or Tag to the operation.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Tag</span> <span class="n">CostCenter</span> <span class="p">|</span> <span class="n">Add</span> <span class="p">(</span><span class="n">ResourceGroupTag</span> <span class="n">CostCenter</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="byl1032">BYL1032<a class="headerlink" href="#byl1032" title="Permanent link">&para;</a></h2>
+<p><strong>Role needed for remediation</strong> (error)</p>
+<p>Modify and DeployIfNotExists change resources through the assignment's managed identity, so Azure needs the roles that identity must have. Bylaw writes them as roleDefinitionIds.</p>
+<p><strong>To fix it:</strong> Add -Role with a built-in role name or a role definition ID, e.g. -Role 'Tag Contributor'.</p>
+<p>See <a href="../../decisions/0022-modify-role-resolution/">ADR-0022</a>.</p>
+<h2 id="byl1033">BYL1033<a class="headerlink" href="#byl1033" title="Permanent link">&para;</a></h2>
+<p><strong>DenyAction supports only Delete</strong> (error)</p>
+<p>Azure's denyAction effect can only block delete requests today.</p>
+<p><strong>To fix it:</strong> Use DenyAction Delete.</p>
+<p>See <a href="../../decisions/0017-effects-in-language-version-1-0/">ADR-0017</a>.</p>
+<h2 id="byl1034">BYL1034<a class="headerlink" href="#byl1034" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid -CascadeBehavior</strong> (error)</p>
+<p>DenyAction's -CascadeBehavior says whether deleting a parent, such as a resource group, is blocked when it would delete a protected resource. Azure accepts Deny and Allow.</p>
+<p><strong>To fix it:</strong> Use -CascadeBehavior Deny or Allow.</p>
+<p>See <a href="../../decisions/0017-effects-in-language-version-1-0/">ADR-0017</a>.</p>
+<h2 id="byl1035">BYL1035<a class="headerlink" href="#byl1035" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid -DefaultState</strong> (error)</p>
+<p>Manual's -DefaultState is the compliance state before anyone attests. Azure accepts Unknown, Compliant and NonCompliant.</p>
+<p><strong>To fix it:</strong> Use -DefaultState Unknown, Compliant or NonCompliant.</p>
+<p>See <a href="../../decisions/0017-effects-in-language-version-1-0/">ADR-0017</a>.</p>
+<h2 id="byl1036">BYL1036<a class="headerlink" href="#byl1036" title="Permanent link">&para;</a></h2>
+<p><strong>Operation not allowed in Append</strong> (error)</p>
+<p>Append can only add values to a create or update request. AddOrReplace and Remove need the modify effect.</p>
+<p><strong>To fix it:</strong> Use Add in Append, or use Modify to replace or remove a value.</p>
+<p>See <a href="../../decisions/0029-append-effect/">ADR-0029</a>.</p>
+<h2 id="byl1037">BYL1037<a class="headerlink" href="#byl1037" title="Permanent link">&para;</a></h2>
+<p><strong>-Condition in Append</strong> (error)</p>
+<p>Azure's append details have no conditions, so Add in Append can't take -Condition.</p>
+<p><strong>To fix it:</strong> Put the condition in When or Require instead.</p>
+<p>See <a href="../../decisions/0029-append-effect/">ADR-0029</a>.</p>
+<h2 id="byl1038">BYL1038<a class="headerlink" href="#byl1038" title="Permanent link">&para;</a></h2>
+<p><strong>IfNotExists effect needs -Type</strong> (error)</p>
+<p>AuditIfNotExists and DeployIfNotExists check for a related resource, such as a VM extension or diagnostic setting, and need its resource type.</p>
+<p><strong>To fix it:</strong> Add -Type with the related resource's type.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">AuditIfNotExists</span> <span class="n">-Type</span> <span class="s1">'Microsoft.Compute/virtualMachines/extensions'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'The antimalware extension is installed'</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">publisher</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Microsoft.Azure.Security'</span>
+        <span class="n">Field</span> <span class="s1">'Microsoft.Compute/virtualMachines/extensions/type'</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'IaaSAntimalware'</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
+<h2 id="byl1039">BYL1039<a class="headerlink" href="#byl1039" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid name or location value</strong> (error)</p>
+<p>-Name and -ResourceGroupName on the IfNotExists effects, and -Location on Deployment, take a literal, a Param or an Arm expression.</p>
+<p><strong>To fix it:</strong> Pass one of those, e.g. -Name (Arm "[field('name')]") or -Location (Param Location).</p>
+<p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
+<h2 id="byl1040">BYL1040<a class="headerlink" href="#byl1040" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid scope</strong> (error)</p>
+<p>Deployment -Scope and the IfNotExists effects' -ExistenceScope take ResourceGroup or Subscription.</p>
+<p><strong>To fix it:</strong> Use ResourceGroup or Subscription.</p>
+<p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
+<h2 id="byl1041">BYL1041<a class="headerlink" href="#byl1041" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid -EvaluationDelay</strong> (error)</p>
+<p>-EvaluationDelay says when Azure checks for the related resource after a change. Azure accepts AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration from 0 to 360 minutes. A parameter or an Arm expression is emitted as written.</p>
+<p><strong>To fix it:</strong> Use one of the three names, a duration such as PT30M, or a parameter such as (Param EvaluationDelay).</p>
+<p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
+<h2 id="byl1043">BYL1043<a class="headerlink" href="#byl1043" title="Permanent link">&para;</a></h2>
+<p><strong>DeployIfNotExists needs a Deployment</strong> (error)</p>
+<p>DeployIfNotExists deploys a template when the related resource is missing, so its block needs a Deployment with the template.</p>
+<p><strong>To fix it:</strong> Add a Deployment to the block.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">DeployIfNotExists</span> <span class="n">-Type</span> <span class="s1">'Microsoft.Insights/diagnosticSettings'</span> <span class="n">-Role</span> <span class="s1">'Contributor'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'Logs go to the workspace'</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">workspaceId</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="p">(</span><span class="k">Param</span> <span class="n">WorkspaceId</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="n">Deployment</span> <span class="n">-TemplateFile</span> <span class="p">./</span><span class="n">templates</span><span class="p">/</span><span class="n">diagnostic-settings</span><span class="p">.</span><span class="n">json</span> <span class="n">-Parameters</span> <span class="p">@{</span>
+        <span class="n">workspaceId</span> <span class="p">=</span> <span class="k">Param</span> <span class="n">WorkspaceId</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0031-deployment-templates/">ADR-0031</a>.</p>
+<h2 id="byl1044">BYL1044<a class="headerlink" href="#byl1044" title="Permanent link">&para;</a></h2>
+<p><strong>Deployment needs one template</strong> (error)</p>
+<p>Deployment takes the template either from a JSON file with -TemplateFile or as a hashtable with -Template. It had neither or both.</p>
+<p><strong>To fix it:</strong> Use exactly one of -TemplateFile and -Template.</p>
+<p>See <a href="../../decisions/0031-deployment-templates/">ADR-0031</a>.</p>
+<h2 id="byl1045">BYL1045<a class="headerlink" href="#byl1045" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid deployment template</strong> (error)</p>
+<p>The template file couldn't be found or read as JSON, it isn't an ARM template (an object with a resources array), or a -Template hashtable contains Param or Arm. The template is evaluated by the deployment, not by the policy.</p>
+<p><strong>To fix it:</strong> Check the path, which is relative to the .bylaw.ps1 file, and the JSON. Pass policy values with -Parameters, and use them in the template as [parameters('name')].</p>
+<p>See <a href="../../decisions/0031-deployment-templates/">ADR-0031</a>.</p>
+<h2 id="byl1046">BYL1046<a class="headerlink" href="#byl1046" title="Permanent link">&para;</a></h2>
+<p><strong>Subscription deployment needs -Location</strong> (error)</p>
+<p>Azure requires a location for a deployment at subscription scope, to store its metadata.</p>
+<p><strong>To fix it:</strong> Add -Location to the Deployment, e.g. -Location (Param Location).</p>
+<p>See <a href="../../decisions/0031-deployment-templates/">ADR-0031</a>.</p>
+<h2 id="byl1047">BYL1047<a class="headerlink" href="#byl1047" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid Count</strong> (error)</p>
+<p>Count is a field count with an array path ending in [<em>], or a value count with -Value and a list: an array, a Param or an Arm expression. It had both, neither, a path without [</em>], or a -Value that isn't a list.</p>
+<p><strong>To fix it:</strong> Use Count path[*] or Count -Value <list>.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Count</span> <span class="n">networkAcls</span><span class="p">.</span><span class="n">ipRules</span><span class="p">[*]</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeGreaterThan</span> <span class="n">0</span>
+<span class="n">Count</span> <span class="n">-Value</span> <span class="p">(</span><span class="k">Param</span> <span class="n">NamePatterns</span><span class="p">)</span> <span class="n">-Name</span> <span class="n">pattern</span> <span class="n">-Where</span> <span class="p">{</span> <span class="n">Field</span> <span class="n">name</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLike</span> <span class="p">(</span><span class="n">Current</span> <span class="n">pattern</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeGreaterThan</span> <span class="n">0</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
+<h2 id="byl1048">BYL1048<a class="headerlink" href="#byl1048" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid Count -Name</strong> (error)</p>
+<p>-Name names the member of a value count, so Current can refer to it. A field count has no -Name: Current is the element. Azure only allows letters and digits.</p>
+<p><strong>To fix it:</strong> Remove -Name from a field count, or use a name of letters and digits, e.g. -Name tagName.</p>
+<p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
+<h2 id="byl1049">BYL1049<a class="headerlink" href="#byl1049" title="Permanent link">&para;</a></h2>
+<p><strong>Nested value count needs -Name</strong> (error)</p>
+<p>Azure requires a name for a value count inside another count, including one inside Each, so the two members can be told apart.</p>
+<p><strong>To fix it:</strong> Add -Name to the inner count, and refer to it with Current <name>.</p>
+<p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
+<h2 id="byl1050">BYL1050<a class="headerlink" href="#byl1050" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid Current</strong> (error)</p>
+<p>Current is the element or member being counted, so it only exists inside Count -Where. Current <name> must match the -Name of a value count around it, and Current without a name is ambiguous in a value count inside another count.</p>
+<p><strong>To fix it:</strong> Use Current inside -Where, with the name of the count you mean.</p>
+<p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
+<h2 id="byl1051">BYL1051<a class="headerlink" href="#byl1051" title="Permanent link">&para;</a></h2>
+<p><strong>Operator a count doesn't take</strong> (error)</p>
+<p>A count is a number, so it is tested with -Be, -BeIn, -BeGreaterThan, -BeGreaterOrEqual, -BeLessThan or -BeLessOrEqual. A count is never missing, so -IfPresent and -Strict don't apply either.</p>
+<p><strong>To fix it:</strong> Use one of those operators, without -IfPresent or -Strict.</p>
+<p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
+<h2 id="byl1052">BYL1052<a class="headerlink" href="#byl1052" title="Permanent link">&para;</a></h2>
+<p><strong>Count used as a value</strong> (error)</p>
+<p>A Count is something to test, so it goes on the left of Must, not as a value.</p>
+<p><strong>To fix it:</strong> Pipe the count to Must.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Count</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLessOrEqual</span> <span class="n">10</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
+<h2 id="byl1053">BYL1053<a class="headerlink" href="#byl1053" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid definition version</strong> (error)</p>
+<p>PolicyDefinition -Version is the definitionVersion Azure uses to pick a version of the member: a major version above 0, then a minor version or <em>, then optionally .</em>, and optionally -preview, each number without leading zeros. The patch is always * or left out: Azure always takes the newest patch, and rejects a fixed one, such as 1.0.3, on an initiative member as on an assignment.</p>
+<p><strong>To fix it:</strong> Use a version such as '1.<em>.</em>' or '2.1.*'. For a fixed patch, replace it with <em>: '1.0.3' becomes '1.0.</em>'.</p>
+<p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
+<h2 id="byl1054">BYL1054<a class="headerlink" href="#byl1054" title="Permanent link">&para;</a></h2>
+<p><strong>Initiative has no members</strong> (error)</p>
+<p>An initiative groups policies, so it needs at least one PolicyDefinition.</p>
+<p><strong>To fix it:</strong> Add the policies it includes: by name for a policy in this build, or by -Id for a built-in one.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">PolicyDefinition</span> <span class="s1">'general-require-tag'</span> <span class="n">-Parameters</span> <span class="p">@{</span> <span class="n">tagName</span> <span class="p">=</span> <span class="s1">'CostCenter'</span> <span class="p">}</span>
+<span class="n">PolicyDefinition</span> <span class="n">-Id</span> <span class="n">96670d01</span><span class="p">-</span><span class="n">0a4d</span><span class="p">-</span><span class="n">4649</span><span class="p">-</span><span class="n">9c89</span><span class="p">-</span><span class="n">2d3abc0a5025</span> <span class="n">-ReferenceId</span> <span class="s1">'require-environment'</span> <span class="n">-Parameters</span> <span class="p">@{</span> <span class="n">tagName</span> <span class="p">=</span> <span class="s1">'Environment'</span> <span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
+<h2 id="byl1055">BYL1055<a class="headerlink" href="#byl1055" title="Permanent link">&para;</a></h2>
+<p><strong>PolicyDefinition needs a name or -Id</strong> (error)</p>
+<p>A member is either a policy in this build, by name, or another definition, by -Id. It had both or neither.</p>
+<p><strong>To fix it:</strong> Use PolicyDefinition 'policy-name' or PolicyDefinition -Id <id> -ReferenceId <name>.</p>
+<p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
+<h2 id="byl1056">BYL1056<a class="headerlink" href="#byl1056" title="Permanent link">&para;</a></h2>
+<p><strong>Missing or empty -ReferenceId</strong> (error)</p>
+<p>The reference ID is the short name the initiative uses for a member. It defaults to the policy's name for a member from the build, but a member by -Id needs one, and an empty one is never valid.</p>
+<p><strong>To fix it:</strong> Add -ReferenceId with a short name, e.g. -ReferenceId InheritCostCenter.</p>
+<p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
+<h2 id="byl1057">BYL1057<a class="headerlink" href="#byl1057" title="Permanent link">&para;</a></h2>
+<p><strong>Missing definition group name</strong> (error)</p>
+<p>DefinitionGroup needs a name, and PolicyDefinition -Group needs the names of the groups the member belongs to.</p>
+<p><strong>To fix it:</strong> Give the group a name, and refer to it by that name in -Group.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">DefinitionGroup</span> <span class="s1">'AC-2'</span> <span class="n">-DisplayName</span> <span class="s1">'Account Management'</span>
+<span class="n">PolicyDefinition</span> <span class="s1">'general-require-tag'</span> <span class="n">-Group</span> <span class="s1">'AC-2'</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
+<h2 id="byl1059">BYL1059<a class="headerlink" href="#byl1059" title="Permanent link">&para;</a></h2>
+<p><strong>Tag named with Current</strong> (error)</p>
+<p>Tag (Current name) would emit a field named with current(), and Azure rejects that: "'field' and 'current' functions are not supported in the 'field' accessor".</p>
+<p><strong>To fix it:</strong> To require that the tags exist, test the tags object for each name instead, with Field tags | Must -ContainKey (Current tagName). To test their values, check each tag with its own Tag, or with Tag (Param TagName) in a policy that an initiative includes once per tag.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Count</span> <span class="n">-Value</span> <span class="p">(</span><span class="k">Param</span> <span class="n">MandatoryTags</span><span class="p">)</span> <span class="n">-Name</span> <span class="n">tagName</span> <span class="n">-Where</span> <span class="p">{</span>
+    <span class="n">Field</span> <span class="n">tags</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-ContainKey</span> <span class="p">(</span><span class="n">Current</span> <span class="n">tagName</span><span class="p">)</span>
+<span class="p">}</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="p">(</span><span class="k">Param</span> <span class="n">MandatoryTags</span> <span class="n">-Length</span><span class="p">)</span>
+
+<span class="n">Tag</span> <span class="n">CostCenter</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Finance'</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
+<h2 id="byl1060">BYL1060<a class="headerlink" href="#byl1060" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid raw condition</strong> (error)</p>
+<p>Condition takes one Azure Policy condition, as a hashtable or JSON text: exactly one of allOf, anyOf, not, field, value or count, and for a field, value or count condition exactly one operator. A count needs field (an array alias ending in [*]) or value (a list), and name only for a value count. The message says where in the condition the problem is, e.g. condition.anyOf[1].</p>
+<p><strong>To fix it:</strong> Correct the condition at the place the message names. It has the same shape as in policy JSON, with Param and Arm allowed for values.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Condition</span> <span class="n">-Violation</span> <span class="p">@{</span> <span class="n">field</span> <span class="p">=</span> <span class="s1">'location'</span><span class="p">;</span> <span class="n">notIn</span> <span class="p">=</span> <span class="p">(</span><span class="k">Param</span> <span class="n">AllowedLocations</span><span class="p">)</span> <span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0040-raw-conditions/">ADR-0040</a>.</p>
+<h2 id="byl1061">BYL1061<a class="headerlink" href="#byl1061" title="Permanent link">&para;</a></h2>
+<p><strong>Condition needs -Violation or -Compliant</strong> (error)</p>
+<p>Statements in Require and Each describe the compliant state and are inverted, which Bylaw can't do correctly for a raw condition. So a Condition there says which form it is: -Violation finds a non-compliant resource and is emitted as written; -Compliant is the compliant state and is emitted as not(...). In When and Count -Where, conditions are emitted as written, so the switches mean nothing there, and one switch at a time is allowed.</p>
+<p><strong>To fix it:</strong> In Require and Each, add -Violation or -Compliant. In When and Count -Where, remove the switch.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'No test resources'</span> <span class="p">{</span>
+    <span class="n">Condition</span> <span class="n">-Violation</span> <span class="p">@{</span> <span class="n">field</span> <span class="p">=</span> <span class="s1">'name'</span><span class="p">;</span> <span class="n">like</span> <span class="p">=</span> <span class="s1">'test-*'</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0040-raw-conditions/">ADR-0040</a>.</p>
+<h2 id="byl1062">BYL1062<a class="headerlink" href="#byl1062" title="Permanent link">&para;</a></h2>
+<p><strong>KeyVaultSecret takes a string, Param or Arm</strong> (error)</p>
+<p>Each part of a Key Vault reference, -VaultId, -SecretName and -SecretVersion, is a string in the deployment: a literal, or an expression such as a policy parameter.</p>
+<p><strong>To fix it:</strong> Pass a non-empty string, (Param Name) or (Arm "[...]").</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">domainPassword</span> <span class="p">=</span> <span class="p">(</span><span class="n">KeyVaultSecret</span> <span class="n">-VaultId</span> <span class="p">(</span><span class="k">Param</span> <span class="n">KeyVaultResourceId</span><span class="p">)</span> <span class="n">-SecretName</span> <span class="s1">'domain-password'</span><span class="p">)</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0043-key-vault-secret/">ADR-0043</a>.</p>
+<h2 id="byl1063">BYL1063<a class="headerlink" href="#byl1063" title="Permanent link">&para;</a></h2>
+<p><strong>KeyVaultSecret outside Deployment -Parameters</strong> (error)</p>
+<p>Only a deployment can read a secret from Key Vault, so KeyVaultSecret is a value only for a template parameter. It can't be compared with, set by Modify or Append, or passed to an initiative member.</p>
+<p><strong>To fix it:</strong> Pass it in Deployment -Parameters, or use Param for a value assigned with the policy.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Deployment</span> <span class="n">-TemplateFile</span> <span class="p">./</span><span class="n">templates</span><span class="p">/</span><span class="n">domain-join</span><span class="p">.</span><span class="n">json</span> <span class="n">-Parameters</span> <span class="p">@{</span>
+    <span class="n">domainPassword</span> <span class="p">=</span> <span class="p">(</span><span class="n">KeyVaultSecret</span> <span class="n">-VaultId</span> <span class="p">(</span><span class="k">Param</span> <span class="n">KeyVaultResourceId</span><span class="p">)</span> <span class="n">-SecretName</span> <span class="s1">'domain-password'</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0043-key-vault-secret/">ADR-0043</a>.</p>
+<h2 id="byl1064">BYL1064<a class="headerlink" href="#byl1064" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid PolicyDefinition, DefinitionGroup or Deployment hashtable</strong> (error)</p>
+<p>PolicyDefinition, DefinitionGroup and Deployment take their options as named parameters, or as one hashtable with the same names as keys. The hashtable had an unknown key, a value of the wrong kind, the name twice, or came with named options or a second hashtable.</p>
+<p><strong>To fix it:</strong> Give the options either as named parameters or as one hashtable: after the name, or with Name as a key, for PolicyDefinition and DefinitionGroup, and on its own for Deployment. Use the keys the message lists.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">DefinitionGroup</span> <span class="s1">'AC-2'</span> <span class="p">@{</span>
+    <span class="n">DisplayName</span> <span class="p">=</span> <span class="s1">'Account Management'</span>
+    <span class="n">Category</span>    <span class="p">=</span> <span class="s1">'Access Control'</span>
+<span class="p">}</span>
+<span class="n">PolicyDefinition</span> <span class="p">@{</span>
+    <span class="n">Id</span>          <span class="p">=</span> <span class="s1">'cd3aa116-8754-49c9-a813-ad46512ece54'</span>
+    <span class="n">ReferenceId</span> <span class="p">=</span> <span class="s1">'InheritCostCenter'</span>
+    <span class="nb">Group </span>      <span class="p">=</span> <span class="s1">'AC-2'</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../Diagnostics/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../Diagnostics-BYL2xxx/" class="md-footer__link md-footer__link--next" aria-label="Next: BYL2xxx: Aliases">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                BYL2xxx: Aliases
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Bylaw is MIT licensed.
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","navigation.footer","navigation.indexes","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":"latest","provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+        <script src="../../assets/home-link.js"></script>
+      
+    
+  </body>
+</html>

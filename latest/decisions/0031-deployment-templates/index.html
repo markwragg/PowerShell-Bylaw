@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.8/decisions/0031-deployment-templates/">
+        <link rel="canonical" href="https://bylaw.cloud/0.9/decisions/0031-deployment-templates/">
       
       
       
@@ -4638,6 +4638,7 @@
 <li><code>-Parameters</code> maps template parameter names to values. Each value is emitted as <code>{ "value": ... }</code>. A value can be a literal, <code>Param</code>, <code>Arm</code> or <code>ResourceGroupTag</code>. Policy parameters used here count as used (ADR-0021).</li>
 <li>The deployment mode is always <code>incremental</code>, the only mode Learn's examples and ALZ use. It isn't configurable.</li>
 <li><code>-Scope ResourceGroup</code> or <code>Subscription</code> emits <code>details.deploymentScope</code>, omitted when not set (Azure's default is <code>ResourceGroup</code>). <code>-Location</code> emits <code>deployment.location</code>. Learn: "A <em>location</em> property must be specified in the <em>Deployment</em> when using subscription level deployments", so <code>-Scope Subscription</code> without <code>-Location</code> is a compile error.</li>
+<li>The options can also be given as one hashtable, <code>Deployment @{ TemplateFile = ...; Scope = ...; Location = ...; Parameters = ... }</code>, with the option names as keys, matched ignoring case. Added 2026-12-01, for deployments too long for one line, as <code>PolicyDefinition</code> and <code>DefinitionGroup</code> take theirs (ADR-0033). <code>Deployment</code> has no name, so the hashtable is its only argument. Its values are checked as the named options are, and an unknown key, a value of the wrong kind, or a hashtable together with named options, is BYL1064. <code>ConvertTo-Bylaw</code> writes this form when the one-line form's first line, with <code>-Parameters ([ordered]@{</code>, would be longer than 120 characters, as subscription-scope deployments with a location usually are.</li>
 <li>A <code>.bicep</code> file is a compile error saying Bicep isn't supported yet. Compiling Bicep needs the Bicep CLI, and the CLI's output changes between versions, which would break deterministic output.</li>
 </ul>
 <h3 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h3>

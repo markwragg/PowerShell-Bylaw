@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.8/decisions/0045-negated-conditions/">
+        <link rel="canonical" href="https://bylaw.cloud/0.9/decisions/0045-negated-conditions/">
       
       
       
@@ -4718,6 +4718,7 @@
 <li>When <code>cond</code>'s operator is false on a missing field, such as <code>equals</code>, <code>in</code>, <code>like</code>, <code>contains</code> or <code>exists: true</code>, the rewrite also tests the array, since a missing array gives the operator's missing-field value while its count is 0 (ADR-0041 step 6). So <code>a[*] ... cond</code> becomes <code>allOf[ a exists true, count(...) equals 0 ]</code>, and <code>not(a[*] ... cond)</code> becomes <code>anyOf[ a exists false, count(...) greater 0 ]</code>, as step 3 already writes. For <code>notEquals</code>, <code>notIn</code> and the others that are true on a missing field, the count alone is exact.</li>
 <li>The new count iterates <code>a[*]</code>. When the field has another <code>[*]</code> after it, as in <code>a[*].b[*]</code>, its <code>where</code> isn't <code>c'</code>: on one element of <code>a[*]</code> the condition is still about every element of <code>b[*]</code>, so the complementary operator would say "every one breaks it", not "some does". The <code>where</code> is <code>not(cond)</code> rewritten again, one level in, as <code>count(a[*].b[*] where c') greater 0</code>. That gives one count per array level, at the top level or inside another count's <code>where</code>.</li>
 <li>As in steps 2 and 3, only the equality operators and <code>exists</code> are rewritten. The snapshot must have every array the rewrite counts, and the array itself where the guard tests it, so the language can name them. Otherwise the input is kept, for <code>Condition</code>, as written.</li>
+<li>Azure allows at most 5 field counts on one array in a rule (BYL3050), and a <code>[*]</code> field condition isn't one. When the rewrite would go over, on any array, the conditions on that array are kept as written, for <code>Condition</code>: conditions on one array can rarely be combined into one count exactly, since <code>anyOf</code> of "every element" isn't "every element" of an <code>anyOf</code>. Added 2026-12-01 (#115), for 3 built-ins, such as <code>ActivityLog_CaptureAllRegions</code>, which has 44 on one array.</li>
 <li>The result is written by the decompiler's existing forms. In a <code>Require</code>, a violation count is written as <code>Each</code> when its <code>where</code> is the language's own. Elsewhere it is written as <code>Count ... -Where { } | Must</code>, with <code>Field a | Must -Exist</code> beside it when there is a guard. A path ending in <code>[*]</code> uses <code>Element</code>, and one with a property after it uses <code>Field</code>. For example, the Private DNS condition is an <code>equals</code>, so it is guarded:</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="n">Count</span> <span class="s1">'privateLinkServiceConnections[*]'</span> <span class="n">-Where</span> <span class="p">{</span>

@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.8/reference/PolicyDefinition/">
+        <link rel="canonical" href="https://bylaw.cloud/0.9/reference/PolicyDefinition/">
       
       
       
@@ -1769,6 +1769,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#description" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DESCRIPTION
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#used-in" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1846,6 +1857,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -Name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Options
       </span>
     </span>
   </a>
@@ -4436,6 +4458,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#description" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DESCRIPTION
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#used-in" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4513,6 +4546,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -Name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Options
       </span>
     </span>
   </a>
@@ -4600,8 +4644,14 @@
 <h2 id="synopsis">SYNOPSIS<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
 <p>A policy the initiative includes: a policy from this build by name, or any definition by ID.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>PolicyDefinition [[-Name] &lt;String&gt;] [-Id &lt;String&gt;] [-ReferenceId &lt;String&gt;] [-Parameters &lt;IDictionary&gt;] [-Version &lt;String&gt;] [-Group &lt;String[]&gt;] [&lt;CommonParameters&gt;]
+<div class="highlight"><pre><span></span><code>PolicyDefinition [[-Name] &lt;Object&gt;] [[-Options] &lt;Object&gt;] [-Id &lt;String&gt;] [-ReferenceId &lt;String&gt;] [-Parameters &lt;IDictionary&gt;] [-Version &lt;String&gt;] [-Group &lt;String[]&gt;] [&lt;CommonParameters&gt;]
 </code></pre></div>
+<h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
+<p>One-line form:  PolicyDefinition 'policy-name' -Version '1.<em>.</em>' -Group AC-2
+Hashtable form: PolicyDefinition 'policy-name' @{ Version = '1.<em>.</em>'; Group = 'AC-2' }
+                PolicyDefinition @{ Id = '<guid>'; ReferenceId = 'Name'; Version = '1.<em>.</em>' }</p>
+<p>The hashtable form takes the same options as keys, one per line, for a member too long for
+one line (ADR-0033). A member by Id has no name, so its options all go in the hashtable.</p>
 <h2 id="used-in">USED IN<a class="headerlink" href="#used-in" title="Permanent link">&para;</a></h2>
 <p>Initiative</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
@@ -4609,23 +4659,31 @@
 <div class="highlight"><pre><span></span><code><span class="n">PolicyDefinition</span> <span class="s1">'general-require-tag'</span> <span class="n">-Parameters</span> <span class="p">@{</span> <span class="n">tagName</span> <span class="p">=</span> <span class="k">Param</span> <span class="n">RequiredTag</span> <span class="p">}</span>
 </code></pre></div>
 <h3 id="example-2">Example 2<a class="headerlink" href="#example-2" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">PolicyDefinition</span> <span class="n">-Id</span> <span class="n">cd3aa116</span><span class="p">-</span><span class="n">8754</span><span class="p">-</span><span class="n">49c9-a813-ad46512ece54</span> <span class="n">-ReferenceId</span> <span class="s1">'InheritCostCenter'</span> <span class="n">-Version</span> <span class="s1">'1.*.*'</span> <span class="n">-Parameters</span> <span class="p">@{</span> <span class="n">tagName</span> <span class="p">=</span> <span class="s1">'CostCenter'</span> <span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span class="n">PolicyDefinition</span> <span class="n">-Id</span> <span class="n">cd3aa116</span><span class="p">-</span><span class="n">8754</span><span class="p">-</span><span class="n">49c9-a813-ad46512ece54</span> <span class="n">-ReferenceId</span> <span class="s1">'InheritCostCenter'</span> <span class="n">-Parameters</span> <span class="p">@{</span> <span class="n">tagName</span> <span class="p">=</span> <span class="s1">'CostCenter'</span> <span class="p">}</span>
 </code></pre></div>
 <h3 id="example-3">Example 3<a class="headerlink" href="#example-3" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nv">$inheritCostCenter</span> <span class="p">=</span> <span class="p">@{</span>
+<div class="highlight"><pre><span></span><code><span class="n">PolicyDefinition</span> <span class="p">@{</span>
     <span class="n">Id</span>          <span class="p">=</span> <span class="s1">'cd3aa116-8754-49c9-a813-ad46512ece54'</span>
     <span class="n">ReferenceId</span> <span class="p">=</span> <span class="s1">'InheritCostCenter'</span>
     <span class="n">Version</span>     <span class="p">=</span> <span class="s1">'1.*.*'</span>
+    <span class="nb">Group </span>      <span class="p">=</span> <span class="s1">'Tags'</span><span class="p">,</span> <span class="s1">'Cost Management'</span>
     <span class="n">Parameters</span>  <span class="p">=</span> <span class="p">@{</span> <span class="n">tagName</span> <span class="p">=</span> <span class="s1">'CostCenter'</span> <span class="p">}</span>
 <span class="p">}</span>
-<span class="n">PolicyDefinition</span> <span class="nv">@inheritCostCenter</span>
 </code></pre></div>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-name">-Name<a class="headerlink" href="#-name" title="Permanent link">&para;</a></h3>
-<p>The name of a policy in this build.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
+<p>The name of a policy in this build, or a hashtable with the keys Name, Id, ReferenceId,
+Parameters, Version and Group.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</code></pre></div>
+<h3 id="-options">-Options<a class="headerlink" href="#-options" title="Permanent link">&para;</a></h3>
+<p>The options as a hashtable, after the name: the same keys as above, without Name.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-id">-Id<a class="headerlink" href="#-id" title="Permanent link">&para;</a></h3>
@@ -4651,7 +4709,8 @@ built-in policy: /providers/Microsoft.Authorization/policyDefinitions/<guid>.</p
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-version">-Version<a class="headerlink" href="#-version" title="Permanent link">&para;</a></h3>
-<p>The definition version to use, e.g. '1.<em>.</em>'.</p>
+<p>The definition version to use, e.g. '1.<em>.</em>', or '1.2.*' to pin the minor version. The patch
+is always *: Azure always takes the newest patch, and rejects a fixed one (BYL1053).</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
