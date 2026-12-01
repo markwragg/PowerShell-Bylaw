@@ -498,6 +498,12 @@ function New-GallerySite {
 <p class="crumbs"><a href="../">Gallery</a></p>
 <h1>Coverage</h1>
 <p>How many of each source's definitions <code>ConvertTo-Bylaw</code> converts. Every conversion is proved: the file it writes compiles back to the same definition.</p>
+<p>Each definition is counted in one of the last three columns:</p>
+<ul>
+<li><strong>Converted:</strong> written entirely with Bylaw's keywords.</li>
+<li><strong>Uses Condition:</strong> converted and proved too, but one or more of its conditions are written as raw policy JSON inside <code>Condition</code>, because Bylaw's keywords can't express them yet, such as a <code>not</code> around a <code>greaterOrEquals</code> comparison. The definition deploys the same, but those parts read as JSON rather than Bylaw, and Bylaw checks them less (<a href="https://bylaw.cloud/latest/guide/raw-conditions/">Raw conditions</a>). They move to Converted as the language grows.</li>
+<li><strong>Doesn't convert yet:</strong> no file is written. The reasons are below.</li>
+</ul>
 <table><thead><tr><th>Source</th><th>Policies</th><th>Initiatives</th><th>Converted</th><th>Uses Condition</th><th>Doesn't convert yet</th></tr></thead><tbody>
 $($rows -join "`n")
 </tbody></table>
