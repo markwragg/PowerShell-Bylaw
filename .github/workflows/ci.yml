@@ -186,6 +186,12 @@ jobs:
         shell: pwsh
         run: ./build/build.ps1 -Task Bootstrap, Site
 
+      # The conversion gallery from the ALZ copy only, about 30 seconds, to check its generator.
+      # Releases build it from every source (ADR-0050).
+      - name: Build the gallery from the ALZ copy
+        shell: pwsh
+        run: ./build/build.ps1 -Task Gallery -GallerySource alz
+
       - name: Upload the site
         uses: actions/upload-artifact@v7
         with:
@@ -193,6 +199,7 @@ jobs:
           path: |
             out/site-src/site
             out/site-src/landing
+            out/gallery
 
       - name: Deploy as dev
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
