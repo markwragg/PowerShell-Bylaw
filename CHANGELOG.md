@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 0.9.0-alpha
+## [0.9.0-alpha] - 2026-12-01
 
 * `PolicyDefinition -Version` takes exactly the forms Azure accepts, measured in a sandbox: a major version above 0, then a minor version or `*`, then optionally `.*`, and optionally `-preview`, without leading zeros (BYL1053). A fixed patch, such as `1.0.3`, is now an error, which suggests `1.0.*`: Azure always takes the newest patch, and rejects a fixed one on an initiative member as on an assignment. So are a major version of 0 and leading zeros, which Azure rejects too. Two segments, such as `2.*` or `2.0`, which Azure accepts, are now allowed (#120).
 * `PolicyDefinition`, `DefinitionGroup` and `Deployment` take their options in a hashtable, as `Parameter` does, for one that's too long for a line: `DefinitionGroup 'AC-2' @{ DisplayName = ...; Category = ... }`, or `PolicyDefinition @{ Id = ...; ReferenceId = ...; Version = ... }` for a member by ID, which has no name. The keys are the option names, and a misspelled or unknown one is an error that lists them (BYL1064). Splatting still works (ADR-0033).
