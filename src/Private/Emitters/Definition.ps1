@@ -40,7 +40,7 @@ function ConvertTo-BylawMetadataObject {
 
 function ConvertTo-BylawParameterObject {
     # One entry of 'parameters': type, metadata (displayName, description, then other keys),
-    # allowedValues, defaultValue.
+    # allowedValues, defaultValue, schema.
     param(
         [Parameter(Mandatory)] [BylawParameter] $Parameter,
         [string] $DisplayName,
@@ -70,6 +70,9 @@ function ConvertTo-BylawParameterObject {
     }
     if ($Parameter.HasDefault) {
         $result['defaultValue'] = ConvertTo-BylawJsonCompatibleValue -Value $Parameter.DefaultValue
+    }
+    if ($null -ne $Parameter.Schema) {
+        $result['schema'] = $Parameter.Schema
     }
     $result
 }

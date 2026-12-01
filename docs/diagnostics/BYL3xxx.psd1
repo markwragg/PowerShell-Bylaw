@@ -263,6 +263,14 @@ Effect (Param Effect)
             Adr         = '0021'
         }
         @{
+            Code        = 'BYL3036'
+            Severity    = 'Warning'
+            Title       = 'Schema on a parameter that isn''t an Object'
+            Explanation = 'A parameter''s Schema is a JSON Schema that Azure checks the assigned value against. Azure documents it only for Object parameters, so on another type it may not be checked.'
+            Fix         = 'Declare the parameter with -Type Object, or remove the Schema.'
+            Adr         = '0021'
+        }
+        @{
             Code        = 'BYL3040'
             Severity    = 'Warning'
             Title       = 'Tags or location checked with Mode All'

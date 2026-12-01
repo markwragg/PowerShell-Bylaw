@@ -1130,6 +1130,7 @@ function ConvertTo-BylawParameterSpec {
         DisplayName   = Get-BylawDictionaryValue -Dictionary $metadata -Key 'displayName'
         Description   = Get-BylawDictionaryValue -Dictionary $metadata -Key 'description'
         Metadata      = $other
+        Schema        = Get-BylawDictionaryValue -Dictionary $Data -Key 'schema'
     }
 }
 
@@ -1224,12 +1225,23 @@ function Get-BylawParameterSource {
     if ($Spec.Metadata.Count -gt 0) {
         $entries['Metadata'] = $Spec.Metadata
     }
-    ConvertTo-BylawSourceHashtable -Name "Parameter $($Spec.DslName)" -Entries $entries
+    $verbatim = @()
+    if ($null -ne $Spec.Schema) {
+        # A schema can be long, so it is written one key per line.
+        $entries['Schema'] = ConvertTo-BylawSourceBlockLiteral -Value $Spec.Schema -Indent 4
+        $verbatim = @('Schema')
+    }
+    ConvertTo-BylawSourceHashtable -Name "Parameter $($Spec.DslName)" -Entries $entries -Verbatim $verbatim
 }
 
 function ConvertTo-BylawSourceHashtable {
     # 'Name @{ ... }' with one key per line, aligned.
-    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [System.Collections.IDictionary] $Entries)
+    param(
+        [Parameter(Mandatory)] [string] $Name,
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Entries,
+        # Keys whose values are already source text.
+        [string[]] $Verbatim = @()
+    )
 
     if ($Entries.Count -eq 0) {
         return "$Name @{ }"
@@ -1237,7 +1249,9 @@ function ConvertTo-BylawSourceHashtable {
     $width = ($Entries.Keys | ForEach-Object { ([string] $_).Length } | Measure-Object -Maximum).Maximum
     "$Name @{"
     foreach ($key in $Entries.Keys) {
-        "    $(([string] $key).PadRight($width)) = $(ConvertTo-BylawSourceLiteral -Value $Entries[$key])"
+        $text = if ([string] $key -in $Verbatim) { $Entries[$key] } else { ConvertTo-BylawSourceLiteral -Value $Entries[$key] }
+        # A value over several lines is returned as lines, so the caller indents each of them.
+        "    $(([string] $key).PadRight($width)) = $text" -split "`n"
     }
     '}'
 }
@@ -2011,6 +2025,39 @@ function ConvertTo-BylawSourceLiteral {
         return "@($($items -join ', '))"
     }
     ConvertTo-BylawSourceString -Text ([string] $Value)
+}
+
+function ConvertTo-BylawSourceBlockLiteral {
+    # A literal as PowerShell source over several lines, for a long value such as a parameter's
+    # schema: an object one key per line, and an array one item per line unless its items are all
+    # simple. What fits in 80 characters on one line, as ConvertTo-BylawSourceLiteral writes it,
+    # stays on one line. Indent is the column of the closing brace.
+    param([AllowNull()] [object] $Value, [int] $Indent = 0)
+
+    $inline = ConvertTo-BylawSourceLiteral -Value $Value
+    $isDictionary = $Value -is [System.Collections.IDictionary]
+    $isList = -not $isDictionary -and $Value -is [System.Collections.IEnumerable] -and $Value -isnot [string]
+    if ((-not $isDictionary -and -not $isList) -or $inline.Length + $Indent -le 80) {
+        return $inline
+    }
+    $pad = ' ' * ($Indent + 4)
+    $close = ' ' * $Indent
+    if ($isDictionary) {
+        $lines = foreach ($key in $Value.Keys) {
+            "$pad$(ConvertTo-BylawSourceKey -Text ([string] $key)) = $(ConvertTo-BylawSourceBlockLiteral -Value $Value[$key] -Indent ($Indent + 4))"
+        }
+        return "[ordered]@{`n$($lines -join "`n")`n$close}"
+    }
+    $items = @(foreach ($item in $Value) { $item })
+    $simple = @($items | Where-Object { $_ -is [System.Collections.IEnumerable] -and $_ -isnot [string] }).Count -eq 0
+    if ($simple) {
+        return $inline
+    }
+    # Commas, so an item that is itself an array stays one item.
+    $lines = foreach ($item in $items) {
+        "$pad$(ConvertTo-BylawSourceBlockLiteral -Value $item -Indent ($Indent + 4))"
+    }
+    "@(`n$($lines -join ",`n")`n$close)"
 }
 
 function ConvertTo-BylawSourceString {

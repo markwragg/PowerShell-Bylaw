@@ -216,6 +216,9 @@ function Test-BylawPolicyParameter {
         if ($null -ne $parameter.AllowedValues -and $parameter.AllowedValues.Count -eq 0) {
             & $Add 'BYL3035' "Parameter '$($parameter.Name)' has an empty -AllowedValues, which allows any value. Remove it, or list the values." $parameter.Location ([BylawSeverity]::Warning)
         }
+        if ($null -ne $parameter.Schema -and $parameter.Type -ne 'Object') {
+            & $Add 'BYL3036' "Parameter '$($parameter.Name)' has a Schema, which Azure documents only for Object parameters, but it is $($parameter.Type)." $parameter.Location ([BylawSeverity]::Warning)
+        }
         if ($parameter.AllowedValues -and -not $isArray) {
             $wrong = @($parameter.AllowedValues | Where-Object { -not (Test-BylawParameterValueType -Value $_ -Type $parameter.Type) })
             if ($wrong.Count -gt 0) {

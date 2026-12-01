@@ -65,7 +65,8 @@ function Compare-BylawDefinition {
     # An empty displayName or description is the same as none, as the portal shows nothing for
     # either, and so is a parameter's empty metadata: Bylaw writes neither (ADR-0041). So is an empty
     # allowedValues, which restricts nothing: built-ins such as AdministratorsGroupMembers_AINE have
-    # one on a parameter that assignments set.
+    # one on a parameter that assignments set. A null schema is no schema, as in the built-in
+    # Resources_ZoneResilient initiative.
     foreach ($rest in $leftRest, $rightRest) {
         Remove-BylawEmptyDisplayText -Dictionary $rest
         $parameters = $rest['parameters']
@@ -73,6 +74,9 @@ function Compare-BylawDefinition {
             foreach ($parameter in @($parameters.Values | Where-Object { $_ -is [System.Collections.IDictionary] })) {
                 if ($parameter.Contains('allowedvalues') -and $parameter['allowedvalues'] -is [System.Collections.IList] -and $parameter['allowedvalues'].Count -eq 0) {
                     $parameter.Remove('allowedvalues')
+                }
+                if ($parameter.Contains('schema') -and $null -eq $parameter['schema']) {
+                    $parameter.Remove('schema')
                 }
                 $metadata = $parameter['metadata']
                 if ($metadata -is [System.Collections.IDictionary]) {

@@ -492,6 +492,32 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -Not -BeLike '*AllowedValues*'
         }
 
+        It 'converts a parameter''s schema, written one key per line when it is long' {
+            $schema = '{ "type": "object", "required": [ "properties" ], "properties": { "properties": { "type": "object", "properties": { "days": { "type": "integer", "minimum": 1, "maximum": 7, "description": "Days between each set of occurrences." } } } } }'
+            $result = Format-TestDefinition -Name 'parameter-schema' -Parameters """window"": { ""type"": ""Object"", ""defaultValue"": { }, ""schema"": $schema }" -Effect '"Audit"' -If "{ ""value"": ""[string(parameters('window'))]"", ""equals"": ""{}"" }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $expected = @(
+                "        Schema  = [ordered]@{"
+                "            type = 'object'"
+                "            required = @('properties')"
+                "            properties = [ordered]@{"
+                "                properties = [ordered]@{"
+                "                    type = 'object'"
+                "                    properties = [ordered]@{"
+                "                        days = [ordered]@{"
+                "                            type = 'integer'"
+                "                            minimum = 1"
+                "                            maximum = 7"
+                "                            description = 'Days between each set of occurrences.'"
+                "                        }"
+                "                    }"
+                "                }"
+                "            }"
+                "        }"
+            ) -join "`n"
+            $result.Script.Replace("`r`n", "`n").Contains($expected) | Should -BeTrue -Because $result.Script
+        }
+
         It 'converts a deployment with an empty parameters object' {
             $result = Format-TestDefinition -Name 'empty-deployment-parameters' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] }, "parameters": {} } } }' -If '{ "field": "location", "notEquals": "global" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
