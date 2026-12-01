@@ -62,8 +62,8 @@ function Compare-BylawDefinition {
         }
     }
     # No parameters and an empty parameters object are the same; EPAC output always writes one.
-    # An empty displayName or description is the same as none, as the portal shows nothing for
-    # either, and so is a parameter's empty metadata: Bylaw writes neither (ADR-0041). So is an empty
+    # An empty or null displayName or description is the same as none, as the portal shows nothing
+    # for either, and so is a parameter's empty metadata: Bylaw writes neither (ADR-0041). So is an empty
     # allowedValues, which restricts nothing: built-ins such as AdministratorsGroupMembers_AINE have
     # one on a parameter that assignments set. A null schema is no schema, as in the built-in
     # Resources_ZoneResilient initiative.
@@ -215,12 +215,13 @@ function Get-BylawExistenceCondition {
 }
 
 function Remove-BylawEmptyDisplayText {
-    # Removes a comparable dictionary's displayname and description when they are empty strings.
+    # Removes a comparable dictionary's displayname and description when they are empty strings or
+    # null, as some Community Policy parameters' descriptions are (#104).
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Changes an in-memory copy made for the comparison only.')]
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Dictionary)
 
     foreach ($key in 'displayname', 'description') {
-        if ($Dictionary.Contains($key) -and $Dictionary[$key] -is [string] -and $Dictionary[$key].Length -eq 0) {
+        if ($Dictionary.Contains($key) -and ($null -eq $Dictionary[$key] -or ($Dictionary[$key] -is [string] -and $Dictionary[$key].Length -eq 0))) {
             $Dictionary.Remove($key)
         }
     }
