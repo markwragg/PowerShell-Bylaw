@@ -49,7 +49,8 @@ Generated pages are never committed (ADR-0037).
 ### Versions
 
 * One site version per minor release, such as `0.7`. A patch release replaces its minor's pages. Each version is built from the release's commit by the release job, with `mike deploy --push --update-aliases 0.7 latest`.
-* `latest` is an alias for the newest release, and the site's root redirects to it.
+* `latest` is an alias for the newest release.
+* The site's root is a landing page above the versions, added 2026-12-01: an example beside the JSON it compiles to, why Bylaw is useful, and links into `latest`. The build compiles the example from `docs/landing/`, so the page shows Bylaw's real output, and checks that every `latest/` link is a page on the site. It is published whenever a version becomes `latest`, so it describes the newest release.
 * `dev` is built from `main` on every push, as the wiki is now, and the version selector labels it as unreleased.
 * Prerelease versions share their minor's version: `0.7.0-alpha` is published as `0.7`. Until 1.0 every release is a prerelease, so this is one version per milestone release.
 * Versions from 0.5 to 0.7, which shipped wiki links, aren't rebuilt. Their links lead to the wiki.

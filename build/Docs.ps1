@@ -622,3 +622,112 @@ function New-SiteSource {
     [System.IO.File]::WriteAllText($configPath, $configuration, $utf8NoBom)
     $configPath
 }
+
+# The site's landing page (ADR-0048), at the root of gh-pages above the versions: an example beside
+# the JSON it compiles to, which the build compiles, so the page always shows Bylaw's real output.
+
+function ConvertTo-HighlightedPowerShell {
+    # PowerShell as HTML, coloured from PowerShell's own tokens: commands (Bylaw's keywords),
+    # parameters, strings and numbers.
+    param([Parameter(Mandatory)] [string] $Text)
+
+    $tokens = $null
+    $errors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseInput($Text, [ref] $tokens, [ref] $errors)
+    $html = [System.Text.StringBuilder]::new()
+    $position = 0
+    foreach ($token in $tokens) {
+        $start = $token.Extent.StartOffset
+        $end = $token.Extent.EndOffset
+        if ($start -lt $position -or $end -le $start) {
+            continue
+        }
+        $null = $html.Append([System.Net.WebUtility]::HtmlEncode($Text.Substring($position, $start - $position)))
+        $class = if ($token.TokenFlags.HasFlag([System.Management.Automation.Language.TokenFlags]::CommandName)) { 'k' }
+        elseif ($token.Kind -eq 'Parameter') { 'p' }
+        elseif ($token.Kind -in 'StringLiteral', 'StringExpandable', 'HereStringLiteral', 'HereStringExpandable') { 's' }
+        elseif ($token.Kind -eq 'Number') { 'l' }
+        else { $null }
+        $encoded = [System.Net.WebUtility]::HtmlEncode($token.Text)
+        $null = $html.Append($(if ($class) { "<span class=`"$class`">$encoded</span>" } else { $encoded }))
+        $position = $end
+    }
+    $null = $html.Append([System.Net.WebUtility]::HtmlEncode($Text.Substring($position)))
+    $html.ToString()
+}
+
+function ConvertTo-HighlightedJson {
+    # JSON as HTML, coloured: keys, strings, and true, false, null and numbers.
+    param([Parameter(Mandatory)] [string] $Text)
+
+    $pattern = '(?<key>"(?:[^"\\]|\\.)*")(?=\s*:)|(?<string>"(?:[^"\\]|\\.)*")|(?<literal>\btrue\b|\bfalse\b|\bnull\b|-?\b\d+(?:\.\d+)?\b)|(?<other>[^-"tfn\d]+|.)'
+    $html = foreach ($match in [regex]::Matches($Text, $pattern)) {
+        $encoded = [System.Net.WebUtility]::HtmlEncode($match.Value)
+        if ($match.Groups['key'].Success) { "<span class=`"y`">$encoded</span>" }
+        elseif ($match.Groups['string'].Success) { "<span class=`"s`">$encoded</span>" }
+        elseif ($match.Groups['literal'].Success) { "<span class=`"l`">$encoded</span>" }
+        else { $encoded }
+    }
+    $html -join ''
+}
+
+function New-LandingPage {
+    # Writes the landing page and its logo to OutputPath, from the template and example in
+    # LandingPath. The example is compiled with the module in SourceRoot, as plain JSON. Returns
+    # the page's path.
+    [CmdletBinding(SupportsShouldProcess)]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)] [string] $SourceRoot,
+        [Parameter(Mandatory)] [string] $OutputPath,
+        [string] $LandingPath = (Join-Path (Split-Path -Parent $SourceRoot) 'docs/landing'),
+        [string] $SiteConfigPath = (Join-Path (Split-Path -Parent $SourceRoot) 'docs/site/mkdocs.yml')
+    )
+
+    if (-not $PSCmdlet.ShouldProcess($OutputPath, 'Generate the landing page')) {
+        return
+    }
+    $example = @(Get-ChildItem -Path $LandingPath -Filter '*.bylaw.ps1' -File)
+    if ($example.Count -ne 1) {
+        throw "$LandingPath should have one .bylaw.ps1 example, not $($example.Count)."
+    }
+    $example = $example[0]
+    $null = Import-Module -Name (Join-Path $SourceRoot 'Bylaw.psd1') -Force -PassThru -ErrorAction Stop
+    $compiled = @(Build-Bylaw -Path $example.FullName -Format PlainJson -PassThru -InformationAction Ignore -WarningAction SilentlyContinue)
+    if ($compiled.Count -ne 1 -or -not $compiled[0].Json) {
+        throw "The landing page's example, $($example.Name), should compile to one policy."
+    }
+    $siteUrl = ([regex]::Match([System.IO.File]::ReadAllText($SiteConfigPath), '(?m)^site_url:\s*(?<url>\S+)')).Groups['url'].Value
+    if (-not $siteUrl) {
+        throw "$SiteConfigPath has no site_url."
+    }
+
+    $source = ([System.IO.File]::ReadAllText($example.FullName) -replace "`r`n", "`n").TrimEnd()
+    $json = ($compiled[0].Json -replace "`r`n", "`n").TrimEnd()
+    $values = [ordered]@{
+        '{{SITE_URL}}'   = [System.Net.WebUtility]::HtmlEncode($siteUrl)
+        '{{BYLAW_FILE}}' = [System.Net.WebUtility]::HtmlEncode($example.Name)
+        '{{JSON_FILE}}'  = [System.Net.WebUtility]::HtmlEncode("$($compiled[0].Name).json")
+        '{{BYLAW}}'      = ConvertTo-HighlightedPowerShell -Text $source
+        '{{JSON}}'       = ConvertTo-HighlightedJson -Text $json
+    }
+    # Highlighting only adds markup: without it, each block is its source exactly.
+    foreach ($pair in @(@($values['{{BYLAW}}'], $source), @($values['{{JSON}}'], $json))) {
+        if ([System.Net.WebUtility]::HtmlDecode(($pair[0] -replace '<[^>]+>', '')) -cne $pair[1]) {
+            throw 'Highlighting changed the landing page''s example. Check ConvertTo-HighlightedPowerShell and ConvertTo-HighlightedJson.'
+        }
+    }
+    $page = [System.IO.File]::ReadAllText((Join-Path $LandingPath 'index.html')) -replace "`r`n", "`n"
+    foreach ($placeholder in $values.Keys) {
+        $page = $page.Replace($placeholder, $values[$placeholder])
+    }
+    $left = [regex]::Match($page, '\{\{[A-Z_]+\}\}')
+    if ($left.Success) {
+        throw "The landing page template has a placeholder the build doesn't fill: $($left.Value)."
+    }
+    $null = New-Item -ItemType Directory -Path $OutputPath -Force
+    $path = Join-Path $OutputPath 'index.html'
+    [System.IO.File]::WriteAllText($path, $page, [System.Text.UTF8Encoding]::new($false))
+    Copy-Item -Path (Join-Path (Split-Path -Parent $SourceRoot) 'bylaw-logo.png') -Destination $OutputPath -Force
+    $path
+}
