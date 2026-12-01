@@ -2,7 +2,7 @@ function Resource {
     <#
     .SYNOPSIS
         Scopes the policy to a resource type and sets the alias resolution context.
-        Resource * means no type condition. The block is optional.
+        Resource * means no type condition. Every policy has one; the { } block after it is optional.
 
     .DESCRIPTION
         Resource emits a type condition, and short field names inside it are resolved against
@@ -27,6 +27,9 @@ function Resource {
 
     .EXAMPLE
         Resource 'Microsoft.KeyVault/vaults'
+
+        Every key vault, with no { } block and so no requirements: for an AuditIfNotExists or
+        DeployIfNotExists policy, whose conditions are in its own block.
     #>
     [CmdletBinding()]
     param(
