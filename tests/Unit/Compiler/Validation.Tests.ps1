@@ -100,6 +100,16 @@ Describe 'Validation pass' {
         $both.Errors | Should -Be @('BYL3006')
     }
 
+    It 'shows a parameter value in <Code> as JSON, so an empty array reads [] (#117)' -ForEach @(
+        @{ Code = 'BYL3027'; Extra = "Parameter Location -Type String -Default @()"; Message = "Parameter 'Location' is of type String, but its default [] is not." }
+        @{ Code = 'BYL3027'; Extra = "Parameter Location -Type Integer -Default 'five'"; Message = "Parameter 'Location' is of type Integer, but its default `"five`" is not." }
+        @{ Code = 'BYL3021'; Extra = "Parameter Location -AllowedValues uksouth, ukwest -Default eastus"; Message = "Parameter 'Location' has default `"eastus`", which is not one of its allowed values, [`"uksouth`", `"ukwest`"]." }
+        @{ Code = 'BYL3028'; Extra = "Parameter Location -Type Integer -AllowedValues 1, two -Default 1"; Message = "Parameter 'Location' is of type Integer, but these allowed values are not: `"two`"." }
+    ) {
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements "Require 'r' { Field location | Must -Be (Param Location) }" -Extra $Extra)
+        @($result.Diagnostics | Where-Object Code -EQ $Code | ForEach-Object Message) | Should -Be @($Message)
+    }
+
     It 'does not warn about Mode for tags when Mode is Indexed' {
         $script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field `"tags['env']`" | Must -Exist }").Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Mode = 'Indexed'")
         $result = Invoke-BylawTestCompile -Script $script

@@ -212,13 +212,13 @@ function Test-BylawPolicyParameter {
         # For an Array parameter, allowedValues lists the values each element may take.
         $isArray = $parameter.Type -eq 'Array'
         if ($parameter.HasDefault -and -not (Test-BylawParameterValueType -Value $parameter.DefaultValue -Type $parameter.Type)) {
-            & $Add 'BYL3027' "Parameter '$($parameter.Name)' is of type $($parameter.Type), but its default '$($parameter.DefaultValue)' is not." $parameter.Location
+            & $Add 'BYL3027' "Parameter '$($parameter.Name)' is of type $($parameter.Type), but its default $(Format-BylawDiagnosticValue -Value $parameter.DefaultValue) is not." $parameter.Location
         }
         elseif ($parameter.HasDefault -and $parameter.AllowedValues -and $null -ne $parameter.DefaultValue) {
             $defaults = if ($isArray) { @($parameter.DefaultValue) } else { , $parameter.DefaultValue }
             $outside = @($defaults | Where-Object { -not (Test-BylawValueIn -Value $_ -Values $parameter.AllowedValues) })
             if ($outside.Count -gt 0) {
-                & $Add 'BYL3021' "Parameter '$($parameter.Name)' has default '$($outside -join ', ')', which is not one of its allowed values ($($parameter.AllowedValues -join ', '))." $parameter.Location
+                & $Add 'BYL3021' "Parameter '$($parameter.Name)' has default $(@($outside | ForEach-Object { Format-BylawDiagnosticValue -Value $_ }) -join ', '), which is not one of its allowed values, $(Format-BylawDiagnosticValue -Value ([object[]] $parameter.AllowedValues))." $parameter.Location
             }
         }
         if ($null -ne $parameter.AllowedValues -and $parameter.AllowedValues.Count -eq 0) {
@@ -230,10 +230,24 @@ function Test-BylawPolicyParameter {
         if ($parameter.AllowedValues -and -not $isArray) {
             $wrong = @($parameter.AllowedValues | Where-Object { -not (Test-BylawParameterValueType -Value $_ -Type $parameter.Type) })
             if ($wrong.Count -gt 0) {
-                & $Add 'BYL3028' "Parameter '$($parameter.Name)' is of type $($parameter.Type), but these allowed values are not: $($wrong -join ', ')." $parameter.Location
+                & $Add 'BYL3028' "Parameter '$($parameter.Name)' is of type $($parameter.Type), but these allowed values are not: $(@($wrong | ForEach-Object { Format-BylawDiagnosticValue -Value $_ }) -join ', ')." $parameter.Location
             }
         }
     }
+}
+
+function Format-BylawDiagnosticValue {
+    # A value for a diagnostic message, as JSON on one line, so an empty array reads [] and a
+    # string "x", rather than PowerShell's '' and x (#117). Long values are cut at 120 characters.
+    param([AllowNull()] [object] $Value)
+
+    $json = try { ConvertTo-BylawJson -InputObject $Value } catch { $null }
+    if ($null -eq $json) {
+        return "$Value"
+    }
+    # The writer puts one item per line; strings escape their own line breaks, so only layout goes.
+    $one = ($json.Trim() -replace '\n\s*', ' ') -replace '([\[{]) ', '$1' -replace ' ([\]}])', '$1'
+    if ($one.Length -gt 120) { $one.Substring(0, 117) + '...' } else { $one }
 }
 
 function Test-BylawEffect {

@@ -161,6 +161,9 @@ function Get-BylawPassedValueProblem {
     $name = $Parameter.Name
     $allowed = $Parameter.AllowedValues
     $isArray = $Parameter.Type -eq 'Array'
+    # Values as JSON, so an empty array reads [] and a number 5 rather than '5' (#117).
+    $show = { param($Values) @($Values | ForEach-Object { Format-BylawDiagnosticValue -Value $_ }) -join ', ' }
+    $allowedText = if ($null -ne $allowed) { Format-BylawDiagnosticValue -Value ([object[]] $allowed) }
     $outside = {
         param($Candidate)
         $items = if ($isArray) { @($Candidate) } else { , $Candidate }
@@ -169,12 +172,12 @@ function Get-BylawPassedValueProblem {
 
     if ($Value.Kind -eq 'Literal') {
         if (-not (Test-BylawParameterValueType -Value $Value.Value -Type $Parameter.Type)) {
-            @{ Code = 'BYL3123'; Message = "'$($Value.Value)' to '$name', which is of type $($Parameter.Type)." }
+            @{ Code = 'BYL3123'; Message = "$(Format-BylawDiagnosticValue -Value $Value.Value) to '$name', which is of type $($Parameter.Type)." }
         }
         elseif ($allowed) {
             $bad = @(& $outside $Value.Value)
             if ($bad.Count -gt 0) {
-                @{ Code = 'BYL3123'; Message = "'$($bad -join ', ')' to '$name', which allows only $($allowed -join ', ')." }
+                @{ Code = 'BYL3123'; Message = "$(& $show $bad) to '$name', which allows only $allowedText." }
             }
         }
         return
@@ -197,17 +200,17 @@ function Get-BylawPassedValueProblem {
     if ($source.HasDefault) {
         $bad = @(& $outside $source.Default)
         if ($bad.Count -gt 0) {
-            @{ Code = 'BYL3125'; Message = "initiative parameter '$($source.Name)', whose default '$($bad -join ', ')' isn't one of the values '$name' allows ($($allowed -join ', '))." }
+            @{ Code = 'BYL3125'; Message = "initiative parameter '$($source.Name)', whose default $(& $show $bad) isn't one of the values '$name' allows, $allowedText." }
         }
     }
     if ($source.AllowedValues) {
         $bad = @($source.AllowedValues | Where-Object { -not (Test-BylawValueIn -Value $_ -Values $allowed) })
         if ($bad.Count -gt 0) {
-            @{ Code = 'BYL3125'; Message = "initiative parameter '$($source.Name)', which allows '$($bad -join ', ')', to '$name', which doesn't ($($allowed -join ', ')). An assignment could pass a value the policy rejects." }
+            @{ Code = 'BYL3125'; Message = "initiative parameter '$($source.Name)', which allows $(& $show $bad), to '$name', which doesn't: it allows $allowedText. An assignment could pass a value the policy rejects." }
         }
     }
     elseif ($null -ne $allowed) {
-        @{ Code = 'BYL3128'; Warning = $true; Message = "initiative parameter '$($source.Name)', which allows any value, to '$name', which allows only $($allowed -join ', '). Give '$($source.Name)' -AllowedValues within those, so an assignment can't pass a value the policy rejects." }
+        @{ Code = 'BYL3128'; Warning = $true; Message = "initiative parameter '$($source.Name)', which allows any value, to '$name', which allows only $allowedText. Give '$($source.Name)' -AllowedValues within those, so an assignment can't pass a value the policy rejects." }
     }
 }
 

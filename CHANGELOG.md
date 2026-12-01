@@ -4,6 +4,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 ## Unreleased
 
+* Diagnostics show a parameter's value as JSON: BYL3021, BYL3027 and BYL3028, and BYL3123, BYL3125 and BYL3128 for initiative members. An empty array default read as `''`, so BYL3027 on a `String` parameter that defaults to `[]`, as in the built-in `CMMC_L3` initiative, looked like a false positive. It now reads `its default [] is not`, and a number `5` reads `5`, not `'5'` (#117).
 * Fixed: `ConvertTo-Bylaw` wrote files that failed its own checks (BYL6003) for 5 of Azure's built-in policies (#115):
   * When rewriting `[*]` field conditions as counts would put more than 5 field counts on one array, which Azure doesn't allow (BYL3050), it keeps those conditions as written, with `Condition`. A `[*]` field condition isn't a count, so the source was valid, but conditions on one array can rarely be combined into one count exactly. `ActivityLog_CaptureAllRegions`, with 44 such conditions, and two others now convert, with `Condition`.
   * A `preview`, `deprecated`, `version` or `category` in `metadata` of a type `Properties` can't take, such as the `"preview": "true"`, a string, of the two Defender for Cloud Arc extension policies, is kept in `Metadata` as written. `Properties` takes `Preview = $true`, a boolean. `Metadata` accepts such a value now, and BYL3006 still reports one of the type `Properties` takes, or one `Properties` also sets.
