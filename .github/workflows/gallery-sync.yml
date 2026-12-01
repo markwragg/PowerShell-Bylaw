@@ -1,0 +1,67 @@
+name: Gallery sync
+
+# Weekly, and by hand from the Actions tab: when Azure's built-in policies or Community Policy have
+# moved on from the commits pinned in build/gallery/sources.psd1, pin their latest commits, record
+# how the definitions that changed convert, and open (or update) one pull request for a person to
+# review (ADR-0050). Nothing is merged automatically; the gallery is rebuilt at the next release.
+on:
+  schedule:
+    - cron: '47 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: gallery-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync the gallery's sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BRANCH: gallery/sync
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pin the latest commits
+        id: sync
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./build/gallery/Sync-GallerySources.ps1
+
+      - name: Open or update the pull request
+        if: steps.sync.outputs.changed == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $summary = '${{ steps.sync.outputs.summary }}'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c $env:BRANCH
+          git add build/gallery/sources.psd1
+          git commit -m "Pin the gallery's sources: $summary"
+          # One branch, replaced each run, so there is only ever one sync pull request open.
+          git push --force origin "HEAD:refs/heads/$env:BRANCH"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $title = "Pin the gallery's sources: $summary"
+          $open = gh pr list --head $env:BRANCH --state open --json number --jq '.[0].number'
+          if ($open) {
+            gh pr edit $open --title $title --body-file out/gallery-sync.md
+          }
+          else {
+            gh pr create --base main --head $env:BRANCH --title $title --body-file out/gallery-sync.md
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # A pull request opened with the workflow token doesn't start other workflows, so start
+          # CI on the branch; its checks show on the pull request.
+          gh workflow run ci.yml --ref $env:BRANCH
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
