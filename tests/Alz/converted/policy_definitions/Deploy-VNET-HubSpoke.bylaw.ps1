@@ -55,7 +55,11 @@ Policy 'Deploy-VNET-HubSpoke' {
             Field name | Must -BeLike (Param VNetName)
             Field location | Must -Be (Param VNetLocation)
         }
-        Deployment -TemplateFile './templates/Deploy-VNET-HubSpoke.json' -Scope Subscription -Location 'northeurope' -Parameters ([ordered]@{
+        Deployment @{
+            TemplateFile = './templates/Deploy-VNET-HubSpoke.json'
+            Scope        = 'Subscription'
+            Location     = 'northeurope'
+            Parameters   = [ordered]@{
                 dnsServers               = (Param DnsServers)
                 hubResourceId            = (Param HubResourceId)
                 vNetCidrRange            = (Param VNetCidrRange)
@@ -63,6 +67,7 @@ Policy 'Deploy-VNET-HubSpoke' {
                 vNetName                 = (Param VNetName)
                 vNetPeerUseRemoteGateway = (Param VNetPeerUseRemoteGateway)
                 vNetRgName               = (Param VNetRgName)
-            })
+            }
+        }
     }
 }

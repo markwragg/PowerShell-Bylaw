@@ -15,7 +15,12 @@ Initiative 'Enforce-Guardrails-ContainerInstance' {
         Default       = 'Deny'
     }
 
-    PolicyDefinition -Id '8af8f826-edcb-4178-b35f-851ea6fea615' -ReferenceId 'Deny-ContainerInstance-Vnet' -Version '2.*.*' -Parameters @{
-        effect = (Param ContainerInstanceVnet)
+    PolicyDefinition @{
+        Id          = '8af8f826-edcb-4178-b35f-851ea6fea615'
+        ReferenceId = 'Deny-ContainerInstance-Vnet'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param ContainerInstanceVnet)
+        }
     }
 }

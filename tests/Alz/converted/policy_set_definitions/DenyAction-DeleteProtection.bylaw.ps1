@@ -9,17 +9,15 @@ Initiative 'DenyAction-DeleteProtection' {
         Metadata    = [ordered]@{ alzCloudEnvironments = @('AzureCloud', 'AzureChinaCloud', 'AzureUSGovernment'); source = 'https://github.com/Azure/Enterprise-Scale/' }
     }
 
-    $denyActionDeleteDiagnosticSettings = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/DenyAction-DiagnosticLogs'
         ReferenceId = 'DenyActionDelete-DiagnosticSettings'
         Version     = '1.*.*'
     }
-    PolicyDefinition @denyActionDeleteDiagnosticSettings
 
-    $denyActionDeleteActivityLogSettings = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/DenyAction-ActivityLogs'
         ReferenceId = 'DenyActionDelete-ActivityLogSettings'
         Version     = '1.*.*'
     }
-    PolicyDefinition @denyActionDeleteActivityLogSettings
 }

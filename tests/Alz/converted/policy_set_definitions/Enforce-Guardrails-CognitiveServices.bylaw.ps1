@@ -55,11 +55,16 @@ Initiative 'Enforce-Guardrails-CognitiveServices' {
         Default       = 'Modify'
     }
 
-    PolicyDefinition -Id 'a049bf77-880b-470f-ba6d-9f21c530cf83' -ReferenceId 'Deny-CognitiveSearch-SKU' -Version '1.*.*' -Parameters @{
-        effect = (Param CognitiveSearchSku)
+    PolicyDefinition @{
+        Id          = 'a049bf77-880b-470f-ba6d-9f21c530cf83'
+        ReferenceId = 'Deny-CognitiveSearch-SKU'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param CognitiveSearchSku)
+        }
     }
 
-    $denyCongitiveSearchLocalAuth = @{
+    PolicyDefinition @{
         Id          = '6300012e-e9a4-4649-b41f-a85f5c43be91'
         ReferenceId = 'Deny-CongitiveSearch-LocalAuth'
         Version     = '1.*.*'
@@ -67,9 +72,8 @@ Initiative 'Enforce-Guardrails-CognitiveServices' {
             effect = (Param CognitiveSearchLocalAuth)
         }
     }
-    PolicyDefinition @denyCongitiveSearchLocalAuth
 
-    $modifyCogntiveSearchLocalAuth = @{
+    PolicyDefinition @{
         Id          = '4eb216f2-9dba-4979-86e6-5d7e63ce3b75'
         ReferenceId = 'Modify-CogntiveSearch-LocalAuth'
         Version     = '1.*.*'
@@ -77,9 +81,8 @@ Initiative 'Enforce-Guardrails-CognitiveServices' {
             effect = (Param ModifyCognitiveSearchLocalAuth)
         }
     }
-    PolicyDefinition @modifyCogntiveSearchLocalAuth
 
-    $modifyCogntiveSearchPublicEndpoint = @{
+    PolicyDefinition @{
         Id          = '9cee519f-d9c1-4fd9-9f79-24ec3449ed30'
         ReferenceId = 'Modify-CogntiveSearch-PublicEndpoint'
         Version     = '1.*.*'
@@ -87,9 +90,8 @@ Initiative 'Enforce-Guardrails-CognitiveServices' {
             effect = (Param ModifyCognitiveSearchPublicEndpoint)
         }
     }
-    PolicyDefinition @modifyCogntiveSearchPublicEndpoint
 
-    $modifyCognitiveServicesPublicNetworkAccess = @{
+    PolicyDefinition @{
         Id          = '47ba1dd7-28d9-4b07-a8d5-9813bed64e0c'
         ReferenceId = 'Modify-Cognitive-Services-Public-Network-Access'
         Version     = '3.*.*'
@@ -97,9 +99,8 @@ Initiative 'Enforce-Guardrails-CognitiveServices' {
             effect = (Param CognitiveServicesModifyPublicNetworkAccess)
         }
     }
-    PolicyDefinition @modifyCognitiveServicesPublicNetworkAccess
 
-    $denyCognitiveServicesManagedIdentity = @{
+    PolicyDefinition @{
         Id          = 'fe3fd216-4f83-4fc1-8984-2bbec80a3418'
         ReferenceId = 'Deny-Cognitive-Services-Managed-Identity'
         Version     = '1.*.*'
@@ -107,9 +108,8 @@ Initiative 'Enforce-Guardrails-CognitiveServices' {
             effect = (Param CognitiveServicesManagedIdentity)
         }
     }
-    PolicyDefinition @denyCognitiveServicesManagedIdentity
 
-    $denyCognitiveServicesCustomerStorage = @{
+    PolicyDefinition @{
         Id          = '46aa9b05-0e60-4eae-a88b-1e9d374fa515'
         ReferenceId = 'Deny-Cognitive-Services-Customer-Storage'
         Version     = '2.*.*'
@@ -117,9 +117,8 @@ Initiative 'Enforce-Guardrails-CognitiveServices' {
             effect = (Param CognitiveServicesCustomerStorage)
         }
     }
-    PolicyDefinition @denyCognitiveServicesCustomerStorage
 
-    $modifyCognitiveServicesLocalAuth = @{
+    PolicyDefinition @{
         Id          = '14de9e63-1b31-492e-a5a3-c3f7fd57f555'
         ReferenceId = 'Modify-Cognitive-Services-Local-Auth'
         Version     = '1.*.*'
@@ -127,9 +126,8 @@ Initiative 'Enforce-Guardrails-CognitiveServices' {
             effect = (Param CognitiveServicesLocalAuth)
         }
     }
-    PolicyDefinition @modifyCognitiveServicesLocalAuth
 
-    $aineCognitiveServicesResourceLogs = @{
+    PolicyDefinition @{
         Id          = 'b4330a05-a843-4bc8-bf9a-cacce50c67f4'
         ReferenceId = 'Aine-Cognitive-Services-Resource-Logs'
         Version     = '5.*.*'
@@ -137,5 +135,4 @@ Initiative 'Enforce-Guardrails-CognitiveServices' {
             effect = (Param CognitiveServicesResourceLogs)
         }
     }
-    PolicyDefinition @aineCognitiveServicesResourceLogs
 }

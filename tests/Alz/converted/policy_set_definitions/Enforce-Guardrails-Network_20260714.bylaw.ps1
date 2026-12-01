@@ -147,38 +147,68 @@ Initiative 'Enforce-Guardrails-Network_20260714' {
 
     PolicyDefinition -Id '35f9c03a-cc27-418e-9c0c-539ff999d010' -ReferenceId 'Deny-Nsg-GW-subnet' -Version '1.*.*'
 
-    PolicyDefinition -Id '21a6bc25-125e-4d13-b82d-2e19b7208ab7' -ReferenceId 'Deny-VPN-AzureAD' -Version '1.*.*' -Parameters @{
-        effect = (Param VpnAzureAD)
+    PolicyDefinition @{
+        Id          = '21a6bc25-125e-4d13-b82d-2e19b7208ab7'
+        ReferenceId = 'Deny-VPN-AzureAD'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param VpnAzureAD)
+        }
     }
 
-    PolicyDefinition -Id '055aa869-bc98-4af8-bafc-23f1ab6ffe2c' -ReferenceId 'Deny-Waf-Afd-Enabled' -Version '1.*.*' -Parameters @{
-        effect = (Param WafAfdEnabled)
+    PolicyDefinition @{
+        Id          = '055aa869-bc98-4af8-bafc-23f1ab6ffe2c'
+        ReferenceId = 'Deny-Waf-Afd-Enabled'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param WafAfdEnabled)
+        }
     }
 
-    PolicyDefinition -Id '12430be1-6cc8-4527-a9a8-e3d38f250096' -ReferenceId 'Deny-Waf-AppGw-mode' -Version '1.*.*' -Parameters ([ordered]@{
+    PolicyDefinition @{
+        Id          = '12430be1-6cc8-4527-a9a8-e3d38f250096'
+        ReferenceId = 'Deny-Waf-AppGw-mode'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
             effect          = (Param WafModeAppGw)
             modeRequirement = (Param WafModeAppGwRequirement)
-        })
-
-    PolicyDefinition -Id '564feb30-bf6a-4854-b4bb-0d2d2d1e6c66' -ReferenceId 'Deny-Waf-Fw-rules' -Version '2.*.*' -Parameters @{
-        effect = (Param WafFwRules)
+        }
     }
 
-    PolicyDefinition -Id '425bea59-a659-4cbb-8d31-34499bd030b8' -ReferenceId 'Deny-Waf-mode' -Version '1.*.*' -Parameters ([ordered]@{
+    PolicyDefinition @{
+        Id          = '564feb30-bf6a-4854-b4bb-0d2d2d1e6c66'
+        ReferenceId = 'Deny-Waf-Fw-rules'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param WafFwRules)
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '425bea59-a659-4cbb-8d31-34499bd030b8'
+        ReferenceId = 'Deny-Waf-mode'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
             effect          = (Param WafMode)
             modeRequirement = (Param WafModeRequirement)
-        })
+        }
+    }
 
-    PolicyDefinition -Id '94de2ad3-e0c1-4caf-ad78-5d47bbc83d3d' -ReferenceId 'Modify-vNet-DDoS' -Version '1.*.*' -Parameters ([ordered]@{
+    PolicyDefinition @{
+        Id          = '94de2ad3-e0c1-4caf-ad78-5d47bbc83d3d'
+        ReferenceId = 'Modify-vNet-DDoS'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
             ddosPlan = (Param DdosPlanResourceId)
             effect   = (Param VnetModifyDdos)
-        })
+        }
+    }
 
     PolicyDefinition -Id '88c0b9da-ce96-4b03-9635-f29a937e2900' -ReferenceId 'Deny-Ip-Forwarding' -Version '1.*.*'
 
     PolicyDefinition -Id '83a86a26-fd1f-447c-b59d-e51f44264114' -ReferenceId 'Deny-vNic-Pip' -Version '1.*.*'
 
-    $denySubnetWithoutUdr = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Subnet-Without-Udr'
         ReferenceId = 'Deny-Subnet-Without-Udr'
         Version     = '1.*.*'
@@ -186,9 +216,8 @@ Initiative 'Enforce-Guardrails-Network_20260714' {
             effect = (Param SubnetUdr)
         }
     }
-    PolicyDefinition @denySubnetWithoutUdr
 
-    $denySubnetWithoutNSG = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Subnet-Without-Nsg'
         ReferenceId = 'Deny-Subnet-Without-NSG'
         Version     = '1.*.*'
@@ -196,9 +225,8 @@ Initiative 'Enforce-Guardrails-Network_20260714' {
             effect = (Param SubnetNsg)
         }
     }
-    PolicyDefinition @denySubnetWithoutNSG
 
-    $denySubnetWithServiceEndpoints = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-Service-Endpoints'
         ReferenceId = 'Deny-Subnet-with-Service-Endpoints'
         Version     = '1.*.*'
@@ -206,9 +234,8 @@ Initiative 'Enforce-Guardrails-Network_20260714' {
             effect = (Param SubnetServiceEndpoint)
         }
     }
-    PolicyDefinition @denySubnetWithServiceEndpoints
 
-    $denyMgmtFromInternet = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-MgmtPorts-From-Internet'
         ReferenceId = 'Deny-Mgmt-From-Internet'
         Version     = '1.*.*'
@@ -217,9 +244,8 @@ Initiative 'Enforce-Guardrails-Network_20260714' {
             ports  = (Param DenyMgmtFromInternetPorts)
         }
     }
-    PolicyDefinition @denyMgmtFromInternet
 
-    $denyAppGwWithoutTls = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-AppGw-Without-Tls'
         ReferenceId = 'Deny-AppGw-Without-Tls'
         Version     = '1.*.*'
@@ -227,9 +253,8 @@ Initiative 'Enforce-Guardrails-Network_20260714' {
             effect = (Param AppGwTlsVersion)
         }
     }
-    PolicyDefinition @denyAppGwWithoutTls
 
-    $modifyUdr = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Modify-UDR'
         ReferenceId = 'Modify-Udr'
         Version     = '1.*.*'
@@ -240,9 +265,8 @@ Initiative 'Enforce-Guardrails-Network_20260714' {
             nextHopType      = (Param ModifyUdrNextHopType)
         }
     }
-    PolicyDefinition @modifyUdr
 
-    $modifyNsg = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Modify-NSG'
         ReferenceId = 'Modify-Nsg'
         Version     = '1.*.*'
@@ -260,5 +284,4 @@ Initiative 'Enforce-Guardrails-Network_20260714' {
             nsgRuleSourcePortRange          = (Param ModifyNsgRuleSourcePortRange)
         }
     }
-    PolicyDefinition @modifyNsg
 }

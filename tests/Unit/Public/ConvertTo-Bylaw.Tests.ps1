@@ -88,6 +88,7 @@ BeforeAll {
         'manual-parameter'       = Format-TestDefinition -Name 'manual-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Manual", "Disabled" ], "defaultValue": "Manual" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'audit-if-not-exists'    = Format-TestDefinition -Name 'audit-if-not-exists' -Type 'Microsoft.Compute/virtualMachines' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "existenceScope": "subscription", "evaluationDelay": "AfterProvisioning", "existenceCondition": { "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, { "field": "Microsoft.Compute/virtualMachines/extensions/type", "equals": "IaaSAntimalware" } ] } }' -If '{ "field": "location", "notEquals": "global" }'
         'deploy-if-not-exists'   = Format-TestDefinition -Name 'deploy-if-not-exists' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, "deployment": { "properties": { "mode": "incremental", "template": { "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "parameters": { "vmName": { "type": "string" } }, "resources": [] }, "parameters": { "vmName": { "value": "[field(''name'')]" } } } } }' -If '{ "field": "location", "notEquals": "global" }'
+        'deploy-subscription'    = Format-TestDefinition -Name 'deploy-subscription' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, "deploymentScope": "subscription", "deployment": { "location": "northeurope", "properties": { "mode": "incremental", "template": { "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "parameters": { "vmName": { "type": "string" } }, "resources": [] }, "parameters": { "vmName": { "value": "[field(''name'')]" } } } } }' -If '{ "field": "location", "notEquals": "global" }'
         'not-json'               = '{ "name": '
     }
     $script:Results = @{}
@@ -157,7 +158,8 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'parameter-casing'; Expected = "Field minimumTlsVersion | Must -Be (Arm '[parameters(''TLSVersion'')]')" }
             @{ Case = 'initiative'; Expected = "PolicyDefinition -Id 'cd3aa116-8754-49c9-a813-ad46512ece54' -ReferenceId 'inherit' -Group 'Tags' -Parameters @{*tagName = (Param TagName)*}" }
             @{ Case = 'initiative'; Expected = "DefinitionGroup 'Tags' -DisplayName 'Tagging'" }
-            @{ Case = 'initiative'; Expected = "`$custom = @{*Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name'*ReferenceId = 'custom'*Version     = '1.*.*'*}*PolicyDefinition @custom" }
+            @{ Case = 'initiative'; Expected = "    PolicyDefinition @{`n        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name'`n        ReferenceId = 'custom'`n        Version     = '1.*.*'`n    }`n}*" }
+            @{ Case = 'deploy-subscription'; Expected = "DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*        Deployment @{`n            TemplateFile = './templates/deploy-subscription.json'`n            Scope        = 'Subscription'`n            Location     = 'northeurope'`n            Parameters   = [ordered]@{`n                vmName = (Arm '[field(''name'')]')`n            }`n        }`n    }*" }
             @{ Case = 'deploy-if-not-exists'; Expected = "DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*Deployment -TemplateFile './templates/deploy-if-not-exists.json' -Parameters ([ordered]@{*vmName = (Arm '[field(''name'')]')*})*}" }
         ) {
             $result = $Results[$Case]
@@ -185,6 +187,17 @@ Describe 'ConvertTo-Bylaw' {
             "$($failed.Diagnostics)" | Should -BeLike "*definition group 'Tags' has category, which the EPAC schema doesn't allow*"
         }
 
+        It 'writes a member or group too long for one line with its options in a hashtable, one per line' {
+            $long = 'A group whose description is long enough to take the line past the 120 characters a line has'
+            $groups = "[ { ""name"": ""Compute"", ""category"": ""Compute"", ""description"": ""$long"" }, { ""name"": ""Short"", ""category"": ""S"" } ]"
+            $members = '[ { "policyDefinitionReferenceId": "AuditDisksOsTrustedLaunch", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/b03bb370-5249-4ea4-9fce-2552e87e45fa", "definitionVersion": "1.*.*", "groupNames": [ "Compute", "Short" ], "parameters": { "effect": { "value": "Audit" } } } ]'
+            $result = "{ ""name"": ""long-lines"", ""properties"": { ""displayName"": ""I"", ""policyDefinitions"": $members, ""policyDefinitionGroups"": $groups } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*    DefinitionGroup 'Compute' @{`n        Category    = 'Compute'`n        Description = '$long'`n    }`n    DefinitionGroup 'Short' -Category 'S'`n*"
+            $result.Script | Should -BeLike "*    PolicyDefinition @{`n        Id          = 'b03bb370-5249-4ea4-9fce-2552e87e45fa'`n        ReferenceId = 'AuditDisksOsTrustedLaunch'`n        Version     = '1.*.*'`n        Group       = @('Compute', 'Short')`n        Parameters  = @{`n            effect = 'Audit'`n        }`n    }`n*"
+            $result.Script | Should -Not -BeLike '*$*= @{*'
+        }
+
         It 'converts an initiative read from Azure, ignoring its members'' effectiveDefinitionVersion and latestDefinitionVersion' {
             $member = '{ "policyDefinitionReferenceId": "soft-delete", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "definitionVersion": "1.*.*", "effectiveDefinitionVersion": "1.0.0", "latestDefinitionVersion": "1.0.0" }'
             $result = "{ ""name"": ""from-azure"", ""properties"": { ""displayName"": ""I"", ""policyDefinitions"": [ $member ] } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
@@ -202,7 +215,7 @@ Describe 'ConvertTo-Bylaw' {
             $definition = "{ ""name"": ""no-reference-ids"", ""properties"": { ""displayName"": ""I"", ""policyDefinitions"": $members } }"
             $result = $definition | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
-            $result.Script | Should -BeLike "*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -Parameters @{*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2'`n*-ReferenceId 'allowed-skus'`n*ReferenceId = 'allowed-skus-2'*"
+            $result.Script | Should -BeLike "*PolicyDefinition @{*ReferenceId = 'cccc23c7-8427-4f53-ad12-b6a63eb452b3'*Parameters  = @{*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2'`n*-ReferenceId 'allowed-skus'`n*ReferenceId = 'allowed-skus-2'*"
             $warning = @($result.Diagnostics | Where-Object Code -EQ 'BYL6010')
             $warning.Count | Should -Be 1
             $warning[0].Message | Should -BeLike "3 member(s) have no policyDefinitionReferenceId, so they are named after their policies: 'cccc23c7-8427-4f53-ad12-b6a63eb452b3', 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2', 'allowed-skus-2'.*set -ReferenceId to the ID Azure gave each member*"

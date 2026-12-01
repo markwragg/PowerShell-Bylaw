@@ -25,11 +25,16 @@ Initiative 'Enforce-Guardrails-Compute' {
         Default       = 'Deny'
     }
 
-    PolicyDefinition -Id '6d02d2f7-e38b-4bdc-96f3-adc0a8726abc' -ReferenceId 'Deny-Windows-Vm-HotPatch' -Version '1.*.*' -Parameters @{
-        effect = (Param AutoHotPatch)
+    PolicyDefinition @{
+        Id          = '6d02d2f7-e38b-4bdc-96f3-adc0a8726abc'
+        ReferenceId = 'Deny-Windows-Vm-HotPatch'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AutoHotPatch)
+        }
     }
 
-    $denyVmAndVmssEncryptionHost = @{
+    PolicyDefinition @{
         Id          = 'fc4d8e41-e223-45ea-9bf5-eada37891d87'
         ReferenceId = 'Deny-VmAndVmss-Encryption-Host'
         Version     = '1.*.*'
@@ -37,9 +42,13 @@ Initiative 'Enforce-Guardrails-Compute' {
             effect = (Param VmAndVmssEncryptionHost)
         }
     }
-    PolicyDefinition @denyVmAndVmssEncryptionHost
 
-    PolicyDefinition -Id 'ca91455f-eace-4f96-be59-e6e2c35b4816' -ReferenceId 'Deny-Disk-Double-Encryption' -Version '1.*.*' -Parameters @{
-        effect = (Param DiskDoubleEncryption)
+    PolicyDefinition @{
+        Id          = 'ca91455f-eace-4f96-be59-e6e2c35b4816'
+        ReferenceId = 'Deny-Disk-Double-Encryption'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param DiskDoubleEncryption)
+        }
     }
 }
