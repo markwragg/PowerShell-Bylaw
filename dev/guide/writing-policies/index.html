@@ -4326,7 +4326,7 @@
 </tr>
 <tr>
 <td><code>Parameter Name</code></td>
-<td>A policy parameter, with <code>-Type</code>, <code>-AllowedValues</code>, <code>-Default</code>, <code>-DisplayName</code>, <code>-Description</code>, <code>-JsonName</code>, <code>-Metadata</code>. <code>AllowedLocations</code> is emitted as <code>allowedLocations</code>. For a long declaration, give the options as a hashtable after the name, one per line: <code>Parameter AllowedLocations @{ Type = 'Array'; Default = 'uksouth' }</code>. See <a href="#parameters">Parameters</a>.</td>
+<td>A policy parameter, with <code>-Type</code>, <code>-AllowedValues</code>, <code>-Default</code>, <code>-DisplayName</code>, <code>-Description</code>, <code>-JsonName</code>, <code>-Metadata</code>, <code>-Schema</code>. <code>AllowedLocations</code> is emitted as <code>allowedLocations</code>. For a long declaration, give the options as a hashtable after the name, one per line: <code>Parameter AllowedLocations @{ Type = 'Array'; Default = 'uksouth' }</code>. See <a href="#parameters">Parameters</a>.</td>
 </tr>
 <tr>
 <td><code>Resource 'type' { }</code></td>
@@ -4488,7 +4488,19 @@
     <span class="n">Description</span> <span class="p">=</span> <span class="s1">'Allowed classifications'</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>The keys are the option names: <code>Type</code>, <code>AllowedValues</code>, <code>Default</code>, <code>DisplayName</code>, <code>Description</code>, <code>JsonName</code> and <code>Metadata</code>. An unknown key fails the build, and so does mixing the hashtable with <code>-Type</code> and the other options. The name can also go inside the hashtable as <code>Name</code>, as in <code>Parameter @{ Name = 'AllowedValues'; ... }</code>. When <code>Type</code> is left out, it is inferred from <code>Default</code> or <code>AllowedValues</code>.</p>
+<p>The keys are the option names: <code>Type</code>, <code>AllowedValues</code>, <code>Default</code>, <code>DisplayName</code>, <code>Description</code>, <code>JsonName</code>, <code>Metadata</code> and <code>Schema</code>. An unknown key fails the build, and so does mixing the hashtable with <code>-Type</code> and the other options. The name can also go inside the hashtable as <code>Name</code>, as in <code>Parameter @{ Name = 'AllowedValues'; ... }</code>. When <code>Type</code> is left out, it is inferred from <code>Default</code> or <code>AllowedValues</code>.</p>
+<p><code>Schema</code> is a <a href="https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-parameters">JSON Schema</a> that Azure checks an <code>Object</code> parameter's value against when the policy is assigned. Give it as <code>[ordered]@{ }</code> to keep its keys in the order you write them: a plain <code>@{ }</code> has them sorted, as for <code>Metadata</code>, which Azure doesn't mind, but which may read less naturally. Azure documents it only for <code>Object</code> parameters, so on any other type it is a warning (BYL3036).</p>
+<div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">MaintenanceWindow</span> <span class="p">@{</span>
+    <span class="nb">Type </span>  <span class="p">=</span> <span class="s1">'Object'</span>
+    <span class="n">Schema</span> <span class="p">=</span> <span class="no">[ordered]</span><span class="p">@{</span>
+        <span class="nb">type </span>      <span class="p">=</span> <span class="s1">'object'</span>
+        <span class="n">required</span>   <span class="p">=</span> <span class="p">@(</span><span class="s1">'schedule'</span><span class="p">)</span>
+        <span class="n">properties</span> <span class="p">=</span> <span class="no">[ordered]</span><span class="p">@{</span>
+            <span class="n">schedule</span> <span class="p">=</span> <span class="no">[ordered]</span><span class="p">@{</span> <span class="nb">type </span><span class="p">=</span> <span class="s1">'string'</span><span class="p">;</span> <span class="n">enum</span> <span class="p">=</span> <span class="p">@(</span><span class="s1">'Daily'</span><span class="p">,</span> <span class="s1">'Weekly'</span><span class="p">)</span> <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
 <h2 id="powershell-in-policy-files">PowerShell in policy files<a class="headerlink" href="#powershell-in-policy-files" title="Permanent link">&para;</a></h2>
 <p>A <code>.bylaw.ps1</code> file is a PowerShell script, so variables, loops, <code>if</code>, functions and data files can decide what the keywords are given and how many times they run. It all happens at build time: the output is the same plain JSON a hand-written file would give. Here one loop generates a policy per service, and another adds each one to an initiative:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">$services</span> <span class="p">=</span> <span class="p">@(</span>

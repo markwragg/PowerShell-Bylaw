@@ -1913,6 +1913,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Schema
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4640,6 +4651,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Schema
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4667,12 +4689,13 @@
 <p>Declares a policy parameter.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>Parameter [-Name] &lt;Object&gt; [[-Options] &lt;Object&gt;] [-Type &lt;String&gt;] [-AllowedValues &lt;Object[]&gt;] [-Default &lt;Object&gt;] [-DisplayName &lt;String&gt;] [-Description &lt;String&gt;] [-JsonName &lt;String&gt;] [-Metadata &lt;IDict
-ionary&gt;] [&lt;CommonParameters&gt;]
+ionary&gt;] [-Schema &lt;IDictionary&gt;] [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>One-line form:  Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Deny
 Hashtable form: Parameter Locations @{ Type = 'Array'; Metadata = @{ strongType = 'location' } }
-                Parameter @{ Name = 'Locations'; Type = 'Array' }</p>
+                Parameter @{ Name = 'Locations'; Type = 'Array' }
+                Parameter Window @{ Type = 'Object'; Schema = [ordered]@{ type = 'object' } }</p>
 <p>The hashtable form takes the same options as keys, one per line if you like (ADR-0021).
 When -Type is omitted it is inferred from -Default or -AllowedValues.</p>
 <h2 id="used-in">USED IN<a class="headerlink" href="#used-in" title="Permanent link">&para;</a></h2>
@@ -4692,7 +4715,7 @@ When -Type is omitted it is inferred from -Default or -AllowedValues.</p>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-name">-Name<a class="headerlink" href="#-name" title="Permanent link">&para;</a></h3>
 <p>Parameter name, or a hashtable with the keys Name, Type, AllowedValues, Default,
-DisplayName, Description, JsonName and Metadata.</p>
+DisplayName, Description, JsonName, Metadata and Schema.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
@@ -4751,6 +4774,15 @@ letter, e.g. allowedLocations for AllowedLocations.</p>
 </code></pre></div>
 <h3 id="-metadata">-Metadata<a class="headerlink" href="#-metadata" title="Permanent link">&para;</a></h3>
 <p>Other parameter metadata, such as @{ strongType = 'location' }.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IDictionary</span>
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</code></pre></div>
+<h3 id="-schema">-Schema<a class="headerlink" href="#-schema" title="Permanent link">&para;</a></h3>
+<p>A JSON Schema that Azure validates an Object parameter's value against at assignment,
+emitted after the default. Use [ordered]@{ } to keep its keys in the order written: a plain
+@{ } has them sorted.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IDictionary</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>

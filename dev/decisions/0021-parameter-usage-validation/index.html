@@ -3232,6 +3232,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#parameter-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parameter schema
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4434,6 +4445,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#parameter-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parameter schema
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4547,6 +4569,8 @@
 <ul>
 <li>A parameter that is declared but never used.</li>
 <li>A <code>String</code> parameter with no <code>AllowedValues</code> that is used as an effect. This is already an error under ADR-0017, so it is listed here only for completeness.</li>
+<li>An empty <code>AllowedValues</code>, which Azure treats as no restriction (BYL3035, added 2026-12-01).</li>
+<li>A <code>Schema</code> on a parameter that isn't an <code>Object</code> (BYL3036, added 2026-12-01). Azure documents <code>schema</code> only for <code>Object</code> parameters, but it doesn't reject one on another type, so this is a warning rather than an error.</li>
 </ul>
 <p>Parameter types follow Azure: <code>String</code>, <code>Array</code>, <code>Object</code>, <code>Boolean</code>, <code>Integer</code>, <code>Float</code>, <code>DateTime</code>. When <code>Type</code> isn't given, every <code>Parameter</code> form infers it from <code>Default</code> and <code>AllowedValues</code>. If inference is ambiguous, the build fails and asks for an explicit <code>-Type</code>.</p>
 <h3 id="declaration-forms">Declaration forms<a class="headerlink" href="#declaration-forms" title="Permanent link">&para;</a></h3>
@@ -4563,9 +4587,16 @@
 </code></pre></div>
 <ul>
 <li>The one-line form suits a short declaration. A long one would need backtick line continuation, which Bylaw files don't use, so it goes in a hashtable after the name, one option per line. That keeps the name first, as in the one-line form and in <code>Policy 'name' { }</code>.</li>
-<li>The hashtable keys are the option names <code>Type</code>, <code>AllowedValues</code>, <code>Default</code>, <code>DisplayName</code>, <code>Description</code>, <code>JsonName</code> and <code>Metadata</code>, matched ignoring case. The form with <code>Name</code> inside the hashtable also suits declarations built as data.</li>
+<li>The hashtable keys are the option names <code>Type</code>, <code>AllowedValues</code>, <code>Default</code>, <code>DisplayName</code>, <code>Description</code>, <code>JsonName</code>, <code>Metadata</code> and <code>Schema</code>, matched ignoring case. The form with <code>Name</code> inside the hashtable also suits declarations built as data.</li>
 <li>These are BYL1015: an unknown key, a hashtable together with named options such as <code>-Type</code>, a <code>Name</code> key in a hashtable after a name, two hashtables, a second argument that isn't a hashtable, and a missing or empty name.</li>
 <li>Splatting (<code>Parameter Sku @options</code>) also works, because <code>Parameter</code> is a PowerShell function. It isn't the documented form, because the options sit away from the declaration, and a misspelled key is a PowerShell binding error, not a Bylaw diagnostic that lists the valid keys.</li>
+</ul>
+<h3 id="parameter-schema">Parameter schema<a class="headerlink" href="#parameter-schema" title="Permanent link">&para;</a></h3>
+<p>Added 2026-12-01, for issue #71. A parameter's <code>schema</code> is a JSON Schema that Azure validates the assigned value against, following the Json.NET Schema 2019-09 implementation. Microsoft documents it only for <code>Object</code> parameters. Azure's built-in definitions use it on 197 Object parameters, mostly in Kubernetes and Guest Configuration, and none on other types except as <code>null</code>.</p>
+<ul>
+<li><code>Schema</code> takes a hashtable and is emitted after <code>defaultValue</code>. Anything else is BYL1015. An <code>[ordered]@{ }</code> keeps its keys in the order given, and a plain <code>@{ }</code> has them sorted, as for any hashtable (ADR-0009). Converting a plain hashtable to ordered inside <code>Parameter</code> can't recover the order: PowerShell has built the <code>Hashtable</code> before the keyword runs, and its own order follows the keys' hashes, not the source, so it would only fix an order nobody wrote. Reading the order back from the source would work only for a literal written in place, not for one built in a variable or loaded from data, so it isn't done. Key order has no meaning in a JSON Schema, only for reading the output. Bylaw doesn't interpret it: a schema is data for Azure, and Bylaw has no equivalent of its keywords to offer instead.</li>
+<li><code>ConvertTo-Bylaw</code> writes it back as an <code>[ordered]</code> hashtable, one key per line where it doesn't fit on one, as Kubernetes schemas often don't.</li>
+<li>Bylaw doesn't check that <code>Default</code> and <code>AllowedValues</code> match the schema, as Azure requires. PowerShell's <code>Test-Json -Schema</code> could, but it uses a different JSON Schema implementation from Azure's, so it could disagree with Azure. That is left for later.</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>
