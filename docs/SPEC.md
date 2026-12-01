@@ -271,7 +271,9 @@ The language gaps the ALZ conversion found, then what gets in a new user's way.
 
 ### Milestone 7: less Condition
 
-ALZ still needs `Condition` for 1 condition in 1 policy definition (2026-11-29; it was 27 in 11 before the rewrites below, and 43 in 21 with the small alias snapshot). Each pattern below is something the language should say itself. The coverage report (ADR-0042) measures progress; the target is to halve the 27.
+ALZ still needs `Condition` for 1 condition in 1 policy definition (2026-11-29; it was 27 in 11 before the rewrites below, and 43 in 21 with the small alias snapshot). Each pattern below is something the language should say itself. The coverage report (ADR-0042) measures progress; the target was to halve the 27.
+
+Done, released in 0.7.0-alpha: from 27 conditions in 11 definitions to the 1 below, which ALZ itself would have to change.
 
 - `not` around a condition, 18 of the 27 in four steps (ADR-0045): rewritten by `ConvertTo-Bylaw` into what the language already writes, rather than a `Not { }` group.
   - Done: the comparison treats a `[*]` field outside a count as "every element", so the rewrites are proven soundly.
