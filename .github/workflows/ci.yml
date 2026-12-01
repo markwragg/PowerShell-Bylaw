@@ -242,3 +242,60 @@ jobs:
           $version = [version] ('${{ needs.release.outputs.version }}' -replace '-.*$', '')
           $minor = "$($version.Major).$($version.Minor)"
           ./build/build.ps1 -Task Bootstrap, DeploySite -SiteVersion $minor -SiteAlias latest -SiteTitle $minor
+
+  # The conversion gallery (ADR-0050), when the release job publishes: built from every source with
+  # the release, then published at gallery/ in the root of gh-pages. Building it takes about half
+  # an hour, so it runs after the release, never holding it up, and outside the gh-pages queue;
+  # only the publish, a minute, waits its turn there.
+  gallery-build:
+    name: Conversion gallery for the release
+    needs: [release]
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+
+      - name: Build the gallery from every source
+        shell: pwsh
+        env:
+          # For the GitHub API's licence checks, at a higher rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./build/build.ps1 -Task Bootstrap, Gallery
+
+      - name: Upload the gallery
+        uses: actions/upload-artifact@v7
+        with:
+          name: conversion-gallery
+          path: out/gallery
+          retention-days: 7
+
+  gallery-publish:
+    name: Publish the conversion gallery
+    needs: [release, gallery-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Download the gallery
+        uses: actions/download-artifact@v7
+        with:
+          name: conversion-gallery
+          path: out/gallery
+
+      - name: Publish it at gallery/
+        shell: pwsh
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          ./build/build.ps1 -Task DeployGallery
