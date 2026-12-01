@@ -93,16 +93,20 @@ Describe 'Diagnostics pages' {
         }
     }
 
-    It 'is where each diagnostic''s link points, on this module''s project wiki' {
-        # Build-Bylaw and ConvertTo-Bylaw write each code's HelpUri beside it (ADR-0037).
+    It 'is where each diagnostic''s link points, on the documentation site for this version' {
+        # Build-Bylaw and ConvertTo-Bylaw write each code's HelpUri beside it (ADR-0037). The site's
+        # reference is these pages (ADR-0048), at reference/<page>/ in each version.
         $module = Get-Module -Name Bylaw
-        $wiki = & $module { [BylawDiagnostic]::WikiUrl }
-        $wiki | Should -Be "$($module.PrivateData.PSData.ProjectUri)/wiki"
+        $site = & $module { [BylawDiagnostic]::SiteUrl }
+        $siteUrl = ([regex]::Match([System.IO.File]::ReadAllText((Join-Path $SourceRoot '../docs/site/mkdocs.yml')), '(?m)^site_url:\s*(?<url>\S+)')).Groups['url'].Value
+        "$site/" | Should -Be $siteUrl -Because 'diagnostics link the site that docs/site/mkdocs.yml publishes'
+        $version = & $module { [BylawDiagnostic]::SiteVersion }
+        $version | Should -Be "$($module.Version.Major).$($module.Version.Minor)"
         foreach ($range in @($Pages | Where-Object { $_ -like 'Diagnostics-BYL*' })) {
             $page = Get-Page $range
             foreach ($code in [regex]::Matches($page, '(?m)^## (BYL\d{4})$') | ForEach-Object { $_.Groups[1].Value }) {
                 $uri = & $module { param($Code) [BylawDiagnostic]::GetHelpUri($Code) } $code
-                $uri | Should -Be "$wiki/$range#$($code.ToLowerInvariant())" -Because "$code is in $range.md"
+                $uri | Should -Be "$site/$version/reference/$range/#$($code.ToLowerInvariant())" -Because "$code is in $range.md"
             }
         }
     }
@@ -124,6 +128,10 @@ Describe 'The sidebar' {
         $commands | Should -Not -Match '\[\[(Policy|Initiative)\]\]'
         $keywords = [regex]::Match($sidebar, '(?s)\*\*Keywords\*\*\n(.*?)\n\n').Groups[1].Value -split "`n"
         $keywords[0..1] | Should -Be @('* [[Policy]]', '* [[Initiative]]')
+    }
+
+    It 'points to the documentation site, for the docs of each version' {
+        Get-Page '_Sidebar' | Should -Match '\[documentation site\]\(https://bylaw\.cloud/\)'
     }
 
     It 'links Home and every generated page' {
