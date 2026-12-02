@@ -168,22 +168,22 @@ Describe 'DenyAction (ADR-0017)' {
             Get-Message $result 'BYL3076' | Should -BeLike "Effect parameter 'Effect' of a DenyAction policy allows '$Value', which ignores the DenyAction details: an assignment that chooses it $Verb every resource *"
         }
 
-        It 'warns (BYL3077) but compiles for an effect parameter that allows AuditAction, as the built-in MFA_DenyAction does' {
+        It 'compiles an effect parameter that allows AuditAction without a diagnostic, as the built-in MFA_DenyAction does' {
             $result = Invoke-EffectCompile -Effect 'DenyAction Delete -Effect (Param Effect)' -Extra 'Parameter Effect -AllowedValues AuditAction, DenyAction, Disabled -Default AuditAction'
-            $result.Errors | Should -BeNullOrEmpty
-            Get-Message $result 'BYL3077' | Should -Be "Effect parameter 'Effect' of a DenyAction policy allows 'AuditAction', which Learn doesn't document. Azure accepts it, as the built-in MFA_DenyAction uses it, presumably to audit the actions DenyAction would deny. Check what it does before relying on it."
+            $result.Diagnostics | Should -BeNullOrEmpty
+            $result.Policy.Rule | Should -Not -BeNullOrEmpty
         }
 
         It 'reports BYL3072 for an effect parameter that allows <Value>' -ForEach @(
             @{ Value = 'Manual' }, @{ Value = 'DenyAudit' }
         ) {
             $result = Invoke-EffectCompile -Effect 'DenyAction Delete -Effect (Param Effect)' -Extra "Parameter Effect -AllowedValues DenyAction, $Value -Default DenyAction"
-            Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DenyAction policy allows '$Value'. Allowed values: DenyAction, Disabled."
+            Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DenyAction policy allows '$Value'. Allowed values: DenyAction, AuditAction, Disabled."
         }
 
         It 'suggests the allowed values for an undeclared effect parameter' {
             $result = Invoke-EffectCompile -Effect 'DenyAction Delete -Effect (Param Effect)'
-            Get-Message $result 'BYL3020' | Should -BeLike '*-AllowedValues DenyAction, Disabled -Default DenyAction*'
+            Get-Message $result 'BYL3020' | Should -BeLike '*-AllowedValues DenyAction, AuditAction, Disabled -Default DenyAction*'
         }
     }
 }

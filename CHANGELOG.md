@@ -9,7 +9,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 * Two checks that rejected definitions Azure accepts, and that can be intended, are now warnings, so the policy builds (#116):
   * BYL3012, a `*` in `-ContainText`. Azure's `contains` has no wildcards and looks for a `*` literally, which is what the built-ins `RaiPolicyEgressRestrictions_Audit` and `RaiPolicyEgressRewriteRestrictions_Audit` mean.
   * BYL3076, new: an effect parameter of a policy with details, such as `Modify` or `AuditIfNotExists`, that allows `Audit` or `Deny`. Those effects read nothing from `details`, so an assignment that chooses one audits or denies everything that matches the rule's `if`. It was an error, BYL3062 or BYL3072, which stay for anything else, such as `DeployIfNotExists` on an AuditIfNotExists policy, or `Modify` on a DeployIfNotExists policy. Built-ins such as the Stack HCI `*AtCluster_Audit` policies allow `Audit` on an AuditIfNotExists policy, and `CosmosDBRestricNetWithIPRules` allows `Deny` on a Modify policy.
-  * BYL3077, new: a DenyAction policy's effect parameter that allows `AuditAction`. Learn doesn't document that effect, but Azure accepts it: the built-in `MFA_DenyAction` defaults to it. It was an error, BYL3072. It's a warning until a sandbox run confirms what it does.
+  * A DenyAction policy's effect parameter may allow `AuditAction`, which was an error, BYL3072. Learn doesn't document it, but a sandbox run showed that Azure checks it as it checks `DenyAction`, and that an assignment with it lets the action through and logs it as a policy audit event. The built-in `MFA_DenyAction` defaults to it.
   * `ConvertTo-Bylaw` no longer fails on those built-ins because of these checks.
 
 ## [0.9.0-alpha] - 2026-12-01

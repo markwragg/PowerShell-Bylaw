@@ -77,9 +77,13 @@ Manual -DefaultState Unknown
 * Validation diagnostics:
   * BYL3072: an effect parameter that allows a value other than the keyword's effect, `Disabled`, `Audit` and `Deny`.
   * BYL3076, a warning: an effect parameter that allows `Audit` or `Deny`. It applies to every keyword in place of `Effect`: Modify, Append, AuditIfNotExists, DeployIfNotExists, DenyAction and Manual.
-  * BYL3077, a warning: a DenyAction policy's effect parameter that allows `AuditAction`. Learn's list of effects doesn't include it, but the built-in `MFA_DenyAction` (version 1.1.0, not preview) allows `AuditAction`, `DenyAction` and `Disabled`, with `AuditAction` the default, so Azure accepts it (#116, 2026-12-02). It presumably audits the actions DenyAction would deny. A sandbox run should confirm that, and then this can stop being a warning and be documented here.
   * BYL3073: `-CascadeBehavior` without `Mode = 'Indexed'`.
   * BYL3074, a warning: a `Resource` type DenyAction never applies to.
+* A DenyAction policy's effect parameter may also allow `AuditAction`. Amended 2026-12-02 (#116): Learn's list of effects doesn't include it, but the built-in `MFA_DenyAction` (version 1.1.0, not preview) defaults to it. Measured in the sandbox on 2026-12-02:
+  * Azure accepts a custom definition with `AuditAction`, as a literal effect or an allowed value of the effect parameter, and an assignment that chooses it.
+  * It checks `AuditAction` as it checks `DenyAction`: a definition without `details` fails with `InvalidPolicyRuleEffectDetails`, and so does one with `actionNames: ["read"]`. A made-up effect name fails with `InvalidPolicyRuleEffect`, so the name is checked too.
+  * With the same definition assigned to two resource groups, `DenyAction` blocked the delete of a network security group (`RequestDisallowedByPolicy`), and `AuditAction` let it through and logged `Microsoft.Authorization/policies/audit/action` with `policyDefinitionEffect: AuditAction`.
+  * So `AuditAction` is DenyAction's audit-only form, and it's allowed without a diagnostic. On any other policy it's BYL3072. A literal `AuditAction` effect isn't supported yet: `DenyAction` takes a literal effect only as itself.
 
 ### Consequences
 
