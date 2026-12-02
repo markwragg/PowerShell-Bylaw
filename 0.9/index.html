@@ -29,7 +29,7 @@
     
     
       
-        <title>Home - Bylaw</title>
+        <title>Getting started - Bylaw</title>
       
     
     
@@ -125,7 +125,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Home
+              Getting started
             
           </span>
         </div>
@@ -270,7 +270,7 @@
   <span class="md-ellipsis">
     
   
-  Home
+  Getting started
 
     
   </span>
@@ -287,7 +287,7 @@
   <span class="md-ellipsis">
     
   
-  Home
+  Getting started
 
     
   </span>
@@ -324,10 +324,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#this-documentation" class="md-nav__link">
+  <a href="#write-a-policy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        This documentation
+        Write a policy
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#already-have-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Already have policies?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next steps
       </span>
     </span>
   </a>
@@ -766,6 +799,8 @@
       
         
       
+        
+      
     
     
     
@@ -849,6 +884,33 @@
     
   
   ConvertTo-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./reference/Get-BylawAlias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get-BylawAlias
 
     
   </span>
@@ -4275,10 +4337,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#this-documentation" class="md-nav__link">
+  <a href="#write-a-policy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        This documentation
+        Write a policy
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Build it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#already-have-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Already have policies?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next steps
       </span>
     </span>
   </a>
@@ -4302,8 +4397,14 @@
                   
 
 
-<h1 id="bylaw">Bylaw<a class="headerlink" href="#bylaw" title="Permanent link">&para;</a></h1>
+<h1 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
 <p>Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. You describe what a <em>compliant</em> resource looks like, and Bylaw compiles that into Azure Policy definition JSON, for any tool that deploys policy definitions, including <a href="https://github.com/Azure/enterprise-azure-policy-as-code">Enterprise Policy as Code (EPAC)</a>.</p>
+<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
+<p>Bylaw needs PowerShell 7.2 or later, on Windows, Linux or macOS. Compiling needs no Azure modules and no Azure connection. It is a prerelease, so it needs <code>-Prerelease</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Install-PSResource</span> <span class="n">-Name</span> <span class="n">Bylaw</span> <span class="n">-Prerelease</span>
+</code></pre></div>
+<h2 id="write-a-policy">Write a policy<a class="headerlink" href="#write-a-policy" title="Permanent link">&para;</a></h2>
+<p>A policy is a <code>.bylaw.ps1</code> file. Save this as <code>policies/storage-require-tls12.bylaw.ps1</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'storage-require-tls12'</span> <span class="p">{</span>
 
     <span class="n">Properties</span> <span class="p">@{</span>
@@ -4322,15 +4423,18 @@
     <span class="n">Effect</span> <span class="n">Deny</span>
 <span class="p">}</span>
 </code></pre></div>
-<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<p>Bylaw needs PowerShell 7.2 or later, on Windows, Linux or macOS. Compiling needs no Azure modules and no Azure connection. It is a prerelease, so it needs <code>-Prerelease</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">Install-PSResource</span> <span class="n">-Name</span> <span class="n">Bylaw</span> <span class="n">-Prerelease</span>
+<p>It says what a compliant storage account has. Bylaw works out the <code>if</code> condition that finds the accounts breaking it, and checks <code>minimumTlsVersion</code> against Azure's aliases.</p>
+<h2 id="build-it">Build it<a class="headerlink" href="#build-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="n">Build-Bylaw</span> <span class="n">-Path</span> <span class="p">./</span><span class="n">policies</span> <span class="n">-OutputPath</span> <span class="p">./</span><span class="n">out</span>
 </code></pre></div>
+<p>That writes <code>out/storage-require-tls12.json</code>, a policy definition you can deploy with EPAC, Bicep, Terraform, the Azure CLI or <code>New-AzPolicyDefinition</code>. <a href="guide/building/">Building</a> covers the output formats, <code>bylaw.json</code> settings and refreshing the alias snapshot.</p>
 <div class="admonition warning">
 <p class="admonition-title">Compiling a policy file runs it</p>
 <p>A <code>.bylaw.ps1</code> file is a PowerShell script, and <code>Build-Bylaw</code> runs it with your permissions. Each file runs in its own runspace, but that is not a security sandbox. Don't build files you don't trust. In CI, don't run <code>Build-Bylaw</code> on pull requests from forks with access to secrets.</p>
 </div>
-<h2 id="this-documentation">This documentation<a class="headerlink" href="#this-documentation" title="Permanent link">&para;</a></h2>
+<h2 id="already-have-policies">Already have policies?<a class="headerlink" href="#already-have-policies" title="Permanent link">&para;</a></h2>
+<p><code>ConvertTo-Bylaw</code> turns existing policy definition JSON into Bylaw files, and proves each one compiles back to the same rule. See <a href="guide/converting/">Converting existing policies</a>.</p>
+<h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <p>These pages describe the version of Bylaw shown at the top of the page; choose another there.</p>
 <ul>
 <li><strong><a href="guide/writing-policies/">Guide</a></strong>: writing policies, operators and missing fields, counts, effects, initiatives, converting existing policies, building and testing.</li>

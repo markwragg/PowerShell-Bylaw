@@ -263,7 +263,7 @@
   <span class="md-ellipsis">
     
   
-  Home
+  Getting started
 
     
   </span>
@@ -541,6 +541,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Append, DenyAction and Manual">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ip-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IP filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -781,6 +798,8 @@
       
         
       
+        
+      
     
     
     
@@ -864,6 +883,33 @@
     
   
   ConvertTo-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Get-BylawAlias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get-BylawAlias
 
     
   </span>
@@ -4298,6 +4344,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Append, DenyAction and Manual">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ip-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IP filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4422,7 +4485,18 @@ An assignment of a Modify policy needs a managed identity with the roles in <cod
 <li><strong><code>Append</code></strong> on <code>x[*]</code> adds an element to the array. On a property of the elements, such as <code>Field 'networkAcls.ipRules[*].action' | Add 'Allow'</code>, it adds the value to that property of every element. One array level is allowed, as <a href="https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays">Learn documents</a>; <code>x[*].y[*]</code> is an error (BYL3080).</li>
 <li><code>Append</code> warns when it adds a tag (Azure recommends <code>Modify</code> for tags), and when it adds a field that no <code>Require</code> checks. Its <code>details</code> are an array, as Azure requires, which the EPAC schema doesn't allow, so EPAC output warns (BYL4010). EPAC deploys it.</li>
 <li><strong><code>DenyAction</code> and <code>Manual</code></strong> usually have only <code>When</code> conditions: they apply to every resource that matches. A <code>Resource</code> type DenyAction never applies to, such as locks, is a warning.</li>
+<li><strong><code>AuditAction</code></strong>: a DenyAction policy's effect parameter can allow it. It isn't in Learn's list of effects, but Azure accepts it: it lets the action through and records it in the activity log, rather than blocking it.</li>
 </ul>
+<h3 id="ip-filtering">IP filtering<a class="headerlink" href="#ip-filtering" title="Permanent link">&para;</a></h3>
+<p><code>requestContext().clientIpAddress</code>, <a href="https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule#ip-filtering-policy-rule-examples-preview">in preview</a>, is the IP address of the client that sent the request. Test it with <code>ipRangeContains</code> in an <code>Arm</code> value:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Storage/storageAccounts'</span> <span class="p">{</span>
+    <span class="n">When</span> <span class="p">{</span>
+        <span class="n">Arm</span> <span class="s2">"[ipRangeContains(parameters('allowedIPAddressRange'), requestContext().clientIpAddress)]"</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="nv">$false</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="n">DenyAction</span> <span class="n">Delete</span>
+</code></pre></div>
+<p>Azure rejects a definition that uses it unless the effect is <code>Deny</code>, <code>DenyAction</code> or <code>AuditAction</code>, so any other effect is an error (BYL3054). An effect parameter may also allow <code>Disabled</code>. In EPAC output, the effect parameter generated for a literal <code>Effect Deny</code> allows <code>Deny</code> and <code>Disabled</code>, without <code>Audit</code>. <code>ipRangeContains</code> takes one range, so test an IPv4 range and an IPv6 range in separate conditions: mixing the two fails when the policy is evaluated.</p>
 <h2 id="related-resources-auditifnotexists-and-deployifnotexists">Related resources: AuditIfNotExists and DeployIfNotExists<a class="headerlink" href="#related-resources-auditifnotexists-and-deployifnotexists" title="Permanent link">&para;</a></h2>
 <p>These effects check a <em>related</em> resource: a virtual machine's extensions, or a key vault's diagnostic settings. The first argument, <code>-Type</code>, is the related resource's type (the name can be left out, as with <code>Resource</code>), and the <code>Require</code> blocks inside describe it: what a related resource must look like for the evaluated resource to be compliant. Their field names resolve against <code>-Type</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Compute/virtualMachines'</span> <span class="p">{</span>

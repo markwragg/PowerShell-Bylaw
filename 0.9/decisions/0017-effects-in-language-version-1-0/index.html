@@ -263,7 +263,7 @@
   <span class="md-ellipsis">
     
   
-  Home
+  Getting started
 
     
   </span>
@@ -699,6 +699,8 @@
       
         
       
+        
+      
     
     
     
@@ -782,6 +784,33 @@
     
   
   ConvertTo-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Get-BylawAlias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get-BylawAlias
 
     
   </span>
@@ -3103,6 +3132,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#ip-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IP filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4478,6 +4518,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#ip-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IP filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4666,7 +4717,7 @@
 </ul>
 <h3 id="denyaction-and-manual">DenyAction and Manual<a class="headerlink" href="#denyaction-and-manual" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>-Effect (Param Effect)</code> makes the effect a parameter. Its allowed values may be the keyword's effect and <code>Disabled</code>, and nothing else. A literal effect gets a generated EPAC effect parameter with those two values (ADR-0023).</li>
+<li><code>-Effect (Param Effect)</code> makes the effect a parameter. Its allowed values may be the keyword's effect and <code>Disabled</code>. Amended 2026-12-02 (#116): Audit and Deny read nothing from <code>details</code>, so Azure accepts them on any policy and applies them to every resource that matches the rule's <code>if</code>. Some built-ins allow them on purpose, such as <code>Audit</code> on an AuditIfNotExists policy, so since 2026-12-02 they are BYL3076, a warning, rather than an error (#116). Anything else is still an error. A literal effect gets a generated EPAC effect parameter with those two values (ADR-0023).</li>
 <li>Both effects apply to every resource that matches <code>Resource</code> and <code>When</code>: those are the resources that can't be deleted, or whose compliance is attested. So they are usually written with <code>When</code> and no <code>Require</code>, and BYL3041 ("no Require block") isn't reported for them.</li>
 <li>Front-end diagnostics:</li>
 <li>BYL1033: an action other than <code>Delete</code>, or none.</li>
@@ -4674,9 +4725,30 @@
 <li>BYL1035: an invalid <code>-DefaultState</code>.</li>
 <li>As for <code>Modify</code>, BYL1030 is a literal <code>-Effect</code>, and BYL1026 is a second effect keyword.</li>
 <li>Validation diagnostics:</li>
-<li>BYL3072: an effect parameter that allows a value other than the keyword's effect and <code>Disabled</code>.</li>
+<li>BYL3072: an effect parameter that allows a value other than the keyword's effect, <code>Disabled</code>, <code>Audit</code> and <code>Deny</code>.</li>
+<li>BYL3076, a warning: an effect parameter that allows <code>Audit</code> or <code>Deny</code>. It applies to every keyword in place of <code>Effect</code>: Modify, Append, AuditIfNotExists, DeployIfNotExists, DenyAction and Manual.</li>
 <li>BYL3073: <code>-CascadeBehavior</code> without <code>Mode = 'Indexed'</code>.</li>
 <li>BYL3074, a warning: a <code>Resource</code> type DenyAction never applies to.</li>
+<li>A DenyAction policy's effect parameter may also allow <code>AuditAction</code>. Amended 2026-12-02 (#116): Learn's list of effects doesn't include it, but the built-in <code>MFA_DenyAction</code> (version 1.1.0, not preview) defaults to it. Measured in the sandbox on 2026-12-02:</li>
+<li>Azure accepts a custom definition with <code>AuditAction</code>, as a literal effect or an allowed value of the effect parameter, and an assignment that chooses it.</li>
+<li>It checks <code>AuditAction</code> as it checks <code>DenyAction</code>: a definition without <code>details</code> fails with <code>InvalidPolicyRuleEffectDetails</code>, and so does one with <code>actionNames: ["read"]</code>. A made-up effect name fails with <code>InvalidPolicyRuleEffect</code>, so the name is checked too.</li>
+<li>With the same definition assigned to two resource groups, <code>DenyAction</code> blocked the delete of a network security group (<code>RequestDisallowedByPolicy</code>), and <code>AuditAction</code> let it through and logged <code>Microsoft.Authorization/policies/audit/action</code> with <code>policyDefinitionEffect: AuditAction</code>.</li>
+<li>So <code>AuditAction</code> is DenyAction's audit-only form, and it's allowed without a diagnostic. On any other policy it's BYL3072. A literal <code>AuditAction</code> effect isn't supported yet: <code>DenyAction</code> takes a literal effect only as itself.</li>
+</ul>
+<h3 id="ip-filtering">IP filtering<a class="headerlink" href="#ip-filtering" title="Permanent link">&para;</a></h3>
+<p>Amended 2026-12-02 (#121). <code>requestContext().clientIpAddress</code> (IP filtering, in preview) adds no syntax: it's written with <code>Arm</code>. Learn says it is "supported only in policy definitions that use the deny or denyAction effect", and doesn't say what happens otherwise. Measured in the sandbox on 2026-12-02:</p>
+<ul>
+<li>Azure rejects the definition when it's created (<code>InvalidClientIpAddressExpression</code>): "supported only with 'DenyAction, AuditAction, Deny' effects". That covers a literal <code>audit</code>, <code>modify</code>, <code>auditIfNotExists</code> and <code>disabled</code>, and an effect parameter that allows <code>Audit</code>.</li>
+<li>It accepts an effect parameter that allows <code>Deny</code> and <code>Disabled</code>, or <code>DenyAction</code>, <code>AuditAction</code> and <code>Disabled</code>.</li>
+<li>It matches the expression as text, ignoring case: <code>requestcontext().CLIENTIPADDRESS</code> is rejected with <code>audit</code>, and <code>tryGet(requestContext(), 'clientIpAddress')</code> is accepted.</li>
+<li><code>ipRangeContains</code> with an IPv4 and an IPv6 literal is accepted when the definition is created. Learn says it fails at evaluation.</li>
+</ul>
+<p>So:</p>
+<ul>
+<li>BYL3054 is an error when the compiled rule contains <code>requestContext().clientIpAddress</code>, matched as Azure matches it, and the effect isn't <code>Deny</code>, <code>DenyAction</code> or <code>AuditAction</code>, or an effect parameter allows anything else but <code>Disabled</code>. An <code>Arm</code> effect isn't checked.</li>
+<li>In EPAC output, the effect parameter generated for a literal effect (ADR-0023) leaves out the values Azure would reject, so <code>Effect Deny</code> gets <code>Deny</code> and <code>Disabled</code>.</li>
+<li>No check for mixed IP families: the client's address isn't known at build time, so only a call with two literals could be checked, and IP filtering isn't written that way.</li>
+<li>A typed value, such as <code>Caller IpAddress</code>, belongs with the caller identity values (ADR-0044).</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>

@@ -263,7 +263,7 @@
   <span class="md-ellipsis">
     
   
-  Home
+  Getting started
 
     
   </span>
@@ -701,6 +701,8 @@
       
         
       
+        
+      
     
     
     
@@ -784,6 +786,33 @@
     
   
   ConvertTo-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Get-BylawAlias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get-BylawAlias
 
     
   </span>
@@ -4496,7 +4525,7 @@
 <h2 id="byl2001">BYL2001<a class="headerlink" href="#byl2001" title="Permanent link">&para;</a></h2>
 <p><strong>Alias not in the snapshot</strong> (error)</p>
 <p>Azure Policy only evaluates fields through aliases, and an alias that doesn't exist is silently never matched, so the policy would never find a violation. Bylaw checks every field against its alias snapshot. The message suggests the closest alias of the resource type. A property named like a reserved field, such as an extension's own type, can only be reached by its full alias, because the name on its own (type) is the reserved field. A short name that ends in one, such as extensions.type, gets that full alias as its suggestion.</p>
-<p><strong>To fix it:</strong> Correct the field name. If the alias is newer than the snapshot, refresh it with Update-BylawAliasCache, or use Field <name> -AllowUnknownAlias (or Build-Bylaw -AllowUnknownAlias) to accept it with a warning.</p>
+<p><strong>To fix it:</strong> Correct the field name: Get-BylawAlias <type> lists the type's fields, and Get-BylawAlias <type> <em><part></em> searches them. If the alias is newer than the snapshot, refresh it with Update-BylawAliasCache, or use Field <name> -AllowUnknownAlias (or Build-Bylaw -AllowUnknownAlias) to accept it with a warning.</p>
 <p>See <a href="../../decisions/0008-bundled-alias-snapshot/">ADR-0008</a>.</p>
 <h2 id="byl2002">BYL2002<a class="headerlink" href="#byl2002" title="Permanent link">&para;</a></h2>
 <p><strong>Field matches more than one alias</strong> (error)</p>
@@ -4508,7 +4537,7 @@
 <h2 id="byl2003">BYL2003<a class="headerlink" href="#byl2003" title="Permanent link">&para;</a></h2>
 <p><strong>Resource type not in the snapshot</strong> (error)</p>
 <p>The Resource type, or the -Type of AuditIfNotExists or DeployIfNotExists, isn't in the alias snapshot, so its fields can't be resolved. It is usually misspelled, or newer than the snapshot. With -AllowUnknownAlias it is a warning instead, and fields must then be written as full aliases.</p>
-<p><strong>To fix it:</strong> Check the type's spelling and case, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.</p>
+<p><strong>To fix it:</strong> Check the type's spelling and case, for example with Get-BylawAlias '<namespace>/*', refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.</p>
 <p>See <a href="../../decisions/0008-bundled-alias-snapshot/">ADR-0008</a>.</p>
 <h2 id="byl2004">BYL2004<a class="headerlink" href="#byl2004" title="Permanent link">&para;</a></h2>
 <p>**Short field name under Resource *** (error)</p>
