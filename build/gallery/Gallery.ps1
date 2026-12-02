@@ -209,6 +209,7 @@ function Get-GalleryFailureReason {
     $reason = switch ($Diagnostic.Code) {
         'BYL6004' { ($text -split "so it wasn't kept\. ", 2)[-1] -replace '\.parameters\.[^.:]+', '.parameters.<name>' -replace '\[\d+\]', '[n]' }
         'BYL6003' { ($text -split 'bug: ', 2)[-1] }
+        'BYL6013' { ($text -split "doesn't compile: ", 2)[-1] }
         default { $text }
     }
     $reason = $reason -replace "'[^']*'", "'...'" -replace '\d+ characters', 'N characters' -replace '\b\d+ field count', 'N field count'
@@ -261,7 +262,11 @@ function Get-GalleryEntryBody {
     $null = $html.AppendLine("<p class=`"crumbs`"><a href=`"../../`">Gallery</a> &rsaquo; <a href=`"../../categories/$category/`">$(ConvertTo-GalleryHtml $Entry.Category)</a> &rsaquo; $(ConvertTo-GalleryHtml $Source.Title)</p>")
     $null = $html.AppendLine("<h1>$(ConvertTo-GalleryHtml $Entry.DisplayName)</h1>")
     $badges = [System.Collections.Generic.List[string]]::new()
-    $badges.Add("<span class=`"badge status-$($status.ToLowerInvariant())`">$($script:GalleryStatusText[$status])</span>")
+    # A definition that breaks a Bylaw check (BYL6013) isn't waiting on ConvertTo-Bylaw, so its page
+    # says so; the index and coverage still count it with the others that don't convert.
+    $breaksCheck = $status -eq 'Failed' -and @($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Count -gt 0
+    $statusText = if ($breaksCheck) { 'Breaks a Bylaw check' } else { $script:GalleryStatusText[$status] }
+    $badges.Add("<span class=`"badge status-$($status.ToLowerInvariant())`">$statusText</span>")
     $badges.Add("<span class=`"badge`">$($Entry.Kind)</span>")
     foreach ($effect in $Entry.Effects) { $badges.Add("<span class=`"badge`">$(ConvertTo-GalleryHtml $effect)</span>") }
     if ($Entry.Mode) { $badges.Add("<span class=`"badge`">Mode $(ConvertTo-GalleryHtml $Entry.Mode)</span>") }
@@ -279,7 +284,13 @@ function Get-GalleryEntryBody {
         'Converted' { $null = $html.AppendLine("<p><code>ConvertTo-Bylaw</code> converted this $($Entry.Kind.ToLowerInvariant()), and proved that the file compiles back to the same definition.</p>") }
         'EscapeHatch' { $null = $html.AppendLine("<p><code>ConvertTo-Bylaw</code> converted this $($Entry.Kind.ToLowerInvariant()), and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>") }
         'Failed' {
-            $null = $html.AppendLine("<p><code>ConvertTo-Bylaw</code> can't convert this $($Entry.Kind.ToLowerInvariant()) yet:</p><ul class=`"reasons`">")
+            $intro = if ($breaksCheck) {
+                "This $($Entry.Kind.ToLowerInvariant()) breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:"
+            }
+            else {
+                "<code>ConvertTo-Bylaw</code> can't convert this $($Entry.Kind.ToLowerInvariant()) yet:"
+            }
+            $null = $html.AppendLine("<p>$intro</p><ul class=`"reasons`">")
             foreach ($diagnostic in $errors) {
                 $code = ConvertTo-GalleryHtml $diagnostic.Code
                 $label = if ($diagnostic.HelpUri) { "<a href=`"$(ConvertTo-GalleryHtml $diagnostic.HelpUri)`">$code</a>" } else { $code }

@@ -243,6 +243,34 @@ function Write-BylawConversionTemplate {
     }
 }
 
+# The checks that look only at values ConvertTo-Bylaw copies from the source as they are, so an
+# error from one means the source breaks it (#119). A pattern limits a code to the messages that
+# do: BYL1015 also reports declarations the conversion writes itself.
+$script:BylawSourceChecks = @{
+    BYL1015 = '^Parameter ''[^'']*'' has unknown type '  # a type Azure doesn't have, such as 'int'
+    BYL3002 = $null  # a display name over 128 characters
+    BYL3003 = $null  # a description over 512 characters
+    BYL3007 = $null  # a metadata key or value over Azure's limits
+    BYL3012 = $null  # a * in contains
+    BYL3024 = $null  # in or notIn with a parameter that isn't a list
+    BYL3027 = $null  # a default not of its parameter's type
+    BYL3062 = $null  # an effect parameter that allows an effect the policy can't have
+    BYL3064 = $null  # Modify on a field Azure doesn't mark as modifiable
+    BYL3072 = $null  # an effect parameter that allows an effect the policy can't have
+    BYL3093 = $null  # a deployment passing a parameter its template doesn't have
+}
+
+function Test-BylawSourceCheck {
+    # Whether a compile error is from a check on a value copied from the source.
+    param([Parameter(Mandatory)] [object] $Diagnostic)
+
+    if (-not $script:BylawSourceChecks.ContainsKey($Diagnostic.Code)) {
+        return $false
+    }
+    $pattern = $script:BylawSourceChecks[$Diagnostic.Code]
+    $null -eq $pattern -or $Diagnostic.Message -match $pattern
+}
+
 function Complete-BylawConversionProof {
     # The status of one result from its compiled output.
     param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [object] $Compiled)
@@ -254,7 +282,15 @@ function Complete-BylawConversionProof {
     if ($errors.Count -gt 0 -or $null -eq $policy -or -not $policy.Text) {
         $first = @($errors | Select-Object -First 3 | ForEach-Object { "$($_.Code): $($_.Message)" }) -join ' '
         $Result.Status = 'Failed'
-        $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6003', "The converted file doesn't compile, which is a ConvertTo-Bylaw bug: $first", $location))
+        # When every error is a check on a value copied from the source as it is, the definition
+        # breaks the check, not the conversion (#119). Any other error is still a bug.
+        $fromSource = $errors.Count -gt 0 -and @($errors | Where-Object { -not (Test-BylawSourceCheck -Diagnostic $_) }).Count -eq 0
+        if ($fromSource) {
+            $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6013', "The definition breaks a Bylaw check, so the converted file doesn't compile: $first", $location))
+        }
+        else {
+            $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6003', "The converted file doesn't compile, which is a ConvertTo-Bylaw bug: $first", $location))
+        }
         return
     }
     $comparison = Compare-BylawDefinition -Reference $Result.Definition -Difference $policy.Text

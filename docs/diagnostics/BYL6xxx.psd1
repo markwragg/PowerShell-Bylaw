@@ -25,7 +25,7 @@
             Code        = 'BYL6003'
             Severity    = 'Error'
             Title       = 'Conversion failed'
-            Explanation = 'ConvertTo-Bylaw failed while converting the definition, or the file it wrote for it doesn''t compile. That''s a bug in ConvertTo-Bylaw, not in your definition, so nothing was written.'
+            Explanation = 'ConvertTo-Bylaw failed while converting the definition, or the file it wrote for it doesn''t compile. That''s a bug in ConvertTo-Bylaw, not in your definition, so nothing was written. When the file doesn''t compile only because the definition itself breaks a Bylaw check, that''s reported as BYL6013 instead.'
             Fix         = 'Report it with the definition, if you can share it. The message has the error, or the first compile errors.'
             Adr         = '0039'
         }
@@ -99,6 +99,14 @@
             Title       = 'Policy with no mode converted as Indexed'
             Explanation = 'The policy definition has no mode. Azure documents that a null mode is the same as Indexed, so the converted file sets Mode = ''Indexed'', and the compiled definition is equivalent to the input. Bylaw writes Indexed because its own default, when Mode is left out, is All. Azure PowerShell''s New-AzPolicyDefinition is the exception: it sets the mode to All when the definition has none, so a definition deployed that way is All in Azure. Many built-in policies, such as the Microsoft Managed Control policies, have no mode.'
             Fix         = 'Nothing, if the definition was deployed with the Azure CLI, an ARM or Bicep template, EPAC or the REST API. If it was deployed with New-AzPolicyDefinition, check its mode in Azure, and set Mode = ''All'' if that is what it has.'
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6013'
+            Severity    = 'Error'
+            Title       = 'Definition breaks a Bylaw check'
+            Explanation = 'The converted file doesn''t compile because of a value ConvertTo-Bylaw copied from the definition as it is, so the definition itself breaks the check, and nothing was written. For example, a parameter type Azure doesn''t have, such as int, which is ARM template syntax (BYL1015), a default not of its parameter''s type (BYL3027), a display name over 128 characters (BYL3002), or an effect parameter that allows an effect the policy can''t have (BYL3062, BYL3072). The message gives the check''s own code. A compile error from anything else is a ConvertTo-Bylaw bug, and is reported as BYL6003.'
+            Fix         = 'Look up the code the message names, fix the definition, and convert it again. Or write the policy in Bylaw by hand, using the JSON as a guide.'
             Adr         = '0039'
         }
     )
