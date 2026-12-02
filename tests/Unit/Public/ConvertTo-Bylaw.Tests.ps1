@@ -803,14 +803,14 @@ Describe 'ConvertTo-Bylaw' {
 
         It 'reports a definition that breaks a Bylaw check as BYL6013, not a ConvertTo-Bylaw bug: <Case>' -ForEach @(
             # Community Policy's App Configuration soft delete policy declares an ARM template type.
-            @{ Case = 'a parameter type Azure doesn''t have'; Parameters = '"days": { "type": "int" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" }'; Code = 'BYL1015' }
-            @{ Case = 'a default not of its type'; Parameters = '"tiers": { "type": "Array", "defaultValue": "None" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notIn": "[parameters(''tiers'')]" }'; Code = 'BYL3027' }
+            @{ Case = 'a parameter type Azure doesn''t have'; Parameters = '"days": { "type": "int" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" }'; Code = 'BYL1015'; Path = 'properties.parameters.days.type' }
+            @{ Case = 'a default not of its type'; Parameters = '"tiers": { "type": "Array", "defaultValue": "None" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notIn": "[parameters(''tiers'')]" }'; Code = 'BYL3027'; Path = 'properties.parameters.tiers.defaultValue' }
         ) {
             $result = Format-TestDefinition -Name 'breaks-check' -Parameters $Parameters -If $If | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Failed'
             $result.Diagnostics.Code | Should -Contain 'BYL6013'
             $result.Diagnostics.Code | Should -Not -Contain 'BYL6003'
-            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so the converted file doesn't compile: $Code*"
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: $Code at $Path*"
         }
 
         It 'converts a definition that Azure accepts and Bylaw used to reject: <Case>' -ForEach @(
@@ -857,7 +857,106 @@ Describe 'ConvertTo-Bylaw' {
         It 'names a parameter in a definition that breaks a check as the source spells it, and suggests the type meant' {
             $result = Format-TestDefinition -Name 'breaks-check' -Parameters '"softDeleteValue": { "type": "int" }' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''softDeleteValue'')]" }' | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Script | Should -BeLike '*Parameter SoftDeleteValue*' -Because 'the converted file spells it in PascalCase'
-            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLikeExactly "*BYL1015: Parameter 'softDeleteValue' has unknown type 'int'. Did you mean Integer?*"
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLikeExactly "*BYL1015 at properties.parameters.softDeleteValue.type: Parameter 'softDeleteValue' has unknown type 'int'. Did you mean Integer?*"
+        }
+
+        It 'gives the line in the file of the place a BYL6013 names (#129)' {
+            $file = Join-Path $TestDrive 'soft-delete.jsonc'
+            $json = @(
+                '{'
+                '  // Community Policy''s App Configuration soft delete policy.'
+                '  "name": "soft-delete",'
+                '  "properties": {'
+                '    "displayName": "soft-delete",'
+                '    "mode": "Indexed",'
+                '    "parameters": {'
+                '      "softDeleteValue": {'
+                '        "type": "int",'
+                '      },'
+                '    },'
+                '    "policyRule": {'
+                '      "if": { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''softDeleteValue'')]" },'
+                '      "then": { "effect": "Deny" }'
+                '    }'
+                '  }'
+                '}'
+            ) -join "`n"
+            [System.IO.File]::WriteAllText($file, $json)
+            $result = ConvertTo-Bylaw -Path $file -PassThru -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $diagnostic = $result.Diagnostics | Where-Object Code -EQ 'BYL6013'
+            $diagnostic.Location.File | Should -Be $file
+            $diagnostic.Location.Line | Should -Be 9
+            $diagnostic.Message | Should -BeLike '*BYL1015 at properties.parameters.softDeleteValue.type: *'
+        }
+
+        It 'finds where in the JSON a source check''s error is: <Code> <Case>' -ForEach @(
+            @{ Code = 'BYL1015'; Case = ''; Message = "Parameter 'SoftDeleteValue' has unknown type 'int'."; Path = 'properties.parameters.softDeleteValue.type' }
+            @{ Code = 'BYL3002'; Case = ''; Message = 'DisplayName is 130 characters; Azure allows at most 128.'; Path = 'properties.displayName' }
+            @{ Code = 'BYL3003'; Case = ''; Message = 'Description is 600 characters; Azure allows at most 512.'; Path = 'properties.description' }
+            @{ Code = 'BYL3007'; Case = ''; Message = 'Metadata is 40000 characters as JSON.'; Path = 'properties.metadata' }
+            @{ Code = 'BYL3024'; Case = ''; Message = "-BeIn needs a list, but parameter 'Tier' is of type String."; Path = 'properties.policyRule.if.allOf[1].notIn' }
+            @{ Code = 'BYL3027'; Case = ''; Message = "Parameter 'SoftDeleteValue' is of type Integer, but its default ""x"" is not."; Path = 'properties.parameters.softDeleteValue.defaultValue' }
+            @{ Code = 'BYL3062'; Case = ''; Message = "Effect parameter 'Effect' of a Modify policy allows 'Append'. Allowed values: Modify, Disabled."; Path = 'properties.parameters.effect.allowedValues[1]' }
+            @{ Code = 'BYL3064'; Case = 'by alias'; Message = "Alias 'Microsoft.Storage/storageAccounts/sku.name' isn't marked Modifiable in the alias snapshot (x), so Modify can't change it."; Path = 'properties.policyRule.then.details.operations[1].field' }
+            @{ Code = 'BYL3064'; Case = 'by short name'; Message = "Modify can't change 'sku.name'. It can change tags, identity.type and aliases marked Modifiable."; Path = 'properties.policyRule.then.details.operations[1].field' }
+            @{ Code = 'BYL3093'; Case = ''; Message = "Deployment passes 'Location', which is not a parameter of the template file 'x.json'. It has no parameters."; Path = 'properties.policyRule.then.details.deployment.properties.parameters.location' }
+        ) {
+            InModuleScope Bylaw -Parameters @{ Code = $Code; Message = $Message; Path = $Path } {
+                $definition = ConvertFrom-BylawJson -Json '{
+                    "name": "x",
+                    "properties": {
+                        "displayName": "x", "description": "x", "metadata": { "category": "x" },
+                        "parameters": {
+                            "softDeleteValue": { "type": "int", "defaultValue": "x" },
+                            "tier": { "type": "String" },
+                            "effect": { "type": "String", "allowedValues": [ "Modify", "Append", "Disabled" ] }
+                        },
+                        "policyRule": {
+                            "if": { "allOf": [ { "field": "type", "equals": "x" }, { "field": "x", "notIn": "[parameters(''tier'')]" } ] },
+                            "then": { "effect": "Modify", "details": {
+                                "operations": [ { "operation": "addOrReplace", "field": "tags[''a'']", "value": "x" }, { "operation": "addOrReplace", "field": "Microsoft.Storage/storageAccounts/sku.name", "value": "x" } ],
+                                "deployment": { "properties": { "parameters": { "location": { "value": "x" } } } }
+                            } }
+                        }
+                    }
+                }'
+                $diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, $Code, $Message, $null)
+                Format-BylawJsonPath -Path @(Get-BylawSourceCheckPath -Definition $definition -Diagnostic $diagnostic) | Should -Be $Path
+            }
+        }
+
+        It 'finds the path in a definition that is only its properties, and none when the JSON has nothing of it' {
+            InModuleScope Bylaw {
+                $definition = ConvertFrom-BylawJson -Json '{ "parameters": { "days": { "type": "int" } } }'
+                $found = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL1015', "Parameter 'Days' has unknown type 'int'.", $null)
+                Format-BylawJsonPath -Path @(Get-BylawSourceCheckPath -Definition $definition -Diagnostic $found) | Should -Be 'parameters.days.type'
+                $missing = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3002', 'DisplayName is 130 characters; Azure allows at most 128.', $null)
+                @(Get-BylawSourceCheckPath -Definition $definition -Diagnostic $missing).Count | Should -Be 0
+            }
+        }
+
+        It 'names a deployment''s template as the JSON''s, not the file ConvertTo-Bylaw writes (#129)' {
+            InModuleScope Bylaw {
+                $diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3093', "Deployment passes 'location', which is not a parameter of the template file 'deploy-x.json'. It has no parameters.", $null)
+                Restore-BylawSourceMessage -Definition $null -Diagnostic $diagnostic | Should -Be "Deployment passes 'location', which is not a parameter of its template. It has no parameters."
+            }
+        }
+
+        It 'finds a path''s line in JSON with comments and trailing commas, and 0 for one it doesn''t have' {
+            InModuleScope Bylaw {
+                $json = "{`n  // a comment`n  ""a"": {`n    ""b"": [ 1,`n      2, ],`n  },`n  /* x */ ""c"": 3,`n}"
+                Find-BylawJsonLine -Json $json -Path @('a') | Should -Be 3
+                Find-BylawJsonLine -Json $json -Path @('a', 'b', 1) | Should -Be 5
+                Find-BylawJsonLine -Json $json -Path @('c') | Should -Be 7
+                Find-BylawJsonLine -Json $json -Path @('a', 'c') | Should -Be 0
+                Find-BylawJsonLine -Json $json -Path @('A') | Should -Be 0 -Because 'the path has each key as the JSON spells it'
+            }
+        }
+
+        It 'formats a key that isn''t a plain name in brackets' {
+            InModuleScope Bylaw {
+                Format-BylawJsonPath -Path @('properties', 'metadata', 'a.b', 'c', 0) | Should -Be "properties.metadata['a.b'].c[0]"
+            }
         }
 
         It 'keeps BYL6003 for a compile error that isn''t from a check on the source' {

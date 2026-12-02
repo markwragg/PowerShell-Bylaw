@@ -209,12 +209,26 @@ function Get-GalleryFailureReason {
     $reason = switch ($Diagnostic.Code) {
         'BYL6004' { ($text -split "so it wasn't kept\. ", 2)[-1] -replace '\.parameters\.[^.:]+', '.parameters.<name>' -replace '\[\d+\]', '[n]' }
         'BYL6003' { ($text -split 'bug: ', 2)[-1] }
-        'BYL6013' { ($text -split "doesn't compile: ", 2)[-1] }
+        'BYL6013' { ($text -split "can't convert it as it is: ", 2)[-1] }
         default { $text }
     }
     $reason = $reason -replace "'[^']*'", "'...'" -replace '\d+ characters', 'N characters' -replace '\b\d+ field count', 'N field count'
+    # Without the place in the JSON a BYL6013 names, which differs between definitions (#129).
+    $reason = $reason -replace '^(BYL\d{4}) at \S+: ', '$1: '
     $first = ($reason -split '(?<=\.) ', 2)[0]
     "$($Diagnostic.Code): $first"
+}
+
+function Add-GalleryDiagnosticLink {
+    # A message's HTML with each code it names linked to that code's page, such as the check a
+    # BYL6013 says the definition breaks (#129). The page is found as the message's own is.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Html, [AllowEmptyString()] [string] $HelpUri)
+
+    if ($HelpUri -notmatch '^(.*/Diagnostics-)BYL\dxxx/#byl\d{4}$') {
+        return $Html
+    }
+    $base = $Matches[1]
+    [regex]::Replace($Html, '\bBYL\d{4}\b', { param($code) "<a href=`"$(ConvertTo-GalleryHtml "$base$($code.Value.Substring(0, 4))xxx/#$($code.Value.ToLowerInvariant())")`">$($code.Value)</a>" })
 }
 
 function Format-GalleryPage {
@@ -299,7 +313,7 @@ function Get-GalleryEntryBody {
             foreach ($diagnostic in $errors) {
                 $code = ConvertTo-GalleryHtml $diagnostic.Code
                 $label = if ($diagnostic.HelpUri) { "<a href=`"$(ConvertTo-GalleryHtml $diagnostic.HelpUri)`">$code</a>" } else { $code }
-                $null = $html.AppendLine("<li>$label $(ConvertTo-GalleryHtml $diagnostic.Message)</li>")
+                $null = $html.AppendLine("<li>$label $(Add-GalleryDiagnosticLink -Html (ConvertTo-GalleryHtml $diagnostic.Message) -HelpUri $diagnostic.HelpUri)</li>")
             }
             $null = $html.AppendLine('</ul>')
         }

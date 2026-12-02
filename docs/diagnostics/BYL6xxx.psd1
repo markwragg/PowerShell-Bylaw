@@ -105,8 +105,24 @@
             Code        = 'BYL6013'
             Severity    = 'Error'
             Title       = 'Definition breaks a Bylaw check'
-            Explanation = 'The converted file doesn''t compile because of a value ConvertTo-Bylaw copied from the definition as it is, so the definition itself breaks the check, and nothing was written. For example, a parameter type Azure doesn''t have, such as int, which is ARM template syntax (BYL1015), a default not of its parameter''s type (BYL3027), a display name over 128 characters (BYL3002), or an effect parameter that allows an effect the policy can''t have (BYL3062, BYL3072). The message gives the check''s own code. A compile error from anything else is a ConvertTo-Bylaw bug, and is reported as BYL6003.'
-            Fix         = 'Look up the code the message names, fix the definition, and convert it again. Or write the policy in Bylaw by hand, using the JSON as a guide.'
+            Explanation = 'The converted file doesn''t compile because of a value ConvertTo-Bylaw copied from the definition as it is, so the definition itself breaks the check, and nothing was written. The message gives the check''s own code, the place in the JSON it is about, such as properties.parameters.softDeleteValue.type, and the check''s message, with parameters named as the JSON spells them. The diagnostic''s line is that place''s line in the file. A compile error from anything else is a ConvertTo-Bylaw bug, and is reported as BYL6003.
+
+The checks, and the part of the JSON each one reads:
+
+| Check | What in the JSON breaks it |
+|---|---|
+| [BYL1015](Diagnostics-BYL1xxx#byl1015) | A parameter''s type that Azure doesn''t have, such as int, which is ARM template syntax: properties.parameters.<name>.type. The type meant is Integer. |
+| [BYL3002](Diagnostics-BYL3xxx#byl3002) | properties.displayName over 128 characters. |
+| [BYL3003](Diagnostics-BYL3xxx#byl3003) | properties.description over 512 characters. |
+| [BYL3007](Diagnostics-BYL3xxx#byl3007) | properties.metadata over Azure''s limit. |
+| [BYL3024](Diagnostics-BYL3xxx#byl3024) | An in or notIn in the policy rule whose list is a parameter that isn''t of type Array. |
+| [BYL3027](Diagnostics-BYL3xxx#byl3027) | A parameter''s defaultValue that isn''t of its type: properties.parameters.<name>.defaultValue. |
+| [BYL3062](Diagnostics-BYL3xxx#byl3062), [BYL3072](Diagnostics-BYL3xxx#byl3072) | An effect parameter''s allowedValues with an effect the policy can''t have. |
+| [BYL3064](Diagnostics-BYL3xxx#byl3064) | A Modify operation''s field that Azure doesn''t mark as modifiable: properties.policyRule.then.details.operations[n].field. |
+| [BYL3093](Diagnostics-BYL3xxx#byl3093) | A parameter a deployment passes that its template doesn''t declare: properties.policyRule.then.details.deployment.properties.parameters.<name>. |
+
+Each check''s own page describes it as Bylaw writes it, such as a Parameter declaration; the table gives the JSON it comes from.'
+            Fix         = 'Find the place the message names in the JSON, fix it as the check''s page says, and convert the definition again. Or write the policy in Bylaw by hand, using the JSON as a guide.'
             Adr         = '0039'
         }
         @{
