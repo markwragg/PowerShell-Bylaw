@@ -283,9 +283,15 @@ Describe 'DeployIfNotExists and Deployment (ADR-0030, ADR-0031)' {
             Get-Message $result 'BYL3020' | Should -BeLike "*'Missing' is passed to the template but not declared*"
         }
 
-        It 'reports BYL3072 for an effect parameter that allows Audit' {
+        It 'warns (BYL3076) but compiles for an effect parameter that allows Audit' {
             $result = Invoke-DineCompile -Effect (Format-DineBlock -Parameters "-Role 'Reader' -Effect (Param Effect)") -Extra 'Parameter Effect -AllowedValues DeployIfNotExists, Audit -Default DeployIfNotExists'
-            Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DeployIfNotExists policy allows 'Audit'. Allowed values: DeployIfNotExists, AuditIfNotExists, Disabled."
+            $result.Errors | Should -BeNullOrEmpty
+            Get-Message $result 'BYL3076' | Should -BeLike "Effect parameter 'Effect' of a DeployIfNotExists policy allows 'Audit', which ignores the DeployIfNotExists details*"
+        }
+
+        It 'reports BYL3072 for an effect parameter that allows Modify' {
+            $result = Invoke-DineCompile -Effect (Format-DineBlock -Parameters "-Role 'Reader' -Effect (Param Effect)") -Extra 'Parameter Effect -AllowedValues DeployIfNotExists, Modify -Default DeployIfNotExists'
+            Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DeployIfNotExists policy allows 'Modify'. Allowed values: DeployIfNotExists, AuditIfNotExists, Disabled."
         }
 
         It 'warns (BYL3090) when -Type is the Resource type without the resource''s own name' {

@@ -40,7 +40,6 @@ Describe 'Validation pass' {
         @{ Code = 'BYL3007'; Case = 'a metadata value over 1024 characters'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ notes = '$('n' * 1030)' }") }
         @{ Code = 'BYL3010'; Case = '-Be with an array'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -Be @('a', 'b') }") }
         @{ Code = 'BYL3011'; Case = '-BeLike with two wildcards'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -BeLike '*a*' }") }
-        @{ Code = 'BYL3012'; Case = '-ContainText with a wildcard'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -ContainText 'a*' }") }
         @{ Code = 'BYL3014'; Case = '-BeLike with a number'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -BeLike 5 }") }
         @{ Code = 'BYL3016'; Case = '-BeGreaterThan with a boolean'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -BeGreaterThan `$true }") }
         @{ Code = 'BYL3020'; Case = 'an undeclared parameter'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field location | Must -BeIn (Param Locations) }") }
@@ -69,6 +68,7 @@ Describe 'Validation pass' {
     }
 
     It 'warns but compiles for <Code> (<Case>)' -ForEach @(
+        @{ Code = 'BYL3012'; Case = 'a * in -ContainText, which contains looks for literally'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -ContainText 'a*' }") }
         @{ Code = 'BYL3013'; Case = 'a regex-looking -Match pattern'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -Match '^Dis.*$' }") }
         @{ Code = 'BYL3040'; Case = 'Mode All with a tag check'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field `"tags['env']`" | Must -Exist }") }
         @{ Code = 'BYL3029'; Case = 'a parameter that is never used'; Script = (Format-BylawTestPolicy -Extra 'Parameter Unused -Default x') }

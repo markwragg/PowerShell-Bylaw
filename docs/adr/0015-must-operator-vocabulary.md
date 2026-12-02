@@ -29,7 +29,7 @@ Chosen option: "PowerShell-flavoured names that state the Azure semantics".
 | `-BeLike p` | `like` | `notLike` | at most one `*` in `p` |
 | `-Match p` | `matchInsensitively` | `notMatchInsensitively` | `p` is an Azure match pattern, not a regex |
 | `-MatchCase p` | `match` | `notMatch` | as above |
-| `-ContainText s` | `contains` | `notContains` | no `*` in `s` |
+| `-ContainText s` | `contains` | `notContains` | a `*` in `s` is a warning |
 | `-ContainKey k` | `containsKey` | `notContainsKey` | |
 | `-Exist` | `exists: true` | `exists: false` | takes no value |
 | `-BeGreaterThan n` | `greater` | `lessOrEquals` | |
@@ -43,6 +43,7 @@ Chosen option: "PowerShell-flavoured names that state the Azure semantics".
 * Each `Must` takes exactly one operator. Zero or several is a compile error.
 * `Must` takes a field reference (`Field`, or `Element` inside `Each`) from the pipeline. Anything else is a compile error.
 * A literal, `Param` or `Arm` is accepted wherever a value is expected.
+* A `*` in a `-ContainText` value produces a warning (BYL3012), because `contains` has no wildcards and looks for it literally. It was an error until 2026-12-02, when built-ins that look for a literal `*` showed it can be intended (#116).
 * A `-Match` or `-MatchCase` pattern that looks like a regex (it contains `^`, `$`, `\d`, `[`, `(` or `+`) produces a warning, because Azure treats those characters literally.
 
 ### Consequences

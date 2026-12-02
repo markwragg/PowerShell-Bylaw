@@ -251,7 +251,6 @@ $script:BylawSourceChecks = @{
     BYL3002 = $null  # a display name over 128 characters
     BYL3003 = $null  # a description over 512 characters
     BYL3007 = $null  # a metadata key or value over Azure's limits
-    BYL3012 = $null  # a * in contains
     BYL3024 = $null  # in or notIn with a parameter that isn't a list
     BYL3027 = $null  # a default not of its parameter's type
     BYL3062 = $null  # an effect parameter that allows an effect the policy can't have

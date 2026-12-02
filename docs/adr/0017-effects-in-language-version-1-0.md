@@ -67,7 +67,7 @@ Manual -DefaultState Unknown
 
 ### DenyAction and Manual
 
-* `-Effect (Param Effect)` makes the effect a parameter. Its allowed values may be the keyword's effect and `Disabled`, and nothing else. A literal effect gets a generated EPAC effect parameter with those two values (ADR-0023).
+* `-Effect (Param Effect)` makes the effect a parameter. Its allowed values may be the keyword's effect and `Disabled`. Amended 2026-12-02 (#116): Audit and Deny read nothing from `details`, so Azure accepts them on any policy and applies them to every resource that matches the rule's `if`. Some built-ins allow them on purpose, such as `Audit` on an AuditIfNotExists policy, so since 2026-12-02 they are BYL3076, a warning, rather than an error (#116). Anything else is still an error. A literal effect gets a generated EPAC effect parameter with those two values (ADR-0023).
 * Both effects apply to every resource that matches `Resource` and `When`: those are the resources that can't be deleted, or whose compliance is attested. So they are usually written with `When` and no `Require`, and BYL3041 ("no Require block") isn't reported for them.
 * Front-end diagnostics:
   * BYL1033: an action other than `Delete`, or none.
@@ -75,7 +75,8 @@ Manual -DefaultState Unknown
   * BYL1035: an invalid `-DefaultState`.
   * As for `Modify`, BYL1030 is a literal `-Effect`, and BYL1026 is a second effect keyword.
 * Validation diagnostics:
-  * BYL3072: an effect parameter that allows a value other than the keyword's effect and `Disabled`.
+  * BYL3072: an effect parameter that allows a value other than the keyword's effect, `Disabled`, `Audit` and `Deny`.
+  * BYL3076, a warning: an effect parameter that allows `Audit` or `Deny`. It applies to every keyword in place of `Effect`: Modify, Append, AuditIfNotExists, DeployIfNotExists, DenyAction and Manual.
   * BYL3073: `-CascadeBehavior` without `Mode = 'Indexed'`.
   * BYL3074, a warning: a `Resource` type DenyAction never applies to.
 

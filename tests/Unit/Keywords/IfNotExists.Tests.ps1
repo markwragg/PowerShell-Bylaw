@@ -367,8 +367,14 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             $result.Errors | Should -Contain 'BYL3011'
         }
 
+        It 'warns (BYL3076) but compiles for an effect parameter that allows Audit, as built-ins do' {
+            $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type '$Extension' -Effect (Param Effect)" -Extra 'Parameter Effect -AllowedValues AuditIfNotExists, Audit, Disabled -Default AuditIfNotExists'
+            $result.Errors | Should -BeNullOrEmpty
+            Get-Message $result 'BYL3076' | Should -BeLike "Effect parameter 'Effect' of an AuditIfNotExists policy allows 'Audit', which ignores the AuditIfNotExists details: an assignment that chooses it audits every resource *"
+        }
+
         It 'reports BYL3072 for an effect parameter that allows <Value>' -ForEach @(
-            @{ Value = 'Audit' }, @{ Value = 'DeployIfNotExists' }
+            @{ Value = 'DeployIfNotExists' }, @{ Value = 'AuditAction' }
         ) {
             $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type '$Extension' -Effect (Param Effect)" -Extra "Parameter Effect -AllowedValues AuditIfNotExists, $Value -Default AuditIfNotExists"
             Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of an AuditIfNotExists policy allows '$Value'. Allowed values: AuditIfNotExists, Disabled."

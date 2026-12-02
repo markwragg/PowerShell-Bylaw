@@ -327,8 +327,9 @@ function Test-BylawDenyAction {
 
 function Test-BylawKeywordEffectName {
     # An allowed value of the effect parameter of a keyword in place of Effect: Modify, Audit or
-    # Disabled for Modify (ADR-0024, BYL3062); the keyword's effect or Disabled for DenyAction and
-    # Manual (ADR-0017, BYL3072).
+    # Disabled for Modify (ADR-0024, BYL3062); the keyword's effect or Disabled for the others
+    # (ADR-0017, BYL3072). Audit and Deny read nothing from details, so Azure accepts them on any
+    # policy and applies them to whatever matches the if: a warning, BYL3076 (#116).
     param(
         [Parameter(Mandatory)] [AllowEmptyString()] [string] $Name,
         [Parameter(Mandatory)] [string] $Keyword,
@@ -340,10 +341,15 @@ function Test-BylawKeywordEffectName {
     if (Get-BylawCanonicalEffect -Effect $Name -Supported $Allowed) {
         return
     }
-    $reason = if ($Keyword -eq 'Modify' -and $Name -eq 'Deny') { 'A Modify policy changes the request, so it never denies it.' } else { '' }
-    $code = if ($Keyword -eq 'Modify') { 'BYL3062' } else { 'BYL3072' }
     $article = if ($Keyword -match '^[AEIOU]') { 'an' } else { 'a' }
-    & $Add $code ("Effect parameter '$($Parameter.Name)' of $article $Keyword policy allows '$Name'. Allowed values: $($Allowed -join ', '). $reason").TrimEnd() $Parameter.Location
+    $effect = Get-BylawCanonicalEffect -Effect $Name -Supported 'Audit', 'Deny'
+    if ($effect) {
+        $verb = if ($effect -eq 'Audit') { 'audits' } else { 'denies' }
+        & $Add 'BYL3076' "Effect parameter '$($Parameter.Name)' of $article $Keyword policy allows '$effect', which ignores the $Keyword details: an assignment that chooses it $verb every resource that matches the policy rule's if. Remove '$effect' from -AllowedValues unless that is intended." $Parameter.Location ([BylawSeverity]::Warning)
+        return
+    }
+    $code = if ($Keyword -eq 'Modify') { 'BYL3062' } else { 'BYL3072' }
+    & $Add $code "Effect parameter '$($Parameter.Name)' of $article $Keyword policy allows '$Name'. Allowed values: $($Allowed -join ', ')." $Parameter.Location
 }
 
 function Test-BylawEffectName {
@@ -506,7 +512,7 @@ function Test-BylawAssertionValue {
             & $Add 'BYL3011' "-BeLike pattern '$literal' has more than one '*'; Azure allows at most one wildcard." $location
         }
         if ($dslOperator -eq 'ContainText' -and $literal.Contains('*')) {
-            & $Add 'BYL3012' "-ContainText value '$literal' contains '*'; Azure doesn't allow wildcards in contains. Use -BeLike for a wildcard match." $location
+            & $Add 'BYL3012' "-ContainText value '$literal' contains '*', which contains looks for literally, not as a wildcard. Use -BeLike for a wildcard match." $location ([BylawSeverity]::Warning)
         }
         if ($dslOperator -in 'Match', 'MatchCase' -and $literal -match '\^|\$|\\d|\[|\(|\+') {
             & $Add 'BYL3013' "$operatorName pattern '$literal' looks like a regular expression. Azure match patterns are not regex: '#' is a digit, '?' a letter, '.' any character; everything else is literal." $location ([BylawSeverity]::Warning)
