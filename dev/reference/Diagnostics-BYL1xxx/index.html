@@ -2762,6 +2762,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl1065" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1065
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5618,6 +5629,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl1065" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1065
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5950,6 +5972,11 @@
 <td><a href="#byl1064">BYL1064</a></td>
 <td>Error</td>
 <td>Invalid PolicyDefinition, DefinitionGroup or Deployment hashtable</td>
+</tr>
+<tr>
+<td><a href="#byl1065">BYL1065</a></td>
+<td>Error</td>
+<td>Field -Resource outside an element's -Where</td>
 </tr>
 </tbody>
 </table>
@@ -6366,6 +6393,17 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
+<h2 id="byl1065">BYL1065<a class="headerlink" href="#byl1065" title="Permanent link">&para;</a></h2>
+<p><strong>Field -Resource outside an element's -Where</strong> (error)</p>
+<p>In a -Where inside Each or a field count, field names are relative to the element, and -Resource names a field of the resource instead. Anywhere else, fields already refer to the resource, so -Resource has nothing to change. An Each body holds requirements, which get missing-field guards, and doesn't take -Resource.</p>
+<p><strong>To fix it:</strong> Leave out -Resource. For a field of the resource among an Each's requirements, write the count with Count -Where instead.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Count</span> <span class="n">logs</span><span class="p">[*]</span> <span class="n">-Where</span> <span class="p">{</span>
+    <span class="n">Field</span> <span class="n">retentionPolicy</span><span class="p">.</span><span class="n">enabled</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'true'</span>
+    <span class="n">Field</span> <span class="n">storageAccountId</span> <span class="n">-Resource</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Exist</span>
+<span class="p">}</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeGreaterOrEqual</span> <span class="n">1</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
 
 
 
