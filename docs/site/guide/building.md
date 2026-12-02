@@ -66,8 +66,31 @@ An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at 
   "aliasCache": "./aliases.json",
   "roleCache": "./roles.json",
   "initiativeOutputPath": "./Definitions/policySetDefinitions",
-  "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso"
+  "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso",
+  "suppress": { "BYL3029": "Parameters are kept for assignments that set them." },
+  "warningsAsErrors": true
 }
 ```
 
-`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. Command-line parameters take precedence over these settings, and unknown keys fail the build.
+`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. `suppress` and `warningsAsErrors` are described in [Suppressing a diagnostic](#suppressing-a-diagnostic). Command-line parameters take precedence over these settings, and unknown keys fail the build.
+
+## Suppressing a diagnostic
+
+When you've read a warning and the policy is as you intended, suppress it, so it isn't shown on every build. Say why, where a reviewer will read it:
+
+```powershell
+Policy 'deny-public-ip' {
+    Properties @{ DisplayName = 'Public IP addresses are not allowed' }
+
+    # bylaw-suppress BYL3041: denies every public IP address, by design
+    Resource 'Microsoft.Network/publicIPAddresses'
+
+    Effect Deny
+}
+```
+
+- **Where:** at the end of the line the diagnostic points to, or on its own line directly above it. It suppresses only that line, so the same warning elsewhere is still shown. For a diagnostic about a whole policy that points at its first line, such as BYL3145, put it above `Policy`.
+- **What:** one or more codes, separated by commas, then a colon and the reason, which is required. Warnings and Information can be suppressed. An error never can: it is something Azure rejects or Bylaw can't compile.
+- **For a whole project:** `"suppress": { "BYL3029": "reason" }` in `bylaw.json`, for a warning the team has decided doesn't apply anywhere.
+- **What you see:** suppressed diagnostics aren't shown, and the summary line says how many there were. `-PassThru` results list them in `Suppressed`, with their reasons. A comment that suppressed nothing is reported as Information (BYL5051), so stale ones can be removed.
+- **The opposite:** `-WarningsAsErrors`, or `"warningsAsErrors": true` in `bylaw.json`, fails the build when a warning that isn't suppressed remains, as an error does, so nothing is written. Information never fails it. Use it in a pipeline that wants a clean build to mean no warnings.

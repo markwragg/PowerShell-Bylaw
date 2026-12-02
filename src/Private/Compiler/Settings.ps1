@@ -9,7 +9,7 @@
 # relative to the settings file.
 
 $script:BylawSettingsFileName = 'bylaw.json'
-$script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'initiativeOutputPath', 'definitionScope', 'format')
+$script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'initiativeOutputPath', 'definitionScope', 'format', 'suppress', 'warningsAsErrors')
 # The output formats, as -Format and format in bylaw.json spell them (ADR-0011).
 $script:BylawFormats = @('PlainJson', 'Epac')
 # The scope the build's policies are deployed at: a management group or a subscription (ADR-0035).
@@ -43,12 +43,12 @@ function Find-BylawSettingsFile {
 function Read-BylawSettingsFile {
     # Settings from a bylaw.json path, or the defaults when Path is empty.
     # Returns @{ Settings = @{ Path; LanguageVersion; AliasCache; RoleCache; InitiativeOutputPath;
-    # DefinitionScope; Format }; Diagnostics = @(...) }.
+    # DefinitionScope; Format; Suppress; WarningsAsErrors }; Diagnostics = @(...) }.
     [CmdletBinding()]
     [OutputType([hashtable])]
     param([string] $Path)
 
-    $settings = @{ Path = $null; LanguageVersion = '1.0'; AliasCache = $null; RoleCache = $null; InitiativeOutputPath = $null; DefinitionScope = $null; Format = $null }
+    $settings = @{ Path = $null; LanguageVersion = '1.0'; AliasCache = $null; RoleCache = $null; InitiativeOutputPath = $null; DefinitionScope = $null; Format = $null; Suppress = @{}; WarningsAsErrors = $false }
     $diagnostics = [System.Collections.Generic.List[object]]::new()
     $result = @{ Settings = $settings; Diagnostics = $diagnostics }
     if (-not $Path) {
@@ -135,6 +135,36 @@ function Read-BylawSettingsFile {
         }
         else {
             $settings.Format = $match
+        }
+    }
+
+    # Codes the project has accepted, each with its reason (ADR-0054).
+    if ($data.Contains('suppress')) {
+        $suppress = $data['suppress']
+        if ($suppress -isnot [System.Collections.IDictionary]) {
+            & $add 'BYL5008' 'suppress must be an object of codes and the reasons they are accepted, e.g. { "BYL3029": "Parameters are kept for assignments that set them." }.'
+        }
+        else {
+            foreach ($code in @($suppress.Keys)) {
+                $reason = $suppress[$code]
+                if ([string] $code -notmatch '^BYL\d{4}$') {
+                    & $add 'BYL5008' "suppress has '$code', which isn't a Bylaw diagnostic code, such as BYL3029."
+                }
+                elseif ($reason -isnot [string] -or [string]::IsNullOrWhiteSpace($reason)) {
+                    & $add 'BYL5008' "suppress has $code without a reason. Say why the project accepts it, as the value."
+                }
+                else {
+                    $settings.Suppress[([string] $code).ToUpperInvariant()] = $reason
+                }
+            }
+        }
+    }
+    if ($data.Contains('warningsAsErrors')) {
+        if ($data['warningsAsErrors'] -isnot [bool]) {
+            & $add 'BYL5008' "warningsAsErrors must be true or false (it is '$($data['warningsAsErrors'])')."
+        }
+        else {
+            $settings.WarningsAsErrors = $data['warningsAsErrors']
         }
     }
     $result

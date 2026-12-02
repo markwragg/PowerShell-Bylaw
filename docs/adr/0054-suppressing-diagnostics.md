@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-02
 decision-makers: Bylaw maintainers
 ---
@@ -33,7 +33,7 @@ How should a project suppress a diagnostic it has accepted, and how should a pip
 
 ## Decision Outcome
 
-Proposed: "A comment in the `.bylaw.ps1` file, and a list in `bylaw.json`", because it is as narrow as a single statement where that's what's meant, needs a reason in both places, and adds nothing to the language.
+Chosen option: "A comment in the `.bylaw.ps1` file, and a list in `bylaw.json`", because it is as narrow as a single statement where that's what's meant, needs a reason in both places, and adds nothing to the language.
 
 ### In a file: a comment
 
@@ -109,4 +109,4 @@ Unit tests cover a comment at the end of a line, above a statement, above `Polic
 
 * Issue #143. Related: the `Information` severity and the warnings moved to it (ADR-0053, #144).
 * Other tools take the same approach: ESLint's `// eslint-disable-next-line rule -- reason` comments and its report of unused directives, and PSScriptAnalyzer's `SuppressMessageAttribute` with a justification.
-* To decide in review: the comment's syntax, and whether a comment above `Policy` should suppress the code for the whole policy rather than only at its first line.
+* Accepted as proposed on 2026-12-02, with the comment syntax `# bylaw-suppress CODE[, CODE]: reason`, and a comment above `Policy` applying only to diagnostics at the policy's first line. The diagnostics about suppressions are BYL5050 (a comment that can't apply), BYL5051 (one that suppressed nothing, Information), BYL5052 (an error named in a suppression) and BYL5008 (an invalid `suppress` or `warningsAsErrors` setting).

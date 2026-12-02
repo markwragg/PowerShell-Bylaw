@@ -225,6 +225,8 @@ function Format-BylawBuildSummary {
         # Information diagnostics, and whether they were shown (ADR-0053).
         [int] $Information,
         [switch] $InformationShown,
+        # Diagnostics a suppression hid (ADR-0054).
+        [int] $Suppressed,
         [Parameter(Mandatory)] [timespan] $Elapsed,
         [switch] $WouldWrite
     )
@@ -251,6 +253,9 @@ function Format-BylawBuildSummary {
     )
     if ($counts.Count -gt 0) {
         $text += ", with $($counts -join ' and ')"
+    }
+    if ($Suppressed -gt 0) {
+        $text += ", $Suppressed suppressed"
     }
     "$text, in $(Format-BylawElapsed $Elapsed)."
 }
