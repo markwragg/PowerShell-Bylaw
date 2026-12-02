@@ -36,6 +36,10 @@ function Invoke-BylawCompilerPass {
         foreach ($diagnostic in Test-BylawResourceTrap -Policy $Policy) {
             $diagnostics.Add($diagnostic)
         }
+        # Style and clarity, as Information (#77).
+        foreach ($diagnostic in Test-BylawRuleStyle -Policy $Policy) {
+            $diagnostics.Add($diagnostic)
+        }
     }
 
     foreach ($diagnostic in $diagnostics) {
