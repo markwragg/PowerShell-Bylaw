@@ -25,7 +25,7 @@
             Code        = 'BYL6003'
             Severity    = 'Error'
             Title       = 'Conversion failed'
-            Explanation = 'ConvertTo-Bylaw failed while converting the definition, or the file it wrote for it doesn''t compile. That''s a bug in ConvertTo-Bylaw, not in your definition, so nothing was written. When the file doesn''t compile only because the definition itself breaks a Bylaw check, that''s reported as BYL6013 instead.'
+            Explanation = 'ConvertTo-Bylaw failed while converting the definition, or the file it wrote for it doesn''t compile. That''s a bug in ConvertTo-Bylaw, not in your definition, so nothing was written.'
             Fix         = 'Report it with the definition, if you can share it. The message has the error, or the first compile errors.'
             Adr         = '0039'
         }
