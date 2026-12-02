@@ -318,7 +318,7 @@ Before 1.0. The gallery converts 92% of Azure's public cloud built-ins (2026-12-
   - Done, already in 0.5.0-alpha: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own, as BYL6009 with the warning's code and line (ADR-0039). Moved here from Milestone 6, but done on 2026-11-29.
 - azure-policy-linter:
   - Fix the two examples it found problems in (#79).
-  - Run it over compiled output in CI, as an advisory check (#76).
+  - Done: run it over compiled output in CI, as an advisory check (#76, ADR-0052).
   - Diagnostics suggested by its rules, where Bylaw can check them at build time (#77).
 
 ### Future milestone: policy behaviour tests (not yet numbered)
