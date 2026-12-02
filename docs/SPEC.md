@@ -266,7 +266,7 @@ The language gaps the ALZ conversion found, then what gets in a new user's way.
   - **Setup, done once by the maintainer:** create the app registration, add the federated credential for `repo:markwragg@6706196/PowerShell-Bylaw@1471870191:ref:refs/heads/main` (GitHub's immutable subject, with the owner's and repository's IDs), assign Reader on the sandbox subscription, and add the three IDs as repository secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. The workflow can't run before this.
   - **Releases:** fresh data reaches users when it is released, so the data pull request is merged before a release, or a release can be made for the data alone.
   - A short ADR records the decision: refreshed weekly by OIDC against a sandbox, as opposed to by hand before releases.
-- Moved to Milestone 9: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own.
+- Done: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own, as BYL6009 (ADR-0039), released in 0.5.0-alpha. It was listed as moved to Milestone 9 by mistake.
 - Done: faster CI. The ALZ test is tagged `Alz` and runs once, in its own job beside the OS matrix (ADR-0042).
 
 ### Milestone 7: less Condition
