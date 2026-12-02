@@ -111,8 +111,8 @@ function Write-BylawDiagnosticBlock {
 
 function Format-BylawDiagnosticText {
     # A diagnostic as people read it (ADR-0037): a header with where it is and its code, then its
-    # message and its section in the wiki, indented below. The file is shown relative to the current
-    # folder when it is under it. A diagnostic's ToString() keeps the one-line form, with the full
+    # message and its section on the documentation site, indented below. The file is shown
+    # relative to the current folder when it is under it. A diagnostic's ToString() keeps the one-line form, with the full
     # path, for logs and scripts. -Code and -Message (and -File) are for one written inline.
     [CmdletBinding(DefaultParameterSetName = 'Diagnostic')]
     param(
