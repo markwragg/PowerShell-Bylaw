@@ -3103,6 +3103,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#ip-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IP filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4478,6 +4489,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#ip-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IP filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4683,6 +4705,21 @@
 <li>It checks <code>AuditAction</code> as it checks <code>DenyAction</code>: a definition without <code>details</code> fails with <code>InvalidPolicyRuleEffectDetails</code>, and so does one with <code>actionNames: ["read"]</code>. A made-up effect name fails with <code>InvalidPolicyRuleEffect</code>, so the name is checked too.</li>
 <li>With the same definition assigned to two resource groups, <code>DenyAction</code> blocked the delete of a network security group (<code>RequestDisallowedByPolicy</code>), and <code>AuditAction</code> let it through and logged <code>Microsoft.Authorization/policies/audit/action</code> with <code>policyDefinitionEffect: AuditAction</code>.</li>
 <li>So <code>AuditAction</code> is DenyAction's audit-only form, and it's allowed without a diagnostic. On any other policy it's BYL3072. A literal <code>AuditAction</code> effect isn't supported yet: <code>DenyAction</code> takes a literal effect only as itself.</li>
+</ul>
+<h3 id="ip-filtering">IP filtering<a class="headerlink" href="#ip-filtering" title="Permanent link">&para;</a></h3>
+<p>Amended 2026-12-02 (#121). <code>requestContext().clientIpAddress</code> (IP filtering, in preview) adds no syntax: it's written with <code>Arm</code>. Learn says it is "supported only in policy definitions that use the deny or denyAction effect", and doesn't say what happens otherwise. Measured in the sandbox on 2026-12-02:</p>
+<ul>
+<li>Azure rejects the definition when it's created (<code>InvalidClientIpAddressExpression</code>): "supported only with 'DenyAction, AuditAction, Deny' effects". That covers a literal <code>audit</code>, <code>modify</code>, <code>auditIfNotExists</code> and <code>disabled</code>, and an effect parameter that allows <code>Audit</code>.</li>
+<li>It accepts an effect parameter that allows <code>Deny</code> and <code>Disabled</code>, or <code>DenyAction</code>, <code>AuditAction</code> and <code>Disabled</code>.</li>
+<li>It matches the expression as text, ignoring case: <code>requestcontext().CLIENTIPADDRESS</code> is rejected with <code>audit</code>, and <code>tryGet(requestContext(), 'clientIpAddress')</code> is accepted.</li>
+<li><code>ipRangeContains</code> with an IPv4 and an IPv6 literal is accepted when the definition is created. Learn says it fails at evaluation.</li>
+</ul>
+<p>So:</p>
+<ul>
+<li>BYL3054 is an error when the compiled rule contains <code>requestContext().clientIpAddress</code>, matched as Azure matches it, and the effect isn't <code>Deny</code>, <code>DenyAction</code> or <code>AuditAction</code>, or an effect parameter allows anything else but <code>Disabled</code>. An <code>Arm</code> effect isn't checked.</li>
+<li>In EPAC output, the effect parameter generated for a literal effect (ADR-0023) leaves out the values Azure would reject, so <code>Effect Deny</code> gets <code>Deny</code> and <code>Disabled</code>.</li>
+<li>No check for mixed IP families: the client's address isn't known at build time, so only a call with two literals could be checked, and IP filtering isn't written that way.</li>
+<li>A typed value, such as <code>Caller IpAddress</code>, belongs with the caller identity values (ADR-0044).</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>

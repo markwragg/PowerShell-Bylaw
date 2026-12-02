@@ -2557,6 +2557,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3054" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3054
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3060" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5645,6 +5656,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3054" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3054
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3060" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -6390,6 +6412,11 @@
 <td>Value count iterates too many times</td>
 </tr>
 <tr>
+<td><a href="#byl3054">BYL3054</a></td>
+<td>Error</td>
+<td>IP filtering with an effect Azure doesn't allow</td>
+</tr>
+<tr>
 <td><a href="#byl3060">BYL3060</a></td>
 <td>Error</td>
 <td>Role not found</td>
@@ -6839,6 +6866,14 @@
 <p>Azure allows a value count at most 100 iterations, with nested counts multiplied. A literal list that long, or nested lists that multiply to it, exceeds that.</p>
 <p><strong>To fix it:</strong> Count a shorter list, or pass the list as a parameter, which Azure evaluates at assignment time.</p>
 <p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
+<h2 id="byl3054">BYL3054<a class="headerlink" href="#byl3054" title="Permanent link">&para;</a></h2>
+<p><strong>IP filtering with an effect Azure doesn't allow</strong> (error)</p>
+<p>The rule uses requestContext().clientIpAddress (IP filtering, in preview). Azure rejects such a definition (InvalidClientIpAddressExpression) unless its effect is Deny, DenyAction or AuditAction, or, for an effect parameter, unless every allowed value is one of those or Disabled. A literal Disabled is rejected too. Azure matches the expression as text, ignoring case, wherever it is in the rule (measured 2026-12-02).</p>
+<p><strong>To fix it:</strong> Use Effect Deny, or DenyAction. For an effect parameter, allow only Deny and Disabled, or DenyAction, AuditAction and Disabled.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">Effect</span> <span class="n">-AllowedValues</span> <span class="n">Deny</span><span class="p">,</span> <span class="n">Disabled</span> <span class="n">-Default</span> <span class="n">Deny</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0017-effects-in-language-version-1-0/">ADR-0017</a>.</p>
 <h2 id="byl3060">BYL3060<a class="headerlink" href="#byl3060" title="Permanent link">&para;</a></h2>
 <p><strong>Role not found</strong> (error)</p>
 <p>A -Role name isn't a built-in role in the role map, so Bylaw can't turn it into a role definition ID. The message suggests the closest name.</p>
