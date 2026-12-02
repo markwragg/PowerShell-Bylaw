@@ -781,6 +781,8 @@
       
         
       
+        
+      
     
     
     
@@ -864,6 +866,33 @@
     
   
   ConvertTo-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Get-BylawAlias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get-BylawAlias
 
     
   </span>
@@ -4350,6 +4379,14 @@
 </code></pre></div>
 <p>That writes <code>~/.bylaw/aliases.json</code>, which Bylaw then uses by default. To limit it to some providers, use <code>-Namespace 'Microsoft.Storage', 'Microsoft.KeyVault'</code>. To keep a snapshot with your policies, write it with <code>-OutputPath</code> and point <code>bylaw.json</code> at it.</p>
 <p>The snapshot used is the first of: <code>-AliasCachePath</code>, <code>aliasCache</code> in <code>bylaw.json</code>, <code>~/.bylaw/aliases.json</code>, the bundled snapshot.</p>
+<p>To find a field's name, search the snapshot with <code>Get-BylawAlias</code>, which works offline too:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Get-BylawAlias</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">Storage</span><span class="p">/</span><span class="n">storageAccounts</span> <span class="p">*</span><span class="n">tls</span><span class="p">*</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>ResourceType                      Field             Modifiable Alias
+------------                      -----             ---------- -----
+Microsoft.Storage/storageAccounts minimumTlsVersion       True Microsoft.Storage/storageAccounts/minimumTlsVersion
+</code></pre></div>
+<p><code>Field</code> is the name to use under <code>Resource 'Microsoft.Storage/storageAccounts'</code>, and <code>Modifiable</code> says whether <code>Modify</code> can change it. The type takes wildcards, such as <code>'Microsoft.KeyVault/*'</code>, and <code>-Modifiable</code> lists only the fields <code>Modify</code> can change. It reads <code>-AliasCachePath</code>, <code>~/.bylaw/aliases.json</code> or the bundled snapshot, in that order; it doesn't read <code>bylaw.json</code>.</p>
 <h2 id="roles">Roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
 <p><code>Modify -Role</code> and <code>DeployIfNotExists -Role</code> take built-in role names, such as <code>'Security Admin'</code>, which Bylaw turns into role definition IDs using a role map, offline. The bundled map has every <a href="https://learn.microsoft.com/azure/role-based-access-control/built-in-roles">built-in role</a> as of its generation date. For roles Azure has added since, refresh it from Azure, which only reads role definitions:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">Update-BylawRoleCache</span>
