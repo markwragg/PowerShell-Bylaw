@@ -313,7 +313,7 @@ Before 1.0. The gallery converts 92% of Azure's public cloud built-ins (2026-12-
 - Done: a new check: `requestContext().clientIpAddress` (IP filtering, in preview) only with `Deny`, `DenyAction` or `AuditAction` (#121), BYL3054. Azure rejects the definition otherwise, measured in a sandbox. A typed `Caller IpAddress` is left for the caller identity milestone.
 - Conversion fidelity:
   - A parameter's `minValue` and `maxValue` (#103).
-  - A count over a two-level `[*]` path, such as `privateLinkServiceConnections[*].groupIds[*]`: 39 built-ins (#89).
+  - Done: a count over a two-level `[*]` path, such as `privateLinkServiceConnections[*].groupIds[*]`: 39 built-ins (#89). `Count` takes a path across nested arrays (ADR-0032).
   - The resource's own fields inside a `Count -Where`: 20 built-ins, 55 conditions (#90).
   - From Milestone 6: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own.
 - azure-policy-linter:

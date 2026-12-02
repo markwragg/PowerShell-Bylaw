@@ -816,6 +816,16 @@ Describe 'ConvertTo-Bylaw' {
             @($result.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6013'
         }
 
+        It 'converts a count across two array levels to Count, not Condition (#89)' {
+            # The private DNS zone DeployIfNotExists built-ins, such as Storage/StoragePrivateDnsZoneGroup_Blob.
+            $pe = 'Microsoft.Network/privateEndpoints'
+            $if = "{ ""count"": { ""field"": ""$pe/privateLinkServiceConnections[*].groupIds[*]"", ""where"": { ""field"": ""$pe/privateLinkServiceConnections[*].groupIds[*]"", ""in"": ""[parameters('groupIds')]"" } }, ""greaterOrEquals"": 1 }"
+            $result = Format-TestDefinition -Name 'two-level' -Type $pe -Parameters '"groupIds": { "type": "Array", "defaultValue": [ "blob" ] }' -If $if | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Not -Be 'Failed' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
+            $result.Script | Should -BeLike '*Count ''privateLinkServiceConnections`[`*`].groupIds`[`*`]'' -Where {*Element | Must -BeIn (Param GroupIds)*'
+            $result.Script | Should -Not -Match '(?m)^\s*Condition'
+        }
+
         It 'names a parameter in a definition that breaks a check as the source spells it, and suggests the type meant' {
             $result = Format-TestDefinition -Name 'breaks-check' -Parameters '"softDeleteValue": { "type": "int" }' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''softDeleteValue'')]" }' | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Script | Should -BeLike '*Parameter SoftDeleteValue*' -Because 'the converted file spells it in PascalCase'

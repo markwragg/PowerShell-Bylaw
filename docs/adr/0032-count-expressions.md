@@ -58,6 +58,7 @@ Require 'The name matches an allowed pattern' {
 * In a field count's `-Where`, field names are relative to the element, as in `Each`, and `Element` is the element itself.
 * `Count` is piped to `Must` like a value condition (ADR-0025). In `Require` the assertion is inverted and never guarded, since a count is never missing. In `When` it is emitted as written. The operators are `-Be`, `-BeIn` and the four comparisons. Others are a compile error.
 * `Count` works in `When`, `Require` and `Each`, and in an existence condition (ADR-0030). Inside `Each`, a field count's path is relative to the element, which gives the nested counts Learn allows.
+* A field count's path may cross more than one array, such as `Count 'privateLinkServiceConnections[*].groupIds[*]'`. Amended 2026-12-02 (#89): this was BYL2005, and `ConvertTo-Bylaw` fell back to `Condition` for it, in 39 built-ins, nearly every private DNS zone DeployIfNotExists policy among them. Azure counts the innermost elements across all the outer ones, which a nested count per level doesn't express: `Count a[*] -Where { Count b[*] ... }` counts outer elements. So the path is emitted as written, `-Where` fields and `Element` are relative to the innermost element, and `Current` is `[current('<full path>')]`. `Each` stays one array level per block, since "every element across all the outer ones" is a nested `Each`.
 
 ### Current
 
@@ -68,11 +69,12 @@ Require 'The name matches an allowed pattern' {
 ### Limits
 
 * At most 10 value counts per rule, and at most 100 iterations for a literal array, nested counts included, as Learn documents. Exceeding either is a compile error. The existing limit of 5 field counts per array (BYL3050) also counts `Count`.
+* For a count across nested arrays, the limit applies to its full path. Measured in the sandbox on 2026-12-02: Azure rejects 6 counts on `privateLinkServiceConnections[*].groupIds[*]` ("more than 5 'count' expressions for field" with that path), and accepts 3 on it beside 3 on `privateLinkServiceConnections[*]`. BYL3050 already keys by the full path.
 
 ### Relationship to Each and `[*]` fields
 
 * `Each path[*] { P }` stays, and is the same as `Count path[*] -Where { violation of P } | Must -Be 0`. The README shows both.
-* A `[*]` field outside `Each` or `Count` stays a compile error (BYL2005). Its message now suggests `Count`.
+* A `[*]` field outside `Each` or `Count` stays a compile error (BYL2005). Its message now suggests `Count`. For a path across nested arrays, it suggests a nested `Each` per level, or a `Count` across them (#89).
 
 ### Details
 
