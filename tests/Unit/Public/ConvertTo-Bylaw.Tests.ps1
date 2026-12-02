@@ -803,7 +803,7 @@ Describe 'ConvertTo-Bylaw' {
             ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so the converted file doesn't compile: $Code*"
         }
 
-        It 'converts a definition that Azure accepts and Bylaw warns about: <Case>' -ForEach @(
+        It 'converts a definition that Azure accepts and Bylaw used to reject: <Case>' -ForEach @(
             # Built-ins such as RaiPolicyEgressRestrictions_Audit look for a literal * (#116).
             @{ Case = 'a * in contains'; Parameters = ''; Effect = '"Audit"'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "contains": "*" }'; Code = 'BYL3012' }
             # Built-ins such as Mission/CosmosDBRestricNetWithIPRules allow Deny on a Modify policy (#116).
@@ -813,7 +813,7 @@ Describe 'ConvertTo-Bylaw' {
         ) {
             $result = Format-TestDefinition -Name 'azure-accepts' -Parameters $Parameters -Effect $Effect -If $If | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Status | Should -Not -Be 'Failed' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
-            $result.Diagnostics.Code | Should -Not -Contain 'BYL6013'
+            @($result.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6013'
         }
 
         It 'names a parameter in a definition that breaks a check as the source spells it, and suggests the type meant' {
