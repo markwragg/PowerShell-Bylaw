@@ -319,7 +319,12 @@ Before 1.0. The gallery converts 92% of Azure's public cloud built-ins (2026-12-
 - azure-policy-linter:
   - Fix the two examples it found problems in (#79).
   - Done: run it over compiled output in CI, as an advisory check (#76, ADR-0052).
-  - Diagnostics suggested by its rules, where Bylaw can check them at build time (#77).
+  - Diagnostics suggested by its rules, where Bylaw can check them at build time (#77), in three groups (ADR-0053):
+    - Done: expressions that fail evaluation, BYL3140 to BYL3142.
+    - Resource-model traps: the VM OS type alias, App Service settings, NSG rules through only the parent or the child, and broad `type` operators.
+    - An `Information` severity, hidden by default and never failing a build, so the style rules don't add warnings.
+    - Style and clarity, as `Information`: numeric `equals`, counts against `length()`, logical functions in a value condition, `tryGet()` as a subject, and a description that repeats the display name.
+    - Follow-ups: move warnings that are really information to it (#144), and let a project suppress diagnostics it has accepted (#143).
 
 ### Future milestone: policy behaviour tests (not yet numbered)
 

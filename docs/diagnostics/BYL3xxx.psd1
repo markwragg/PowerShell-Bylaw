@@ -761,5 +761,38 @@ Count -Value (Param NamePatterns) -Name pattern -Where { Field name | Must -BeLi
 '@
             Adr         = '0020'
         }
+        @{
+            Code        = 'BYL3140'
+            Severity    = 'Warning'
+            Title       = 'substring() without a length check'
+            Explanation = 'An expression takes substring() of a value that isn''t a literal, such as a field or a parameter. substring() fails when the value is shorter than the range, and Learn says a failed evaluation is an implicit deny, so every request with a shorter value is blocked, whether the policy meant to block it or not. A substring() inside an if() whose test uses length() is taken to be guarded. Follows azure-policy-linter''s unguarded-substring-function.'
+            Fix         = 'Check the length first, and use the whole value when it''s shorter.'
+            Example     = @'
+Arm "[if(greaterOrEquals(length(field('name')), 3), substring(field('name'), 0, 3), field('name'))]" | Must -Be 'abc'
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3141'
+            Severity    = 'Warning'
+            Title       = 'Compared value is only tryGet()'
+            Explanation = 'The value a field or expression is compared with is a tryGet() call and nothing else. tryGet() is null when the property is missing, comparing with null fails evaluation, and a failed evaluation denies the request. tryGet() as the subject of a value condition isn''t reported: the equality and text operators, such as equals, in, like and contains, treat a null subject as an empty string. Follows azure-policy-linter''s unguarded-tryget-operator-value.'
+            Fix         = 'Give it a fallback with coalesce(), one no real value matches.'
+            Example     = @'
+Field name | Must -Be (Arm "[coalesce(tryGet(field('tags'), 'owner'), '')]")
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3142'
+            Severity    = 'Warning'
+            Title       = 'Identity claim read directly'
+            Explanation = 'An expression reads a claim of requestContext().identity directly, as requestContext().identity.appid or requestContext().identity[''...'']. A claim isn''t in every token, reading a missing one fails evaluation, and a failed evaluation denies the request. Follows azure-policy-linter''s unguarded-request-context-identity-access.'
+            Fix         = 'Read it with tryGet(), which is null for a missing claim, and coalesce() for a fallback.'
+            Example     = @'
+Arm "[coalesce(tryGet(requestContext().identity, 'appid'), '')]" | Must -BeIn (Param AllowedClientAppIds)
+'@
+            Adr         = '0053'
+        }
     )
 }
