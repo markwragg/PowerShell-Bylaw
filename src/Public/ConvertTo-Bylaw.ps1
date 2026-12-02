@@ -18,8 +18,8 @@ function ConvertTo-Bylaw {
         A definition that can't be converted is reported as a non-terminating error with its BYL6xxx
         code, so the others still convert; use -ErrorAction Stop to stop at the first. A definition
         without a name is named after its file, with a warning. Use -Verbose to list the files written.
-        Each error and warning is shown as a block with a link to its page in the wiki, and a run
-        ends with one line saying how many definitions converted. Both go to the host, out of the
+        Each error and warning is shown as a block with a link to its page on the documentation
+        site, and a run ends with one line saying how many definitions converted. Both go to the host, out of the
         pipeline: -InformationAction Ignore hides them. A progress bar counts the definitions converted,
         then proved; $ProgressPreference = 'SilentlyContinue' hides it.
 

@@ -215,14 +215,14 @@ function Get-BylawPassedValueProblem {
 }
 
 function Test-BylawDefinitionVersionMatch {
-    # True when a version such as 1.4.0 matches a definitionVersion pattern such as 1.*.*. A -preview
-    # suffix on either is ignored.
+    # True when a version such as 1.4.0 matches a definitionVersion pattern such as 1.*.* or 1.4. A
+    # -preview suffix on either is ignored. The patch is always * or left out (BYL1053), so it matches.
     [OutputType([bool])]
     param([Parameter(Mandatory)] [string] $Pattern, [Parameter(Mandatory)] [string] $Version)
 
     $wanted = ($Pattern -replace '-preview$', '').Split('.')
     $actual = ($Version -replace '-preview$', '').Split('.')
-    for ($index = 0; $index -lt 3; $index++) {
+    for ($index = 0; $index -lt [Math]::Min(2, [Math]::Min($wanted.Count, $actual.Count)); $index++) {
         if ($wanted[$index] -ne '*' -and $wanted[$index] -ne $actual[$index]) {
             return $false
         }
