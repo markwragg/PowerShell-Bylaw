@@ -246,6 +246,16 @@ Describe 'ConvertTo-Bylaw' {
             $Results['count-where'].Script | Should -BeLike "*Count 'securityRules``[``*``]' -Where {*} | Must -BeLessOrEqual 5*"
         }
 
+        It 'writes Field -Resource for a field of the resource in a count''s -Where (#90)' {
+            # The existence condition of Batch/AuditDiagnosticLog_Audit.json, shortened. logs.enabled is
+            # a legacy alias with no [*], so it is the diagnostic setting's, like storageAccountId.
+            $condition = '{ "count": { "field": "Microsoft.Insights/diagnosticSettings/logs[*]", "where": { "allOf": [ { "field": "Microsoft.Insights/diagnosticSettings/logs.enabled", "equals": "true" }, { "anyOf": [ { "field": "Microsoft.Insights/diagnosticSettings/logs[*].retentionPolicy.enabled", "notEquals": "true" }, { "field": "Microsoft.Insights/diagnosticSettings/storageAccountId", "exists": false }, { "field": "tags[''env'']", "exists": false } ] } ] } }, "greaterOrEquals": 1 }'
+            $json = Format-TestDefinition -Name 'count-resource-field' -Type 'Microsoft.Batch/batchAccounts' -If '{ "field": "location", "notEquals": "global" }' -Effect """AuditIfNotExists"", ""details"": { ""type"": ""Microsoft.Insights/diagnosticSettings"", ""existenceCondition"": $condition }"
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -Not -BeLike '*Condition *'
+            $result.Script | Should -BeLike "*Field logs.enabled -Resource | Must -Be 'true'*Field retentionPolicy.enabled | Must -Not -Be 'true'*Field storageAccountId -Resource | Must -Not -Exist*Tag env | Must -Not -Exist*"
+        }
         It 'writes When for the conditions before the violation' {
             $Results['when'].Script | Should -BeLike '*When {*Field kind*}*Require*'
         }

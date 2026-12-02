@@ -189,6 +189,8 @@ class BylawFieldRef : BylawNode {
     # Full alias or reserved field name, set by the alias resolution pass.
     [string] $Resolved
     [bool] $AllowUnknownAlias
+    # Field -Resource: a field of the resource inside -Where, not of the element (ADR-0032).
+    [bool] $Resource
     # For Kind Tag: the tag name as a BylawLiteral string or a BylawParamRef. Never a BylawCurrent:
     # Azure rejects a field named with current() (BYL1059, ADR-0032).
     [BylawValue] $TagName

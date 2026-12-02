@@ -1587,7 +1587,7 @@ function Get-BylawSubjectSource {
         # Without the brackets that make it a value: 'Param X', not '(Param X)'.
         return [pscustomobject]@{ Kind = 'Value'; Text = $text.Substring(1, $text.Length - 2); IsElement = $false }
     }
-    $field = ConvertTo-BylawFieldSource -Name ([string] $Leaf.Target) -Context $Context -ArrayAlias $ArrayAlias
+    $field = ConvertTo-BylawFieldSource -Name ([string] $Leaf.Target) -Context $Context -ArrayAlias $ArrayAlias -AllowResource:$InWhere
     if ($null -eq $field) {
         return $null
     }
@@ -1597,7 +1597,9 @@ function Get-BylawSubjectSource {
 function ConvertTo-BylawFieldSource {
     # Field, Tag or Element for a field name, in the shortest form that resolves back to it; $null
     # when it needs Condition: a [*] field outside its array, or a name that is an expression.
-    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias)
+    # With -AllowResource, in a -Where, a field not under the array is the resource's: Field
+    # <name> -Resource, or Tag, which always names the resource's tag (ADR-0032).
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [switch] $AllowResource)
 
     if ($ArrayAlias) {
         if ([string]::Equals($Name, $ArrayAlias, [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -1605,7 +1607,14 @@ function ConvertTo-BylawFieldSource {
         }
         $prefix = "$ArrayAlias."
         if (-not $Name.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)) {
-            return $null
+            if (-not $AllowResource -or $Name.Contains('[*]')) {
+                return $null
+            }
+            $field = ConvertTo-BylawFieldSource -Name $Name -Context $Context -ArrayAlias $null
+            if ($null -ne $field -and $field.Text.StartsWith('Field ')) {
+                $field.Text += ' -Resource'
+            }
+            return $field
         }
         $relative = $Name.Substring($prefix.Length)
         if ($relative.Contains('[*]')) {

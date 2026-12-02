@@ -6,7 +6,8 @@
 #   2. A full alias (contains '/') is validated against the snapshot.
 #   3. A short name under Resource '<type>' matches '<type>/<name>' exactly, else the unique alias of
 #      that type ending in '/<name>' (some aliases are not prefixed with the full type path).
-#   4. Inside Each, names are relative to the array alias; Element is the element itself.
+#   4. Inside Each, names are relative to the array alias; Element is the element itself. Field
+#      -Resource in -Where resolves as a top-level field, a field of the resource (ADR-0032).
 #   5. Under Resource *, only reserved fields and full aliases are allowed.
 #   6. [*] in a field outside Each is an error: negating it by swapping operators would be wrong.
 #   7. Tag name is tags['name']; Tag (Param X) is [concat('tags[', parameters('x'), ']')] (ADR-0020).
@@ -248,6 +249,10 @@ function Get-BylawResolvedAlias {
     }
     if ($Field.Kind -eq [BylawFieldKind]::Tag) {
         return Get-BylawTagFieldName -Field $Field -Policy $Context.Policy
+    }
+    if ($Field.Resource) {
+        # A field of the resource, or of the related resource in an existence condition.
+        $ArrayAlias = $null
     }
 
     $name = $Field.Name
