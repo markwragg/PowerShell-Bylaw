@@ -38,6 +38,13 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * BYL3145 and BYL3146 are checked across the build, so a pair of policies in different files, which is how Bylaw fixes it, isn't reported. On the ALZ Library, the one warning is BYL3146 for `Append-AppService-latestTLS`.
 * A third severity, Information, for something worth knowing that isn't likely to be wrong (ADR-0053, #77). It never fails a build, and it is hidden unless you ask for it with `-InformationAction Continue`, since it goes to PowerShell's information stream. The summary line counts it, as in `with 1 information message (-InformationAction Continue shows them)`, and `-PassThru` results have it in `Information`, beside `Warnings`.
   * The first is BYL3150: a description that repeats the display name, which the portal shows beside it. It follows azure-policy-linter's `description-duplicates-display-name`.
+* Five warnings are now Information, hidden unless you ask for them with `-InformationAction Continue`, since they report something that works as intended (#144, ADR-0053):
+  * BYL4010: an Append policy's `details` are an array, which EPAC's schema doesn't allow but EPAC deploys.
+  * BYL4009: a `DateTime` parameter, which EPAC's schema doesn't list but Azure and EPAC accept.
+  * BYL3114: a definition group with no members, as regulatory compliance initiatives have.
+  * BYL3096: `AuditIfNotExists -Role`, whose roles Azure doesn't use.
+  * BYL3091: `AuditIfNotExists` on the resource itself, where `Audit` would do.
+  * `ConvertTo-Bylaw` no longer repeats them as BYL6009. A test that allowed BYL4010 as an accepted warning can drop the exception.
 
 ## [0.9.0-alpha] - 2026-12-01
 

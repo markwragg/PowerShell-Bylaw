@@ -140,10 +140,10 @@ Describe 'Append (ADR-0029)' {
             $parameter['defaultValue'] | Should -BeExactly 'Append'
         }
 
-        It 'warns (BYL4010) that the EPAC schema expects details to be an object' {
+        It 'reports as Information (BYL4010) that the EPAC schema expects details to be an object' {
             $result = Invoke-AppendCompile
             $diagnostic = $result.Emitted.Diagnostics | Where-Object Code -EQ 'BYL4010'
-            $diagnostic.Severity.ToString() | Should -Be 'Warning'
+            $diagnostic.Severity.ToString() | Should -Be 'Information' -Because 'EPAC deploys it; only its schema expects an object (#144)'
             $result.Emitted.Text | Should -Not -BeNullOrEmpty
             $schema = Join-Path $PSScriptRoot '../../Schemas/epac-policy-definition-schema.json'
             { Test-Json -Json $result.Emitted.Text -SchemaFile $schema -ErrorAction Stop } | Should -Throw '*/properties/policyRule/then/details*'

@@ -41,7 +41,7 @@ Append {
 * The effect is emitted as `Append`. `-Effect (Param Effect)` may allow `Append` and `Disabled`, the values the ALZ Append policies use. A literal effect gets a generated EPAC parameter with those values. Learn doesn't say whether `Audit` or `Deny` are valid on a definition with append details, so they were compile errors until measured. Amended 2026-12-02 (#116): they are BYL3076, a warning, as for every keyword in place of `Effect` (ADR-0017).
 * `Append` has no roles: it changes the request, not the resource.
 * A hashtable value can't contain `Param` or `Arm` (BYL1020), because Learn doesn't say whether expressions nested in an object value are evaluated. A parameter of type `Object` can hold the whole value.
-* The details are emitted as an array, as Azure requires. The EPAC schema says `details` is an object, so EPAC output gets the warning BYL4010 (ADR-0023). EPAC deploys it. The golden test checks the rest of the file against the schema.
+* The details are emitted as an array, as Azure requires. The EPAC schema says `details` is an object, so EPAC output gets BYL4010 (ADR-0023), a warning until 2026-12-02 and Information since (#144). EPAC deploys it. The golden test checks the rest of the file against the schema.
 
 ### Diagnostics
 

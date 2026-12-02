@@ -85,7 +85,7 @@ function Invoke-BylawInitiativeValidation {
         $more = if ($empty.Count -gt 5) { " and $($empty.Count - 5) more" } else { '' }
         $subject = if ($empty.Count -eq 1) { "Definition group $shown has" } else { "$($empty.Count) definition groups have" }
         $list = if ($empty.Count -eq 1) { '' } else { ": $shown$more" }
-        & $add 'BYL3114' "$subject no members$list. That's fine for a control no policy checks, which still shows in the compliance view; otherwise add the group to a PolicyDefinition with -Group, or remove it." $empty[0].Location ([BylawSeverity]::Warning)
+        & $add 'BYL3114' "$subject no members$list. That's fine for a control no policy checks, which still shows in the compliance view; otherwise add the group to a PolicyDefinition with -Group, or remove it." $empty[0].Location ([BylawSeverity]::Information)
     }
 
     # Parameters no member uses (ADR-0021).
