@@ -4746,6 +4746,7 @@
 <li>In a field count's <code>-Where</code>, field names are relative to the element, as in <code>Each</code>, and <code>Element</code> is the element itself.</li>
 <li><code>Count</code> is piped to <code>Must</code> like a value condition (ADR-0025). In <code>Require</code> the assertion is inverted and never guarded, since a count is never missing. In <code>When</code> it is emitted as written. The operators are <code>-Be</code>, <code>-BeIn</code> and the four comparisons. Others are a compile error.</li>
 <li><code>Count</code> works in <code>When</code>, <code>Require</code> and <code>Each</code>, and in an existence condition (ADR-0030). Inside <code>Each</code>, a field count's path is relative to the element, which gives the nested counts Learn allows.</li>
+<li>A field count's path may cross more than one array, such as <code>Count 'privateLinkServiceConnections[*].groupIds[*]'</code>. Amended 2026-12-02 (#89): this was BYL2005, and <code>ConvertTo-Bylaw</code> fell back to <code>Condition</code> for it, in 39 built-ins, nearly every private DNS zone DeployIfNotExists policy among them. Azure counts the innermost elements across all the outer ones, which a nested count per level doesn't express: <code>Count a[*] -Where { Count b[*] ... }</code> counts outer elements. So the path is emitted as written, <code>-Where</code> fields and <code>Element</code> are relative to the innermost element, and <code>Current</code> is <code>[current('&lt;full path&gt;')]</code>. <code>Each</code> stays one array level per block, since "every element across all the outer ones" is a nested <code>Each</code>.</li>
 </ul>
 <h3 id="current">Current<a class="headerlink" href="#current" title="Permanent link">&para;</a></h3>
 <ul>
@@ -4756,11 +4757,12 @@
 <h3 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h3>
 <ul>
 <li>At most 10 value counts per rule, and at most 100 iterations for a literal array, nested counts included, as Learn documents. Exceeding either is a compile error. The existing limit of 5 field counts per array (BYL3050) also counts <code>Count</code>.</li>
+<li>For a count across nested arrays, the limit applies to its full path. Measured in the sandbox on 2026-12-02: Azure rejects 6 counts on <code>privateLinkServiceConnections[*].groupIds[*]</code> ("more than 5 'count' expressions for field" with that path), and accepts 3 on it beside 3 on <code>privateLinkServiceConnections[*]</code>. BYL3050 already keys by the full path.</li>
 </ul>
 <h3 id="relationship-to-each-and-fields">Relationship to Each and <code>[*]</code> fields<a class="headerlink" href="#relationship-to-each-and-fields" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>Each path[*] { P }</code> stays, and is the same as <code>Count path[*] -Where { violation of P } | Must -Be 0</code>. The README shows both.</li>
-<li>A <code>[*]</code> field outside <code>Each</code> or <code>Count</code> stays a compile error (BYL2005). Its message now suggests <code>Count</code>.</li>
+<li>A <code>[*]</code> field outside <code>Each</code> or <code>Count</code> stays a compile error (BYL2005). Its message now suggests <code>Count</code>. For a path across nested arrays, it suggests a nested <code>Each</code> per level, or a <code>Count</code> across them (#89).</li>
 </ul>
 <h3 id="details">Details<a class="headerlink" href="#details" title="Permanent link">&para;</a></h3>
 <ul>

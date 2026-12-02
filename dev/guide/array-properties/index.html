@@ -509,6 +509,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="How many: Count">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#across-nested-arrays" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Across nested arrays
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4393,6 +4410,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="How many: Count">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#across-nested-arrays" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Across nested arrays
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4517,6 +4551,15 @@
 <li><strong><code>-Where</code> chooses what to count,</strong> as in <code>Each</code>: written as is, with field names relative to the element, <code>Element</code> for the element itself, and <code>AnyOf</code>, <code>AllOf</code> and nested counts inside.</li>
 <li><strong>In <code>Require</code></strong>, the comparison is inverted like any other: <code>-BeGreaterThan 0</code> emits <code>lessOrEquals 0</code>. A count is never missing, so it gets no guard.</li>
 </ul>
+<h3 id="across-nested-arrays">Across nested arrays<a class="headerlink" href="#across-nested-arrays" title="Permanent link">&para;</a></h3>
+<p>A path can cross more than one array. <code>Count</code> then counts the innermost elements across all the outer ones, as Azure does. This private endpoint must have a connection for blob storage, in any of its connections:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'Connects to blob storage'</span> <span class="p">{</span>
+    <span class="n">Count</span> <span class="s1">'privateLinkServiceConnections[*].groupIds[*]'</span> <span class="n">-Where</span> <span class="p">{</span>
+        <span class="n">Element</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'blob'</span>
+    <span class="p">}</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeGreaterThan</span> <span class="n">0</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>In <code>-Where</code>, <code>Element</code> and field names are relative to the innermost element. <code>Each</code> takes one array level at a time: nest one <code>Each</code> per level instead.</p>
 <h2 id="counting-a-list-of-values">Counting a list of values<a class="headerlink" href="#counting-a-list-of-values" title="Permanent link">&para;</a></h2>
 <p>A value count counts the members of a list rather than an array property: a literal array, <code>Param</code> or <code>Arm</code>. <code>Current</code> is the member being counted, and <code>-Name</code> gives it a name, which nested counts need:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'The name matches an allowed pattern'</span> <span class="p">{</span>
@@ -4590,7 +4633,7 @@
 </code></pre></div>
 <p>Both compile to the same rule. Use <code>Each -Where</code> when the requirement is a property every chosen element must have, especially one with several statements, a nested <code>Each</code> or <code>-Strict</code>. Use <code>Count</code> when you're counting.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
-<p>Azure allows at most 5 field counts per array, 10 value counts per rule, and 100 iterations over literal lists. Each <code>Each</code> compiles to one count, with or without <code>-Where</code>, so it counts towards the first limit. The build checks all three: if it reports too many counts on one array (BYL3050), combine the <code>Each</code> blocks for that array into one.</p>
+<p>Azure allows at most 5 field counts per array, 10 value counts per rule, and 100 iterations over literal lists. A count across nested arrays counts towards its full path, so <code>a[*].b[*]</code> and <code>a[*]</code> each have their own 5. Each <code>Each</code> compiles to one count, with or without <code>-Where</code>, so it counts towards the first limit. The build checks all three: if it reports too many counts on one array (BYL3050), combine the <code>Each</code> blocks for that array into one.</p>
 
 
 
