@@ -832,5 +832,13 @@ Field siteConfig.ftpsState | Must -BeIn 'FtpsOnly', 'Disabled' -IfPresent
             Fix         = 'Add a policy for the other type that checks the same setting: siteConfig.<setting> with -IfPresent on Microsoft.Web/sites, or <setting> on Microsoft.Web/sites/config.'
             Adr         = '0053'
         }
+        @{
+            Code        = 'BYL3150'
+            Severity    = 'Information'
+            Title       = 'Description repeats the display name'
+            Explanation = 'The description is the display name again, ignoring case and surrounding spaces. The portal shows both, so the description is the place to say what the policy checks and why. Information, so it is shown only with -InformationAction Continue. Follows azure-policy-linter''s description-duplicates-display-name.'
+            Fix         = 'Describe what the policy checks and why, or leave Description out.'
+            Adr         = '0053'
+        }
     )
 }

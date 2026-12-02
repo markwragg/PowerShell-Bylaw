@@ -58,7 +58,7 @@ Describe 'Diagnostics catalogue for <Range>' -ForEach $Ranges {
 
 Describe 'Catalogue entry <Code>' -ForEach $Entries {
     It 'has a severity, a title, an explanation and a fix' {
-        $Entry.Severity | Should -BeIn @('Error', 'Warning')
+        $Entry.Severity | Should -BeIn @('Error', 'Warning', 'Information')
         foreach ($key in 'Title', 'Explanation', 'Fix') {
             $Entry.ContainsKey($key) | Should -BeTrue -Because "$Code needs $key"
             "$($Entry[$key])".Trim() | Should -Not -BeNullOrEmpty -Because "$Code needs $key"

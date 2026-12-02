@@ -37,7 +37,7 @@ Chosen option: "Generated pages pushed to the wiki by the release job".
 
 ### The diagnostics catalogue
 
-* `docs/diagnostics/` holds one PowerShell data file per range. Each entry has the code, its severity (error or warning), a title, an explanation of what it means and why Bylaw checks it, how to fix it, and optionally a Bylaw example and the ADR it comes from.
+* `docs/diagnostics/` holds one PowerShell data file per range. Each entry has the code, its severity (error, warning, or, since 2026-12-02, information, ADR-0053), a title, an explanation of what it means and why Bylaw checks it, how to fix it, and optionally a Bylaw example and the ADR it comes from.
 * A test checks that every code `src` emits has an entry, that every entry is still emitted, and that the severities match. A new diagnostic can't ship without its documentation, and a removed one can't linger.
 
 ### Links from diagnostics

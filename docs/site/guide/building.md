@@ -13,7 +13,8 @@ Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath
 - **No deletion:** Bylaw never deletes output. It warns about JSON files in the output folders that the build didn't produce, so you can remove policies and initiatives you've deleted. Deployment template files are inputs, so they're never reported.
 - **Isolation:** each file is compiled in a fresh runspace, so variables and functions can't leak between files. Several files compile at once; `-ThrottleLimit` sets how many, and `-ThrottleLimit 1` compiles one at a time. Files that change environment variables or other process-wide state should be built with `-ThrottleLimit 1`.
 - **Unique names:** policy and initiative names must be unique across a build, ignoring case.
-- **`-PassThru`** returns a result for each policy and initiative, with its `Kind`, `Name`, source, output file, JSON and warnings.
+- **Errors, warnings and information:** an error fails the build, and nothing is written. A warning is shown, and the build goes on: something is probably wrong, or doesn't do what it seems to. Information is something worth knowing that isn't likely to be wrong, such as a description that repeats the display name. It is hidden unless you ask for it with `-InformationAction Continue`, and the summary line says how many there are.
+- **`-PassThru`** returns a result for each policy and initiative, with its `Kind`, `Name`, source, output file, JSON, warnings and information.
 
 ## Aliases
 

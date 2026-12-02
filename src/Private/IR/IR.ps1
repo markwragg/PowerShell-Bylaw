@@ -15,6 +15,9 @@
 enum BylawSeverity {
     Error
     Warning
+    # Never fails a build, and is hidden unless asked for, with -InformationAction Continue: for
+    # something worth knowing that isn't likely to be wrong (ADR-0053).
+    Information
 }
 
 enum BylawGroupKind {
