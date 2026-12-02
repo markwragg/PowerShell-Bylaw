@@ -28,6 +28,20 @@ That writes `~/.bylaw/aliases.json`, which Bylaw then uses by default. To limit 
 
 The snapshot used is the first of: `-AliasCachePath`, `aliasCache` in `bylaw.json`, `~/.bylaw/aliases.json`, the bundled snapshot.
 
+To find a field's name, search the snapshot with `Get-BylawAlias`, which works offline too:
+
+```powershell
+Get-BylawAlias Microsoft.Storage/storageAccounts *tls*
+```
+
+```text
+ResourceType                      Field             Modifiable Alias
+------------                      -----             ---------- -----
+Microsoft.Storage/storageAccounts minimumTlsVersion       True Microsoft.Storage/storageAccounts/minimumTlsVersion
+```
+
+`Field` is the name to use under `Resource 'Microsoft.Storage/storageAccounts'`, and `Modifiable` says whether `Modify` can change it. The type takes wildcards, such as `'Microsoft.KeyVault/*'`, and `-Modifiable` lists only the fields `Modify` can change. It reads `-AliasCachePath`, `~/.bylaw/aliases.json` or the bundled snapshot, in that order; it doesn't read `bylaw.json`.
+
 ## Roles
 
 `Modify -Role` and `DeployIfNotExists -Role` take built-in role names, such as `'Security Admin'`, which Bylaw turns into role definition IDs using a role map, offline. The bundled map has every [built-in role](https://learn.microsoft.com/azure/role-based-access-control/built-in-roles) as of its generation date. For roles Azure has added since, refresh it from Azure, which only reads role definitions:

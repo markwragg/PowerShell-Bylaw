@@ -854,6 +854,13 @@ class BylawAliasSnapshot {
         return ''
     }
 
+    # Every type name in the snapshot, sorted, for Get-BylawAlias.
+    [string[]] GetTypeNames() {
+        $names = [string[]] @($this.Types.Keys)
+        [System.Array]::Sort($names, [System.StringComparer]::OrdinalIgnoreCase)
+        return $names
+    }
+
     # Case-insensitive map of alias name -> canonical alias name for one type (empty if unknown).
     [System.Collections.Generic.Dictionary[string, string]] GetAliases([string] $type) {
         $canonicalType = $this.GetTypeName($type)
