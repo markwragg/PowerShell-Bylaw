@@ -20,7 +20,7 @@ Initiative 'Enforce-Guardrails-MySQL' {
         Default       = 'Deny'
     }
 
-    $dineMySqlAdvThreatProtection = @{
+    PolicyDefinition @{
         Id          = '80ed5239-4122-41ed-b54a-6f1fa7552816'
         ReferenceId = 'Dine-MySql-Adv-Threat-Protection'
         Version     = '1.*.*'
@@ -28,9 +28,13 @@ Initiative 'Enforce-Guardrails-MySQL' {
             effect = (Param MySqlAdvThreatProtection)
         }
     }
-    PolicyDefinition @dineMySqlAdvThreatProtection
 
-    PolicyDefinition -Id '3a58212a-c829-4f13-9872-6371df2fd0b4' -ReferenceId 'Deny-MySql-Infra-Encryption' -Version '1.*.*' -Parameters @{
-        effect = (Param MySqlInfraEncryption)
+    PolicyDefinition @{
+        Id          = '3a58212a-c829-4f13-9872-6371df2fd0b4'
+        ReferenceId = 'Deny-MySql-Infra-Encryption'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param MySqlInfraEncryption)
+        }
     }
 }

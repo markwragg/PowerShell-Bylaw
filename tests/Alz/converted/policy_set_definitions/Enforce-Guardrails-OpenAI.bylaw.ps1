@@ -65,7 +65,7 @@ Initiative 'Enforce-Guardrails-OpenAI' {
         Default       = 'Deny'
     }
 
-    $denyOpenAiOutboundNetworkAccess = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-CognitiveServices-RestrictOutboundNetworkAccess'
         ReferenceId = 'Deny-OpenAi-OutboundNetworkAccess'
         Version     = '1.*.*'
@@ -73,9 +73,8 @@ Initiative 'Enforce-Guardrails-OpenAI' {
             effect = (Param CognitiveServicesOutboundNetworkAccess)
         }
     }
-    PolicyDefinition @denyOpenAiOutboundNetworkAccess
 
-    $denyOpenAiNetworkAcls = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-CognitiveServices-NetworkAcls'
         ReferenceId = 'Deny-OpenAi-NetworkAcls'
         Version     = '1.*.*'
@@ -83,9 +82,8 @@ Initiative 'Enforce-Guardrails-OpenAI' {
             effect = (Param CognitiveServicesNetworkAcls)
         }
     }
-    PolicyDefinition @denyOpenAiNetworkAcls
 
-    $denyCognitiveServicesManagedIdentity = @{
+    PolicyDefinition @{
         Id          = 'fe3fd216-4f83-4fc1-8984-2bbec80a3418'
         ReferenceId = 'Deny-Cognitive-Services-Managed-Identity'
         Version     = '1.*.*'
@@ -93,9 +91,8 @@ Initiative 'Enforce-Guardrails-OpenAI' {
             effect = (Param CognitiveServicesManagedIdentity)
         }
     }
-    PolicyDefinition @denyCognitiveServicesManagedIdentity
 
-    $denyCognitiveServicesLocalAuth = @{
+    PolicyDefinition @{
         Id          = '71ef260a-8f18-47b7-abcb-62d0673d94dc'
         ReferenceId = 'Deny-Cognitive-Services-Local-Auth'
         Version     = '1.*.*'
@@ -103,9 +100,8 @@ Initiative 'Enforce-Guardrails-OpenAI' {
             effect = (Param CognitiveServicesDisableLocalAuth)
         }
     }
-    PolicyDefinition @denyCognitiveServicesLocalAuth
 
-    $denyCognitiveServicesCustStorage = @{
+    PolicyDefinition @{
         Id          = '46aa9b05-0e60-4eae-a88b-1e9d374fa515'
         ReferenceId = 'Deny-Cognitive-Services-Cust-Storage'
         Version     = '2.*.*'
@@ -113,9 +109,8 @@ Initiative 'Enforce-Guardrails-OpenAI' {
             effect = (Param CognitiveServicesCustomerStorage)
         }
     }
-    PolicyDefinition @denyCognitiveServicesCustStorage
 
-    $modifyCognitiveServicesLocalAuth = @{
+    PolicyDefinition @{
         Id          = '14de9e63-1b31-492e-a5a3-c3f7fd57f555'
         ReferenceId = 'Modify-Cognitive-Services-Local-Auth'
         Version     = '1.*.*'
@@ -123,25 +118,49 @@ Initiative 'Enforce-Guardrails-OpenAI' {
             effect = (Param CognitiveServicesModifyDisableLocalAuth)
         }
     }
-    PolicyDefinition @modifyCognitiveServicesLocalAuth
 
-    PolicyDefinition -Id '037eea7a-bd0a-46c5-9a66-03aea78705d3' -ReferenceId 'Deny-AzureAI-Network-Access' -Version '3.*.*' -Parameters @{
-        effect = (Param AzureAiNetworkAccess)
+    PolicyDefinition @{
+        Id          = '037eea7a-bd0a-46c5-9a66-03aea78705d3'
+        ReferenceId = 'Deny-AzureAI-Network-Access'
+        Version     = '3.*.*'
+        Parameters  = @{
+            effect = (Param AzureAiNetworkAccess)
+        }
     }
 
-    PolicyDefinition -Id 'd6759c02-b87f-42b7-892e-71b3f471d782' -ReferenceId 'Audit-AzureAI-Private-Link' -Version '1.*.*' -Parameters @{
-        effect = (Param AzureAiPrivateLink)
+    PolicyDefinition @{
+        Id          = 'd6759c02-b87f-42b7-892e-71b3f471d782'
+        ReferenceId = 'Audit-AzureAI-Private-Link'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AzureAiPrivateLink)
+        }
     }
 
-    PolicyDefinition -Id 'd45520cb-31ca-44ba-8da2-fcf914608544' -ReferenceId 'Dine-AzureAI-Local-Key' -Version '1.*.*' -Parameters @{
-        effect = (Param AzureAiDisableLocalKey)
+    PolicyDefinition @{
+        Id          = 'd45520cb-31ca-44ba-8da2-fcf914608544'
+        ReferenceId = 'Dine-AzureAI-Local-Key'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AzureAiDisableLocalKey)
+        }
     }
 
-    PolicyDefinition -Id '55eff01b-f2bd-4c32-9203-db285f709d30' -ReferenceId 'Dine-AzureAI-Local-Key2' -Version '1.*.*' -Parameters @{
-        effect = (Param AzureAiDisableLocalKey2)
+    PolicyDefinition @{
+        Id          = '55eff01b-f2bd-4c32-9203-db285f709d30'
+        ReferenceId = 'Dine-AzureAI-Local-Key2'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AzureAiDisableLocalKey2)
+        }
     }
 
-    PolicyDefinition -Id '1b4d1c4e-934c-4703-944c-27c82c06bebb' -ReferenceId 'Aine-AzureAI-Diag-Settings' -Version '1.*.*' -Parameters @{
-        effect = (Param AzureAiDiagSettings)
+    PolicyDefinition @{
+        Id          = '1b4d1c4e-934c-4703-944c-27c82c06bebb'
+        ReferenceId = 'Aine-AzureAI-Diag-Settings'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AzureAiDiagSettings)
+        }
     }
 }

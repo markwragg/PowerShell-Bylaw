@@ -88,6 +88,7 @@ BeforeAll {
         'manual-parameter'       = Format-TestDefinition -Name 'manual-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Manual", "Disabled" ], "defaultValue": "Manual" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'audit-if-not-exists'    = Format-TestDefinition -Name 'audit-if-not-exists' -Type 'Microsoft.Compute/virtualMachines' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "existenceScope": "subscription", "evaluationDelay": "AfterProvisioning", "existenceCondition": { "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, { "field": "Microsoft.Compute/virtualMachines/extensions/type", "equals": "IaaSAntimalware" } ] } }' -If '{ "field": "location", "notEquals": "global" }'
         'deploy-if-not-exists'   = Format-TestDefinition -Name 'deploy-if-not-exists' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, "deployment": { "properties": { "mode": "incremental", "template": { "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "parameters": { "vmName": { "type": "string" } }, "resources": [] }, "parameters": { "vmName": { "value": "[field(''name'')]" } } } } }' -If '{ "field": "location", "notEquals": "global" }'
+        'deploy-subscription'    = Format-TestDefinition -Name 'deploy-subscription' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, "deploymentScope": "subscription", "deployment": { "location": "northeurope", "properties": { "mode": "incremental", "template": { "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "parameters": { "vmName": { "type": "string" } }, "resources": [] }, "parameters": { "vmName": { "value": "[field(''name'')]" } } } } }' -If '{ "field": "location", "notEquals": "global" }'
         'not-json'               = '{ "name": '
     }
     $script:Results = @{}
@@ -157,7 +158,8 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'parameter-casing'; Expected = "Field minimumTlsVersion | Must -Be (Arm '[parameters(''TLSVersion'')]')" }
             @{ Case = 'initiative'; Expected = "PolicyDefinition -Id 'cd3aa116-8754-49c9-a813-ad46512ece54' -ReferenceId 'inherit' -Group 'Tags' -Parameters @{*tagName = (Param TagName)*}" }
             @{ Case = 'initiative'; Expected = "DefinitionGroup 'Tags' -DisplayName 'Tagging'" }
-            @{ Case = 'initiative'; Expected = "`$custom = @{*Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name'*ReferenceId = 'custom'*Version     = '1.*.*'*}*PolicyDefinition @custom" }
+            @{ Case = 'initiative'; Expected = "    PolicyDefinition @{`n        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/custom-policy-with-a-long-name'`n        ReferenceId = 'custom'`n        Version     = '1.*.*'`n    }`n}*" }
+            @{ Case = 'deploy-subscription'; Expected = "DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*        Deployment @{`n            TemplateFile = './templates/deploy-subscription.json'`n            Scope        = 'Subscription'`n            Location     = 'northeurope'`n            Parameters   = [ordered]@{`n                vmName = (Arm '[field(''name'')]')`n            }`n        }`n    }*" }
             @{ Case = 'deploy-if-not-exists'; Expected = "DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*Deployment -TemplateFile './templates/deploy-if-not-exists.json' -Parameters ([ordered]@{*vmName = (Arm '[field(''name'')]')*})*}" }
         ) {
             $result = $Results[$Case]
@@ -185,6 +187,17 @@ Describe 'ConvertTo-Bylaw' {
             "$($failed.Diagnostics)" | Should -BeLike "*definition group 'Tags' has category, which the EPAC schema doesn't allow*"
         }
 
+        It 'writes a member or group too long for one line with its options in a hashtable, one per line' {
+            $long = 'A group whose description is long enough to take the line past the 120 characters a line has'
+            $groups = "[ { ""name"": ""Compute"", ""category"": ""Compute"", ""description"": ""$long"" }, { ""name"": ""Short"", ""category"": ""S"" } ]"
+            $members = '[ { "policyDefinitionReferenceId": "AuditDisksOsTrustedLaunch", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/b03bb370-5249-4ea4-9fce-2552e87e45fa", "definitionVersion": "1.*.*", "groupNames": [ "Compute", "Short" ], "parameters": { "effect": { "value": "Audit" } } } ]'
+            $result = "{ ""name"": ""long-lines"", ""properties"": { ""displayName"": ""I"", ""policyDefinitions"": $members, ""policyDefinitionGroups"": $groups } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*    DefinitionGroup 'Compute' @{`n        Category    = 'Compute'`n        Description = '$long'`n    }`n    DefinitionGroup 'Short' -Category 'S'`n*"
+            $result.Script | Should -BeLike "*    PolicyDefinition @{`n        Id          = 'b03bb370-5249-4ea4-9fce-2552e87e45fa'`n        ReferenceId = 'AuditDisksOsTrustedLaunch'`n        Version     = '1.*.*'`n        Group       = @('Compute', 'Short')`n        Parameters  = @{`n            effect = 'Audit'`n        }`n    }`n*"
+            $result.Script | Should -Not -BeLike '*$*= @{*'
+        }
+
         It 'converts an initiative read from Azure, ignoring its members'' effectiveDefinitionVersion and latestDefinitionVersion' {
             $member = '{ "policyDefinitionReferenceId": "soft-delete", "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/cd3aa116-8754-49c9-a813-ad46512ece54", "definitionVersion": "1.*.*", "effectiveDefinitionVersion": "1.0.0", "latestDefinitionVersion": "1.0.0" }'
             $result = "{ ""name"": ""from-azure"", ""properties"": { ""displayName"": ""I"", ""policyDefinitions"": [ $member ] } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
@@ -202,7 +215,7 @@ Describe 'ConvertTo-Bylaw' {
             $definition = "{ ""name"": ""no-reference-ids"", ""properties"": { ""displayName"": ""I"", ""policyDefinitions"": $members } }"
             $result = $definition | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
-            $result.Script | Should -BeLike "*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -Parameters @{*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2'`n*-ReferenceId 'allowed-skus'`n*ReferenceId = 'allowed-skus-2'*"
+            $result.Script | Should -BeLike "*PolicyDefinition @{*ReferenceId = 'cccc23c7-8427-4f53-ad12-b6a63eb452b3'*Parameters  = @{*PolicyDefinition -Id 'cccc23c7-8427-4f53-ad12-b6a63eb452b3' -ReferenceId 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2'`n*-ReferenceId 'allowed-skus'`n*ReferenceId = 'allowed-skus-2'*"
             $warning = @($result.Diagnostics | Where-Object Code -EQ 'BYL6010')
             $warning.Count | Should -Be 1
             $warning[0].Message | Should -BeLike "3 member(s) have no policyDefinitionReferenceId, so they are named after their policies: 'cccc23c7-8427-4f53-ad12-b6a63eb452b3', 'cccc23c7-8427-4f53-ad12-b6a63eb452b3-2', 'allowed-skus-2'.*set -ReferenceId to the ID Azure gave each member*"
@@ -233,6 +246,16 @@ Describe 'ConvertTo-Bylaw' {
             $Results['count-where'].Script | Should -BeLike "*Count 'securityRules``[``*``]' -Where {*} | Must -BeLessOrEqual 5*"
         }
 
+        It 'writes Field -Resource for a field of the resource in a count''s -Where (#90)' {
+            # The existence condition of Batch/AuditDiagnosticLog_Audit.json, shortened. logs.enabled is
+            # a legacy alias with no [*], so it is the diagnostic setting's, like storageAccountId.
+            $condition = '{ "count": { "field": "Microsoft.Insights/diagnosticSettings/logs[*]", "where": { "allOf": [ { "field": "Microsoft.Insights/diagnosticSettings/logs.enabled", "equals": "true" }, { "anyOf": [ { "field": "Microsoft.Insights/diagnosticSettings/logs[*].retentionPolicy.enabled", "notEquals": "true" }, { "field": "Microsoft.Insights/diagnosticSettings/storageAccountId", "exists": false }, { "field": "tags[''env'']", "exists": false } ] } ] } }, "greaterOrEquals": 1 }'
+            $json = Format-TestDefinition -Name 'count-resource-field' -Type 'Microsoft.Batch/batchAccounts' -If '{ "field": "location", "notEquals": "global" }' -Effect """AuditIfNotExists"", ""details"": { ""type"": ""Microsoft.Insights/diagnosticSettings"", ""existenceCondition"": $condition }"
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -Not -BeLike '*Condition *'
+            $result.Script | Should -BeLike "*Field logs.enabled -Resource | Must -Be 'true'*Field retentionPolicy.enabled | Must -Not -Be 'true'*Field storageAccountId -Resource | Must -Not -Exist*Tag env | Must -Not -Exist*"
+        }
         It 'writes When for the conditions before the violation' {
             $Results['when'].Script | Should -BeLike '*When {*Field kind*}*Require*'
         }
@@ -495,6 +518,27 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -Not -BeLike '*versions*'
         }
 
+        It 'keeps [*] conditions as written when rewriting them would put more than 5 field counts on one array (BYL3050)' {
+            $conditions = (1..6 | ForEach-Object { "{ ""field"": ""Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value"", ""notEquals"": ""10.0.0.$_"" }" }) -join ', '
+            $result = Format-TestDefinition -Name 'six-counts' -Effect '"Audit"' -If "{ ""anyOf"": [ $conditions ] }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Diagnostics.Code | Should -Not -Contain 'BYL6003'
+            $result.Script | Should -BeLike '*Condition*ipRules`[`*`].value*'
+            $result.Script | Should -Not -BeLike '*Each*'
+
+            # Five still fit, so they are rewritten as counts.
+            $five = (1..5 | ForEach-Object { "{ ""field"": ""Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value"", ""notEquals"": ""10.0.0.$_"" }" }) -join ', '
+            $fits = Format-TestDefinition -Name 'five-counts' -Effect '"Audit"' -If "{ ""anyOf"": [ $five ] }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $fits.Status | Should -Be 'Converted' -Because (($fits.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+        }
+
+        It 'keeps a preview, deprecated, version or category of a type Properties can''t take in Metadata, as written' {
+            $result = (Format-TestDefinition -Name 'string-preview' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" }").Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "category": "Storage", "preview": "true", "deprecated": false },') | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*Category*= 'Storage'*Deprecated*= `$false*Metadata*preview = 'true'*"
+            $result.Script | Should -Not -BeLikeExactly '*Preview *=*'
+        }
+
         It 'converts a parameter with an empty allowedValues, which restricts nothing, without it' {
             $result = Format-TestDefinition -Name 'empty-allowed' -Parameters '"members": { "type": "String", "allowedValues": [] }' -Effect '"Audit"' -If "{ ""field"": ""Microsoft.Storage/storageAccounts/minimumTlsVersion"", ""notEquals"": ""[parameters('members')]"" }" | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
@@ -538,11 +582,12 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script.Replace("`r`n", "`n") | Should -Not -Match "`n +(After a blank line|Last line|Second line)\."
         }
 
-        It 'converts AuditIfNotExists with roleDefinitionIds as -Role, reporting that it has no effect (BYL6009, BYL3096)' {
+        It 'converts AuditIfNotExists with roleDefinitionIds as -Role, without repeating BYL3096, which is Information' {
             $result = Format-TestDefinition -Name 'aine-roles' -Type 'Microsoft.Compute/virtualMachines' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/microsoft.authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" } }' -If '{ "field": "location", "notEquals": "global" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
             $result.Script | Should -BeLike "*AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*"
-            ($result.Diagnostics | Where-Object Code -EQ 'BYL6009').Message | Should -BeLike '*BYL3096*'
+            # BYL6009 repeats a converted file's warnings only; BYL3096 is Information since #144.
+            @($result.Diagnostics | Where-Object { $_.Code -eq 'BYL6009' -and $_.Message -like '*BYL3096*' }) | Should -BeNullOrEmpty
         }
 
         It 'converts a deployment with an empty parameters object' {
@@ -755,6 +800,181 @@ Describe 'ConvertTo-Bylaw' {
             $results[1].Diagnostics.Code | Should -Be 'BYL6011'
             $results[1].Diagnostics.Message | Should -BeLike '*file-policy would be written to *file-policy.bylaw.ps1, as *a.jsonc is*'
             @($errors).Count | Should -Be 1
+        }
+
+        It 'reports a definition that breaks a Bylaw check as BYL6013, not a ConvertTo-Bylaw bug: <Case>' -ForEach @(
+            # Community Policy's App Configuration soft delete policy declares an ARM template type.
+            @{ Case = 'a parameter type Azure doesn''t have'; Parameters = '"days": { "type": "int" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" }'; Code = 'BYL1015'; Path = 'properties.parameters.days.type' }
+            @{ Case = 'a default not of its type'; Parameters = '"tiers": { "type": "Array", "defaultValue": "None" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notIn": "[parameters(''tiers'')]" }'; Code = 'BYL3027'; Path = 'properties.parameters.tiers.defaultValue' }
+        ) {
+            $result = Format-TestDefinition -Name 'breaks-check' -Parameters $Parameters -If $If | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            $result.Diagnostics.Code | Should -Contain 'BYL6013'
+            $result.Diagnostics.Code | Should -Not -Contain 'BYL6003'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: $Code at $Path*"
+        }
+
+        It 'converts a definition that Azure accepts and Bylaw used to reject: <Case>' -ForEach @(
+            # Built-ins such as RaiPolicyEgressRestrictions_Audit look for a literal * (#116).
+            @{ Case = 'a * in contains'; Parameters = ''; Effect = '"Audit"'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "contains": "*" }'; Code = 'BYL3012' }
+            # Built-ins such as Mission/CosmosDBRestricNetWithIPRules allow Deny on a Modify policy (#116).
+            # The built-in General/MFA_DenyAction defaults to AuditAction, which Learn doesn't document but Azure accepts.
+            @{ Case = 'AuditAction in a DenyAction policy''s effect parameter'; Parameters = '"effect": { "type": "String", "allowedValues": [ "AuditAction", "DenyAction", "Disabled" ], "defaultValue": "AuditAction" }'; Effect = '"[parameters(''effect'')]", "details": { "actionNames": [ "delete" ] }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "exists": true }'; Code = $null }
+            @{ Case = 'Deny in a Modify policy''s effect parameter'; Parameters = '"effect": { "type": "String", "allowedValues": [ "Modify", "Deny", "Disabled" ], "defaultValue": "Modify" }'; Effect = '"[parameters(''effect'')]", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f" ], "operations": [ { "operation": "addOrReplace", "field": "tags[''env'']", "value": "x" } ] }'; If = '{ "field": "tags[''env'']", "exists": false }'; Code = 'BYL3076' }
+        ) {
+            $result = Format-TestDefinition -Name 'azure-accepts' -Parameters $Parameters -Effect $Effect -If $If | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Not -Be 'Failed' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
+            @($result.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6013'
+        }
+
+        It 'reports a parameter key Azure doesn''t have as BYL6014, and writes nothing (#103)' {
+            # Community Policy's soft delete policies, such as audit-azure-files-should-have-soft-delete-enabled.
+            $result = Format-TestDefinition -Name 'min-max' -Parameters '"retentionInDays": { "type": "String", "minValue": 1, "maxValue": 365 }' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''retentionInDays'')]" }' | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            $result.Script | Should -BeNullOrEmpty
+            @($result.Diagnostics | ForEach-Object Code) | Should -Be @('BYL6014')
+            $result.Diagnostics[0].Message | Should -Be "Parameter 'retentionInDays' has minValue and maxValue, which a policy parameter doesn't have, so Azure rejects the definition. A parameter takes type, metadata, defaultValue, allowedValues, schema. Remove the others; nothing was written."
+        }
+
+        It 'reports each parameter with keys Azure doesn''t have, in an initiative too' {
+            $set = '{ "name": "set-keys", "properties": { "displayName": "x", "parameters": { "a": { "type": "Integer", "minLength": 1 }, "b": { "type": "String" }, "c": { "type": "String", "x": 1, "y": 2, "z": 3 } }, "policyDefinitions": [ { "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0a914e76-4921-4c19-b460-a2d36003525a", "policyDefinitionReferenceId": "m" } ] } }'
+            $result = $set | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            @($result.Diagnostics | ForEach-Object Code) | Should -Be @('BYL6014', 'BYL6014')
+            $result.Diagnostics[0].Message | Should -BeLike "Parameter 'a' has minLength, *"
+            $result.Diagnostics[1].Message | Should -BeLike "Parameter 'c' has x, y and z, *"
+        }
+
+        It 'converts a count across two array levels to Count, not Condition (#89)' {
+            # The private DNS zone DeployIfNotExists built-ins, such as Storage/StoragePrivateDnsZoneGroup_Blob.
+            $pe = 'Microsoft.Network/privateEndpoints'
+            $if = "{ ""count"": { ""field"": ""$pe/privateLinkServiceConnections[*].groupIds[*]"", ""where"": { ""field"": ""$pe/privateLinkServiceConnections[*].groupIds[*]"", ""in"": ""[parameters('groupIds')]"" } }, ""greaterOrEquals"": 1 }"
+            $result = Format-TestDefinition -Name 'two-level' -Type $pe -Parameters '"groupIds": { "type": "Array", "defaultValue": [ "blob" ] }' -If $if | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Not -Be 'Failed' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
+            $result.Script | Should -BeLike '*Count ''privateLinkServiceConnections`[`*`].groupIds`[`*`]'' -Where {*Element | Must -BeIn (Param GroupIds)*'
+            $result.Script | Should -Not -Match '(?m)^\s*Condition'
+        }
+
+        It 'names a parameter in a definition that breaks a check as the source spells it, and suggests the type meant' {
+            $result = Format-TestDefinition -Name 'breaks-check' -Parameters '"softDeleteValue": { "type": "int" }' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''softDeleteValue'')]" }' | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Script | Should -BeLike '*Parameter SoftDeleteValue*' -Because 'the converted file spells it in PascalCase'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLikeExactly "*BYL1015 at properties.parameters.softDeleteValue.type: Parameter 'softDeleteValue' has unknown type 'int'. Did you mean Integer?*"
+        }
+
+        It 'gives the line in the file of the place a BYL6013 names (#129)' {
+            $file = Join-Path $TestDrive 'soft-delete.jsonc'
+            $json = @(
+                '{'
+                '  // Community Policy''s App Configuration soft delete policy.'
+                '  "name": "soft-delete",'
+                '  "properties": {'
+                '    "displayName": "soft-delete",'
+                '    "mode": "Indexed",'
+                '    "parameters": {'
+                '      "softDeleteValue": {'
+                '        "type": "int",'
+                '      },'
+                '    },'
+                '    "policyRule": {'
+                '      "if": { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''softDeleteValue'')]" },'
+                '      "then": { "effect": "Deny" }'
+                '    }'
+                '  }'
+                '}'
+            ) -join "`n"
+            [System.IO.File]::WriteAllText($file, $json)
+            $result = ConvertTo-Bylaw -Path $file -PassThru -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $diagnostic = $result.Diagnostics | Where-Object Code -EQ 'BYL6013'
+            $diagnostic.Location.File | Should -Be $file
+            $diagnostic.Location.Line | Should -Be 9
+            $diagnostic.Message | Should -BeLike '*BYL1015 at properties.parameters.softDeleteValue.type: *'
+        }
+
+        It 'finds where in the JSON a source check''s error is: <Code> <Case>' -ForEach @(
+            @{ Code = 'BYL1015'; Case = ''; Message = "Parameter 'SoftDeleteValue' has unknown type 'int'."; Path = 'properties.parameters.softDeleteValue.type' }
+            @{ Code = 'BYL3002'; Case = ''; Message = 'DisplayName is 130 characters; Azure allows at most 128.'; Path = 'properties.displayName' }
+            @{ Code = 'BYL3003'; Case = ''; Message = 'Description is 600 characters; Azure allows at most 512.'; Path = 'properties.description' }
+            @{ Code = 'BYL3007'; Case = ''; Message = 'Metadata is 40000 characters as JSON.'; Path = 'properties.metadata' }
+            @{ Code = 'BYL3024'; Case = ''; Message = "-BeIn needs a list, but parameter 'Tier' is of type String."; Path = 'properties.policyRule.if.allOf[1].notIn' }
+            @{ Code = 'BYL3027'; Case = ''; Message = "Parameter 'SoftDeleteValue' is of type Integer, but its default ""x"" is not."; Path = 'properties.parameters.softDeleteValue.defaultValue' }
+            @{ Code = 'BYL3062'; Case = ''; Message = "Effect parameter 'Effect' of a Modify policy allows 'Append'. Allowed values: Modify, Disabled."; Path = 'properties.parameters.effect.allowedValues[1]' }
+            @{ Code = 'BYL3064'; Case = 'by alias'; Message = "Alias 'Microsoft.Storage/storageAccounts/sku.name' isn't marked Modifiable in the alias snapshot (x), so Modify can't change it."; Path = 'properties.policyRule.then.details.operations[1].field' }
+            @{ Code = 'BYL3064'; Case = 'by short name'; Message = "Modify can't change 'sku.name'. It can change tags, identity.type and aliases marked Modifiable."; Path = 'properties.policyRule.then.details.operations[1].field' }
+            @{ Code = 'BYL3093'; Case = ''; Message = "Deployment passes 'Location', which is not a parameter of the template file 'x.json'. It has no parameters."; Path = 'properties.policyRule.then.details.deployment.properties.parameters.location' }
+        ) {
+            InModuleScope Bylaw -Parameters @{ Code = $Code; Message = $Message; Path = $Path } {
+                $definition = ConvertFrom-BylawJson -Json '{
+                    "name": "x",
+                    "properties": {
+                        "displayName": "x", "description": "x", "metadata": { "category": "x" },
+                        "parameters": {
+                            "softDeleteValue": { "type": "int", "defaultValue": "x" },
+                            "tier": { "type": "String" },
+                            "effect": { "type": "String", "allowedValues": [ "Modify", "Append", "Disabled" ] }
+                        },
+                        "policyRule": {
+                            "if": { "allOf": [ { "field": "type", "equals": "x" }, { "field": "x", "notIn": "[parameters(''tier'')]" } ] },
+                            "then": { "effect": "Modify", "details": {
+                                "operations": [ { "operation": "addOrReplace", "field": "tags[''a'']", "value": "x" }, { "operation": "addOrReplace", "field": "Microsoft.Storage/storageAccounts/sku.name", "value": "x" } ],
+                                "deployment": { "properties": { "parameters": { "location": { "value": "x" } } } }
+                            } }
+                        }
+                    }
+                }'
+                $diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, $Code, $Message, $null)
+                Format-BylawJsonPath -Path @(Get-BylawSourceCheckPath -Definition $definition -Diagnostic $diagnostic) | Should -Be $Path
+            }
+        }
+
+        It 'finds the path in a definition that is only its properties, and none when the JSON has nothing of it' {
+            InModuleScope Bylaw {
+                $definition = ConvertFrom-BylawJson -Json '{ "parameters": { "days": { "type": "int" } } }'
+                $found = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL1015', "Parameter 'Days' has unknown type 'int'.", $null)
+                Format-BylawJsonPath -Path @(Get-BylawSourceCheckPath -Definition $definition -Diagnostic $found) | Should -Be 'parameters.days.type'
+                $missing = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3002', 'DisplayName is 130 characters; Azure allows at most 128.', $null)
+                @(Get-BylawSourceCheckPath -Definition $definition -Diagnostic $missing).Count | Should -Be 0
+            }
+        }
+
+        It 'names a deployment''s template as the JSON''s, not the file ConvertTo-Bylaw writes (#129)' {
+            InModuleScope Bylaw {
+                $diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3093', "Deployment passes 'location', which is not a parameter of the template file 'deploy-x.json'. It has no parameters.", $null)
+                Restore-BylawSourceMessage -Definition $null -Diagnostic $diagnostic | Should -Be "Deployment passes 'location', which is not a parameter of its template. It has no parameters."
+            }
+        }
+
+        It 'finds a path''s line in JSON with comments and trailing commas, and 0 for one it doesn''t have' {
+            InModuleScope Bylaw {
+                $json = "{`n  // a comment`n  ""a"": {`n    ""b"": [ 1,`n      2, ],`n  },`n  /* x */ ""c"": 3,`n}"
+                Find-BylawJsonLine -Json $json -Path @('a') | Should -Be 3
+                Find-BylawJsonLine -Json $json -Path @('a', 'b', 1) | Should -Be 5
+                Find-BylawJsonLine -Json $json -Path @('c') | Should -Be 7
+                Find-BylawJsonLine -Json $json -Path @('a', 'c') | Should -Be 0
+                Find-BylawJsonLine -Json $json -Path @('A') | Should -Be 0 -Because 'the path has each key as the JSON spells it'
+            }
+        }
+
+        It 'formats a key that isn''t a plain name in brackets' {
+            InModuleScope Bylaw {
+                Format-BylawJsonPath -Path @('properties', 'metadata', 'a.b', 'c', 0) | Should -Be "properties.metadata['a.b'].c[0]"
+            }
+        }
+
+        It 'keeps BYL6003 for a compile error that isn''t from a check on the source' {
+            InModuleScope Bylaw {
+                $result = [pscustomobject]@{ Source = 'x.json'; Status = $null; Diagnostics = [System.Collections.Generic.List[object]]::new() }
+                $location = [BylawSourceLocation]::new('x.bylaw.ps1', 1, 1, $null)
+                $compiled = [pscustomobject]@{
+                    Diagnostics = @(
+                        [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3027', 'Parameter ''a'' is of type Array, but its default "x" is not.', $location)
+                        [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL1015', 'Parameter needs a name, e.g. Parameter Effect -AllowedValues Audit, Deny.', $location)
+                    )
+                    Policies    = @()
+                    Initiatives = @()
+                }
+                Complete-BylawConversionProof -Result $result -Compiled $compiled
+                $result.Diagnostics.Code | Should -Be 'BYL6003'
+            }
         }
 
         It 'writes nothing it hasn''t proved when the proof <Case>, even with -ErrorAction SilentlyContinue (BYL6003)' -ForEach @(

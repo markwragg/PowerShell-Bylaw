@@ -63,6 +63,30 @@ jobs:
           path: out/testResults.xml
           if-no-files-found: ignore
 
+  # Microsoft's azure-policy-linter over the examples and the ALZ round trip (#76). Advisory: the
+  # release doesn't wait for it, and it fails only on a structural rule, which Bylaw is responsible
+  # for, or an Error not in build/lint/baseline.json. The report is in the job summary. The linter
+  # targets .NET 8, which the runner has; the task installs it with dotnet tool install.
+  lint:
+    name: Policy linter (advisory)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint
+        shell: pwsh
+        run: ./build/build.ps1 -Task Lint
+
+      - name: Upload the lint results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: policy-lint
+          path: |
+            out/lint/lint-report.md
+            out/lint/*.json
+          if-no-files-found: ignore
+
   # On main only (a push, or a manual run on main): measure coverage for the README badge and,
   # when CHANGELOG.md has a "## !Deploy" line, publish to the PowerShell Gallery and create a
   # GitHub release (ADR-0036).

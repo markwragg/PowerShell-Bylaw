@@ -160,16 +160,30 @@ Describe 'DenyAction (ADR-0017)' {
             $diagnostic.Message | Should -BeLike '*never applies to*'
         }
 
-        It 'reports BYL3072 for an effect parameter that allows <Value>' -ForEach @(
-            @{ Value = 'Deny' }, @{ Value = 'Audit' }, @{ Value = 'Manual' }
+        It 'warns (BYL3076) but compiles for an effect parameter that allows <Value>' -ForEach @(
+            @{ Value = 'Deny'; Verb = 'denies' }, @{ Value = 'Audit'; Verb = 'audits' }
         ) {
             $result = Invoke-EffectCompile -Effect 'DenyAction Delete -Effect (Param Effect)' -Extra "Parameter Effect -AllowedValues DenyAction, $Value -Default DenyAction"
-            Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DenyAction policy allows '$Value'. Allowed values: DenyAction, Disabled."
+            $result.Errors | Should -BeNullOrEmpty
+            Get-Message $result 'BYL3076' | Should -BeLike "Effect parameter 'Effect' of a DenyAction policy allows '$Value', which ignores the DenyAction details: an assignment that chooses it $Verb every resource *"
+        }
+
+        It 'compiles an effect parameter that allows AuditAction without a diagnostic, as the built-in MFA_DenyAction does' {
+            $result = Invoke-EffectCompile -Effect 'DenyAction Delete -Effect (Param Effect)' -Extra 'Parameter Effect -AllowedValues AuditAction, DenyAction, Disabled -Default AuditAction'
+            $result.Diagnostics | Should -BeNullOrEmpty
+            $result.Policy.Rule | Should -Not -BeNullOrEmpty
+        }
+
+        It 'reports BYL3072 for an effect parameter that allows <Value>' -ForEach @(
+            @{ Value = 'Manual' }, @{ Value = 'DenyAudit' }
+        ) {
+            $result = Invoke-EffectCompile -Effect 'DenyAction Delete -Effect (Param Effect)' -Extra "Parameter Effect -AllowedValues DenyAction, $Value -Default DenyAction"
+            Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DenyAction policy allows '$Value'. Allowed values: DenyAction, AuditAction, Disabled."
         }
 
         It 'suggests the allowed values for an undeclared effect parameter' {
             $result = Invoke-EffectCompile -Effect 'DenyAction Delete -Effect (Param Effect)'
-            Get-Message $result 'BYL3020' | Should -BeLike '*-AllowedValues DenyAction, Disabled -Default DenyAction*'
+            Get-Message $result 'BYL3020' | Should -BeLike '*-AllowedValues DenyAction, AuditAction, Disabled -Default DenyAction*'
         }
     }
 }
@@ -226,9 +240,15 @@ Describe 'Manual (ADR-0017)' {
         Get-Message $result 'BYL1035' | Should -BeLike "*Write NonCompliant; it's emitted as 'Non-compliant'."
     }
 
-    It 'reports BYL3072 for an effect parameter that allows Audit' {
+    It 'warns (BYL3076) but compiles for an effect parameter that allows Audit' {
         $result = Invoke-EffectCompile -Effect 'Manual -Effect (Param Effect)' -Body '' -Extra 'Parameter Effect -AllowedValues Manual, Audit -Default Manual'
-        Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a Manual policy allows 'Audit'. Allowed values: Manual, Disabled."
+        $result.Errors | Should -BeNullOrEmpty
+        Get-Message $result 'BYL3076' | Should -BeLike "Effect parameter 'Effect' of a Manual policy allows 'Audit', which ignores the Manual details*"
+    }
+
+    It 'reports BYL3072 for an effect parameter that allows DenyAction' {
+        $result = Invoke-EffectCompile -Effect 'Manual -Effect (Param Effect)' -Body '' -Extra 'Parameter Effect -AllowedValues Manual, DenyAction -Default Manual'
+        Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a Manual policy allows 'DenyAction'. Allowed values: Manual, Disabled."
     }
 }
 

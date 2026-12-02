@@ -10,7 +10,7 @@
             Severity    = 'Error'
             Title       = 'Alias not in the snapshot'
             Explanation = 'Azure Policy only evaluates fields through aliases, and an alias that doesn''t exist is silently never matched, so the policy would never find a violation. Bylaw checks every field against its alias snapshot. The message suggests the closest alias of the resource type. A property named like a reserved field, such as an extension''s own type, can only be reached by its full alias, because the name on its own (type) is the reserved field. A short name that ends in one, such as extensions.type, gets that full alias as its suggestion.'
-            Fix         = 'Correct the field name. If the alias is newer than the snapshot, refresh it with Update-BylawAliasCache, or use Field <name> -AllowUnknownAlias (or Build-Bylaw -AllowUnknownAlias) to accept it with a warning.'
+            Fix         = 'Correct the field name: Get-BylawAlias <type> lists the type''s fields, and Get-BylawAlias <type> *<part>* searches them. If the alias is newer than the snapshot, refresh it with Update-BylawAliasCache, or use Field <name> -AllowUnknownAlias (or Build-Bylaw -AllowUnknownAlias) to accept it with a warning.'
             Adr         = '0008'
         }
         @{
@@ -28,7 +28,7 @@ Field 'Microsoft.Storage/storageAccounts/networkAcls.defaultAction' | Must -Be '
             Severity    = 'Error'
             Title       = 'Resource type not in the snapshot'
             Explanation = 'The Resource type, or the -Type of AuditIfNotExists or DeployIfNotExists, isn''t in the alias snapshot, so its fields can''t be resolved. It is usually misspelled, or newer than the snapshot. With -AllowUnknownAlias it is a warning instead, and fields must then be written as full aliases.'
-            Fix         = 'Check the type''s spelling and case, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.'
+            Fix         = 'Check the type''s spelling and case, for example with Get-BylawAlias ''<namespace>/*'', refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.'
             Adr         = '0008'
         }
         @{

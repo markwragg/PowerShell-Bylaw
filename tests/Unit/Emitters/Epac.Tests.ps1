@@ -262,7 +262,7 @@ Describe 'EPAC diagnostics' {
         $result.Emitted.Text | Should -BeNullOrEmpty
     }
 
-    It 'warns but emits for a DateTime parameter (BYL4009)' {
+    It 'reports a DateTime parameter as Information, and emits it (BYL4009)' {
         $policy = @{
             Properties   = $script:EpacProperties
             Requirements = "Require 'r' { Field publicNetworkAccess | Must -BeLessThan (Param Cutoff) }"
@@ -270,6 +270,7 @@ Describe 'EPAC diagnostics' {
         }
         $emitted = (Invoke-BylawTestCompile -Script (Format-BylawTestPolicy @policy)).Emitted
         @($emitted.Diagnostics.Code) | Should -Be @('BYL4009')
+        "$($emitted.Diagnostics[0].Severity)" | Should -Be 'Information' -Because 'EPAC deploys it; only its schema leaves the type out (#144)'
         $emitted.Text | Should -Not -BeNullOrEmpty
     }
 }

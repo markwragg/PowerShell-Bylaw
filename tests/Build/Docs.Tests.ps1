@@ -214,7 +214,7 @@ Describe 'The documentation site (ADR-0048)' {
 
     It 'has the guide in the nav, before the reference and decisions it adds' {
         $ConfigText | Should -Match '(?ms)^nav:
-  - Home: index\.md
+  - Getting started: index\.md
   - Guide:
 .*?guide/writing-policies\.md.*?^  - Reference:.*^  - Decisions:'
     }

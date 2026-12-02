@@ -30,11 +30,16 @@ Initiative 'Enforce-Guardrails-BotService' {
         Default       = 'Deny'
     }
 
-    PolicyDefinition -Id '6164527b-e1ee-4882-8673-572f425f5e0a' -ReferenceId 'Deny-BotService-Valid-Uri' -Version '1.*.*' -Parameters @{
-        effect = (Param BotServiceValidUri)
+    PolicyDefinition @{
+        Id          = '6164527b-e1ee-4882-8673-572f425f5e0a'
+        ReferenceId = 'Deny-BotService-Valid-Uri'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param BotServiceValidUri)
+        }
     }
 
-    $denyBotServiceIsolatedMode = @{
+    PolicyDefinition @{
         Id          = '52152f42-0dda-40d9-976e-abb1acdd611e'
         ReferenceId = 'Deny-BotService-Isolated-Mode'
         Version     = '2.*.*'
@@ -42,13 +47,17 @@ Initiative 'Enforce-Guardrails-BotService' {
             effect = (Param BotServiceIsolatedMode)
         }
     }
-    PolicyDefinition @denyBotServiceIsolatedMode
 
-    PolicyDefinition -Id 'ffea632e-4e3a-4424-bf78-10e179bb2e1a' -ReferenceId 'Deny-BotService-Local-Auth' -Version '1.*.*' -Parameters @{
-        effect = (Param BotServiceLocalAuth)
+    PolicyDefinition @{
+        Id          = 'ffea632e-4e3a-4424-bf78-10e179bb2e1a'
+        ReferenceId = 'Deny-BotService-Local-Auth'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param BotServiceLocalAuth)
+        }
     }
 
-    $auditBotServicePrivateLink = @{
+    PolicyDefinition @{
         Id          = 'ad5621d6-a877-4407-aa93-a950b428315e'
         ReferenceId = 'Audit-BotService-Private-Link'
         Version     = '1.*.*'
@@ -56,5 +65,4 @@ Initiative 'Enforce-Guardrails-BotService' {
             effect = (Param BotServicePrivateLink)
         }
     }
-    PolicyDefinition @auditBotServicePrivateLink
 }

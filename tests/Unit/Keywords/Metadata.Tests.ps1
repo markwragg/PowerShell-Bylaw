@@ -169,6 +169,20 @@ Describe 'Parameter' {
         $result = Invoke-BylawTestScript -Script (Format-BylawTestPolicy -Extra $Extra)
         $result.Codes | Should -Contain 'BYL1015'
     }
+
+    It 'suggests the type meant for <Type>, a type from ARM templates' -ForEach @(
+        @{ Type = 'int'; Meant = 'Integer' }
+        @{ Type = 'Bool'; Meant = 'Boolean' }
+        @{ Type = 'secureString'; Meant = 'String' }
+    ) {
+        $result = Invoke-BylawTestScript -Script (Format-BylawTestPolicy -Extra "Parameter P -Type $Type")
+        ($result.Diagnostics | Where-Object Code -EQ 'BYL1015').Message | Should -Be "Parameter 'P' has unknown type '$Type'. Did you mean ${Meant}? Valid types: String, Array, Object, Boolean, Integer, Float, DateTime."
+    }
+
+    It 'suggests nothing for a type that isn''t a near miss' {
+        $result = Invoke-BylawTestScript -Script (Format-BylawTestPolicy -Extra 'Parameter P -Type Text -Default x')
+        ($result.Diagnostics | Where-Object Code -EQ 'BYL1015').Message | Should -Be "Parameter 'P' has unknown type 'Text'. Valid types: String, Array, Object, Boolean, Integer, Float, DateTime."
+    }
 }
 
 Describe 'Effect, Param and Arm' {

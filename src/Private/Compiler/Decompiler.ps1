@@ -45,7 +45,12 @@ function ConvertTo-BylawPolicySource {
         [string] $Source = '',
 
         # The name to use when the definition has none, such as its file's name.
-        [string] $FallbackName = ''
+        [string] $FallbackName = '',
+
+        # Arrays whose [*] field conditions are kept as written, for Condition, rather than
+        # rewritten as counts: set on the second try, when the rewrite would go over Azure's limit
+        # of 5 field counts per array (#115).
+        [string[]] $KeepArrays = @()
     )
 
     $name = [string] (Get-BylawDictionaryValue -Dictionary $Definition -Key 'name')
@@ -71,7 +76,7 @@ function ConvertTo-BylawPolicySource {
             }
             foreach ($key in @($owner[0].Keys)) {
                 if ([string]::Equals([string] $key, $owner[1], [System.StringComparison]::OrdinalIgnoreCase)) {
-                    $owner[0][$key] = ConvertTo-BylawPositiveCondition -Condition $owner[0][$key] -Snapshot $Snapshot
+                    $owner[0][$key] = ConvertTo-BylawPositiveCondition -Condition $owner[0][$key] -Snapshot $Snapshot -KeepArrays $KeepArrays
                 }
             }
         }
@@ -180,7 +185,25 @@ function ConvertTo-BylawPolicySource {
     # Each conjunct in forms the language can write, after the split, so a rewrite that makes a
     # group, such as not(anyOf[ ... ]) becoming allOf[ ... ], stays one conjunct, as in the input.
     for ($i = 0; $i -lt $conjuncts.Count; $i++) {
-        $conjuncts[$i] = ConvertTo-BylawPositiveCondition -Condition $conjuncts[$i] -Snapshot $Snapshot
+        $conjuncts[$i] = ConvertTo-BylawPositiveCondition -Condition $conjuncts[$i] -Snapshot $Snapshot -KeepArrays $KeepArrays
+    }
+    # Azure allows at most 5 field counts on one array in a rule, existence condition included.
+    # The rewrite writes one count per [*] condition, and conditions on one array can rarely be
+    # combined into one count exactly: anyOf of "every element" isn't "every element" of an anyOf.
+    # A [*] field condition isn't a count, so on an array that would go over, they are kept as
+    # written instead, and convert with Condition (#115).
+    if ($KeepArrays.Count -eq 0) {
+        $counts = @{}
+        Measure-BylawJsonFieldCount -Condition @($conjuncts) -Counts $counts
+        foreach ($owner in @(, @($details, 'existenceCondition'))) {
+            if ($owner[0] -is [System.Collections.IDictionary]) {
+                Measure-BylawJsonFieldCount -Condition (Get-BylawDictionaryValue -Dictionary $owner[0] -Key $owner[1]) -Counts $counts
+            }
+        }
+        $over = @($counts.Keys | Where-Object { $counts[$_] -gt 5 })
+        if ($over.Count -gt 0) {
+            return ConvertTo-BylawPolicySource -Definition $Definition -Snapshot $Snapshot -Format $Format -Source $Source -FallbackName $FallbackName -KeepArrays $over
+        }
     }
     if ($type) {
         # The type keeps the input's spelling, as the compiler keeps the author's (ADR-0008).
@@ -290,12 +313,36 @@ function Repair-BylawDecompileCondition {
     }
 }
 
+function Measure-BylawJsonFieldCount {
+    # Adds the field counts in policy JSON conditions to Counts, by array, lower-cased, as
+    # Test-BylawRuleLimit counts them in the compiled rule (BYL3050).
+    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [hashtable] $Counts)
+
+    if ($Condition -is [System.Collections.IDictionary]) {
+        foreach ($key in @($Condition.Keys)) {
+            $item = $Condition[$key]
+            if ([string] $key -eq 'count' -and $item -is [System.Collections.IDictionary]) {
+                $field = Get-BylawDictionaryValue -Dictionary $item -Key 'field'
+                if ($field -is [string]) {
+                    $Counts[$field.ToLowerInvariant()] = 1 + [int] $Counts[$field.ToLowerInvariant()]
+                }
+            }
+            Measure-BylawJsonFieldCount -Condition $item -Counts $Counts
+        }
+    }
+    elseif ($Condition -is [System.Collections.IList]) {
+        foreach ($item in $Condition) {
+            Measure-BylawJsonFieldCount -Condition $item -Counts $Counts
+        }
+    }
+}
+
 function ConvertTo-BylawPositiveCondition {
     # A condition with each field condition that needs Condition written in a form the language
     # can write (ADR-0045), where one is exact: a not around a single field, and a [*] field that
     # no enclosing count iterates. See ConvertTo-BylawPositiveLeaf. CountArrays: the arrays
     # enclosing counts iterate.
-    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [object] $Snapshot, [string[]] $CountArrays = @())
+    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [object] $Snapshot, [string[]] $CountArrays = @(), [string[]] $KeepArrays = @())
 
     if ($Condition -isnot [System.Collections.IDictionary]) {
         return , $Condition
@@ -306,7 +353,7 @@ function ConvertTo-BylawPositiveCondition {
         # one count, where not(count ...) would need Condition.
         $leaf = Get-BylawLeafCondition -Condition $Condition[$keys[0]]
         if ($null -ne $leaf) {
-            $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $true -Snapshot $Snapshot -CountArrays $CountArrays
+            $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $true -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
             if ($null -ne $rewritten) {
                 return $rewritten
             }
@@ -314,7 +361,7 @@ function ConvertTo-BylawPositiveCondition {
         }
         $count = ConvertTo-BylawPositiveCount -Condition $Condition[$keys[0]]
         if ($null -ne $count) {
-            return ConvertTo-BylawPositiveCondition -Condition $count -Snapshot $Snapshot -CountArrays $CountArrays
+            return ConvertTo-BylawPositiveCondition -Condition $count -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
         }
         # not(anyOf[ a, b ]) is allOf[ not a, not b ], and not(allOf[ ... ]) anyOf of the nots, by De
         # Morgan's laws; each not is then rewritten as the rules above allow. A child they can't
@@ -322,14 +369,14 @@ function ConvertTo-BylawPositiveCondition {
         # Condition on its own account (ADR-0045).
         $group = ConvertTo-BylawNegatedGroup -Condition $Condition[$keys[0]]
         if ($null -ne $group) {
-            return ConvertTo-BylawPositiveCondition -Condition $group -Snapshot $Snapshot -CountArrays $CountArrays
+            return ConvertTo-BylawPositiveCondition -Condition $group -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
         }
-        $Condition[$keys[0]] = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays
+        $Condition[$keys[0]] = ConvertTo-BylawPositiveCondition -Condition $Condition[$keys[0]] -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
         return , $Condition
     }
     $leaf = Get-BylawLeafCondition -Condition $Condition
     if ($null -ne $leaf) {
-        $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $false -Snapshot $Snapshot -CountArrays $CountArrays
+        $rewritten = ConvertTo-BylawPositiveLeaf -Leaf $leaf -Negated $false -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays
         if ($null -ne $rewritten) {
             return $rewritten
         }
@@ -337,7 +384,7 @@ function ConvertTo-BylawPositiveCondition {
     }
     foreach ($key in $keys) {
         if ([string] $key -in 'allOf', 'anyOf' -and $Condition[$key] -is [System.Collections.IList]) {
-            $Condition[$key] = @(foreach ($child in $Condition[$key]) { ConvertTo-BylawPositiveCondition -Condition $child -Snapshot $Snapshot -CountArrays $CountArrays })
+            $Condition[$key] = @(foreach ($child in $Condition[$key]) { ConvertTo-BylawPositiveCondition -Condition $child -Snapshot $Snapshot -CountArrays $CountArrays -KeepArrays $KeepArrays })
         }
         elseif ([string] $key -eq 'count' -and $Condition[$key] -is [System.Collections.IDictionary]) {
             $count = $Condition[$key]
@@ -345,7 +392,7 @@ function ConvertTo-BylawPositiveCondition {
             $arrays = if ($field -is [string]) { @($CountArrays) + $field } else { $CountArrays }
             foreach ($countKey in @($count.Keys)) {
                 if ([string] $countKey -eq 'where') {
-                    $count[$countKey] = ConvertTo-BylawPositiveCondition -Condition $count[$countKey] -Snapshot $Snapshot -CountArrays $arrays
+                    $count[$countKey] = ConvertTo-BylawPositiveCondition -Condition $count[$countKey] -Snapshot $Snapshot -CountArrays $arrays -KeepArrays $KeepArrays
                 }
             }
         }
@@ -419,7 +466,9 @@ function ConvertTo-BylawPositiveLeaf {
         [Parameter(Mandatory)] [object] $Leaf,
         [Parameter(Mandatory)] [bool] $Negated,
         [Parameter(Mandatory)] [object] $Snapshot,
-        [string[]] $CountArrays = @()
+        [string[]] $CountArrays = @(),
+        # Arrays to keep [*] conditions on as written, as the rule limit requires (#115).
+        [string[]] $KeepArrays = @()
     )
 
     $inverses = @('equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey')
@@ -451,13 +500,13 @@ function ConvertTo-BylawPositiveLeaf {
         return $null
     }
     $arrayField = $array.Substring(0, $array.Length - 3)
-    if (-not $Snapshot.FindAlias($array) -or -not $Snapshot.FindAlias($arrayField)) {
+    if (-not $Snapshot.FindAlias($array) -or -not $Snapshot.FindAlias($arrayField) -or $array -in $KeepArrays) {
         return $null
     }
     # The elements that break cond: not(cond) on one element of a[*]. When the field is under
     # another array, that is still a [*] condition, so it is rewritten again, one level in: the
     # complementary operator would be "every element breaks it", not "some does".
-    $where = ConvertTo-BylawPositiveLeaf -Leaf $Leaf -Negated $true -Snapshot $Snapshot -CountArrays (@($CountArrays) + $array)
+    $where = ConvertTo-BylawPositiveLeaf -Leaf $Leaf -Negated $true -Snapshot $Snapshot -CountArrays (@($CountArrays) + $array) -KeepArrays $KeepArrays
     if ($null -eq $where) {
         return $null
     }
@@ -526,7 +575,9 @@ function Get-BylawInitiativeBodySource {
     }
     foreach ($group in @($groups | Where-Object { $null -ne $_ })) {
         $groupName = [string] (Get-BylawDictionaryValue -Dictionary $group -Key 'name')
-        $line = "DefinitionGroup $(ConvertTo-BylawSourceString -Text $groupName)"
+        $header = "DefinitionGroup $(ConvertTo-BylawSourceString -Text $groupName)"
+        $line = $header
+        $entries = [ordered]@{}
         foreach ($key in @($group.Keys)) {
             $option = @('displayName', 'category', 'description', 'additionalMetadataId') | Where-Object { $_ -eq [string] $key } | Select-Object -First 1
             if ([string] $key -eq 'name') {
@@ -540,9 +591,18 @@ function Get-BylawInitiativeBodySource {
                 $result.Problem = "Its definition group '$groupName' has $option, which the EPAC schema doesn't allow. Convert it as plain JSON, without `$schema, to keep it."
                 return $result
             }
-            $line += " -$($option.Substring(0, 1).ToUpperInvariant() + $option.Substring(1)) $(ConvertTo-BylawSourceString -Text ([string] $group[$key]))"
+            $optionName = $option.Substring(0, 1).ToUpperInvariant() + $option.Substring(1)
+            $entries[$optionName] = ConvertTo-BylawSourceString -Text ([string] $group[$key])
+            $line += " -$optionName $($entries[$optionName])"
         }
-        $result.Lines.Add($line)
+        if ($line.Length -le 120) {
+            $result.Lines.Add($line)
+            continue
+        }
+        # Too long for one line: the options in a hashtable after the name, one per line (ADR-0033).
+        foreach ($sourceLine in ConvertTo-BylawSourceHashtable -Name $header -Entries $entries -Verbatim @($entries.Keys)) {
+            $result.Lines.Add($sourceLine)
+        }
     }
 
     # A member without a policyDefinitionReferenceId, which Azure generates when it's left out, is
@@ -577,7 +637,6 @@ function Get-BylawInitiativeBodySource {
         $result.ReferenceIds["$index"] = $candidate
     }
 
-    $splatNames = @{}
     for ($index = 0; $index -lt $members.Count; $index++) {
         $member = $members[$index]
         if ($member -isnot [System.Collections.IDictionary]) {
@@ -644,35 +703,21 @@ function Get-BylawInitiativeBodySource {
         foreach ($key in $options.Keys) {
             $inline += " -$key $(ConvertTo-BylawMemberOptionSource -Value $options[$key])"
         }
-        if ($inline.Length -le 120) {
-            # PolicyDefinition 'name' -Group G -Parameters @{ one per line }.
-            if ($values.Count -eq 0) {
-                $result.Lines.Add($inline)
-            }
-            else {
-                foreach ($line in Format-BylawMemberParameterBlock -Header "$inline -Parameters" -Values $values) {
-                    $result.Lines.Add($line)
-                }
+        # PolicyDefinition 'name' -Group G -Parameters @{ one per line }, when its first line fits.
+        $oneLine = @(if ($values.Count -eq 0) { $inline } else { Format-BylawMemberParameterBlock -Header "$inline -Parameters" -Values $values })
+        if ($oneLine[0].Length -le 120 -or ($options.Count -eq 0 -and $values.Count -eq 0)) {
+            foreach ($line in $oneLine) {
+                $result.Lines.Add($line)
             }
             continue
         }
-        # Too long for one line, as IDs are: the options splatted from a hashtable.
-        $variable = ($referenceId -replace '[^A-Za-z0-9]+(.)?', { "$($_.Groups[1].Value)".ToUpperInvariant() })
-        if ($variable -notmatch '^[A-Za-z]') {
-            $variable = "member$variable"
-        }
-        $variable = $variable.Substring(0, 1).ToLowerInvariant() + $variable.Substring(1)
-        $base = $variable
-        $count = 1
-        while ($splatNames.ContainsKey($variable)) {
-            $count++
-            $variable = "$base$count"
-        }
-        $splatNames[$variable] = $true
-        $entries = [ordered]@{}
+        # Too long for one line, as IDs often are: the options in a hashtable after the name, one
+        # per line, or with Id, which has no name, all in the hashtable (ADR-0033).
+        $header = 'PolicyDefinition'
         if ($policyName) {
-            $entries['Name'] = ConvertTo-BylawSourceString -Text $policyName
+            $header += " $(ConvertTo-BylawSourceString -Text $policyName)"
         }
+        $entries = [ordered]@{}
         foreach ($key in $options.Keys) {
             $entries[$key] = ConvertTo-BylawMemberOptionSource -Value $options[$key] -Expression
         }
@@ -680,7 +725,7 @@ function Get-BylawInitiativeBodySource {
             $entries['Parameters'] = $null
         }
         $width = ($entries.Keys | ForEach-Object Length | Measure-Object -Maximum).Maximum
-        $result.Lines.Add("`$$variable = @{")
+        $result.Lines.Add("$header @{")
         foreach ($key in $entries.Keys) {
             if ($key -eq 'Parameters') {
                 foreach ($line in Format-BylawMemberParameterBlock -Header "    $($key.PadRight($width)) =" -Values $values -Expression) {
@@ -692,7 +737,6 @@ function Get-BylawInitiativeBodySource {
             }
         }
         $result.Lines.Add('}')
-        $result.Lines.Add("PolicyDefinition @$variable")
     }
     $result
 }
@@ -1015,17 +1059,43 @@ function Get-BylawDeploymentSource {
             $index++
         }
     }
+    # The options as hashtable values too, for the hashtable form.
+    $entries = [ordered]@{ TemplateFile = ConvertTo-BylawSourceString -Text "./$path" }
     $scope = Get-BylawDictionaryValue -Dictionary $Details -Key 'deploymentScope'
     if ($scope) {
-        $line += " -Scope $(ConvertTo-BylawScopeSource -Scope $scope)"
+        $scopeName = ConvertTo-BylawScopeSource -Scope $scope
+        $line += " -Scope $scopeName"
+        $entries['Scope'] = ConvertTo-BylawSourceString -Text $scopeName
     }
     $location = Get-BylawDictionaryValue -Dictionary $deployment -Key 'location'
     if ($null -ne $location) {
         $line += " -Location $(ConvertTo-BylawArgumentSource -Value $location -Context $Context)"
+        $entries['Location'] = ConvertTo-BylawSourceValue -Value $location -Context $Context -InWhere $false
     }
-    # The hashtable is inside parentheses, so its entries are two levels in and the closing line
-    # one, as PSScriptAnalyzer's consistent indentation rule and the README's examples have it.
-    $result.Lines = if ($pairs.Count -gt 0) { @("$line -Parameters ([ordered]@{") + $pairs + @('    })') } else { @($line) }
+    $first = if ($pairs.Count -gt 0) { "$line -Parameters ([ordered]@{" } else { $line }
+    if ($first.Length -le 120) {
+        # The hashtable is inside parentheses, so its entries are two levels in and the closing
+        # line one, as PSScriptAnalyzer's consistent indentation rule and the README's examples have it.
+        $result.Lines = if ($pairs.Count -gt 0) { @($first) + $pairs + @('    })') } else { @($line) }
+        return $result
+    }
+    # Too long for one line: the options in a hashtable, one per line (ADR-0031). The template
+    # parameters are a hashtable inside it, so their entries are two levels in, as above.
+    if ($pairs.Count -gt 0) {
+        $entries['Parameters'] = '[ordered]@{'
+    }
+    $width = ($entries.Keys | ForEach-Object Length | Measure-Object -Maximum).Maximum
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $lines.Add('Deployment @{')
+    foreach ($key in $entries.Keys) {
+        $lines.Add("    $($key.PadRight($width)) = $($entries[$key])")
+    }
+    if ($pairs.Count -gt 0) {
+        $lines.AddRange([string[]] $pairs)
+        $lines.Add('    }')
+    }
+    $lines.Add('}')
+    $result.Lines = $lines.ToArray()
     $result
 }
 
@@ -1169,10 +1239,12 @@ function Get-BylawPropertiesSource {
         foreach ($key in $metadata.Keys) {
             $lower = ([string] $key).ToLowerInvariant()
             switch ($lower) {
-                'category' { $entries['Category'] = $metadata[$key] }
-                'version' { $entries['Version'] = $metadata[$key] }
-                'preview' { $entries['Preview'] = $metadata[$key] }
-                'deprecated' { $entries['Deprecated'] = $metadata[$key] }
+                # Properties takes a string Category and Version and a boolean Preview and
+                # Deprecated. A value of another type, such as the "preview": "true" of some
+                # built-ins, stays in Metadata as it is (ADR-0016, #115).
+                { $_ -in 'category', 'version' -and $metadata[$key] -is [string] } { $entries[(Get-Culture).TextInfo.ToTitleCase($lower)] = $metadata[$key]; break }
+                { $_ -in 'preview', 'deprecated' -and $metadata[$key] -is [bool] } { $entries[(Get-Culture).TextInfo.ToTitleCase($lower)] = $metadata[$key]; break }
+                { $_ -in 'category', 'version', 'preview', 'deprecated' } { $other[[string] $key] = $metadata[$key]; break }
                 default {
                     if ($lower -notin $script:BylawIgnoredMetadataKeys) {
                         $other[[string] $key] = $metadata[$key]
@@ -1515,7 +1587,7 @@ function Get-BylawSubjectSource {
         # Without the brackets that make it a value: 'Param X', not '(Param X)'.
         return [pscustomobject]@{ Kind = 'Value'; Text = $text.Substring(1, $text.Length - 2); IsElement = $false }
     }
-    $field = ConvertTo-BylawFieldSource -Name ([string] $Leaf.Target) -Context $Context -ArrayAlias $ArrayAlias
+    $field = ConvertTo-BylawFieldSource -Name ([string] $Leaf.Target) -Context $Context -ArrayAlias $ArrayAlias -AllowResource:$InWhere
     if ($null -eq $field) {
         return $null
     }
@@ -1525,7 +1597,9 @@ function Get-BylawSubjectSource {
 function ConvertTo-BylawFieldSource {
     # Field, Tag or Element for a field name, in the shortest form that resolves back to it; $null
     # when it needs Condition: a [*] field outside its array, or a name that is an expression.
-    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias)
+    # With -AllowResource, in a -Where, a field not under the array is the resource's: Field
+    # <name> -Resource, or Tag, which always names the resource's tag (ADR-0032).
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [switch] $AllowResource)
 
     if ($ArrayAlias) {
         if ([string]::Equals($Name, $ArrayAlias, [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -1533,7 +1607,14 @@ function ConvertTo-BylawFieldSource {
         }
         $prefix = "$ArrayAlias."
         if (-not $Name.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)) {
-            return $null
+            if (-not $AllowResource -or $Name.Contains('[*]')) {
+                return $null
+            }
+            $field = ConvertTo-BylawFieldSource -Name $Name -Context $Context -ArrayAlias $null
+            if ($null -ne $field -and $field.Text.StartsWith('Field ')) {
+                $field.Text += ' -Resource'
+            }
+            return $field
         }
         $relative = $Name.Substring($prefix.Length)
         if ($relative.Contains('[*]')) {
@@ -1698,8 +1779,9 @@ function Get-BylawConditionFieldName {
 
 function ConvertTo-BylawArrayPathSource {
     # The path of an Each or Count, relative to the element inside another array; $null when the
-    # language can't write it.
-    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias)
+    # language can't write it. -AllowNested, for a Count, allows a path across more than one array,
+    # a[*].b[*], which counts the innermost elements across all the outer ones (#89).
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [switch] $AllowNested)
 
     if (-not $Name.EndsWith('[*]')) {
         return $null
@@ -1711,12 +1793,12 @@ function ConvertTo-BylawArrayPathSource {
             return $null
         }
         $relative = $Name.Substring($prefix.Length)
-        if ($relative.Substring(0, $relative.Length - 3).Contains('[*]')) {
+        if (-not $AllowNested -and $relative.Substring(0, $relative.Length - 3).Contains('[*]')) {
             return $null
         }
         return ConvertTo-BylawSourceWord -Text $relative
     }
-    if ($inner.Contains('[*]') -or -not $Name.Contains('/') -or -not $Context.Snapshot.FindAlias($Name)) {
+    if ((-not $AllowNested -and $inner.Contains('[*]')) -or -not $Name.Contains('/') -or -not $Context.Snapshot.FindAlias($Name)) {
         return $null
     }
     if ($Context.TypeKnown -and $Name.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -1741,7 +1823,7 @@ function Get-BylawCountStatement {
     $name = Get-BylawDictionaryValue -Dictionary $count -Key 'name'
     $where = Get-BylawDictionaryValue -Dictionary $count -Key 'where'
     $header = if ($null -ne $field) {
-        $path = ConvertTo-BylawArrayPathSource -Name ([string] $field) -Context $Context -ArrayAlias $ArrayAlias
+        $path = ConvertTo-BylawArrayPathSource -Name ([string] $field) -Context $Context -ArrayAlias $ArrayAlias -AllowNested
         if ($null -eq $path) {
             return $null
         }

@@ -266,7 +266,7 @@ The language gaps the ALZ conversion found, then what gets in a new user's way.
   - **Setup, done once by the maintainer:** create the app registration, add the federated credential for `repo:markwragg@6706196/PowerShell-Bylaw@1471870191:ref:refs/heads/main` (GitHub's immutable subject, with the owner's and repository's IDs), assign Reader on the sandbox subscription, and add the three IDs as repository secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. The workflow can't run before this.
   - **Releases:** fresh data reaches users when it is released, so the data pull request is merged before a release, or a release can be made for the data alone.
   - A short ADR records the decision: refreshed weekly by OIDC against a sandbox, as opposed to by hand before releases.
-- `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own.
+- Done: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own, as BYL6009 (ADR-0039), released in 0.5.0-alpha. It was listed as moved to Milestone 9 by mistake.
 - Done: faster CI. The ALZ test is tagged `Alz` and runs once, in its own job beside the OS matrix (ADR-0042).
 
 ### Milestone 7: less Condition
@@ -292,13 +292,43 @@ Done, released in 0.7.0-alpha: from 27 conditions in 11 definitions to the 1 bel
 
 Before 1.0. The wiki (ADR-0037) describes `main`, not the installed version. The README, at about 950 lines, has become the user guide. And from 0.5, each release ships diagnostic links into the wiki. So the documentation gains a versioned site, and the wiki stays, generated from the same pages, so the links in every release keep working.
 
+Done: the site and its versioned diagnostic links released in 0.8.0-alpha, and the conversion gallery in 0.9.0-alpha.
+
 - Done: an ADR that adds a versioned site beside ADR-0037's wiki: accepted in ADR-0048, a Zensical site built in GitHub Actions and published to GitHub Pages, with a version per minor release through `mike`. Zensical rather than MkDocs with Material, which is in maintenance mode; a Zensical project still builds with Material as a fallback. The ADR also weighs Read the Docs and a versioned wiki, and leaves the site's address to decide before the first release that links to it.
 - Done: the generated pages, for commands, keywords and diagnostics, are built into the site with the ADRs, from the same generator as the wiki (`./build/build.ps1 -Task Site`). Every pull request builds it with Zensical's strict mode, which fails on a link to a missing page or anchor, and uploads it as an artifact. `main` deploys `dev`, and a release deploys its minor version as `latest`.
 - Done: the README is split into guide pages in `docs/site/guide/`: writing policies, operators and missing fields, counts, raw conditions, effects, initiatives, converting, building and testing. The README keeps the overview, install, quick start, before and after, and development, and links each guide page on the site. The README tests read the guide pages too, so the Modify example is still checked.
 - Done: a landing page at the site's root: an example beside the JSON the build compiles it to, why Bylaw is useful, and links into the latest documentation. It is published with each `latest`.
 - Done: diagnostic links (`[BylawDiagnostic]::HelpUri`, ADR-0037) point at the site's page for the installed version, `https://bylaw.cloud/<major>.<minor>/reference/...`, so a message always matches the docs it links to. First released in 0.8.
 - Done: the wiki keeps being published from the same pages, describing `main`, so the links in earlier releases lead to current content. Its generated sidebar points to the site for the docs of each version; its Home page is written by hand.
-- A conversion gallery: real policy definitions (Azure built-ins, or a pinned subset, and ALZ) shown beside the bylaw `ConvertTo-Bylaw` writes for them, with a diff, search, and filters such as effect and category. The site build generates it in GitHub Actions, decompiling each policy and compiling the result back to check the round trip, so it's static pages on GitHub Pages with no server. It shows how Bylaw reads real policy without installing the module. A live convert-it-yourself page was considered and set aside: Bylaw is PowerShell, so it can't run in the browser, and compiling pasted bylaw on a server would run arbitrary script. Accepted in ADR-0050: public cloud built-ins and Community Policy at pinned commits, and the ALZ copy, generated at each release into `/gallery/` at the site's root, with a coverage page. Side by side with line counts rather than a diff, which lines up nothing between JSON and PowerShell. It leaves room for contributed Bylaw files as a later source, once ADR-0047's restricted mode makes building strangers' files safe. Done: the generator, `./build/build.ps1 -Task Gallery`, which CI runs on the ALZ copy for every pull request. Done: publishing it at release, at `/gallery/` in the root of the site, from a build job outside the `gh-pages` queue and a short publish job inside it; the manual "Documentation site" workflow can publish it too. Done: the weekly sync of the pinned commits, `.github/workflows/gallery-sync.yml`, which opens one pull request when a source moves, with how each added and changed definition converts.
+- Done: a conversion gallery: real policy definitions (Azure built-ins, or a pinned subset, and ALZ) shown beside the bylaw `ConvertTo-Bylaw` writes for them, with a diff, search, and filters such as effect and category. The site build generates it in GitHub Actions, decompiling each policy and compiling the result back to check the round trip, so it's static pages on GitHub Pages with no server. It shows how Bylaw reads real policy without installing the module. A live convert-it-yourself page was considered and set aside: Bylaw is PowerShell, so it can't run in the browser, and compiling pasted bylaw on a server would run arbitrary script. Accepted in ADR-0050: public cloud built-ins and Community Policy at pinned commits, and the ALZ copy, generated at each release into `/gallery/` at the site's root, with a coverage page. Side by side with line counts rather than a diff, which lines up nothing between JSON and PowerShell. It leaves room for contributed Bylaw files as a later source, once ADR-0047's restricted mode makes building strangers' files safe. Done: the generator, `./build/build.ps1 -Task Gallery`, which CI runs on the ALZ copy for every pull request. Done: publishing it at release, at `/gallery/` in the root of the site, from a build job outside the `gh-pages` queue and a short publish job inside it; the manual "Documentation site" workflow can publish it too. Done: the weekly sync of the pinned commits, `.github/workflows/gallery-sync.yml`, which opens one pull request when a source moves, with how each added and changed definition converts.
+
+### Milestone 9: diagnostic accuracy and conversion fidelity
+
+Before 1.0. The gallery converts 94% of Azure's public cloud built-ins (2026-12-02), and its failures show where Bylaw's checks disagree with what Azure accepts, and where `ConvertTo-Bylaw` loses something or falls back to `Condition`. A 1.0 should report only real problems, and convert what Azure accepts. The gallery's coverage page measures progress.
+
+- Checks that reject what Azure accepts:
+  - Done: BYL3012 and some effect-parameter checks become warnings, since Azure accepts what they reject and some of it is intended (#116). `Audit` or `Deny` in the effect parameter of a policy with details is the new warning BYL3076.
+  - Done: confirm in a sandbox whether the display name, metadata and Modifiable limits apply only to custom definitions, and relax the checks for what Azure allows (#118). The display name and description limits apply to custom definitions. The metadata limit is on the whole property, 32,768 characters as JSON, not 1,024 per value. The Modifiable check was right, but the alias snapshot missed aliases Modifiable only on some API versions' paths.
+  - Done: BYL6003 doesn't blame `ConvertTo-Bylaw` when the source itself breaks a Bylaw check (#119): it's BYL6013, with the check's code.
+  - Done: a BYL6013 says where the source breaks the check, as a path in the JSON such as `properties.parameters.softDeleteValue.type`, with its line, and links the check's page (#129).
+- Done: a new check: `requestContext().clientIpAddress` (IP filtering, in preview) only with `Deny`, `DenyAction` or `AuditAction` (#121), BYL3054. Azure rejects the definition otherwise, measured in a sandbox. A typed `Caller IpAddress` is left for the caller identity milestone.
+- Conversion fidelity:
+  - Done: a parameter's `minValue` and `maxValue` (#103). Azure rejects them on a policy parameter, so `ConvertTo-Bylaw` reports such a definition as BYL6014 rather than failing its proof.
+  - Done: a count over a two-level `[*]` path, such as `privateLinkServiceConnections[*].groupIds[*]`: 39 built-ins (#89). `Count` takes a path across nested arrays (ADR-0032).
+  - Done: the resource's own fields inside a `Count -Where`, written `Field <name> -Resource` (ADR-0032): 20 built-ins, 55 conditions, all now converted without `Condition` (#90).
+  - Point a BYL6013 at where the source breaks the check, a line in the definition's JSON, not at the converted file (#129).
+  - Resource provider modes, such as `Microsoft.Kubernetes.Data` (#74): the Kubernetes built-ins use `Microsoft.Kubernetes.Data`, so the gallery can't convert them. First, review and accept the design in ADR-0051 (PR #123); then build it. Moved here from Later on 2026-12-02.
+  - Done, already in 0.5.0-alpha: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own, as BYL6009 with the warning's code and line (ADR-0039). Moved here from Milestone 6, but done on 2026-11-29.
+- azure-policy-linter:
+  - Done: fix the two examples it found problems in (#79): `compute-linux-vm-standards` finds Linux VMs from the request, and `network-deny-inbound-from-internet` has a second policy for rules created on their own.
+  - Done: run it over compiled output in CI, as an advisory check (#76, ADR-0052).
+  - Diagnostics suggested by its rules, where Bylaw can check them at build time (#77), in three groups (ADR-0053):
+    - Done: expressions that fail evaluation, BYL3140 to BYL3142.
+    - Done: resource-model traps: the VM OS type alias, App Service settings, NSG rules through only the parent or the child, BYL3143 to BYL3146. Broad `type` operators moved to style and clarity.
+    - Done: an `Information` severity, hidden by default and never failing a build, so the style rules don't add warnings. The first is BYL3150, a description that repeats the display name.
+    - Done: style and clarity, as `Information`: broad `type` operators, logical functions in a value condition and `length()` of an array alias, BYL3151 to BYL3153. Numeric `equals` and `tryGet()` as a subject were left out, as not worth reporting.
+    - Done: move warnings that are really information to it (#144): BYL3091, BYL3096, BYL3114, BYL4009 and BYL4010.
+    - Done: let a project suppress diagnostics it has accepted (#143, ADR-0054), with a `# bylaw-suppress` comment or `suppress` in `bylaw.json`, and fail a build on any warning that remains with `-WarningsAsErrors`.
 
 ### Future milestone: policy behaviour tests (not yet numbered)
 
@@ -306,7 +336,8 @@ To be scheduled. The design is proposed in ADR-0038, to be revisited and accepte
 
 - `Test-BylawPolicy`: evaluate a compiled policy, or any policy JSON, against example resources, with a trace of each condition, and an inconclusive result for anything the evaluator doesn't support
 - Pester assertions: `Should -BeCompliantWith`, `Should -ViolatePolicy` and `Should -NotApplyTo`
-- Alias paths in the alias snapshot (schema version 2), so fields can be read from a resource
+- Alias paths in the alias snapshot (schema version 2), so fields can be read from a resource, with each alias's type and attributes (#78)
+- A snapshot of built-in policies, so initiative members by `-Id` can be checked (#81)
 - A conformance suite whose expected results come from a recorded sandbox run
 - README: behaviour tests in Testing policies
 
@@ -314,7 +345,7 @@ To be scheduled. The design is proposed in ADR-0038, to be revisited and accepte
 
 To be scheduled. The design is proposed in ADR-0044, to be revisited and accepted before work starts. Policies can already test the caller with `Arm "[tryGet(requestContext().identity, '...')]" | Must ...`; this milestone makes it readable and safe.
 
-- `Caller Type`, `Caller AppId`, `Caller ObjectId`, `Caller AuthContext` and `Caller -Claim <name>`, as values in `Require` and `When`
+- `Caller Type`, `Caller AppId`, `Caller ObjectId`, `Caller AuthContext` and `Caller -Claim <name>`, as values in `Require` and `When`, and `Caller IpAddress` for `requestContext().clientIpAddress`, which BYL3054 already checks (#121)
 - A decided, documented behaviour for a missing claim, confirmed in a sandbox
 - Build-time checks: effects that don't enforce at request time, and the `NotApplicable` compliance state
 - `ConvertTo-Bylaw` writes `Caller` for `tryGet(requestContext().identity, ...)`
@@ -322,11 +353,22 @@ To be scheduled. The design is proposed in ADR-0044, to be revisited and accepte
 
 ### Later (do not build yet, but don't design them out)
 
-- Resource provider modes, such as `Microsoft.Kubernetes.Data`
 - Bicep emitter
 - YAML: output if a consumer needs it, and possibly reading YAML definitions in `ConvertTo-Bylaw`
 - VS Code syntax support and argument completers for `Field` driven by the enclosing `Resource` type
-- Help for AI agents writing bylaw files (#102), in this order: an `llms.txt` and a one-page DSL reference on the site; an Agent Skill that teaches the DSL and requires compiling and fixing every BYL diagnostic before finishing; an MCP server (alias lookup, compile, diagnose, convert) only if the skill isn't enough. An MCP server that compiles bylaw a user supplies runs arbitrary script, so that needs settling first.
+- Help for AI agents writing bylaw files (#102), in this order: an `llms.txt` and a one-page DSL reference on the site; an Agent Skill that teaches the DSL and requires compiling and fixing every BYL diagnostic before finishing; an MCP server (alias lookup, compile, diagnose, convert) only if the skill isn't enough. An MCP server that compiles bylaw a user supplies runs arbitrary script, so that needs settling first, by restricted mode below.
+- Restricted mode, for pipelines that can't trust the files they build (ADR-0047, proposed). The design is to be revisited and accepted before work starts. It is turned on by `Build-Bylaw -Restricted`, or by `"restricted": true` in `bylaw.json`, and nothing in a file can turn it off. Each file's syntax tree is checked against an allowlist before any of it runs. The allowlist holds Bylaw's keywords by bare name, literals, hashtables and arrays, `[ordered]`, variables assigned those, keyword calls in parentheses, and script blocks passed to keywords, whose contents are checked by the same rules. Anything else is a new BYL1xxx error at its line, and the file doesn't run. The checked tree is what runs, so the file can't change in between. PowerShell's own mechanisms were tried and don't fit:
+  - Constrained Language Mode breaks Bylaw's classes.
+  - The `data` section language rejects script blocks.
+  - Hiding commands doesn't stop a script from calling them.
+  - What the ADR's review needs to add before building it:
+    - **File reads.** `Deployment -TemplateFile` reads any path, including `..` and absolute paths, and compiles the contents into the output, where a pull request could publish them. In restricted mode it reads only files under the project root (the folder holding `bylaw.json`, or the folder being built when there is no `bylaw.json`), after resolving links, and refuses anything else with BYL1045. The same rule applies to any later keyword that reads a file.
+    - **The runspace, as a second layer.** This adds to the allowlist and doesn't replace it. In restricted mode, the compile runspace makes every command that isn't a keyword private, turns off module autoloading, and loads no profile. Then a keyword bug that lets a string reach the command line finds nothing to run.
+    - **Limits.** A maximum nesting depth for hashtables, arrays and script blocks, so a hostile file fails with a diagnostic rather than exhausting the stack.
+    - **Who uses it.** `ConvertTo-Bylaw`'s proof always compiles in restricted mode, so every file it writes passes. Contributed gallery files (ADR-0050) and an MCP server that compiles user bylaw (#102) are built only in restricted mode.
+    - **What it isn't.** It isn't an operating system sandbox: Bylaw itself still runs with the caller's permissions. The README's "Bylaw in a pipeline" guidance still applies: build without Azure credentials, commit the compiled JSON, and review its diff.
+  - Opt-in until 1.0. It could then become the default, with `-AllowScript` for full PowerShell, through the language version (ADR-0012). That way the examples that use loops, dot-sourcing and data files keep working by asking for it.
+  - With it, or after it: `Build-Bylaw -Check`, which fails when a fresh build differs from the committed JSON, and a signed module, so WDAC can trust Bylaw on locked-down machines.
 - A provenance marker, when there's demand (ADR-0019, proposed). With `"provenance": true` in `bylaw.json`, the compiler writes a static `metadata.generatedBy: "bylaw"`, so generated definitions can be told apart in Azure. It is off by default, so adding it later changes no one's output. Before building it, its review needs to settle three things:
   - Whether to add `metadata.source`. I'd leave it out, since it changes the output when a file moves (ADR-0009).
   - `ConvertTo-Bylaw` and the comparison ignoring `generatedBy`, as they ignore EPAC's `deployedBy`.

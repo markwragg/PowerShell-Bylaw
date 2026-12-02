@@ -23,6 +23,11 @@
                  out/gallery-sources once. -GallerySource limits it to some sources, such as alz.
       DeployGallery  Publish out/gallery, built from every source, at gallery/ in the root of the
                  gh-pages branch, replacing what was there, and push it.
+      Lint       Run azure-policy-linter over the examples and the Azure Landing Zones round trip,
+                 into out/lint (#76). Installs the pinned linter into out/tools with dotnet if it
+                 isn't on the PATH. Fails only on a structural rule Bylaw is responsible for, or an
+                 Error not in build/lint/baseline.json; -UpdateLintBaseline accepts the current
+                 Errors instead.
       UpdateCoverageBadge  Set README.md's coverage badge from out/coverage.xml, written by
                  Test -Coverage.
       Publish    If CHANGELOG.md has a '## !Deploy' line: set the version, package, publish to the
@@ -45,7 +50,7 @@
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Parameters are used inside nested functions via script scope; PSSA does not track that.')]
 [CmdletBinding()]
 param(
-    [ValidateSet('Bootstrap', 'Analyze', 'Test', 'Package', 'UpdateGolden', 'UpdateCoverageBadge', 'Publish', 'Docs', 'UpdateWiki', 'Site', 'DeploySite', 'Gallery', 'DeployGallery')]
+    [ValidateSet('Bootstrap', 'Analyze', 'Test', 'Package', 'UpdateGolden', 'UpdateCoverageBadge', 'Publish', 'Docs', 'UpdateWiki', 'Site', 'DeploySite', 'Gallery', 'DeployGallery', 'Lint')]
     [string[]] $Task = @('Analyze', 'Test'),
 
     # Pester paths to run. Defaults to the whole tests folder.
@@ -70,7 +75,10 @@ param(
     [string] $SiteTitle,
 
     # Gallery: the sources to convert, by name (build/gallery/sources.psd1). All of them by default.
-    [string[]] $GallerySource
+    [string[]] $GallerySource,
+
+    # Lint: accept the current Error findings into build/lint/baseline.json, rather than failing.
+    [switch] $UpdateLintBaseline
 )
 
 Set-StrictMode -Version Latest
@@ -84,6 +92,7 @@ $coveragePath = Join-Path $outRoot 'coverage.xml'
 . (Join-Path $PSScriptRoot 'Release.ps1')
 . (Join-Path $PSScriptRoot 'Docs.ps1')
 . (Join-Path $PSScriptRoot 'gallery/Gallery.ps1')
+. (Join-Path $PSScriptRoot 'lint/PolicyLint.ps1')
 $wikiPagesPath = Join-Path $outRoot 'wiki'
 $siteSourcePath = Join-Path $outRoot 'site-src'
 
@@ -479,6 +488,14 @@ function Invoke-Gallery {
     }
 }
 
+function Invoke-Lint {
+    # azure-policy-linter over Bylaw's output, as an advisory check (#76).
+    $failures = @(Invoke-BylawPolicyLint -RepositoryRoot $repoRoot -OutputPath (Join-Path $outRoot 'lint') -UpdateBaseline:$UpdateLintBaseline)
+    if ($failures.Count -gt 0) {
+        throw "azure-policy-linter: $($failures.Count) failure(s). See out/lint/lint-report.md."
+    }
+}
+
 function Invoke-DeployGallery {
     # Publishes the gallery at gallery/ in the root of gh-pages, beside the landing page and the
     # versions, and pushes it (ADR-0050). The folder is replaced as a whole, so a definition that
@@ -550,5 +567,6 @@ foreach ($name in $Task) {
         'DeploySite' { Invoke-DeploySite }
         'Gallery' { Invoke-Gallery }
         'DeployGallery' { Invoke-DeployGallery }
+        'Lint' { Invoke-Lint }
     }
 }

@@ -33,7 +33,7 @@ Measured on 2026-12-01 with 0.8.0-alpha, on a 12-processor machine, converting e
   * 29 have an effect parameter allowing an effect the policy can't use, such as `Deny` on a `Modify` policy (BYL3062, BYL3072).
   * 18 use a resource provider mode.
   * 18 are malformed: no `policyRule`, or an undeclared effect parameter.
-  * A few use parameter properties Bylaw doesn't keep yet, such as `minValue`, `maxValue` and `metadata.description`.
+  * A few use parameter properties Bylaw doesn't keep yet, such as `minValue`, `maxValue` and `metadata.description`. (2026-12-02: Azure rejects `minValue` and `maxValue`, so those definitions are reported as BYL6014, #103.)
 * **Time and size:**
   * Converting and proving all 5,503 took 26 minutes, with no definition stalling. The public cloud set is about half of it.
   * The converted files are 22.6 MB, for 40.2 MB of source JSON.

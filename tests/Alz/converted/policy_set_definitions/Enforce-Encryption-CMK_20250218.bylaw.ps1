@@ -204,76 +204,161 @@ Initiative 'Enforce-Encryption-CMK_20250218' {
         effect = (Param WorkspaceCMKEffect)
     }
 
-    PolicyDefinition -Id '67121cc7-ff39-4ab8-b7e3-95b84dab487d' -ReferenceId 'CognitiveServicesCMK' -Version '2.*.*' -Parameters @{
-        effect = (Param CognitiveServicesCMKEffect)
+    PolicyDefinition @{
+        Id          = '67121cc7-ff39-4ab8-b7e3-95b84dab487d'
+        ReferenceId = 'CognitiveServicesCMK'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param CognitiveServicesCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '1f905d99-2ab7-462c-a6b0-f709acca6c8f' -ReferenceId 'CosmosCMKEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param CosmosCMKEffect)
+    PolicyDefinition @{
+        Id          = '1f905d99-2ab7-462c-a6b0-f709acca6c8f'
+        ReferenceId = 'CosmosCMKEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param CosmosCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '86efb160-8de7-451d-bc08-5d475b0aadae' -ReferenceId 'DataBoxCMKEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param DataBoxCMKEffect)
+    PolicyDefinition @{
+        Id          = '86efb160-8de7-451d-bc08-5d475b0aadae'
+        ReferenceId = 'DataBoxCMKEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param DataBoxCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '87ba29ef-1ab3-4d82-b763-87fcd4f531f7' -ReferenceId 'StreamAnalyticsCMKEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param StreamAnalyticsCMKEffect)
+    PolicyDefinition @{
+        Id          = '87ba29ef-1ab3-4d82-b763-87fcd4f531f7'
+        ReferenceId = 'StreamAnalyticsCMKEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param StreamAnalyticsCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id 'f7d52b2d-e161-4dfa-a82b-55e564167385' -ReferenceId 'SynapseWorkspaceCMKEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param SynapseWorkspaceCMKEffect)
+    PolicyDefinition @{
+        Id          = 'f7d52b2d-e161-4dfa-a82b-55e564167385'
+        ReferenceId = 'SynapseWorkspaceCMKEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param SynapseWorkspaceCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '6fac406b-40ca-413b-bf8e-0bf964659c25' -ReferenceId 'StorageCMKEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param StorageCMKEffect)
+    PolicyDefinition @{
+        Id          = '6fac406b-40ca-413b-bf8e-0bf964659c25'
+        ReferenceId = 'StorageCMKEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param StorageCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '83cef61d-dbd1-4b20-a4fc-5fbc7da10833' -ReferenceId 'MySQLCMKEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param MySQLCMKEffect)
+    PolicyDefinition @{
+        Id          = '83cef61d-dbd1-4b20-a4fc-5fbc7da10833'
+        ReferenceId = 'MySQLCMKEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param MySQLCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '18adea5e-f416-4d0f-8aa8-d24321e3e274' -ReferenceId 'PostgreSQLCMKEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param PostgreSQLCMKEffect)
+    PolicyDefinition @{
+        Id          = '18adea5e-f416-4d0f-8aa8-d24321e3e274'
+        ReferenceId = 'PostgreSQLCMKEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param PostgreSQLCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '0a370ff3-6cab-4e85-8995-295fd854c5b8' -ReferenceId 'SqlServerTDECMKEffect' -Version '2.*.*' -Parameters @{
-        effect = (Param SqlServerTDECMKEffect)
+    PolicyDefinition @{
+        Id          = '0a370ff3-6cab-4e85-8995-295fd854c5b8'
+        ReferenceId = 'SqlServerTDECMKEffect'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param SqlServerTDECMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '051cba44-2429-45b9-9649-46cec11c7119' -ReferenceId 'HealthcareAPIsCMKEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param HealthcareAPIsCMKEffect)
+    PolicyDefinition @{
+        Id          = '051cba44-2429-45b9-9649-46cec11c7119'
+        ReferenceId = 'HealthcareAPIsCMKEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param HealthcareAPIsCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '99e9ccd8-3db9-4592-b0d1-14b1715a4d8a' -ReferenceId 'AzureBatchCMKEffect' -Version '1.*.*' -Parameters @{
-        effect = (Param AzureBatchCMKEffect)
+    PolicyDefinition @{
+        Id          = '99e9ccd8-3db9-4592-b0d1-14b1715a4d8a'
+        ReferenceId = 'AzureBatchCMKEffect'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param AzureBatchCMKEffect)
+        }
     }
 
-    PolicyDefinition -Id '3dc5edcd-002d-444c-b216-e123bbfa37c0' -ReferenceId 'EncryptedVMDisksEffectWin' -Version '1.*.*' -Parameters @{
-        effect = (Param EncryptedVMDisksEffect)
+    PolicyDefinition @{
+        Id          = '3dc5edcd-002d-444c-b216-e123bbfa37c0'
+        ReferenceId = 'EncryptedVMDisksEffectWin'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param EncryptedVMDisksEffect)
+        }
     }
 
-    PolicyDefinition -Id 'ca88aadc-6e2b-416c-9de2-5a0f01d1693f' -ReferenceId 'EncryptedVMDisksEffectLin' -Version '1.*.*' -Parameters @{
-        effect = (Param EncryptedVMDisksEffect)
+    PolicyDefinition @{
+        Id          = 'ca88aadc-6e2b-416c-9de2-5a0f01d1693f'
+        ReferenceId = 'EncryptedVMDisksEffectLin'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param EncryptedVMDisksEffect)
+        }
     }
 
     PolicyDefinition -Id '56a5ee18-2ae6-4810-86f7-18e39ce5629b' -ReferenceId 'Deny-Aa-Cmk' -Version '1.*.*' -Parameters @{
         effect = (Param AutomationAccountCmkEffect)
     }
 
-    PolicyDefinition -Id '2e94d99a-8a36-4563-bc77-810d8893b671' -ReferenceId 'Deny-Backup-Cmk' -Version '1.*.*-preview' -Parameters @{
-        effect = (Param BackupCmkEffect)
+    PolicyDefinition @{
+        Id          = '2e94d99a-8a36-4563-bc77-810d8893b671'
+        ReferenceId = 'Deny-Backup-Cmk'
+        Version     = '1.*.*-preview'
+        Parameters  = @{
+            effect = (Param BackupCmkEffect)
+        }
     }
 
-    PolicyDefinition -Id '76a56461-9dc0-40f0-82f5-2453283afa2f' -ReferenceId 'Deny-CognitiveSearch-Cmk' -Version '2.*.*' -Parameters @{
-        effect = (Param CognitiveSearchCmk)
+    PolicyDefinition @{
+        Id          = '76a56461-9dc0-40f0-82f5-2453283afa2f'
+        ReferenceId = 'Deny-CognitiveSearch-Cmk'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param CognitiveSearchCmk)
+        }
     }
 
-    PolicyDefinition -Id '702dd420-7fcc-42c5-afe8-4026edd20fe0' -ReferenceId 'Deny-OsAndDataDisk-Cmk' -Version '3.*.*' -Parameters @{
-        effect = (Param OsAndDataDiskCmk)
+    PolicyDefinition @{
+        Id          = '702dd420-7fcc-42c5-afe8-4026edd20fe0'
+        ReferenceId = 'Deny-OsAndDataDisk-Cmk'
+        Version     = '3.*.*'
+        Parameters  = @{
+            effect = (Param OsAndDataDiskCmk)
+        }
     }
 
-    PolicyDefinition -Id '0aa61e00-0a01-4a3c-9945-e93cffedf0e6' -ReferenceId 'Deny-ContainerInstance-Cmk' -Version '1.*.*' -Parameters @{
-        effect = (Param ContainerInstanceCmk)
+    PolicyDefinition @{
+        Id          = '0aa61e00-0a01-4a3c-9945-e93cffedf0e6'
+        ReferenceId = 'Deny-ContainerInstance-Cmk'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param ContainerInstanceCmk)
+        }
     }
 
     PolicyDefinition -Id '81e74cea-30fd-40d5-802f-d72103c2aaaa' -ReferenceId 'Deny-ADX-Cmk' -Version '1.*.*' -Parameters @{
@@ -288,7 +373,7 @@ Initiative 'Enforce-Encryption-CMK_20250218' {
         effect = (Param EventHubNamespacesCmk)
     }
 
-    $denyEHPremiumCMK = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deny-EH-Premium-CMK'
         ReferenceId = 'Deny-EH-Premium-CMK'
         Version     = '1.*.*'
@@ -296,29 +381,53 @@ Initiative 'Enforce-Encryption-CMK_20250218' {
             effect = (Param EventHubPremiumCmk)
         }
     }
-    PolicyDefinition @denyEHPremiumCMK
 
     PolicyDefinition -Id '295fc8b1-dc9f-4f53-9c61-3f313ceab40a' -ReferenceId 'Deny-Sb-Cmk' -Version '1.*.*' -Parameters @{
         effect = (Param ServiceBusDenyCmk)
     }
 
-    PolicyDefinition -Id 'ac01ad65-10e5-46df-bdd9-6b0cad13e1d2' -ReferenceId 'Deny-Sql-Managed-Cmk' -Version '2.*.*' -Parameters @{
-        effect = (Param SqlManagedCmk)
+    PolicyDefinition @{
+        Id          = 'ac01ad65-10e5-46df-bdd9-6b0cad13e1d2'
+        ReferenceId = 'Deny-Sql-Managed-Cmk'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param SqlManagedCmk)
+        }
     }
 
-    PolicyDefinition -Id '7c322315-e26d-4174-a99e-f49d351b4688' -ReferenceId 'Deny-Storage-Table-Cmk' -Version '1.*.*' -Parameters @{
-        effect = (Param StorageTableCmk)
+    PolicyDefinition @{
+        Id          = '7c322315-e26d-4174-a99e-f49d351b4688'
+        ReferenceId = 'Deny-Storage-Table-Cmk'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param StorageTableCmk)
+        }
     }
 
-    PolicyDefinition -Id 'b5ec538c-daa0-4006-8596-35468b9148e8' -ReferenceId 'Deny-Storage-Encryption-Cmk' -Version '1.*.*' -Parameters @{
-        effect = (Param StorageAccountsEncryptionCmk)
+    PolicyDefinition @{
+        Id          = 'b5ec538c-daa0-4006-8596-35468b9148e8'
+        ReferenceId = 'Deny-Storage-Encryption-Cmk'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param StorageAccountsEncryptionCmk)
+        }
     }
 
-    PolicyDefinition -Id 'f0e5abd0-2554-4736-b7c0-4ffef23475ef' -ReferenceId 'Deny-Storage-Queue-Cmk' -Version '1.*.*' -Parameters @{
-        effect = (Param StorageQueueCmk)
+    PolicyDefinition @{
+        Id          = 'f0e5abd0-2554-4736-b7c0-4ffef23475ef'
+        ReferenceId = 'Deny-Storage-Queue-Cmk'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param StorageQueueCmk)
+        }
     }
 
-    PolicyDefinition -Id '51522a96-0869-4791-82f3-981000c2c67f' -ReferenceId 'Deny-BotService-Cmk' -Version '1.*.*' -Parameters @{
-        effect = (Param BotServiceCmk)
+    PolicyDefinition @{
+        Id          = '51522a96-0869-4791-82f3-981000c2c67f'
+        ReferenceId = 'Deny-BotService-Cmk'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param BotServiceCmk)
+        }
     }
 }

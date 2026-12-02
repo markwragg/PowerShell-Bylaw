@@ -140,7 +140,7 @@ Field allowBlobPublicAccess | Must -Be $false
             Code        = 'BYL1015'
             Severity    = 'Error'
             Title       = 'Invalid Parameter declaration'
-            Explanation = 'A Parameter was declared in a way Bylaw can''t use: no name, a name with characters other than letters, digits and underscores, a name declared twice, an unknown type or option, a type that can''t be inferred, or the hashtable form mixed with named options.'
+            Explanation = 'A Parameter was declared in a way Bylaw can''t use: no name, a name with characters other than letters, digits and underscores, a name declared twice, an unknown type or option, a type that can''t be inferred, or the hashtable form mixed with named options. A type from ARM templates, such as int, bool or secureString, isn''t a policy parameter type; the message suggests the one meant.'
             Fix         = 'Give the parameter a name, and its options either as named parameters or as one hashtable. Add -Type when there''s no default or allowed values to infer it from.'
             Example     = @'
 Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Audit
@@ -476,8 +476,8 @@ Count securityRules[*] | Must -BeLessOrEqual 10
             Code        = 'BYL1053'
             Severity    = 'Error'
             Title       = 'Invalid definition version'
-            Explanation = 'PolicyDefinition -Version is the definitionVersion Azure uses to pick a version of the member: a major version, then a minor version or *, then a patch or *, optionally with -preview.'
-            Fix         = 'Use a version such as ''1.*.*'' or ''2.1.*''.'
+            Explanation = 'PolicyDefinition -Version is the definitionVersion Azure uses to pick a version of the member: a major version above 0, then a minor version or *, then optionally .*, and optionally -preview, each number without leading zeros. The patch is always * or left out: Azure always takes the newest patch, and rejects a fixed one, such as 1.0.3, on an initiative member as on an assignment.'
+            Fix         = 'Use a version such as ''1.*.*'' or ''2.1.*''. For a fixed patch, replace it with *: ''1.0.3'' becomes ''1.0.*''.'
             Adr         = '0033'
         }
         @{
@@ -582,6 +582,39 @@ Deployment -TemplateFile ./templates/domain-join.json -Parameters @{
 }
 '@
             Adr         = '0043'
+        }
+        @{
+            Code        = 'BYL1064'
+            Severity    = 'Error'
+            Title       = 'Invalid PolicyDefinition, DefinitionGroup or Deployment hashtable'
+            Explanation = 'PolicyDefinition, DefinitionGroup and Deployment take their options as named parameters, or as one hashtable with the same names as keys. The hashtable had an unknown key, a value of the wrong kind, the name twice, or came with named options or a second hashtable.'
+            Fix         = 'Give the options either as named parameters or as one hashtable: after the name, or with Name as a key, for PolicyDefinition and DefinitionGroup, and on its own for Deployment. Use the keys the message lists.'
+            Example     = @'
+DefinitionGroup 'AC-2' @{
+    DisplayName = 'Account Management'
+    Category    = 'Access Control'
+}
+PolicyDefinition @{
+    Id          = 'cd3aa116-8754-49c9-a813-ad46512ece54'
+    ReferenceId = 'InheritCostCenter'
+    Group       = 'AC-2'
+}
+'@
+            Adr         = '0033'
+        }
+        @{
+            Code        = 'BYL1065'
+            Severity    = 'Error'
+            Title       = 'Field -Resource outside an element''s -Where'
+            Explanation = 'In a -Where inside Each or a field count, field names are relative to the element, and -Resource names a field of the resource instead. Anywhere else, fields already refer to the resource, so -Resource has nothing to change. An Each body holds requirements, which get missing-field guards, and doesn''t take -Resource.'
+            Fix         = 'Leave out -Resource. For a field of the resource among an Each''s requirements, write the count with Count -Where instead.'
+            Example     = @'
+Count logs[*] -Where {
+    Field retentionPolicy.enabled | Must -Not -Be 'true'
+    Field storageAccountId -Resource | Must -Not -Exist
+} | Must -BeGreaterOrEqual 1
+'@
+            Adr         = '0032'
         }
     )
 }

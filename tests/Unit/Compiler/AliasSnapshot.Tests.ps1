@@ -212,6 +212,17 @@ Describe 'Update-BylawAliasCache' {
                     [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/publicNetworkAccess'; DefaultMetadata = [pscustomobject]@{ Type = 'String'; Attributes = 'Modifiable' } }
                     [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/kind2'; DefaultMetadata = [pscustomobject]@{ Type = 'NotSpecified'; Attributes = 'None' } }
                     [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/allowSharedKeyAccess'; DefaultMetadata = $null }
+                    # Modifiable only on a path, as Microsoft.MachineLearningServices/workspaces/computes/disableLocalAuth is (#118).
+                    [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/pathModifiable'; DefaultMetadata = $null; Paths = @(
+                            [pscustomobject]@{ Path = 'properties.pathModifiable'; Metadata = [pscustomobject]@{ Type = 'Boolean'; Attributes = 'Modifiable' } }
+                            [pscustomobject]@{ Path = 'properties.pathModifiable'; Metadata = $null }
+                        )
+                    }
+                    [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/pathTypes'; DefaultMetadata = $null; Paths = @(
+                            [pscustomobject]@{ Path = 'properties.a'; Metadata = [pscustomobject]@{ Type = 'String'; Attributes = 'None' } }
+                            [pscustomobject]@{ Path = 'properties.b'; Metadata = [pscustomobject]@{ Type = 'Integer'; Attributes = 'None' } }
+                        )
+                    }
                 )
             }
             [pscustomobject]@{ Namespace = 'Microsoft.StorageSync'; ResourceType = 'storageSyncServices'; Aliases = @([pscustomobject]@{ Name = 'Microsoft.StorageSync/storageSyncServices/x'; DefaultMetadata = $null }) }
@@ -232,7 +243,7 @@ Describe 'Update-BylawAliasCache' {
 
             $summary = Update-BylawAliasCache -ResourceType 'microsoft.storage/storageaccounts' -OutputPath $Path -PassThru
             $summary.TypeCount | Should -Be 1
-            $summary.AliasCount | Should -Be 3
+            $summary.AliasCount | Should -Be 5
             Should -Invoke Get-BylawAzPolicyAlias -Times 1 -ParameterFilter { $NamespaceMatch -eq 'Microsoft.Storage' }
 
             $data = ConvertFrom-BylawJson -Json (Get-Content -Path $Path -Raw)
@@ -244,6 +255,9 @@ Describe 'Update-BylawAliasCache' {
             $aliases['Microsoft.Storage/storageAccounts/publicNetworkAccess'].type | Should -Be 'String'
             $aliases['Microsoft.Storage/storageAccounts/kind2'].Count | Should -Be 0
             $aliases['Microsoft.Storage/storageAccounts/allowSharedKeyAccess'].Count | Should -Be 0
+            $aliases['Microsoft.Storage/storageAccounts/pathModifiable'].modifiable | Should -BeTrue -Because 'a path marks it Modifiable, and Azure accepts Modify on it'
+            $aliases['Microsoft.Storage/storageAccounts/pathModifiable'].type | Should -Be 'Boolean' -Because 'with no default type, the paths agree on one'
+            $aliases['Microsoft.Storage/storageAccounts/pathTypes'].Count | Should -Be 0 -Because 'the paths disagree on the type, and none is Modifiable'
 
             # Loadable by the compiler.
             (Get-BylawAliasSnapshot -Path $Path).GetTypeName('Microsoft.Storage/storageAccounts') | Should -Not -BeNullOrEmpty

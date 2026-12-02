@@ -20,7 +20,7 @@ Initiative 'Enforce-Guardrails-ContainerApps' {
         Default       = 'Deny'
     }
 
-    $denyContainerAppVnetInjection = @{
+    PolicyDefinition @{
         Id          = '8b346db6-85af-419b-8557-92cee2c0f9bb'
         ReferenceId = 'Deny-ContainerApp-Vnet-Injection'
         Version     = '1.*.*'
@@ -28,9 +28,8 @@ Initiative 'Enforce-Guardrails-ContainerApps' {
             effect = (Param ContainerAppsVnetInjection)
         }
     }
-    PolicyDefinition @denyContainerAppVnetInjection
 
-    $denyContainerAppsManagedIdentity = @{
+    PolicyDefinition @{
         Id          = 'b874ab2d-72dd-47f1-8cb5-4a306478a4e7'
         ReferenceId = 'Deny-ContainerApps-Managed-Identity'
         Version     = '1.*.*'
@@ -38,5 +37,4 @@ Initiative 'Enforce-Guardrails-ContainerApps' {
             effect = (Param ContainerAppsManagedIdentity)
         }
     }
-    PolicyDefinition @denyContainerAppsManagedIdentity
 }

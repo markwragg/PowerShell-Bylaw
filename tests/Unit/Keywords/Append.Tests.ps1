@@ -140,10 +140,10 @@ Describe 'Append (ADR-0029)' {
             $parameter['defaultValue'] | Should -BeExactly 'Append'
         }
 
-        It 'warns (BYL4010) that the EPAC schema expects details to be an object' {
+        It 'reports as Information (BYL4010) that the EPAC schema expects details to be an object' {
             $result = Invoke-AppendCompile
             $diagnostic = $result.Emitted.Diagnostics | Where-Object Code -EQ 'BYL4010'
-            $diagnostic.Severity.ToString() | Should -Be 'Warning'
+            $diagnostic.Severity.ToString() | Should -Be 'Information' -Because 'EPAC deploys it; only its schema expects an object (#144)'
             $result.Emitted.Text | Should -Not -BeNullOrEmpty
             $schema = Join-Path $PSScriptRoot '../../Schemas/epac-policy-definition-schema.json'
             { Test-Json -Json $result.Emitted.Text -SchemaFile $schema -ErrorAction Stop } | Should -Throw '*/properties/policyRule/then/details*'
@@ -245,8 +245,16 @@ Describe 'Append (ADR-0029)' {
             Get-Message $result 'BYL3020' | Should -BeLike "*'HttpsOnly' is used but not declared*"
         }
 
+        It 'warns (BYL3076) but compiles for an effect parameter that allows <Value>' -ForEach @(
+            @{ Value = 'Audit'; Verb = 'audits' }, @{ Value = 'Deny'; Verb = 'denies' }
+        ) {
+            $result = Invoke-AppendCompile -Append 'Append -Effect (Param Effect) { Field supportsHttpsTrafficOnly | Add $true }' -Extra "Parameter Effect -AllowedValues Append, $Value -Default Append"
+            $result.Errors | Should -BeNullOrEmpty
+            Get-Message $result 'BYL3076' | Should -Be "Effect parameter 'Effect' of an Append policy allows '$Value', which ignores the Append details: an assignment that chooses it $Verb every resource that matches the policy rule's if. Remove '$Value' from -AllowedValues unless that is intended."
+        }
+
         It 'reports BYL3072 for an effect parameter that allows <Value>' -ForEach @(
-            @{ Value = 'Audit' }, @{ Value = 'Deny' }, @{ Value = 'Modify' }
+            @{ Value = 'Modify' }, @{ Value = 'DenyAction' }
         ) {
             $result = Invoke-AppendCompile -Append 'Append -Effect (Param Effect) { Field supportsHttpsTrafficOnly | Add $true }' -Extra "Parameter Effect -AllowedValues Append, $Value -Default Append"
             Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of an Append policy allows '$Value'. Allowed values: Append, Disabled."

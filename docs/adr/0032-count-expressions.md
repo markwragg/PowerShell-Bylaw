@@ -56,8 +56,10 @@ Require 'The name matches an allowed pattern' {
 * `Count path[*]` is a field count, emitted as `{ "count": { "field": "<alias>[*]" } }`. `Count -Value <array> [-Name <name>]` is a value count. The array is a literal, a `Param` or an `Arm` expression.
 * `-Where { }` selects the elements to count, emitted as `count.where`. Without it, every element is counted. Statements in `-Where` are emitted **as written**, like `When`: they select elements, they aren't requirements, so they aren't inverted and get no missing-field guards. As in `When`, `-IfPresent` and `-Strict` are compile errors there. `AnyOf`, `AllOf` and nested `Count` work inside. `Each` isn't allowed inside `-Where`: use a nested `Count`.
 * In a field count's `-Where`, field names are relative to the element, as in `Each`, and `Element` is the element itself.
+* `Field <name> -Resource` in a `-Where` is a field of the resource, not of the element. Amended 2026-12-02 (#90): Azure lets a count's `where` test any field of the resource, which it evaluates against the resource itself, and `ConvertTo-Bylaw` fell back to `Condition` for them, in 20 built-ins, the `*_AuditDiagnosticLog_Audit` family among them. The name resolves as it would outside the count: a short name, a full alias or a reserved field, against the resource type, or the related type in an existence condition. A full alias that isn't under the counted array was considered instead, with no switch, but then the meaning depends on how the field is spelt, and a short name or a reserved field such as `location` couldn't name the resource's. `-Resource` is allowed in a `-Where` inside a field count or `Each`, including a value count's `-Where` nested in one. Elsewhere, fields already name the resource, and in an `Each` body they are requirements with missing-field guards, so it is an error there (BYL1065). `Tag` always names the resource's tag, so it needs no switch.
 * `Count` is piped to `Must` like a value condition (ADR-0025). In `Require` the assertion is inverted and never guarded, since a count is never missing. In `When` it is emitted as written. The operators are `-Be`, `-BeIn` and the four comparisons. Others are a compile error.
 * `Count` works in `When`, `Require` and `Each`, and in an existence condition (ADR-0030). Inside `Each`, a field count's path is relative to the element, which gives the nested counts Learn allows.
+* A field count's path may cross more than one array, such as `Count 'privateLinkServiceConnections[*].groupIds[*]'`. Amended 2026-12-02 (#89): this was BYL2005, and `ConvertTo-Bylaw` fell back to `Condition` for it, in 39 built-ins, nearly every private DNS zone DeployIfNotExists policy among them. Azure counts the innermost elements across all the outer ones, which a nested count per level doesn't express: `Count a[*] -Where { Count b[*] ... }` counts outer elements. So the path is emitted as written, `-Where` fields and `Element` are relative to the innermost element, and `Current` is `[current('<full path>')]`. `Each` stays one array level per block, since "every element across all the outer ones" is a nested `Each`.
 
 ### Current
 
@@ -68,11 +70,12 @@ Require 'The name matches an allowed pattern' {
 ### Limits
 
 * At most 10 value counts per rule, and at most 100 iterations for a literal array, nested counts included, as Learn documents. Exceeding either is a compile error. The existing limit of 5 field counts per array (BYL3050) also counts `Count`.
+* For a count across nested arrays, the limit applies to its full path. Measured in the sandbox on 2026-12-02: Azure rejects 6 counts on `privateLinkServiceConnections[*].groupIds[*]` ("more than 5 'count' expressions for field" with that path), and accepts 3 on it beside 3 on `privateLinkServiceConnections[*]`. BYL3050 already keys by the full path.
 
 ### Relationship to Each and `[*]` fields
 
 * `Each path[*] { P }` stays, and is the same as `Count path[*] -Where { violation of P } | Must -Be 0`. The README shows both.
-* A `[*]` field outside `Each` or `Count` stays a compile error (BYL2005). Its message now suggests `Count`.
+* A `[*]` field outside `Each` or `Count` stays a compile error (BYL2005). Its message now suggests `Count`. For a path across nested arrays, it suggests a nested `Each` per level, or a `Count` across them (#89).
 
 ### Details
 
@@ -83,7 +86,7 @@ Require 'The name matches an allowed pattern' {
 
 ### Diagnostics
 
-* Front end: BYL1047 (neither or both of a path and `-Value`, a path without `[*]`, or a `-Value` that is not a list), BYL1048 (`-Name` on a field count, or not letters and digits), BYL1049 (a nested value count without `-Name`), BYL1050 (`Current` outside `-Where`, with a name no count has, or without a name in a nested value count), BYL1051 (an operator a count doesn't take, or `-IfPresent` or `-Strict` on a count), BYL1052 (`Count` used as a value). `-IfPresent` and `-Strict` in `-Where` are BYL1010, an empty `-Where` is BYL1013, and `Each` in `-Where` is BYL1002. `Tag (Current)` is BYL1059.
+* Front end: BYL1047 (neither or both of a path and `-Value`, a path without `[*]`, or a `-Value` that is not a list), BYL1048 (`-Name` on a field count, or not letters and digits), BYL1049 (a nested value count without `-Name`), BYL1050 (`Current` outside `-Where`, with a name no count has, or without a name in a nested value count), BYL1051 (an operator a count doesn't take, or `-IfPresent` or `-Strict` on a count), BYL1052 (`Count` used as a value). `-IfPresent` and `-Strict` in `-Where` are BYL1010, an empty `-Where` is BYL1013, and `Each` in `-Where` is BYL1002. `Tag (Current)` is BYL1059. `Field -Resource` outside a `-Where` inside a field count or `Each` is BYL1065.
 * Validation: BYL3100 (a count compared with something other than a whole number), BYL3101 (a `-Value` parameter that is not an `Array`), BYL3052 (more than 10 value counts in a rule), BYL3053 (more than 100 iterations over literal lists, nested counts multiplied).
 
 ### Consequences

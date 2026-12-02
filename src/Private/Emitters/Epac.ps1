@@ -28,6 +28,10 @@ function Get-BylawEpacEffectParameter {
     # A keyword in place of Effect allows its own effect and Disabled, as built-in policies do
     # (ADR-0024, ADR-0017).
     $supported = Get-BylawAllowedEffect -Effect $Policy.Effect -Generated
+    if (Test-BylawUsesClientIpAddress -Policy $Policy) {
+        # Azure rejects IP filtering in a definition whose effect parameter allows Audit (#121).
+        $supported = @($supported | Where-Object { $_ -in @($script:BylawClientIpAddressEffects) + 'Disabled' })
+    }
     $generated = [BylawParameter]::new('effect')
     $generated.JsonName = 'effect'
     $generated.Type = 'String'
@@ -63,7 +67,7 @@ function Test-BylawEpacPolicy {
 
     foreach ($parameter in $Policy.Parameters) {
         if ($parameter.Type -eq 'DateTime') {
-            & $new 'BYL4009' "Parameter '$($parameter.Name)' is a DateTime. Azure accepts it, but the EPAC schema doesn't list the type, so editors will flag the file." $parameter.Location ([BylawSeverity]::Warning)
+            & $new 'BYL4009' "Parameter '$($parameter.Name)' is a DateTime. Azure accepts it, but the EPAC schema doesn't list the type, so editors will flag the file." $parameter.Location ([BylawSeverity]::Information)
         }
     }
 
@@ -71,7 +75,7 @@ function Test-BylawEpacPolicy {
         return
     }
     if ($Policy.Effect -is [BylawAppend]) {
-        & $new 'BYL4010' "Append details are an array, as Azure requires. EPAC deploys it, but the EPAC schema says details is an object, so editors will flag the file (ADR-0029)." $Policy.Effect.Location ([BylawSeverity]::Warning)
+        & $new 'BYL4010' "Append details are an array, as Azure requires. EPAC deploys it, but the EPAC schema says details is an object, so editors will flag the file (ADR-0029)." $Policy.Effect.Location ([BylawSeverity]::Information)
     }
     $effectValue = $Policy.Effect.Value
     if ($effectValue -is [BylawExpr]) {

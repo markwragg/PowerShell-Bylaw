@@ -6,7 +6,8 @@
 #   2. A full alias (contains '/') is validated against the snapshot.
 #   3. A short name under Resource '<type>' matches '<type>/<name>' exactly, else the unique alias of
 #      that type ending in '/<name>' (some aliases are not prefixed with the full type path).
-#   4. Inside Each, names are relative to the array alias; Element is the element itself.
+#   4. Inside Each, names are relative to the array alias; Element is the element itself. Field
+#      -Resource in -Where resolves as a top-level field, a field of the resource (ADR-0032).
 #   5. Under Resource *, only reserved fields and full aliases are allowed.
 #   6. [*] in a field outside Each is an error: negating it by swapping operators would be wrong.
 #   7. Tag name is tags['name']; Tag (Param X) is [concat('tags[', parameters('x'), ']')] (ADR-0020).
@@ -152,7 +153,9 @@ function Resolve-BylawCountAlias {
 
     $whereAlias = $ArrayAlias
     if ($Count.IsFieldCount()) {
-        $whereAlias = Resolve-BylawFieldAlias -Field $Count.Field -Context $Context -ArrayAlias $ArrayAlias -IsArrayPath -PassThru
+        # A path may cross more than one array, a[*].b[*]: Azure counts the innermost elements
+        # across all the outer ones (#89). Each stays one level per block.
+        $whereAlias = Resolve-BylawFieldAlias -Field $Count.Field -Context $Context -ArrayAlias $ArrayAlias -IsArrayPath -AllowArrayField -PassThru
         if (-not $whereAlias) {
             # The array itself didn't resolve; its -Where would only repeat the error.
             return
@@ -247,6 +250,10 @@ function Get-BylawResolvedAlias {
     if ($Field.Kind -eq [BylawFieldKind]::Tag) {
         return Get-BylawTagFieldName -Field $Field -Policy $Context.Policy
     }
+    if ($Field.Resource) {
+        # A field of the resource, or of the related resource in an existence condition.
+        $ArrayAlias = $null
+    }
 
     $name = $Field.Name
     $withoutOwnArray = if ($IsArrayPath) { $name.Substring(0, $name.Length - 3) } else { $name }
@@ -256,7 +263,8 @@ function Get-BylawResolvedAlias {
         # The element itself when the path ends at [*], and a field of it otherwise.
         $subject = if ($elementField) { "Field $elementField" } else { 'Element' }
         $hint = if ($IsArrayPath -or $elementField.Contains('[*]')) {
-            'Nest one Each (or Count -Where) per array level instead.'
+            $countPath = $name.Substring(0, $name.LastIndexOf('[*]') + 3)
+            "Nest one Each per array level instead, or count the innermost elements across them all: Count $countPath -Where { ... } | Must ... (ADR-0032)."
         }
         else {
             "Wrap it in Each, e.g. Each $arrayPath { $subject | Must ... }, or count the elements: Count $arrayPath -Where { $subject | Must ... } | Must -BeGreaterThan 0 (ADR-0032)."

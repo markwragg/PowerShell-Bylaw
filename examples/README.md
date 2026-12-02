@@ -17,8 +17,8 @@ The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tes
 | [storage-require-baseline](storage/storage-require-baseline.bylaw.ps1) | A PowerShell loop that generates one `Require` block per setting: see [PowerShell in a policy file](#powershell-in-a-policy-file) for more |
 | [key-vault-require-recovery](key-vault/key-vault-require-recovery.bylaw.ps1) | A comparison with a parameter value, `-IfPresent`, and a literal effect (Bylaw generates the effect parameter) |
 | [key-vault-deny-purge-permission](key-vault/key-vault-deny-purge-permission.bylaw.ps1) | Nested `Each`, and `Element` for arrays of plain values |
-| [network-deny-inbound-from-internet](network/network-deny-inbound-from-internet.bylaw.ps1) | `Each -Where`: a requirement on the inbound rules that allow traffic, not on every rule |
-| [compute-linux-vm-standards](compute/compute-linux-vm-standards.bylaw.ps1) | `When` to narrow the resources, `-BeIn` with a parameter, `-BeLike` |
+| [network-deny-inbound-from-internet](network/network-deny-inbound-from-internet.bylaw.ps1) | `Each -Where`: a requirement on the inbound rules that allow traffic, not on every rule, and a second policy for rules created on their own |
+| [compute-linux-vm-standards](compute/compute-linux-vm-standards.bylaw.ps1) | `When` to narrow the resources, by a field that's in the request to create them, `-BeIn` with a parameter, `-BeLike` |
 | [general-allowed-locations](general/general-allowed-locations.bylaw.ps1) | `Resource *` for every resource type, with `location` |
 | [general-require-tag](general/general-require-tag.bylaw.ps1) | `Resource *` with `-ContainKey` and a parameter value |
 | [tags-inherit-from-resource-group](tags/tags-inherit-from-resource-group.bylaw.ps1) | `Modify` with `AddOrReplace`: keep a tag in step with the resource group, as the built-in policy does |
@@ -32,7 +32,7 @@ The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tes
 | [general-name-matches-a-pattern](general/general-name-matches-a-pattern.bylaw.ps1) | A value count over a parameter, with `Current` as the value each name is compared with |
 | [network-limit-inbound-allow-rules](network/network-limit-inbound-allow-rules.bylaw.ps1) | A field count with `-Where`, compared with an `Integer` parameter |
 | [storage-baseline](initiatives/storage-baseline.bylaw.ps1) | An initiative of storage policies from other files, with one `Effect` passed to all of them, and a member that needs no parameters |
-| [tagging-baseline](initiatives/tagging-baseline.bylaw.ps1) | An initiative that passes its own parameter to a policy, includes one policy twice with different reference IDs, and includes a built-in policy by its GUID with `-Version`, splatting its arguments |
+| [tagging-baseline](initiatives/tagging-baseline.bylaw.ps1) | An initiative that passes its own parameter to a policy, includes one policy twice with different reference IDs, and includes a built-in policy by its GUID with `-Version`, its options in a hashtable |
 
 Template files live in `templates` folders. They are inputs, not golden files.
 
@@ -66,7 +66,7 @@ ConvertTo-Bylaw -Path ./examples -OutputPath ./out/converted
 
 - `Require` blocks are named after what they test, since the JSON has no descriptions.
 - [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.bylaw.ps1) comes back with its template written to `templates/key-vault-deploy-diagnostics.json`, and its roles as GUIDs, as the source has them.
-- The initiatives come back with their members splatted where an ID makes the line too long.
+- The initiatives come back with a member's options in a hashtable, one per line, where an ID makes the line too long.
 
 `tests/Golden/` has more cases, written to cover the compiler rather than as policies to use: every operator in its strict, negated and `-IfPresent` forms, `-Strict` inside `Each`, `AnyOf` and `AllOf` in `When` and `Require`, values from parameters and ARM expressions, tags and value conditions, every `Modify` operation and option, the other effects with their options (`effects/`), the count patterns of the Azure Landing Zones Library (`count/`), raw conditions with `Condition` (`conditions/`), and initiatives (`initiatives/`). `tests/GoldenPlainJson/` has the same kind of cases built with `-Format PlainJson`.
 

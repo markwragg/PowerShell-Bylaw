@@ -28,6 +28,18 @@ function Invoke-BylawCompilerPass {
         foreach ($diagnostic in Test-BylawRuleLimit -Policy $Policy) {
             $diagnostics.Add($diagnostic)
         }
+        # Expressions that fail evaluation for some requests (#77).
+        foreach ($diagnostic in Test-BylawRuleExpression -Policy $Policy) {
+            $diagnostics.Add($diagnostic)
+        }
+        # Resource-model traps (#77).
+        foreach ($diagnostic in Test-BylawResourceTrap -Policy $Policy) {
+            $diagnostics.Add($diagnostic)
+        }
+        # Style and clarity, as Information (#77).
+        foreach ($diagnostic in Test-BylawRuleStyle -Policy $Policy) {
+            $diagnostics.Add($diagnostic)
+        }
     }
 
     foreach ($diagnostic in $diagnostics) {

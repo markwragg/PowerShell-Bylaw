@@ -166,6 +166,15 @@ Describe 'DeployIfNotExists and Deployment (ADR-0030, ADR-0031)' {
             $result.Codes | Should -Not -Contain 'BYL3029'
         }
 
+        It 'takes its options as a hashtable, as it does named parameters' {
+            $named = 'Deployment -TemplateFile ./templates/antimalware.json -Scope Subscription -Location (Param Location) -Parameters ([ordered]@{ vmName = (Arm "[field(''name'')]"); location = (Param Location) })'
+            $table = 'Deployment @{ templatefile = ''./templates/antimalware.json''; Scope = ''Subscription''; Location = (Param Location); Parameters = [ordered]@{ vmName = (Arm "[field(''name'')]"); location = (Param Location) } }'
+            $expected = Get-DineDetail (Invoke-DineCompile -Effect (Format-DineBlock -Inner $named) -Extra 'Parameter Location -Default westeurope')
+            $actual = Get-DineDetail (Invoke-DineCompile -Effect (Format-DineBlock -Inner $table) -Extra 'Parameter Location -Default westeurope')
+            ($actual | ConvertTo-Json -Depth 20) | Should -BeExactly ($expected | ConvertTo-Json -Depth 20)
+            $actual['deployment']['properties']['parameters'].Keys | Should -Be @('vmName', 'location')
+        }
+
         It 'emits several roles in the order written' {
             $result = Invoke-DineCompile -Effect (Format-DineBlock -Parameters "-Role 'Virtual Machine Contributor', 'Reader'")
             (Get-DineDetail $result)['roleDefinitionIds'].Count | Should -Be 2
@@ -213,6 +222,15 @@ Describe 'DeployIfNotExists and Deployment (ADR-0030, ADR-0031)' {
             @{ Code = 'BYL1040'; Case = 'an invalid -Scope'; Effect = (Format-DineBlock -Inner 'Deployment -Template @{ resources = @() } -Scope Tenant') }
             @{ Code = 'BYL1046'; Case = '-Scope Subscription without -Location'; Effect = (Format-DineBlock -Inner 'Deployment -Template @{ resources = @() } -Scope Subscription') }
             @{ Code = 'BYL1039'; Case = 'a -Location that is a number'; Effect = (Format-DineBlock -Inner 'Deployment -Template @{ resources = @() } -Location 5') }
+            @{ Code = 'BYL1044'; Case = 'a hashtable with neither TemplateFile nor Template'; Effect = (Format-DineBlock -Inner "Deployment @{ Scope = 'ResourceGroup' }") }
+            @{ Code = 'BYL1040'; Case = 'an invalid Scope in a hashtable'; Effect = (Format-DineBlock -Inner "Deployment @{ Template = @{ resources = @() }; Scope = 'Tenant' }") }
+            @{ Code = 'BYL1039'; Case = 'a Location in a hashtable that is a number'; Effect = (Format-DineBlock -Inner 'Deployment @{ Template = @{ resources = @() }; Location = 5 }') }
+            @{ Code = 'BYL1064'; Case = 'an unknown key'; Effect = (Format-DineBlock -Inner "Deployment @{ TemplatePath = './templates/antimalware.json' }") }
+            @{ Code = 'BYL1064'; Case = 'a Name key'; Effect = (Format-DineBlock -Inner "Deployment @{ Name = 'x'; Template = @{ resources = @() } }") }
+            @{ Code = 'BYL1064'; Case = 'a hashtable and named options'; Effect = (Format-DineBlock -Inner "Deployment @{ Template = @{ resources = @() } } -Scope Subscription") }
+            @{ Code = 'BYL1064'; Case = 'an argument that isn''t a hashtable'; Effect = (Format-DineBlock -Inner "Deployment './templates/antimalware.json'") }
+            @{ Code = 'BYL1064'; Case = 'Parameters that isn''t a hashtable'; Effect = (Format-DineBlock -Inner "Deployment @{ Template = @{ resources = @() }; Parameters = 'x' }") }
+            @{ Code = 'BYL1064'; Case = 'a TemplateFile that isn''t a string'; Effect = (Format-DineBlock -Inner 'Deployment @{ TemplateFile = @{ } }') }
             @{ Code = 'BYL1004'; Case = 'two Deployment'; Effect = (Format-DineBlock -Inner 'Deployment -Template @{ resources = @() }; Deployment -Template @{ resources = @() }') }
             @{ Code = 'BYL1002'; Case = 'Deployment in AuditIfNotExists'; Effect = "AuditIfNotExists -Type '$Extension' { Deployment -Template @{ resources = @() } }" }
             @{ Code = 'BYL1002'; Case = 'Deployment in Policy'; Effect = 'Effect Audit; Deployment -Template @{ resources = @() }' }
@@ -265,9 +283,15 @@ Describe 'DeployIfNotExists and Deployment (ADR-0030, ADR-0031)' {
             Get-Message $result 'BYL3020' | Should -BeLike "*'Missing' is passed to the template but not declared*"
         }
 
-        It 'reports BYL3072 for an effect parameter that allows Audit' {
+        It 'warns (BYL3076) but compiles for an effect parameter that allows Audit' {
             $result = Invoke-DineCompile -Effect (Format-DineBlock -Parameters "-Role 'Reader' -Effect (Param Effect)") -Extra 'Parameter Effect -AllowedValues DeployIfNotExists, Audit -Default DeployIfNotExists'
-            Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DeployIfNotExists policy allows 'Audit'. Allowed values: DeployIfNotExists, AuditIfNotExists, Disabled."
+            $result.Errors | Should -BeNullOrEmpty
+            Get-Message $result 'BYL3076' | Should -BeLike "Effect parameter 'Effect' of a DeployIfNotExists policy allows 'Audit', which ignores the DeployIfNotExists details*"
+        }
+
+        It 'reports BYL3072 for an effect parameter that allows Modify' {
+            $result = Invoke-DineCompile -Effect (Format-DineBlock -Parameters "-Role 'Reader' -Effect (Param Effect)") -Extra 'Parameter Effect -AllowedValues DeployIfNotExists, Modify -Default DeployIfNotExists'
+            Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of a DeployIfNotExists policy allows 'Modify'. Allowed values: DeployIfNotExists, AuditIfNotExists, Disabled."
         }
 
         It 'warns (BYL3090) when -Type is the Resource type without the resource''s own name' {

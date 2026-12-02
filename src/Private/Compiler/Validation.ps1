@@ -134,9 +134,50 @@ function Invoke-BylawValidation {
                 & $add 'BYL3040' "Mode is All but the rule checks '$($tagOrLocation.Field)'. Policies on tags or location usually want Mode = 'Indexed', so resources that don't support them aren't evaluated (ADR-0016)." $tagOrLocation.Location ([BylawSeverity]::Warning)
             }
         }
+        elseif ($mode -eq 'Indexed') {
+            Test-BylawIndexedModeType -Scope $scope -Add $add
+        }
     }
 
     $diagnostics
+}
+
+# Learn: Mode Indexed evaluates only resource types that support tags and location, and leaves out
+# resource groups and subscriptions, which Mode All evaluates.
+$script:BylawIndexedExcludedTypes = @(
+    'Microsoft.Resources/subscriptions/resourceGroups'
+    'Microsoft.Resources/subscriptions'
+)
+
+function Test-BylawIndexedModeType {
+    # Mode Indexed on resource groups or subscriptions, which it never evaluates (ADR-0016, #131).
+    # An error, BYL3043, when Resource names one of those types, since the policy can never apply;
+    # a warning, BYL3044, when Resource * and a When on type lists one, since only that part never
+    # applies.
+    param(
+        [Parameter(Mandatory)] [BylawResourceScope] $Scope,
+        [Parameter(Mandatory)] [scriptblock] $Add
+    )
+
+    $fix = "Use Mode = 'All', which evaluates resource groups and subscriptions."
+    if (-not $Scope.IsAnyType()) {
+        $type = $script:BylawIndexedExcludedTypes | Where-Object { $_ -eq $Scope.Type } | Select-Object -First 1
+        if ($type) {
+            & $Add 'BYL3043' "Mode is Indexed, which never evaluates $type, so this policy never applies. $fix" $Scope.Location
+        }
+        return
+    }
+    foreach ($assertion in @(Get-BylawAssertion -Requirements @($Scope.When))) {
+        if ($null -eq $assertion.Field -or $assertion.Field.Resolved -ne 'type' -or $assertion.Negated -or
+            $assertion.DslOperator -notin 'Be', 'BeIn' -or $assertion.Value -isnot [BylawLiteral]) {
+            continue
+        }
+        $type = @($assertion.Value.Value) | Where-Object { $_ -is [string] -and $script:BylawIndexedExcludedTypes -contains $_ } | Select-Object -First 1
+        if ($type) {
+            & $Add 'BYL3044' "Mode is Indexed, which never evaluates $type, so the policy never applies to it. $fix" $assertion.Location ([BylawSeverity]::Warning)
+            return
+        }
+    }
 }
 
 function Test-BylawPolicyProperty {
@@ -157,6 +198,10 @@ function Test-BylawPolicyProperty {
     if ($properties.Description -and $properties.Description.Length -gt 512) {
         & $Add 'BYL3003' "Description is $($properties.Description.Length) characters; Azure allows at most 512." $location
     }
+    # azure-policy-linter's description-duplicates-display-name, as Information (ADR-0053).
+    if ($properties.Description -and $properties.DisplayName -and [string]::Equals($properties.Description.Trim(), $properties.DisplayName.Trim(), [System.StringComparison]::OrdinalIgnoreCase)) {
+        & $Add 'BYL3150' 'Description repeats DisplayName. The portal shows both, so say what the policy checks and why instead.' $location ([BylawSeverity]::Information)
+    }
     if ($properties.Mode -and $properties.Mode -notin 'All', 'Indexed') {
         & $Add 'BYL3004' "Mode '$($properties.Mode)' is not supported in language version 1.0. Use 'All' or 'Indexed' (ADR-0016)." $location
     }
@@ -167,9 +212,18 @@ function Test-BylawPolicyProperty {
     if ($properties.PolicyVersion -and $properties.PolicyVersion -notmatch '^\d+\.\d+\.\d+(-preview)?$') {
         & $Add 'BYL3005' "PolicyVersion '$($properties.PolicyVersion)' must be major.minor.patch, optionally with -preview, e.g. '1.0.0'." $location
     }
+    $unserializable = $false
     if ($properties.Metadata) {
         foreach ($key in $properties.Metadata.Keys) {
-            if ([string] $key -in 'version', 'category', 'preview', 'deprecated') {
+            # A value of the type Properties takes belongs there. One of another type, such as
+            # preview = 'true', can't be set from Properties, so it is kept as written (#115),
+            # unless Properties sets the key too, which would overwrite it.
+            $value = $properties.Metadata[$key]
+            $propertyName = (Get-Culture).TextInfo.ToTitleCase(([string] $key).ToLowerInvariant())
+            $generated = [string] $key -in 'version', 'category', 'preview', 'deprecated'
+            $sameType = ([string] $key -in 'version', 'category' -and $value -is [string]) -or ([string] $key -in 'preview', 'deprecated' -and $value -is [bool])
+            $set = if ($generated) { $properties.$propertyName }
+            if ($generated -and ($sameType -or $set -is [bool] -or [string] $set)) {
                 & $Add 'BYL3006' "Metadata key '$key' is set from Properties; use Properties @{ $((Get-Culture).TextInfo.ToTitleCase([string] $key)) = ... } instead." $location
                 continue
             }
@@ -180,13 +234,23 @@ function Test-BylawPolicyProperty {
             $serialized = try { ConvertTo-BylawJson -InputObject $properties.Metadata[$key] } catch { $null }
             if ($null -eq $serialized) {
                 & $Add 'BYL3007' "Metadata key '$key' has a value with no JSON form." $location
-            }
-            elseif ($serialized.TrimEnd("`n").Length -gt 1024) {
-                & $Add 'BYL3007' "Metadata key '$key' is longer than the 1024 characters Azure allows per metadata property." $location
+                $unserializable = $true
             }
         }
     }
+    # Azure limits the whole metadata to 65536 bytes, counting two per character of its JSON, so
+    # 32768 characters. Learn's 1024 per property isn't applied: measured 2026-12-02 (#118).
+    $metadata = if (-not $unserializable) { ConvertTo-BylawMetadataObject -Properties $properties }
+    if ($metadata -and $metadata.Count) {
+        $length = (ConvertTo-Json -InputObject $metadata -Depth 100 -Compress).Length
+        if ($length -gt $script:BylawMetadataMaxLength) {
+            & $Add 'BYL3007' "Metadata is $length characters as JSON; Azure allows at most $script:BylawMetadataMaxLength (65536 bytes) for the whole metadata." $location
+        }
+    }
 }
+
+# The longest metadata Azure accepts, in characters of compact JSON (#118).
+$script:BylawMetadataMaxLength = 32768
 
 function Test-BylawPolicyParameter {
     param([Parameter(Mandatory)] [BylawNode] $Policy, [Parameter(Mandatory)] [scriptblock] $Add)
@@ -204,13 +268,13 @@ function Test-BylawPolicyParameter {
         # For an Array parameter, allowedValues lists the values each element may take.
         $isArray = $parameter.Type -eq 'Array'
         if ($parameter.HasDefault -and -not (Test-BylawParameterValueType -Value $parameter.DefaultValue -Type $parameter.Type)) {
-            & $Add 'BYL3027' "Parameter '$($parameter.Name)' is of type $($parameter.Type), but its default '$($parameter.DefaultValue)' is not." $parameter.Location
+            & $Add 'BYL3027' "Parameter '$($parameter.Name)' is of type $($parameter.Type), but its default $(Format-BylawDiagnosticValue -Value $parameter.DefaultValue) is not." $parameter.Location
         }
         elseif ($parameter.HasDefault -and $parameter.AllowedValues -and $null -ne $parameter.DefaultValue) {
             $defaults = if ($isArray) { @($parameter.DefaultValue) } else { , $parameter.DefaultValue }
             $outside = @($defaults | Where-Object { -not (Test-BylawValueIn -Value $_ -Values $parameter.AllowedValues) })
             if ($outside.Count -gt 0) {
-                & $Add 'BYL3021' "Parameter '$($parameter.Name)' has default '$($outside -join ', ')', which is not one of its allowed values ($($parameter.AllowedValues -join ', '))." $parameter.Location
+                & $Add 'BYL3021' "Parameter '$($parameter.Name)' has default $(@($outside | ForEach-Object { Format-BylawDiagnosticValue -Value $_ }) -join ', '), which is not one of its allowed values, $(Format-BylawDiagnosticValue -Value ([object[]] $parameter.AllowedValues))." $parameter.Location
             }
         }
         if ($null -ne $parameter.AllowedValues -and $parameter.AllowedValues.Count -eq 0) {
@@ -222,10 +286,24 @@ function Test-BylawPolicyParameter {
         if ($parameter.AllowedValues -and -not $isArray) {
             $wrong = @($parameter.AllowedValues | Where-Object { -not (Test-BylawParameterValueType -Value $_ -Type $parameter.Type) })
             if ($wrong.Count -gt 0) {
-                & $Add 'BYL3028' "Parameter '$($parameter.Name)' is of type $($parameter.Type), but these allowed values are not: $($wrong -join ', ')." $parameter.Location
+                & $Add 'BYL3028' "Parameter '$($parameter.Name)' is of type $($parameter.Type), but these allowed values are not: $(@($wrong | ForEach-Object { Format-BylawDiagnosticValue -Value $_ }) -join ', ')." $parameter.Location
             }
         }
     }
+}
+
+function Format-BylawDiagnosticValue {
+    # A value for a diagnostic message, as JSON on one line, so an empty array reads [] and a
+    # string "x", rather than PowerShell's '' and x (#117). Long values are cut at 120 characters.
+    param([AllowNull()] [object] $Value)
+
+    $json = try { ConvertTo-BylawJson -InputObject $Value } catch { $null }
+    if ($null -eq $json) {
+        return "$Value"
+    }
+    # The writer puts one item per line; strings escape their own line breaks, so only layout goes.
+    $one = ($json.Trim() -replace '\n\s*', ' ') -replace '([\[{]) ', '$1' -replace ' ([\]}])', '$1'
+    if ($one.Length -gt 120) { $one.Substring(0, 117) + '...' } else { $one }
 }
 
 function Test-BylawEffect {
@@ -305,8 +383,9 @@ function Test-BylawDenyAction {
 
 function Test-BylawKeywordEffectName {
     # An allowed value of the effect parameter of a keyword in place of Effect: Modify, Audit or
-    # Disabled for Modify (ADR-0024, BYL3062); the keyword's effect or Disabled for DenyAction and
-    # Manual (ADR-0017, BYL3072).
+    # Disabled for Modify (ADR-0024, BYL3062); the keyword's effect or Disabled for the others
+    # (ADR-0017, BYL3072). Audit and Deny read nothing from details, so Azure accepts them on any
+    # policy and applies them to whatever matches the if: a warning, BYL3076 (#116).
     param(
         [Parameter(Mandatory)] [AllowEmptyString()] [string] $Name,
         [Parameter(Mandatory)] [string] $Keyword,
@@ -318,10 +397,15 @@ function Test-BylawKeywordEffectName {
     if (Get-BylawCanonicalEffect -Effect $Name -Supported $Allowed) {
         return
     }
-    $reason = if ($Keyword -eq 'Modify' -and $Name -eq 'Deny') { 'A Modify policy changes the request, so it never denies it.' } else { '' }
-    $code = if ($Keyword -eq 'Modify') { 'BYL3062' } else { 'BYL3072' }
     $article = if ($Keyword -match '^[AEIOU]') { 'an' } else { 'a' }
-    & $Add $code ("Effect parameter '$($Parameter.Name)' of $article $Keyword policy allows '$Name'. Allowed values: $($Allowed -join ', '). $reason").TrimEnd() $Parameter.Location
+    $effect = Get-BylawCanonicalEffect -Effect $Name -Supported 'Audit', 'Deny'
+    if ($effect) {
+        $verb = if ($effect -eq 'Audit') { 'audits' } else { 'denies' }
+        & $Add 'BYL3076' "Effect parameter '$($Parameter.Name)' of $article $Keyword policy allows '$effect', which ignores the $Keyword details: an assignment that chooses it $verb every resource that matches the policy rule's if. Remove '$effect' from -AllowedValues unless that is intended." $Parameter.Location ([BylawSeverity]::Warning)
+        return
+    }
+    $code = if ($Keyword -eq 'Modify') { 'BYL3062' } else { 'BYL3072' }
+    & $Add $code "Effect parameter '$($Parameter.Name)' of $article $Keyword policy allows '$Name'. Allowed values: $($Allowed -join ', ')." $Parameter.Location
 }
 
 function Test-BylawEffectName {
@@ -484,7 +568,7 @@ function Test-BylawAssertionValue {
             & $Add 'BYL3011' "-BeLike pattern '$literal' has more than one '*'; Azure allows at most one wildcard." $location
         }
         if ($dslOperator -eq 'ContainText' -and $literal.Contains('*')) {
-            & $Add 'BYL3012' "-ContainText value '$literal' contains '*'; Azure doesn't allow wildcards in contains. Use -BeLike for a wildcard match." $location
+            & $Add 'BYL3012' "-ContainText value '$literal' contains '*', which contains looks for literally, not as a wildcard. Use -BeLike for a wildcard match." $location ([BylawSeverity]::Warning)
         }
         if ($dslOperator -in 'Match', 'MatchCase' -and $literal -match '\^|\$|\\d|\[|\(|\+') {
             & $Add 'BYL3013' "$operatorName pattern '$literal' looks like a regular expression. Azure match patterns are not regex: '#' is a digit, '?' a letter, '.' any character; everything else is literal." $location ([BylawSeverity]::Warning)
@@ -794,6 +878,62 @@ function Test-BylawRuleLimit {
         if ($entry.Value.Count -gt 5) {
             [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3050', "The compiled rule has $($entry.Value.Count) field count expressions on '$($entry.Key)'; Azure allows at most 5 per array. Combine the Each blocks for this array.", $entry.Value.Location)
         }
+    }
+    Test-BylawClientIpAddressEffect -Policy $Policy
+}
+
+# IP filtering, requestContext().clientIpAddress, in preview. Azure matches the expression as text,
+# ignoring case, and rejects the definition (InvalidClientIpAddressExpression) unless its effect is
+# one of these, or, for an effect parameter, every allowed value is one of these or Disabled.
+# Measured 2026-12-02 (#121): a literal Disabled is rejected too.
+$script:BylawClientIpAddressPattern = '(?i)requestContext\(\)\s*\.\s*clientIpAddress'
+$script:BylawClientIpAddressEffects = @('Deny', 'DenyAction', 'AuditAction')
+
+function Test-BylawUsesClientIpAddress {
+    # Whether the compiled rule uses requestContext().clientIpAddress anywhere.
+    [OutputType([bool])]
+    param([Parameter(Mandatory)] [BylawPolicy] $Policy)
+
+    if ($null -eq $Policy.Rule) {
+        return $false
+    }
+    $json = ConvertTo-Json -InputObject (ConvertTo-BylawPolicyRuleObject -Policy $Policy) -Depth 100 -Compress
+    $json -match $script:BylawClientIpAddressPattern
+}
+
+function Test-BylawClientIpAddressEffect {
+    # BYL3054: IP filtering with an effect Azure doesn't allow it with (#121).
+    [OutputType([BylawDiagnostic])]
+    param([Parameter(Mandatory)] [BylawPolicy] $Policy)
+
+    if (-not (Test-BylawUsesClientIpAddress -Policy $Policy)) {
+        return
+    }
+    $keyword = Get-BylawEffectKeyword -Effect $Policy.Effect
+    $allowed = @(Get-BylawAllowedEffect -Effect $Policy.Effect | Where-Object { $_ -in $script:BylawClientIpAddressEffects })
+    $usable = if ($allowed) { "Use $($allowed -join ' or ')." } else { "A $keyword policy can't use it." }
+    $prefix = 'The rule uses requestContext().clientIpAddress (IP filtering), which Azure allows only with the Deny, DenyAction or AuditAction effect'
+    $value = $Policy.Effect.Value
+    if ($value -is [BylawLiteral]) {
+        $name = [string] $value.Value
+        if (-not (Get-BylawCanonicalEffect -Effect $name -Supported $script:BylawClientIpAddressEffects)) {
+            [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3054', "$prefix, and the effect is '$name'. $usable", $Policy.Effect.Location)
+        }
+        return
+    }
+    if ($value -isnot [BylawParamRef]) {
+        # An Arm effect: can't be known at build time.
+        return
+    }
+    $parameter = $Policy.FindParameter($value.Name)
+    if ($null -eq $parameter -or -not $parameter.AllowedValues) {
+        # BYL3020 or BYL3032 already reports it.
+        return
+    }
+    $bad = @($parameter.AllowedValues | Where-Object { -not (Get-BylawCanonicalEffect -Effect ([string] $_) -Supported ($script:BylawClientIpAddressEffects + 'Disabled')) })
+    if ($bad) {
+        $fix = if ($allowed) { "Allow only $(@($allowed) + 'Disabled' -join ', ')." } else { "A $keyword policy can't use it." }
+        [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3054', "$prefix, or a parameter that allows only those and Disabled. Effect parameter '$($parameter.Name)' allows $(($bad | ForEach-Object { "'$_'" }) -join ', '). $fix", $parameter.Location)
     }
 }
 

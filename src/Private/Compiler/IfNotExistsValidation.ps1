@@ -93,7 +93,7 @@ function Test-BylawIfNotExistsEffect {
     }
 
     if ($Effect -is [BylawAuditIfNotExists] -and $Effect.Roles.Count -gt 0) {
-        & $Add 'BYL3096' "AuditIfNotExists -Role has no effect: Azure uses roles only to deploy or modify, and AuditIfNotExists does neither. Remove -Role, unless the definition must match one that has roleDefinitionIds." $Effect.Location ([BylawSeverity]::Warning)
+        & $Add 'BYL3096' "AuditIfNotExists -Role has no effect: Azure uses roles only to deploy or modify, and AuditIfNotExists does neither. Remove -Role, unless the definition must match one that has roleDefinitionIds." $Effect.Location ([BylawSeverity]::Information)
         Resolve-BylawEffectRole -Effect $Effect -Add $Add
     }
     if ($Effect -is [BylawDeployIfNotExists]) {
@@ -118,7 +118,7 @@ function Test-BylawIfNotExistsEffect {
             & $Add 'BYL3090' "$keyword -Type is the Resource type, so Learn requires -Name to be the resource's own name: -Name (Arm `"[field('name')]`"), or (Arm `"[field('fullName')]`") for a child resource. Otherwise the existence check may find a different resource of the same type." $Effect.Location ([BylawSeverity]::Warning)
         }
         elseif ($keyword -eq 'AuditIfNotExists') {
-            & $Add 'BYL3091' "AuditIfNotExists checks the resource itself. Learn suggests the Audit effect for this: Effect Audit, with the existence condition as a Require block." $Effect.Location ([BylawSeverity]::Warning)
+            & $Add 'BYL3091' "AuditIfNotExists checks the resource itself. Learn suggests the Audit effect for this: Effect Audit, with the existence condition as a Require block." $Effect.Location ([BylawSeverity]::Information)
         }
         return
     }

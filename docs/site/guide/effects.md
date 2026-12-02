@@ -102,8 +102,24 @@ Manual -DefaultState NonCompliant
 ```
 
 - **`Append`** on `x[*]` adds an element to the array. On a property of the elements, such as `Field 'networkAcls.ipRules[*].action' | Add 'Allow'`, it adds the value to that property of every element. One array level is allowed, as [Learn documents](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays); `x[*].y[*]` is an error (BYL3080).
-- `Append` warns when it adds a tag (Azure recommends `Modify` for tags), and when it adds a field that no `Require` checks. Its `details` are an array, as Azure requires, which the EPAC schema doesn't allow, so EPAC output warns (BYL4010). EPAC deploys it.
+- `Append` warns when it adds a tag (Azure recommends `Modify` for tags), and when it adds a field that no `Require` checks. Its `details` are an array, as Azure requires, which the EPAC schema doesn't allow, so EPAC output reports it as Information (BYL4010). EPAC deploys it.
 - **`DenyAction` and `Manual`** usually have only `When` conditions: they apply to every resource that matches. A `Resource` type DenyAction never applies to, such as locks, is a warning.
+- **`AuditAction`**: a DenyAction policy's effect parameter can allow it. It isn't in Learn's list of effects, but Azure accepts it: it lets the action through and records it in the activity log, rather than blocking it.
+
+### IP filtering
+
+`requestContext().clientIpAddress`, [in preview](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule#ip-filtering-policy-rule-examples-preview), is the IP address of the client that sent the request. Test it with `ipRangeContains` in an `Arm` value:
+
+```powershell
+Resource 'Microsoft.Storage/storageAccounts' {
+    When {
+        Arm "[ipRangeContains(parameters('allowedIPAddressRange'), requestContext().clientIpAddress)]" | Must -Be $false
+    }
+}
+DenyAction Delete
+```
+
+Azure rejects a definition that uses it unless the effect is `Deny`, `DenyAction` or `AuditAction`, so any other effect is an error (BYL3054). An effect parameter may also allow `Disabled`. In EPAC output, the effect parameter generated for a literal `Effect Deny` allows `Deny` and `Disabled`, without `Audit`. `ipRangeContains` takes one range, so test an IPv4 range and an IPv6 range in separate conditions: mixing the two fails when the policy is evaluated.
 
 ## Related resources: AuditIfNotExists and DeployIfNotExists
 
@@ -151,6 +167,19 @@ DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Contributor' -E
 - **`-TemplateFile`** is an ARM template JSON file, relative to the `.bylaw.ps1` file. `-Template` takes the template as a hashtable instead. Bicep isn't supported yet: build it to JSON first.
 - **`-Parameters` is checked against the template:** every name must be a template parameter, and every template parameter without a default must be given. A misspelled parameter fails the build, not the remediation task.
 - **`-Scope Subscription`** deploys at subscription scope, and needs `-Location`. The deployment mode is always incremental.
+- **Long lines:** the options can go in a hashtable, one per line, with the option names as keys, as `Parameter` and `PolicyDefinition` take them. A misspelled key is an error that lists the valid ones (BYL1064):
+
+  ```powershell
+  Deployment @{
+      TemplateFile = './templates/budget.json'
+      Scope        = 'Subscription'
+      Location     = (Param Location)
+      Parameters   = [ordered]@{
+          amount     = Param Amount
+          budgetName = Param BudgetName
+      }
+  }
+  ```
 - **Secrets** come from Key Vault with `KeyVaultSecret`, so they're never in the policy: `domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')`. Resource Manager reads the secret when it deploys, so the vault must allow template deployment ([ADR-0043](../decisions/0043-key-vault-secret.md)). `-SecretVersion` picks a version; without it, the current one is used.
 - **The keyword sets the details, `-Effect` sets the effect.** Azure can run a `deployIfNotExists` rule as `AuditIfNotExists`, which reports without deploying, or as `Disabled`. So the effect parameter may allow `DeployIfNotExists`, `AuditIfNotExists` and `Disabled`, and whoever assigns the policy chooses. You only need `-Effect (Param Effect)` to allow `AuditIfNotExists`: without it, EPAC output gets a generated parameter allowing `DeployIfNotExists` and `Disabled`. `AuditIfNotExists` works the same way, allowing `AuditIfNotExists` and `Disabled`.
-- **`AuditIfNotExists -Role`** is accepted, as Azure accepts `roleDefinitionIds` under `auditIfNotExists`, but it is a warning (BYL3096): an audit changes nothing, so Azure doesn't use the roles. It's there so a converted built-in that has them builds back exactly.
+- **`AuditIfNotExists -Role`** is accepted, as Azure accepts `roleDefinitionIds` under `auditIfNotExists`, and reported as Information (BYL3096): an audit changes nothing, so Azure doesn't use the roles. It's there so a converted built-in that has them builds back exactly.

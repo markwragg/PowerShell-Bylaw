@@ -30,19 +30,39 @@ Initiative 'Enforce-Guardrails-ServiceBus' {
         Default       = 'Modify'
     }
 
-    PolicyDefinition -Id 'a1817ec0-a368-432a-8057-8371e17ac6ee' -ReferenceId 'Deny-Sb-Authz-Rules' -Version '1.*.*' -Parameters @{
-        effect = (Param ServiceBusAuthzRules)
+    PolicyDefinition @{
+        Id          = 'a1817ec0-a368-432a-8057-8371e17ac6ee'
+        ReferenceId = 'Deny-Sb-Authz-Rules'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param ServiceBusAuthzRules)
+        }
     }
 
-    PolicyDefinition -Id 'ebaf4f25-a4e8-415f-86a8-42d9155bef0b' -ReferenceId 'Deny-Sb-Encryption' -Version '1.*.*' -Parameters @{
-        effect = (Param ServiceBusDoubleEncryption)
+    PolicyDefinition @{
+        Id          = 'ebaf4f25-a4e8-415f-86a8-42d9155bef0b'
+        ReferenceId = 'Deny-Sb-Encryption'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param ServiceBusDoubleEncryption)
+        }
     }
 
-    PolicyDefinition -Id 'cfb11c26-f069-4c14-8e36-56c394dae5af' -ReferenceId 'Deny-Sb-LocalAuth' -Version '1.*.*' -Parameters @{
-        effect = (Param ServiceBusDenyDisabledLocalAuth)
+    PolicyDefinition @{
+        Id          = 'cfb11c26-f069-4c14-8e36-56c394dae5af'
+        ReferenceId = 'Deny-Sb-LocalAuth'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param ServiceBusDenyDisabledLocalAuth)
+        }
     }
 
-    PolicyDefinition -Id '910711a6-8aa2-4f15-ae62-1e5b2ed3ef9e' -ReferenceId 'Modify-Sb-LocalAuth' -Version '1.*.*' -Parameters @{
-        effect = (Param ServiceBusModifyDisableLocalAuth)
+    PolicyDefinition @{
+        Id          = '910711a6-8aa2-4f15-ae62-1e5b2ed3ef9e'
+        ReferenceId = 'Modify-Sb-LocalAuth'
+        Version     = '1.*.*'
+        Parameters  = @{
+            effect = (Param ServiceBusModifyDisableLocalAuth)
+        }
     }
 }

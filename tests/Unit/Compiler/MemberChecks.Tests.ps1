@@ -128,9 +128,9 @@ Describe 'Initiative member checks (ADR-0034)' {
     }
 
     It 'reports BYL3123 for a literal that <Case>' -ForEach @(
-        @{ Case = 'is not an allowed value'; Value = "tier = 'Archive'"; Message = "*passes 'Archive' to 'tier', which allows only Hot, Cool." }
-        @{ Case = 'is of the wrong type'; Value = "tier = 'Hot'; locations = 5"; Message = "*passes '5' to 'locations', which is of type Array." }
-        @{ Case = 'is an Effect the member doesn''t allow'; Value = "tier = 'Hot'; effect = 'Deny'"; Message = "*passes 'Deny' to 'effect', which allows only Audit, Disabled." }
+        @{ Case = 'is not an allowed value'; Value = "tier = 'Archive'"; Message = '*passes "Archive" to ''tier'', which allows only `["Hot", "Cool"`].' }
+        @{ Case = 'is of the wrong type'; Value = "tier = 'Hot'; locations = 5"; Message = "*passes 5 to 'locations', which is of type Array." }
+        @{ Case = 'is an Effect the member doesn''t allow'; Value = "tier = 'Hot'; effect = 'Deny'"; Message = '*passes "Deny" to ''effect'', which allows only `["Audit", "Disabled"`].' }
     ) {
         $result = Invoke-MemberBuild -Body "PolicyDefinition 'storage-tier' -Parameters @{ $Value }"
         $result.Codes | Should -Be @('BYL3123')
@@ -144,8 +144,8 @@ Describe 'Initiative member checks (ADR-0034)' {
     }
 
     It 'reports BYL3125 for an initiative parameter whose <Case>' -ForEach @(
-        @{ Case = 'default is not allowed'; Extra = 'Parameter Tier -Default Archive'; Message = "*whose default 'Archive' isn't one of the values 'tier' allows (Hot, Cool)*" }
-        @{ Case = 'allowed values go beyond the member''s'; Extra = 'Parameter Tier -AllowedValues Hot, Cool, Archive -Default Hot'; Message = "*which allows 'Archive', to 'tier', which doesn't (Hot, Cool)*" }
+        @{ Case = 'default is not allowed'; Extra = 'Parameter Tier -Default Archive'; Message = '*whose default "Archive" isn''t one of the values ''tier'' allows, `["Hot", "Cool"`].*' }
+        @{ Case = 'allowed values go beyond the member''s'; Extra = 'Parameter Tier -AllowedValues Hot, Cool, Archive -Default Hot'; Message = '*which allows "Archive", to ''tier'', which doesn''t: it allows `["Hot", "Cool"`].*' }
     ) {
         $result = Invoke-MemberBuild -Extra $Extra -Body "PolicyDefinition 'storage-tier' -Parameters @{ tier = Param Tier }"
         $result.Codes | Should -Contain 'BYL3125'
@@ -155,7 +155,7 @@ Describe 'Initiative member checks (ADR-0034)' {
     It 'warns (BYL3128) for an initiative parameter with no allowed values, passed to one with them' {
         $result = Invoke-MemberBuild -Extra 'Parameter Tier -Default Hot' -Body "PolicyDefinition 'storage-tier' -Parameters @{ tier = Param Tier }"
         $result.Errors | Should -BeNullOrEmpty
-        ($result.Warnings -join "`n") | Should -BeLike "*BYL3128`n  *initiative parameter 'tier', which allows any value, to 'tier', which allows only Hot, Cool*"
+        ($result.Warnings -join "`n") | Should -BeLike "*BYL3128`n  *initiative parameter 'tier', which allows any value, to 'tier', which allows only ``[`"Hot`", `"Cool`"``]*"
     }
 
     It 'does not check an Arm or ResourceGroupTag value' {
@@ -166,7 +166,7 @@ Describe 'Initiative member checks (ADR-0034)' {
     It 'checks -Version <Version> against version 1.2.0 as <Expected>' -ForEach @(
         @{ Version = '1.*.*'; Expected = 'a match' }
         @{ Version = '1.2.*'; Expected = 'a match' }
-        @{ Version = '1.2.0'; Expected = 'a match' }
+        @{ Version = '1.2'; Expected = 'a match' }
         @{ Version = '1.3.*'; Expected = 'BYL3126' }
         @{ Version = '2.*.*'; Expected = 'BYL3126' }
     ) {
@@ -187,7 +187,10 @@ Describe 'Initiative member checks (ADR-0034)' {
 
     It 'checks -Version <Version> against PolicyVersion 2.0.0, not Version, as <Expected>' -ForEach @(
         @{ Version = '2.*.*'; Expected = 'a match' }
+        @{ Version = '2.0'; Expected = 'a match' }
+        @{ Version = '2.*'; Expected = 'a match' }
         @{ Version = '1.2.*'; Expected = 'BYL3126' }
+        @{ Version = '2.1'; Expected = 'BYL3126' }
     ) {
         $result = Invoke-MemberBuild -Policy (Get-PolicyText -PolicyVersion '2.0.0') -Format PlainJson -Body "PolicyDefinition 'storage-tier' -Version '$Version' -Parameters @{ tier = 'Hot' }"
         ($result.Warnings -join "`n") | Should -Not -BeLike '*BYL3129*'

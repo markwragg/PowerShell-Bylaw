@@ -238,9 +238,15 @@ Describe 'Modify (ADR-0024)' {
             $result.Errors | Should -Contain 'BYL3061'
         }
 
+        It 'warns (BYL3076) but compiles for Deny in the effect parameter, which Azure accepts' {
+            $result = Invoke-ModifyCompile -Extra 'Parameter Effect -AllowedValues Modify, Deny, Disabled -Default Modify' -Modify "Modify -Role 'Tag Contributor' -Effect (Param Effect) { Tag Environment | AddOrReplace 'x' }"
+            $result.Errors | Should -BeNullOrEmpty
+            Get-Message $result 'BYL3076' | Should -Be "Effect parameter 'Effect' of a Modify policy allows 'Deny', which ignores the Modify details: an assignment that chooses it denies every resource that matches the policy rule's if. Remove 'Deny' from -AllowedValues unless that is intended."
+        }
+
         It 'reports <Value> in the effect parameter' -ForEach @(
-            @{ Value = 'Deny'; Reason = '*never denies*' }
-            @{ Value = 'Append'; Reason = '*Allowed values: Modify, Audit, Disabled*' }
+            @{ Value = 'Append'; Reason = '*Allowed values: Modify, Audit, Disabled.' }
+            @{ Value = 'DeployIfNotExists'; Reason = '*Allowed values: Modify, Audit, Disabled.' }
         ) {
             $result = Invoke-ModifyCompile -Extra "Parameter Effect -AllowedValues Modify, $Value -Default Modify" -Modify "Modify -Role 'Tag Contributor' -Effect (Param Effect) { Tag Environment | AddOrReplace 'x' }"
             $result.Errors | Should -Contain 'BYL3062'

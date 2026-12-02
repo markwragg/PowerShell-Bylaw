@@ -178,13 +178,36 @@ function Deployment {
         The template DeployIfNotExists deploys, and the values it passes to the template's
         parameters. Use inside DeployIfNotExists.
 
+    .DESCRIPTION
+        One-line form:  Deployment -TemplateFile ./templates/sql-tde.json -Scope Subscription -Location (Param Location)
+        Hashtable form: Deployment @{ TemplateFile = './templates/sql-tde.json'; Scope = 'Subscription'; Location = (Param Location) }
+
+        The hashtable form takes the same options as keys, one per line, for a deployment too long
+        for one line (ADR-0031).
+
     .EXAMPLE
         Deployment -TemplateFile ./templates/sql-tde.json -Parameters @{
             fullDbName = Arm "[field('fullName')]"
         }
+
+    .EXAMPLE
+        Deployment @{
+            TemplateFile = './templates/security-contacts.json'
+            Scope        = 'Subscription'
+            Location     = 'northeurope'
+            Parameters   = [ordered]@{
+                emailAddress    = Param EmailAddress
+                minimalSeverity = Param MinimalSeverity
+            }
+        }
     #>
     [CmdletBinding()]
     param(
+        # The options as a hashtable, with the keys TemplateFile, Template, Parameters, Scope and
+        # Location.
+        [Parameter(Position = 0)]
+        [object] $Options,
+
         # An ARM template JSON file, relative to the .bylaw.ps1 file's folder.
         [string] $TemplateFile,
 
@@ -207,12 +230,49 @@ function Deployment {
         return
     }
 
+    $resolve = @{
+        Keyword   = 'Deployment'
+        Code      = 'BYL1064'
+        Bound     = $PSBoundParameters
+        ValidKeys = 'TemplateFile', 'Template', 'Parameters', 'Scope', 'Location'
+        Example   = "Deployment @{ TemplateFile = './template.json'; Scope = 'Subscription' }"
+        Location  = $sourceLocation
+        NoName    = $true
+    }
+    $spec = Resolve-BylawOptionTable @resolve
+    if ($null -eq $spec) {
+        return
+    }
+    # A hashtable's values aren't bound by PowerShell, so they are checked here as binding would.
+    foreach ($key in 'TemplateFile', 'Scope') {
+        if ($spec.Contains($key)) {
+            $text = $null
+            if (-not (ConvertTo-BylawOptionString -Value $spec[$key] -Result ([ref] $text))) {
+                Add-BylawDiagnostic -Severity Error -Code 'BYL1064' -Location $sourceLocation -Message "Deployment's $key is a $($spec[$key].GetType().Name). Give it as a string."
+                return
+            }
+            $spec[$key] = $text
+        }
+    }
+    foreach ($key in 'Template', 'Parameters') {
+        if ($spec.Contains($key) -and $spec[$key] -isnot [System.Collections.IDictionary]) {
+            $kind = if ($null -eq $spec[$key]) { 'null' } else { "a $($spec[$key].GetType().Name)" }
+            Add-BylawDiagnostic -Severity Error -Code 'BYL1064' -Location $sourceLocation -Message "Deployment's $key is $kind. Give it as a hashtable."
+            return
+        }
+    }
+    $TemplateFile = $spec['TemplateFile']
+    $Template = $spec['Template']
+    $Parameters = $spec['Parameters']
+    $Scope = $spec['Scope']
+    $Location = $spec['Location']
+
     $node = [BylawDeployment]::new()
     $node.Location = $sourceLocation
     $valid = $true
 
-    $hasFile = $PSBoundParameters.ContainsKey('TemplateFile')
-    $hasTemplate = $PSBoundParameters.ContainsKey('Template')
+    $hasFile = $spec.Contains('TemplateFile')
+    $hasTemplate = $spec.Contains('Template')
     if ($hasFile -eq $hasTemplate) {
         Add-BylawDiagnostic -Severity Error -Code 'BYL1044' -Location $sourceLocation -Message (
             'Deployment takes exactly one of -TemplateFile (an ARM template JSON file) and -Template (a hashtable).'
@@ -244,7 +304,7 @@ function Deployment {
         $node.TemplateFile = Resolve-BylawTemplatePath -Path $TemplateFile -Location $sourceLocation
     }
 
-    if ($PSBoundParameters.ContainsKey('Parameters')) {
+    if ($spec.Contains('Parameters')) {
         # An [ordered] hashtable keeps its order. A plain one is sorted, as the JSON writer does
         # (ADR-0009): its own order changes from one process to the next.
         $keys = [string[]] @($Parameters.Keys)
@@ -266,7 +326,7 @@ function Deployment {
         }
     }
 
-    if ($PSBoundParameters.ContainsKey('Scope')) {
+    if ($spec.Contains('Scope')) {
         $scopeName = $script:BylawExistenceScopes | Where-Object { $_ -eq $Scope } | Select-Object -First 1
         if ($scopeName) {
             $node.Scope = $scopeName
@@ -278,7 +338,7 @@ function Deployment {
             $valid = $false
         }
     }
-    if ($PSBoundParameters.ContainsKey('Location')) {
+    if ($spec.Contains('Location')) {
         if (-not ($Location -is [string] -or $Location -is [BylawParamRef] -or $Location -is [BylawExpr]) -or ($Location -is [string] -and [string]::IsNullOrWhiteSpace($Location))) {
             Add-BylawDiagnostic -Severity Error -Code 'BYL1039' -Location $sourceLocation -Message (
                 '-Location takes a location, a parameter or an Arm expression, e.g. -Location (Param Location).'
@@ -289,7 +349,7 @@ function Deployment {
             $node.DeploymentLocation = ConvertTo-BylawValue -Value $Location -Location $sourceLocation
         }
     }
-    if ($node.Scope -eq 'Subscription' -and -not $PSBoundParameters.ContainsKey('Location')) {
+    if ($node.Scope -eq 'Subscription' -and -not $spec.Contains('Location')) {
         Add-BylawDiagnostic -Severity Error -Code 'BYL1046' -Location $sourceLocation -Message (
             'A subscription-scope deployment needs -Location, e.g. -Location (Param Location). Azure requires a location for subscription deployments.'
         )

@@ -18,8 +18,8 @@ function ConvertTo-Bylaw {
         A definition that can't be converted is reported as a non-terminating error with its BYL6xxx
         code, so the others still convert; use -ErrorAction Stop to stop at the first. A definition
         without a name is named after its file, with a warning. Use -Verbose to list the files written.
-        Each error and warning is shown as a block with a link to its page in the wiki, and a run
-        ends with one line saying how many definitions converted. Both go to the host, out of the
+        Each error and warning is shown as a block with a link to its page on the documentation
+        site, and a run ends with one line saying how many definitions converted. Both go to the host, out of the
         pipeline: -InformationAction Ignore hides them. A progress bar counts the definitions converted,
         then proved; $ProgressPreference = 'SilentlyContinue' hides it.
 
@@ -28,8 +28,8 @@ function ConvertTo-Bylaw {
 
         Initiatives convert too. In EPAC, a member referenced by policyDefinitionName becomes
         PolicyDefinition 'name', a policy in the build; a member referenced by ID keeps its ID, as
-        the GUID alone for a built-in policy. A member too long for one line is splatted from a
-        hashtable. In plain JSON, members from your own build keep their full IDs: to name them
+        the GUID alone for a built-in policy. A member or group too long for one line has its
+        options in a hashtable, one per line. In plain JSON, members from your own build keep their full IDs: to name them
         instead, set definitionScope (ADR-0035) and change them to PolicyDefinition 'name'.
 
     .PARAMETER Path

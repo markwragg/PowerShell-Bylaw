@@ -75,9 +75,31 @@ Describe 'Count (ADR-0032)' {
             Format-BylawTestCondition -Condition (Get-Violation (Invoke-NsgCompile -Requirements $requirements))['count']['where'] | Should -Be 'anyOf[equals, equals]'
         }
 
-        It 'reports BYL2005 for a count path with [*] at two levels, pointing to a nested count' {
-            $result = Invoke-NsgCompile -Requirements "Require 'r' { Count securityRules[*].destinationPortRanges[*] | Must -Be 0 }"
-            Get-Message $result 'BYL2005' | Should -BeLike '*Nest one Each (or Count -Where) per array level instead.'
+        It 'counts across two array levels, as Azure does (#89)' {
+            $violation = Get-Violation (Invoke-NsgCompile -Requirements "Require 'r' { Count 'securityRules[*].destinationPortRanges[*]' -Where { Element | Must -Be '22' } | Must -Be 0 }")
+            $violation['count']['field'] | Should -BeExactly "$Rules.destinationPortRanges[*]"
+            $violation['count']['where']['field'] | Should -BeExactly "$Rules.destinationPortRanges[*]"
+            $violation['count']['where']['equals'] | Should -Be '22'
+            $violation['notEquals'] | Should -Be 0
+        }
+
+        It 'uses Element and Current for the innermost element of a count across arrays' {
+            $script = Format-BylawTestPolicy -Type 'Microsoft.Network/privateEndpoints' -Requirements "Require 'r' { Count 'manualPrivateLinkServiceConnections[*].groupIds[*]' | Must -BeGreaterThan 0; Count 'privateLinkServiceConnections[*].groupIds[*]' -Where { Element | Must -Be (Current) } | Must -BeGreaterThan 0 }"
+            $result = Invoke-BylawTestCompile -Script $script
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            $result.RuleJson | Should -BeLike '*current(''Microsoft.Network/privateEndpoints/privateLinkServiceConnections`[`*`].groupIds`[`*`]'')*'
+        }
+
+        It 'resolves a count across arrays relative to the element inside Each' {
+            $script = Format-BylawTestPolicy -Type 'Microsoft.Network/applicationGateways' -Requirements "Require 'r' { Each 'urlPathMaps[*]' { Count 'pathRules[*].paths[*]' -Where { Element | Must -Be '/admin' } | Must -Be 0 } }"
+            $result = Invoke-BylawTestCompile -Script $script
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            $result.RuleJson | Should -BeLike '*"field": "Microsoft.Network/applicationGateways/urlPathMaps`[`*`].pathRules`[`*`].paths`[`*`]"*'
+        }
+
+        It 'still reports BYL2005 for Each across two array levels, suggesting a nested Each or a Count' {
+            $result = Invoke-NsgCompile -Requirements "Require 'r' { Each 'securityRules[*].destinationPortRanges[*]' { Element | Must -Not -Be '22' } }"
+            Get-Message $result 'BYL2005' | Should -BeLike '*Nest one Each per array level instead, or count the innermost elements across them all: Count securityRules`[`*`].destinationPortRanges`[`*`] -Where { ... } | Must ... (ADR-0032).'
         }
 
         It 'uses Element for the element of a primitive array' {
@@ -117,6 +139,41 @@ Describe 'Count (ADR-0032)' {
             $condition = $result.RuleObject['then']['details']['existenceCondition']
             $condition['count']['field'] | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/logs[*]'
             $condition['greater'] | Should -Be 0
+        }
+
+        It 'resolves Field -Resource in -Where against the resource, not the element (#90)' {
+            $requirements = "Require 'r' { Count securityRules[*] -Where { Field access | Must -Be 'Allow'; Field location -Resource | Must -Be 'westeurope' } | Must -Be 0 }"
+            $where = (Get-Violation (Invoke-NsgCompile -Requirements $requirements))['count']['where']
+            $where['allOf'][0]['field'] | Should -BeExactly "$Rules.access"
+            $where['allOf'][1]['field'] | Should -BeExactly 'location'
+        }
+
+        It 'resolves Field -Resource in a nested count against the resource, not the outer element' {
+            $requirements = "Require 'r' { Count securityRules[*] -Where { Count destinationPortRanges[*] -Where { Field location -Resource | Must -Be 'westeurope' } | Must -BeGreaterThan 0 } | Must -Be 0 }"
+            $inner = (Get-Violation (Invoke-NsgCompile -Requirements $requirements))['count']['where']
+            $inner['count']['where']['field'] | Should -BeExactly 'location'
+        }
+
+        It 'resolves Field -Resource in an Each -Where and in a value count inside a field count' {
+            $requirements = "Require 'r' { Each securityRules[*] -Where { Field location -Resource | Must -Be 'westeurope' } { Field access | Must -Be 'Deny' } }"
+            $result = Invoke-NsgCompile -Requirements $requirements
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            ($result.RuleObject | ConvertTo-Json -Depth 20 -Compress) | Should -BeLike '*"field":"location","equals":"westeurope"*'
+
+            $requirements = "Require 'r' { Count securityRules[*] -Where { Count -Value @('a') -Name x -Where { Field location -Resource | Must -Be (Current x) } | Must -Be 0 } | Must -Be 0 }"
+            $inner = (Get-Violation (Invoke-NsgCompile -Requirements $requirements))['count']['where']
+            $inner['count']['where']['field'] | Should -BeExactly 'location'
+        }
+
+        It 'resolves Field -Resource in an existence condition against the related resource' {
+            $where = "Field logs.enabled -Resource | Must -Be 'true'; AnyOf { Field retentionPolicy.enabled | Must -Not -Be 'true'; Field storageAccountId -Resource | Must -Not -Exist }"
+            $effect = "AuditIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' { Require 'r' { Count logs[*] -Where { $where } | Must -BeGreaterOrEqual 1 } }"
+            $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Type 'Microsoft.Batch/batchAccounts' -Requirements '' -Effect 'Audit').Replace('Effect Audit', $effect)
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            $condition = $result.RuleObject['then']['details']['existenceCondition']
+            $condition['count']['where']['allOf'][0]['field'] | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/logs.enabled'
+            $condition['count']['where']['allOf'][1]['anyOf'][0]['field'] | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/logs[*].retentionPolicy.enabled'
+            $condition['count']['where']['allOf'][1]['anyOf'][1]['field'] | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/storageAccountId'
         }
     }
 
@@ -181,6 +238,9 @@ Describe 'Count (ADR-0032)' {
             @{ Code = 'BYL1023'; Case = 'ResourceGroupTag (Current) in a field count'; Statements = "Count securityRules[*] -Where { ResourceGroupTag (Current) | Must -Be 'a' } | Must -Be 0" }
             @{ Code = 'BYL1059'; Case = 'Tag (Current name) in a value count'; Statements = "Count -Value @('a') -Name tagName -Where { Tag (Current tagName) | Must -Exist } | Must -Be 0" }
             @{ Code = 'BYL1059'; Case = 'Tag (Current) in a field count'; Statements = 'Count securityRules[*] -Where { Tag (Current) | Must -Exist } | Must -Be 0' }
+            @{ Code = 'BYL1065'; Case = 'Field -Resource in Require'; Statements = "Field location -Resource | Must -Be 'westeurope'" }
+            @{ Code = 'BYL1065'; Case = 'Field -Resource in an Each body'; Statements = "Each securityRules[*] { Field location -Resource | Must -Be 'westeurope' }" }
+            @{ Code = 'BYL1065'; Case = 'Field -Resource in a value count'; Statements = "Count -Value @('a') -Where { Field location -Resource | Must -Be 'a' } | Must -Be 0" }
         ) {
             $result = Invoke-BylawTestScript -Script (Format-BylawTestPolicy -Type 'Microsoft.Network/networkSecurityGroups' -Requirements "Require 'r' { $Statements }")
             $result.Codes | Should -Contain $Code -Because ($result.Diagnostics -join ' || ')
@@ -261,7 +321,7 @@ Describe 'Count (ADR-0032)' {
 
         It 'suggests Element for a [*] field that is the element itself (BYL2005)' {
             $result = Invoke-NsgCompile -Requirements "Require 'r' { Field 'securityRules[*].destinationPortRanges[*]' | Must -Be '*' }"
-            Get-Message $result 'BYL2005' | Should -BeLike '*Nest one Each (or Count -Where) per array level instead.'
+            Get-Message $result 'BYL2005' | Should -BeLike '*Nest one Each per array level instead, or count the innermost elements across them all: Count securityRules`[`*`].destinationPortRanges`[`*`] -Where*'
             $result = Invoke-NsgCompile -Requirements "Require 'r' { Field 'securityRules[*]' | Must -Be '*' }"
             Get-Message $result 'BYL2005' | Should -BeLike '*e.g. Each securityRules`[`*`] { Element | Must ... }, or count the elements: Count securityRules`[`*`] -Where { Element | Must ... }*'
         }

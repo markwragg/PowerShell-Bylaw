@@ -91,9 +91,11 @@ function New-BylawBuildErrorRecord {
 
 function Write-BylawDiagnosticBlock {
     # Shows diagnostics as blocks (Format-BylawDiagnosticText), each followed by a blank line:
-    # errors in red on the host, and warnings with Write-Warning. Errors aren't left to the error
-    # view, which joins their lines for an error from a script, as in CI (ADR-0037). Write-Host, so
-    # -InformationAction Ignore or 6>$null hides them, as it does the summary.
+    # errors in red on the host, warnings with Write-Warning, and Information with
+    # Write-Information, so it is hidden unless asked for with -InformationAction Continue
+    # (ADR-0053). Errors aren't left to the error view, which joins their lines for an error from a
+    # script, as in CI (ADR-0037). Write-Host, so -InformationAction Ignore or 6>$null hides them,
+    # as it does the summary.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'The report is for people reading the console, as Pester''s is; scripts read the objects and exceptions.')]
     [CmdletBinding()]
     param([Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Diagnostics)
@@ -103,6 +105,9 @@ function Write-BylawDiagnosticBlock {
         if ($diagnostic.Severity -eq [BylawSeverity]::Warning) {
             Write-Warning $text
         }
+        elseif ($diagnostic.Severity -eq [BylawSeverity]::Information) {
+            Write-Information -MessageData $text -Tags 'Bylaw', 'Information'
+        }
         else {
             Write-Host $text -ForegroundColor Red
         }
@@ -111,8 +116,8 @@ function Write-BylawDiagnosticBlock {
 
 function Format-BylawDiagnosticText {
     # A diagnostic as people read it (ADR-0037): a header with where it is and its code, then its
-    # message and its section in the wiki, indented below. The file is shown relative to the current
-    # folder when it is under it. A diagnostic's ToString() keeps the one-line form, with the full
+    # message and its section on the documentation site, indented below. The file is shown
+    # relative to the current folder when it is under it. A diagnostic's ToString() keeps the one-line form, with the full
     # path, for logs and scripts. -Code and -Message (and -File) are for one written inline.
     [CmdletBinding(DefaultParameterSetName = 'Diagnostic')]
     param(
@@ -217,6 +222,11 @@ function Format-BylawBuildSummary {
         [int] $Written,
         [int] $Unchanged,
         [int] $Warnings,
+        # Information diagnostics, and whether they were shown (ADR-0053).
+        [int] $Information,
+        [switch] $InformationShown,
+        # Diagnostics a suppression hid (ADR-0054).
+        [int] $Suppressed,
         [Parameter(Mandatory)] [timespan] $Elapsed,
         [switch] $WouldWrite
     )
@@ -234,8 +244,18 @@ function Format-BylawBuildSummary {
     else {
         "Compiled $what$(if ($Source) { " from $Source" })"
     }
-    if ($Warnings -gt 0) {
-        $text += ", with $(Format-BylawCount -Count $Warnings -One 'warning' -Many 'warnings')"
+    $counts = @(
+        if ($Warnings -gt 0) { Format-BylawCount -Count $Warnings -One 'warning' -Many 'warnings' }
+        if ($Information -gt 0) {
+            $notes = Format-BylawCount -Count $Information -One 'information message' -Many 'information messages'
+            if ($InformationShown) { $notes } else { "$notes (-InformationAction Continue shows them)" }
+        }
+    )
+    if ($counts.Count -gt 0) {
+        $text += ", with $($counts -join ' and ')"
+    }
+    if ($Suppressed -gt 0) {
+        $text += ", $Suppressed suppressed"
     }
     "$text, in $(Format-BylawElapsed $Elapsed)."
 }

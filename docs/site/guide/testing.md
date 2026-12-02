@@ -23,8 +23,8 @@ Describe '<Name>' -ForEach $Results {
     }
 
     It 'compiles without warnings' {
-        # Allow warnings you have accepted, e.g. BYL4010 for Append in EPAC output.
-        @($Warnings | Where-Object { $_ -notmatch ' BYL4010: ' }) | Should -BeNullOrEmpty
+        # Allow warnings you have accepted, e.g. BYL3041 for a policy that denies a whole resource type.
+        @($Warnings | Where-Object { $_ -notmatch ' BYL3041: ' }) | Should -BeNullOrEmpty
     }
 }
 ```

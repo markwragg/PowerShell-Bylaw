@@ -18,6 +18,9 @@ BeforeAll {
     Write-Definition 'tls.json' "{ `"name`": `"fixture-tls`", `"properties`": { `"displayName`": `"Fixture TLS`", `"description`": `"Requires TLS 1.2.`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
     Write-Definition 'markup.json' "{ `"name`": `"fixture-markup`", `"properties`": { `"displayName`": `"<script>alert(1)</script> & co`", `"description`": `"<img src=x onerror=alert(2)>`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
     Write-Definition 'kubernetes.json' '{ "name": "fixture-kubernetes", "properties": { "displayName": "Fixture Kubernetes", "description": "A resource provider mode.", "mode": "Microsoft.Kubernetes.Data", "metadata": { "category": "Kubernetes", "version": "1.0.0" }, "policyRule": { "if": { "field": "type", "equals": "Microsoft.ContainerService/managedClusters" }, "then": { "effect": "Audit" } } } }'
+    # A parameter type Azure doesn't have, as in Community Policy's App Configuration soft delete policy.
+    Write-Definition 'minvalue.json' '{ "name": "fixture-minvalue", "properties": { "displayName": "Fixture minValue", "description": "An ARM template parameter key.", "mode": "Indexed", "metadata": { "category": "Storage", "version": "1.0.0" }, "parameters": { "days": { "type": "String", "minValue": 1, "maxValue": 365 } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" } ] }, "then": { "effect": "Deny" } } } }'
+    Write-Definition 'int.json' '{ "name": "fixture-int", "properties": { "displayName": "Fixture int", "description": "An ARM template type.", "mode": "Indexed", "metadata": { "category": "Storage", "version": "1.0.0" }, "parameters": { "days": { "type": "int" } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" } ] }, "then": { "effect": "Deny" } } } }'
     Write-Definition 'placeholder.json' '{ "name": "fixture-placeholder", "properties": { "displayName": "Fixture placeholder", "description": "Never matches.", "metadata": { "category": "Regulatory Compliance", "version": "1.0.0" }, "policyRule": { "if": { "allOf": [ { "field": "type", "in": [ "Microsoft.Resources/subscriptions" ] }, { "value": "false", "equals": "true" } ] }, "then": { "effect": "audit" } } } }'
     Write-Definition 'excluded/copy.json' "{ `"name`": `"fixture-copy`", `"properties`": { `"displayName`": `"Fixture copy`", `"description`": `"Left out.`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
     Write-Definition 'set.json' '{ "name": "fixture-set", "properties": { "displayName": "Fixture set", "description": "An initiative.", "metadata": { "category": "Storage", "version": "1.0.0" }, "policyDefinitions": [ { "policyDefinitionReferenceId": "tls", "policyDefinitionId": "/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/fixture-tls" } ] } }'
@@ -44,11 +47,11 @@ Describe 'New-GallerySite' {
     It 'converts what it shows, and counts what it leaves out' {
         $Summary.Count | Should -Be 1
         $Summary[0].Converted | Should -Be 3 -Because 'both policies and the initiative convert'
-        $Summary[0].Failed | Should -Be 1
+        $Summary[0].Failed | Should -Be 3 -Because 'the int and minValue fixtures break a check or Azure, and Kubernetes has a resource provider mode'
         $Summary[0].Initiatives | Should -Be 1
         $Summary[0].LeftOut.Path | Should -Be 1
         $Summary[0].LeftOut.Placeholder | Should -Be 1
-        @($Index.entries).Count | Should -Be 4
+        @($Index.entries).Count | Should -Be 6
         $Index.entries.t | Should -Not -Contain 'Fixture placeholder'
         $Index.entries.t | Should -Not -Contain 'Fixture copy'
     }
@@ -79,6 +82,33 @@ Describe 'New-GallerySite' {
         $page | Should -Not -Match '<strong>Bylaw</strong>'
     }
 
+    It 'says a definition that breaks a Bylaw check breaks it, rather than that it doesn''t convert yet' {
+        $page = Get-Entry 'Fixture int'
+        $page | Should -Match 'Breaks a Bylaw check'
+        $page | Should -Match 'breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can&#39;t convert it as it is|breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can''t convert it as it is'
+        $page | Should -Match '<a href="https://bylaw\.cloud/[^"]+#byl6013">BYL6013</a>'
+        $page | Should -Not -Match "Doesn&#39;t convert yet|Doesn't convert yet"
+    }
+
+    It 'links the check a definition breaks, and says where in the JSON (#129)' {
+        $page = Get-Entry 'Fixture int'
+        $page | Should -Match '<a href="https://bylaw\.cloud/[^"]+/Diagnostics-BYL1xxx/#byl1015">BYL1015</a> at properties\.parameters\.days\.type: '
+    }
+
+    It 'groups a check definitions break by the check, not where in the JSON (#129)' {
+        $first = [pscustomobject]@{ Code = 'BYL6013'; Message = "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: BYL1015 at properties.parameters.days.type: Parameter 'days' has unknown type 'int'. Did you mean Integer?" }
+        $second = [pscustomobject]@{ Code = 'BYL6013'; Message = "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: BYL1015 at properties.parameters['a b'].type: Parameter 'a b' has unknown type 'bool'. Did you mean Boolean?" }
+        Get-GalleryFailureReason -Diagnostic $first | Should -Be "BYL6013: BYL1015: Parameter '...' has unknown type '...'."
+        Get-GalleryFailureReason -Diagnostic $second | Should -Be (Get-GalleryFailureReason -Diagnostic $first)
+    }
+
+    It 'says Azure rejects a definition with a parameter key Azure doesn''t have (#103)' {
+        $page = Get-Entry 'Fixture minValue'
+        $page | Should -Match 'Azure rejects it'
+        $page | Should -Match '<a href="https://bylaw\.cloud/[^"]+#byl6014">BYL6014</a>'
+        $page | Should -Not -Match "Doesn&#39;t convert yet|Doesn't convert yet|Breaks a Bylaw check"
+    }
+
     It 'links an initiative''s members to their entries' {
         Get-Entry 'Fixture set' | Should -Match '<a href="\.\./\.\./fixture/fixture-tls/">Fixture TLS</a>'
     }
@@ -102,7 +132,7 @@ Describe 'New-GallerySite' {
 
     It 'has a coverage page, category pages, notices and the index''s files' {
         $coverage = [System.IO.File]::ReadAllText((Join-Path $Out 'coverage/index.html'))
-        $coverage | Should -Match '<td>Fixture source</td><td>3</td><td>1</td>'
+        $coverage | Should -Match '<td>Fixture source</td><td>5</td><td>1</td>'
         $coverage | Should -Match 'BYL6002'
         $coverage | Should -Match '1 placeholders whose rule can never match'
         Test-Path (Join-Path $Out 'categories/storage/index.html') | Should -BeTrue

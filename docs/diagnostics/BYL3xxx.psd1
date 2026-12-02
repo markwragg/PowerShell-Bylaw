@@ -18,7 +18,7 @@
             Code        = 'BYL3002'
             Severity    = 'Error'
             Title       = 'Missing or long DisplayName'
-            Explanation = 'Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters.'
+            Explanation = 'Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters. Some built-ins have longer ones, but Azure rejects a custom policy or initiative whose display name is over 128 (measured 2026-12-02), so ConvertTo-Bylaw reports such a built-in as BYL6013.'
             Fix         = 'Add DisplayName to Properties, or shorten it. Put the detail in Description.'
             Adr         = '0016'
         }
@@ -26,7 +26,7 @@
             Code        = 'BYL3003'
             Severity    = 'Error'
             Title       = 'Description too long'
-            Explanation = 'Azure allows at most 512 characters in a definition''s description.'
+            Explanation = 'Azure allows at most 512 characters in a definition''s description. It rejects a custom policy or initiative whose description is longer (measured 2026-12-02), though some built-ins are.'
             Fix         = 'Shorten the Description. Longer guidance can go in Metadata or in your own documentation.'
             Adr         = '0016'
         }
@@ -50,16 +50,16 @@
             Code        = 'BYL3006'
             Severity    = 'Error'
             Title       = 'Metadata key set elsewhere'
-            Explanation = 'Metadata can''t set a key that Bylaw writes from Properties, such as version or category, or deployedBy, which EPAC sets when it deploys.'
+            Explanation = 'Metadata can''t set a key that Bylaw writes from Properties, such as version or category, or deployedBy, which EPAC sets when it deploys. A value Properties can''t take, such as preview = ''true'', a string where Properties takes $true or $false, is kept in Metadata as written.'
             Fix         = 'Set it with its own Properties key, e.g. Properties @{ Version = ''1.0.0'' }, or leave deployedBy to EPAC.'
             Adr         = '0011'
         }
         @{
             Code        = 'BYL3007'
             Severity    = 'Error'
-            Title       = 'Invalid metadata value'
-            Explanation = 'Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects, and Azure allows at most 1024 characters per value.'
-            Fix         = 'Use strings, numbers, booleans, arrays and hashtables, and keep each value under 1024 characters.'
+            Title       = 'Invalid or oversized metadata'
+            Explanation = 'Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects. Azure limits the whole metadata, as emitted with version, category, preview and deprecated, to 65536 bytes, which it counts as two per character of its JSON: 32768 characters. Learn gives 1024 characters per value, but Azure doesn''t apply that, and built-ins such as the Guest Configuration baselines go over it (measured 2026-12-02).'
+            Fix         = 'Use strings, numbers, booleans, arrays and hashtables, and keep the metadata under 32768 characters as JSON.'
         }
         @{
             Code        = 'BYL3010'
@@ -82,10 +82,10 @@ Field minimumTlsVersion | Must -BeIn 'TLS1_2', 'TLS1_3'
         }
         @{
             Code        = 'BYL3012'
-            Severity    = 'Error'
+            Severity    = 'Warning'
             Title       = '* in -ContainText'
-            Explanation = 'Azure''s contains operator doesn''t allow wildcards: a * would be looked for literally.'
-            Fix         = 'Remove the *, or use -BeLike for a wildcard match.'
+            Explanation = 'Azure''s contains operator has no wildcards: it looks for a * literally. That''s right when the text you''re looking for has a * in it, as in a built-in that checks for a literal *, but a * meant as a wildcard matches nothing.'
+            Fix         = 'Use -BeLike for a wildcard match. Leave the * when it''s meant literally.'
             Adr         = '0015'
         }
         @{
@@ -293,6 +293,22 @@ Effect (Param Effect)
             Fix         = 'Add a When or Require, or give the policy a resource type.'
         }
         @{
+            Code        = 'BYL3043'
+            Severity    = 'Error'
+            Title       = 'Mode Indexed on resource groups or subscriptions'
+            Explanation = 'Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything.'
+            Fix         = 'Use Mode = ''All'', which evaluates resource groups and subscriptions.'
+            Adr         = '0016'
+        }
+        @{
+            Code        = 'BYL3044'
+            Severity    = 'Warning'
+            Title       = 'Mode Indexed with a When on resource groups or subscriptions'
+            Explanation = 'Mode Indexed leaves out resource groups and subscriptions. The policy is Resource * with a When that lists one of them as a type, so the policy never applies to that type, though it still applies to the others.'
+            Fix         = 'Use Mode = ''All'', or move the resource group or subscription part into a policy with Mode All.'
+            Adr         = '0016'
+        }
+        @{
             Code        = 'BYL3050'
             Severity    = 'Error'
             Title       = 'Too many field counts on one array'
@@ -324,6 +340,17 @@ Effect (Param Effect)
             Adr         = '0032'
         }
         @{
+            Code        = 'BYL3054'
+            Severity    = 'Error'
+            Title       = 'IP filtering with an effect Azure doesn''t allow'
+            Explanation = 'The rule uses requestContext().clientIpAddress (IP filtering, in preview). Azure rejects such a definition (InvalidClientIpAddressExpression) unless its effect is Deny, DenyAction or AuditAction, or, for an effect parameter, unless every allowed value is one of those or Disabled. A literal Disabled is rejected too. Azure matches the expression as text, ignoring case, wherever it is in the rule (measured 2026-12-02).'
+            Fix         = 'Use Effect Deny, or DenyAction. For an effect parameter, allow only Deny and Disabled, or DenyAction, AuditAction and Disabled.'
+            Example     = @'
+Parameter Effect -AllowedValues Deny, Disabled -Default Deny
+'@
+            Adr         = '0017'
+        }
+        @{
             Code        = 'BYL3060'
             Severity    = 'Error'
             Title       = 'Role not found'
@@ -343,7 +370,7 @@ Effect (Param Effect)
             Code        = 'BYL3062'
             Severity    = 'Error'
             Title       = 'Modify effect parameter allows an effect Modify can''t use'
-            Explanation = 'The effect parameter of a Modify policy can allow Modify, Audit and Disabled. A Modify policy changes the request, so it never denies it.'
+            Explanation = 'The effect parameter of a Modify policy can allow Modify, Audit and Disabled. Another effect with details, such as Append, would find details it can''t read. Deny is reported as BYL3076, a warning.'
             Fix         = 'Remove the other values from -AllowedValues.'
             Example     = @'
 Parameter Effect -AllowedValues Modify, Audit, Disabled -Default Modify
@@ -436,7 +463,7 @@ Resource * {
             Code        = 'BYL3072'
             Severity    = 'Error'
             Title       = 'Effect parameter allows an effect the policy can''t use'
-            Explanation = 'The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can''t use. The message lists the ones it can.'
+            Explanation = 'The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can''t use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn''t an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning.'
             Fix         = 'Remove the other values from -AllowedValues.'
             Adr         = '0017'
         }
@@ -463,6 +490,17 @@ Resource * {
             Explanation = 'Learn documents Modify''s add and addOrReplace on array elements, x[*] and x[*].property, as in preview. Add on x[*] adds a member; AddOrReplace on x[*] removes every existing member first, then adds this one; on x[*].property, either sets the property in every member.'
             Fix         = 'Check the behaviour on a test resource. To keep the existing members, use Add rather than AddOrReplace on x[*].'
             Adr         = '0024'
+        }
+        @{
+            Code        = 'BYL3076'
+            Severity    = 'Warning'
+            Title       = 'Effect parameter allows Audit or Deny on a policy with details'
+            Explanation = 'The effect parameter of a Modify, Append, AuditIfNotExists, DeployIfNotExists, DenyAction or Manual policy allows Audit or Deny. Azure accepts it: those effects read nothing from details, so an assignment that chooses one audits or denies every resource that matches the policy rule''s if, without the details'' existence condition, operations or actions. Some built-ins do this on purpose, such as Audit on an AuditIfNotExists policy. Bylaw compiles it as written.'
+            Fix         = 'Remove Audit or Deny from -AllowedValues, unless an assignment should audit or deny everything the policy applies to.'
+            Example     = @'
+Parameter Effect -AllowedValues AuditIfNotExists, Disabled -Default AuditIfNotExists
+'@
+            Adr         = '0017'
         }
         @{
             Code        = 'BYL3080'
@@ -511,7 +549,7 @@ Append {
         }
         @{
             Code        = 'BYL3091'
-            Severity    = 'Warning'
+            Severity    = 'Information'
             Title       = 'AuditIfNotExists on the resource itself'
             Explanation = 'AuditIfNotExists checks the resource being evaluated, not a related one. Learn suggests the Audit effect for this, which is simpler and evaluated straight away.'
             Fix         = 'Use Effect Audit, with the existence condition as a Require block.'
@@ -555,7 +593,7 @@ DeployIfNotExists 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups' -Rol
         }
         @{
             Code        = 'BYL3096'
-            Severity    = 'Warning'
+            Severity    = 'Information'
             Title       = 'AuditIfNotExists with roles'
             Explanation = 'AuditIfNotExists only audits, so Azure doesn''t use the roles it is given: roles are for the managed identity that DeployIfNotExists and Modify use to change resources. Azure accepts them, and some built-in policies, such as AADDisableLocalAuth_Linux_AINE, have them, so ConvertTo-Bylaw keeps them.'
             Fix         = 'Remove -Role, unless the definition must match one that has roleDefinitionIds.'
@@ -618,7 +656,7 @@ PolicyDefinition 'tags-inherit-from-resource-group' -ReferenceId 'inherit-owner'
         }
         @{
             Code        = 'BYL3114'
-            Severity    = 'Warning'
+            Severity    = 'Information'
             Title       = 'Definition group with no members'
             Explanation = 'One or more DefinitionGroups aren''t used by any PolicyDefinition -Group. Azure allows this, and regulatory compliance initiatives rely on it: they declare a group for each control of a standard, including controls no policy checks, so those still show in the compliance view. It can also be a mistake, such as a misspelt -Group on the member that belongs to it. One warning lists them all, at the first.'
             Fix         = 'If the groups are controls no policy checks, leave them. Otherwise add each group to the members that belong to it, or remove it.'
@@ -722,6 +760,115 @@ PolicyDefinition 'tags-inherit-from-resource-group' -ReferenceId 'inherit-owner'
 Count -Value (Param NamePatterns) -Name pattern -Where { Field name | Must -BeLike (Current pattern) } | Must -Be (Param NamePatterns -Length)
 '@
             Adr         = '0020'
+        }
+        @{
+            Code        = 'BYL3140'
+            Severity    = 'Warning'
+            Title       = 'substring() without a length check'
+            Explanation = 'An expression takes substring() of a value that isn''t a literal, such as a field or a parameter. substring() fails when the value is shorter than the range, and Learn says a failed evaluation is an implicit deny, so every request with a shorter value is blocked, whether the policy meant to block it or not. A substring() inside an if() whose test uses length() is taken to be guarded. Follows azure-policy-linter''s unguarded-substring-function.'
+            Fix         = 'Check the length first, and use the whole value when it''s shorter.'
+            Example     = @'
+Arm "[if(greaterOrEquals(length(field('name')), 3), substring(field('name'), 0, 3), field('name'))]" | Must -Be 'abc'
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3141'
+            Severity    = 'Warning'
+            Title       = 'Compared value is only tryGet()'
+            Explanation = 'The value a field or expression is compared with is a tryGet() call and nothing else. tryGet() is null when the property is missing, comparing with null fails evaluation, and a failed evaluation denies the request. tryGet() as the subject of a value condition isn''t reported: the equality and text operators, such as equals, in, like and contains, treat a null subject as an empty string. Follows azure-policy-linter''s unguarded-tryget-operator-value.'
+            Fix         = 'Give it a fallback with coalesce(), one no real value matches.'
+            Example     = @'
+Field name | Must -Be (Arm "[coalesce(tryGet(field('tags'), 'owner'), '')]")
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3142'
+            Severity    = 'Warning'
+            Title       = 'Identity claim read directly'
+            Explanation = 'An expression reads a claim of requestContext().identity directly, as requestContext().identity.appid or requestContext().identity[''...'']. A claim isn''t in every token, reading a missing one fails evaluation, and a failed evaluation denies the request. Follows azure-policy-linter''s unguarded-request-context-identity-access.'
+            Fix         = 'Read it with tryGet(), which is null for a missing claim, and coalesce() for a fallback.'
+            Example     = @'
+Arm "[coalesce(tryGet(requestContext().identity, 'appid'), '')]" | Must -BeIn (Param AllowedClientAppIds)
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3143'
+            Severity    = 'Warning'
+            Title       = 'VM OS type tested on creation'
+            Explanation = 'The rule tests Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType, which Azure sets only after the VM is created. A request to create a VM doesn''t have it, so an Audit, Deny, Append or Modify policy that depends on it doesn''t act on new VMs as intended. Compliance of existing VMs is right. AuditIfNotExists and DeployIfNotExists evaluate after creation, so they aren''t reported. Follows azure-policy-linter''s vm-os-type-field-alias.'
+            Fix         = 'Identify the OS from the request: osProfile.linuxConfiguration or osProfile.windowsConfiguration exists, or the image, with Microsoft.Compute/imagePublisher, imageOffer, imageSku or imageId.'
+            Example     = @'
+When { Field osProfile.linuxConfiguration | Must -Exist }
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3144'
+            Severity    = 'Warning'
+            Title       = 'siteConfig setting required without -IfPresent'
+            Explanation = 'A Require statement checks an App Service siteConfig setting, Microsoft.Web/sites/siteConfig.* or its slots equivalent, so a missing value is a violation (ADR-0004). Azure returns some siteConfig settings as null when it reads an app, and a request can leave a setting out without changing it, so the policy reports or blocks apps whose setting is in fact compliant. Follows azure-policy-linter''s app-service-config-field-alias.'
+            Fix         = 'Add -IfPresent, so only a value that is set is checked, and check the setting through Microsoft.Web/sites/config too, which reports it reliably.'
+            Example     = @'
+Field siteConfig.ftpsState | Must -BeIn 'FtpsOnly', 'Disabled' -IfPresent
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3145'
+            Severity    = 'Warning'
+            Title       = 'NSG security rules checked one way only'
+            Explanation = 'A security rule can be created or changed in a network security group''s securityRules property, which Azure evaluates against Microsoft.Network/networkSecurityGroups, or on its own, as a Microsoft.Network/networkSecurityGroups/securityRules resource, which it evaluates only against that type. The policy checks one of the two, and no policy in the build checks the other, so rules made the other way aren''t checked. It is checked across the build, so a policy whose partner is in another file isn''t reported. A count of the rules alone, with no condition on them, is about the group and isn''t reported. Follows azure-policy-linter''s nsg-security-rule-parent-only-enforcement and nsg-security-rule-child-only-enforcement.'
+            Fix         = 'Add a policy for the other type, as the network-deny-inbound-from-internet example does.'
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3146'
+            Severity    = 'Warning'
+            Title       = 'App Service setting checked one way only'
+            Explanation = 'An App Service setting can be changed in the app''s siteConfig, which Azure evaluates against Microsoft.Web/sites, or through the app''s Microsoft.Web/sites/config resource, which it evaluates only against that type. The same goes for slots. The policy checks the setting one way, and no policy in the build checks the same setting the other way. Only settings with an alias both ways are reported. It is checked across the build, so a policy whose partner is in another file isn''t reported. Follows azure-policy-linter''s app-service-config-field-alias.'
+            Fix         = 'Add a policy for the other type that checks the same setting: siteConfig.<setting> with -IfPresent on Microsoft.Web/sites, or <setting> on Microsoft.Web/sites/config.'
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3150'
+            Severity    = 'Information'
+            Title       = 'Description repeats the display name'
+            Explanation = 'The description is the display name again, ignoring case and surrounding spaces. The portal shows both, so the description is the place to say what the policy checks and why. Information, so it is shown only with -InformationAction Continue. Follows azure-policy-linter''s description-duplicates-display-name.'
+            Fix         = 'Describe what the policy checks and why, or leave Description out.'
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3151'
+            Severity    = 'Information'
+            Title       = 'type compared with a broad operator'
+            Explanation = 'The type field is compared with like, match or contains, or their negations. They match by pattern or text, so they can match resource types you didn''t mean: contains ''virtualMachines'' matches Microsoft.Compute/virtualMachines/extensions too, and like ''Microsoft.Compute/*'' every Compute type. That can be what''s meant, with Resource *, so it is Information. Follows azure-policy-linter''s broad-type-matching-operator.'
+            Fix         = 'Use -Be for one type, or -BeIn with a list.'
+            Example     = @'
+When { Field type | Must -BeIn 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineScaleSets' }
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3152'
+            Severity    = 'Information'
+            Title       = 'Logical function in a value condition'
+            Explanation = 'A value condition''s expression is and(), or() or not() of other checks. Compliance details then show only its result, not which check failed. if() isn''t reported: it is how an expression avoids a failed evaluation, as BYL3140 suggests. Follows azure-policy-linter''s logical-functions-in-value-conditions.'
+            Fix         = 'Write each check as its own statement, combined with AllOf or AnyOf, or negated with -Not, unless the function is needed to avoid a failed evaluation.'
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3153'
+            Severity    = 'Information'
+            Title       = 'length() of an array alias'
+            Explanation = 'An expression is length() of an array alias, as a value condition, or as what a count of the same array is compared with. Count says the first directly, and a count compared with its array''s own length is "every element" or "none", which Each, or a count of the elements that don''t match compared with 0, says directly. Follows azure-policy-linter''s length-function-on-array-alias and count-less-than-array-length.'
+            Fix         = 'Use Count path[*], with -Where for the elements to count, or Each.'
+            Example     = @'
+Count securityRules[*] | Must -BeLessOrEqual 10
+'@
+            Adr         = '0053'
         }
     )
 }

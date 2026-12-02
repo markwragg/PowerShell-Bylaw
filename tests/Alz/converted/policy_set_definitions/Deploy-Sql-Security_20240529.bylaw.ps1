@@ -48,11 +48,16 @@ Initiative 'Deploy-Sql-Security_20240529' {
         Description = 'The storage account ID to store assessments'
     }
 
-    PolicyDefinition -Id '86a912f6-9a06-4e26-b447-11b16ba8659f' -ReferenceId 'SqlDbTdeDeploySqlSecurity' -Version '2.*.*' -Parameters @{
-        effect = (Param SqlDbTdeDeploySqlSecurityEffect)
+    PolicyDefinition @{
+        Id          = '86a912f6-9a06-4e26-b447-11b16ba8659f'
+        ReferenceId = 'SqlDbTdeDeploySqlSecurity'
+        Version     = '2.*.*'
+        Parameters  = @{
+            effect = (Param SqlDbTdeDeploySqlSecurityEffect)
+        }
     }
 
-    $sqlDbSecurityAlertPoliciesDeploySqlSecurity = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Sql-SecurityAlertPolicies'
         ReferenceId = 'SqlDbSecurityAlertPoliciesDeploySqlSecurity'
         Version     = '1.*.*'
@@ -60,9 +65,8 @@ Initiative 'Deploy-Sql-Security_20240529' {
             effect = (Param SqlDbSecurityAlertPoliciesDeploySqlSecurityEffect)
         }
     }
-    PolicyDefinition @sqlDbSecurityAlertPoliciesDeploySqlSecurity
 
-    $sqlDbAuditingSettingsDeploySqlSecurity = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Sql-AuditingSettings'
         ReferenceId = 'SqlDbAuditingSettingsDeploySqlSecurity'
         Version     = '1.*.*'
@@ -70,9 +74,8 @@ Initiative 'Deploy-Sql-Security_20240529' {
             effect = (Param SqlDbAuditingSettingsDeploySqlSecurityEffect)
         }
     }
-    PolicyDefinition @sqlDbAuditingSettingsDeploySqlSecurity
 
-    $sqlDbVulnerabilityAssessmentsDeploySqlSecurity = @{
+    PolicyDefinition @{
         Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Sql-vulnerabilityAssessments_20230706'
         ReferenceId = 'SqlDbVulnerabilityAssessmentsDeploySqlSecurity'
         Version     = '1.*.*'
@@ -82,5 +85,4 @@ Initiative 'Deploy-Sql-Security_20240529' {
             vulnerabilityAssessmentsStorageID = (Param VulnerabilityAssessmentsStorageID)
         }
     }
-    PolicyDefinition @sqlDbVulnerabilityAssessmentsDeploySqlSecurity
 }

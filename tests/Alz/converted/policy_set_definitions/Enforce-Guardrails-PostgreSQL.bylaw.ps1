@@ -15,7 +15,7 @@ Initiative 'Enforce-Guardrails-PostgreSQL' {
         Default       = 'DeployIfNotExists'
     }
 
-    $dinePostgreSqlAdvThreatProtection = @{
+    PolicyDefinition @{
         Id          = 'db048e65-913c-49f9-bb5f-1084184671d3'
         ReferenceId = 'Dine-PostgreSql-Adv-Threat-Protection'
         Version     = '1.*.*'
@@ -23,9 +23,8 @@ Initiative 'Enforce-Guardrails-PostgreSQL' {
             effect = (Param PostgreSqlAdvThreatProtection)
         }
     }
-    PolicyDefinition @dinePostgreSqlAdvThreatProtection
 
-    $dinePostgreSqlFlexibleAdvThreatProtection = @{
+    PolicyDefinition @{
         Id          = '2a6ae02f-7590-40d7-88ba-b18e205a32fd'
         ReferenceId = 'Dine-PostgreSql-Flexible-Adv-Threat-Protection'
         Version     = '1.*.*'
@@ -33,5 +32,4 @@ Initiative 'Enforce-Guardrails-PostgreSQL' {
             effect = (Param PostgreSqlAdvThreatProtection)
         }
     }
-    PolicyDefinition @dinePostgreSqlFlexibleAdvThreatProtection
 }

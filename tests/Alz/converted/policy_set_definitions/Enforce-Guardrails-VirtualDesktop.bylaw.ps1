@@ -20,7 +20,7 @@ Initiative 'Enforce-Guardrails-VirtualDesktop' {
         Default       = 'Modify'
     }
 
-    $modifyWorkspacePublicNetworkAccess = @{
+    PolicyDefinition @{
         Id          = 'ce6ebf1d-0b94-4df9-9257-d8cacc238b4f'
         ReferenceId = 'Modify-Workspace-PublicNetworkAccess'
         Version     = '1.*.*'
@@ -28,9 +28,8 @@ Initiative 'Enforce-Guardrails-VirtualDesktop' {
             effect = (Param AvdWorkspaceModifyPublicNetworkAccess)
         }
     }
-    PolicyDefinition @modifyWorkspacePublicNetworkAccess
 
-    $modifyHostpoolPublicNetworkAccess = @{
+    PolicyDefinition @{
         Id          = '2a0913ff-51e7-47b8-97bb-ea17127f7c8d'
         ReferenceId = 'Modify-Hostpool-PublicNetworkAccess'
         Version     = '1.*.*'
@@ -38,5 +37,4 @@ Initiative 'Enforce-Guardrails-VirtualDesktop' {
             effect = (Param AvdHostPoolModifyPublicNetworkAccess)
         }
     }
-    PolicyDefinition @modifyHostpoolPublicNetworkAccess
 }

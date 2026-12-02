@@ -681,3 +681,196 @@ Initiative 'storage-baseline' {
         ($warnings -join "`n") | Should -Not -BeLike '*BYL5021*'
     }
 }
+
+Describe 'Build-Bylaw Information diagnostics (ADR-0053)' {
+    BeforeAll {
+        # BYL3150, Information: a description that repeats the display name.
+        $script:InfoPolicy = @'
+Policy 'repeats-name' {
+    Properties @{ DisplayName = 'Storage needs TLS 1.2'; Description = 'storage needs TLS 1.2 '; Category = 'Storage'; Version = '1.0.0' }
+    Resource 'Microsoft.Storage/storageAccounts' {
+        Require 'r' { Field minimumTlsVersion | Must -Be 'TLS1_2' }
+    }
+    Effect Deny
+}
+'@
+    }
+
+    It 'hides Information by default, and says how to show it in the summary' {
+        $project = New-TestProject @{ 'info.bylaw.ps1' = $InfoPolicy }
+        $output = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -InformationAction SilentlyContinue -WarningVariable warnings -WarningAction SilentlyContinue 6>&1)
+        # Redirection captures it either way. What hides it is that it's an information record, not
+        # Write-Host's, which PowerShell tags PSHOST and always shows.
+        $record = @($output | Where-Object { "$($_.MessageData)" -match 'BYL3150' })
+        $record.Count | Should -Be 1
+        $record[0].Tags | Should -Not -Contain 'PSHOST' -Because 'only Write-Host output is shown by default'
+        @($output | Where-Object { $_.Tags -contains 'PSHOST' -and "$($_.MessageData)" -match 'BYL3150' }) | Should -BeNullOrEmpty
+        @($warnings) | Should -BeNullOrEmpty -Because 'Information is not a warning'
+        "$(@($output)[-1].MessageData)" | Should -BeLike '*, with 1 information message (-InformationAction Continue shows them), in *s.'
+    }
+
+    It 'shows Information with -InformationAction Continue, and leaves the hint out of the summary' {
+        $project = New-TestProject @{ 'info.bylaw.ps1' = $InfoPolicy }
+        $output = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -InformationAction Continue 6>&1)
+        $block = @($output | Where-Object { "$($_.MessageData)" -match 'BYL3150' })
+        $block.Count | Should -Be 1
+        $block[0].Tags | Should -Contain 'Information'
+        "$($block[0].MessageData)" | Should -BeLike '*BYL3150*Description repeats DisplayName*'
+        "$(@($output)[-1].MessageData)" | Should -BeLike '*, with 1 information message, in *s.'
+    }
+
+    It 'returns Information with -PassThru, apart from warnings, and builds the policy' {
+        $project = New-TestProject @{ 'info.bylaw.ps1' = $InfoPolicy }
+        $result = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -PassThru)
+        $result.Count | Should -Be 1
+        $result[0].Json | Should -Not -BeNullOrEmpty
+        @($result[0].Information).Count | Should -Be 1
+        $result[0].Information[0] | Should -BeLike '*BYL3150*'
+        @($result[0].Warnings) | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'Build-Bylaw suppressions (ADR-0054)' {
+    BeforeAll {
+        # BYL3041 (no Require) at the Resource line, and BYL3029 (an unused parameter) at each Parameter.
+        $script:Accepted = @'
+Policy 'accepted' {
+    Properties @{ DisplayName = 'Accepted'; Category = 'Network'; Version = '1.0.0' }
+    Parameter Spare -Default 'x' # bylaw-suppress BYL3029: kept for assignments that set it
+    Parameter Other -Default 'y'
+    # bylaw-suppress BYL3041: denies every public IP address, by design
+    Resource 'Microsoft.Network/publicIPAddresses'
+    Effect Deny
+}
+'@
+        function script:Invoke-SuppressionBuild {
+            param([hashtable] $Files, [hashtable] $Build = @{})
+            $project = New-TestProject $Files
+            $warnings = $null
+            $results = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -PassThru -WarningVariable warnings -WarningAction SilentlyContinue @Build)
+            [pscustomobject]@{ Results = $results; Warnings = @($warnings | ForEach-Object { "$_" }); Project = $project }
+        }
+    }
+
+    It 'suppresses a warning at the line a comment is on, or the line below it, and keeps the others' {
+        $build = Invoke-SuppressionBuild @{ 'accepted.bylaw.ps1' = $Accepted }
+        @($build.Warnings | Where-Object { $_ -match 'BYL3041' }) | Should -BeNullOrEmpty
+        @($build.Warnings | Where-Object { $_ -match 'BYL3029' }).Count | Should -Be 1 -Because 'Other is still unused'
+        $build.Warnings -join "`n" | Should -BeLike "*Parameter 'Other'*"
+        $suppressed = @($build.Results[0].Suppressed)
+        $suppressed.Count | Should -Be 2
+        $suppressed -join "`n" | Should -BeLike '*BYL3041*(suppressed: denies every public IP address, by design)*'
+        $suppressed -join "`n" | Should -BeLike "*BYL3029: Parameter 'Spare'*(suppressed: kept for assignments that set it)*"
+        @($build.Results[0].Warnings).Count | Should -Be 1
+    }
+
+    It 'says how many were suppressed in the summary' {
+        $project = New-TestProject @{ 'accepted.bylaw.ps1' = $Accepted }
+        $output = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -InformationAction Continue -WarningAction SilentlyContinue 6>&1)
+        "$(@($output)[-1].MessageData)" | Should -BeLike '*, with 1 warning, 2 suppressed, in *s.'
+    }
+
+    It 'takes several codes in one comment' {
+        $policy = $Accepted.Replace('# bylaw-suppress BYL3041: denies', '# bylaw-suppress BYL3040, BYL3041: denies')
+        $build = Invoke-SuppressionBuild @{ 'accepted.bylaw.ps1' = $policy }
+        @($build.Warnings | Where-Object { $_ -match 'BYL3041' }) | Should -BeNullOrEmpty
+    }
+
+    It 'suppresses a diagnostic checked across the build, with a comment above Policy' {
+        $nsg = @'
+# bylaw-suppress BYL3145: rules are only ever created in the group, by our pipeline
+Policy 'nsg' {
+    Properties @{ DisplayName = 'NSG'; Mode = 'All' }
+    Resource 'Microsoft.Network/networkSecurityGroups' {
+        Require 'r' { Each 'securityRules[*]' { Field sourceAddressPrefix | Must -Not -Be 'Internet' } }
+    }
+    Effect Deny
+}
+'@
+        $build = Invoke-SuppressionBuild @{ 'nsg.bylaw.ps1' = $nsg }
+        @($build.Warnings | Where-Object { $_ -match 'BYL3145' }) | Should -BeNullOrEmpty
+        @($build.Results[0].Suppressed) -join "`n" | Should -BeLike '*BYL3145*(suppressed: rules are only ever created in the group, by our pipeline)*'
+    }
+
+    It 'warns (BYL5050) about a comment with <Case>' -ForEach @(
+        @{ Case = 'no reason'; Comment = '# bylaw-suppress BYL3041'; Message = '*needs the codes, a colon, then the reason*' }
+        @{ Case = 'a code that isn''t a Bylaw code'; Comment = '# bylaw-suppress PSAvoidUsingWriteHost: not ours'; Message = "*names 'PSAVOIDUSINGWRITEHOST', which isn't a Bylaw diagnostic code*" }
+    ) {
+        $policy = $Accepted.Replace('# bylaw-suppress BYL3041: denies every public IP address, by design', $Comment)
+        $build = Invoke-SuppressionBuild @{ 'accepted.bylaw.ps1' = $policy }
+        @($build.Warnings | Where-Object { $_ -match 'BYL5050' }).Count | Should -Be 1
+        @($build.Warnings | Where-Object { $_ -match 'BYL5050' })[0] | Should -BeLike $Message
+        # BYL5050's own example names BYL3041, so its line isn't counted.
+        @($build.Warnings | Where-Object { $_ -match 'BYL3041' -and $_ -notmatch 'BYL5050' }).Count | Should -Be 1 -Because 'the comment suppresses nothing'
+    }
+
+    It 'reports a comment that suppressed nothing as Information (BYL5051)' {
+        $project = New-TestProject @{ 'stale.bylaw.ps1' = (Get-TestPolicyText -Name 'stale' -Before '# bylaw-suppress BYL3029: nothing to suppress') }
+        $output = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -InformationAction Continue -WarningAction SilentlyContinue 6>&1)
+        $stale = @($output | Where-Object { "$($_.MessageData)" -match 'BYL5051' })
+        $stale.Count | Should -Be 1
+        "$($stale[0].MessageData)" | Should -BeLike '*for BYL3029 suppressed nothing at line*'
+        $stale[0].Tags | Should -Contain 'Information'
+    }
+
+    It 'never suppresses an error, and warns (BYL5052) that it can''t' {
+        $policy = @'
+Policy 'broken' {
+    Properties @{ DisplayName = 'Broken' }
+    Resource 'Microsoft.Storage/storageAccounts' {
+        # bylaw-suppress BYL2001: hoping it goes away
+        Require 'r' { Field notAnAlias | Must -Be 'x' }
+    }
+    Effect Deny
+}
+'@
+        $project = New-TestProject @{ 'broken.bylaw.ps1' = $policy }
+        # The warnings are read here, not in Get-BuildError's block, where -WarningVariable would set them.
+        $warnings = $null
+        $failure = $null
+        try {
+            Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -WarningVariable warnings -WarningAction SilentlyContinue
+        }
+        catch {
+            $failure = $_
+        }
+        "$failure" | Should -BeLike 'Build failed with *error*'
+        $cant = @($warnings | Where-Object { "$_" -match 'BYL5052' })
+        $cant.Count | Should -Be 1
+        "$($cant[0])" | Should -BeLike "*BYL2001 is an error, which can't be suppressed*"
+    }
+
+    It 'suppresses a code for the whole project from bylaw.json, with its reason' {
+        $build = Invoke-SuppressionBuild @{
+            'accepted.bylaw.ps1' = $Accepted
+            'bylaw.json'         = '{ "suppress": { "BYL3029": "Parameters are kept for assignments that set them." } }'
+        }
+        @($build.Warnings | Where-Object { $_ -match 'BYL3029' }) | Should -BeNullOrEmpty
+        @($build.Results[0].Suppressed) -join "`n" | Should -BeLike "*Parameter 'Other'*(suppressed: Parameters are kept for assignments that set them. (bylaw.json))*"
+    }
+
+    Context '-WarningsAsErrors' {
+        It 'fails the build when a warning remains, and writes nothing' {
+            $project = New-TestProject @{ 'accepted.bylaw.ps1' = $Accepted }
+            $out = Join-Path $project 'out'
+            $failure = Get-BuildError { Build-Bylaw -Path $project -OutputPath $out -WarningsAsErrors -WarningAction SilentlyContinue }
+            "$failure" | Should -BeLike 'Build failed with 1 error*'
+            Test-Path (Join-Path $out 'accepted.json') | Should -BeFalse
+        }
+
+        It 'builds when every warning is suppressed, and Information doesn''t count' {
+            $policy = ($Accepted -split "`r?`n" | Where-Object { $_ -notmatch 'Parameter Other' }) -join "`n"
+            $policy = $policy.Replace("DisplayName = 'Accepted';", "DisplayName = 'Accepted'; Description = 'accepted';")
+            $build = Invoke-SuppressionBuild @{ 'accepted.bylaw.ps1' = $policy } -Build @{ WarningsAsErrors = $true }
+            $build.Results.Count | Should -Be 1
+            $build.Results[0].Json | Should -Not -BeNullOrEmpty
+            @($build.Results[0].Information) -join "`n" | Should -BeLike '*BYL3150*'
+        }
+
+        It 'is set for every build by warningsAsErrors in bylaw.json' {
+            $project = New-TestProject @{ 'accepted.bylaw.ps1' = $Accepted; 'bylaw.json' = '{ "warningsAsErrors": true }' }
+            $failure = Get-BuildError { Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -WarningAction SilentlyContinue }
+            "$failure" | Should -BeLike 'Build failed with 1 error*'
+        }
+    }
+}

@@ -15,6 +15,9 @@
 enum BylawSeverity {
     Error
     Warning
+    # Never fails a build, and is hidden unless asked for, with -InformationAction Continue: for
+    # something worth knowing that isn't likely to be wrong (ADR-0053).
+    Information
 }
 
 enum BylawGroupKind {
@@ -189,6 +192,8 @@ class BylawFieldRef : BylawNode {
     # Full alias or reserved field name, set by the alias resolution pass.
     [string] $Resolved
     [bool] $AllowUnknownAlias
+    # Field -Resource: a field of the resource inside -Where, not of the element (ADR-0032).
+    [bool] $Resource
     # For Kind Tag: the tag name as a BylawLiteral string or a BylawParamRef. Never a BylawCurrent:
     # Azure rejects a field named with current() (BYL1059, ADR-0032).
     [BylawValue] $TagName
@@ -852,6 +857,13 @@ class BylawAliasSnapshot {
             return $canonical
         }
         return ''
+    }
+
+    # Every type name in the snapshot, sorted, for Get-BylawAlias.
+    [string[]] GetTypeNames() {
+        $names = [string[]] @($this.Types.Keys)
+        [System.Array]::Sort($names, [System.StringComparer]::OrdinalIgnoreCase)
+        return $names
     }
 
     # Case-insensitive map of alias name -> canonical alias name for one type (empty if unknown).

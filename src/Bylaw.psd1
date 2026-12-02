@@ -1,6 +1,6 @@
 @{
     RootModule           = 'Bylaw.psm1'
-    ModuleVersion        = '0.8.0'
+    ModuleVersion        = '0.9.0'
     GUID                 = '48713c6a-b8d3-4f37-b1c0-2f988b83a3bc'
     Author               = 'Mark Wragg'
     Copyright            = '(c) 2026 Mark Wragg. MIT licence.'
@@ -10,7 +10,7 @@
 
     # Only Policy and the build/utility cmdlets are exported (ADR-0005).
     # Entries are added as each command is implemented.
-    FunctionsToExport    = @('Build-Bylaw', 'ConvertTo-Bylaw', 'Initiative', 'Policy', 'Update-BylawAliasCache', 'Update-BylawRoleCache')
+    FunctionsToExport    = @('Build-Bylaw', 'ConvertTo-Bylaw', 'Get-BylawAlias', 'Initiative', 'Policy', 'Update-BylawAliasCache', 'Update-BylawRoleCache')
     CmdletsToExport      = @()
     VariablesToExport    = @()
     AliasesToExport      = @()
