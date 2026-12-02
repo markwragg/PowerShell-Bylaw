@@ -198,6 +198,10 @@ function Test-BylawPolicyProperty {
     if ($properties.Description -and $properties.Description.Length -gt 512) {
         & $Add 'BYL3003' "Description is $($properties.Description.Length) characters; Azure allows at most 512." $location
     }
+    # azure-policy-linter's description-duplicates-display-name, as Information (ADR-0053).
+    if ($properties.Description -and $properties.DisplayName -and [string]::Equals($properties.Description.Trim(), $properties.DisplayName.Trim(), [System.StringComparison]::OrdinalIgnoreCase)) {
+        & $Add 'BYL3150' 'Description repeats DisplayName. The portal shows both, so say what the policy checks and why instead.' $location ([BylawSeverity]::Information)
+    }
     if ($properties.Mode -and $properties.Mode -notin 'All', 'Indexed') {
         & $Add 'BYL3004' "Mode '$($properties.Mode)' is not supported in language version 1.0. Use 'All' or 'Indexed' (ADR-0016)." $location
     }

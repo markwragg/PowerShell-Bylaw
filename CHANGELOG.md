@@ -36,6 +36,8 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * BYL3145: NSG security rules checked through the security group, or as their own resource, but not both, by any policy in the build.
   * BYL3146: an App Service setting checked through `siteConfig` or `sites/config`, but not both, by any policy in the build.
   * BYL3145 and BYL3146 are checked across the build, so a pair of policies in different files, which is how Bylaw fixes it, isn't reported. On the ALZ Library, the one warning is BYL3146 for `Append-AppService-latestTLS`.
+* A third severity, Information, for something worth knowing that isn't likely to be wrong (ADR-0053, #77). It never fails a build, and it is hidden unless you ask for it with `-InformationAction Continue`, since it goes to PowerShell's information stream. The summary line counts it, as in `with 1 information message (-InformationAction Continue shows them)`, and `-PassThru` results have it in `Information`, beside `Warnings`.
+  * The first is BYL3150: a description that repeats the display name, which the portal shows beside it. It follows azure-policy-linter's `description-duplicates-display-name`.
 
 ## [0.9.0-alpha] - 2026-12-01
 

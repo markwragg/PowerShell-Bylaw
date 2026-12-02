@@ -681,3 +681,51 @@ Initiative 'storage-baseline' {
         ($warnings -join "`n") | Should -Not -BeLike '*BYL5021*'
     }
 }
+
+Describe 'Build-Bylaw Information diagnostics (ADR-0053)' {
+    BeforeAll {
+        # BYL3150, Information: a description that repeats the display name.
+        $script:InfoPolicy = @'
+Policy 'repeats-name' {
+    Properties @{ DisplayName = 'Storage needs TLS 1.2'; Description = 'storage needs TLS 1.2 '; Category = 'Storage'; Version = '1.0.0' }
+    Resource 'Microsoft.Storage/storageAccounts' {
+        Require 'r' { Field minimumTlsVersion | Must -Be 'TLS1_2' }
+    }
+    Effect Deny
+}
+'@
+    }
+
+    It 'hides Information by default, and says how to show it in the summary' {
+        $project = New-TestProject @{ 'info.bylaw.ps1' = $InfoPolicy }
+        $output = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -InformationAction SilentlyContinue -WarningVariable warnings -WarningAction SilentlyContinue 6>&1)
+        # Redirection captures it either way. What hides it is that it's an information record, not
+        # Write-Host's, which PowerShell tags PSHOST and always shows.
+        $record = @($output | Where-Object { "$($_.MessageData)" -match 'BYL3150' })
+        $record.Count | Should -Be 1
+        $record[0].Tags | Should -Not -Contain 'PSHOST' -Because 'only Write-Host output is shown by default'
+        @($output | Where-Object { $_.Tags -contains 'PSHOST' -and "$($_.MessageData)" -match 'BYL3150' }) | Should -BeNullOrEmpty
+        @($warnings) | Should -BeNullOrEmpty -Because 'Information is not a warning'
+        "$(@($output)[-1].MessageData)" | Should -BeLike '*, with 1 information message (-InformationAction Continue shows them), in *s.'
+    }
+
+    It 'shows Information with -InformationAction Continue, and leaves the hint out of the summary' {
+        $project = New-TestProject @{ 'info.bylaw.ps1' = $InfoPolicy }
+        $output = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -InformationAction Continue 6>&1)
+        $block = @($output | Where-Object { "$($_.MessageData)" -match 'BYL3150' })
+        $block.Count | Should -Be 1
+        $block[0].Tags | Should -Contain 'Information'
+        "$($block[0].MessageData)" | Should -BeLike '*BYL3150*Description repeats DisplayName*'
+        "$(@($output)[-1].MessageData)" | Should -BeLike '*, with 1 information message, in *s.'
+    }
+
+    It 'returns Information with -PassThru, apart from warnings, and builds the policy' {
+        $project = New-TestProject @{ 'info.bylaw.ps1' = $InfoPolicy }
+        $result = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -PassThru)
+        $result.Count | Should -Be 1
+        $result[0].Json | Should -Not -BeNullOrEmpty
+        @($result[0].Information).Count | Should -Be 1
+        $result[0].Information[0] | Should -BeLike '*BYL3150*'
+        @($result[0].Warnings) | Should -BeNullOrEmpty
+    }
+}

@@ -84,6 +84,17 @@ Describe 'Validation pass' {
         ($result.Diagnostics | Where-Object Code -EQ 'BYL3007').Message | Should -Be 'Metadata is 32769 characters as JSON; Azure allows at most 32768 (65536 bytes) for the whole metadata.'
     }
 
+    It 'reports a description that repeats the display name as Information, which compiles (BYL3150)' {
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'Test policy'; Description = ' TEST POLICY '")
+        $result.Errors | Should -BeNullOrEmpty
+        $diagnostic = @($result.Diagnostics | Where-Object Code -EQ 'BYL3150')
+        $diagnostic.Count | Should -Be 1
+        "$($diagnostic[0].Severity)" | Should -Be 'Information'
+        $result.Policy.Rule | Should -Not -BeNullOrEmpty
+        $other = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'Test policy'; Description = 'Denies storage accounts open to the internet.'")
+        $other.Codes | Should -Not -Contain 'BYL3150'
+    }
+
     It 'warns but compiles for <Code> (<Case>)' -ForEach @(
         @{ Code = 'BYL3012'; Case = 'a * in -ContainText, which contains looks for literally'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -ContainText 'a*' }") }
         @{ Code = 'BYL3013'; Case = 'a regex-looking -Match pattern'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -Match '^Dis.*$' }") }

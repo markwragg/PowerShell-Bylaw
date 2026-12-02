@@ -268,7 +268,7 @@ function Build-Bylaw {
                 # file that starts at or before the member's line.
                 $owner = $compiled | Where-Object { $_.Kind -eq 'Initiative' -and $_.Source.File -eq $diagnostic.Location.File -and $_.Policy.Line -le $diagnostic.Location.Line } |
                     Sort-Object { $_.Policy.Line } | Select-Object -Last 1
-                if ($owner -and $diagnostic.Severity -eq [BylawSeverity]::Warning) {
+                if ($owner -and $diagnostic.Severity -ne [BylawSeverity]::Error) {
                     $owner.Policy.Diagnostics = @($owner.Policy.Diagnostics) + $diagnostic
                 }
             }
@@ -290,6 +290,9 @@ function Build-Bylaw {
         $warnings = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Warning))
         Write-BylawDiagnosticBlock -Diagnostics $warnings
         $warningCount = $warnings.Count
+        # Hidden unless asked for, with -InformationAction Continue (ADR-0053).
+        $information = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Information))
+        Write-BylawDiagnosticBlock -Diagnostics $information
         $errors = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error))
         if ($errors.Count -gt 0) {
             # No partial output: nothing is written when any file fails.
@@ -359,7 +362,9 @@ function Build-Bylaw {
 
         if ($PassThru) {
             foreach ($entry in $compiled) {
-                $warnings = @(@($entry.FileDiagnostics) + @($entry.Policy.Diagnostics) | Where-Object Severity -EQ ([BylawSeverity]::Warning) | ForEach-Object { $_.ToString() })
+                $all = @(@($entry.FileDiagnostics) + @($entry.Policy.Diagnostics))
+                $warnings = @($all | Where-Object Severity -EQ ([BylawSeverity]::Warning) | ForEach-Object { $_.ToString() })
+                $notes = @($all | Where-Object Severity -EQ ([BylawSeverity]::Information) | ForEach-Object { $_.ToString() })
                 [pscustomobject]@{
                     PSTypeName = 'Bylaw.BuildResult'
                     Kind       = $entry.Kind
@@ -369,6 +374,8 @@ function Build-Bylaw {
                     OutputFile = $entry.OutputFile
                     Json       = $entry.Policy.Text
                     Warnings   = [string[]] $warnings
+                    # Information diagnostics, which the console hides unless asked for (ADR-0053).
+                    Information = [string[]] $notes
                 }
             }
         }
@@ -385,6 +392,8 @@ function Build-Bylaw {
             Written     = $(if ($outputRoot) { $written } else { 0 })
             Unchanged   = $(if ($outputRoot) { $unchanged } else { 0 })
             Warnings    = $warningCount
+            Information = $information.Count
+            InformationShown = $InformationPreference -eq 'Continue'
             Elapsed     = $stopwatch.Elapsed
             WouldWrite  = [bool] $WhatIfPreference
         }
