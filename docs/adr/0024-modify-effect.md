@@ -59,7 +59,7 @@ Modify -Role 'Tag Contributor' {
 
 * With a literal effect, EPAC output gets a generated effect parameter (ADR-0023), with allowed values `Modify` and `Disabled` and a default of `Modify`. These are the values built-in Modify policies use.
 * A declared effect parameter may allow `Modify`, `Audit` and `Disabled`, and nothing else (`BYL3062`). Learn doesn't document whether `Audit` is valid on a definition with a `modify` details block, so it was measured in the sandbox before being allowed (below).
-* `Deny` in a Modify policy's effect parameter is a compile error (`BYL3062`).
+* `Deny` in a Modify policy's effect parameter was a compile error (`BYL3062`). Amended 2026-12-02 (#116): it is BYL3076, a warning, since Azure accepts it and denies whatever matches the rule's `if`, as the built-in `CosmosDBRestricNetWithIPRules` intends (ADR-0017).
 * Measured in the sandbox on 2026-11-26:
   * Azure accepts a definition whose effect parameter allows `Modify`, `Audit` and `Disabled`.
   * It refuses to assign it without a managed identity (`ResourceIdentityRequired`), even with the effect set to `Audit`. So choosing Audit doesn't avoid the identity.

@@ -803,6 +803,19 @@ Describe 'ConvertTo-Bylaw' {
             ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so the converted file doesn't compile: $Code*"
         }
 
+        It 'converts a definition that Azure accepts and Bylaw used to reject: <Case>' -ForEach @(
+            # Built-ins such as RaiPolicyEgressRestrictions_Audit look for a literal * (#116).
+            @{ Case = 'a * in contains'; Parameters = ''; Effect = '"Audit"'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "contains": "*" }'; Code = 'BYL3012' }
+            # Built-ins such as Mission/CosmosDBRestricNetWithIPRules allow Deny on a Modify policy (#116).
+            # The built-in General/MFA_DenyAction defaults to AuditAction, which Learn doesn't document but Azure accepts.
+            @{ Case = 'AuditAction in a DenyAction policy''s effect parameter'; Parameters = '"effect": { "type": "String", "allowedValues": [ "AuditAction", "DenyAction", "Disabled" ], "defaultValue": "AuditAction" }'; Effect = '"[parameters(''effect'')]", "details": { "actionNames": [ "delete" ] }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "exists": true }'; Code = $null }
+            @{ Case = 'Deny in a Modify policy''s effect parameter'; Parameters = '"effect": { "type": "String", "allowedValues": [ "Modify", "Deny", "Disabled" ], "defaultValue": "Modify" }'; Effect = '"[parameters(''effect'')]", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f" ], "operations": [ { "operation": "addOrReplace", "field": "tags[''env'']", "value": "x" } ] }'; If = '{ "field": "tags[''env'']", "exists": false }'; Code = 'BYL3076' }
+        ) {
+            $result = Format-TestDefinition -Name 'azure-accepts' -Parameters $Parameters -Effect $Effect -If $If | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Not -Be 'Failed' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
+            @($result.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6013'
+        }
+
         It 'names a parameter in a definition that breaks a check as the source spells it, and suggests the type meant' {
             $result = Format-TestDefinition -Name 'breaks-check' -Parameters '"softDeleteValue": { "type": "int" }' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''softDeleteValue'')]" }' | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Script | Should -BeLike '*Parameter SoftDeleteValue*' -Because 'the converted file spells it in PascalCase'

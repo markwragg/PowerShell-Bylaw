@@ -245,8 +245,16 @@ Describe 'Append (ADR-0029)' {
             Get-Message $result 'BYL3020' | Should -BeLike "*'HttpsOnly' is used but not declared*"
         }
 
+        It 'warns (BYL3076) but compiles for an effect parameter that allows <Value>' -ForEach @(
+            @{ Value = 'Audit'; Verb = 'audits' }, @{ Value = 'Deny'; Verb = 'denies' }
+        ) {
+            $result = Invoke-AppendCompile -Append 'Append -Effect (Param Effect) { Field supportsHttpsTrafficOnly | Add $true }' -Extra "Parameter Effect -AllowedValues Append, $Value -Default Append"
+            $result.Errors | Should -BeNullOrEmpty
+            Get-Message $result 'BYL3076' | Should -Be "Effect parameter 'Effect' of an Append policy allows '$Value', which ignores the Append details: an assignment that chooses it $Verb every resource that matches the policy rule's if. Remove '$Value' from -AllowedValues unless that is intended."
+        }
+
         It 'reports BYL3072 for an effect parameter that allows <Value>' -ForEach @(
-            @{ Value = 'Audit' }, @{ Value = 'Deny' }, @{ Value = 'Modify' }
+            @{ Value = 'Modify' }, @{ Value = 'DenyAction' }
         ) {
             $result = Invoke-AppendCompile -Append 'Append -Effect (Param Effect) { Field supportsHttpsTrafficOnly | Add $true }' -Extra "Parameter Effect -AllowedValues Append, $Value -Default Append"
             Get-Message $result 'BYL3072' | Should -Be "Effect parameter 'Effect' of an Append policy allows '$Value'. Allowed values: Append, Disabled."

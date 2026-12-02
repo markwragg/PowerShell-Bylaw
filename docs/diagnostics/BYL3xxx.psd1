@@ -82,10 +82,10 @@ Field minimumTlsVersion | Must -BeIn 'TLS1_2', 'TLS1_3'
         }
         @{
             Code        = 'BYL3012'
-            Severity    = 'Error'
+            Severity    = 'Warning'
             Title       = '* in -ContainText'
-            Explanation = 'Azure''s contains operator doesn''t allow wildcards: a * would be looked for literally.'
-            Fix         = 'Remove the *, or use -BeLike for a wildcard match.'
+            Explanation = 'Azure''s contains operator has no wildcards: it looks for a * literally. That''s right when the text you''re looking for has a * in it, as in a built-in that checks for a literal *, but a * meant as a wildcard matches nothing.'
+            Fix         = 'Use -BeLike for a wildcard match. Leave the * when it''s meant literally.'
             Adr         = '0015'
         }
         @{
@@ -343,7 +343,7 @@ Effect (Param Effect)
             Code        = 'BYL3062'
             Severity    = 'Error'
             Title       = 'Modify effect parameter allows an effect Modify can''t use'
-            Explanation = 'The effect parameter of a Modify policy can allow Modify, Audit and Disabled. A Modify policy changes the request, so it never denies it.'
+            Explanation = 'The effect parameter of a Modify policy can allow Modify, Audit and Disabled. Another effect with details, such as Append, would find details it can''t read. Deny is reported as BYL3076, a warning.'
             Fix         = 'Remove the other values from -AllowedValues.'
             Example     = @'
 Parameter Effect -AllowedValues Modify, Audit, Disabled -Default Modify
@@ -436,7 +436,7 @@ Resource * {
             Code        = 'BYL3072'
             Severity    = 'Error'
             Title       = 'Effect parameter allows an effect the policy can''t use'
-            Explanation = 'The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can''t use. The message lists the ones it can.'
+            Explanation = 'The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can''t use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn''t an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning.'
             Fix         = 'Remove the other values from -AllowedValues.'
             Adr         = '0017'
         }
@@ -463,6 +463,17 @@ Resource * {
             Explanation = 'Learn documents Modify''s add and addOrReplace on array elements, x[*] and x[*].property, as in preview. Add on x[*] adds a member; AddOrReplace on x[*] removes every existing member first, then adds this one; on x[*].property, either sets the property in every member.'
             Fix         = 'Check the behaviour on a test resource. To keep the existing members, use Add rather than AddOrReplace on x[*].'
             Adr         = '0024'
+        }
+        @{
+            Code        = 'BYL3076'
+            Severity    = 'Warning'
+            Title       = 'Effect parameter allows Audit or Deny on a policy with details'
+            Explanation = 'The effect parameter of a Modify, Append, AuditIfNotExists, DeployIfNotExists, DenyAction or Manual policy allows Audit or Deny. Azure accepts it: those effects read nothing from details, so an assignment that chooses one audits or denies every resource that matches the policy rule''s if, without the details'' existence condition, operations or actions. Some built-ins do this on purpose, such as Audit on an AuditIfNotExists policy. Bylaw compiles it as written.'
+            Fix         = 'Remove Audit or Deny from -AllowedValues, unless an assignment should audit or deny everything the policy applies to.'
+            Example     = @'
+Parameter Effect -AllowedValues AuditIfNotExists, Disabled -Default AuditIfNotExists
+'@
+            Adr         = '0017'
         }
         @{
             Code        = 'BYL3080'
