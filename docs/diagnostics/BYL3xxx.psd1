@@ -324,6 +324,17 @@ Effect (Param Effect)
             Adr         = '0032'
         }
         @{
+            Code        = 'BYL3054'
+            Severity    = 'Error'
+            Title       = 'IP filtering with an effect Azure doesn''t allow'
+            Explanation = 'The rule uses requestContext().clientIpAddress (IP filtering, in preview). Azure rejects such a definition (InvalidClientIpAddressExpression) unless its effect is Deny, DenyAction or AuditAction, or, for an effect parameter, unless every allowed value is one of those or Disabled. A literal Disabled is rejected too. Azure matches the expression as text, ignoring case, wherever it is in the rule (measured 2026-12-02).'
+            Fix         = 'Use Effect Deny, or DenyAction. For an effect parameter, allow only Deny and Disabled, or DenyAction, AuditAction and Disabled.'
+            Example     = @'
+Parameter Effect -AllowedValues Deny, Disabled -Default Deny
+'@
+            Adr         = '0017'
+        }
+        @{
             Code        = 'BYL3060'
             Severity    = 'Error'
             Title       = 'Role not found'

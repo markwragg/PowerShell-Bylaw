@@ -310,7 +310,7 @@ Before 1.0. The gallery converts 92% of Azure's public cloud built-ins (2026-12-
   - Done: BYL3012 and some effect-parameter checks become warnings, since Azure accepts what they reject and some of it is intended (#116). `Audit` or `Deny` in the effect parameter of a policy with details is the new warning BYL3076.
   - Done: confirm in a sandbox whether the display name, metadata and Modifiable limits apply only to custom definitions, and relax the checks for what Azure allows (#118). The display name and description limits apply to custom definitions. The metadata limit is on the whole property, 32,768 characters as JSON, not 1,024 per value. The Modifiable check was right, but the alias snapshot missed aliases Modifiable only on some API versions' paths.
   - Done: BYL6003 doesn't blame `ConvertTo-Bylaw` when the source itself breaks a Bylaw check (#119): it's BYL6013, with the check's code. Pointing a BYL6013 at where the source breaks the check is #129.
-- A new check: `requestContext().clientIpAddress` (IP filtering, in preview) only with `Deny` or `DenyAction` (#121).
+- Done: a new check: `requestContext().clientIpAddress` (IP filtering, in preview) only with `Deny`, `DenyAction` or `AuditAction` (#121), BYL3054. Azure rejects the definition otherwise, measured in a sandbox. A typed `Caller IpAddress` is left for the caller identity milestone.
 - Conversion fidelity:
   - A parameter's `minValue` and `maxValue` (#103).
   - A count over a two-level `[*]` path, such as `privateLinkServiceConnections[*].groupIds[*]`: 39 built-ins (#89).
@@ -336,7 +336,7 @@ To be scheduled. The design is proposed in ADR-0038, to be revisited and accepte
 
 To be scheduled. The design is proposed in ADR-0044, to be revisited and accepted before work starts. Policies can already test the caller with `Arm "[tryGet(requestContext().identity, '...')]" | Must ...`; this milestone makes it readable and safe.
 
-- `Caller Type`, `Caller AppId`, `Caller ObjectId`, `Caller AuthContext` and `Caller -Claim <name>`, as values in `Require` and `When`
+- `Caller Type`, `Caller AppId`, `Caller ObjectId`, `Caller AuthContext` and `Caller -Claim <name>`, as values in `Require` and `When`, and `Caller IpAddress` for `requestContext().clientIpAddress`, which BYL3054 already checks (#121)
 - A decided, documented behaviour for a missing claim, confirmed in a sandbox
 - Build-time checks: effects that don't enforce at request time, and the `NotApplicable` compliance state
 - `ConvertTo-Bylaw` writes `Caller` for `tryGet(requestContext().identity, ...)`

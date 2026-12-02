@@ -834,6 +834,62 @@ function Test-BylawRuleLimit {
             [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3050', "The compiled rule has $($entry.Value.Count) field count expressions on '$($entry.Key)'; Azure allows at most 5 per array. Combine the Each blocks for this array.", $entry.Value.Location)
         }
     }
+    Test-BylawClientIpAddressEffect -Policy $Policy
+}
+
+# IP filtering, requestContext().clientIpAddress, in preview. Azure matches the expression as text,
+# ignoring case, and rejects the definition (InvalidClientIpAddressExpression) unless its effect is
+# one of these, or, for an effect parameter, every allowed value is one of these or Disabled.
+# Measured 2026-12-02 (#121): a literal Disabled is rejected too.
+$script:BylawClientIpAddressPattern = '(?i)requestContext\(\)\s*\.\s*clientIpAddress'
+$script:BylawClientIpAddressEffects = @('Deny', 'DenyAction', 'AuditAction')
+
+function Test-BylawUsesClientIpAddress {
+    # Whether the compiled rule uses requestContext().clientIpAddress anywhere.
+    [OutputType([bool])]
+    param([Parameter(Mandatory)] [BylawPolicy] $Policy)
+
+    if ($null -eq $Policy.Rule) {
+        return $false
+    }
+    $json = ConvertTo-Json -InputObject (ConvertTo-BylawPolicyRuleObject -Policy $Policy) -Depth 100 -Compress
+    $json -match $script:BylawClientIpAddressPattern
+}
+
+function Test-BylawClientIpAddressEffect {
+    # BYL3054: IP filtering with an effect Azure doesn't allow it with (#121).
+    [OutputType([BylawDiagnostic])]
+    param([Parameter(Mandatory)] [BylawPolicy] $Policy)
+
+    if (-not (Test-BylawUsesClientIpAddress -Policy $Policy)) {
+        return
+    }
+    $keyword = Get-BylawEffectKeyword -Effect $Policy.Effect
+    $allowed = @(Get-BylawAllowedEffect -Effect $Policy.Effect | Where-Object { $_ -in $script:BylawClientIpAddressEffects })
+    $usable = if ($allowed) { "Use $($allowed -join ' or ')." } else { "A $keyword policy can't use it." }
+    $prefix = 'The rule uses requestContext().clientIpAddress (IP filtering), which Azure allows only with the Deny, DenyAction or AuditAction effect'
+    $value = $Policy.Effect.Value
+    if ($value -is [BylawLiteral]) {
+        $name = [string] $value.Value
+        if (-not (Get-BylawCanonicalEffect -Effect $name -Supported $script:BylawClientIpAddressEffects)) {
+            [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3054', "$prefix, and the effect is '$name'. $usable", $Policy.Effect.Location)
+        }
+        return
+    }
+    if ($value -isnot [BylawParamRef]) {
+        # An Arm effect: can't be known at build time.
+        return
+    }
+    $parameter = $Policy.FindParameter($value.Name)
+    if ($null -eq $parameter -or -not $parameter.AllowedValues) {
+        # BYL3020 or BYL3032 already reports it.
+        return
+    }
+    $bad = @($parameter.AllowedValues | Where-Object { -not (Get-BylawCanonicalEffect -Effect ([string] $_) -Supported ($script:BylawClientIpAddressEffects + 'Disabled')) })
+    if ($bad) {
+        $fix = if ($allowed) { "Allow only $(@($allowed) + 'Disabled' -join ', ')." } else { "A $keyword policy can't use it." }
+        [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3054', "$prefix, or a parameter that allows only those and Disabled. Effect parameter '$($parameter.Name)' allows $(($bad | ForEach-Object { "'$_'" }) -join ', '). $fix", $parameter.Location)
+    }
 }
 
 function Measure-BylawCondition {
