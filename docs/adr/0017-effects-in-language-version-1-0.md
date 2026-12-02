@@ -85,6 +85,22 @@ Manual -DefaultState Unknown
   * With the same definition assigned to two resource groups, `DenyAction` blocked the delete of a network security group (`RequestDisallowedByPolicy`), and `AuditAction` let it through and logged `Microsoft.Authorization/policies/audit/action` with `policyDefinitionEffect: AuditAction`.
   * So `AuditAction` is DenyAction's audit-only form, and it's allowed without a diagnostic. On any other policy it's BYL3072. A literal `AuditAction` effect isn't supported yet: `DenyAction` takes a literal effect only as itself.
 
+### IP filtering
+
+Amended 2026-12-02 (#121). `requestContext().clientIpAddress` (IP filtering, in preview) adds no syntax: it's written with `Arm`. Learn says it is "supported only in policy definitions that use the deny or denyAction effect", and doesn't say what happens otherwise. Measured in the sandbox on 2026-12-02:
+
+* Azure rejects the definition when it's created (`InvalidClientIpAddressExpression`): "supported only with 'DenyAction, AuditAction, Deny' effects". That covers a literal `audit`, `modify`, `auditIfNotExists` and `disabled`, and an effect parameter that allows `Audit`.
+* It accepts an effect parameter that allows `Deny` and `Disabled`, or `DenyAction`, `AuditAction` and `Disabled`.
+* It matches the expression as text, ignoring case: `requestcontext().CLIENTIPADDRESS` is rejected with `audit`, and `tryGet(requestContext(), 'clientIpAddress')` is accepted.
+* `ipRangeContains` with an IPv4 and an IPv6 literal is accepted when the definition is created. Learn says it fails at evaluation.
+
+So:
+
+* BYL3054 is an error when the compiled rule contains `requestContext().clientIpAddress`, matched as Azure matches it, and the effect isn't `Deny`, `DenyAction` or `AuditAction`, or an effect parameter allows anything else but `Disabled`. An `Arm` effect isn't checked.
+* In EPAC output, the effect parameter generated for a literal effect (ADR-0023) leaves out the values Azure would reject, so `Effect Deny` gets `Deny` and `Disabled`.
+* No check for mixed IP families: the client's address isn't known at build time, so only a call with two literals could be checked, and IP filtering isn't written that way.
+* A typed value, such as `Caller IpAddress`, belongs with the caller identity values (ADR-0044).
+
 ### Consequences
 
 * Good, because every effect the compiler accepts is fully validated.
