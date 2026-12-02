@@ -293,6 +293,22 @@ Effect (Param Effect)
             Fix         = 'Add a When or Require, or give the policy a resource type.'
         }
         @{
+            Code        = 'BYL3043'
+            Severity    = 'Error'
+            Title       = 'Mode Indexed on resource groups or subscriptions'
+            Explanation = 'Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything.'
+            Fix         = 'Use Mode = ''All'', which evaluates resource groups and subscriptions.'
+            Adr         = '0016'
+        }
+        @{
+            Code        = 'BYL3044'
+            Severity    = 'Warning'
+            Title       = 'Mode Indexed with a When on resource groups or subscriptions'
+            Explanation = 'Mode Indexed leaves out resource groups and subscriptions. The policy is Resource * with a When that lists one of them as a type, so the policy never applies to that type, though it still applies to the others.'
+            Fix         = 'Use Mode = ''All'', or move the resource group or subscription part into a policy with Mode All.'
+            Adr         = '0016'
+        }
+        @{
             Code        = 'BYL3050'
             Severity    = 'Error'
             Title       = 'Too many field counts on one array'
