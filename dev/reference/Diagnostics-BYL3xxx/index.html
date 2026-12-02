@@ -3146,6 +3146,50 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl3143" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3143
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3144" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3144
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3145" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3145
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3146" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3146
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6352,6 +6396,50 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl3143" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3143
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3144" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3144
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3145" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3145
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3146" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3146
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6834,6 +6922,26 @@
 <td><a href="#byl3142">BYL3142</a></td>
 <td>Warning</td>
 <td>Identity claim read directly</td>
+</tr>
+<tr>
+<td><a href="#byl3143">BYL3143</a></td>
+<td>Warning</td>
+<td>VM OS type tested on creation</td>
+</tr>
+<tr>
+<td><a href="#byl3144">BYL3144</a></td>
+<td>Warning</td>
+<td>siteConfig setting required without -IfPresent</td>
+</tr>
+<tr>
+<td><a href="#byl3145">BYL3145</a></td>
+<td>Warning</td>
+<td>NSG security rules checked one way only</td>
+</tr>
+<tr>
+<td><a href="#byl3146">BYL3146</a></td>
+<td>Warning</td>
+<td>App Service setting checked one way only</td>
 </tr>
 </tbody>
 </table>
@@ -7351,6 +7459,32 @@
 <p>For example:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Arm</span> <span class="s2">"[coalesce(tryGet(requestContext().identity, 'appid'), '')]"</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="p">(</span><span class="k">Param</span> <span class="n">AllowedClientAppIds</span><span class="p">)</span>
 </code></pre></div>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3143">BYL3143<a class="headerlink" href="#byl3143" title="Permanent link">&para;</a></h2>
+<p><strong>VM OS type tested on creation</strong> (warning)</p>
+<p>The rule tests Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType, which Azure sets only after the VM is created. A request to create a VM doesn't have it, so an Audit, Deny, Append or Modify policy that depends on it doesn't act on new VMs as intended. Compliance of existing VMs is right. AuditIfNotExists and DeployIfNotExists evaluate after creation, so they aren't reported. Follows azure-policy-linter's vm-os-type-field-alias.</p>
+<p><strong>To fix it:</strong> Identify the OS from the request: osProfile.linuxConfiguration or osProfile.windowsConfiguration exists, or the image, with Microsoft.Compute/imagePublisher, imageOffer, imageSku or imageId.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">When</span> <span class="p">{</span> <span class="n">Field</span> <span class="n">osProfile</span><span class="p">.</span><span class="n">linuxConfiguration</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Exist</span> <span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3144">BYL3144<a class="headerlink" href="#byl3144" title="Permanent link">&para;</a></h2>
+<p><strong>siteConfig setting required without -IfPresent</strong> (warning)</p>
+<p>A Require statement checks an App Service siteConfig setting, Microsoft.Web/sites/siteConfig.* or its slots equivalent, so a missing value is a violation (ADR-0004). Azure returns some siteConfig settings as null when it reads an app, and a request can leave a setting out without changing it, so the policy reports or blocks apps whose setting is in fact compliant. Follows azure-policy-linter's app-service-config-field-alias.</p>
+<p><strong>To fix it:</strong> Add -IfPresent, so only a value that is set is checked, and check the setting through Microsoft.Web/sites/config too, which reports it reliably.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Field</span> <span class="n">siteConfig</span><span class="p">.</span><span class="n">ftpsState</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="s1">'FtpsOnly'</span><span class="p">,</span> <span class="s1">'Disabled'</span> <span class="n">-IfPresent</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3145">BYL3145<a class="headerlink" href="#byl3145" title="Permanent link">&para;</a></h2>
+<p><strong>NSG security rules checked one way only</strong> (warning)</p>
+<p>A security rule can be created or changed in a network security group's securityRules property, which Azure evaluates against Microsoft.Network/networkSecurityGroups, or on its own, as a Microsoft.Network/networkSecurityGroups/securityRules resource, which it evaluates only against that type. The policy checks one of the two, and no policy in the build checks the other, so rules made the other way aren't checked. It is checked across the build, so a policy whose partner is in another file isn't reported. A count of the rules alone, with no condition on them, is about the group and isn't reported. Follows azure-policy-linter's nsg-security-rule-parent-only-enforcement and nsg-security-rule-child-only-enforcement.</p>
+<p><strong>To fix it:</strong> Add a policy for the other type, as the network-deny-inbound-from-internet example does.</p>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3146">BYL3146<a class="headerlink" href="#byl3146" title="Permanent link">&para;</a></h2>
+<p><strong>App Service setting checked one way only</strong> (warning)</p>
+<p>An App Service setting can be changed in the app's siteConfig, which Azure evaluates against Microsoft.Web/sites, or through the app's Microsoft.Web/sites/config resource, which it evaluates only against that type. The same goes for slots. The policy checks the setting one way, and no policy in the build checks the same setting the other way. Only settings with an alias both ways are reported. It is checked across the build, so a policy whose partner is in another file isn't reported. Follows azure-policy-linter's app-service-config-field-alias.</p>
+<p><strong>To fix it:</strong> Add a policy for the other type that checks the same setting: siteConfig.<setting> with -IfPresent on Microsoft.Web/sites, or <setting> on Microsoft.Web/sites/config.</p>
 <p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
 
 
