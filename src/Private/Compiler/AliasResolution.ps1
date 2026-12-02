@@ -153,7 +153,9 @@ function Resolve-BylawCountAlias {
 
     $whereAlias = $ArrayAlias
     if ($Count.IsFieldCount()) {
-        $whereAlias = Resolve-BylawFieldAlias -Field $Count.Field -Context $Context -ArrayAlias $ArrayAlias -IsArrayPath -PassThru
+        # A path may cross more than one array, a[*].b[*]: Azure counts the innermost elements
+        # across all the outer ones (#89). Each stays one level per block.
+        $whereAlias = Resolve-BylawFieldAlias -Field $Count.Field -Context $Context -ArrayAlias $ArrayAlias -IsArrayPath -AllowArrayField -PassThru
         if (-not $whereAlias) {
             # The array itself didn't resolve; its -Where would only repeat the error.
             return
@@ -261,7 +263,8 @@ function Get-BylawResolvedAlias {
         # The element itself when the path ends at [*], and a field of it otherwise.
         $subject = if ($elementField) { "Field $elementField" } else { 'Element' }
         $hint = if ($IsArrayPath -or $elementField.Contains('[*]')) {
-            'Nest one Each (or Count -Where) per array level instead.'
+            $countPath = $name.Substring(0, $name.LastIndexOf('[*]') + 3)
+            "Nest one Each per array level instead, or count the innermost elements across them all: Count $countPath -Where { ... } | Must ... (ADR-0032)."
         }
         else {
             "Wrap it in Each, e.g. Each $arrayPath { $subject | Must ... }, or count the elements: Count $arrayPath -Where { $subject | Must ... } | Must -BeGreaterThan 0 (ADR-0032)."

@@ -94,6 +94,20 @@ Require 'Few rules allow inbound traffic' {
 - **`-Where` chooses what to count,** as in `Each`: written as is, with field names relative to the element, `Element` for the element itself, and `AnyOf`, `AllOf` and nested counts inside.
 - **In `Require`**, the comparison is inverted like any other: `-BeGreaterThan 0` emits `lessOrEquals 0`. A count is never missing, so it gets no guard.
 
+### Across nested arrays
+
+A path can cross more than one array. `Count` then counts the innermost elements across all the outer ones, as Azure does. This private endpoint must have a connection for blob storage, in any of its connections:
+
+```powershell
+Require 'Connects to blob storage' {
+    Count 'privateLinkServiceConnections[*].groupIds[*]' -Where {
+        Element | Must -Be 'blob'
+    } | Must -BeGreaterThan 0
+}
+```
+
+In `-Where`, `Element` and field names are relative to the innermost element. `Each` takes one array level at a time: nest one `Each` per level instead.
+
 ### The resource's own fields in -Where
 
 A `-Where` can also test a field of the resource rather than of the element. Add `-Resource` to `Field`, and the name resolves as it would outside the count. In this existence condition, `retentionPolicy.enabled` belongs to each log, and `storageAccountId` to the diagnostic setting:
@@ -176,4 +190,4 @@ Both compile to the same rule. Use `Each -Where` when the requirement is a prope
 
 ## Limits
 
-Azure allows at most 5 field counts per array, 10 value counts per rule, and 100 iterations over literal lists. Each `Each` compiles to one count, with or without `-Where`, so it counts towards the first limit. The build checks all three: if it reports too many counts on one array (BYL3050), combine the `Each` blocks for that array into one.
+Azure allows at most 5 field counts per array, 10 value counts per rule, and 100 iterations over literal lists. A count across nested arrays counts towards its full path, so `a[*].b[*]` and `a[*]` each have their own 5. Each `Each` compiles to one count, with or without `-Where`, so it counts towards the first limit. The build checks all three: if it reports too many counts on one array (BYL3050), combine the `Each` blocks for that array into one.
