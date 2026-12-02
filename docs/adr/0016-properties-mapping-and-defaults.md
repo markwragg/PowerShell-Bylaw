@@ -22,15 +22,15 @@ Chosen option: "`Version` maps to `metadata.version` only, and `Mode` defaults t
 
 | Key | Emitted as | Required | Validation |
 |---|---|---|---|
-| `DisplayName` | `properties.displayName` | yes | 1 to 128 characters |
-| `Description` | `properties.description` | no | at most 512 characters |
+| `DisplayName` | `properties.displayName` | yes | 1 to 128 characters. Azure rejects a longer one on a custom policy or initiative, though some built-ins have one (measured 2026-12-02, #118). |
+| `Description` | `properties.description` | no | at most 512 characters. Azure rejects a longer one on a custom definition (measured 2026-12-02, #118). |
 | `Mode` | `properties.mode` | no, defaults to `All` | `All` or `Indexed`, ignoring case, emitted as `All` or `Indexed` |
 | `Version` | `metadata.version` | no | SemVer `major.minor.patch`, optionally with a `-preview` or `-deprecated` suffix |
 | `PolicyVersion` | `properties.version`, plain JSON only | no | `major.minor.patch`, optionally with `-preview`, as Learn gives it. EPAC output reports BYL4013. |
 | `Category` | `metadata.category` | no | string |
 | `Preview` | `metadata.preview` | no | boolean |
 | `Deprecated` | `metadata.deprecated` | no | boolean |
-| `Metadata` | merged into `metadata` | no | hashtable. A key that clashes with a generated key (`version`, `category`, `preview`, `deprecated`) is an error, and so is `deployedBy` (ADR-0011). A value of a type its `Properties` key can't take, such as `preview = 'true'`, a string, is kept in `metadata` as written instead (added 2026-12-01, #115: two built-ins have `"preview": "true"`). Each value is at most 1024 characters once serialised. |
+| `Metadata` | merged into `metadata` | no | hashtable. A key that clashes with a generated key (`version`, `category`, `preview`, `deprecated`) is an error, and so is `deployedBy` (ADR-0011). A value of a type its `Properties` key can't take, such as `preview = 'true'`, a string, is kept in `metadata` as written instead (added 2026-12-01, #115: two built-ins have `"preview": "true"`). The whole `metadata`, with the generated keys, is at most 32,768 characters as compact JSON. Amended 2026-12-02 (#118): it was each value at most 1024 characters once serialised, from Learn, until a sandbox run showed that Azure accepts a value of 4,096 characters, as a string or an object, on a policy or an initiative, and built-ins such as the Guest Configuration baselines have longer ones. Azure's limit is on the whole property: `PolicyEntityMetadataTooLarge`, "exceeds the limit of '65536' bytes", where it counts two bytes per character of the JSON sent, so 32,768 characters is accepted and 32,769 isn't. The keys Azure adds, such as `createdBy`, don't count. |
 
 * Unknown keys fail the build. The error lists the valid keys and suggests the closest match.
 * Resource provider modes (such as `Microsoft.Kubernetes.Data`) are not supported in language version 1.0. They have different rule and effect requirements and would need their own ADR.

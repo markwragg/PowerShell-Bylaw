@@ -308,7 +308,7 @@ Before 1.0. The gallery converts 92% of Azure's public cloud built-ins (2026-12-
 
 - Checks that reject what Azure accepts:
   - Done: BYL3012 and some effect-parameter checks become warnings, since Azure accepts what they reject and some of it is intended (#116). `Audit` or `Deny` in the effect parameter of a policy with details is the new warning BYL3076.
-  - Confirm in a sandbox whether the display name, metadata and Modifiable limits apply only to custom definitions, and relax the checks for what Azure allows (#118).
+  - Done: confirm in a sandbox whether the display name, metadata and Modifiable limits apply only to custom definitions, and relax the checks for what Azure allows (#118). The display name and description limits apply to custom definitions. The metadata limit is on the whole property, 32,768 characters as JSON, not 1,024 per value. The Modifiable check was right, but the alias snapshot missed aliases Modifiable only on some API versions' paths.
   - Done: BYL6003 doesn't blame `ConvertTo-Bylaw` when the source itself breaks a Bylaw check (#119): it's BYL6013, with the check's code. Pointing a BYL6013 at where the source breaks the check is #129.
 - A new check: `requestContext().clientIpAddress` (IP filtering, in preview) only with `Deny` or `DenyAction` (#121).
 - Conversion fidelity:

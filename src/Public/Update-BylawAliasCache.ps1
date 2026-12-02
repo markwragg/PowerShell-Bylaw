@@ -82,14 +82,22 @@ function Update-BylawAliasCache {
         foreach ($alias in @($provider.Aliases | Where-Object { $null -ne $_ })) {
             $entry = [ordered]@{}
             $metadata = $alias.DefaultMetadata
-            if ($metadata) {
-                if ([string] $metadata.Attributes -match 'Modifiable') {
-                    $entry['modifiable'] = $true
-                }
-                $dataType = [string] $metadata.Type
-                if ($dataType -and $dataType -ne 'NotSpecified') {
-                    $entry['type'] = $dataType
-                }
+            # An alias can be Modifiable only on the paths of some API versions, with no default
+            # metadata, as Microsoft.MachineLearningServices/workspaces/computes/disableLocalAuth
+            # is. Azure accepts Modify on such an alias (measured 2026-12-02, #118).
+            $paths = if ($alias.PSObject.Properties['Paths']) { @($alias.Paths | Where-Object { $null -ne $_ }) } else { @() }
+            $pathMetadata = @($paths | ForEach-Object { if ($_.PSObject.Properties['Metadata']) { $_.Metadata } } | Where-Object { $null -ne $_ })
+            if (($metadata -and [string] $metadata.Attributes -match 'Modifiable') -or @($pathMetadata | Where-Object { [string] $_.Attributes -match 'Modifiable' }).Count) {
+                $entry['modifiable'] = $true
+            }
+            $dataType = if ($metadata) { [string] $metadata.Type } else { '' }
+            if (-not $dataType -or $dataType -eq 'NotSpecified') {
+                # Without a default type, the paths' type, when they all agree.
+                $pathTypes = @($pathMetadata | ForEach-Object { [string] $_.Type } | Where-Object { $_ -and $_ -ne 'NotSpecified' } | Sort-Object -Unique)
+                $dataType = if ($pathTypes.Count -eq 1) { $pathTypes[0] } else { '' }
+            }
+            if ($dataType -and $dataType -ne 'NotSpecified') {
+                $entry['type'] = $dataType
             }
             $aliases[$alias.Name] = $entry
             $aliasCount++
