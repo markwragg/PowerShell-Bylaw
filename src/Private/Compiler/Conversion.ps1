@@ -16,6 +16,8 @@ function ConvertTo-BylawConversion {
         OutputFile  = $null
         Diagnostics = [System.Collections.Generic.List[object]]::new()
         Definition  = $null
+        # The JSON as written, for the line of a check it breaks (#129); $null for an object piped in.
+        SourceText  = $null
         EscapeHatch = 0
         UnknownType = $false
         # Files the script refers to, such as DeployIfNotExists templates: path relative to the
@@ -25,12 +27,8 @@ function ConvertTo-BylawConversion {
     $location = [BylawSourceLocation]::new($Entry.Source, 0, 0, 'ConvertTo-Bylaw')
 
     try {
-        $definition = if ($null -ne $Entry.Data) {
-            if ($Entry.Data -is [string]) { ConvertFrom-BylawJson -Json $Entry.Data -AllowComments } else { $Entry.Data }
-        }
-        else {
-            ConvertFrom-BylawJson -Json ([System.IO.File]::ReadAllText($Entry.Source)) -AllowComments
-        }
+        $result.SourceText = if ($null -eq $Entry.Data) { [System.IO.File]::ReadAllText($Entry.Source) } elseif ($Entry.Data -is [string]) { $Entry.Data }
+        $definition = if ($null -ne $result.SourceText) { ConvertFrom-BylawJson -Json $result.SourceText -AllowComments } else { $Entry.Data }
     }
     catch {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6001', "The input isn't valid JSON: $($_.Exception.Message)", $location))
@@ -309,28 +307,238 @@ function Test-BylawSourceCheck {
     $null -eq $pattern -or $Diagnostic.Message -match $pattern
 }
 
-function Restore-BylawSourceParameterName {
-    # A compile message with each parameter named as the source spells it: ConvertTo-Bylaw writes
-    # softDeleteValue as Parameter SoftDeleteValue, so the message names that, which a search of the
-    # JSON that matches case doesn't find.
-    param([AllowNull()] [object] $Definition, [Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
+function Restore-BylawSourceMessage {
+    # A source check's message in the JSON's own terms (#129). Each parameter is named as the source
+    # spells it: ConvertTo-Bylaw writes softDeleteValue as Parameter SoftDeleteValue, so the message
+    # names that, which a search of the JSON that matches case doesn't find. And a deployment's
+    # template is the one in the JSON, not the file ConvertTo-Bylaw writes it to.
+    param([AllowNull()] [object] $Definition, [Parameter(Mandatory)] [object] $Diagnostic)
 
-    if ($Definition -isnot [System.Collections.IDictionary]) {
-        return $Text
+    $text = [string] $Diagnostic.Message
+    if ($Diagnostic.Code -eq 'BYL3093') {
+        $text = $text -replace "\bthe template file '[^']*'", 'its template'
     }
-    $properties = Get-BylawDictionaryValue -Dictionary $Definition -Key 'properties'
-    if ($properties -isnot [System.Collections.IDictionary]) {
-        $properties = $Definition
-    }
-    $parameters = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
+    $parameters = Get-BylawDictionaryValue -Dictionary (Get-BylawSourcePropertyBag -Definition $Definition) -Key 'parameters'
     if ($parameters -isnot [System.Collections.IDictionary]) {
-        return $Text
+        return $text
     }
     foreach ($name in @($parameters.Keys)) {
         # Only where a message names a parameter: "Parameter 'x'", "parameter 'x'".
-        $Text = [regex]::Replace($Text, "(?i)(?<=\bparameter ')$([regex]::Escape($name))(?=')", $name.Replace('$', '$$'))
+        $text = [regex]::Replace($text, "(?i)(?<=\bparameter ')$([regex]::Escape($name))(?=')", $name.Replace('$', '$$'))
     }
-    $Text
+    $text
+}
+
+function Get-BylawSourcePropertyBag {
+    # A definition's properties: under properties, or the definition itself when it is only those.
+    param([AllowNull()] [object] $Definition)
+
+    $properties = Get-BylawDictionaryValue -Dictionary $Definition -Key 'properties'
+    if ($properties -is [System.Collections.IDictionary]) { $properties } else { $Definition }
+}
+
+function Get-BylawSourceCheckPath {
+    # Where in the definition's JSON a source check's error is (#129), as the keys and indexes from
+    # its root, each key as the JSON spells it. Each check's message names what it is about, such
+    # as a parameter, so the path comes from that. As far as it goes when the JSON doesn't have all
+    # of it, and empty when nothing in the message points anywhere.
+    param([AllowNull()] [object] $Definition, [Parameter(Mandatory)] [object] $Diagnostic)
+
+    if ($Definition -isnot [System.Collections.IDictionary]) {
+        return
+    }
+    $properties = Get-BylawSourcePropertyBag -Definition $Definition
+    $base = @(if (-not [object]::ReferenceEquals($properties, $Definition)) { 'properties' })
+    $message = [string] $Diagnostic.Message
+    $name = if ($message -match "(?i)\bparameter '([^']*)'") { $Matches[1] }
+    $details = @('policyRule', 'then', 'details')
+    $relative = switch ($Diagnostic.Code) {
+        'BYL1015' { , @('parameters', $name, 'type') }
+        'BYL3002' { , @('displayName') }
+        'BYL3003' { , @('description') }
+        'BYL3007' { , @('metadata') }
+        'BYL3024' {
+            # The in or notIn that uses the parameter, or else the parameter's type.
+            $rule = Get-BylawDictionaryValue -Dictionary $properties -Key 'policyRule'
+            $found = Find-BylawParameterListCondition -Node $rule -Name $name
+            if ($null -ne $found) { , (@('policyRule') + $found) } else { , @('parameters', $name, 'type') }
+        }
+        'BYL3027' { , @('parameters', $name, 'defaultValue') }
+        { $_ -in 'BYL3062', 'BYL3072' } {
+            # The allowed value the policy can't have.
+            $effect = if ($message -match "\ballows '([^']*)'") { $Matches[1] }
+            $allowed = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters') -Key $name) -Key 'allowedValues'
+            if ($allowed -isnot [System.Collections.IList]) { $allowed = @() }
+            $index = -1
+            for ($at = 0; $at -lt $allowed.Count -and $index -lt 0; $at++) {
+                if ([string]::Equals([string] $allowed[$at], $effect, [System.StringComparison]::OrdinalIgnoreCase)) { $index = $at }
+            }
+            if ($index -ge 0) { , @('parameters', $name, 'allowedValues', $index) } else { , @('parameters', $name, 'allowedValues') }
+        }
+        'BYL3064' {
+            # The operation on the field Modify can't change. The message may name it as the
+            # converted file does, without the resource type.
+            $field = if ($message -match "^(?:Modify can't change|Alias) '([^']*)'") { $Matches[1] }
+            $operations = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $properties -Key 'policyRule') -Key 'then') -Key 'details') -Key 'operations'
+            if ($operations -isnot [System.Collections.IList]) { $operations = @() }
+            $index = -1
+            for ($at = 0; $field -and $at -lt $operations.Count -and $index -lt 0; $at++) {
+                $value = [string] (Get-BylawDictionaryValue -Dictionary $operations[$at] -Key 'field')
+                if ([string]::Equals($value, $field, [System.StringComparison]::OrdinalIgnoreCase) -or $value.EndsWith("/$field", [System.StringComparison]::OrdinalIgnoreCase)) { $index = $at }
+            }
+            if ($index -ge 0) { , ($details + @('operations', $index, 'field')) } else { , ($details + @('operations')) }
+        }
+        'BYL3093' {
+            $passed = if ($message -match "^Deployment passes '([^']*)'") { $Matches[1] }
+            , ($details + @('deployment', 'properties', 'parameters', $passed))
+        }
+    }
+    if ($null -eq $relative -or @($relative | Where-Object { $null -eq $_ -or ($_ -is [string] -and $_ -eq '') }).Count -gt 0) {
+        # A message that doesn't name what the path needs.
+        return
+    }
+    $path = @(Resolve-BylawJsonPath -Node $Definition -Path ($base + $relative))
+    if ($path.Count -gt $base.Count) { $path }
+}
+
+function Find-BylawParameterListCondition {
+    # The path, from Node, to the first in or notIn whose list is the parameter Name, or $null.
+    param([AllowNull()] [object] $Node, [AllowNull()] [string] $Name)
+
+    if (-not $Name) {
+        return $null
+    }
+    if ($Node -is [System.Collections.IDictionary]) {
+        foreach ($key in @($Node.Keys)) {
+            $value = $Node[$key]
+            if ([string] $key -in 'in', 'notIn' -and $value -is [string] -and $value -match "^\[\s*parameters\(\s*'$([regex]::Escape($Name))'\s*\)\s*\]$") {
+                return , @([string] $key)
+            }
+            $inner = Find-BylawParameterListCondition -Node $value -Name $Name
+            if ($null -ne $inner) {
+                return , (@([string] $key) + $inner)
+            }
+        }
+    }
+    elseif ($Node -is [System.Collections.IList]) {
+        for ($index = 0; $index -lt $Node.Count; $index++) {
+            $inner = Find-BylawParameterListCondition -Node $Node[$index] -Name $Name
+            if ($null -ne $inner) {
+                return , (@($index) + $inner)
+            }
+        }
+    }
+    $null
+}
+
+function Resolve-BylawJsonPath {
+    # The part of Path that the JSON has, from Node: each key as the JSON spells it, matched
+    # ignoring case as Azure does, and each index within its array.
+    param([AllowNull()] [object] $Node, [Parameter(Mandatory)] [object[]] $Path)
+
+    $resolved = [System.Collections.Generic.List[object]]::new()
+    foreach ($segment in $Path) {
+        if ($segment -is [int]) {
+            if ($Node -isnot [System.Collections.IList] -or $segment -ge $Node.Count) {
+                break
+            }
+            $resolved.Add($segment)
+            $Node = $Node[$segment]
+            continue
+        }
+        if ($Node -isnot [System.Collections.IDictionary]) {
+            break
+        }
+        $key = $Node.Keys | Where-Object { [string]::Equals([string] $_, [string] $segment, [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1
+        if ($null -eq $key) {
+            break
+        }
+        $resolved.Add([string] $key)
+        $Node = $Node[$key]
+    }
+    $resolved.ToArray()
+}
+
+function Format-BylawJsonPath {
+    # A path as properties.parameters.effect.allowedValues[1], with a key that isn't a plain name
+    # in brackets: metadata['a.b'].
+    param([Parameter(Mandatory)] [object[]] $Path)
+
+    $text = [System.Text.StringBuilder]::new()
+    foreach ($segment in $Path) {
+        if ($segment -is [int]) {
+            $null = $text.Append("[$segment]")
+        }
+        elseif ($segment -match '^[A-Za-z_$][A-Za-z0-9_$]*$') {
+            $null = $text.Append($(if ($text.Length -gt 0) { ".$segment" } else { $segment }))
+        }
+        else {
+            $null = $text.Append("['$($segment.Replace("'", "\'"))']")
+        }
+    }
+    $text.ToString()
+}
+
+function Find-BylawJsonLine {
+    # The line in Json of the value at Path (keys as the JSON spells them, and indexes), or 0. Read
+    # with Newtonsoft's reader, which PowerShell has and which, unlike System.Text.Json's from
+    # PowerShell, gives each token's line; it takes the comments and trailing commas of .jsonc.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'Path', Justification = 'Read in the isAt script block.')]
+    param([Parameter(Mandatory)] [string] $Json, [Parameter(Mandatory)] [object[]] $Path)
+
+    $reader = [Newtonsoft.Json.JsonTextReader]::new([System.IO.StringReader]::new($Json))
+    $reader.DateParseHandling = [Newtonsoft.Json.DateParseHandling]::None
+    # Where the reader is: a key for each object, an index for each array.
+    $frames = [System.Collections.Generic.List[object]]::new()
+    $isAt = {
+        if ($frames.Count -ne $Path.Count) {
+            return $false
+        }
+        for ($index = 0; $index -lt $Path.Count; $index++) {
+            $frame = $frames[$index]
+            $at = if ($frame.Array) { $frame.Index } else { $frame.Key }
+            if ($Path[$index] -is [int]) {
+                if (-not $frame.Array -or $at -ne $Path[$index]) { return $false }
+            }
+            elseif ($frame.Array -or -not [string]::Equals($at, [string] $Path[$index], [System.StringComparison]::Ordinal)) {
+                return $false
+            }
+        }
+        $true
+    }
+    try {
+        while ($reader.Read()) {
+            $type = $reader.TokenType
+            if ($type -eq [Newtonsoft.Json.JsonToken]::Comment) {
+                continue
+            }
+            if ($type -eq [Newtonsoft.Json.JsonToken]::PropertyName) {
+                $frames[$frames.Count - 1].Key = [string] $reader.Value
+                if (& $isAt) { return $reader.LineNumber }
+                continue
+            }
+            if ($type -in [Newtonsoft.Json.JsonToken]::EndObject, [Newtonsoft.Json.JsonToken]::EndArray) {
+                $frames.RemoveAt($frames.Count - 1)
+                continue
+            }
+            # A value: the next element when it is in an array.
+            if ($frames.Count -gt 0 -and $frames[$frames.Count - 1].Array) {
+                $frames[$frames.Count - 1].Index++
+                if (& $isAt) { return $reader.LineNumber }
+            }
+            if ($type -in [Newtonsoft.Json.JsonToken]::StartObject, [Newtonsoft.Json.JsonToken]::StartArray) {
+                $frames.Add([pscustomobject]@{ Array = $type -eq [Newtonsoft.Json.JsonToken]::StartArray; Key = $null; Index = -1 })
+            }
+        }
+    }
+    catch [Newtonsoft.Json.JsonException] {
+        # The definition was read already, so this isn't expected; without a line, the path still says where.
+        return 0
+    }
+    finally {
+        $reader.Close()
+    }
+    0
 }
 
 function Complete-BylawConversionProof {
@@ -348,8 +556,22 @@ function Complete-BylawConversionProof {
         # breaks the check, not the conversion (#119). Any other error is still a bug.
         $fromSource = $errors.Count -gt 0 -and @($errors | Where-Object { -not (Test-BylawSourceCheck -Diagnostic $_) }).Count -eq 0
         if ($fromSource) {
-            $first = Restore-BylawSourceParameterName -Definition $Result.Definition -Text $first
-            $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6013', "The definition breaks a Bylaw check, so the converted file doesn't compile: $first", $location))
+            # Each error at the place in the JSON it is about, and the first one's line (#129).
+            $line = 0
+            $reasons = foreach ($problem in @($errors | Select-Object -First 3)) {
+                $path = @(Get-BylawSourceCheckPath -Definition $Result.Definition -Diagnostic $problem)
+                $text = Restore-BylawSourceMessage -Definition $Result.Definition -Diagnostic $problem
+                if ($path.Count -eq 0) {
+                    "$($problem.Code): $text"
+                    continue
+                }
+                if ($line -eq 0 -and $Result.SourceText) {
+                    $line = Find-BylawJsonLine -Json $Result.SourceText -Path $path
+                }
+                "$($problem.Code) at $(Format-BylawJsonPath -Path $path): $text"
+            }
+            $at = [BylawSourceLocation]::new($Result.Source, $line, 0, 'ConvertTo-Bylaw')
+            $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6013', "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: $($reasons -join ' ')", $at))
         }
         else {
             $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6003', "The converted file doesn't compile, which is a ConvertTo-Bylaw bug: $first", $location))

@@ -90,6 +90,18 @@ Describe 'New-GallerySite' {
         $page | Should -Not -Match "Doesn&#39;t convert yet|Doesn't convert yet"
     }
 
+    It 'links the check a definition breaks, and says where in the JSON (#129)' {
+        $page = Get-Entry 'Fixture int'
+        $page | Should -Match '<a href="https://bylaw\.cloud/[^"]+/Diagnostics-BYL1xxx/#byl1015">BYL1015</a> at properties\.parameters\.days\.type: '
+    }
+
+    It 'groups a check definitions break by the check, not where in the JSON (#129)' {
+        $first = [pscustomobject]@{ Code = 'BYL6013'; Message = "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: BYL1015 at properties.parameters.days.type: Parameter 'days' has unknown type 'int'. Did you mean Integer?" }
+        $second = [pscustomobject]@{ Code = 'BYL6013'; Message = "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: BYL1015 at properties.parameters['a b'].type: Parameter 'a b' has unknown type 'bool'. Did you mean Boolean?" }
+        Get-GalleryFailureReason -Diagnostic $first | Should -Be "BYL6013: BYL1015: Parameter '...' has unknown type '...'."
+        Get-GalleryFailureReason -Diagnostic $second | Should -Be (Get-GalleryFailureReason -Diagnostic $first)
+    }
+
     It 'says Azure rejects a definition with a parameter key Azure doesn''t have (#103)' {
         $page = Get-Entry 'Fixture minValue'
         $page | Should -Match 'Azure rejects it'
