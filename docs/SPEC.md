@@ -317,7 +317,7 @@ Before 1.0. The gallery converts 94% of Azure's public cloud built-ins (2026-12-
   - Done: a count over a two-level `[*]` path, such as `privateLinkServiceConnections[*].groupIds[*]`: 39 built-ins (#89). `Count` takes a path across nested arrays (ADR-0032).
   - Done: the resource's own fields inside a `Count -Where`, written `Field <name> -Resource` (ADR-0032): 20 built-ins, 55 conditions, all now converted without `Condition` (#90).
   - Point a BYL6013 at where the source breaks the check, a line in the definition's JSON, not at the converted file (#129).
-  - Resource provider modes, such as `Microsoft.Kubernetes.Data` (#74): the Kubernetes built-ins use `Microsoft.Kubernetes.Data`, so the gallery can't convert them. First, review and accept the design in ADR-0051 (PR #123); then build it. Moved here from Later on 2026-12-02.
+  - Resource provider modes (#74, ADR-0051, accepted 2026-12-02): a `Kubernetes` keyword for `Microsoft.Kubernetes.Data`, the one mode in the built-ins that Azure allows in custom definitions (77 built-ins), with `-TemplateUrl` or `-TemplateFile`, and `Resource` with the two cluster types. The other modes in the built-ins stay unsupported, as Azure rejects them in custom definitions, measured in a sandbox, and `ConvertTo-Bylaw` says so. Moved here from Later on 2026-12-02.
   - Done, already in 0.5.0-alpha: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own, as BYL6009 with the warning's code and line (ADR-0039). Moved here from Milestone 6, but done on 2026-11-29.
 - azure-policy-linter:
   - Done: fix the two examples it found problems in (#79): `compute-linux-vm-standards` finds Linux VMs from the request, and `network-deny-inbound-from-internet` has a second policy for rules created on their own.
@@ -353,6 +353,7 @@ To be scheduled. The design is proposed in ADR-0044, to be revisited and accepte
 
 ### Later (do not build yet, but don't design them out)
 
+- `Microsoft.Network.Data`, Azure Virtual Network Manager's mode, which Azure allows in custom definitions, with an `AddToNetworkGroup` effect (#152)
 - Bicep emitter
 - YAML: output if a consumer needs it, and possibly reading YAML definitions in `ConvertTo-Bylaw`
 - VS Code syntax support and argument completers for `Field` driven by the enclosing `Resource` type
