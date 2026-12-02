@@ -329,7 +329,9 @@ function Test-BylawKeywordEffectName {
     # An allowed value of the effect parameter of a keyword in place of Effect: Modify, Audit or
     # Disabled for Modify (ADR-0024, BYL3062); the keyword's effect or Disabled for the others
     # (ADR-0017, BYL3072). Audit and Deny read nothing from details, so Azure accepts them on any
-    # policy and applies them to whatever matches the if: a warning, BYL3076 (#116).
+    # policy and applies them to whatever matches the if: a warning, BYL3076 (#116). AuditAction on a
+    # DenyAction policy isn't documented, but the built-in MFA_DenyAction defaults to it, so Azure
+    # accepts it: a warning, BYL3077, until a sandbox run confirms what it does.
     param(
         [Parameter(Mandatory)] [AllowEmptyString()] [string] $Name,
         [Parameter(Mandatory)] [string] $Keyword,
@@ -346,6 +348,11 @@ function Test-BylawKeywordEffectName {
     if ($effect) {
         $verb = if ($effect -eq 'Audit') { 'audits' } else { 'denies' }
         & $Add 'BYL3076' "Effect parameter '$($Parameter.Name)' of $article $Keyword policy allows '$effect', which ignores the $Keyword details: an assignment that chooses it $verb every resource that matches the policy rule's if. Remove '$effect' from -AllowedValues unless that is intended." $Parameter.Location ([BylawSeverity]::Warning)
+        return
+    }
+    $auditAction = Get-BylawCanonicalEffect -Effect $Name -Supported 'AuditAction'
+    if ($Keyword -eq 'DenyAction' -and $auditAction) {
+        & $Add 'BYL3077' "Effect parameter '$($Parameter.Name)' of a DenyAction policy allows '$Name', which Learn doesn't document. Azure accepts it, as the built-in MFA_DenyAction uses it, presumably to audit the actions DenyAction would deny. Check what it does before relying on it." $Parameter.Location ([BylawSeverity]::Warning)
         return
     }
     $code = if ($Keyword -eq 'Modify') { 'BYL3062' } else { 'BYL3072' }

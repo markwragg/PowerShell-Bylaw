@@ -436,7 +436,7 @@ Resource * {
             Code        = 'BYL3072'
             Severity    = 'Error'
             Title       = 'Effect parameter allows an effect the policy can''t use'
-            Explanation = 'The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can''t use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn''t an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning.'
+            Explanation = 'The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can''t use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn''t an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning, and AuditAction on a DenyAction policy as BYL3077.'
             Fix         = 'Remove the other values from -AllowedValues.'
             Adr         = '0017'
         }
@@ -473,6 +473,14 @@ Resource * {
             Example     = @'
 Parameter Effect -AllowedValues AuditIfNotExists, Disabled -Default AuditIfNotExists
 '@
+            Adr         = '0017'
+        }
+        @{
+            Code        = 'BYL3077'
+            Severity    = 'Warning'
+            Title       = 'Effect parameter allows AuditAction'
+            Explanation = 'The effect parameter of a DenyAction policy allows AuditAction. Learn doesn''t document an AuditAction effect, but Azure accepts it: the built-in "Users must authenticate with multi-factor authentication to delete resources" (MFA_DenyAction) defaults to it. It presumably audits the actions DenyAction would deny, rather than denying them, but that hasn''t been confirmed.'
+            Fix         = 'Check what an assignment with AuditAction does before relying on it, or remove it from -AllowedValues.'
             Adr         = '0017'
         }
         @{

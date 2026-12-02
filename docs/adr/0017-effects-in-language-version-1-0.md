@@ -77,6 +77,7 @@ Manual -DefaultState Unknown
 * Validation diagnostics:
   * BYL3072: an effect parameter that allows a value other than the keyword's effect, `Disabled`, `Audit` and `Deny`.
   * BYL3076, a warning: an effect parameter that allows `Audit` or `Deny`. It applies to every keyword in place of `Effect`: Modify, Append, AuditIfNotExists, DeployIfNotExists, DenyAction and Manual.
+  * BYL3077, a warning: a DenyAction policy's effect parameter that allows `AuditAction`. Learn's list of effects doesn't include it, but the built-in `MFA_DenyAction` (version 1.1.0, not preview) allows `AuditAction`, `DenyAction` and `Disabled`, with `AuditAction` the default, so Azure accepts it (#116, 2026-12-02). It presumably audits the actions DenyAction would deny. A sandbox run should confirm that, and then this can stop being a warning and be documented here.
   * BYL3073: `-CascadeBehavior` without `Mode = 'Indexed'`.
   * BYL3074, a warning: a `Resource` type DenyAction never applies to.
 
