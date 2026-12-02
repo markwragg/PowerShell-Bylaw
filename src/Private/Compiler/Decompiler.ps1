@@ -1770,8 +1770,9 @@ function Get-BylawConditionFieldName {
 
 function ConvertTo-BylawArrayPathSource {
     # The path of an Each or Count, relative to the element inside another array; $null when the
-    # language can't write it.
-    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias)
+    # language can't write it. -AllowNested, for a Count, allows a path across more than one array,
+    # a[*].b[*], which counts the innermost elements across all the outer ones (#89).
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [switch] $AllowNested)
 
     if (-not $Name.EndsWith('[*]')) {
         return $null
@@ -1783,12 +1784,12 @@ function ConvertTo-BylawArrayPathSource {
             return $null
         }
         $relative = $Name.Substring($prefix.Length)
-        if ($relative.Substring(0, $relative.Length - 3).Contains('[*]')) {
+        if (-not $AllowNested -and $relative.Substring(0, $relative.Length - 3).Contains('[*]')) {
             return $null
         }
         return ConvertTo-BylawSourceWord -Text $relative
     }
-    if ($inner.Contains('[*]') -or -not $Name.Contains('/') -or -not $Context.Snapshot.FindAlias($Name)) {
+    if ((-not $AllowNested -and $inner.Contains('[*]')) -or -not $Name.Contains('/') -or -not $Context.Snapshot.FindAlias($Name)) {
         return $null
     }
     if ($Context.TypeKnown -and $Name.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -1813,7 +1814,7 @@ function Get-BylawCountStatement {
     $name = Get-BylawDictionaryValue -Dictionary $count -Key 'name'
     $where = Get-BylawDictionaryValue -Dictionary $count -Key 'where'
     $header = if ($null -ne $field) {
-        $path = ConvertTo-BylawArrayPathSource -Name ([string] $field) -Context $Context -ArrayAlias $ArrayAlias
+        $path = ConvertTo-BylawArrayPathSource -Name ([string] $field) -Context $Context -ArrayAlias $ArrayAlias -AllowNested
         if ($null -eq $path) {
             return $null
         }
