@@ -602,5 +602,19 @@ PolicyDefinition @{
 '@
             Adr         = '0033'
         }
+        @{
+            Code        = 'BYL1065'
+            Severity    = 'Error'
+            Title       = 'Field -Resource outside an element''s -Where'
+            Explanation = 'In a -Where inside Each or a field count, field names are relative to the element, and -Resource names a field of the resource instead. Anywhere else, fields already refer to the resource, so -Resource has nothing to change. An Each body holds requirements, which get missing-field guards, and doesn''t take -Resource.'
+            Fix         = 'Leave out -Resource. For a field of the resource among an Each''s requirements, write the count with Count -Where instead.'
+            Example     = @'
+Count logs[*] -Where {
+    Field retentionPolicy.enabled | Must -Not -Be 'true'
+    Field storageAccountId -Resource | Must -Not -Exist
+} | Must -BeGreaterOrEqual 1
+'@
+            Adr         = '0032'
+        }
     )
 }

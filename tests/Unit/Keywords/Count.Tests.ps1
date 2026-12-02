@@ -118,6 +118,41 @@ Describe 'Count (ADR-0032)' {
             $condition['count']['field'] | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/logs[*]'
             $condition['greater'] | Should -Be 0
         }
+
+        It 'resolves Field -Resource in -Where against the resource, not the element (#90)' {
+            $requirements = "Require 'r' { Count securityRules[*] -Where { Field access | Must -Be 'Allow'; Field location -Resource | Must -Be 'westeurope' } | Must -Be 0 }"
+            $where = (Get-Violation (Invoke-NsgCompile -Requirements $requirements))['count']['where']
+            $where['allOf'][0]['field'] | Should -BeExactly "$Rules.access"
+            $where['allOf'][1]['field'] | Should -BeExactly 'location'
+        }
+
+        It 'resolves Field -Resource in a nested count against the resource, not the outer element' {
+            $requirements = "Require 'r' { Count securityRules[*] -Where { Count destinationPortRanges[*] -Where { Field location -Resource | Must -Be 'westeurope' } | Must -BeGreaterThan 0 } | Must -Be 0 }"
+            $inner = (Get-Violation (Invoke-NsgCompile -Requirements $requirements))['count']['where']
+            $inner['count']['where']['field'] | Should -BeExactly 'location'
+        }
+
+        It 'resolves Field -Resource in an Each -Where and in a value count inside a field count' {
+            $requirements = "Require 'r' { Each securityRules[*] -Where { Field location -Resource | Must -Be 'westeurope' } { Field access | Must -Be 'Deny' } }"
+            $result = Invoke-NsgCompile -Requirements $requirements
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            ($result.RuleObject | ConvertTo-Json -Depth 20 -Compress) | Should -BeLike '*"field":"location","equals":"westeurope"*'
+
+            $requirements = "Require 'r' { Count securityRules[*] -Where { Count -Value @('a') -Name x -Where { Field location -Resource | Must -Be (Current x) } | Must -Be 0 } | Must -Be 0 }"
+            $inner = (Get-Violation (Invoke-NsgCompile -Requirements $requirements))['count']['where']
+            $inner['count']['where']['field'] | Should -BeExactly 'location'
+        }
+
+        It 'resolves Field -Resource in an existence condition against the related resource' {
+            $where = "Field logs.enabled -Resource | Must -Be 'true'; AnyOf { Field retentionPolicy.enabled | Must -Not -Be 'true'; Field storageAccountId -Resource | Must -Not -Exist }"
+            $effect = "AuditIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' { Require 'r' { Count logs[*] -Where { $where } | Must -BeGreaterOrEqual 1 } }"
+            $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Type 'Microsoft.Batch/batchAccounts' -Requirements '' -Effect 'Audit').Replace('Effect Audit', $effect)
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            $condition = $result.RuleObject['then']['details']['existenceCondition']
+            $condition['count']['where']['allOf'][0]['field'] | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/logs.enabled'
+            $condition['count']['where']['allOf'][1]['anyOf'][0]['field'] | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/logs[*].retentionPolicy.enabled'
+            $condition['count']['where']['allOf'][1]['anyOf'][1]['field'] | Should -BeExactly 'Microsoft.Insights/diagnosticSettings/storageAccountId'
+        }
     }
 
     Context 'value counts' {
@@ -181,6 +216,9 @@ Describe 'Count (ADR-0032)' {
             @{ Code = 'BYL1023'; Case = 'ResourceGroupTag (Current) in a field count'; Statements = "Count securityRules[*] -Where { ResourceGroupTag (Current) | Must -Be 'a' } | Must -Be 0" }
             @{ Code = 'BYL1059'; Case = 'Tag (Current name) in a value count'; Statements = "Count -Value @('a') -Name tagName -Where { Tag (Current tagName) | Must -Exist } | Must -Be 0" }
             @{ Code = 'BYL1059'; Case = 'Tag (Current) in a field count'; Statements = 'Count securityRules[*] -Where { Tag (Current) | Must -Exist } | Must -Be 0' }
+            @{ Code = 'BYL1065'; Case = 'Field -Resource in Require'; Statements = "Field location -Resource | Must -Be 'westeurope'" }
+            @{ Code = 'BYL1065'; Case = 'Field -Resource in an Each body'; Statements = "Each securityRules[*] { Field location -Resource | Must -Be 'westeurope' }" }
+            @{ Code = 'BYL1065'; Case = 'Field -Resource in a value count'; Statements = "Count -Value @('a') -Where { Field location -Resource | Must -Be 'a' } | Must -Be 0" }
         ) {
             $result = Invoke-BylawTestScript -Script (Format-BylawTestPolicy -Type 'Microsoft.Network/networkSecurityGroups' -Requirements "Require 'r' { $Statements }")
             $result.Codes | Should -Contain $Code -Because ($result.Diagnostics -join ' || ')

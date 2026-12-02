@@ -10,7 +10,8 @@ function Field {
         need no alias: name, fullName, kind, type, location, id, identity.type,
         identity.userAssignedIdentities, extendedLocation and its name and type, and tags,
         including tags['name']. Inside Each, names
-        are relative to the element. A name not in the alias snapshot fails the build with the
+        are relative to the element. In a -Where inside Each or a field count, -Resource names a
+        field of the resource instead. A name not in the alias snapshot fails the build with the
         closest match, unless -AllowUnknownAlias is used.
 
     .EXAMPLE
@@ -21,6 +22,12 @@ function Field {
 
     .EXAMPLE
         Field properties.newPreviewSetting -AllowUnknownAlias | Must -Be 'Enabled'
+
+    .EXAMPLE
+        Count logs[*] -Where {
+            Field retentionPolicy.enabled | Must -Not -Be 'true'
+            Field storageAccountId -Resource | Must -Not -Exist
+        } | Must -BeGreaterOrEqual 1
     #>
     [CmdletBinding()]
     param(
@@ -29,7 +36,11 @@ function Field {
         [string] $Name,
 
         # Accept an alias that is not in the alias snapshot (ADR-0008).
-        [switch] $AllowUnknownAlias
+        [switch] $AllowUnknownAlias,
+
+        # In a -Where inside Each or a field count: a field of the resource, not of the element
+        # (ADR-0032).
+        [switch] $Resource
     )
 
     $location = [BylawSourceLocation]::FromInvocation($MyInvocation, 'Field')
@@ -37,12 +48,34 @@ function Field {
     if ($null -eq $frame) {
         return
     }
+    if ($Resource -and -not (Test-BylawResourceFieldContext)) {
+        Add-BylawDiagnostic -Severity Error -Code 'BYL1065' -Location $location -Message (
+            "Field '$Name' -Resource: -Resource is only for a -Where inside Each or a field count, where field names are relative to the element. Elsewhere, leave it out: fields there already refer to the resource. In an Each body, use Count -Where instead."
+        )
+        return
+    }
 
     $field = [BylawFieldRef]::new($Name)
     $field.Location = $location
     $field.AllowUnknownAlias = $AllowUnknownAlias.IsPresent
+    $field.Resource = $Resource.IsPresent
     $frame.PendingFields.Add($field)
     $field
+}
+
+function Test-BylawResourceFieldContext {
+    # Field -Resource is for a -Where whose field names are relative to an element: one inside
+    # Each or a field count (ADR-0032). Elsewhere fields already name the resource, and in an
+    # Each body they are requirements, with guards, which -Resource doesn't cover.
+    if ((Get-BylawConditionContext) -ne 'Where') {
+        return $false
+    }
+    foreach ($node in Get-BylawEnclosingCount) {
+        if ($node -is [BylawEach] -or ($node -is [BylawCount] -and $node.IsFieldCount())) {
+            return $true
+        }
+    }
+    $false
 }
 
 function Element {

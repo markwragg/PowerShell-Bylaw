@@ -314,7 +314,7 @@ Before 1.0. The gallery converts 92% of Azure's public cloud built-ins (2026-12-
 - Conversion fidelity:
   - A parameter's `minValue` and `maxValue` (#103).
   - A count over a two-level `[*]` path, such as `privateLinkServiceConnections[*].groupIds[*]`: 39 built-ins (#89).
-  - The resource's own fields inside a `Count -Where`: 20 built-ins, 55 conditions (#90).
+  - Done: the resource's own fields inside a `Count -Where`, written `Field <name> -Resource` (ADR-0032): 20 built-ins, 55 conditions, all now converted without `Condition` (#90).
   - From Milestone 6: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own.
 - azure-policy-linter:
   - Fix the two examples it found problems in (#79).

@@ -94,6 +94,26 @@ Require 'Few rules allow inbound traffic' {
 - **`-Where` chooses what to count,** as in `Each`: written as is, with field names relative to the element, `Element` for the element itself, and `AnyOf`, `AllOf` and nested counts inside.
 - **In `Require`**, the comparison is inverted like any other: `-BeGreaterThan 0` emits `lessOrEquals 0`. A count is never missing, so it gets no guard.
 
+### The resource's own fields in -Where
+
+A `-Where` can also test a field of the resource rather than of the element. Add `-Resource` to `Field`, and the name resolves as it would outside the count. In this existence condition, `retentionPolicy.enabled` belongs to each log, and `storageAccountId` to the diagnostic setting:
+
+```powershell
+AuditIfNotExists 'Microsoft.Insights/diagnosticSettings' {
+    Require 'Every enabled log has retention, and the setting a storage account' {
+        Count logs[*] -Where {
+            Field enabled | Must -Be 'true'
+            AnyOf {
+                Field retentionPolicy.enabled | Must -Not -Be 'true'
+                Field storageAccountId -Resource | Must -Not -Exist
+            }
+        } | Must -Be 0
+    }
+}
+```
+
+`-Resource` works in any `-Where` inside a field count or `Each`. `Tag` always names the resource's tag, so it doesn't need `-Resource`. A field of the resource gives the same answer for every element, so when the condition doesn't depend on the element, putting it outside the count is often clearer.
+
 ## Counting a list of values
 
 A value count counts the members of a list rather than an array property: a literal array, `Param` or `Arm`. `Current` is the member being counted, and `-Name` gives it a name, which nested counts need:
