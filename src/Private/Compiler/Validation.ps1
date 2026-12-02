@@ -167,6 +167,7 @@ function Test-BylawPolicyProperty {
     if ($properties.PolicyVersion -and $properties.PolicyVersion -notmatch '^\d+\.\d+\.\d+(-preview)?$') {
         & $Add 'BYL3005' "PolicyVersion '$($properties.PolicyVersion)' must be major.minor.patch, optionally with -preview, e.g. '1.0.0'." $location
     }
+    $unserializable = $false
     if ($properties.Metadata) {
         foreach ($key in $properties.Metadata.Keys) {
             # A value of the type Properties takes belongs there. One of another type, such as
@@ -188,13 +189,23 @@ function Test-BylawPolicyProperty {
             $serialized = try { ConvertTo-BylawJson -InputObject $properties.Metadata[$key] } catch { $null }
             if ($null -eq $serialized) {
                 & $Add 'BYL3007' "Metadata key '$key' has a value with no JSON form." $location
-            }
-            elseif ($serialized.TrimEnd("`n").Length -gt 1024) {
-                & $Add 'BYL3007' "Metadata key '$key' is longer than the 1024 characters Azure allows per metadata property." $location
+                $unserializable = $true
             }
         }
     }
+    # Azure limits the whole metadata to 65536 bytes, counting two per character of its JSON, so
+    # 32768 characters. Learn's 1024 per property isn't applied: measured 2026-12-02 (#118).
+    $metadata = if (-not $unserializable) { ConvertTo-BylawMetadataObject -Properties $properties }
+    if ($metadata -and $metadata.Count) {
+        $length = (ConvertTo-Json -InputObject $metadata -Depth 100 -Compress).Length
+        if ($length -gt $script:BylawMetadataMaxLength) {
+            & $Add 'BYL3007' "Metadata is $length characters as JSON; Azure allows at most $script:BylawMetadataMaxLength (65536 bytes) for the whole metadata." $location
+        }
+    }
 }
+
+# The longest metadata Azure accepts, in characters of compact JSON (#118).
+$script:BylawMetadataMaxLength = 32768
 
 function Test-BylawPolicyParameter {
     param([Parameter(Mandatory)] [BylawNode] $Policy, [Parameter(Mandatory)] [scriptblock] $Add)

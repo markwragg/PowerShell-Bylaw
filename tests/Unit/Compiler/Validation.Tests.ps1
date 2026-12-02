@@ -37,7 +37,7 @@ Describe 'Validation pass' {
         @{ Code = 'BYL3005'; Case = 'a deprecated PolicyVersion, which Learn doesn''t give'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; PolicyVersion = '1.0.0-deprecated'") }
         @{ Code = 'BYL3006'; Case = 'a generated metadata key'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ category = 'x' }") }
         @{ Code = 'BYL3006'; Case = 'metadata deployedBy'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ deployedBy = 'me' }") }
-        @{ Code = 'BYL3007'; Case = 'a metadata value over 1024 characters'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ notes = '$('n' * 1030)' }") }
+        @{ Code = 'BYL3007'; Case = 'metadata over 32768 characters as JSON'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ notes = '$('n' * 32760)' }") }
         @{ Code = 'BYL3010'; Case = '-Be with an array'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -Be @('a', 'b') }") }
         @{ Code = 'BYL3011'; Case = '-BeLike with two wildcards'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -BeLike '*a*' }") }
         @{ Code = 'BYL3014'; Case = '-BeLike with a number'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -BeLike 5 }") }
@@ -65,6 +65,21 @@ Describe 'Validation pass' {
         $result = Invoke-BylawTestCompile -Script $Script
         $result.Errors | Should -Contain $Code -Because ($result.Diagnostics -join '; ')
         $result.Policy.Rule | Should -BeNullOrEmpty -Because 'a policy with errors is not compiled'
+    }
+
+    It 'accepts metadata up to Azure''s limit of 32768 characters as JSON, whatever the length of one value' {
+        # {"notes":"..."} is 12 characters around the value. Azure accepts a value over Learn's 1024 (#118).
+        $script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Metadata = @{ notes = '$('n' * (32768 - 12))' }")
+        $result = Invoke-BylawTestCompile -Script $script
+        $result.Codes | Should -Not -Contain 'BYL3007'
+        $result.Errors | Should -BeNullOrEmpty
+    }
+
+    It 'reports BYL3007 one character over Azure''s metadata limit, counting the generated keys' {
+        $script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Category = 'c'; Metadata = @{ notes = '$('n' * (32768 - 12 - 15 + 1))' }")
+        $result = Invoke-BylawTestCompile -Script $script
+        $result.Errors | Should -Contain 'BYL3007'
+        ($result.Diagnostics | Where-Object Code -EQ 'BYL3007').Message | Should -Be 'Metadata is 32769 characters as JSON; Azure allows at most 32768 (65536 bytes) for the whole metadata.'
     }
 
     It 'warns but compiles for <Code> (<Case>)' -ForEach @(

@@ -18,7 +18,7 @@
             Code        = 'BYL3002'
             Severity    = 'Error'
             Title       = 'Missing or long DisplayName'
-            Explanation = 'Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters.'
+            Explanation = 'Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters. Some built-ins have longer ones, but Azure rejects a custom policy or initiative whose display name is over 128 (measured 2026-12-02), so ConvertTo-Bylaw reports such a built-in as BYL6013.'
             Fix         = 'Add DisplayName to Properties, or shorten it. Put the detail in Description.'
             Adr         = '0016'
         }
@@ -26,7 +26,7 @@
             Code        = 'BYL3003'
             Severity    = 'Error'
             Title       = 'Description too long'
-            Explanation = 'Azure allows at most 512 characters in a definition''s description.'
+            Explanation = 'Azure allows at most 512 characters in a definition''s description. It rejects a custom policy or initiative whose description is longer (measured 2026-12-02), though some built-ins are.'
             Fix         = 'Shorten the Description. Longer guidance can go in Metadata or in your own documentation.'
             Adr         = '0016'
         }
@@ -57,9 +57,9 @@
         @{
             Code        = 'BYL3007'
             Severity    = 'Error'
-            Title       = 'Invalid metadata value'
-            Explanation = 'Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects, and Azure allows at most 1024 characters per value.'
-            Fix         = 'Use strings, numbers, booleans, arrays and hashtables, and keep each value under 1024 characters.'
+            Title       = 'Invalid or oversized metadata'
+            Explanation = 'Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects. Azure limits the whole metadata, as emitted with version, category, preview and deprecated, to 65536 bytes, which it counts as two per character of its JSON: 32768 characters. Learn gives 1024 characters per value, but Azure doesn''t apply that, and built-ins such as the Guest Configuration baselines go over it (measured 2026-12-02).'
+            Fix         = 'Use strings, numbers, booleans, arrays and hashtables, and keep the metadata under 32768 characters as JSON.'
         }
         @{
             Code        = 'BYL3010'
