@@ -19,6 +19,7 @@ BeforeAll {
     Write-Definition 'markup.json' "{ `"name`": `"fixture-markup`", `"properties`": { `"displayName`": `"<script>alert(1)</script> & co`", `"description`": `"<img src=x onerror=alert(2)>`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
     Write-Definition 'kubernetes.json' '{ "name": "fixture-kubernetes", "properties": { "displayName": "Fixture Kubernetes", "description": "A resource provider mode.", "mode": "Microsoft.Kubernetes.Data", "metadata": { "category": "Kubernetes", "version": "1.0.0" }, "policyRule": { "if": { "field": "type", "equals": "Microsoft.ContainerService/managedClusters" }, "then": { "effect": "Audit" } } } }'
     # A parameter type Azure doesn't have, as in Community Policy's App Configuration soft delete policy.
+    Write-Definition 'minvalue.json' '{ "name": "fixture-minvalue", "properties": { "displayName": "Fixture minValue", "description": "An ARM template parameter key.", "mode": "Indexed", "metadata": { "category": "Storage", "version": "1.0.0" }, "parameters": { "days": { "type": "String", "minValue": 1, "maxValue": 365 } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" } ] }, "then": { "effect": "Deny" } } } }'
     Write-Definition 'int.json' '{ "name": "fixture-int", "properties": { "displayName": "Fixture int", "description": "An ARM template type.", "mode": "Indexed", "metadata": { "category": "Storage", "version": "1.0.0" }, "parameters": { "days": { "type": "int" } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" } ] }, "then": { "effect": "Deny" } } } }'
     Write-Definition 'placeholder.json' '{ "name": "fixture-placeholder", "properties": { "displayName": "Fixture placeholder", "description": "Never matches.", "metadata": { "category": "Regulatory Compliance", "version": "1.0.0" }, "policyRule": { "if": { "allOf": [ { "field": "type", "in": [ "Microsoft.Resources/subscriptions" ] }, { "value": "false", "equals": "true" } ] }, "then": { "effect": "audit" } } } }'
     Write-Definition 'excluded/copy.json' "{ `"name`": `"fixture-copy`", `"properties`": { `"displayName`": `"Fixture copy`", `"description`": `"Left out.`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
@@ -46,11 +47,11 @@ Describe 'New-GallerySite' {
     It 'converts what it shows, and counts what it leaves out' {
         $Summary.Count | Should -Be 1
         $Summary[0].Converted | Should -Be 3 -Because 'both policies and the initiative convert'
-        $Summary[0].Failed | Should -Be 2
+        $Summary[0].Failed | Should -Be 3 -Because 'the int and minValue fixtures break a check or Azure, and Kubernetes has a resource provider mode'
         $Summary[0].Initiatives | Should -Be 1
         $Summary[0].LeftOut.Path | Should -Be 1
         $Summary[0].LeftOut.Placeholder | Should -Be 1
-        @($Index.entries).Count | Should -Be 5
+        @($Index.entries).Count | Should -Be 6
         $Index.entries.t | Should -Not -Contain 'Fixture placeholder'
         $Index.entries.t | Should -Not -Contain 'Fixture copy'
     }
@@ -89,6 +90,13 @@ Describe 'New-GallerySite' {
         $page | Should -Not -Match "Doesn&#39;t convert yet|Doesn't convert yet"
     }
 
+    It 'says Azure rejects a definition with a parameter key Azure doesn''t have (#103)' {
+        $page = Get-Entry 'Fixture minValue'
+        $page | Should -Match 'Azure rejects it'
+        $page | Should -Match '<a href="https://bylaw\.cloud/[^"]+#byl6014">BYL6014</a>'
+        $page | Should -Not -Match "Doesn&#39;t convert yet|Doesn't convert yet|Breaks a Bylaw check"
+    }
+
     It 'links an initiative''s members to their entries' {
         Get-Entry 'Fixture set' | Should -Match '<a href="\.\./\.\./fixture/fixture-tls/">Fixture TLS</a>'
     }
@@ -112,7 +120,7 @@ Describe 'New-GallerySite' {
 
     It 'has a coverage page, category pages, notices and the index''s files' {
         $coverage = [System.IO.File]::ReadAllText((Join-Path $Out 'coverage/index.html'))
-        $coverage | Should -Match '<td>Fixture source</td><td>4</td><td>1</td>'
+        $coverage | Should -Match '<td>Fixture source</td><td>5</td><td>1</td>'
         $coverage | Should -Match 'BYL6002'
         $coverage | Should -Match '1 placeholders whose rule can never match'
         Test-Path (Join-Path $Out 'categories/storage/index.html') | Should -BeTrue

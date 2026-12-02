@@ -265,7 +265,9 @@ function Get-GalleryEntryBody {
     # A definition that breaks a Bylaw check (BYL6013) isn't waiting on ConvertTo-Bylaw, so its page
     # says so; the index and coverage still count it with the others that don't convert.
     $breaksCheck = $status -eq 'Failed' -and @($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Count -gt 0
-    $statusText = if ($breaksCheck) { 'Breaks a Bylaw check' } else { $script:GalleryStatusText[$status] }
+    # Nor is one that Azure itself rejects, such as a parameter with minValue (BYL6014, #103).
+    $azureRejects = $status -eq 'Failed' -and @($result.Diagnostics | Where-Object Code -EQ 'BYL6014').Count -gt 0
+    $statusText = if ($azureRejects) { 'Azure rejects it' } elseif ($breaksCheck) { 'Breaks a Bylaw check' } else { $script:GalleryStatusText[$status] }
     $badges.Add("<span class=`"badge status-$($status.ToLowerInvariant())`">$statusText</span>")
     $badges.Add("<span class=`"badge`">$($Entry.Kind)</span>")
     foreach ($effect in $Entry.Effects) { $badges.Add("<span class=`"badge`">$(ConvertTo-GalleryHtml $effect)</span>") }
@@ -284,7 +286,10 @@ function Get-GalleryEntryBody {
         'Converted' { $null = $html.AppendLine("<p><code>ConvertTo-Bylaw</code> converted this $($Entry.Kind.ToLowerInvariant()), and proved that the file compiles back to the same definition.</p>") }
         'EscapeHatch' { $null = $html.AppendLine("<p><code>ConvertTo-Bylaw</code> converted this $($Entry.Kind.ToLowerInvariant()), and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>") }
         'Failed' {
-            $intro = if ($breaksCheck) {
+            $intro = if ($azureRejects) {
+                "Azure rejects this $($Entry.Kind.ToLowerInvariant()) as it is, so <code>ConvertTo-Bylaw</code> doesn't convert it:"
+            }
+            elseif ($breaksCheck) {
                 "This $($Entry.Kind.ToLowerInvariant()) breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:"
             }
             else {
