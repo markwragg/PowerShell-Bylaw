@@ -2491,6 +2491,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3043" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3043
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3044" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3044
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3050" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5557,6 +5579,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3043" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3043
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3044" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3044
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3050" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -6316,6 +6360,16 @@
 <td>Policy with no conditions</td>
 </tr>
 <tr>
+<td><a href="#byl3043">BYL3043</a></td>
+<td>Error</td>
+<td>Mode Indexed on resource groups or subscriptions</td>
+</tr>
+<tr>
+<td><a href="#byl3044">BYL3044</a></td>
+<td>Warning</td>
+<td>Mode Indexed with a When on resource groups or subscriptions</td>
+</tr>
+<tr>
 <td><a href="#byl3050">BYL3050</a></td>
 <td>Error</td>
 <td>Too many field counts on one array</td>
@@ -6756,6 +6810,16 @@
 <p><strong>Policy with no conditions</strong> (error)</p>
 <p>Resource * with no When and no Require would match every resource in scope, which is almost never intended and, with Deny, would block every deployment.</p>
 <p><strong>To fix it:</strong> Add a When or Require, or give the policy a resource type.</p>
+<h2 id="byl3043">BYL3043<a class="headerlink" href="#byl3043" title="Permanent link">&para;</a></h2>
+<p><strong>Mode Indexed on resource groups or subscriptions</strong> (error)</p>
+<p>Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything.</p>
+<p><strong>To fix it:</strong> Use Mode = 'All', which evaluates resource groups and subscriptions.</p>
+<p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
+<h2 id="byl3044">BYL3044<a class="headerlink" href="#byl3044" title="Permanent link">&para;</a></h2>
+<p><strong>Mode Indexed with a When on resource groups or subscriptions</strong> (warning)</p>
+<p>Mode Indexed leaves out resource groups and subscriptions. The policy is Resource * with a When that lists one of them as a type, so the policy never applies to that type, though it still applies to the others.</p>
+<p><strong>To fix it:</strong> Use Mode = 'All', or move the resource group or subscription part into a policy with Mode All.</p>
+<p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
 <h2 id="byl3050">BYL3050<a class="headerlink" href="#byl3050" title="Permanent link">&para;</a></h2>
 <p><strong>Too many field counts on one array</strong> (error)</p>
 <p>Azure allows at most 5 field count expressions on the same array in a rule. Each Each and Count on that array is one.</p>
