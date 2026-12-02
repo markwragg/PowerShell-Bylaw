@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-12-01
+status: accepted
+date: 2026-12-02
 decision-makers: Bylaw maintainers
 ---
 
@@ -31,6 +31,14 @@ Two facts checked on 2026-12-01 decide most of this:
 
 * **Microsoft documents most of these modes for built-in definitions only.** Learn ([definition structure basics](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-basics)): "Unless explicitly stated, Resource Provider modes only support built-in policy definitions." Only Kubernetes is explicitly stated to support custom definitions. [Azure Policy for Kubernetes](https://learn.microsoft.com/azure/governance/policy/concepts/policy-for-kubernetes) "also support[s] custom definition creation", with the effects audit, deny, disabled and mutate. The Key Vault integration page says nothing about custom definitions. Everything Bylaw builds is a custom definition.
 * **Azure doesn't publish data-plane aliases through its alias APIs.** `Get-AzPolicyAlias -ListAvailable`, which `Update-BylawAliasCache` uses, returns `Microsoft.KeyVault` but no `Microsoft.KeyVault.Data` or any other `.Data` namespace. `GET /providers/Microsoft.KeyVault.Data` fails with HTTP 400. Learn's alias page doesn't mention data-plane aliases. Bylaw's alias snapshot has none, and has no source to get them from.
+
+A sandbox run on 2026-12-02 confirmed the first fact, and corrected it for one mode. Each mode was used in a custom policy definition, created through the REST API:
+
+| Mode | Custom definition |
+|---|---|
+| `Microsoft.Kubernetes.Data`, with `templateInfo` as `PublicURL` or as `Base64Encoded` content | Accepted |
+| `Microsoft.KeyVault.Data`, `Microsoft.ManagedHSM.Data`, `Microsoft.CognitiveServices.Data`, `Microsoft.MachineLearningServices.Data` and `.v2.Data`, `Microsoft.DataFactory.Data`, `Microsoft.LoadTestService.Data`, `Microsoft.ContainerService.Data` | Rejected: `InvalidPolicyDefinitionMode`, "The creation of custom policy definition using mode '...' is not allowed. This mode is allowed only in built-in policy definitions." |
+| `Microsoft.Network.Data` | The mode is accepted. The test rule was rejected only for its Key Vault aliases (`InvalidPolicyDataAlias`). This is Azure Virtual Network Manager's mode, whose custom policies add virtual networks to network groups. |
 
 Which resource provider modes should Bylaw support, and how?
 
@@ -72,18 +80,22 @@ Policy 'k8s-block-host-namespace' {
 }
 ```
 
-* **The template:** `-TemplateUrl` emits `templateInfo` with `sourceType: PublicURL`. `-TemplateFile` reads a local constraint template and emits it as `sourceType: Base64Encoded` content, so a custom template lives beside the policy, as a deployment template does.
-* **Checks:** a `-TemplateFile` must be a `ConstraintTemplate`. The keys of `-Values` are checked against the template's parameter schema (`spec.crd.spec.validation.openAPIV3Schema`), as `Deployment -Parameters` is checked against an ARM template (ADR-0031). A URL template can't be checked at build time.
+* **The template:** `-TemplateUrl` emits `templateInfo` with `sourceType: PublicURL`. `-TemplateFile` reads a local constraint template and emits it as `sourceType: Base64Encoded` content, so a custom template lives beside the policy, as a deployment template does. Azure accepts both forms in a custom definition (measured 2026-12-02).
+* **Checks:** a `-TemplateFile` must exist, and its text must say `kind: ConstraintTemplate`. Constraint templates are YAML, and PowerShell has no YAML reader, so Bylaw doesn't read the template further: it is embedded as it is. Checking the keys of `-Values` against the template's parameter schema (`spec.crd.spec.validation.openAPIV3Schema`), as `Deployment -Parameters` is checked against an ARM template (ADR-0031), waits until Bylaw can read YAML. A URL template can't be checked at build time either.
 * **The match:** `-ApiGroups`, `-Kinds`, `-Namespaces`, `-ExcludedNamespaces` and `-LabelSelector` emit the `details` keys of the same names. `-Source` and `-Warn` emit theirs. Each takes a literal or `Param`.
 * **Effects:** `Audit`, `Deny` and `Disabled`, literal or from a parameter. `mutate`, with `mutationInfo`, is left for later: no built-in in the public cloud set at `ef6a0f9` needs it to convert.
-* **The cluster types:** `Resource` takes more than one type, emitting `{ "field": "type", "in": [ ... ] }`. This is also common outside Kubernetes. Under this mode it must be one or both of the two cluster types, and the body is empty: the cluster's ARM properties aren't what the policy tests.
+* **The cluster types:** under this mode, `Resource` takes one or both of the two cluster types, emitting `{ "field": "type", "in": [ ... ] }` for both, with no body: the cluster's ARM properties aren't what the policy tests. Several types in `Resource` for other policies is left to its own decision, since a short field name could belong to either type.
 * **Conversion:** `ConvertTo-Bylaw` writes `Kubernetes` for these policies. A `PublicURL` template becomes `-TemplateUrl`. `Base64Encoded` content is decoded and written beside the file as `templates/<name>.yaml`, as it does for deployment templates. `constraintInfo`, the older form of `templateInfo`, is converted the same way if the built-ins still use it.
 
-`Microsoft.ContainerService.Data` (9 built-ins) isn't in Learn's list of modes. It is checked when this is implemented: if it has the same shape as `Microsoft.Kubernetes.Data` and allows custom definitions, the same keyword covers it.
+`Microsoft.ContainerService.Data` (9 built-ins) isn't in Learn's list of modes. Azure rejects it in a custom definition (measured 2026-12-02), so it stays unsupported, with the data-plane modes.
 
 ### The data-plane modes
 
-`Microsoft.KeyVault.Data`, `Microsoft.ManagedHSM.Data`, `Microsoft.CognitiveServices.Data`, `Microsoft.MachineLearningServices.Data` and `.v2.Data`, `Microsoft.DataFactory.Data`, `Microsoft.LoadTestService.Data` and `Microsoft.Network.Data` stay unsupported. `ConvertTo-Bylaw` still reports BYL6002 for them, but names the reason: "Its mode, Microsoft.KeyVault.Data, is one Azure allows only in built-in definitions, so Bylaw can't build it (ADR-0051)." The gallery shows these built-ins as not converting, with that reason.
+`Microsoft.KeyVault.Data`, `Microsoft.ManagedHSM.Data`, `Microsoft.CognitiveServices.Data`, `Microsoft.MachineLearningServices.Data` and `.v2.Data`, `Microsoft.DataFactory.Data`, `Microsoft.LoadTestService.Data` and `Microsoft.ContainerService.Data` stay unsupported. Azure rejects each in a custom definition. `ConvertTo-Bylaw` still reports BYL6002 for them, but names the reason: "Its mode, Microsoft.KeyVault.Data, is one Azure allows only in built-in definitions, so Bylaw can't build it (ADR-0051)." The gallery shows these built-ins as not converting, with that reason.
+
+### `Microsoft.Network.Data`
+
+An earlier draft of this ADR counted `Microsoft.Network.Data` as built-in only. It isn't: Azure accepts it in a custom definition, as Azure Virtual Network Manager's policies are. Its rules test ordinary ARM fields of virtual networks, and its effect is `addToNetworkGroup`, with `details.networkGroupId`. It can be supported later with an `AddToNetworkGroup` keyword, and the mode added to `Mode`, as #152 describes. It isn't part of this decision.
 
 This is revisited for a mode when both of these hold:
 
@@ -94,18 +106,17 @@ At that point the mode needs only `Mode` to accept it and the aliases in the sna
 
 ### Consequences
 
-* Good, because 77 to 86 Kubernetes built-ins convert, about 58% of the resource provider mode failures, and Kubernetes policy can be written as custom definitions with its template checked.
+* Good, because 77 Kubernetes built-ins convert, about half of the resource provider mode failures, and Kubernetes policy can be written as custom definitions.
 * Good, because Bylaw doesn't offer to build definitions that Azure doesn't accept as custom definitions.
-* Good, because `Resource` with several types is useful for any policy.
-* Bad, because 62 data-plane built-ins still don't convert, so the gallery can't show them as Bylaw.
-* Bad, because the Kubernetes keyword adds checks only around the template. The rule itself is Rego, which Bylaw doesn't read.
+* Bad, because 71 built-ins in the other modes still don't convert, so the gallery can't show them as Bylaw. Azure rejects all of them as custom definitions, so Bylaw couldn't build them anyway.
+* Bad, because the Kubernetes keyword adds few checks: that a local template is a constraint template, and the shape of `details`. The rule itself is Rego, and the template is YAML, which Bylaw doesn't read.
 * Neutral: parameter schemas (#71) are already supported, and most Kubernetes built-ins have them.
 
 ### Confirmation
 
-* Unit tests for the keyword, its checks and its JSON, and for `Resource` with several types.
+* Unit tests for the keyword, its checks and its JSON, and for `Resource` with the two cluster types.
 * `ConvertTo-Bylaw` round-trips the Kubernetes built-ins in the gallery's pinned source, and the gallery's coverage numbers record the change.
-* A sandbox run (as `build/verify-*`) deploys one custom `Microsoft.Kubernetes.Data` definition built by Bylaw with a `-TemplateFile` template, and assigns it to a cluster, to confirm Azure accepts the `Base64Encoded` form Bylaw writes.
+* A sandbox run creates a custom `Microsoft.Kubernetes.Data` definition built by Bylaw, with a `-TemplateFile` template, to confirm Azure accepts the `Base64Encoded` form Bylaw writes, as it accepted a hand-written one on 2026-12-02. Assigning it to a cluster needs an AKS or Arc cluster, so it is a manual check, not part of every run.
 
 ## Pros and Cons of the Options
 
@@ -138,6 +149,6 @@ Accept any mode, write the rule with `Condition` (ADR-0040) and give `then` as a
 
 ## More Information
 
-* Issue: #74.
+* Issue: #74. Accepted on 2026-12-02, with the sandbox results above, after review decided: `-TemplateFile` embeds the template with only cheap checks, since Bylaw can't read YAML; several types in `Resource` only under this mode; and `Microsoft.Network.Data` corrected, and left to #152.
 * Related: [ADR-0008](0008-bundled-alias-snapshot.md) (the alias snapshot), [ADR-0040](0040-raw-conditions.md) (the escape hatch), [ADR-0012](0012-language-versioning.md) (language versions), [ADR-0016](0016-properties-mapping-and-defaults.md) (properties and modes), [ADR-0030](0030-if-not-exists-effects.md) (effects with details), [ADR-0031](0031-deployment-templates.md) (deployment templates), [ADR-0039](0039-decompiler.md) (the decompiler), [ADR-0050](0050-conversion-gallery.md) (the gallery).
 * Learn: [definition structure basics, mode](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-basics), [Azure Policy for Kubernetes](https://learn.microsoft.com/azure/governance/policy/concepts/policy-for-kubernetes).
