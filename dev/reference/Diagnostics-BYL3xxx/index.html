@@ -6807,7 +6807,7 @@
 </tr>
 <tr>
 <td><a href="#byl3091">BYL3091</a></td>
-<td>Warning</td>
+<td>Information</td>
 <td>AuditIfNotExists on the resource itself</td>
 </tr>
 <tr>
@@ -6832,7 +6832,7 @@
 </tr>
 <tr>
 <td><a href="#byl3096">BYL3096</a></td>
-<td>Warning</td>
+<td>Information</td>
 <td>AuditIfNotExists with roles</td>
 </tr>
 <tr>
@@ -6867,7 +6867,7 @@
 </tr>
 <tr>
 <td><a href="#byl3114">BYL3114</a></td>
-<td>Warning</td>
+<td>Information</td>
 <td>Definition group with no members</td>
 </tr>
 <tr>
@@ -7325,7 +7325,7 @@
 <p><strong>To fix it:</strong> Use -Name (Arm "[field('name')]"), or (Arm "[field('fullName')]") for a child resource.</p>
 <p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
 <h2 id="byl3091">BYL3091<a class="headerlink" href="#byl3091" title="Permanent link">&para;</a></h2>
-<p><strong>AuditIfNotExists on the resource itself</strong> (warning)</p>
+<p><strong>AuditIfNotExists on the resource itself</strong> (information)</p>
 <p>AuditIfNotExists checks the resource being evaluated, not a related one. Learn suggests the Audit effect for this, which is simpler and evaluated straight away.</p>
 <p><strong>To fix it:</strong> Use Effect Audit, with the existence condition as a Require block.</p>
 <p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
@@ -7354,7 +7354,7 @@
 </code></pre></div>
 <p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
 <h2 id="byl3096">BYL3096<a class="headerlink" href="#byl3096" title="Permanent link">&para;</a></h2>
-<p><strong>AuditIfNotExists with roles</strong> (warning)</p>
+<p><strong>AuditIfNotExists with roles</strong> (information)</p>
 <p>AuditIfNotExists only audits, so Azure doesn't use the roles it is given: roles are for the managed identity that DeployIfNotExists and Modify use to change resources. Azure accepts them, and some built-in policies, such as AADDisableLocalAuth_Linux_AINE, have them, so ConvertTo-Bylaw keeps them.</p>
 <p><strong>To fix it:</strong> Remove -Role, unless the definition must match one that has roleDefinitionIds.</p>
 <p>See <a href="../../decisions/0030-if-not-exists-effects/">ADR-0030</a>.</p>
@@ -7396,7 +7396,7 @@
 <p><strong>To fix it:</strong> Declare the group with DefinitionGroup, or correct the name.</p>
 <p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
 <h2 id="byl3114">BYL3114<a class="headerlink" href="#byl3114" title="Permanent link">&para;</a></h2>
-<p><strong>Definition group with no members</strong> (warning)</p>
+<p><strong>Definition group with no members</strong> (information)</p>
 <p>One or more DefinitionGroups aren't used by any PolicyDefinition -Group. Azure allows this, and regulatory compliance initiatives rely on it: they declare a group for each control of a standard, including controls no policy checks, so those still show in the compliance view. It can also be a mistake, such as a misspelt -Group on the member that belongs to it. One warning lists them all, at the first.</p>
 <p><strong>To fix it:</strong> If the groups are controls no policy checks, leave them. Otherwise add each group to the members that belong to it, or remove it.</p>
 <p>See <a href="../../decisions/0033-initiatives/">ADR-0033</a>.</p>
