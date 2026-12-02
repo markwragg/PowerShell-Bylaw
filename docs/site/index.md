@@ -1,6 +1,18 @@
-# Bylaw
+# Getting started
 
 Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. You describe what a *compliant* resource looks like, and Bylaw compiles that into Azure Policy definition JSON, for any tool that deploys policy definitions, including [Enterprise Policy as Code (EPAC)](https://github.com/Azure/enterprise-azure-policy-as-code).
+
+## Install
+
+Bylaw needs PowerShell 7.2 or later, on Windows, Linux or macOS. Compiling needs no Azure modules and no Azure connection. It is a prerelease, so it needs `-Prerelease`:
+
+```powershell
+Install-PSResource -Name Bylaw -Prerelease
+```
+
+## Write a policy
+
+A policy is a `.bylaw.ps1` file. Save this as `policies/storage-require-tls12.bylaw.ps1`:
 
 ```powershell
 Policy 'storage-require-tls12' {
@@ -22,18 +34,24 @@ Policy 'storage-require-tls12' {
 }
 ```
 
-## Install
+It says what a compliant storage account has. Bylaw works out the `if` condition that finds the accounts breaking it, and checks `minimumTlsVersion` against Azure's aliases.
 
-Bylaw needs PowerShell 7.2 or later, on Windows, Linux or macOS. Compiling needs no Azure modules and no Azure connection. It is a prerelease, so it needs `-Prerelease`:
+## Build it
 
 ```powershell
-Install-PSResource -Name Bylaw -Prerelease
+Build-Bylaw -Path ./policies -OutputPath ./out
 ```
+
+That writes `out/storage-require-tls12.json`, a policy definition you can deploy with EPAC, Bicep, Terraform, the Azure CLI or `New-AzPolicyDefinition`. [Building](guide/building.md) covers the output formats, `bylaw.json` settings and refreshing the alias snapshot.
 
 !!! warning "Compiling a policy file runs it"
     A `.bylaw.ps1` file is a PowerShell script, and `Build-Bylaw` runs it with your permissions. Each file runs in its own runspace, but that is not a security sandbox. Don't build files you don't trust. In CI, don't run `Build-Bylaw` on pull requests from forks with access to secrets.
 
-## This documentation
+## Already have policies?
+
+`ConvertTo-Bylaw` turns existing policy definition JSON into Bylaw files, and proves each one compiles back to the same rule. See [Converting existing policies](guide/converting.md).
+
+## Next steps
 
 These pages describe the version of Bylaw shown at the top of the page; choose another there.
 
