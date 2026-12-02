@@ -80,7 +80,7 @@ Properties @{
             Code        = 'BYL4009'
             Severity    = 'Information'
             Title       = 'DateTime parameter'
-            Explanation = 'Azure accepts DateTime parameters, but EPAC''s schema doesn''t list the type, so editors that validate against it will flag the file. EPAC still deploys it. Information since 2026-12-02 (#144): Azure and EPAC accept it.'
+            Explanation = 'Azure accepts DateTime parameters, but EPAC''s schema doesn''t list the type, so editors that validate against it will flag the file. EPAC still deploys it.'
             Fix         = 'Nothing is needed. To avoid the warning, use a String parameter holding the date.'
             Adr         = '0023'
         }
@@ -88,7 +88,7 @@ Properties @{
             Code        = 'BYL4010'
             Severity    = 'Information'
             Title       = 'Append details are an array'
-            Explanation = 'Azure requires Append''s details to be an array, and EPAC deploys them as written, but EPAC''s schema says details is an object, so editors that validate against it will flag the file. Information since 2026-12-02 (#144): EPAC deploys it.'
+            Explanation = 'Azure requires Append''s details to be an array, and EPAC deploys them as written, but EPAC''s schema says details is an object, so editors that validate against it will flag the file.'
             Fix         = 'Nothing is needed: the output is correct for Azure.'
             Adr         = '0029'
         }

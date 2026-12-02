@@ -551,7 +551,7 @@ Append {
             Code        = 'BYL3091'
             Severity    = 'Information'
             Title       = 'AuditIfNotExists on the resource itself'
-            Explanation = 'AuditIfNotExists checks the resource being evaluated, not a related one. Learn suggests the Audit effect for this, which is simpler and evaluated straight away. Information since 2026-12-02 (#144): the policy works, and this is advice.'
+            Explanation = 'AuditIfNotExists checks the resource being evaluated, not a related one. Learn suggests the Audit effect for this, which is simpler and evaluated straight away.'
             Fix         = 'Use Effect Audit, with the existence condition as a Require block.'
             Adr         = '0030'
         }
@@ -595,7 +595,7 @@ DeployIfNotExists 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups' -Rol
             Code        = 'BYL3096'
             Severity    = 'Information'
             Title       = 'AuditIfNotExists with roles'
-            Explanation = 'AuditIfNotExists only audits, so Azure doesn''t use the roles it is given: roles are for the managed identity that DeployIfNotExists and Modify use to change resources. Azure accepts them, and some built-in policies, such as AADDisableLocalAuth_Linux_AINE, have them, so ConvertTo-Bylaw keeps them. Information since 2026-12-02 (#144): the roles are harmless.'
+            Explanation = 'AuditIfNotExists only audits, so Azure doesn''t use the roles it is given: roles are for the managed identity that DeployIfNotExists and Modify use to change resources. Azure accepts them, and some built-in policies, such as AADDisableLocalAuth_Linux_AINE, have them, so ConvertTo-Bylaw keeps them.'
             Fix         = 'Remove -Role, unless the definition must match one that has roleDefinitionIds.'
             Adr         = '0030'
         }
@@ -658,7 +658,7 @@ PolicyDefinition 'tags-inherit-from-resource-group' -ReferenceId 'inherit-owner'
             Code        = 'BYL3114'
             Severity    = 'Information'
             Title       = 'Definition group with no members'
-            Explanation = 'One or more DefinitionGroups aren''t used by any PolicyDefinition -Group. Azure allows this, and regulatory compliance initiatives rely on it: they declare a group for each control of a standard, including controls no policy checks, so those still show in the compliance view. It can also be a mistake, such as a misspelt -Group on the member that belongs to it. One warning lists them all, at the first. Information since 2026-12-02 (#144): it is normal in regulatory compliance initiatives.'
+            Explanation = 'One or more DefinitionGroups aren''t used by any PolicyDefinition -Group. Azure allows this, and regulatory compliance initiatives rely on it: they declare a group for each control of a standard, including controls no policy checks, so those still show in the compliance view. It can also be a mistake, such as a misspelt -Group on the member that belongs to it. One warning lists them all, at the first.'
             Fix         = 'If the groups are controls no policy checks, leave them. Otherwise add each group to the members that belong to it, or remove it.'
             Adr         = '0033'
         }
