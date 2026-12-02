@@ -4694,7 +4694,7 @@
 <ul>
 <li>With a literal effect, EPAC output gets a generated effect parameter (ADR-0023), with allowed values <code>Modify</code> and <code>Disabled</code> and a default of <code>Modify</code>. These are the values built-in Modify policies use.</li>
 <li>A declared effect parameter may allow <code>Modify</code>, <code>Audit</code> and <code>Disabled</code>, and nothing else (<code>BYL3062</code>). Learn doesn't document whether <code>Audit</code> is valid on a definition with a <code>modify</code> details block, so it was measured in the sandbox before being allowed (below).</li>
-<li><code>Deny</code> in a Modify policy's effect parameter is a compile error (<code>BYL3062</code>).</li>
+<li><code>Deny</code> in a Modify policy's effect parameter was a compile error (<code>BYL3062</code>). Amended 2026-12-02 (#116): it is BYL3076, a warning, since Azure accepts it and denies whatever matches the rule's <code>if</code>, as the built-in <code>CosmosDBRestricNetWithIPRules</code> intends (ADR-0017).</li>
 <li>Measured in the sandbox on 2026-11-26:</li>
 <li>Azure accepts a definition whose effect parameter allows <code>Modify</code>, <code>Audit</code> and <code>Disabled</code>.</li>
 <li>It refuses to assign it without a managed identity (<code>ResourceIdentityRequired</code>), even with the effect set to <code>Audit</code>. So choosing Audit doesn't avoid the identity.</li>

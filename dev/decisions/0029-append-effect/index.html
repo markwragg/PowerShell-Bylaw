@@ -4588,7 +4588,7 @@
 <li>The same field in more than one <code>Add</code> is a compile error.</li>
 <li>Warning: a <code>Tag</code> field. Learn: "it's recommended to use the modify effect for tags instead."</li>
 <li>Warning: a field that no <code>Require</code> checks, as for <code>Modify</code> (ADR-0024). Append marks existing resources that match the rule as non-compliant, so the rule should check what Append adds.</li>
-<li>The effect is emitted as <code>Append</code>. <code>-Effect (Param Effect)</code> may allow <code>Append</code> and <code>Disabled</code>, the values the ALZ Append policies use. A literal effect gets a generated EPAC parameter with those values. Learn doesn't say whether <code>Audit</code> or <code>Deny</code> are valid on a definition with append details, so they are compile errors until measured.</li>
+<li>The effect is emitted as <code>Append</code>. <code>-Effect (Param Effect)</code> may allow <code>Append</code> and <code>Disabled</code>, the values the ALZ Append policies use. A literal effect gets a generated EPAC parameter with those values. Learn doesn't say whether <code>Audit</code> or <code>Deny</code> are valid on a definition with append details, so they were compile errors until measured. Amended 2026-12-02 (#116): they are BYL3076, a warning, as for every keyword in place of <code>Effect</code> (ADR-0017).</li>
 <li><code>Append</code> has no roles: it changes the request, not the resource.</li>
 <li>A hashtable value can't contain <code>Param</code> or <code>Arm</code> (BYL1020), because Learn doesn't say whether expressions nested in an object value are evaluated. A parameter of type <code>Object</code> can hold the whole value.</li>
 <li>The details are emitted as an array, as Azure requires. The EPAC schema says <code>details</code> is an object, so EPAC output gets the warning BYL4010 (ADR-0023). EPAC deploys it. The golden test checks the rest of the file against the schema.</li>
@@ -4596,7 +4596,7 @@
 <h3 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Front end: BYL1036 (<code>AddOrReplace</code> or <code>Remove</code> in <code>Append</code>), BYL1037 (<code>Add -Condition</code> in <code>Append</code>), BYL1020 (<code>Param</code> or <code>Arm</code> inside a hashtable value). As for <code>Modify</code>, BYL1013 is an empty block, BYL1027 an <code>Add</code> without a value, BYL1030 a literal <code>-Effect</code>, and BYL1031 an <code>Add</code> with no field.</li>
-<li>Validation: BYL3080 (more than one <code>[*]</code> in the path), BYL3081 (the same field twice), BYL3072 (an effect parameter that allows anything but <code>Append</code> and <code>Disabled</code>), and the warnings BYL3082 (a tag field) and BYL3083 (a field no <code>Require</code> checks, where a <code>[*]</code> field counts as checked by an <code>Each</code> over it).</li>
+<li>Validation: BYL3080 (more than one <code>[*]</code> in the path), BYL3081 (the same field twice), BYL3072 (an effect parameter that allows anything but <code>Append</code>, <code>Disabled</code>, <code>Audit</code> and <code>Deny</code>), and the warnings BYL3082 (a tag field) and BYL3083 (a field no <code>Require</code> checks, where a <code>[*]</code> field counts as checked by an <code>Each</code> over it).</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>

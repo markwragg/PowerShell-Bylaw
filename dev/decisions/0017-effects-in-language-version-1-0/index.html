@@ -4666,7 +4666,7 @@
 </ul>
 <h3 id="denyaction-and-manual">DenyAction and Manual<a class="headerlink" href="#denyaction-and-manual" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>-Effect (Param Effect)</code> makes the effect a parameter. Its allowed values may be the keyword's effect and <code>Disabled</code>, and nothing else. A literal effect gets a generated EPAC effect parameter with those two values (ADR-0023).</li>
+<li><code>-Effect (Param Effect)</code> makes the effect a parameter. Its allowed values may be the keyword's effect and <code>Disabled</code>. Amended 2026-12-02 (#116): Audit and Deny read nothing from <code>details</code>, so Azure accepts them on any policy and applies them to every resource that matches the rule's <code>if</code>. Some built-ins allow them on purpose, such as <code>Audit</code> on an AuditIfNotExists policy, so since 2026-12-02 they are BYL3076, a warning, rather than an error (#116). Anything else is still an error. A literal effect gets a generated EPAC effect parameter with those two values (ADR-0023).</li>
 <li>Both effects apply to every resource that matches <code>Resource</code> and <code>When</code>: those are the resources that can't be deleted, or whose compliance is attested. So they are usually written with <code>When</code> and no <code>Require</code>, and BYL3041 ("no Require block") isn't reported for them.</li>
 <li>Front-end diagnostics:</li>
 <li>BYL1033: an action other than <code>Delete</code>, or none.</li>
@@ -4674,9 +4674,15 @@
 <li>BYL1035: an invalid <code>-DefaultState</code>.</li>
 <li>As for <code>Modify</code>, BYL1030 is a literal <code>-Effect</code>, and BYL1026 is a second effect keyword.</li>
 <li>Validation diagnostics:</li>
-<li>BYL3072: an effect parameter that allows a value other than the keyword's effect and <code>Disabled</code>.</li>
+<li>BYL3072: an effect parameter that allows a value other than the keyword's effect, <code>Disabled</code>, <code>Audit</code> and <code>Deny</code>.</li>
+<li>BYL3076, a warning: an effect parameter that allows <code>Audit</code> or <code>Deny</code>. It applies to every keyword in place of <code>Effect</code>: Modify, Append, AuditIfNotExists, DeployIfNotExists, DenyAction and Manual.</li>
 <li>BYL3073: <code>-CascadeBehavior</code> without <code>Mode = 'Indexed'</code>.</li>
 <li>BYL3074, a warning: a <code>Resource</code> type DenyAction never applies to.</li>
+<li>A DenyAction policy's effect parameter may also allow <code>AuditAction</code>. Amended 2026-12-02 (#116): Learn's list of effects doesn't include it, but the built-in <code>MFA_DenyAction</code> (version 1.1.0, not preview) defaults to it. Measured in the sandbox on 2026-12-02:</li>
+<li>Azure accepts a custom definition with <code>AuditAction</code>, as a literal effect or an allowed value of the effect parameter, and an assignment that chooses it.</li>
+<li>It checks <code>AuditAction</code> as it checks <code>DenyAction</code>: a definition without <code>details</code> fails with <code>InvalidPolicyRuleEffectDetails</code>, and so does one with <code>actionNames: ["read"]</code>. A made-up effect name fails with <code>InvalidPolicyRuleEffect</code>, so the name is checked too.</li>
+<li>With the same definition assigned to two resource groups, <code>DenyAction</code> blocked the delete of a network security group (<code>RequestDisallowedByPolicy</code>), and <code>AuditAction</code> let it through and logged <code>Microsoft.Authorization/policies/audit/action</code> with <code>policyDefinitionEffect: AuditAction</code>.</li>
+<li>So <code>AuditAction</code> is DenyAction's audit-only form, and it's allowed without a diagnostic. On any other policy it's BYL3072. A literal <code>AuditAction</code> effect isn't supported yet: <code>DenyAction</code> takes a literal effect only as itself.</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>

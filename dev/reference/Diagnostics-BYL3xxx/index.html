@@ -2711,6 +2711,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3076" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3076
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3080" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5766,6 +5777,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3076" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3076
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3080" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -6170,7 +6192,7 @@
 </tr>
 <tr>
 <td><a href="#byl3012">BYL3012</a></td>
-<td>Error</td>
+<td>Warning</td>
 <td>* in -ContainText</td>
 </tr>
 <tr>
@@ -6394,6 +6416,11 @@
 <td>Modify on array elements is in preview</td>
 </tr>
 <tr>
+<td><a href="#byl3076">BYL3076</a></td>
+<td>Warning</td>
+<td>Effect parameter allows Audit or Deny on a policy with details</td>
+</tr>
+<tr>
 <td><a href="#byl3080">BYL3080</a></td>
 <td>Error</td>
 <td>Append on nested array elements</td>
@@ -6593,9 +6620,9 @@
 <p><strong>To fix it:</strong> Use one *, or test the parts with several conditions, or use -Match for a fixed-length pattern.</p>
 <p>See <a href="../../decisions/0015-must-operator-vocabulary/">ADR-0015</a>.</p>
 <h2 id="byl3012">BYL3012<a class="headerlink" href="#byl3012" title="Permanent link">&para;</a></h2>
-<p>*** in -ContainText** (error)</p>
-<p>Azure's contains operator doesn't allow wildcards: a * would be looked for literally.</p>
-<p><strong>To fix it:</strong> Remove the *, or use -BeLike for a wildcard match.</p>
+<p>*** in -ContainText** (warning)</p>
+<p>Azure's contains operator has no wildcards: it looks for a * literally. That's right when the text you're looking for has a * in it, as in a built-in that checks for a literal *, but a * meant as a wildcard matches nothing.</p>
+<p><strong>To fix it:</strong> Use -BeLike for a wildcard match. Leave the * when it's meant literally.</p>
 <p>See <a href="../../decisions/0015-must-operator-vocabulary/">ADR-0015</a>.</p>
 <h2 id="byl3013">BYL3013<a class="headerlink" href="#byl3013" title="Permanent link">&para;</a></h2>
 <p><strong>Match pattern that looks like a regular expression</strong> (warning)</p>
@@ -6760,7 +6787,7 @@
 <p>See <a href="../../decisions/0022-modify-role-resolution/">ADR-0022</a>.</p>
 <h2 id="byl3062">BYL3062<a class="headerlink" href="#byl3062" title="Permanent link">&para;</a></h2>
 <p><strong>Modify effect parameter allows an effect Modify can't use</strong> (error)</p>
-<p>The effect parameter of a Modify policy can allow Modify, Audit and Disabled. A Modify policy changes the request, so it never denies it.</p>
+<p>The effect parameter of a Modify policy can allow Modify, Audit and Disabled. Another effect with details, such as Append, would find details it can't read. Deny is reported as BYL3076, a warning.</p>
 <p><strong>To fix it:</strong> Remove the other values from -AllowedValues.</p>
 <p>For example:</p>
 <div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">Effect</span> <span class="n">-AllowedValues</span> <span class="n">Modify</span><span class="p">,</span> <span class="n">Audit</span><span class="p">,</span> <span class="n">Disabled</span> <span class="n">-Default</span> <span class="n">Modify</span>
@@ -6823,7 +6850,7 @@
 <p>See <a href="../../decisions/0024-modify-effect/">ADR-0024</a>.</p>
 <h2 id="byl3072">BYL3072<a class="headerlink" href="#byl3072" title="Permanent link">&para;</a></h2>
 <p><strong>Effect parameter allows an effect the policy can't use</strong> (error)</p>
-<p>The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can't use. The message lists the ones it can.</p>
+<p>The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can't use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn't an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning.</p>
 <p><strong>To fix it:</strong> Remove the other values from -AllowedValues.</p>
 <p>See <a href="../../decisions/0017-effects-in-language-version-1-0/">ADR-0017</a>.</p>
 <h2 id="byl3073">BYL3073<a class="headerlink" href="#byl3073" title="Permanent link">&para;</a></h2>
@@ -6841,6 +6868,14 @@
 <p>Learn documents Modify's add and addOrReplace on array elements, x[<em>] and x[</em>].property, as in preview. Add on x[<em>] adds a member; AddOrReplace on x[</em>] removes every existing member first, then adds this one; on x[*].property, either sets the property in every member.</p>
 <p><strong>To fix it:</strong> Check the behaviour on a test resource. To keep the existing members, use Add rather than AddOrReplace on x[*].</p>
 <p>See <a href="../../decisions/0024-modify-effect/">ADR-0024</a>.</p>
+<h2 id="byl3076">BYL3076<a class="headerlink" href="#byl3076" title="Permanent link">&para;</a></h2>
+<p><strong>Effect parameter allows Audit or Deny on a policy with details</strong> (warning)</p>
+<p>The effect parameter of a Modify, Append, AuditIfNotExists, DeployIfNotExists, DenyAction or Manual policy allows Audit or Deny. Azure accepts it: those effects read nothing from details, so an assignment that chooses one audits or denies every resource that matches the policy rule's if, without the details' existence condition, operations or actions. Some built-ins do this on purpose, such as Audit on an AuditIfNotExists policy. Bylaw compiles it as written.</p>
+<p><strong>To fix it:</strong> Remove Audit or Deny from -AllowedValues, unless an assignment should audit or deny everything the policy applies to.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">Effect</span> <span class="n">-AllowedValues</span> <span class="n">AuditIfNotExists</span><span class="p">,</span> <span class="n">Disabled</span> <span class="n">-Default</span> <span class="n">AuditIfNotExists</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0017-effects-in-language-version-1-0/">ADR-0017</a>.</p>
 <h2 id="byl3080">BYL3080<a class="headerlink" href="#byl3080" title="Permanent link">&para;</a></h2>
 <p><strong>Append on nested array elements</strong> (error)</p>
 <p>Learn documents Append on one array level: x[<em>] adds an element to the array, and x[</em>].property adds the property to every element. It doesn't document arrays inside array elements, such as x[<em>].y[</em>].</p>

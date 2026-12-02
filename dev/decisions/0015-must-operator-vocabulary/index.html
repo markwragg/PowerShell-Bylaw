@@ -4474,7 +4474,7 @@
 <td><code>-ContainText s</code></td>
 <td><code>contains</code></td>
 <td><code>notContains</code></td>
-<td>no <code>*</code> in <code>s</code></td>
+<td>a <code>*</code> in <code>s</code> is a warning</td>
 </tr>
 <tr>
 <td><code>-ContainKey k</code></td>
@@ -4536,6 +4536,7 @@
 <li>Each <code>Must</code> takes exactly one operator. Zero or several is a compile error.</li>
 <li><code>Must</code> takes a field reference (<code>Field</code>, or <code>Element</code> inside <code>Each</code>) from the pipeline. Anything else is a compile error.</li>
 <li>A literal, <code>Param</code> or <code>Arm</code> is accepted wherever a value is expected.</li>
+<li>A <code>*</code> in a <code>-ContainText</code> value produces a warning (BYL3012), because <code>contains</code> has no wildcards and looks for it literally. It was an error until 2026-12-02, when built-ins that look for a literal <code>*</code> showed it can be intended (#116).</li>
 <li>A <code>-Match</code> or <code>-MatchCase</code> pattern that looks like a regex (it contains <code>^</code>, <code>$</code>, <code>\d</code>, <code>[</code>, <code>(</code> or <code>+</code>) produces a warning, because Azure treats those characters literally.</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
