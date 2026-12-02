@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/mission/">Mission</a> &rsaquo; Azure built-in policies</p>
 <h1>CosmosDB should restrict public access but allow access from certain IP addresses</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This policy restricts Cosmos DB public network access while permitting connectivity from designated IP address ranges required for essential platform operations.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3062: Effect parameter &#39;Effect&#39; of a Modify policy allows &#39;Deny&#39;. Allowed values: Modify, Audit, Disabled. A Modify policy changes the request, so it never denies it.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>CosmosDBRestricNetWithIPRules.json &middot; 100 lines</span></div><pre><code>{
@@ -130,6 +128,53 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/65e3adf0-0793-4cd2-af1f-134216ad5ce1&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;65e3adf0-0793-4cd2-af1f-134216ad5ce1&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>65e3adf0-0793-4cd2-af1f-134216ad5ce1.bylaw.ps1 &middot; 47 lines</span></div><pre><code># Converted from CosmosDBRestricNetWithIPRules.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;65e3adf0-0793-4cd2-af1f-134216ad5ce1&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;CosmosDB should restrict public access but allow access from certain IP addresses&#39;</span>
+        Description   = <span class="s">&#39;This policy applies exclusively to Mission Platform products and services; usage outside of these scopes is not supported. This policy restricts Cosmos DB public network access while permitting connectivity from designated IP address ranges required for essential platform operations.&#39;</span>
+        Version       = <span class="s">&#39;1.0.0&#39;</span>
+        Category      = <span class="s">&#39;Mission&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedIPRules @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;52.244.48.71&#39;</span>, <span class="s">&#39;52.176.6.30&#39;</span>, <span class="s">&#39;52.169.50.45&#39;</span>, <span class="s">&#39;52.187.184.26&#39;</span>)
+        DisplayName = <span class="s">&#39;The list of allowed IP ranges on the IP rules&#39;</span>
+        Description = <span class="s">&#39;List of IP address ranges that are permitted for Cosmos DB public network access.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> publicNetworkAccess | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span>
+            <span class="k">Field</span> isVirtualNetworkFilterEnabled | <span class="k">Must</span> <span class="p">-Be</span> $false
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;ipRules is as required&#39;</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[empty(field(&#39;&#39;Microsoft.DocumentDB/databaseAccounts/ipRules&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;ipRules and ipAddressOrRange are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;ipRules[*]&#39;</span> {
+                <span class="k">Field</span> ipAddressOrRange | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedIPRules) <span class="p">-Strict</span>
+            }
+        }
+    }
+
+    <span class="k">Modify</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span>, <span class="s">&#39;DocumentDB Account Contributor&#39;</span> <span class="p">-ConflictEffect</span> Audit <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> publicNetworkAccess | <span class="k">AddOrReplace</span> <span class="s">&#39;Disabled&#39;</span> <span class="p">-Condition</span> (<span class="k">Arm</span> <span class="s">&#39;[greaterOrEquals(requestContext().apiVersion, &#39;&#39;2021-01-15&#39;&#39;)]&#39;</span>)
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Mission/CosmosDBRestricNetWithIPRules.json">built-in-policies/policyDefinitions/Mission/CosmosDBRestricNetWithIPRules.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>

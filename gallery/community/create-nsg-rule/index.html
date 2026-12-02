@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
 <h1>Create NSG Rule</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy will append a rule to an NSG during creation or update. Only works during creation of the NSG or updates to the NSG as a whole due to the way the Resource Provider works.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Deny&#39;. Allowed values: Append, Disabled. BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Audit&#39;. Allowed values: Append, Disabled.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 105 lines</span></div><pre><code>{
@@ -135,6 +133,60 @@
       }
     }
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>b3c42011-a92e-467a-9fe7-cad14c218451.bylaw.ps1 &middot; 54 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;b3c42011-a92e-467a-9fe7-cad14c218451&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Create NSG Rule&#39;</span>
+        Description = <span class="s">&#39;This policy will append a rule to an NSG during creation or update. Only works during creation of the NSG or updates to the NSG as a whole due to the way the Resource Provider works.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Network&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Name @{
+        Type = <span class="s">&#39;String&#39;</span>
+    }
+    <span class="k">Parameter</span> Protocol @{
+        Type          = <span class="s">&#39;String&#39;</span>
+        AllowedValues = @(<span class="s">&#39;TCP&#39;</span>, <span class="s">&#39;UDP&#39;</span>, <span class="s">&#39;ICMP&#39;</span>, <span class="s">&#39;*&#39;</span>)
+    }
+    <span class="k">Parameter</span> Access @{
+        Type          = <span class="s">&#39;String&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Allow&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+    }
+    <span class="k">Parameter</span> Priority @{
+        Type = <span class="s">&#39;String&#39;</span>
+    }
+    <span class="k">Parameter</span> Direction @{
+        Type          = <span class="s">&#39;String&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Inbound&#39;</span>, <span class="s">&#39;Outbound&#39;</span>)
+    }
+    <span class="k">Parameter</span> SourcePortRanges @{
+        Type = <span class="s">&#39;Array&#39;</span>
+    }
+    <span class="k">Parameter</span> DestinationPortRanges @{
+        Type = <span class="s">&#39;Array&#39;</span>
+    }
+    <span class="k">Parameter</span> SourceAddressPrefixes @{
+        Type = <span class="s">&#39;Array&#39;</span>
+    }
+    <span class="k">Parameter</span> DestinationAddressPrefixes @{
+        Type = <span class="s">&#39;Array&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Append&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Append&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Append, Deny, Audit or Disable the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span>
+
+    <span class="k">Append</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> <span class="s">&#39;securityRules[*]&#39;</span> | <span class="k">Add</span> ([ordered]@{ name = <span class="s">&#39;[parameters(&#39;&#39;name&#39;&#39;)]&#39;</span>; properties = [ordered]@{ protocol = <span class="s">&#39;[parameters(&#39;&#39;protocol&#39;&#39;)]&#39;</span>; sourcePortRange = <span class="s">&#39;[if(equals(length(parameters(&#39;&#39;sourcePortRanges&#39;&#39;)), 1), first(parameters(&#39;&#39;sourcePortRanges&#39;&#39;)), &#39;&#39;&#39;&#39;)]&#39;</span>; destinationPortRange = <span class="s">&#39;[if(equals(length(parameters(&#39;&#39;destinationPortRanges&#39;&#39;)), 1), first(parameters(&#39;&#39;destinationPortRanges&#39;&#39;)), &#39;&#39;&#39;&#39;)]&#39;</span>; sourceAddressPrefix = <span class="s">&#39;[if(equals(length(parameters(&#39;&#39;sourceAddressPrefixes&#39;&#39;)), 1), first(parameters(&#39;&#39;sourceAddressPrefixes&#39;&#39;)), &#39;&#39;&#39;&#39;)]&#39;</span>; destinationAddressPrefix = <span class="s">&#39;[if(equals(length(parameters(&#39;&#39;destinationAddressPrefixes&#39;&#39;)), 1), first(parameters(&#39;&#39;destinationAddressPrefixes&#39;&#39;)), &#39;&#39;&#39;&#39;)]&#39;</span>; access = <span class="s">&#39;[parameters(&#39;&#39;access&#39;&#39;)]&#39;</span>; priority = <span class="s">&#39;[parameters(&#39;&#39;priority&#39;&#39;)]&#39;</span>; direction = <span class="s">&#39;[parameters(&#39;&#39;direction&#39;&#39;)]&#39;</span>; sourcePortRanges = <span class="s">&#39;[if(greater(length(parameters(&#39;&#39;sourcePortRanges&#39;&#39;)), 1), parameters(&#39;&#39;sourcePortRanges&#39;&#39;), take(parameters(&#39;&#39;sourcePortRanges&#39;&#39;),0))]&#39;</span>; destinationPortRanges = <span class="s">&#39;[if(greater(length(parameters(&#39;&#39;destinationPortRanges&#39;&#39;)), 1), parameters(&#39;&#39;destinationPortRanges&#39;&#39;), take(parameters(&#39;&#39;destinationPortRanges&#39;&#39;),0))]&#39;</span>; sourceAddressPrefixes = <span class="s">&#39;[if(greater(length(parameters(&#39;&#39;sourceAddressPrefixes&#39;&#39;)), 1), parameters(&#39;&#39;sourceAddressPrefixes&#39;&#39;), take(parameters(&#39;&#39;sourceAddressPrefixes&#39;&#39;),0))]&#39;</span>; destinationAddressPrefixes = <span class="s">&#39;[if(greater(length(parameters(&#39;&#39;destinationAddressPrefixes&#39;&#39;)), 1), parameters(&#39;&#39;destinationAddressPrefixes&#39;&#39;), take(parameters(&#39;&#39;destinationAddressPrefixes&#39;&#39;),0))]&#39;</span> } })
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Network/create-nsg-rule/azurepolicy.json">policyDefinitions/Network/create-nsg-rule/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>

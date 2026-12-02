@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/tags/">Tags</a> &rsaquo; Azure Community Policy</p>
 <h1>Append tag and its value from the resource group</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>Appends the specified tag with its value from the resource group when any resource which is missing this tag is created or updated. Does not modify the tags of resources created before this policy was applied until those resources are changed. New &#39;modify&#39; effect policies are available that support remediation of tags on existing resources (see https://aka.ms/modifydoc).</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Deny&#39;. Allowed values: Append, Disabled. BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Audit&#39;. Allowed values: Append, Disabled.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 63 lines</span></div><pre><code>{
@@ -93,6 +91,45 @@
       }
     }
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>e62a5ae6-ae39-4f37-900a-a0bbcb1a5a21.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;e62a5ae6-ae39-4f37-900a-a0bbcb1a5a21&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Append tag and its value from the resource group&#39;</span>
+        Description = <span class="s">&#39;Appends the specified tag with its value from the resource group when any resource which is missing this tag is created or updated. Does not modify the tags of resources created before this policy was applied until those resources are changed. New &#39;&#39;modify&#39;&#39; effect policies are available that support remediation of tags on existing resources (see https://aka.ms/modifydoc).&#39;</span>
+        Category    = <span class="s">&#39;Tags&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> TagName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Tag Name&#39;</span>
+        Description = <span class="s">&#39;Name of the tag, such as costCenter&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Append&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Append&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Append, Deny, Audit or Disable the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">When</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> TagName) | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+            <span class="k">Condition</span> <span class="s">&#39;{ &quot;value&quot;: &quot;[resourceGroup().tags[parameters(&#39;&#39;tagName&#39;&#39;)]]&quot;, &quot;exists&quot;: true }&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;resource group tags are as required&#39;</span> {
+            <span class="k">ResourceGroupTag</span> (<span class="k">Param</span> TagName) | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;&#39;</span>
+        }
+    }
+
+    <span class="k">Append</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Tag</span> (<span class="k">Param</span> TagName) | <span class="k">Add</span> (<span class="k">ResourceGroupTag</span> (<span class="k">Param</span> TagName))
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Tags/append-tag-and-its-value-from-the-resource-group/azurepolicy.json">policyDefinitions/Tags/append-tag-and-its-value-from-the-resource-group/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>

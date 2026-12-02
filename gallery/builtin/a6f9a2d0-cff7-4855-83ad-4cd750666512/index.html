@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/machine-learning/">Machine Learning</a> &rsaquo; Azure built-in policies</p>
 <h1>Configure Azure Machine Learning Computes to disable local authentication methods</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode All</span> <span class="badge">Version 2.1.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode All</span> <span class="badge">Version 2.1.0</span></p>
 <div class="description"><p>Disable location authentication methods so that your Machine Learning Computes require Azure Active Directory identities exclusively for authentication. Learn more at: https://aka.ms/azure-ml-aad-policy.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3064: Alias &#39;Microsoft.MachineLearningServices/workspaces/computes/disableLocalAuth&#39; isn&#39;t marked Modifiable in the alias snapshot (/home/runner/work/PowerShell-Bylaw/PowerShell-Bylaw/src/Data/aliases.json), so Modify can&#39;t change it.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>DisableLocalAuth_Modify.json &middot; 70 lines</span></div><pre><code>{
@@ -100,6 +98,40 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a6f9a2d0-cff7-4855-83ad-4cd750666512&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;a6f9a2d0-cff7-4855-83ad-4cd750666512&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>a6f9a2d0-cff7-4855-83ad-4cd750666512.bylaw.ps1 &middot; 34 lines</span></div><pre><code># Converted from DisableLocalAuth_Modify.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;a6f9a2d0-cff7-4855-83ad-4cd750666512&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Configure Azure Machine Learning Computes to disable local authentication methods&#39;</span>
+        Description   = <span class="s">&#39;Disable location authentication methods so that your Machine Learning Computes require Azure Active Directory identities exclusively for authentication. Learn more at: https://aka.ms/azure-ml-aad-policy.&#39;</span>
+        Version       = <span class="s">&#39;2.1.0&#39;</span>
+        Category      = <span class="s">&#39;Machine Learning&#39;</span>
+        PolicyVersion = <span class="s">&#39;2.1.0&#39;</span>
+        Mode          = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.MachineLearningServices/workspaces/computes&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> computeType | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;ComputeInstance&#39;</span>, <span class="s">&#39;AmlCompute&#39;</span>)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;disableLocalAuth is true&#39;</span> {
+            <span class="k">Field</span> disableLocalAuth | <span class="k">Must</span> <span class="p">-Be</span> $true
+        }
+    }
+
+    <span class="k">Modify</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-ConflictEffect</span> Audit <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> disableLocalAuth | <span class="k">AddOrReplace</span> $true
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Machine%20Learning/DisableLocalAuth_Modify.json">built-in-policies/policyDefinitions/Machine Learning/DisableLocalAuth_Modify.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>

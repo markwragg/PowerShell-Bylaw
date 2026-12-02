@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
 <h1>Deny Private Endpoints if not being deployed to a specific subnet</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This Policy will deny the creation of Private Endpoints if not within subnets that contain a key word.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 69 lines</span></div><pre><code>{
@@ -98,7 +98,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>58300131-ba3b-4077-aafd-ea1c5499e9c2.bylaw.ps1 &middot; 41 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>58300131-ba3b-4077-aafd-ea1c5499e9c2.bylaw.ps1 &middot; 43 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;58300131-ba3b-4077-aafd-ea1c5499e9c2&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -133,7 +133,9 @@
         }
 
         <span class="k">Require</span> <span class="s">&#39;privateLinkServiceConnections.groupIds is as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]&quot;, &quot;where&quot;: { &quot;field&quot;: &quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]&quot;, &quot;notIn&quot;: &quot;[parameters(&#39;&#39;exemptedGroupIds&#39;&#39;)]&quot; } }, &quot;greaterOrEquals&quot;: 1 }&#39;</span>
+            <span class="k">Count</span> <span class="s">&#39;privateLinkServiceConnections[*].groupIds[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ExemptedGroupIds)
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
         }
     }
 

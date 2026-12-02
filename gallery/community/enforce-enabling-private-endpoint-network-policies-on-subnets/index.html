@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
 <h1>Enforce Enabling-Private Endpoint Network Policies on Subnets</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy enables the privateEndpointNetworkPolicies for subnets with Modify effect.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3062: Effect parameter &#39;Effect&#39; of a Modify policy allows &#39;Deny&#39;. Allowed values: Modify, Audit, Disabled. A Modify policy changes the request, so it never denies it.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 71 lines</span></div><pre><code>{
@@ -101,6 +99,40 @@
       }
     }
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>d2f65624-c453-4423-bc8d-13204ff3f754.bylaw.ps1 &middot; 34 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;d2f65624-c453-4423-bc8d-13204ff3f754&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Enforce Enabling-Private Endpoint Network Policies on Subnets&#39;</span>
+        Description = <span class="s">&#39;This policy enables the privateEndpointNetworkPolicies for subnets with Modify effect.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Network&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> PrivateEndpointNetworkPoliciesValue @{
+        AllowedValues = @(<span class="s">&#39;Enabled&#39;</span>, <span class="s">&#39;NetworkSecurityGroupEnabled&#39;</span>, <span class="s">&#39;RouteTableEnabled&#39;</span>)
+        Default       = <span class="s">&#39;Enabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Private Endpoint Network Policies Value.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Modify, Deny, Audit or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;privateEndpointNetworkPolicies is the PrivateEndpointNetworkPoliciesValue parameter&#39;</span> {
+            <span class="k">Field</span> privateEndpointNetworkPolicies | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> PrivateEndpointNetworkPoliciesValue)
+        }
+    }
+
+    <span class="k">Modify</span> <span class="p">-Role</span> <span class="s">&#39;Network Contributor&#39;</span> <span class="p">-ConflictEffect</span> Audit <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> privateEndpointNetworkPolicies | <span class="k">AddOrReplace</span> (<span class="k">Param</span> PrivateEndpointNetworkPoliciesValue)
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Network/enforce-enabling-private-endpoint-network-policies-on-subnets/azurepolicy.json">policyDefinitions/Network/enforce-enabling-private-endpoint-network-policies-on-subnets/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>

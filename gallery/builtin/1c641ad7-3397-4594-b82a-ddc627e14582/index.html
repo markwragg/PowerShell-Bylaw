@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
 <h1>[Preview]: Audit Local Administrator Password Solution (LAPS)</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
 <div class="description"><p>This policy audits the configuration of Local Administrator Password Solution (LAPS). For more information, see https://aka.ms/LAPS4ARC.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3007: Metadata key &#39;guestConfiguration&#39; is longer than the 1024 characters Azure allows per metadata property.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>LocalAdministratorPasswordSolution_AINE.json &middot; 488 lines</span></div><pre><code>{
@@ -518,6 +516,249 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1c641ad7-3397-4594-b82a-ddc627e14582&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;1c641ad7-3397-4594-b82a-ddc627e14582&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>1c641ad7-3397-4594-b82a-ddc627e14582.bylaw.ps1 &middot; 243 lines</span></div><pre><code># Converted from LocalAdministratorPasswordSolution_AINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;1c641ad7-3397-4594-b82a-ddc627e14582&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Preview]: Audit Local Administrator Password Solution (LAPS)&#39;</span>
+        Description   = <span class="s">&#39;This policy audits the configuration of Local Administrator Password Solution (LAPS). For more information, see https://aka.ms/LAPS4ARC.&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        Version       = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Preview       = $true
+        PolicyVersion = <span class="s">&#39;1.0.0-preview&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+        Metadata      = [ordered]@{ requiredProviders = @(<span class="s">&#39;Microsoft.GuestConfiguration&#39;</span>); guestConfiguration = [ordered]@{ name = <span class="s">&#39;LocalAdministratorPasswordSolution&#39;</span>; version = <span class="s">&#39;1.*&#39;</span>; configurationParameter = [ordered]@{ BackupDirectory = <span class="s">&#39;Enforce password backup;Value&#39;</span>; PasswordComplexity = <span class="s">&#39;Enforce password complexity;Value&#39;</span>; PasswordLength = <span class="s">&#39;Enforce minimum password length;Value&#39;</span>; PassphraseLength = <span class="s">&#39;Enforce minimum passphrase length;Value&#39;</span>; PasswordAgeDays = <span class="s">&#39;Enforce password age in days;Value&#39;</span>; PostAuthenticationActions = <span class="s">&#39;Enforce post-authentication actions;Value&#39;</span>; PostAuthenticationResetDelay = <span class="s">&#39;Enforce post-authentication reset delay;Value&#39;</span>; AdministratorAccountName = <span class="s">&#39;Enforce administrator account name;Value&#39;</span>; ADPasswordEncryptionEnabled = <span class="s">&#39;Enforce password encryption;Value&#39;</span>; ADPasswordEncryptionPrincipal = <span class="s">&#39;Enforce authorized password decryptors;Value&#39;</span>; ADEncryptedPasswordHistorySize = <span class="s">&#39;Enforce encrypted password history size;Value&#39;</span>; PasswordExpirationProtectionEnabled = <span class="s">&#39;Enforce password expiration protection;Value&#39;</span>; AutomaticAccountManagementEnabled = <span class="s">&#39;Enforce automatic account management;Value&#39;</span>; AutomaticAccountManagementTarget = <span class="s">&#39;Enforce automatic account management target;Value&#39;</span>; AutomaticAccountManagementNameOrPrefix = <span class="s">&#39;Enforce automatic account name or prefix;Value&#39;</span>; AutomaticAccountManagementRandomizeName = <span class="s">&#39;Enforce automatic account name randomization;Value&#39;</span>; AutomaticAccountManagementEnableAccount = <span class="s">&#39;Enforce automatic account enablement;Value&#39;</span> } } }
+    }
+
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected machines&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Set the effect for this policy. AuditIfNotExists will audit machines. Disabled will disable the policy.&#39;</span>
+    }
+    <span class="k">Parameter</span> BackupDirectory @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;0&#39;</span>, <span class="s">&#39;1&#39;</span>, <span class="s">&#39;2&#39;</span>)
+        Default       = <span class="s">&#39;1&#39;</span>
+        DisplayName   = <span class="s">&#39;Password backup directory&#39;</span>
+        Description   = <span class="s">&#39;Configure which directory the local admin account password is backed up to. 0 = Disabled, 1 = Azure Active Directory, 2 = Active Directory.&#39;</span>
+        JsonName      = <span class="s">&#39;BackupDirectory&#39;</span>
+    }
+    <span class="k">Parameter</span> PasswordComplexity @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;1&#39;</span>, <span class="s">&#39;2&#39;</span>, <span class="s">&#39;3&#39;</span>, <span class="s">&#39;4&#39;</span>)
+        Default       = <span class="s">&#39;4&#39;</span>
+        DisplayName   = <span class="s">&#39;Password complexity&#39;</span>
+        Description   = <span class="s">&#39;Configure the complexity of the generated password. 1 = Large letters, 2 = Large letters and small letters, 3 = Large letters, small letters, and numbers, 4 = Large letters, small letters, numbers, and special characters.&#39;</span>
+        JsonName      = <span class="s">&#39;PasswordComplexity&#39;</span>
+    }
+    <span class="k">Parameter</span> PasswordLength @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;15&#39;</span>
+        DisplayName = <span class="s">&#39;Password length&#39;</span>
+        Description = <span class="s">&#39;Configure the length of the generated password. Minimum is 8, maximum is 64.&#39;</span>
+        JsonName    = <span class="s">&#39;PasswordLength&#39;</span>
+    }
+    <span class="k">Parameter</span> PassphraseLength @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;6&#39;</span>
+        DisplayName = <span class="s">&#39;Passphrase length&#39;</span>
+        Description = <span class="s">&#39;Configure the number of words in the generated passphrase. Minimum is 3, maximum is 10.&#39;</span>
+        JsonName    = <span class="s">&#39;PassphraseLength&#39;</span>
+    }
+    <span class="k">Parameter</span> PasswordAgeDays @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;30&#39;</span>
+        DisplayName = <span class="s">&#39;Password age (days)&#39;</span>
+        Description = <span class="s">&#39;Configure the maximum password age in days. The password will be rotated after this number of days.&#39;</span>
+        JsonName    = <span class="s">&#39;PasswordAgeDays&#39;</span>
+    }
+    <span class="k">Parameter</span> PostAuthenticationActions @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;0&#39;</span>, <span class="s">&#39;1&#39;</span>, <span class="s">&#39;3&#39;</span>, <span class="s">&#39;5&#39;</span>)
+        Default       = <span class="s">&#39;3&#39;</span>
+        DisplayName   = <span class="s">&#39;Post-authentication actions&#39;</span>
+        Description   = <span class="s">&#39;Configure the actions to take after authenticating with the managed account. 0 = None, 1 = Reset password, 3 = Reset password and logoff, 5 = Reset password and reboot.&#39;</span>
+        JsonName      = <span class="s">&#39;PostAuthenticationActions&#39;</span>
+    }
+    <span class="k">Parameter</span> PostAuthenticationResetDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;24&#39;</span>
+        DisplayName = <span class="s">&#39;Post-authentication reset delay (hours)&#39;</span>
+        Description = <span class="s">&#39;Configure the delay in hours before the post-authentication actions are executed.&#39;</span>
+        JsonName    = <span class="s">&#39;PostAuthenticationResetDelay&#39;</span>
+    }
+    <span class="k">Parameter</span> AdministratorAccountName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Administrator account name&#39;</span>
+        Description = <span class="s">&#39;Configure the name of the local administrator account to manage. Leave empty to manage the built-in administrator account.&#39;</span>
+        JsonName    = <span class="s">&#39;AdministratorAccountName&#39;</span>
+    }
+    <span class="k">Parameter</span> ADPasswordEncryptionEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;0&#39;</span>, <span class="s">&#39;1&#39;</span>)
+        Default       = <span class="s">&#39;1&#39;</span>
+        DisplayName   = <span class="s">&#39;Password encryption enabled&#39;</span>
+        Description   = <span class="s">&#39;Configure whether the password is encrypted before being stored in Active Directory. 0 = Disabled, 1 = Enabled.&#39;</span>
+        JsonName      = <span class="s">&#39;ADPasswordEncryptionEnabled&#39;</span>
+    }
+    <span class="k">Parameter</span> ADPasswordEncryptionPrincipal @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Authorized password decryptors&#39;</span>
+        Description = <span class="s">&#39;Configure the user or group that is authorized to decrypt the password from Active Directory.&#39;</span>
+        JsonName    = <span class="s">&#39;ADPasswordEncryptionPrincipal&#39;</span>
+    }
+    <span class="k">Parameter</span> ADEncryptedPasswordHistorySize @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Encrypted password history size&#39;</span>
+        Description = <span class="s">&#39;Configure how many previous encrypted passwords are stored in Active Directory. 0 = Disabled.&#39;</span>
+        JsonName    = <span class="s">&#39;ADEncryptedPasswordHistorySize&#39;</span>
+    }
+    <span class="k">Parameter</span> PasswordExpirationProtectionEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;0&#39;</span>, <span class="s">&#39;1&#39;</span>)
+        Default       = <span class="s">&#39;1&#39;</span>
+        DisplayName   = <span class="s">&#39;Password expiration protection&#39;</span>
+        Description   = <span class="s">&#39;Configure whether password expiration protection is enabled. 0 = Disabled, 1 = Enabled.&#39;</span>
+        JsonName      = <span class="s">&#39;PasswordExpirationProtectionEnabled&#39;</span>
+    }
+    <span class="k">Parameter</span> AutomaticAccountManagementEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;0&#39;</span>, <span class="s">&#39;1&#39;</span>)
+        Default       = <span class="s">&#39;0&#39;</span>
+        DisplayName   = <span class="s">&#39;Automatic account management&#39;</span>
+        Description   = <span class="s">&#39;Configure whether automatic account management is enabled. 0 = Disabled, 1 = Enabled.&#39;</span>
+        JsonName      = <span class="s">&#39;AutomaticAccountManagementEnabled&#39;</span>
+    }
+    <span class="k">Parameter</span> AutomaticAccountManagementTarget @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;0&#39;</span>, <span class="s">&#39;1&#39;</span>)
+        Default       = <span class="s">&#39;1&#39;</span>
+        DisplayName   = <span class="s">&#39;Automatic account management target&#39;</span>
+        Description   = <span class="s">&#39;Configure the target for automatic account management. 0 = Built-in administrator account, 1 = New local admin account.&#39;</span>
+        JsonName      = <span class="s">&#39;AutomaticAccountManagementTarget&#39;</span>
+    }
+    <span class="k">Parameter</span> AutomaticAccountManagementNameOrPrefix @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;WLapsAdmin&#39;</span>
+        DisplayName = <span class="s">&#39;Automatic account name or prefix&#39;</span>
+        Description = <span class="s">&#39;Configure the name or prefix for the automatically managed account.&#39;</span>
+        JsonName    = <span class="s">&#39;AutomaticAccountManagementNameOrPrefix&#39;</span>
+    }
+    <span class="k">Parameter</span> AutomaticAccountManagementRandomizeName @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;0&#39;</span>, <span class="s">&#39;1&#39;</span>)
+        Default       = <span class="s">&#39;0&#39;</span>
+        DisplayName   = <span class="s">&#39;Randomize automatic account name&#39;</span>
+        Description   = <span class="s">&#39;Configure whether the name of the managed account uses a random numeric suffix. 0 = Disabled, 1 = Enabled.&#39;</span>
+        JsonName      = <span class="s">&#39;AutomaticAccountManagementRandomizeName&#39;</span>
+    }
+    <span class="k">Parameter</span> AutomaticAccountManagementEnableAccount @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;0&#39;</span>, <span class="s">&#39;1&#39;</span>)
+        Default       = <span class="s">&#39;0&#39;</span>
+        DisplayName   = <span class="s">&#39;Enable automatic account&#39;</span>
+        Description   = <span class="s">&#39;Configure whether to enable the automatically managed account. 0 = Disabled, 1 = Enabled.&#39;</span>
+        JsonName      = <span class="s">&#39;AutomaticAccountManagementEnableAccount&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type, imagePublisher, imageSKU and 6 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">Tag</span> <span class="s">&#39;aks-managed-orchestrator&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">Tag</span> <span class="s">&#39;aks-managed-poolName&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;esri&#39;</span>, <span class="s">&#39;incredibuild&#39;</span>, <span class="s">&#39;MicrosoftDynamicsAX&#39;</span>, <span class="s">&#39;MicrosoftSharepoint&#39;</span>, <span class="s">&#39;MicrosoftVisualStudio&#39;</span>, <span class="s">&#39;MicrosoftWindowsDesktop&#39;</span>, <span class="s">&#39;MicrosoftWindowsServerHPCPack&#39;</span>) <span class="p">-IfPresent</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServer&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftSQLServer&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SQL2008*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;dsvm-win*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;standard-data-science-vm&#39;</span>, <span class="s">&#39;windows-data-science-vm&#39;</span>) <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;batch&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;rendering-windows2016&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;cis-windows-server-201*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;pivotal&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;bosh-windows-server*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloud-infrastructure-services&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ad*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.windowsConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows*&#39;</span> <span class="p">-IfPresent</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/VirtualMachineScaleSets/osProfile.windowsConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/virtualMachineProfile.storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows*&#39;</span> <span class="p">-IfPresent</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                            <span class="k">AnyOf</span> {
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SQL2008*&#39;</span>
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;type, imageOffer and osProfile.osType are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> IncludeArcMachines | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;windows*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines/osProfile.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;windows*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.GuestConfiguration/guestConfigurationAssignments&#39;</span> <span class="p">-Name</span> <span class="s">&#39;LocalAdministratorPasswordSolution&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;complianceStatus and parameterHash are as required&#39;</span> {
+            <span class="k">Field</span> complianceStatus | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Compliant&#39;</span>
+            <span class="k">Field</span> parameterHash | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[base64(concat(&#39;&#39;Enforce password backup;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;BackupDirectory&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce password complexity;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;PasswordComplexity&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce minimum password length;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;PasswordLength&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce minimum passphrase length;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;PassphraseLength&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce password age in days;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;PasswordAgeDays&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce post-authentication actions;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;PostAuthenticationActions&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce post-authentication reset delay;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;PostAuthenticationResetDelay&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce administrator account name;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AdministratorAccountName&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce password encryption;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;ADPasswordEncryptionEnabled&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce authorized password decryptors;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;ADPasswordEncryptionPrincipal&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce encrypted password history size;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;ADEncryptedPasswordHistorySize&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce password expiration protection;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;PasswordExpirationProtectionEnabled&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce automatic account management;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AutomaticAccountManagementEnabled&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce automatic account management target;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AutomaticAccountManagementTarget&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce automatic account name or prefix;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AutomaticAccountManagementNameOrPrefix&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce automatic account name randomization;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AutomaticAccountManagementRandomizeName&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Enforce automatic account enablement;Value&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AutomaticAccountManagementEnableAccount&#39;&#39;)))]&#39;</span>)
+        }
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/LocalAdministratorPasswordSolution_AINE.json">built-in-policies/policyDefinitions/Guest Configuration/LocalAdministratorPasswordSolution_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>

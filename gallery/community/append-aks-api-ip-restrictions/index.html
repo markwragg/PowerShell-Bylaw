@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; Azure Community Policy</p>
 <h1>Append AKS API IP Restrictions</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
 <div class="description"><p>This policy will restrict access to the AKS API server as documented here: https://docs.microsoft.com/en-us/azure/aks/api-server-authorized-ip-ranges</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Deny&#39;. Allowed values: Append, Disabled. BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Audit&#39;. Allowed values: Append, Disabled.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 74 lines</span></div><pre><code>{
@@ -104,6 +102,50 @@
       }
     }
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>0533f5f7-f3ac-4c10-9823-c5812a1476f9.bylaw.ps1 &middot; 44 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;0533f5f7-f3ac-4c10-9823-c5812a1476f9&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Append AKS API IP Restrictions&#39;</span>
+        Description = <span class="s">&#39;This policy will restrict access to the AKS API server as documented here: https://docs.microsoft.com/en-us/azure/aks/api-server-authorized-ip-ranges&#39;</span>
+        Category    = <span class="s">&#39;Kubernetes&#39;</span>
+        Version     = <span class="s">&#39;1.1.0&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> ListOfAllowedIps @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Allowed IP&#39;&#39;s&#39;</span>
+        Description = <span class="s">&#39;A list of IP&#39;&#39;s that are allowed to access the AKS API server.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Append&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Append&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Append, Deny, Audit or Disable the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;apiServerAccessProfile.authorizedIPRanges exists&#39;</span> {
+            <span class="k">Field</span> apiServerAccessProfile.authorizedIPRanges | <span class="k">Must</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;apiServerAccessProfile.authorizedIPRanges is as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;apiServerAccessProfile.authorizedIPRanges[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ListOfAllowedIps)
+            } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> (<span class="k">Param</span> ListOfAllowedIps <span class="p">-Length</span>)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;apiServerAccessProfile.authorizedIPRanges is as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;apiServerAccessProfile.authorizedIPRanges[*]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ListOfAllowedIps <span class="p">-Length</span>)
+        }
+    }
+
+    <span class="k">Append</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> apiServerAccessProfile.authorizedIPRanges | <span class="k">Add</span> (<span class="k">Param</span> ListOfAllowedIps)
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Kubernetes/append-aks-api-ip-restrictions/azurepolicy.json">policyDefinitions/Kubernetes/append-aks-api-ip-restrictions/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>

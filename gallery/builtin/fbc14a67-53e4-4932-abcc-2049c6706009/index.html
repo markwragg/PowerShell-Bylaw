@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/search/">Search</a> &rsaquo; Azure built-in policies</p>
 <h1>Configure Azure AI Search services to use private DNS zones</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span></p>
 <div class="description"><p>Use private DNS zones to override the DNS resolution for a private endpoint. A private DNS zone links to your virtual network to resolve to your Azure AI Search service. Learn more at: https://aka.ms/azure-cognitive-search/inbound-private-endpoints.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>PrivateDNSZone_DINE.json &middot; 119 lines</span></div><pre><code>{
@@ -148,7 +148,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fbc14a67-53e4-4932-abcc-2049c6706009&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;fbc14a67-53e4-4932-abcc-2049c6706009&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>fbc14a67-53e4-4932-abcc-2049c6706009.bylaw.ps1 &middot; 40 lines</span></div><pre><code># Converted from PrivateDNSZone_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>fbc14a67-53e4-4932-abcc-2049c6706009.bylaw.ps1 &middot; 42 lines</span></div><pre><code># Converted from PrivateDNSZone_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;fbc14a67-53e4-4932-abcc-2049c6706009&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -176,7 +176,9 @@
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/privateEndpoints&#39;</span> {
 
         <span class="k">Require</span> <span class="s">&#39;privateLinkServiceConnections.groupIds is as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]&quot;, &quot;where&quot;: { &quot;field&quot;: &quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]&quot;, &quot;equals&quot;: &quot;searchService&quot; } }, &quot;greaterOrEquals&quot;: 1 }&#39;</span>
+            <span class="k">Count</span> <span class="s">&#39;privateLinkServiceConnections[*].groupIds[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;searchService&#39;</span>
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
         }
     }
 

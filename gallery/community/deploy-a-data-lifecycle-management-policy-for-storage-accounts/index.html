@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage/">Storage</a> &rsaquo; Azure Community Policy</p>
 <h1>Deploy a Data Lifecycle Management policy for Storage Accounts</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>Configure the deployment of one Data Lifecycle Management (DLM) policy for each storage account in the scope with a given lifecycle policy name.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3072: Effect parameter &#39;Effect&#39; of a DeployIfNotExists policy allows &#39;Audit&#39;. Allowed values: DeployIfNotExists, AuditIfNotExists, Disabled.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 168 lines</span></div><pre><code>{
@@ -199,7 +197,61 @@
     }
   }
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c7ad0d72-9d9b-4926-ba4e-a16bd59231e2.bylaw.ps1 &middot; 53 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;c7ad0d72-9d9b-4926-ba4e-a16bd59231e2&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy a Data Lifecycle Management policy for Storage Accounts&#39;</span>
+        Description = <span class="s">&#39;Configure the deployment of one Data Lifecycle Management (DLM) policy for each storage account in the scope with a given lifecycle policy name.&#39;</span>
+        Category    = <span class="s">&#39;Storage&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> LifecyclePolicyName @{
+        Default     = <span class="s">&#39;optimizeCostDemo&#39;</span>
+        DisplayName = <span class="s">&#39;Lifecycle Policy Name&#39;</span>
+        Description = <span class="s">&#39;The name of the lifecycle policy to deploy. The default value is &#39;&#39;optimizeCostDemo&#39;&#39;.&#39;</span>
+    }
+    <span class="k">Parameter</span> LATCool @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">30</span>
+        DisplayName = <span class="s">&#39;Last time accessed before moving to cool.&#39;</span>
+        Description = <span class="s">&#39;Last time accessed blob to move to cool tier in days. The default value is 30 days.&#39;</span>
+        JsonName    = <span class="s">&#39;LATCool&#39;</span>
+    }
+    <span class="k">Parameter</span> LATArchive @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">180</span>
+        DisplayName = <span class="s">&#39;Last time accessed before archiving.&#39;</span>
+        Description = <span class="s">&#39;Last time accessed blob to move to archive tier in days. The default value is 180 days.&#39;</span>
+        JsonName    = <span class="s">&#39;LATArchive&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Audit or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Storage/storageAccounts/managementPolicies&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Storage Account Contributor&#39;</span> <span class="p">-Name</span> <span class="s">&#39;default&#39;</span> <span class="p">-EvaluationDelay</span> AfterProvisioning <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;policy.rules is as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;policy.rules[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[current(&#39;&#39;Microsoft.Storage/storageAccounts/managementPolicies/policy.rules[*].name&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> LifecyclePolicyName)
+            } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/c7ad0d72-9d9b-4926-ba4e-a16bd59231e2.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                storageAccountName  = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                LATCool             = (<span class="k">Param</span> LATCool)
+                LATArchive          = (<span class="k">Param</span> LATArchive)
+                lifecyclePolicyName = (<span class="k">Param</span> LifecyclePolicyName)
+            })
+    }
+}</code></pre></div>
 </div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/c7ad0d72-9d9b-4926-ba4e-a16bd59231e2.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Storage/deploy-a-data-lifecycle-management-policy-for-storage-accounts/azurepolicy.json">policyDefinitions/Storage/deploy-a-data-lifecycle-management-policy-for-storage-accounts/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>

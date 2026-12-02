@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
 <h1>Deny NICs joining an ASG if in a different Resource Group</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy will deny an Network Interface from joining an Application Security Group, if they are in different Resource Groups.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 51 lines</span></div><pre><code>{
@@ -80,7 +80,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>ceb9ccf6-193c-4a4e-b9e2-33a3ca9d4078.bylaw.ps1 &middot; 27 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>ceb9ccf6-193c-4a4e-b9e2-33a3ca9d4078.bylaw.ps1 &middot; 29 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;ceb9ccf6-193c-4a4e-b9e2-33a3ca9d4078&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -100,8 +100,10 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkInterfaces&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;ipconfigurations.applicationSecurityGroups and ipconfigurations.applicationSecurityGroups.id are as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Network/networkInterfaces/ipconfigurations[*].applicationSecurityGroups[*]&quot;, &quot;where&quot;: { &quot;field&quot;: &quot;Microsoft.Network/networkInterfaces/ipconfigurations[*].applicationSecurityGroups[*].id&quot;, &quot;notContains&quot;: &quot;[resourceGroup().id]&quot; } }, &quot;notEquals&quot;: 0 }&#39;</span>
+        <span class="k">Require</span> <span class="s">&#39;ipconfigurations.applicationSecurityGroups and id are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;ipconfigurations[*].applicationSecurityGroups[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> (<span class="k">Arm</span> <span class="s">&#39;[resourceGroup().id]&#39;</span>)
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
         }
     }
 

@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
 <h1>Audit SSH security posture for Linux (powered by OSConfig)</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span></p>
 <div class="description"><p>This policy audits SSH server security configuration on Linux machines (Azure VMs and Arc-enabled machines). For more information including pre-requisites, settings in scope, defaults, and customization, see https://aka.ms/SshPostureControlOverview</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3007: Metadata key &#39;guestConfiguration&#39; is longer than the 1024 characters Azure allows per metadata property.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>LinuxSshServerSecurityBaseline_AINE.json &middot; 478 lines</span></div><pre><code>{
@@ -508,6 +506,250 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a8f3e6a6-dcd2-434c-b0f7-6f309ce913b4&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;a8f3e6a6-dcd2-434c-b0f7-6f309ce913b4&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>a8f3e6a6-dcd2-434c-b0f7-6f309ce913b4.bylaw.ps1 &middot; 244 lines</span></div><pre><code># Converted from LinuxSshServerSecurityBaseline_AINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;a8f3e6a6-dcd2-434c-b0f7-6f309ce913b4&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Audit SSH security posture for Linux (powered by OSConfig)&#39;</span>
+        Description   = <span class="s">&#39;This policy audits SSH server security configuration on Linux machines (Azure VMs and Arc-enabled machines). For more information including pre-requisites, settings in scope, defaults, and customization, see https://aka.ms/SshPostureControlOverview&#39;</span>
+        Version       = <span class="s">&#39;1.0.1&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.0.1&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+        Metadata      = [ordered]@{ requiredProviders = @(<span class="s">&#39;Microsoft.GuestConfiguration&#39;</span>); guestConfiguration = [ordered]@{ name = <span class="s">&#39;LinuxSshServerSecurityBaseline&#39;</span>; version = <span class="s">&#39;1.*&#39;</span>; configurationParameter = [ordered]@{ accessPermissionsForSshdConfig = <span class="s">&#39;Ensure that permissions on /etc/ssh/sshd_config are configured;DesiredObjectValue&#39;</span>; ignoreHosts = <span class="s">&#39;Ensure that the SSH IgnoreRhosts is configured;DesiredObjectValue&#39;</span>; logLevel = <span class="s">&#39;Ensure that the SSH LogLevel is configured;DesiredObjectValue&#39;</span>; maxAuthTries = <span class="s">&#39;Ensure that the SSH MaxAuthTries is configured;DesiredObjectValue&#39;</span>; allowUsers = <span class="s">&#39;Ensure that the allowed users for SSH access are configured;DesiredObjectValue&#39;</span>; denyUsers = <span class="s">&#39;Ensure that the denied users for SSH are configured;DesiredObjectValue&#39;</span>; allowGroups = <span class="s">&#39;Ensure that the allowed groups for SSH are configured;DesiredObjectValue&#39;</span>; denyGroups = <span class="s">&#39;Ensure that the denied groups for SSH are configured;DesiredObjectValue&#39;</span>; hostBasedAuthentication = <span class="s">&#39;Ensure that the SSH HostBasedAuthentication is configured;DesiredObjectValue&#39;</span>; permitRootLogin = <span class="s">&#39;Ensure that the SSH PermitRootLogin is configured;DesiredObjectValue&#39;</span>; permitEmptyPasswords = <span class="s">&#39;Ensure that the SSH PermitEmptyPasswords is configured;DesiredObjectValue&#39;</span>; clientAliveCountMax = <span class="s">&#39;Ensure that the SSH ClientAliveCountMax is configured;DesiredObjectValue&#39;</span>; clientAliveInterval = <span class="s">&#39;Ensure that the SSH ClientAliveInterval is configured;DesiredObjectValue&#39;</span>; loginGraceTime = <span class="s">&#39;Ensure that the SSH LoginGraceTime is configured;DesiredObjectValue&#39;</span>; messageAuthenticationCodeAlgorithms = <span class="s">&#39;Ensure that only approved MAC algorithms are used;DesiredObjectValue&#39;</span>; banner = <span class="s">&#39;Ensure that the SSH warning banner is configured;DesiredObjectValue&#39;</span>; permitUserEnvironment = <span class="s">&#39;Ensure that the SSH PermitUserEnvironment is configured;DesiredObjectValue&#39;</span>; ciphers = <span class="s">&#39;Ensure that appropriate ciphers are used for SSH;DesiredObjectValue&#39;</span>; port = <span class="s">&#39;Ensure that the SSH port is configured;DesiredObjectValue&#39;</span> } } }
+    }
+
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of this policy&#39;</span>
+    }
+    <span class="k">Parameter</span> AccessPermissionsForSshdConfig @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;600&#39;</span>
+        DisplayName = <span class="s">&#39;Access permissions for sshd_config&#39;</span>
+        Description = <span class="s">&#39;File access permissions for /etc/ssh/sshd_config. Default is &#39;&#39;600&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> IgnoreHosts @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;yes&#39;</span>
+        DisplayName = <span class="s">&#39;Ignore rhosts and shosts&#39;</span>
+        Description = <span class="s">&#39;Whether to ignore per-user .rhosts and .shosts files during HostbasedAuthentication. Default is &#39;&#39;yes&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> LogLevel @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;INFO&#39;</span>
+        DisplayName = <span class="s">&#39;Log verbosity level&#39;</span>
+        Description = <span class="s">&#39;The verbosity level for the sshd logging. Default is &#39;&#39;INFO&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> MaxAuthTries @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;6&#39;</span>
+        DisplayName = <span class="s">&#39;Maximum number of authentication attempts&#39;</span>
+        Description = <span class="s">&#39;The maximum number of authentication attempts permitted per connection. Default is &#39;&#39;6&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowUsers @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;*@*&#39;</span>
+        DisplayName = <span class="s">&#39;Allowed users for SSH&#39;</span>
+        Description = <span class="s">&#39;List of users to be allowed to connect with SSH. Default is all authenticated users (&#39;&#39;*@*&#39;&#39;)&#39;</span>
+    }
+    <span class="k">Parameter</span> DenyUsers @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;root&#39;</span>
+        DisplayName = <span class="s">&#39;Denied users for SSH&#39;</span>
+        Description = <span class="s">&#39;List of users to be denied to connect with SSH. Default is &#39;&#39;root&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowGroups @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;*&#39;</span>
+        DisplayName = <span class="s">&#39;Allowed groups for SSH&#39;</span>
+        Description = <span class="s">&#39;List of user groups to be allowed to connect with SSH. Default is all groups (&#39;&#39;*&#39;&#39;)&#39;</span>
+    }
+    <span class="k">Parameter</span> DenyGroups @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;root&#39;</span>
+        DisplayName = <span class="s">&#39;Denied groups for SSH&#39;</span>
+        Description = <span class="s">&#39;List of user groups to be denied to connect with SSH. Default is &#39;&#39;root&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> HostBasedAuthentication @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;no&#39;</span>
+        DisplayName = <span class="s">&#39;Host-based authentication&#39;</span>
+        Description = <span class="s">&#39;Host-based authentication. Default is &#39;&#39;no&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> PermitRootLogin @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;no&#39;</span>
+        DisplayName = <span class="s">&#39;Whether root can log in using ssh&#39;</span>
+        Description = <span class="s">&#39;Whether root can log in using ssh. Default is &#39;&#39;no&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> PermitEmptyPasswords @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;no&#39;</span>
+        DisplayName = <span class="s">&#39;Whether the server allows login to accounts with empty password strings&#39;</span>
+        Description = <span class="s">&#39;Whether the server allows login to accounts with empty password strings. Default is &#39;&#39;no&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> ClientAliveCountMax @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;The number of client alive messages which may be sent without sshd receiving any messages back from the client&#39;</span>
+        Description = <span class="s">&#39;The number of client alive messages which may be sent without sshd receiving any messages back from the client. Default is &#39;&#39;0&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> ClientAliveInterval @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;3600&#39;</span>
+        DisplayName = <span class="s">&#39;Timeout interval in seconds after which if no data has been received from the client, sshd will send a message to request a response&#39;</span>
+        Description = <span class="s">&#39;Timeout interval in seconds after which if no data has been received from the client, sshd will send a message to request a response. Default is  1 hour (&#39;&#39;3600&#39;&#39;)&#39;</span>
+    }
+    <span class="k">Parameter</span> LoginGraceTime @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;60&#39;</span>
+        DisplayName = <span class="s">&#39;The time in seconds after which the server disconnects if the user has not successfully logged in&#39;</span>
+        Description = <span class="s">&#39;The time in seconds after which the server disconnects if the user has not successfully logged in. Default is 1 minute (&#39;&#39;60&#39;&#39;)&#39;</span>
+    }
+    <span class="k">Parameter</span> MessageAuthenticationCodeAlgorithms @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;hmac-sha2-256,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-512-etm@openssh.com&#39;</span>
+        DisplayName = <span class="s">&#39;The list of available message authentication code (MAC) algorithms&#39;</span>
+        Description = <span class="s">&#39;The list of available message authentication code (MAC) algorithms. Default is &#39;&#39;hmac-sha2-256,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-512-etm@openssh.com&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> Banner @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;#######################################################################
+
+Authorized access only!
+
+If you are not authorized to access or use this system, disconnect now!
+
+#######################################################################
+&#39;</span>
+        DisplayName = <span class="s">&#39;The contents of the banner file that is sent to the remote user before authentication is allowed&#39;</span>
+        Description = <span class="s">&#39;The contents of the banner file that is sent to the remote user before authentication is allowed. Default is &#39;&#39;#######################################################################
+
+Authorized access only!
+
+If you are not authorized to access or use this system, disconnect now!
+
+#######################################################################
+&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> PermitUserEnvironment @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;no&#39;</span>
+        DisplayName = <span class="s">&#39;Whether ~/.ssh/environment and environment= options in ~/.ssh/authorized_keys are processed by sshd&#39;</span>
+        Description = <span class="s">&#39;Whether ~/.ssh/environment and environment= options in ~/.ssh/authorized_keys are processed by sshd. Default is &#39;&#39;no&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> Ciphers @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;aes128-ctr,aes192-ctr,aes256-ctr&#39;</span>
+        DisplayName = <span class="s">&#39;The list of allowed ciphers&#39;</span>
+        Description = <span class="s">&#39;The list of allowed ciphers. Default is &#39;&#39;aes128-ctr,aes192-ctr,aes256-ctr&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> Port @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;22&#39;</span>
+        DisplayName = <span class="s">&#39;The SSH port&#39;</span>
+        Description = <span class="s">&#39;The SSH port. Default is &#39;&#39;22&#39;&#39;&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type, imagePublisher, imageSKU and 5 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span> <span class="p">-IfPresent</span>
+                }
+                <span class="k">Tag</span> <span class="s">&#39;aks-managed-orchestrator&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">Tag</span> <span class="s">&#39;aks-managed-poolName&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;microsoft-aks&#39;</span>, <span class="s">&#39;qubole-inc&#39;</span>, <span class="s">&#39;datastax&#39;</span>, <span class="s">&#39;couchbase&#39;</span>, <span class="s">&#39;scalegrid&#39;</span>, <span class="s">&#39;checkpoint&#39;</span>, <span class="s">&#39;paloaltonetworks&#39;</span>, <span class="s">&#39;debian&#39;</span>, <span class="s">&#39;credativ&#39;</span>) <span class="p">-IfPresent</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Oracle&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;cis-win*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Suse&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;11*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Canonical&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;dsvm-win*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.linuxConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Linux*&#39;</span> <span class="p">-IfPresent</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;OpenLogic&#39;</span>, <span class="s">&#39;RedHat&#39;</span>, <span class="s">&#39;credativ&#39;</span>, <span class="s">&#39;Suse&#39;</span>, <span class="s">&#39;Canonical&#39;</span>, <span class="s">&#39;microsoft-dsvm&#39;</span>, <span class="s">&#39;cloudera&#39;</span>, <span class="s">&#39;microsoft-ads&#39;</span>, <span class="s">&#39;center-for-internet-security-inc&#39;</span>, <span class="s">&#39;Oracle&#39;</span>, <span class="s">&#39;AzureDatabricks&#39;</span>, <span class="s">&#39;azureopenshift&#39;</span>)
+                        }
+                    }
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;type, imageOffer and osProfile.osType are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> IncludeArcMachines | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines/osProfile.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.GuestConfiguration/guestConfigurationAssignments&#39;</span> <span class="p">-Name</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;LinuxSshServerSecurityBaseline$pid&#39;&#39;, uniqueString(policy().assignmentId, policy().definitionReferenceId))]&#39;</span>) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;complianceStatus and parameterHash are as required&#39;</span> {
+            <span class="k">Field</span> complianceStatus | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Compliant&#39;</span>
+            <span class="k">Field</span> parameterHash | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[base64(concat(&#39;&#39;Ensure that permissions on /etc/ssh/sshd_config are configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;accessPermissionsForSshdConfig&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH IgnoreRhosts is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;ignoreHosts&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH LogLevel is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;logLevel&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH MaxAuthTries is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;maxAuthTries&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the allowed users for SSH access are configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;allowUsers&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the denied users for SSH are configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;denyUsers&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the allowed groups for SSH are configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;allowGroups&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the denied groups for SSH are configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;denyGroups&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH HostBasedAuthentication is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;hostBasedAuthentication&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH PermitRootLogin is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;permitRootLogin&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH PermitEmptyPasswords is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;permitEmptyPasswords&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH ClientAliveCountMax is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;clientAliveCountMax&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH ClientAliveInterval is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;clientAliveInterval&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH LoginGraceTime is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;loginGraceTime&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that only approved MAC algorithms are used;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;messageAuthenticationCodeAlgorithms&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH warning banner is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;banner&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH PermitUserEnvironment is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;permitUserEnvironment&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that appropriate ciphers are used for SSH;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;ciphers&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Ensure that the SSH port is configured;DesiredObjectValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;port&#39;&#39;)))]&#39;</span>)
+        }
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/LinuxSshServerSecurityBaseline_AINE.json">built-in-policies/policyDefinitions/Guest Configuration/LinuxSshServerSecurityBaseline_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>

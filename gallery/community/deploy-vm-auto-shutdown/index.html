@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/compute/">Compute</a> &rsaquo; Azure Community Policy</p>
 <h1>Deploy VM auto shutdown</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>need to add description</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3072: Effect parameter &#39;Effect&#39; of a DeployIfNotExists policy allows &#39;Deny&#39;. Allowed values: DeployIfNotExists, AuditIfNotExists, Disabled. BYL3072: Effect parameter &#39;Effect&#39; of a DeployIfNotExists policy allows &#39;Audit&#39;. Allowed values: DeployIfNotExists, AuditIfNotExists, Disabled.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 157 lines</span></div><pre><code>{
@@ -188,7 +186,68 @@
     }
   }
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>fcf1adae-9b7f-4359-927a-5d35c93cbe89.bylaw.ps1 &middot; 60 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;fcf1adae-9b7f-4359-927a-5d35c93cbe89&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy VM auto shutdown&#39;</span>
+        Description = <span class="s">&#39;need to add description&#39;</span>
+        Category    = <span class="s">&#39;Compute&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> TimeZoneId @{
+        Default     = <span class="s">&#39;Israel Standard Time&#39;</span>
+        DisplayName = <span class="s">&#39;Timezone ID&#39;</span>
+        Description = <span class="s">&#39;The timezone ID for the schedule&#39;</span>
+    }
+    <span class="k">Parameter</span> Tag @{
+        Default     = <span class="s">&#39;environment&#39;</span>
+        DisplayName = <span class="s">&#39;Tag Name&#39;</span>
+        Description = <span class="s">&#39;Name of the tag, such as &#39;&#39;environment&#39;&#39;&#39;</span>
+    }
+    <span class="k">Parameter</span> Time @{
+        Default     = <span class="s">&#39;1200&#39;</span>
+        DisplayName = <span class="s">&#39;Time to shutdown on&#39;</span>
+        Description = <span class="s">&#39;The time of the day the schedule will occur&#39;</span>
+    }
+    <span class="k">Parameter</span> ShutdownValues @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;dev&#39;</span>)
+        DisplayName = <span class="s">&#39;Tag values to set the schedule for&#39;</span>
+        Description = <span class="s">&#39;use ; to seperate values - i.e. dev;test&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;tag (Param Tag) is not one of the ShutdownValues parameter&#39;</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> Tag) | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ShutdownValues) <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Virtual Machine Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;name, targetResourceId and status are as required&#39;</span> {
+            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;shutdown-computevm-&#39;&#39;,field(&#39;&#39;name&#39;&#39;))]&#39;</span>)
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.DevTestLab/labs/virtualMachines/schedules/targetResourceId&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.DevTestLab/labs/virtualMachines/schedules/status&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;enabled&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/fcf1adae-9b7f-4359-927a-5d35c93cbe89.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                timeZoneId = (<span class="k">Param</span> TimeZoneId)
+                time       = (<span class="k">Param</span> Time)
+                location   = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                vmName     = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
 </div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/fcf1adae-9b7f-4359-927a-5d35c93cbe89.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Compute/deploy-vm-auto-shutdown/azurepolicy.json">policyDefinitions/Compute/deploy-vm-auto-shutdown/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>

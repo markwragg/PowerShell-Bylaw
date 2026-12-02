@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
 <h1>Audit peering between two prefixes based on first octate</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy Audits peering between two prefixes based on first octate.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 52 lines</span></div><pre><code>{
@@ -81,7 +81,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>66f16bf4-e60a-43a8-92d4-3d86926127be.bylaw.ps1 &middot; 27 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>66f16bf4-e60a-43a8-92d4-3d86926127be.bylaw.ps1 &middot; 29 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;66f16bf4-e60a-43a8-92d4-3d86926127be&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -101,8 +101,10 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;addressSpace.addressPrefixes and virtualNetworkPeerings.remoteVirtualNetworkAddressSpace.addressPrefixes are as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Network/virtualnetworks/virtualNetworkPeerings[*].remoteVirtualNetworkAddressSpace.addressPrefixes[*]&quot;, &quot;where&quot;: { &quot;equals&quot;: false, &quot;value&quot;: &quot;[contains(string(field(&#39;&#39;Microsoft.Network/virtualNetworks/addressSpace.addressPrefixes[*]&#39;&#39;)),concat(&#39;&#39;\&quot;&#39;&#39;,split(current(&#39;&#39;Microsoft.Network/virtualnetworks/virtualNetworkPeerings[*].remoteVirtualNetworkAddressSpace.addressPrefixes[*]&#39;&#39;),&#39;&#39;.&#39;&#39;)[0]))]&quot; } }, &quot;greater&quot;: 0 }&#39;</span>
+        <span class="k">Require</span> <span class="s">&#39;virtualNetworkPeerings.remoteVirtualNetworkAddressSpace.addressPrefixes and addressSpace.addressPrefixes are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;virtualNetworkPeerings[*].remoteVirtualNetworkAddressSpace.addressPrefixes[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[contains(string(field(&#39;&#39;Microsoft.Network/virtualNetworks/addressSpace.addressPrefixes[*]&#39;&#39;)),concat(&#39;&#39;&quot;&#39;&#39;,split(current(&#39;&#39;Microsoft.Network/virtualnetworks/virtualNetworkPeerings[*].remoteVirtualNetworkAddressSpace.addressPrefixes[*]&#39;&#39;),&#39;&#39;.&#39;&#39;)[0]))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $false
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
         }
     }
 

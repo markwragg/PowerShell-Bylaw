@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/maps/">Maps</a> &rsaquo; Azure built-in policies</p>
 <h1>CORS should not allow every resource to access your map account.</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>Cross-Origin Resource Sharing (CORS) should not allow all domains to access your map account. Allow only required domains to interact with your map account.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>RestrictCORSAccess_Audit.json &middot; 67 lines</span></div><pre><code>{
@@ -96,7 +96,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/50553764-7777-43cf-bf12-8647e0b9ba01&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;50553764-7777-43cf-bf12-8647e0b9ba01&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>50553764-7777-43cf-bf12-8647e0b9ba01.bylaw.ps1 &middot; 35 lines</span></div><pre><code># Converted from RestrictCORSAccess_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>50553764-7777-43cf-bf12-8647e0b9ba01.bylaw.ps1 &middot; 37 lines</span></div><pre><code># Converted from RestrictCORSAccess_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;50553764-7777-43cf-bf12-8647e0b9ba01&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -125,7 +125,9 @@
         }
 
         <span class="k">Require</span> <span class="s">&#39;cors.corsRules.allowedOrigins is as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Maps/accounts/cors.corsRules[*].allowedOrigins[*]&quot;, &quot;where&quot;: { &quot;field&quot;: &quot;Microsoft.Maps/accounts/cors.corsRules[*].allowedOrigins[*]&quot;, &quot;in&quot;: [ &quot;*&quot;, &quot;&quot; ] } }, &quot;greater&quot;: 0 }&#39;</span>
+            <span class="k">Count</span> <span class="s">&#39;cors.corsRules[*].allowedOrigins[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;*&#39;</span>, <span class="s">&#39;&#39;</span>)
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
         }
     }
 

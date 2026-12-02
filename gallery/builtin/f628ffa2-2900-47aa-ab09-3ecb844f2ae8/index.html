@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage/">Storage</a> &rsaquo; Azure built-in policies</p>
 <h1>Configure file share with Microsoft.FileShares to use private DNS zones</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>To access the private endpoint(s) for Microsoft.FileShares resources, you need to configure your DNS to resolve the correct names to your private endpoint&#39;s private IP addresses. This policy creates the requisite Azure Private DNS Zone and A records for the interfaces of your Microsoft.FileShares private endpoint(s).</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>FileShares_PrivateDNSZone_DINE.json &middot; 120 lines</span></div><pre><code>{
@@ -149,7 +149,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f628ffa2-2900-47aa-ab09-3ecb844f2ae8&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f628ffa2-2900-47aa-ab09-3ecb844f2ae8&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>f628ffa2-2900-47aa-ab09-3ecb844f2ae8.bylaw.ps1 &middot; 40 lines</span></div><pre><code># Converted from FileShares_PrivateDNSZone_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f628ffa2-2900-47aa-ab09-3ecb844f2ae8.bylaw.ps1 &middot; 42 lines</span></div><pre><code># Converted from FileShares_PrivateDNSZone_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;f628ffa2-2900-47aa-ab09-3ecb844f2ae8&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -177,7 +177,9 @@
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/privateEndpoints&#39;</span> {
 
         <span class="k">Require</span> <span class="s">&#39;privateLinkServiceConnections.groupIds is as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]&quot;, &quot;where&quot;: { &quot;field&quot;: &quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]&quot;, &quot;equals&quot;: &quot;fileshare&quot; } }, &quot;greaterOrEquals&quot;: 1 }&#39;</span>
+            <span class="k">Count</span> <span class="s">&#39;privateLinkServiceConnections[*].groupIds[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;fileshare&#39;</span>
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
         }
     }
 

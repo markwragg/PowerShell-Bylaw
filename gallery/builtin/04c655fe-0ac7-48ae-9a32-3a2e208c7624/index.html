@@ -152,7 +152,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/04c655fe-0ac7-48ae-9a32-3a2e208c7624&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;04c655fe-0ac7-48ae-9a32-3a2e208c7624&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>04c655fe-0ac7-48ae-9a32-3a2e208c7624.bylaw.ps1 &middot; 33 lines</span></div><pre><code># Converted from SharedDashboardInlineContent_Deny.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>04c655fe-0ac7-48ae-9a32-3a2e208c7624.bylaw.ps1 &middot; 53 lines</span></div><pre><code># Converted from SharedDashboardInlineContent_Deny.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;04c655fe-0ac7-48ae-9a32-3a2e208c7624&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -178,8 +178,28 @@
             <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;not&quot;: { &quot;value&quot;: &quot;[requestContext().apiVersion]&quot;, &quot;greaterOrEquals&quot;: &quot;2020-09-01-alpha&quot; } }&#39;</span>
         }
 
-        <span class="k">Require</span> <span class="s">&#39;lenses.parts, lenses.parts.metadata.type, lenses.parts.metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings and 4 more are as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*]&quot;, &quot;where&quot;: { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*].metadata.type&quot;, &quot;equals&quot;: &quot;Extension/HubsExtension/PartType/MarkdownPart&quot; }, { &quot;anyOf&quot;: [ { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*].metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings&quot;, &quot;exists&quot;: true }, { &quot;anyOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*].metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings.markdownUri&quot;, &quot;exists&quot;: false }, { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*].metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings.markdownSource&quot;, &quot;exists&quot;: false }, { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*].metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings.markdownSource&quot;, &quot;equals&quot;: &quot;1&quot; } ] } ] }, { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*].metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings&quot;, &quot;exists&quot;: false }, { &quot;anyOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*].metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.markdownUri&quot;, &quot;exists&quot;: false }, { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*].metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.markdownSource&quot;, &quot;exists&quot;: false }, { &quot;field&quot;: &quot;Microsoft.Portal/dashboards/lenses[*].parts[*].metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.markdownSource&quot;, &quot;equals&quot;: &quot;1&quot; } ] } ] } ] } ] } }, &quot;greater&quot;: 0 }&#39;</span>
+        <span class="k">Require</span> <span class="s">&#39;lenses.parts, metadata.type, metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings and 4 more are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;lenses[*].parts[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> metadata.type | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Extension/HubsExtension/PartType/MarkdownPart&#39;</span>
+                <span class="k">AnyOf</span> {
+                    <span class="k">AllOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                        <span class="k">AnyOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings.markdownUri&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings.markdownSource&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings.markdownSource&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;1&#39;</span>
+                        }
+                    }
+                    <span class="k">AllOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.settings&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                        <span class="k">AnyOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.markdownUri&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.markdownSource&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;metadata.Extension-HubsExtension-PartType-MarkdownPart.settings.content.markdownSource&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;1&#39;</span>
+                        }
+                    }
+                }
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
         }
     }
 

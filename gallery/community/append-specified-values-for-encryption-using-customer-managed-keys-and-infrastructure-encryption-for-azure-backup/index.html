@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/backup/">Backup</a> &rsaquo; Azure Community Policy</p>
 <h1>Append specified values for encryption using customer managed keys and infrastructure encryption for Azure Backup</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy appends the specified properties for encryption using customer managed keys and infrastructure encryption for Azure Backup if the same are not applied during creation of the Recovery Services vault.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Deny&#39;. Allowed values: Append, Disabled. BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Audit&#39;. Allowed values: Append, Disabled.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 97 lines</span></div><pre><code>{
@@ -127,6 +125,56 @@
       }
     }
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>638b060e-c9a7-4649-853b-5a74a9c1a1c4.bylaw.ps1 &middot; 50 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;638b060e-c9a7-4649-853b-5a74a9c1a1c4&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Append specified values for encryption using customer managed keys and infrastructure encryption for Azure Backup&#39;</span>
+        Description = <span class="s">&#39;This policy appends the specified properties for encryption using customer managed keys and infrastructure encryption for Azure Backup if the same are not applied during creation of the Recovery Services vault.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Backup&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> KeyUri @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Encryption key URI&#39;</span>
+        Description = <span class="s">&#39;The URI of the key you want to use for encrypting the backup data in your Recovery Services vaults.&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAssignedIdentity @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;User assigned managed identity&#39;</span>
+        Description = <span class="s">&#39;The user assigned managed identity to use to access the encryption key for encrypting backup data in your Recovery Services vaults.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.ManagedIdentity/UserAssignedIdentities&#39;</span> }
+    }
+    <span class="k">Parameter</span> InfrastructureEncryption @{
+        AllowedValues = @(<span class="s">&#39;Enabled&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Infrastructure Encryption&#39;</span>
+        Description   = <span class="s">&#39;Enable infrastructure encryption on your Recovery Services vaults for Backup.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Append&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Append&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Append, Deny, Audit or Disable the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.RecoveryServices/vaults&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;encryption exists&#39;</span> {
+            <span class="k">Field</span> encryption | <span class="k">Must</span> <span class="p">-Exist</span>
+        }
+    }
+
+    <span class="k">Append</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> encryption.keyVaultProperties.keyUri | <span class="k">Add</span> (<span class="k">Param</span> KeyUri)
+        <span class="k">Field</span> encryption.kekIdentity.userAssignedIdentity | <span class="k">Add</span> (<span class="k">Param</span> UserAssignedIdentity)
+        <span class="k">Field</span> encryption.infrastructureEncryption | <span class="k">Add</span> (<span class="k">Param</span> InfrastructureEncryption)
+        <span class="k">Field</span> identity.type | <span class="k">Add</span> <span class="s">&#39;UserAssigned&#39;</span>
+        <span class="k">Field</span> identity.userAssignedIdentities | <span class="k">Add</span> ([ordered]@{ <span class="s">&#39;[parameters(&#39;&#39;userAssignedIdentity&#39;&#39;)]&#39;</span> = [ordered]@{  } })
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Backup/append-specified-values-for-encryption-using-customer-managed-keys-and-infrastructure-encryption-for-azure-backup/azurepolicy.json">policyDefinitions/Backup/append-specified-values-for-encryption-using-customer-managed-keys-and-infrastructure-encryption-for-azure-backup/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>

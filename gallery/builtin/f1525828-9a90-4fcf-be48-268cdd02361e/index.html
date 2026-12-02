@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
 <h1>Deploy Workflow Automation for Microsoft Defender for Cloud alerts</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 5.0.1</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 5.0.1</span></p>
 <div class="description"><p>Enable automation of Microsoft Defender for Cloud alerts. This policy deploys a workflow automation with your conditions and triggers on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_WorkflowAutomationAzureSecurityCenterAlerts_DINE.json &middot; 320 lines</span></div><pre><code>{
@@ -349,7 +349,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f1525828-9a90-4fcf-be48-268cdd02361e&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f1525828-9a90-4fcf-be48-268cdd02361e&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>f1525828-9a90-4fcf-be48-268cdd02361e.bylaw.ps1 &middot; 106 lines</span></div><pre><code># Converted from ASC_WorkflowAutomationAzureSecurityCenterAlerts_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f1525828-9a90-4fcf-be48-268cdd02361e.bylaw.ps1 &middot; 109 lines</span></div><pre><code># Converted from ASC_WorkflowAutomationAzureSecurityCenterAlerts_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;f1525828-9a90-4fcf-be48-268cdd02361e&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -412,7 +412,7 @@
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
 
     <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/automations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> AutomationName) <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> ResourceGroupName) <span class="p">-ExistenceScope</span> ResourceGroup {
-        <span class="k">Require</span> <span class="s">&#39;isEnabled, sources, ruleSets and 6 more are as required&#39;</span> {
+        <span class="k">Require</span> <span class="s">&#39;isEnabled, sources, ruleSets and 4 more are as required&#39;</span> {
             <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> $true
             <span class="k">Field</span> sources | <span class="k">Must</span> <span class="p">-Exist</span>
             <span class="k">Each</span> <span class="s">&#39;sources[*]&#39;</span> {
@@ -435,7 +435,10 @@
                 }
             }
             <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AlertSeverities) <span class="p">-Name</span> alertSeverity <span class="p">-Where</span> {
-                <span class="k">Condition</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;, &quot;where&quot;: { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;, &quot;equals&quot;: &quot;Severity&quot; }, { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;equals&quot;: &quot;[current(&#39;&#39;alertSeverity&#39;&#39;)]&quot; } ] } }, &quot;equals&quot;: 1 }&#39;</span>
+                <span class="k">Count</span> <span class="s">&#39;sources[*].ruleSets[*].rules[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Field</span> propertyJPath | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Severity&#39;</span>
+                    <span class="k">Field</span> expectedValue | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Current</span> alertSeverity)
+                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
             } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> AlertSeverities <span class="p">-Length</span>)
         }
         <span class="k">Deployment</span> @{

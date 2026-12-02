@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
 <h1>Windows machines should meet requirements for &#39;Windows Components&#39;</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0</span></p>
 <div class="description"><p>Windows machines should have the specified Group Policy settings in the category &#39;Windows Components&#39; for basic authentication, unencrypted traffic, Microsoft accounts, telemetry, Cortana, and other Windows behaviors. This policy requires that the Guest Configuration prerequisites have been deployed to the policy assignment scope. For details, visit https://aka.ms/gcpol.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3007: Metadata key &#39;guestConfiguration&#39; is longer than the 1024 characters Azure allows per metadata property.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>WindowsComponents_AINE.json &middot; 454 lines</span></div><pre><code>{
@@ -484,6 +482,256 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/8537fe96-8cbe-43de-b0ef-131bc72bc22a&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;8537fe96-8cbe-43de-b0ef-131bc72bc22a&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>8537fe96-8cbe-43de-b0ef-131bc72bc22a.bylaw.ps1 &middot; 250 lines</span></div><pre><code># Converted from WindowsComponents_AINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;8537fe96-8cbe-43de-b0ef-131bc72bc22a&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Windows machines should meet requirements for &#39;&#39;Windows Components&#39;&#39;&#39;</span>
+        Description   = <span class="s">&#39;Windows machines should have the specified Group Policy settings in the category &#39;&#39;Windows Components&#39;&#39; for basic authentication, unencrypted traffic, Microsoft accounts, telemetry, Cortana, and other Windows behaviors. This policy requires that the Guest Configuration prerequisites have been deployed to the policy assignment scope. For details, visit https://aka.ms/gcpol.&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        Version       = <span class="s">&#39;3.0.0&#39;</span>
+        PolicyVersion = <span class="s">&#39;3.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+        Metadata      = [ordered]@{ requiredProviders = @(<span class="s">&#39;Microsoft.GuestConfiguration&#39;</span>); guestConfiguration = [ordered]@{ name = <span class="s">&#39;AzureBaseline_WindowsComponents&#39;</span>; version = <span class="s">&#39;1.*&#39;</span>; configurationParameter = [ordered]@{ SendFileSamplesWhenFurtherAnalysisIsRequired = <span class="s">&#39;Send file samples when further analysis is required;ExpectedValue&#39;</span>; AllowIndexingOfEncryptedFiles = <span class="s">&#39;Allow indexing of encrypted files;ExpectedValue&#39;</span>; AllowTelemetry = <span class="s">&#39;Allow Telemetry;ExpectedValue&#39;</span>; AllowUnencryptedTraffic = <span class="s">&#39;Allow unencrypted traffic;ExpectedValue&#39;</span>; AlwaysInstallWithElevatedPrivileges = <span class="s">&#39;Always install with elevated privileges;ExpectedValue&#39;</span>; AlwaysPromptForPasswordUponConnection = <span class="s">&#39;Always prompt for password upon connection;ExpectedValue&#39;</span>; ApplicationSpecifyTheMaximumLogFileSizeKB = <span class="s">&#39;Application: Specify the maximum log file size (KB);ExpectedValue&#39;</span>; AutomaticallySendMemoryDumpsForOSgeneratedErrorReports = <span class="s">&#39;Automatically send memory dumps for OS-generated error reports;ExpectedValue&#39;</span>; ConfigureDefaultConsent = <span class="s">&#39;Configure Default consent;ExpectedValue&#39;</span>; ConfigureWindowsSmartScreen = <span class="s">&#39;Configure Windows SmartScreen;ExpectedValue&#39;</span>; DisallowDigestAuthentication = <span class="s">&#39;Disallow Digest authentication;ExpectedValue&#39;</span>; DisallowWinRMFromStoringRunAsCredentials = <span class="s">&#39;Disallow WinRM from storing RunAs credentials;ExpectedValue&#39;</span>; DoNotAllowPasswordsToBeSaved = <span class="s">&#39;Do not allow passwords to be saved;ExpectedValue&#39;</span>; SecuritySpecifyTheMaximumLogFileSizeKB = <span class="s">&#39;Security: Specify the maximum log file size (KB);ExpectedValue&#39;</span>; SetClientConnectionEncryptionLevel = <span class="s">&#39;Set client connection encryption level;ExpectedValue&#39;</span>; SetTheDefaultBehaviorForAutoRun = <span class="s">&#39;Set the default behavior for AutoRun;ExpectedValue&#39;</span>; SetupSpecifyTheMaximumLogFileSizeKB = <span class="s">&#39;Setup: Specify the maximum log file size (KB);ExpectedValue&#39;</span>; SystemSpecifyTheMaximumLogFileSizeKB = <span class="s">&#39;System: Specify the maximum log file size (KB);ExpectedValue&#39;</span>; TurnOffDataExecutionPreventionForExplorer = <span class="s">&#39;Turn off Data Execution Prevention for Explorer;ExpectedValue&#39;</span>; SpecifyTheIntervalToCheckForDefinitionUpdates = <span class="s">&#39;Specify the interval to check for definition updates;ExpectedValue&#39;</span> } } }
+    }
+
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> SendFileSamplesWhenFurtherAnalysisIsRequired @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Send file samples when further analysis is required&#39;</span>
+        Description = <span class="s">&#39;Specifies whether and how Windows Defender will submit samples of suspected malware  to Microsoft for further analysis when opt-in for MAPS telemetry is set.&#39;</span>
+        JsonName    = <span class="s">&#39;SendFileSamplesWhenFurtherAnalysisIsRequired&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowIndexingOfEncryptedFiles @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Allow indexing of encrypted files&#39;</span>
+        Description = <span class="s">&#39;Specifies whether encrypted items are allowed to be indexed.&#39;</span>
+        JsonName    = <span class="s">&#39;AllowIndexingOfEncryptedFiles&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowTelemetry @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;2&#39;</span>
+        DisplayName = <span class="s">&#39;Allow Telemetry&#39;</span>
+        Description = <span class="s">&#39;Specifies configuration of the amount of diagnostic and usage data reported to Microsoft. The data is transmitted securely and sensitive data is not sent.&#39;</span>
+        JsonName    = <span class="s">&#39;AllowTelemetry&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowUnencryptedTraffic @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Allow unencrypted traffic&#39;</span>
+        Description = <span class="s">&#39;Specifies whether the Windows Remote Management (WinRM) service sends and receives unencrypted messages over the network.&#39;</span>
+        JsonName    = <span class="s">&#39;AllowUnencryptedTraffic&#39;</span>
+    }
+    <span class="k">Parameter</span> AlwaysInstallWithElevatedPrivileges @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Always install with elevated privileges&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Windows Installer should use system permissions when it installs any program on the system.&#39;</span>
+        JsonName    = <span class="s">&#39;AlwaysInstallWithElevatedPrivileges&#39;</span>
+    }
+    <span class="k">Parameter</span> AlwaysPromptForPasswordUponConnection @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Always prompt for password upon connection&#39;</span>
+        Description = <span class="s">&#39;Specifies whether Terminal Services/Remote Desktop Connection always prompts the client computer for a password upon connection.&#39;</span>
+        JsonName    = <span class="s">&#39;AlwaysPromptForPasswordUponConnection&#39;</span>
+    }
+    <span class="k">Parameter</span> ApplicationSpecifyTheMaximumLogFileSizeKB @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;32768&#39;</span>
+        DisplayName = <span class="s">&#39;Application: Specify the maximum log file size (KB)&#39;</span>
+        Description = <span class="s">&#39;Specifies the maximum size for the Application event log in kilobytes.&#39;</span>
+        JsonName    = <span class="s">&#39;ApplicationSpecifyTheMaximumLogFileSizeKB&#39;</span>
+    }
+    <span class="k">Parameter</span> AutomaticallySendMemoryDumpsForOSgeneratedErrorReports @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Automatically send memory dumps for OS-generated error reports&#39;</span>
+        Description = <span class="s">&#39;Specifies if memory dumps in support of OS-generated error reports can be sent to Microsoft automatically.&#39;</span>
+        JsonName    = <span class="s">&#39;AutomaticallySendMemoryDumpsForOSgeneratedErrorReports&#39;</span>
+    }
+    <span class="k">Parameter</span> ConfigureDefaultConsent @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;4&#39;</span>
+        DisplayName = <span class="s">&#39;Configure Default consent&#39;</span>
+        Description = <span class="s">&#39;Specifies setting of the default consent handling for error reports sent to Microsoft.&#39;</span>
+        JsonName    = <span class="s">&#39;ConfigureDefaultConsent&#39;</span>
+    }
+    <span class="k">Parameter</span> ConfigureWindowsSmartScreen @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Configure Windows SmartScreen&#39;</span>
+        Description = <span class="s">&#39;Specifies how to manage the behavior of Windows SmartScreen. Windows SmartScreen helps keep PCs safer by warning users before running unrecognized programs downloaded from the Internet. Some information is sent to Microsoft about files and programs run on PCs with this feature enabled.&#39;</span>
+        JsonName    = <span class="s">&#39;ConfigureWindowsSmartScreen&#39;</span>
+    }
+    <span class="k">Parameter</span> DisallowDigestAuthentication @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Disallow Digest authentication&#39;</span>
+        Description = <span class="s">&#39;Specifies whether the Windows Remote Management (WinRM) client will not use Digest authentication.&#39;</span>
+        JsonName    = <span class="s">&#39;DisallowDigestAuthentication&#39;</span>
+    }
+    <span class="k">Parameter</span> DisallowWinRMFromStoringRunAsCredentials @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Disallow WinRM from storing RunAs credentials&#39;</span>
+        Description = <span class="s">&#39;Specifies whether the Windows Remote Management (WinRM) service will not allow RunAs credentials to be stored for any plug-ins.&#39;</span>
+        JsonName    = <span class="s">&#39;DisallowWinRMFromStoringRunAsCredentials&#39;</span>
+    }
+    <span class="k">Parameter</span> DoNotAllowPasswordsToBeSaved @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Do not allow passwords to be saved&#39;</span>
+        Description = <span class="s">&#39;Specifies whether to prevent Remote Desktop Services - Terminal Services clients from saving passwords on a computer.&#39;</span>
+        JsonName    = <span class="s">&#39;DoNotAllowPasswordsToBeSaved&#39;</span>
+    }
+    <span class="k">Parameter</span> SecuritySpecifyTheMaximumLogFileSizeKB @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;196608&#39;</span>
+        DisplayName = <span class="s">&#39;Security: Specify the maximum log file size (KB)&#39;</span>
+        Description = <span class="s">&#39;Specifies the maximum size for the Security event log in kilobytes.&#39;</span>
+        JsonName    = <span class="s">&#39;SecuritySpecifyTheMaximumLogFileSizeKB&#39;</span>
+    }
+    <span class="k">Parameter</span> SetClientConnectionEncryptionLevel @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;3&#39;</span>
+        DisplayName = <span class="s">&#39;Set client connection encryption level&#39;</span>
+        Description = <span class="s">&#39;Specifies whether to require the use of a specific encryption level to secure communications between client computers and RD Session Host servers during Remote Desktop Protocol (RDP) connections. This policy only applies when you are using native RDP encryption.&#39;</span>
+        JsonName    = <span class="s">&#39;SetClientConnectionEncryptionLevel&#39;</span>
+    }
+    <span class="k">Parameter</span> SetTheDefaultBehaviorForAutoRun @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1&#39;</span>
+        DisplayName = <span class="s">&#39;Set the default behavior for AutoRun&#39;</span>
+        Description = <span class="s">&#39;Specifies the default behavior for Autorun commands. Autorun commands are generally stored in autorun.inf files. They often launch the installation program or other routines.&#39;</span>
+        JsonName    = <span class="s">&#39;SetTheDefaultBehaviorForAutoRun&#39;</span>
+    }
+    <span class="k">Parameter</span> SetupSpecifyTheMaximumLogFileSizeKB @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;32768&#39;</span>
+        DisplayName = <span class="s">&#39;Setup: Specify the maximum log file size (KB)&#39;</span>
+        Description = <span class="s">&#39;Specifies the maximum size for the Setup event log in kilobytes.&#39;</span>
+        JsonName    = <span class="s">&#39;SetupSpecifyTheMaximumLogFileSizeKB&#39;</span>
+    }
+    <span class="k">Parameter</span> SystemSpecifyTheMaximumLogFileSizeKB @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;32768&#39;</span>
+        DisplayName = <span class="s">&#39;System: Specify the maximum log file size (KB)&#39;</span>
+        Description = <span class="s">&#39;Specifies the maximum size for the System event log in kilobytes.&#39;</span>
+        JsonName    = <span class="s">&#39;SystemSpecifyTheMaximumLogFileSizeKB&#39;</span>
+    }
+    <span class="k">Parameter</span> TurnOffDataExecutionPreventionForExplorer @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;0&#39;</span>
+        DisplayName = <span class="s">&#39;Turn off Data Execution Prevention for Explorer&#39;</span>
+        Description = <span class="s">&#39;Specifies whether to turn off Data Execution Prevention for Windows File Explorer. Disabling data execution prevention can allow certain legacy plug-in applications to function without terminating Explorer.&#39;</span>
+        JsonName    = <span class="s">&#39;TurnOffDataExecutionPreventionForExplorer&#39;</span>
+    }
+    <span class="k">Parameter</span> SpecifyTheIntervalToCheckForDefinitionUpdates @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;8&#39;</span>
+        DisplayName = <span class="s">&#39;Specify the interval to check for definition updates&#39;</span>
+        Description = <span class="s">&#39;Specifies an interval at which to check for Windows Defender definition updates. The time value is represented as the number of hours between update checks.&#39;</span>
+        JsonName    = <span class="s">&#39;SpecifyTheIntervalToCheckForDefinitionUpdates&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of this policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type, imagePublisher, imageSKU and 3 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;esri&#39;</span>, <span class="s">&#39;incredibuild&#39;</span>, <span class="s">&#39;MicrosoftDynamicsAX&#39;</span>, <span class="s">&#39;MicrosoftSharepoint&#39;</span>, <span class="s">&#39;MicrosoftVisualStudio&#39;</span>, <span class="s">&#39;MicrosoftWindowsDesktop&#39;</span>, <span class="s">&#39;MicrosoftWindowsServerHPCPack&#39;</span>) <span class="p">-IfPresent</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServer&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftSQLServer&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SQL2008*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;dsvm-win*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;standard-data-science-vm&#39;</span>, <span class="s">&#39;windows-data-science-vm&#39;</span>) <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;batch&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;rendering-windows2016&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;cis-windows-server-201*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;pivotal&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;bosh-windows-server*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloud-infrastructure-services&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ad*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.windowsConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows*&#39;</span> <span class="p">-IfPresent</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                            <span class="k">AnyOf</span> {
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SQL2008*&#39;</span>
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;type, imageOffer and osProfile.osType are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> IncludeArcMachines | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;windows*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines/osProfile.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;windows*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.GuestConfiguration/guestConfigurationAssignments&#39;</span> <span class="p">-Name</span> <span class="s">&#39;AzureBaseline_WindowsComponents&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;complianceStatus and parameterHash are as required&#39;</span> {
+            <span class="k">Field</span> complianceStatus | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Compliant&#39;</span>
+            <span class="k">Field</span> parameterHash | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[base64(concat(&#39;&#39;Send file samples when further analysis is required;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;SendFileSamplesWhenFurtherAnalysisIsRequired&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Allow indexing of encrypted files;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AllowIndexingOfEncryptedFiles&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Allow Telemetry;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AllowTelemetry&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Allow unencrypted traffic;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AllowUnencryptedTraffic&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Always install with elevated privileges;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AlwaysInstallWithElevatedPrivileges&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Always prompt for password upon connection;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AlwaysPromptForPasswordUponConnection&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Application: Specify the maximum log file size (KB);ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;ApplicationSpecifyTheMaximumLogFileSizeKB&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Automatically send memory dumps for OS-generated error reports;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;AutomaticallySendMemoryDumpsForOSgeneratedErrorReports&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Configure Default consent;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;ConfigureDefaultConsent&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Configure Windows SmartScreen;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;ConfigureWindowsSmartScreen&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Disallow Digest authentication;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;DisallowDigestAuthentication&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Disallow WinRM from storing RunAs credentials;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;DisallowWinRMFromStoringRunAsCredentials&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Do not allow passwords to be saved;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;DoNotAllowPasswordsToBeSaved&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Security: Specify the maximum log file size (KB);ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;SecuritySpecifyTheMaximumLogFileSizeKB&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Set client connection encryption level;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;SetClientConnectionEncryptionLevel&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Set the default behavior for AutoRun;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;SetTheDefaultBehaviorForAutoRun&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Setup: Specify the maximum log file size (KB);ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;SetupSpecifyTheMaximumLogFileSizeKB&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;System: Specify the maximum log file size (KB);ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;SystemSpecifyTheMaximumLogFileSizeKB&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Turn off Data Execution Prevention for Explorer;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;TurnOffDataExecutionPreventionForExplorer&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Specify the interval to check for definition updates;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;SpecifyTheIntervalToCheckForDefinitionUpdates&#39;&#39;)))]&#39;</span>)
+        }
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/WindowsComponents_AINE.json">built-in-policies/policyDefinitions/Guest Configuration/WindowsComponents_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>

@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
 <h1>Windows machines should meet requirements for &#39;User Rights Assignment&#39;</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0</span></p>
 <div class="description"><p>Windows machines should have the specified Group Policy settings in the category &#39;User Rights Assignment&#39; for allowing log on locally, RDP, access from the network, and many other user activities. This policy requires that the Guest Configuration prerequisites have been deployed to the policy assignment scope. For details, visit https://aka.ms/gcpol.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3007: Metadata key &#39;guestConfiguration&#39; is longer than the 1024 characters Azure allows per metadata property.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>UserRightsAssignment_AINE.json &middot; 427 lines</span></div><pre><code>{
@@ -457,6 +455,235 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/e068b215-0026-4354-b347-8fb2766f73a2&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;e068b215-0026-4354-b347-8fb2766f73a2&quot;</span>
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>e068b215-0026-4354-b347-8fb2766f73a2.bylaw.ps1 &middot; 229 lines</span></div><pre><code># Converted from UserRightsAssignment_AINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;e068b215-0026-4354-b347-8fb2766f73a2&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;Windows machines should meet requirements for &#39;&#39;User Rights Assignment&#39;&#39;&#39;</span>
+        Description   = <span class="s">&#39;Windows machines should have the specified Group Policy settings in the category &#39;&#39;User Rights Assignment&#39;&#39; for allowing log on locally, RDP, access from the network, and many other user activities. This policy requires that the Guest Configuration prerequisites have been deployed to the policy assignment scope. For details, visit https://aka.ms/gcpol.&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        Version       = <span class="s">&#39;3.0.0&#39;</span>
+        PolicyVersion = <span class="s">&#39;3.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+        Metadata      = [ordered]@{ requiredProviders = @(<span class="s">&#39;Microsoft.GuestConfiguration&#39;</span>); guestConfiguration = [ordered]@{ name = <span class="s">&#39;AzureBaseline_UserRightsAssignment&#39;</span>; version = <span class="s">&#39;1.*&#39;</span>; configurationParameter = [ordered]@{ UsersOrGroupsThatMayAccessThisComputerFromTheNetwork = <span class="s">&#39;Access this computer from the network;ExpectedValue&#39;</span>; UsersOrGroupsThatMayLogOnLocally = <span class="s">&#39;Allow log on locally;ExpectedValue&#39;</span>; UsersOrGroupsThatMayLogOnThroughRemoteDesktopServices = <span class="s">&#39;Allow log on through Remote Desktop Services;ExpectedValue&#39;</span>; UsersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork = <span class="s">&#39;Deny access to this computer from the network;ExpectedValue&#39;</span>; UsersOrGroupsThatMayManageAuditingAndSecurityLog = <span class="s">&#39;Manage auditing and security log;ExpectedValue&#39;</span>; UsersOrGroupsThatMayBackUpFilesAndDirectories = <span class="s">&#39;Back up files and directories;ExpectedValue&#39;</span>; UsersOrGroupsThatMayChangeTheSystemTime = <span class="s">&#39;Change the system time;ExpectedValue&#39;</span>; UsersOrGroupsThatMayChangeTheTimeZone = <span class="s">&#39;Change the time zone;ExpectedValue&#39;</span>; UsersOrGroupsThatMayCreateATokenObject = <span class="s">&#39;Create a token object;ExpectedValue&#39;</span>; UsersAndGroupsThatAreDeniedLoggingOnAsABatchJob = <span class="s">&#39;Deny log on as a batch job;ExpectedValue&#39;</span>; UsersAndGroupsThatAreDeniedLoggingOnAsAService = <span class="s">&#39;Deny log on as a service;ExpectedValue&#39;</span>; UsersAndGroupsThatAreDeniedLocalLogon = <span class="s">&#39;Deny log on locally;ExpectedValue&#39;</span>; UsersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices = <span class="s">&#39;Deny log on through Remote Desktop Services;ExpectedValue&#39;</span>; UserAndGroupsThatMayForceShutdownFromARemoteSystem = <span class="s">&#39;Force shutdown from a remote system;ExpectedValue&#39;</span>; UsersAndGroupsThatMayRestoreFilesAndDirectories = <span class="s">&#39;Restore files and directories;ExpectedValue&#39;</span>; UsersAndGroupsThatMayShutDownTheSystem = <span class="s">&#39;Shut down the system;ExpectedValue&#39;</span>; UsersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects = <span class="s">&#39;Take ownership of files or other objects;ExpectedValue&#39;</span> } } }
+    }
+
+    <span class="k">Parameter</span> IncludeArcMachines @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
+        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
+        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
+        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayAccessThisComputerFromTheNetwork @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, Authenticated Users&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may access this computer from the network&#39;</span>
+        Description = <span class="s">&#39;Specifies which remote users on the network are permitted to connect to the computer. This does not include Remote Desktop Connection.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersOrGroupsThatMayAccessThisComputerFromTheNetwork&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayLogOnLocally @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may log on locally&#39;</span>
+        Description = <span class="s">&#39;Specifies which users or groups can interactively log on to the computer. Users who attempt to log on via Remote Desktop Connection or IIS also require this user right.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersOrGroupsThatMayLogOnLocally&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayLogOnThroughRemoteDesktopServices @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, Remote Desktop Users&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may log on through Remote Desktop Services&#39;</span>
+        Description = <span class="s">&#39;Specifies which users or groups are permitted to log on as a Terminal Services client, Remote Desktop, or for Remote Assistance.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersOrGroupsThatMayLogOnThroughRemoteDesktopServices&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied access to this computer from the network&#39;</span>
+        Description = <span class="s">&#39;Specifies which users or groups are explicitly prohibited from connecting to the computer across the network.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayManageAuditingAndSecurityLog @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may manage auditing and security log&#39;</span>
+        Description = <span class="s">&#39;Specifies users and groups permitted to change the auditing options for files and directories and clear the Security log.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersOrGroupsThatMayManageAuditingAndSecurityLog&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayBackUpFilesAndDirectories @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, Backup Operators&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may back up files and directories&#39;</span>
+        Description = <span class="s">&#39;Specifies users and groups allowed to circumvent file and directory permissions to back up the system.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersOrGroupsThatMayBackUpFilesAndDirectories&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayChangeTheSystemTime @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, LOCAL SERVICE&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may change the system time&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to change the time and date on the internal clock of the computer.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersOrGroupsThatMayChangeTheSystemTime&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayChangeTheTimeZone @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, LOCAL SERVICE&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may change the time zone&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to change the time zone of the computer.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersOrGroupsThatMayChangeTheTimeZone&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayCreateATokenObject @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;No One&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may create a token object&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to create an access token, which may provide elevated rights to access sensitive data.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersOrGroupsThatMayCreateATokenObject&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedLoggingOnAsABatchJob @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied logging on as a batch job&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are explicitly not permitted to log on to the computer as a batch job (i.e. scheduled task).&#39;</span>
+        JsonName    = <span class="s">&#39;UsersAndGroupsThatAreDeniedLoggingOnAsABatchJob&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedLoggingOnAsAService @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied logging on as a service&#39;</span>
+        Description = <span class="s">&#39;Specifies which service accounts are explicitly not permitted to register a process as a service.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersAndGroupsThatAreDeniedLoggingOnAsAService&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedLocalLogon @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied local logon&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are explicitly not permitted to log on to the computer.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersAndGroupsThatAreDeniedLocalLogon&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Guests&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that are denied log on through Remote Desktop Services&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are explicitly not permitted to log on to the computer via Terminal Services/Remote Desktop Client.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices&#39;</span>
+    }
+    <span class="k">Parameter</span> UserAndGroupsThatMayForceShutdownFromARemoteSystem @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;User and groups that may force shutdown from a remote system&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to shut down the computer from a remote location on the network.&#39;</span>
+        JsonName    = <span class="s">&#39;UserAndGroupsThatMayForceShutdownFromARemoteSystem&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatMayRestoreFilesAndDirectories @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators, Backup Operators&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that may restore files and directories&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to bypass file, directory, registry, and other persistent object permissions when restoring backed up files and directories.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersAndGroupsThatMayRestoreFilesAndDirectories&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersAndGroupsThatMayShutDownTheSystem @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;Users and groups that may shut down the system&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups who are logged on locally to the computers in your environment are permitted to shut down the operating system with the Shut Down command.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersAndGroupsThatMayShutDownTheSystem&#39;</span>
+    }
+    <span class="k">Parameter</span> UsersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;Administrators&#39;</span>
+        DisplayName = <span class="s">&#39;Users or groups that may take ownership of files or other objects&#39;</span>
+        Description = <span class="s">&#39;Specifies which users and groups are permitted to take ownership of files, folders, registry keys, processes, or threads. This user right bypasses any permissions that are in place to protect objects to give ownership to the specified user.&#39;</span>
+        JsonName    = <span class="s">&#39;UsersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of this policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type, imagePublisher, imageSKU and 3 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;esri&#39;</span>, <span class="s">&#39;incredibuild&#39;</span>, <span class="s">&#39;MicrosoftDynamicsAX&#39;</span>, <span class="s">&#39;MicrosoftSharepoint&#39;</span>, <span class="s">&#39;MicrosoftVisualStudio&#39;</span>, <span class="s">&#39;MicrosoftWindowsDesktop&#39;</span>, <span class="s">&#39;MicrosoftWindowsServerHPCPack&#39;</span>) <span class="p">-IfPresent</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServer&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftSQLServer&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SQL2008*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;dsvm-win*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;standard-data-science-vm&#39;</span>, <span class="s">&#39;windows-data-science-vm&#39;</span>) <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;batch&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;rendering-windows2016&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;cis-windows-server-201*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;pivotal&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;bosh-windows-server*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloud-infrastructure-services&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ad*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.windowsConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows*&#39;</span> <span class="p">-IfPresent</span>
+                        }
+                        <span class="k">AllOf</span> {
+                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                            <span class="k">AnyOf</span> {
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
+                                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SQL2008*&#39;</span>
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;type, imageOffer and osProfile.osType are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> IncludeArcMachines | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;windows*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines/osProfile.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;windows*&#39;</span> <span class="p">-IfPresent</span>
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.GuestConfiguration/guestConfigurationAssignments&#39;</span> <span class="p">-Name</span> <span class="s">&#39;AzureBaseline_UserRightsAssignment&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;complianceStatus and parameterHash are as required&#39;</span> {
+            <span class="k">Field</span> complianceStatus | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Compliant&#39;</span>
+            <span class="k">Field</span> parameterHash | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[base64(concat(&#39;&#39;Access this computer from the network;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersOrGroupsThatMayAccessThisComputerFromTheNetwork&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Allow log on locally;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersOrGroupsThatMayLogOnLocally&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Allow log on through Remote Desktop Services;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersOrGroupsThatMayLogOnThroughRemoteDesktopServices&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Deny access to this computer from the network;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersAndGroupsThatAreDeniedAccessToThisComputerFromTheNetwork&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Manage auditing and security log;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersOrGroupsThatMayManageAuditingAndSecurityLog&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Back up files and directories;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersOrGroupsThatMayBackUpFilesAndDirectories&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Change the system time;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersOrGroupsThatMayChangeTheSystemTime&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Change the time zone;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersOrGroupsThatMayChangeTheTimeZone&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Create a token object;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersOrGroupsThatMayCreateATokenObject&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Deny log on as a batch job;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersAndGroupsThatAreDeniedLoggingOnAsABatchJob&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Deny log on as a service;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersAndGroupsThatAreDeniedLoggingOnAsAService&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Deny log on locally;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersAndGroupsThatAreDeniedLocalLogon&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Deny log on through Remote Desktop Services;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersAndGroupsThatAreDeniedLogOnThroughRemoteDesktopServices&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Force shutdown from a remote system;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UserAndGroupsThatMayForceShutdownFromARemoteSystem&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Restore files and directories;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersAndGroupsThatMayRestoreFilesAndDirectories&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Shut down the system;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersAndGroupsThatMayShutDownTheSystem&#39;&#39;), &#39;&#39;,&#39;&#39;, &#39;&#39;Take ownership of files or other objects;ExpectedValue&#39;&#39;, &#39;&#39;=&#39;&#39;, parameters(&#39;&#39;UsersOrGroupsThatMayTakeOwnershipOfFilesOrOtherObjects&#39;&#39;)))]&#39;</span>)
+        }
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/UserRightsAssignment_AINE.json">built-in-policies/policyDefinitions/Guest Configuration/UserRightsAssignment_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>

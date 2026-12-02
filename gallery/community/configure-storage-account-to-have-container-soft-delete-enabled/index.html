@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage/">Storage</a> &rsaquo; Azure Community Policy</p>
 <h1>Configure Storage Account to have Container Soft Delete enabled</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>Container soft delete protects your data from being accidentally or erroneously modified or deleted. When container soft delete is enabled for a storage account, a container and its contents may be recovered after it has been deleted, within a retention period that you specify. For more details about container soft delete, see https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-container-overview.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3062: Effect parameter &#39;Effect&#39; of a Modify policy allows &#39;Deny&#39;. Allowed values: Modify, Audit, Disabled. A Modify policy changes the request, so it never denies it.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 92 lines</span></div><pre><code>{
@@ -122,6 +120,53 @@
       }
     }
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c54a8309-0007-4287-87ae-1db2dfd5b14c.bylaw.ps1 &middot; 47 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;c54a8309-0007-4287-87ae-1db2dfd5b14c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Configure Storage Account to have Container Soft Delete enabled&#39;</span>
+        Description = <span class="s">&#39;Container soft delete protects your data from being accidentally or erroneously modified or deleted. When container soft delete is enabled for a storage account, a container and its contents may be recovered after it has been deleted, within a retention period that you specify. For more details about container soft delete, see https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-container-overview.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Storage&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> RetentionInDays @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">1</span>
+        DisplayName = <span class="s">&#39;Retention in Days&#39;</span>
+        Description = <span class="s">&#39;How long should deleted resources be retained for. Minimum value is 1 day, maximum is 365 days.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Modify, Deny, Audit or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts/blobServices&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;containerDeleteRetentionPolicy.enabled is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[requestContext().apiVersion]&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="s">&#39;2022-05-01&#39;</span>
+                <span class="k">Field</span> containerDeleteRetentionPolicy.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;containerDeleteRetentionPolicy.enabled exists&#39;</span> {
+            <span class="k">Field</span> containerDeleteRetentionPolicy.enabled | <span class="k">Must</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;containerDeleteRetentionPolicy.enabled is not false&#39;</span> {
+            <span class="k">Field</span> containerDeleteRetentionPolicy.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">Modify</span> <span class="p">-Role</span> <span class="s">&#39;Storage Account Contributor&#39;</span> <span class="p">-ConflictEffect</span> Audit <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> containerDeleteRetentionPolicy.enabled | <span class="k">AddOrReplace</span> $true
+        <span class="k">Field</span> containerDeleteRetentionPolicy.days | <span class="k">AddOrReplace</span> (<span class="k">Param</span> RetentionInDays)
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Storage/configure-storage-account-to-have-container-soft-delete-enabled/azurepolicy.json">policyDefinitions/Storage/configure-storage-account-to-have-container-soft-delete-enabled/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>

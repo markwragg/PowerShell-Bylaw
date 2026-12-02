@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
 <h1>Append NSG Rule</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Append</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This Policy will append a rule to newly deployed NSGs that contain a specificied suffix.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Deny&#39;. Allowed values: Append, Disabled. BYL3072: Effect parameter &#39;Effect&#39; of an Append policy allows &#39;Audit&#39;. Allowed values: Append, Disabled.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 216 lines</span></div><pre><code>{
@@ -246,6 +244,111 @@
       }
     }
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>eed215e2-d3d3-4090-8137-24d4a8260170.bylaw.ps1 &middot; 105 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;eed215e2-d3d3-4090-8137-24d4a8260170&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Append NSG Rule&#39;</span>
+        Description = <span class="s">&#39;This Policy will append a rule to newly deployed NSGs that contain a specificied suffix.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;Network&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Name @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Rule Name&#39;</span>
+        Description = <span class="s">&#39;This is the name of the security rule itself.&#39;</span>
+    }
+    <span class="k">Parameter</span> Protocol @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;protocol&#39;</span>
+        Description = <span class="s">&#39;Network protocol this rule applies to. - Tcp, Udp, Icmp, Esp, *, Ah&#39;</span>
+    }
+    <span class="k">Parameter</span> SourcePortRange @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;sourcePortRange&#39;</span>
+        Description = <span class="s">&#39;The source port or range. Integer or range between 0 and 65535. Asterisk &#39;&#39;*&#39;&#39; can also be used to match all ports.&#39;</span>
+    }
+    <span class="k">Parameter</span> DestinationPortRange @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;destinationPortRange&#39;</span>
+        Description = <span class="s">&#39;The destination port or range. Integer or range between 0 and 65535. Asterisk &#39;&#39;*&#39;&#39; can also be used to match all ports.&#39;</span>
+    }
+    <span class="k">Parameter</span> SourceAddressPrefix @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;sourceAddressPrefix&#39;</span>
+        Description = <span class="s">&#39;The CIDR or source IP range. Asterisk &#39;&#39;*&#39;&#39; can also be used to match all source IPs. Default tags such as &#39;&#39;VirtualNetwork&#39;&#39;, &#39;&#39;AzureLoadBalancer&#39;&#39; and &#39;&#39;Internet&#39;&#39; can also be used. If this is an ingress rule, specifies where network traffic originates from.&#39;</span>
+    }
+    <span class="k">Parameter</span> DestinationAddressPrefix @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;destinationAddressPrefix&#39;</span>
+        Description = <span class="s">&#39;The destination address prefix. CIDR or destination IP range. Asterisk &#39;&#39;*&#39;&#39; can also be used to match all source IPs. Default tags such as &#39;&#39;VirtualNetwork&#39;&#39;, &#39;&#39;AzureLoadBalancer&#39;&#39; and &#39;&#39;Internet&#39;&#39; can also be used.&#39;</span>
+    }
+    <span class="k">Parameter</span> Access @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;access&#39;</span>
+        Description = <span class="s">&#39;The network traffic is allowed or denied. - Allow or Deny&#39;</span>
+    }
+    <span class="k">Parameter</span> Priority @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        DisplayName = <span class="s">&#39;priority&#39;</span>
+        Description = <span class="s">&#39;The priority of the rule. The value can be between 100 and 4096. The priority number must be unique for each rule in the collection. The lower the priority number, the higher the priority of the rule.&#39;</span>
+    }
+    <span class="k">Parameter</span> Direction @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;direction&#39;</span>
+        Description = <span class="s">&#39;The direction of the rule. The direction specifies if rule will be evaluated on incoming or outgoing traffic. - Inbound or Outbound&#39;</span>
+    }
+    <span class="k">Parameter</span> TargetSuffix @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Targeted Suffix&#39;</span>
+        Description = <span class="s">&#39;NSG&#39;&#39;s containing this suffix will have this policy applied to them.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Append&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Append&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Append, Deny, Audit or Disable the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;, parameters(&#39;&#39;targetSuffix&#39;&#39;))]&#39;</span>)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;securityRules, name, protocol and 11 more are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;securityRules[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> Name)
+                <span class="k">Field</span> protocol | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> Protocol)
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[equals(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourcePortRange&#39;&#39;), parameters(&#39;&#39;sourcePortRange&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[equals(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourcePortRanges&#39;&#39;), parameters(&#39;&#39;sourcePortRange&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                }
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[equals(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;), parameters(&#39;&#39;destinationPortRange&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[equals(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges&#39;&#39;), parameters(&#39;&#39;destinationPortRange&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                }
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[equals(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix&#39;&#39;), parameters(&#39;&#39;sourceAddressPrefix&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[equals(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes&#39;&#39;), parameters(&#39;&#39;sourceAddressPrefix&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                }
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[equals(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationAddressPrefix&#39;&#39;), parameters(&#39;&#39;destinationAddressPrefix&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[equals(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationAddressPrefixes&#39;&#39;), parameters(&#39;&#39;destinationAddressPrefix&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                }
+                <span class="k">Field</span> access | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> Access)
+                <span class="k">Field</span> priority | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> Priority)
+                <span class="k">Field</span> direction | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> Direction)
+            } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+    }
+
+    <span class="k">Append</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> <span class="s">&#39;securityRules[*]&#39;</span> | <span class="k">Add</span> ([ordered]@{ name = <span class="s">&#39;[parameters(&#39;&#39;name&#39;&#39;)]&#39;</span>; properties = [ordered]@{ protocol = <span class="s">&#39;[parameters(&#39;&#39;protocol&#39;&#39;)]&#39;</span>; sourcePortRange = <span class="s">&#39;[if(equals(length(parameters(&#39;&#39;sourcePortRange&#39;&#39;)), 1), parameters(&#39;&#39;sourcePortRange&#39;&#39;)[0], json(&#39;&#39;null&#39;&#39;))]&#39;</span>; sourcePortRanges = <span class="s">&#39;[if(greater(length(parameters(&#39;&#39;sourcePortRange&#39;&#39;)), 1), parameters(&#39;&#39;sourcePortRange&#39;&#39;), json(&#39;&#39;null&#39;&#39;))]&#39;</span>; destinationPortRange = <span class="s">&#39;[if(equals(length(parameters(&#39;&#39;destinationPortRange&#39;&#39;)), 1), parameters(&#39;&#39;destinationPortRange&#39;&#39;)[0], json(&#39;&#39;null&#39;&#39;))]&#39;</span>; destinationPortRanges = <span class="s">&#39;[if(greater(length(parameters(&#39;&#39;destinationPortRange&#39;&#39;)), 1), parameters(&#39;&#39;destinationPortRange&#39;&#39;), json(&#39;&#39;null&#39;&#39;))]&#39;</span>; sourceAddressPrefix = <span class="s">&#39;[if(equals(length(parameters(&#39;&#39;sourceAddressPrefix&#39;&#39;)), 1), parameters(&#39;&#39;sourceAddressPrefix&#39;&#39;)[0], json(&#39;&#39;null&#39;&#39;))]&#39;</span>; sourceAddressPrefixes = <span class="s">&#39;[if(greater(length(parameters(&#39;&#39;sourceAddressPrefix&#39;&#39;)), 1), parameters(&#39;&#39;sourceAddressPrefix&#39;&#39;), json(&#39;&#39;null&#39;&#39;))]&#39;</span>; destinationAddressPrefix = <span class="s">&#39;[if(equals(length(parameters(&#39;&#39;destinationAddressPrefix&#39;&#39;)), 1), parameters(&#39;&#39;destinationAddressPrefix&#39;&#39;)[0], json(&#39;&#39;null&#39;&#39;))]&#39;</span>; destinationAddressPrefixes = <span class="s">&#39;[if(greater(length(parameters(&#39;&#39;destinationAddressPrefix&#39;&#39;)), 1), parameters(&#39;&#39;destinationAddressPrefix&#39;&#39;), json(&#39;&#39;null&#39;&#39;))]&#39;</span>; access = <span class="s">&#39;[parameters(&#39;&#39;access&#39;&#39;)]&#39;</span>; priority = <span class="s">&#39;[parameters(&#39;&#39;priority&#39;&#39;)]&#39;</span>; direction = <span class="s">&#39;[parameters(&#39;&#39;direction&#39;&#39;)]&#39;</span> } })
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Network/append-nsg-rule/azurepolicy.json">policyDefinitions/Network/append-nsg-rule/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>

@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Community Policy</p>
 <h1>Deploy route to route tables</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy deploys a route to a route tables.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.9/reference/Diagnostics-BYL6xxx/#byl6003">BYL6003</a> The converted file doesn&#39;t compile, which is a ConvertTo-Bylaw bug: BYL3062: Effect parameter &#39;Effect&#39; of a Modify policy allows &#39;Deny&#39;. Allowed values: Modify, Audit, Disabled. A Modify policy changes the request, so it never denies it.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 142 lines</span></div><pre><code>{
@@ -172,6 +170,67 @@
       }
     }
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>38a35686-0bab-4939-98bb-e417a9019ba5.bylaw.ps1 &middot; 61 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;38a35686-0bab-4939-98bb-e417a9019ba5&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Deploy route to route tables&#39;</span>
+        Description = <span class="s">&#39;This policy deploys a route to a route tables.&#39;</span>
+        Category    = <span class="s">&#39;Network&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> AddressPrefix @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Address Prefix&#39;</span>
+        Description = <span class="s">&#39;The destination IP address range in CIDR notation that this Policy checks for within the UDR. Example: 0.0.0.0/0 to check for the presence of a default route.&#39;</span>
+    }
+    <span class="k">Parameter</span> NextHopIpAddress @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Next Hop IP Address&#39;</span>
+        Description = <span class="s">&#39;The IP address packets should be forwarded to.&#39;</span>
+    }
+    <span class="k">Parameter</span> NextHopType @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;VnetLocal&#39;</span>, <span class="s">&#39;VirtualNetworkGateway&#39;</span>, <span class="s">&#39;Internet&#39;</span>, <span class="s">&#39;VirtualAppliance&#39;</span>, <span class="s">&#39;None&#39;</span>)
+        DisplayName   = <span class="s">&#39;Next Hop Type&#39;</span>
+        Description   = <span class="s">&#39;The next hope type that the policy checks for within the inspected route. The value can be Virtual Network, Virtual Network Gateway, Internet, Virtual Appliance, or None.&#39;</span>
+    }
+    <span class="k">Parameter</span> Routename @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Route Name&#39;</span>
+        Description = <span class="s">&#39;The name of the route.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Modify, Deny, Audit or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/routeTables&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Count</span> <span class="s">&#39;routes[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> addressPrefix | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> AddressPrefix)
+                <span class="k">Field</span> nextHopType | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> NextHopType)
+                <span class="k">Field</span> nextHopIpAddress | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> NextHopIpAddress)
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+            <span class="k">Param</span> AddressPrefix | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;subnets and name are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;subnets[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;GatewaySubnet&#39;</span>)
+            } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+    }
+
+    <span class="k">Modify</span> <span class="p">-Role</span> <span class="s">&#39;Network Contributor&#39;</span> <span class="p">-ConflictEffect</span> Deny <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Field</span> <span class="s">&#39;routes[*]&#39;</span> | <span class="k">Add</span> ([ordered]@{ name = <span class="s">&#39;[parameters(&#39;&#39;routename&#39;&#39;)]&#39;</span>; properties = [ordered]@{ addressPrefix = <span class="s">&#39;[parameters(&#39;&#39;addressPrefix&#39;&#39;)]&#39;</span>; nextHopIpAddress = <span class="s">&#39;[parameters(&#39;&#39;nextHopIpAddress&#39;&#39;)]&#39;</span>; nextHopType = <span class="s">&#39;[parameters(&#39;&#39;nextHopType&#39;&#39;)]&#39;</span> } })
+    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Network/deploy-route-to-route-tables/azurepolicy.json">policyDefinitions/Network/deploy-route-to-route-tables/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>

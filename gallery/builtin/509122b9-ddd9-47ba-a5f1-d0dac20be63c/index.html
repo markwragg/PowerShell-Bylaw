@@ -470,7 +470,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/509122b9-ddd9-47ba-a5f1-d0dac20be63c&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;509122b9-ddd9-47ba-a5f1-d0dac20be63c&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>509122b9-ddd9-47ba-a5f1-d0dac20be63c.bylaw.ps1 &middot; 115 lines</span></div><pre><code># Converted from ASC_WorkflowAutomationASCRegulatoryCompliance_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>509122b9-ddd9-47ba-a5f1-d0dac20be63c.bylaw.ps1 &middot; 121 lines</span></div><pre><code># Converted from ASC_WorkflowAutomationASCRegulatoryCompliance_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;509122b9-ddd9-47ba-a5f1-d0dac20be63c&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -534,7 +534,7 @@
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
 
     <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/automations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> AutomationName) <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> ResourceGroupName) <span class="p">-ExistenceScope</span> ResourceGroup {
-        <span class="k">Require</span> <span class="s">&#39;isEnabled, sources, ruleSets and 3 more are as required&#39;</span> {
+        <span class="k">Require</span> <span class="s">&#39;isEnabled, sources, ruleSets and 4 more are as required&#39;</span> {
             <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> $true
             <span class="k">AnyOf</span> {
                 <span class="k">AllOf</span> {
@@ -549,7 +549,10 @@
                     <span class="k">Param</span> RegulatoryComplianceControlStates <span class="p">-Length</span> | <span class="k">Must</span> <span class="p">-BeLessThan</span> <span class="l">4</span>
                     <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;in&quot;: &quot;[parameters(&#39;&#39;regulatoryComplianceControlStates&#39;&#39;)]&quot; }&#39;</span>
                     <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RegulatoryComplianceControlStates) <span class="p">-Name</span> regulatoryComplianceControlState <span class="p">-Where</span> {
-                        <span class="k">Condition</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;, &quot;where&quot;: { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;, &quot;equals&quot;: &quot;properties.state&quot; }, { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;equals&quot;: &quot;[current(&#39;&#39;regulatoryComplianceControlState&#39;&#39;)]&quot; } ] } }, &quot;equals&quot;: 1 }&#39;</span>
+                        <span class="k">Count</span> <span class="s">&#39;sources[*].ruleSets[*].rules[*]&#39;</span> <span class="p">-Where</span> {
+                            <span class="k">Field</span> propertyJPath | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;properties.state&#39;</span>
+                            <span class="k">Field</span> expectedValue | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Current</span> regulatoryComplianceControlState)
+                        } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
                     } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> RegulatoryComplianceControlStates <span class="p">-Length</span>)
                 }
                 <span class="k">AllOf</span> {
@@ -557,14 +560,17 @@
                     <span class="k">Param</span> RegulatoryComplianceControlStates <span class="p">-Length</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">4</span>
                     <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;in&quot;: &quot;[parameters(&#39;&#39;regulatoryComplianceStandards&#39;&#39;)]&quot; }&#39;</span>
                     <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RegulatoryComplianceStandards) <span class="p">-Name</span> regulatoryComplianceStandard <span class="p">-Where</span> {
-                        <span class="k">Condition</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;, &quot;where&quot;: { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;, &quot;equals&quot;: &quot;id&quot; }, { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;equals&quot;: &quot;[current(&#39;&#39;regulatoryComplianceStandard&#39;&#39;)]&quot; } ] } }, &quot;equals&quot;: 1 }&#39;</span>
+                        <span class="k">Count</span> <span class="s">&#39;sources[*].ruleSets[*].rules[*]&#39;</span> <span class="p">-Where</span> {
+                            <span class="k">Field</span> propertyJPath | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;id&#39;</span>
+                            <span class="k">Field</span> expectedValue | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Current</span> regulatoryComplianceStandard)
+                        } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
                     } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> RegulatoryComplianceStandards <span class="p">-Length</span>)
                 }
                 <span class="k">AllOf</span> {
                     <span class="k">Param</span> RegulatoryComplianceStandards <span class="p">-Length</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
                     <span class="k">Param</span> RegulatoryComplianceControlStates <span class="p">-Length</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">4</span>
                     <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;in&quot;: &quot;[union(parameters(&#39;&#39;regulatoryComplianceStandards&#39;&#39;),parameters(&#39;&#39;regulatoryComplianceControlStates&#39;&#39;))]&quot; }&#39;</span>
-                    <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot; }, &quot;equals&quot;: &quot;[mul(2,mul(length(parameters(&#39;&#39;regulatoryComplianceStandards&#39;&#39;)),length(parameters(&#39;&#39;regulatoryComplianceControlStates&#39;&#39;))))]&quot; }&#39;</span>
+                    <span class="k">Count</span> <span class="s">&#39;sources[*].ruleSets[*].rules[*]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[mul(2,mul(length(parameters(&#39;&#39;regulatoryComplianceStandards&#39;&#39;)),length(parameters(&#39;&#39;regulatoryComplianceControlStates&#39;&#39;))))]&#39;</span>)
                 }
             }
         }

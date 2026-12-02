@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
 <h1>Deploy Workflow Automation for Microsoft Defender for Cloud recommendations</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 5.0.1</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode All</span> <span class="badge">Version 5.0.1</span></p>
 <div class="description"><p>Enable automation of Microsoft Defender for Cloud recommendations. This policy deploys a workflow automation with your conditions and triggers on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>ASC_WorkflowAutomationASCRecommendations_DINE.json &middot; 402 lines</span></div><pre><code>{
@@ -431,7 +431,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/73d6ab6c-2475-4850-afd6-43795f3492ef&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;73d6ab6c-2475-4850-afd6-43795f3492ef&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>73d6ab6c-2475-4850-afd6-43795f3492ef.bylaw.ps1 &middot; 111 lines</span></div><pre><code># Converted from ASC_WorkflowAutomationASCRecommendations_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>73d6ab6c-2475-4850-afd6-43795f3492ef.bylaw.ps1 &middot; 120 lines</span></div><pre><code># Converted from ASC_WorkflowAutomationASCRecommendations_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;73d6ab6c-2475-4850-afd6-43795f3492ef&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -502,7 +502,7 @@
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
 
     <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/automations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> AutomationName) <span class="p">-ResourceGroupName</span> (<span class="k">Param</span> ResourceGroupName) <span class="p">-ExistenceScope</span> ResourceGroup {
-        <span class="k">Require</span> <span class="s">&#39;isEnabled, sources, ruleSets and 5 more are as required&#39;</span> {
+        <span class="k">Require</span> <span class="s">&#39;isEnabled, sources, ruleSets and 4 more are as required&#39;</span> {
             <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> $true
             <span class="k">Field</span> sources | <span class="k">Must</span> <span class="p">-Exist</span>
             <span class="k">Each</span> <span class="s">&#39;sources[*]&#39;</span> {
@@ -515,13 +515,22 @@
                 }
             }
             <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RecommendationSeverities) <span class="p">-Name</span> recommendationSeverity <span class="p">-Where</span> {
-                <span class="k">Condition</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;, &quot;where&quot;: { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;, &quot;equals&quot;: &quot;properties.metadata.severity&quot; }, { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;equals&quot;: &quot;[current(&#39;&#39;recommendationSeverity&#39;&#39;)]&quot; } ] } }, &quot;equals&quot;: &quot;[mul(max(1,length(parameters(&#39;&#39;recommendationNames&#39;&#39;))),length(parameters(&#39;&#39;recommendationStates&#39;&#39;)))]&quot; }&#39;</span>
+                <span class="k">Count</span> <span class="s">&#39;sources[*].ruleSets[*].rules[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Field</span> propertyJPath | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;properties.metadata.severity&#39;</span>
+                    <span class="k">Field</span> expectedValue | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Current</span> recommendationSeverity)
+                } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[mul(max(1,length(parameters(&#39;&#39;recommendationNames&#39;&#39;))),length(parameters(&#39;&#39;recommendationStates&#39;&#39;)))]&#39;</span>)
             } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> RecommendationSeverities <span class="p">-Length</span>)
             <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RecommendationStates) <span class="p">-Name</span> recommendationState <span class="p">-Where</span> {
-                <span class="k">Condition</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;, &quot;where&quot;: { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;, &quot;equals&quot;: &quot;properties.status.code&quot; }, { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;equals&quot;: &quot;[replace(current(&#39;&#39;recommendationState&#39;&#39;), &#39;&#39; &#39;&#39;,&#39;&#39;&#39;&#39;)]&quot; } ] } }, &quot;equals&quot;: &quot;[mul(max(1,length(parameters(&#39;&#39;recommendationNames&#39;&#39;))),length(parameters(&#39;&#39;recommendationSeverities&#39;&#39;)))]&quot; }&#39;</span>
+                <span class="k">Count</span> <span class="s">&#39;sources[*].ruleSets[*].rules[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Field</span> propertyJPath | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;properties.status.code&#39;</span>
+                    <span class="k">Field</span> expectedValue | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[replace(current(&#39;&#39;recommendationState&#39;&#39;), &#39;&#39; &#39;&#39;,&#39;&#39;&#39;&#39;)]&#39;</span>)
+                } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[mul(max(1,length(parameters(&#39;&#39;recommendationNames&#39;&#39;))),length(parameters(&#39;&#39;recommendationSeverities&#39;&#39;)))]&#39;</span>)
             } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> RecommendationStates <span class="p">-Length</span>)
             <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RecommendationNames) <span class="p">-Name</span> recommendationName <span class="p">-Where</span> {
-                <span class="k">Condition</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*]&quot;, &quot;where&quot;: { &quot;allOf&quot;: [ { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].propertyJPath&quot;, &quot;equals&quot;: &quot;name&quot; }, { &quot;field&quot;: &quot;Microsoft.Security/automations/sources[*].ruleSets[*].rules[*].expectedValue&quot;, &quot;equals&quot;: &quot;[current(&#39;&#39;recommendationName&#39;&#39;)]&quot; } ] } }, &quot;equals&quot;: &quot;[mul(length(parameters(&#39;&#39;recommendationSeverities&#39;&#39;)),length(parameters(&#39;&#39;recommendationStates&#39;&#39;)))]&quot; }&#39;</span>
+                <span class="k">Count</span> <span class="s">&#39;sources[*].ruleSets[*].rules[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Field</span> propertyJPath | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;name&#39;</span>
+                    <span class="k">Field</span> expectedValue | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Current</span> recommendationName)
+                } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[mul(length(parameters(&#39;&#39;recommendationSeverities&#39;&#39;)),length(parameters(&#39;&#39;recommendationStates&#39;&#39;)))]&#39;</span>)
             } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> RecommendationNames <span class="p">-Length</span>)
         }
         <span class="k">Deployment</span> @{

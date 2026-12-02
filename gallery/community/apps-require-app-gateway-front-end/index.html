@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/app-service/">App Service</a> &rsaquo; Azure Community Policy</p>
 <h1>Apps Require App Gateway Front End</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>Custom policy requires that HTTP(S) triggered apps require App GW Front-End so that inbound ports are not opened on apps</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 52 lines</span></div><pre><code>{
@@ -81,7 +81,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>8431222f-a925-4451-bf45-b68634f61a25.bylaw.ps1 &middot; 31 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>8431222f-a925-4451-bf45-b68634f61a25.bylaw.ps1 &middot; 33 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;8431222f-a925-4451-bf45-b68634f61a25&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -107,8 +107,10 @@
     }
 
     <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.Network/applicationGateways&#39;</span> <span class="p">-ExistenceScope</span> Subscription <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
-        <span class="k">Require</span> <span class="s">&#39;name, backendAddressPools.backendAddresses and backendAddressPools.backendAddresses.fqdn are as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Compliant</span> <span class="s">&#39;{ &quot;count&quot;: { &quot;field&quot;: &quot;Microsoft.Network/applicationGateways/backendAddressPools[*].backendAddresses[*]&quot;, &quot;where&quot;: { &quot;field&quot;: &quot;Microsoft.Network/applicationGateways/backendAddressPools[*].backendAddresses[*].fqdn&quot;, &quot;like&quot;: &quot;[concat(field(&#39;&#39;name&#39;&#39;),&#39;&#39;.&#39;&#39;,&#39;&#39;*&#39;&#39;)]&quot; } }, &quot;greaterOrEquals&quot;: 1 }&#39;</span>
+        <span class="k">Require</span> <span class="s">&#39;backendAddressPools.backendAddresses, fqdn and name are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;backendAddressPools[*].backendAddresses[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> fqdn | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(field(&#39;&#39;name&#39;&#39;),&#39;&#39;.&#39;&#39;,&#39;&#39;*&#39;&#39;)]&#39;</span>)
+            } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
         }
     }
 }</code></pre></div>
