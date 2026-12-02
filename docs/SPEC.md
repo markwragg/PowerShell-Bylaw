@@ -328,7 +328,7 @@ Before 1.0. The gallery converts 94% of Azure's public cloud built-ins (2026-12-
     - Done: an `Information` severity, hidden by default and never failing a build, so the style rules don't add warnings. The first is BYL3150, a description that repeats the display name.
     - Done: style and clarity, as `Information`: broad `type` operators, logical functions in a value condition and `length()` of an array alias, BYL3151 to BYL3153. Numeric `equals` and `tryGet()` as a subject were left out, as not worth reporting.
     - Done: move warnings that are really information to it (#144): BYL3091, BYL3096, BYL3114, BYL4009 and BYL4010.
-    - Let a project suppress diagnostics it has accepted (#143).
+    - Done: let a project suppress diagnostics it has accepted (#143, ADR-0054), with a `# bylaw-suppress` comment or `suppress` in `bylaw.json`, and fail a build on any warning that remains with `-WarningsAsErrors`.
 
 ### Future milestone: policy behaviour tests (not yet numbered)
 

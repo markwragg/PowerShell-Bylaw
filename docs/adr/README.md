@@ -56,4 +56,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0050](0050-conversion-gallery.md) | A conversion gallery of Azure's built-in policies, Community Policy and the ALZ library, generated at each release | Accepted |
 | [0052](0052-policy-linter-in-ci.md) | Run azure-policy-linter over Bylaw's output in CI, as an advisory check | Accepted |
 | [0053](0053-diagnostics-from-linter-rules.md) | Diagnostics suggested by azure-policy-linter's rules | Accepted |
-| [0054](0054-suppressing-diagnostics.md) | Suppressing a diagnostic someone has accepted | Proposed |
+| [0054](0054-suppressing-diagnostics.md) | Suppressing a diagnostic someone has accepted | Accepted |

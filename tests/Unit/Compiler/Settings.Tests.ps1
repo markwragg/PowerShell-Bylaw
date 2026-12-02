@@ -96,6 +96,27 @@ Describe 'Read-BylawSettingsFile' {
         (Read-TestSettingsFile '{ "definitionScope": "/subscriptions/00000000-0000-0000-0000-000000000000" }').Diagnostics | Should -BeNullOrEmpty
     }
 
+    It 'reads suppress and warningsAsErrors (ADR-0054)' {
+        $result = Read-TestSettingsFile '{ "suppress": { "byl3029": "Kept for assignments that set them." }, "warningsAsErrors": true }'
+        $result.Diagnostics | Should -BeNullOrEmpty
+        $result.Settings.Suppress['BYL3029'] | Should -Be 'Kept for assignments that set them.'
+        $result.Settings.WarningsAsErrors | Should -BeTrue
+        $defaults = Read-TestSettingsFile '{}'
+        $defaults.Settings.Suppress.Count | Should -Be 0
+        $defaults.Settings.WarningsAsErrors | Should -BeFalse
+    }
+
+    It 'reports BYL5008 for <Case>' -ForEach @(
+        @{ Case = 'suppress that isn''t an object'; Json = '{ "suppress": ["BYL3029"] }'; Message = 'suppress must be an object of codes and the reasons*' }
+        @{ Case = 'a code that isn''t a Bylaw code'; Json = '{ "suppress": { "PSAvoidUsingWriteHost": "x" } }'; Message = "suppress has 'PSAvoidUsingWriteHost', which isn't a Bylaw diagnostic code*" }
+        @{ Case = 'a code without a reason'; Json = '{ "suppress": { "BYL3029": "" } }'; Message = 'suppress has BYL3029 without a reason*' }
+        @{ Case = 'warningsAsErrors that isn''t a boolean'; Json = '{ "warningsAsErrors": "yes" }'; Message = "warningsAsErrors must be true or false (it is 'yes')." }
+    ) {
+        $result = Read-TestSettingsFile $Json
+        @($result.Diagnostics | ForEach-Object Code) | Should -Be @('BYL5008')
+        $result.Diagnostics[0].Message | Should -BeLike $Message
+    }
+
     It 'reports <Code> for <Case>' -ForEach @(
         @{ Code = 'BYL5001'; Case = 'invalid JSON'; Json = '{ "languageVersion": ' }
         @{ Code = 'BYL5001'; Case = 'a JSON array'; Json = '[]' }

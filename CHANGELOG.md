@@ -51,6 +51,11 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * BYL3152: `and()`, `or()` or `not()` at the top of a value condition, where `AllOf`, `AnyOf` or `-Not` would show which check failed. `if()` isn't reported, as it guards against a failed evaluation.
   * BYL3153: `length()` of an array alias, where `Count` or `Each` says it directly.
   * The linter's numeric `equals` rules and `tryGet()` as a subject were judged not worth reporting.
+* A warning or Information diagnostic you have accepted can be suppressed, with a reason, so it isn't shown on every build (ADR-0054, #143):
+  * In a policy file, with a comment at the end of the line the diagnostic points to, or on its own line above it: `# bylaw-suppress BYL3041: denies every public IP address, by design`. It suppresses only that line, so the same warning elsewhere still shows.
+  * For a whole project, with `"suppress": { "BYL3029": "reason" }` in `bylaw.json`.
+  * An error can't be suppressed. The summary line says how many diagnostics were suppressed, and `-PassThru` results list them in `Suppressed`, with their reasons. A comment that suppressed nothing is reported as Information (BYL5051), and one without a reason warns (BYL5050).
+* `Build-Bylaw -WarningsAsErrors`, or `"warningsAsErrors": true` in `bylaw.json`, fails the build when a warning that isn't suppressed remains, so a pipeline can require a clean build. Information never fails it.
 
 ## [0.9.0-alpha] - 2026-12-01
 

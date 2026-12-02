@@ -68,6 +68,11 @@ function Build-Bylaw {
         How many files to compile at once, each in its own fresh runspace. Defaults to the number
         of processors, at most 16. Use 1 to compile one file at a time. Output is the same either way.
 
+    .PARAMETER WarningsAsErrors
+        Fails the build when a warning that isn't suppressed remains, as an error does, so nothing is
+        written. Information never fails it. "warningsAsErrors": true in bylaw.json does the same for
+        every build (ADR-0054).
+
     .EXAMPLE
         Build-Bylaw -Path ./policies -OutputPath ./Definitions/policyDefinitions
 
@@ -114,7 +119,9 @@ function Build-Bylaw {
         [switch] $AllowUnknownAlias,
 
         [ValidateRange(1, 64)]
-        [int] $ThrottleLimit
+        [int] $ThrottleLimit,
+
+        [switch] $WarningsAsErrors
     )
 
     begin {
@@ -287,13 +294,35 @@ function Build-Bylaw {
             }
         }
 
-        $warnings = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Warning))
-        Write-BylawDiagnosticBlock -Diagnostics $warnings
+        # Suppressions (ADR-0054): bylaw-suppress comments in the files, and bylaw.json's suppress.
+        # A comment that suppressed nothing is reported only when every file compiled cleanly.
+        $comments = @(foreach ($source in $sources) { Get-BylawSuppressionComment -File $source.File })
+        $clean = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error)).Count -eq 0
+        $suppression = Invoke-BylawSuppression -Diagnostics $diagnostics.ToArray() -Comments $comments -Project $settingsResult.Settings.Suppress -Report:$clean
+        $suppressedSet = [System.Collections.Generic.HashSet[object]]::new([System.Collections.Generic.ReferenceEqualityComparer]::Instance)
+        foreach ($item in $suppression.Suppressed) {
+            $null = $suppressedSet.Add($item.Diagnostic)
+        }
+        foreach ($diagnostic in $suppression.Added) {
+            $diagnostics.Add($diagnostic)
+        }
+        $reported = @($diagnostics | Where-Object { -not $suppressedSet.Contains($_) })
+
+        $warnings = @($reported | Where-Object Severity -EQ ([BylawSeverity]::Warning))
+        $errors = @($reported | Where-Object Severity -EQ ([BylawSeverity]::Error))
+        # -WarningsAsErrors, or warningsAsErrors in bylaw.json: a warning that remains fails the build,
+        # shown once, as an error (ADR-0054).
+        $asErrors = ($WarningsAsErrors -or $settingsResult.Settings.WarningsAsErrors) -and $warnings.Count -gt 0
+        if ($asErrors) {
+            $errors = @($errors) + @($warnings | ForEach-Object { [BylawDiagnostic]::new([BylawSeverity]::Error, $_.Code, "$($_.Message) This is a warning, which fails the build with -WarningsAsErrors.", $_.Location) })
+        }
+        else {
+            Write-BylawDiagnosticBlock -Diagnostics $warnings
+        }
         $warningCount = $warnings.Count
         # Hidden unless asked for, with -InformationAction Continue (ADR-0053).
-        $information = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Information))
+        $information = @($reported | Where-Object Severity -EQ ([BylawSeverity]::Information))
         Write-BylawDiagnosticBlock -Diagnostics $information
-        $errors = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error))
         if ($errors.Count -gt 0) {
             # No partial output: nothing is written when any file fails.
             Write-BylawDiagnosticBlock -Diagnostics $errors
@@ -363,8 +392,11 @@ function Build-Bylaw {
         if ($PassThru) {
             foreach ($entry in $compiled) {
                 $all = @(@($entry.FileDiagnostics) + @($entry.Policy.Diagnostics))
-                $warnings = @($all | Where-Object Severity -EQ ([BylawSeverity]::Warning) | ForEach-Object { $_.ToString() })
-                $notes = @($all | Where-Object Severity -EQ ([BylawSeverity]::Information) | ForEach-Object { $_.ToString() })
+                $shown = @($all | Where-Object { -not $suppressedSet.Contains($_) })
+                $warnings = @($shown | Where-Object Severity -EQ ([BylawSeverity]::Warning) | ForEach-Object { $_.ToString() })
+                $notes = @($shown | Where-Object Severity -EQ ([BylawSeverity]::Information) | ForEach-Object { $_.ToString() })
+                # What a suppression hid, with its reason (ADR-0054).
+                $hidden = @($suppression.Suppressed | Where-Object { $all -contains $_.Diagnostic } | ForEach-Object { "$($_.Diagnostic) (suppressed: $($_.Reason))" })
                 [pscustomobject]@{
                     PSTypeName = 'Bylaw.BuildResult'
                     Kind       = $entry.Kind
@@ -376,6 +408,7 @@ function Build-Bylaw {
                     Warnings   = [string[]] $warnings
                     # Information diagnostics, which the console hides unless asked for (ADR-0053).
                     Information = [string[]] $notes
+                    Suppressed = [string[]] $hidden
                 }
             }
         }
@@ -394,6 +427,7 @@ function Build-Bylaw {
             Warnings    = $warningCount
             Information = $information.Count
             InformationShown = $InformationPreference -eq 'Continue'
+            Suppressed  = @($suppression.Suppressed).Count
             Elapsed     = $stopwatch.Elapsed
             WouldWrite  = [bool] $WhatIfPreference
         }
