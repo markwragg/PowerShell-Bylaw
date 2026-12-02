@@ -61,6 +61,8 @@ Describe 'Validation pass' {
         @{ Code = 'BYL3032'; Case = 'an effect parameter without allowed values'; Script = (Format-BylawTestPolicy -Extra 'Parameter Effect -Default Deny').Replace('Effect Deny', 'Effect (Param Effect)') }
         @{ Code = 'BYL3033'; Case = 'an unsupported allowed effect'; Script = (Format-BylawTestPolicy -Extra 'Parameter Effect -AllowedValues Audit, Append -Default Audit').Replace('Effect Deny', 'Effect (Param Effect)') }
         @{ Code = 'BYL3042'; Case = 'Resource * with no conditions'; Script = "Policy 'nothing' { Properties @{ DisplayName = 'x' }; Resource * { }; Effect Audit }" }
+        @{ Code = 'BYL3043'; Case = 'Mode Indexed on resource groups'; Script = (Format-BylawTestPolicy -Type 'Microsoft.Resources/subscriptions/resourceGroups' -Properties "DisplayName = 'x'; Mode = 'Indexed'" -Requirements "Require 'r' { Tag owner | Must -Exist }") }
+        @{ Code = 'BYL3043'; Case = 'Mode Indexed on subscriptions'; Script = (Format-BylawTestPolicy -Type 'Microsoft.Resources/subscriptions' -Properties "DisplayName = 'x'; Mode = 'Indexed'" -Requirements "Require 'r' { Tag owner | Must -Exist }") }
     ) {
         $result = Invoke-BylawTestCompile -Script $Script
         $result.Errors | Should -Contain $Code -Because ($result.Diagnostics -join '; ')
@@ -72,6 +74,7 @@ Describe 'Validation pass' {
         @{ Code = 'BYL3013'; Case = 'a regex-looking -Match pattern'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -Match '^Dis.*$' }") }
         @{ Code = 'BYL3040'; Case = 'Mode All with a tag check'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field `"tags['env']`" | Must -Exist }") }
         @{ Code = 'BYL3029'; Case = 'a parameter that is never used'; Script = (Format-BylawTestPolicy -Extra 'Parameter Unused -Default x') }
+        @{ Code = 'BYL3044'; Case = 'Mode Indexed with a When on resource groups'; Script = (Format-BylawTestPolicy -Type '*' -Properties "DisplayName = 'x'; Mode = 'Indexed'" -Requirements "When { Field type | Must -BeIn @('Microsoft.Storage/storageAccounts', 'Microsoft.Resources/subscriptions/resourceGroups') }; Require 'r' { Tag owner | Must -Exist }") }
         @{ Code = 'BYL3041'; Case = 'no Require block'; Script = (Format-BylawTestPolicy -Requirements "When { Field kind | Must -Be 'Storage' }") }
         @{ Code = 'BYL3036'; Case = 'a Schema on a parameter that isn''t an Object'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -Be (Param P) }" -Extra 'Parameter P @{ Default = ''x''; Schema = @{ type = ''string'' } }') }
         @{ Code = 'BYL3035'; Case = 'an empty -AllowedValues'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -Be (Param P) }" -Extra 'Parameter P @{ Type = ''String''; AllowedValues = @(); Default = ''x'' }') }
@@ -108,6 +111,15 @@ Describe 'Validation pass' {
     ) {
         $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements "Require 'r' { Field location | Must -Be (Param Location) }" -Extra $Extra)
         @($result.Diagnostics | Where-Object Code -EQ $Code | ForEach-Object Message) | Should -Be @($Message)
+    }
+
+    It 'does not report BYL3043 or BYL3044 for <Case>' -ForEach @(
+        @{ Case = 'Mode All on resource groups'; Script = (Format-BylawTestPolicy -Type 'Microsoft.Resources/subscriptions/resourceGroups' -Properties "DisplayName = 'x'; Mode = 'All'" -Requirements "Require 'r' { Tag owner | Must -Exist }") }
+        @{ Case = 'Mode Indexed with a When that excludes resource groups'; Script = (Format-BylawTestPolicy -Type '*' -Properties "DisplayName = 'x'; Mode = 'Indexed'" -Requirements "When { Field type | Must -Not -Be 'Microsoft.Resources/subscriptions/resourceGroups' }; Require 'r' { Tag owner | Must -Exist }") }
+    ) {
+        $result = Invoke-BylawTestCompile -Script $Script
+        $result.Codes | Should -Not -Contain 'BYL3043' -Because ($result.Diagnostics -join '; ')
+        $result.Codes | Should -Not -Contain 'BYL3044'
     }
 
     It 'does not warn about Mode for tags when Mode is Indexed' {

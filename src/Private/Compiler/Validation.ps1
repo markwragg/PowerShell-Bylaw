@@ -134,9 +134,50 @@ function Invoke-BylawValidation {
                 & $add 'BYL3040' "Mode is All but the rule checks '$($tagOrLocation.Field)'. Policies on tags or location usually want Mode = 'Indexed', so resources that don't support them aren't evaluated (ADR-0016)." $tagOrLocation.Location ([BylawSeverity]::Warning)
             }
         }
+        elseif ($mode -eq 'Indexed') {
+            Test-BylawIndexedModeType -Scope $scope -Add $add
+        }
     }
 
     $diagnostics
+}
+
+# Learn: Mode Indexed evaluates only resource types that support tags and location, and leaves out
+# resource groups and subscriptions, which Mode All evaluates.
+$script:BylawIndexedExcludedTypes = @(
+    'Microsoft.Resources/subscriptions/resourceGroups'
+    'Microsoft.Resources/subscriptions'
+)
+
+function Test-BylawIndexedModeType {
+    # Mode Indexed on resource groups or subscriptions, which it never evaluates (ADR-0016, #131).
+    # An error, BYL3043, when Resource names one of those types, since the policy can never apply;
+    # a warning, BYL3044, when Resource * and a When on type lists one, since only that part never
+    # applies.
+    param(
+        [Parameter(Mandatory)] [BylawResourceScope] $Scope,
+        [Parameter(Mandatory)] [scriptblock] $Add
+    )
+
+    $fix = "Use Mode = 'All', which evaluates resource groups and subscriptions."
+    if (-not $Scope.IsAnyType()) {
+        $type = $script:BylawIndexedExcludedTypes | Where-Object { $_ -eq $Scope.Type } | Select-Object -First 1
+        if ($type) {
+            & $Add 'BYL3043' "Mode is Indexed, which never evaluates $type, so this policy never applies. $fix" $Scope.Location
+        }
+        return
+    }
+    foreach ($assertion in @(Get-BylawAssertion -Requirements @($Scope.When))) {
+        if ($null -eq $assertion.Field -or $assertion.Field.Resolved -ne 'type' -or $assertion.Negated -or
+            $assertion.DslOperator -notin 'Be', 'BeIn' -or $assertion.Value -isnot [BylawLiteral]) {
+            continue
+        }
+        $type = @($assertion.Value.Value) | Where-Object { $_ -is [string] -and $script:BylawIndexedExcludedTypes -contains $_ } | Select-Object -First 1
+        if ($type) {
+            & $Add 'BYL3044' "Mode is Indexed, which never evaluates $type, so the policy never applies to it. $fix" $assertion.Location ([BylawSeverity]::Warning)
+            return
+        }
+    }
 }
 
 function Test-BylawPolicyProperty {
