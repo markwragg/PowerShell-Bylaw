@@ -315,16 +315,19 @@ Before 1.0. The gallery converts 92% of Azure's public cloud built-ins (2026-12-
   - Done: a parameter's `minValue` and `maxValue` (#103). Azure rejects them on a policy parameter, so `ConvertTo-Bylaw` reports such a definition as BYL6014 rather than failing its proof.
   - Done: a count over a two-level `[*]` path, such as `privateLinkServiceConnections[*].groupIds[*]`: 39 built-ins (#89). `Count` takes a path across nested arrays (ADR-0032).
   - Done: the resource's own fields inside a `Count -Where`, written `Field <name> -Resource` (ADR-0032): 20 built-ins, 55 conditions, all now converted without `Condition` (#90).
+  - Point a BYL6013 at where the source breaks the check, a line in the definition's JSON, not at the converted file (#129).
+  - Resource provider modes, such as `Microsoft.Kubernetes.Data` (#74): the Kubernetes built-ins use `Microsoft.Kubernetes.Data`, so the gallery can't convert them. First, review and accept the design in ADR-0051 (PR #123); then build it. Moved here from Later on 2026-12-02.
   - Done, already in 0.5.0-alpha: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own, as BYL6009 with the warning's code and line (ADR-0039). Moved here from Milestone 6, but done on 2026-11-29.
 - azure-policy-linter:
-  - Fix the two examples it found problems in (#79).
+  - Done: fix the two examples it found problems in (#79): `compute-linux-vm-standards` finds Linux VMs from the request, and `network-deny-inbound-from-internet` has a second policy for rules created on their own.
   - Done: run it over compiled output in CI, as an advisory check (#76, ADR-0052).
   - Diagnostics suggested by its rules, where Bylaw can check them at build time (#77), in three groups (ADR-0053):
     - Done: expressions that fail evaluation, BYL3140 to BYL3142.
     - Done: resource-model traps: the VM OS type alias, App Service settings, NSG rules through only the parent or the child, BYL3143 to BYL3146. Broad `type` operators moved to style and clarity.
     - Done: an `Information` severity, hidden by default and never failing a build, so the style rules don't add warnings. The first is BYL3150, a description that repeats the display name.
     - Style and clarity, as `Information`: broad `type` operators, numeric `equals`, counts against `length()`, logical functions in a value condition, and `tryGet()` as a subject.
-    - Follow-ups: move warnings that are really information to it (#144), and let a project suppress diagnostics it has accepted (#143).
+    - Done: move warnings that are really information to it (#144): BYL3091, BYL3096, BYL3114, BYL4009 and BYL4010.
+    - Let a project suppress diagnostics it has accepted (#143).
 
 ### Future milestone: policy behaviour tests (not yet numbered)
 
@@ -349,7 +352,6 @@ To be scheduled. The design is proposed in ADR-0044, to be revisited and accepte
 
 ### Later (do not build yet, but don't design them out)
 
-- Resource provider modes, such as `Microsoft.Kubernetes.Data` (#74)
 - Bicep emitter
 - YAML: output if a consumer needs it, and possibly reading YAML definitions in `ConvertTo-Bylaw`
 - VS Code syntax support and argument completers for `Field` driven by the enclosing `Resource` type

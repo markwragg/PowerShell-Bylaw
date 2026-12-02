@@ -67,7 +67,7 @@ function Test-BylawEpacPolicy {
 
     foreach ($parameter in $Policy.Parameters) {
         if ($parameter.Type -eq 'DateTime') {
-            & $new 'BYL4009' "Parameter '$($parameter.Name)' is a DateTime. Azure accepts it, but the EPAC schema doesn't list the type, so editors will flag the file." $parameter.Location ([BylawSeverity]::Warning)
+            & $new 'BYL4009' "Parameter '$($parameter.Name)' is a DateTime. Azure accepts it, but the EPAC schema doesn't list the type, so editors will flag the file." $parameter.Location ([BylawSeverity]::Information)
         }
     }
 
@@ -75,7 +75,7 @@ function Test-BylawEpacPolicy {
         return
     }
     if ($Policy.Effect -is [BylawAppend]) {
-        & $new 'BYL4010' "Append details are an array, as Azure requires. EPAC deploys it, but the EPAC schema says details is an object, so editors will flag the file (ADR-0029)." $Policy.Effect.Location ([BylawSeverity]::Warning)
+        & $new 'BYL4010' "Append details are an array, as Azure requires. EPAC deploys it, but the EPAC schema says details is an object, so editors will flag the file (ADR-0029)." $Policy.Effect.Location ([BylawSeverity]::Information)
     }
     $effectValue = $Policy.Effect.Value
     if ($effectValue -is [BylawExpr]) {

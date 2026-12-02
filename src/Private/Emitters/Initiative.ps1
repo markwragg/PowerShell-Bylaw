@@ -57,7 +57,7 @@ function Test-BylawEpacInitiative {
     }
     foreach ($parameter in $Initiative.Parameters) {
         if ($parameter.Type -eq 'DateTime') {
-            [BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL4009', "Parameter '$($parameter.Name)' is a DateTime. Azure accepts it, but the EPAC schema doesn't list the type, so editors will flag the file.", $parameter.Location)
+            [BylawDiagnostic]::new([BylawSeverity]::Information, 'BYL4009', "Parameter '$($parameter.Name)' is a DateTime. Azure accepts it, but the EPAC schema doesn't list the type, so editors will flag the file.", $parameter.Location)
         }
     }
     foreach ($group in $Initiative.Groups) {

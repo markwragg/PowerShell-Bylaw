@@ -83,7 +83,7 @@ Initiative 'tagging-baseline' {
 ### DefinitionGroup
 
 * `DefinitionGroup 'name' -DisplayName ... -Category ... -Description ... -AdditionalMetadataId ...` declares a policy definition group. Only the name is required.
-* A `PolicyDefinition -Group` value that no `DefinitionGroup` declares is a compile error. A group no member uses was an error too, until 2026-11-30, when it became a warning (BYL3114), one for all of an initiative's empty groups: Azure allows them, and regulatory compliance initiatives declare a group for every control of a standard, including those no policy checks, so they show in the compliance view. Azure Community Policy's NZISM initiative has 151 groups, of which 29 have members.
+* A `PolicyDefinition -Group` value that no `DefinitionGroup` declares is a compile error. A group no member uses was an error too, until 2026-11-30, when it became a warning (BYL3114), and Information on 2026-12-02 (#144), one for all of an initiative's empty groups: Azure allows them, and regulatory compliance initiatives declare a group for every control of a standard, including those no policy checks, so they show in the compliance view. Azure Community Policy's NZISM initiative has 151 groups, of which 29 have members.
 * Its options can go in a hashtable, as a member's can (below).
 * The name matches Azure's `policyDefinitionGroups` property and Learn's "policy definition group". `PolicyGroup` was considered, but reads as a group of policies in its own right, which is what an initiative is. Plain `Group` can't be used, because PowerShell's `group` alias for `Group-Object` would run instead of a function of that name (ADR-0005).
 

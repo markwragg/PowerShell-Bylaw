@@ -582,11 +582,12 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script.Replace("`r`n", "`n") | Should -Not -Match "`n +(After a blank line|Last line|Second line)\."
         }
 
-        It 'converts AuditIfNotExists with roleDefinitionIds as -Role, reporting that it has no effect (BYL6009, BYL3096)' {
+        It 'converts AuditIfNotExists with roleDefinitionIds as -Role, without repeating BYL3096, which is Information' {
             $result = Format-TestDefinition -Name 'aine-roles' -Type 'Microsoft.Compute/virtualMachines' -Effect '"AuditIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/microsoft.authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" } }' -If '{ "field": "location", "notEquals": "global" }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
             $result.Script | Should -BeLike "*AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {*"
-            ($result.Diagnostics | Where-Object Code -EQ 'BYL6009').Message | Should -BeLike '*BYL3096*'
+            # BYL6009 repeats a converted file's warnings only; BYL3096 is Information since #144.
+            @($result.Diagnostics | Where-Object { $_.Code -eq 'BYL6009' -and $_.Message -like '*BYL3096*' }) | Should -BeNullOrEmpty
         }
 
         It 'converts a deployment with an empty parameters object' {

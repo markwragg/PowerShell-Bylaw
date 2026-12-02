@@ -310,12 +310,12 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             Get-Message $result 'BYL3090' | Should -BeLike "*Learn requires -Name to be the resource's own name*"
         }
 
-        It 'accepts -Name <Name> for the Resource type, warning (BYL3091) that Audit fits better' -ForEach @(
+        It 'accepts -Name <Name> for the Resource type, reporting as Information (BYL3091) that Audit fits better' -ForEach @(
             @{ Name = "[field('name')]" }, @{ Name = "[field('fullName')]" }, @{ Name = "[FIELD('Name')]" }
         ) {
             $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type 'Microsoft.Compute/virtualMachines' -Name (Arm `"$Name`")"
             $result.Errors | Should -BeNullOrEmpty
-            ($result.Diagnostics | Where-Object Code -EQ 'BYL3091').Severity.ToString() | Should -Be 'Warning'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL3091').Severity.ToString() | Should -Be 'Information'
         }
 
         It 'warns (BYL3092) that -<Parameter> has no effect on a child type' -ForEach @(
@@ -327,7 +327,7 @@ Describe 'AuditIfNotExists (ADR-0030)' {
             Get-Message $result 'BYL3092' | Should -BeLike "-$Parameter has no effect*is a child of 'Microsoft.Compute/virtualMachines'*"
         }
 
-        It 'takes -Role, warning (BYL3096) that it has no effect, and emits roleDefinitionIds after the existence condition' {
+        It 'takes -Role, reporting as Information (BYL3096) that it has no effect, and emits roleDefinitionIds after the existence condition' {
             $result = Invoke-AineCompile -Effect "AuditIfNotExists -Type '$Extension' -Role 'Virtual Machine Contributor', 'b24988ac-6180-42a0-ab88-20f7382dd24c' { Require 'Antimalware' { Field publisher | Must -Be 'Microsoft.Azure.Security' } }"
             Get-Message $result 'BYL3096' | Should -BeLike 'AuditIfNotExists -Role has no effect*'
             $details = Get-AineDetail $result

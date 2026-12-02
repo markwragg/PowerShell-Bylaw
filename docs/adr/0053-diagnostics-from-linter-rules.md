@@ -45,7 +45,7 @@ Chosen option: "Three groups, in order of harm, each its own change", because ea
 
 Follow-ups, each its own issue:
 
-* #144: move the existing warnings that are really information, such as BYL3029 and BYL6012, to `Information`. That changes what users see by default, so each is reviewed and goes in the changelog, before 1.0.
+* #144, done 2026-12-02: move the existing warnings that are really information to `Information`. Each was reviewed on whether, when the policy is as intended, its author would want to see it on every build. Moved: BYL3091 (`AuditIfNotExists` on the resource itself), BYL3096 (`AuditIfNotExists -Role`), BYL3114 (a definition group with no members), BYL4009 and BYL4010 (what EPAC's schema leaves out, which EPAC deploys). Kept as warnings: BYL3029 (an unused parameter, which an assignment can set to no effect) and BYL3041 (no `Require`, usually a missing one); and the BYL6xxx conversion warnings, which show once per conversion, and some of which, BYL6008, BYL6010 and BYL6012, change a deployed definition's identity or behaviour.
 * #143: let a project suppress a diagnostic it has accepted. `Information` keeps "nice to know" out of the way. Suppression is for a warning someone has judged and accepted, which otherwise prints on every build.
 
 Left out: `request-context-identity-is-enforcement-only`, that a policy using the caller's identity has no compliance data. Whether every such policy should warn, or it should only be documented, is an open question in ADR-0044, the caller identity design, and is decided there.
