@@ -1,4 +1,16 @@
 $script:BylawParameterTypes = @('String', 'Array', 'Object', 'Boolean', 'Integer', 'Float', 'DateTime')
+# Types from ARM templates, Bicep and .NET that people write for a policy parameter, and the type
+# they mean, as in Community Policy's App Configuration soft delete policy's 'int'. Lookups ignore case.
+$script:BylawParameterTypeNearMisses = @{
+    int          = 'Integer'
+    int32        = 'Integer'
+    int64        = 'Integer'
+    long         = 'Integer'
+    bool         = 'Boolean'
+    double       = 'Float'
+    secureString = 'String'
+    secureObject = 'Object'
+}
 
 function Parameter {
     <#
@@ -180,8 +192,10 @@ function Parameter {
     if ($spec['Type']) {
         $canonicalType = $script:BylawParameterTypes | Where-Object { $_ -eq $spec['Type'] } | Select-Object -First 1
         if (-not $canonicalType) {
+            $suggestion = $script:BylawParameterTypeNearMisses["$($spec['Type'])"]
+            $hint = if ($suggestion) { " Did you mean ${suggestion}? " } else { ' ' }
             Add-BylawDiagnostic -Severity Error -Code 'BYL1015' -Location $location -Message (
-                "Parameter '$parameterName' has unknown type '$($spec['Type'])'. Valid types: $($script:BylawParameterTypes -join ', ')."
+                "Parameter '$parameterName' has unknown type '$($spec['Type'])'.$($hint)Valid types: $($script:BylawParameterTypes -join ', ')."
             )
             return
         }

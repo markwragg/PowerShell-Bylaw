@@ -791,6 +791,41 @@ Describe 'ConvertTo-Bylaw' {
             @($errors).Count | Should -Be 1
         }
 
+        It 'reports a definition that breaks a Bylaw check as BYL6013, not a ConvertTo-Bylaw bug: <Case>' -ForEach @(
+            # Community Policy's App Configuration soft delete policy declares an ARM template type.
+            @{ Case = 'a parameter type Azure doesn''t have'; Parameters = '"days": { "type": "int" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" }'; Code = 'BYL1015' }
+            @{ Case = 'a default not of its type'; Parameters = '"tiers": { "type": "Array", "defaultValue": "None" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notIn": "[parameters(''tiers'')]" }'; Code = 'BYL3027' }
+        ) {
+            $result = Format-TestDefinition -Name 'breaks-check' -Parameters $Parameters -If $If | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            $result.Diagnostics.Code | Should -Contain 'BYL6013'
+            $result.Diagnostics.Code | Should -Not -Contain 'BYL6003'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so the converted file doesn't compile: $Code*"
+        }
+
+        It 'names a parameter in a definition that breaks a check as the source spells it, and suggests the type meant' {
+            $result = Format-TestDefinition -Name 'breaks-check' -Parameters '"softDeleteValue": { "type": "int" }' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''softDeleteValue'')]" }' | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Script | Should -BeLike '*Parameter SoftDeleteValue*' -Because 'the converted file spells it in PascalCase'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLikeExactly "*BYL1015: Parameter 'softDeleteValue' has unknown type 'int'. Did you mean Integer?*"
+        }
+
+        It 'keeps BYL6003 for a compile error that isn''t from a check on the source' {
+            InModuleScope Bylaw {
+                $result = [pscustomobject]@{ Source = 'x.json'; Status = $null; Diagnostics = [System.Collections.Generic.List[object]]::new() }
+                $location = [BylawSourceLocation]::new('x.bylaw.ps1', 1, 1, $null)
+                $compiled = [pscustomobject]@{
+                    Diagnostics = @(
+                        [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3027', 'Parameter ''a'' is of type Array, but its default "x" is not.', $location)
+                        [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL1015', 'Parameter needs a name, e.g. Parameter Effect -AllowedValues Audit, Deny.', $location)
+                    )
+                    Policies    = @()
+                    Initiatives = @()
+                }
+                Complete-BylawConversionProof -Result $result -Compiled $compiled
+                $result.Diagnostics.Code | Should -Be 'BYL6003'
+            }
+        }
+
         It 'writes nothing it hasn''t proved when the proof <Case>, even with -ErrorAction SilentlyContinue (BYL6003)' -ForEach @(
             @{ Case = 'throws'; Function = 'Confirm-BylawConversion'; Mock = { throw 'proof broke' }; Reason = '*proof broke' }
             # A non-terminating error inside the module, such as a parameter that won't bind, which

@@ -101,5 +101,13 @@
             Fix         = 'Nothing, if the definition was deployed with the Azure CLI, an ARM or Bicep template, EPAC or the REST API. If it was deployed with New-AzPolicyDefinition, check its mode in Azure, and set Mode = ''All'' if that is what it has.'
             Adr         = '0039'
         }
+        @{
+            Code        = 'BYL6013'
+            Severity    = 'Error'
+            Title       = 'Definition breaks a Bylaw check'
+            Explanation = 'The converted file doesn''t compile because of a value ConvertTo-Bylaw copied from the definition as it is, so the definition itself breaks the check, and nothing was written. For example, a parameter type Azure doesn''t have, such as int, which is ARM template syntax (BYL1015), a default not of its parameter''s type (BYL3027), a display name over 128 characters (BYL3002), or an effect parameter that allows an effect the policy can''t have (BYL3062, BYL3072). The message gives the check''s own code. A compile error from anything else is a ConvertTo-Bylaw bug, and is reported as BYL6003.'
+            Fix         = 'Look up the code the message names, fix the definition, and convert it again. Or write the policy in Bylaw by hand, using the JSON as a guide.'
+            Adr         = '0039'
+        }
     )
 }
