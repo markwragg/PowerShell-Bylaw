@@ -53,6 +53,17 @@ function Invoke-BylawAliasResolution {
         Diagnostics       = [System.Collections.Generic.List[object]]::new()
     }
 
+    # Each of several types is checked too; the first is the one fields resolve against, and a
+    # Kubernetes policy, the one case with several, has no fields (ADR-0051).
+    foreach ($other in @($scope.Types | Select-Object -Skip 1)) {
+        if (-not $Snapshot.GetTypeName($other)) {
+            $severity = if ($context.AllowUnknownAlias) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
+            $context.Diagnostics.Add([BylawDiagnostic]::new($severity, 'BYL2003', (
+                        "Resource type '$other' is not in the alias snapshot ($($Snapshot.Path)). " +
+                        'Check the spelling, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.'
+                    ), $scope.Location))
+        }
+    }
     if (-not $context.AnyType) {
         if ($Snapshot.GetTypeName($scope.Type)) {
             $scope.ResolvedType = $scope.Type

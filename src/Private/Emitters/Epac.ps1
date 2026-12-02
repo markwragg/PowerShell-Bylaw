@@ -42,6 +42,9 @@ function Get-BylawEpacEffectParameter {
     @{ Parameter = $generated; Generated = $true }
 }
 
+# The effects the EPAC policy definition schema lists for an effect parameter.
+$script:BylawEpacSchemaEffects = @('Disabled', 'Audit', 'Deny', 'Modify', 'Append', 'AuditIfNotExists', 'DeployIfNotExists', 'DenyAction', 'Manual')
+
 function Test-BylawEpacPolicy {
     # BYL4xxx: rules of the EPAC schema that Azure doesn't enforce (ADR-0023).
     [CmdletBinding()]
@@ -87,6 +90,12 @@ function Test-BylawEpacPolicy {
     if ($null -eq $effect) {
         # An undeclared parameter, already reported by validation.
         return
+    }
+    # Effects Azure accepts that the EPAC schema's list leaves out, such as Kubernetes' Mutate and
+    # DenyAction's AuditAction: editors that validate against it will flag the file.
+    $unlisted = @(@($effect.Parameter.AllowedValues) + @($effect.Parameter.DefaultValue) | Where-Object { $_ -is [string] -and $_ -notin $script:BylawEpacSchemaEffects } | Select-Object -Unique)
+    if ($unlisted.Count -gt 0) {
+        & $new 'BYL4014' "The effect parameter allows $(($unlisted | ForEach-Object { "'$_'" }) -join ', '), which Azure accepts, but the EPAC schema's list of effects doesn't include, so editors will flag the file." $effect.Parameter.Location ([BylawSeverity]::Information)
     }
     if ($effect.Generated) {
         $clash = $Policy.Parameters | Where-Object { (Get-BylawParameterJsonName -Name $_.Name -JsonName $_.JsonName) -eq 'effect' } | Select-Object -First 1

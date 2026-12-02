@@ -121,6 +121,34 @@ DenyAction Delete
 
 Azure rejects a definition that uses it unless the effect is `Deny`, `DenyAction` or `AuditAction`, so any other effect is an error (BYL3054). An effect parameter may also allow `Disabled`. In EPAC output, the effect parameter generated for a literal `Effect Deny` allows `Deny` and `Disabled`, without `Audit`. `ipRangeContains` takes one range, so test an IPv4 range and an IPv6 range in separate conditions: mixing the two fails when the policy is evaluated.
 
+## Kubernetes
+
+A policy on what runs in AKS and Arc-enabled Kubernetes clusters has `Mode = 'Microsoft.Kubernetes.Data'`, and `Kubernetes` in place of `Effect`. Its rule is an [OPA Gatekeeper](https://open-policy-agent.github.io/gatekeeper/) constraint template, or for `Mutate` a Gatekeeper mutation, and the policy says which clusters, and what in them, it applies to:
+
+```powershell
+Policy 'kubernetes-block-host-namespace' {
+    Properties @{ DisplayName = 'Kubernetes pods must not share the host namespace'; Mode = 'Microsoft.Kubernetes.Data' }
+
+    Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Audit
+    Parameter ExcludedNamespaces -Type Array -Default 'kube-system', 'gatekeeper-system'
+
+    Resource 'Microsoft.ContainerService/managedClusters', 'Microsoft.Kubernetes/connectedClusters'
+
+    Kubernetes @{
+        Effect             = (Param Effect)
+        TemplateUrl        = 'https://store.policy.core.windows.net/kubernetes/block-host-namespace/v4/template.yaml'
+        Kinds              = @('Pod')
+        ExcludedNamespaces = (Param ExcludedNamespaces)
+    }
+}
+```
+
+- **The template:** `-TemplateUrl` for one at a public URL, such as the ones Azure's built-ins use, or `-TemplateFile` for a file beside the policy, which is embedded in the definition. Bylaw can't read YAML, so it checks only that a file is there and that its `kind:` is `ConstraintTemplate`.
+- **The effect:** `-Effect` is required, as `Audit`, `Deny` or `Disabled`, or a parameter. `Mutate` takes `-MutationUrl` or `-MutationFile` instead of a template, and `Mutate` or `Disabled`.
+- **What it applies to:** `-ApiGroups`, `-Kinds`, `-Namespaces`, `-ExcludedNamespaces` and `-LabelSelector`, with `-Source` and `-Warn`. `-Values` passes the constraint its parameters. Each takes a literal or a parameter.
+- **The clusters:** `Resource` names one or both cluster types, with no block: the template decides what complies. This is the one place `Resource` takes more than one type.
+- **Other resource provider modes:** Azure allows the others in the built-ins, such as `Microsoft.KeyVault.Data`, only in built-in definitions, so Bylaw doesn't build them (BYL3004). `ConvertTo-Bylaw` says so for those built-ins.
+
 ## Related resources: AuditIfNotExists and DeployIfNotExists
 
 These effects check a *related* resource: a virtual machine's extensions, or a key vault's diagnostic settings. The first argument, `-Type`, is the related resource's type (the name can be left out, as with `Resource`), and the `Require` blocks inside describe it: what a related resource must look like for the evaluated resource to be compliant. Their field names resolve against `-Type`.

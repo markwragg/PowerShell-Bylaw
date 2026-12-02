@@ -43,7 +43,14 @@ function ConvertTo-BylawPolicyRule {
         $typeField.Resolved = 'type'
         $typeField.Location = $scope.Location
         $typeValue = if ($scope.ResolvedType) { $scope.ResolvedType } else { $scope.Type }
-        $typeCondition = [BylawFieldCondition]::new($typeField, 'equals', [BylawLiteral]::new($typeValue))
+        # Several types, as the two cluster types of a Kubernetes policy, are type in [ ... ]
+        # (ADR-0051).
+        $typeCondition = if (@($scope.Types).Count -gt 1) {
+            [BylawFieldCondition]::new($typeField, 'in', [BylawLiteral]::new([object[]] @($scope.Types)))
+        }
+        else {
+            [BylawFieldCondition]::new($typeField, 'equals', [BylawLiteral]::new($typeValue))
+        }
         $typeCondition.Location = $scope.Location
         $typeCondition.Origin = $scope
         $conditions.Add($typeCondition)

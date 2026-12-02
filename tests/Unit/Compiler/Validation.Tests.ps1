@@ -31,7 +31,7 @@ Describe 'Validation pass' {
         @{ Code = 'BYL3002'; Case = 'no Properties'; Script = (Format-BylawTestPolicy).Replace("Properties @{ DisplayName = 'Test policy' }", '') }
         @{ Code = 'BYL3002'; Case = 'a DisplayName over 128 characters'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = '$('d' * 129)'") }
         @{ Code = 'BYL3003'; Case = 'a Description over 512 characters'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Description = '$('d' * 513)'") }
-        @{ Code = 'BYL3004'; Case = 'a resource provider mode'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Mode = 'Microsoft.Kubernetes.Data'") }
+        @{ Code = 'BYL3004'; Case = 'a resource provider mode Azure allows only in built-in definitions'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Mode = 'Microsoft.KeyVault.Data'") }
         @{ Code = 'BYL3005'; Case = 'a version that is not SemVer'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; Version = '1.0'") }
         @{ Code = 'BYL3005'; Case = 'a PolicyVersion that is not SemVer'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; PolicyVersion = '1.0'") }
         @{ Code = 'BYL3005'; Case = 'a deprecated PolicyVersion, which Learn doesn''t give'; Script = (Format-BylawTestPolicy).Replace("DisplayName = 'Test policy'", "DisplayName = 'x'; PolicyVersion = '1.0.0-deprecated'") }

@@ -105,8 +105,15 @@ function ConvertTo-BylawPolicySource {
         return & $fail 'It has a top-level version, for Azure''s custom policy versioning, which EPAC''s schemas don''t have (ADR-0016). Convert it as plain JSON, where it is Properties PolicyVersion.'
     }
     $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')
-    if ($mode -and $mode -notin 'All', 'Indexed') {
-        return & $fail "Its mode, $mode, is a resource provider mode, which language version 1.0 doesn't support."
+    $kubernetes = $mode -eq $script:BylawKubernetesMode
+    if ($mode -and $mode -notin 'All', 'Indexed' -and -not $kubernetes) {
+        # ADR-0051: Azure rejects the data-plane modes in a custom definition, which is all Bylaw
+        # builds (measured 2026-12-02).
+        $builtInOnly = $script:BylawBuiltInOnlyModes | Where-Object { $_ -eq $mode } | Select-Object -First 1
+        if ($builtInOnly) {
+            return & $fail "Its mode, $builtInOnly, is one Azure allows only in built-in definitions, so Bylaw can't build it (ADR-0051)."
+        }
+        return & $fail "Its mode, $mode, is a resource provider mode Bylaw doesn't support yet (ADR-0051)."
     }
     $result.ModeMissing = -not $isInitiative -and -not $mode
     # Parameters, with the DSL name each JSON name is written as.
@@ -176,10 +183,28 @@ function ConvertTo-BylawPolicySource {
         }
     }
     $type = $null
+    $types = @()
     foreach ($conjunct in @($conjuncts)) {
         if ($null -eq $type -and (Test-BylawTypeCondition -Condition $conjunct)) {
             $type = [string] (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'equals')
             $null = $conjuncts.Remove($conjunct)
+        }
+        elseif ($kubernetes -and $null -eq $type -and $conjunct -is [System.Collections.IDictionary] -and @($conjunct.Keys).Count -eq 2 -and
+            [string] (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'field') -eq 'type' -and (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'in') -is [System.Collections.IList]) {
+            # type in [ ... ]: written as Resource with each type; one type is type equals it.
+            $types = @((Get-BylawDictionaryValue -Dictionary $conjunct -Key 'in') | ForEach-Object { [string] $_ })
+            $type = $types[0]
+            $null = $conjuncts.Remove($conjunct)
+        }
+    }
+    if ($kubernetes) {
+        $others = @($types + @($type) | Where-Object { $_ -and $_ -notin $script:BylawKubernetesClusterTypes } | Select-Object -Unique)
+        if ($null -eq $type -or $others.Count -gt 0) {
+            $what = if ($others.Count -gt 0) { "type $($others -join ', '), which isn't a cluster type" } else { 'no cluster type' }
+            return & $fail "Its if has $what. A Kubernetes policy applies to $($script:BylawKubernetesClusterTypes -join ' or ') (ADR-0051)."
+        }
+        if ($conjuncts.Count -gt 0) {
+            return & $fail "Its if tests more than the cluster type, which a Kubernetes policy doesn't: the constraint template decides what complies (ADR-0051)."
         }
     }
     # Each conjunct in forms the language can write, after the split, so a rewrite that makes a
@@ -243,7 +268,15 @@ function ConvertTo-BylawPolicySource {
         }
     }
     $lines.Add('')
-    $resource = if ($type) { ConvertTo-BylawSourceString -Text $context.Type } else { '*' }
+    $resource = if (@($types | Select-Object -Unique).Count -gt 1) {
+        (@($types | Select-Object -Unique) | ForEach-Object { ConvertTo-BylawSourceString -Text $_ }) -join ', '
+    }
+    elseif ($type) {
+        ConvertTo-BylawSourceString -Text $context.Type
+    }
+    else {
+        '*'
+    }
     # Without conditions, as with most IfNotExists policies, Resource needs no block (ADR-0002).
     if ($conjuncts.Count -eq 0 -and $null -eq $violation) {
         $lines.Add("    Resource $resource")
@@ -826,7 +859,12 @@ function Get-BylawEffectSource {
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'defaultState')) { 'Manual' }
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'deployment')) { 'DeployIfNotExists' }
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'type')) { 'AuditIfNotExists' }
+    elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'templateInfo') -or $null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'mutationInfo')) { 'Kubernetes' }
     else { $null }
+    if ($null -eq $keyword -and $null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'constraintTemplate')) {
+        $result.Problem = 'Its details have constraintTemplate and constraint, the form before templateInfo, which only deprecated built-ins have. Bylaw writes templateInfo (ADR-0051).'
+        return $result
+    }
     if ($null -eq $keyword) {
         $result.Problem = 'Its effect''s details aren''t a shape ConvertTo-Bylaw recognises.'
         return $result
@@ -852,6 +890,9 @@ function Get-BylawEffectSource {
             $result.Problem = "Its effect, $effectValue, isn't one Bylaw can write."
         }
         return $result
+    }
+    if ($keyword -eq 'Kubernetes') {
+        return Get-BylawKubernetesSource -EffectValue $effectValue -Spec $spec -Details $details -Parameters $Parameters -Context $Context -Format $Format -Name $Name
     }
     if ($keyword -in 'Modify', 'DeployIfNotExists' -and @((Get-BylawDictionaryValue -Dictionary $details -Key 'roleDefinitionIds') | Where-Object { $_ }).Count -eq 0) {
         $result.Problem = "Its $keyword details have no roleDefinitionIds, which Azure needs to remediate."
@@ -1012,6 +1053,106 @@ function Get-BylawKeyVaultSecretSource {
         $text += " -$($part.Key) $(ConvertTo-BylawArgumentSource -Value $part.Value -Context $Context)"
     }
     "$text)"
+}
+
+function Get-BylawKubernetesSource {
+    # Kubernetes -Effect ... -TemplateUrl ... and the rest of its details (ADR-0051), in the
+    # hashtable form when it is longer than a line. An embedded template or mutation is written
+    # beside the file, as a deployment template is.
+    param(
+        [AllowNull()] [object] $EffectValue,
+        [AllowNull()] [object] $Spec,
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Details,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[object]] $Parameters,
+        [Parameter(Mandatory)] [pscustomobject] $Context,
+        [Parameter(Mandatory)] [string] $Format,
+        [Parameter(Mandatory)] [string] $Name
+    )
+
+    $result = [pscustomobject]@{ Lines = @(); Templates = [ordered]@{}; Problem = $null }
+    $known = @('templateInfo', 'mutationInfo', 'values') + @($script:BylawKubernetesMatchOptions.Values)
+    $unknown = @($Details.Keys | Where-Object { [string] $_ -cnotin $known })
+    if ($unknown.Count -gt 0) {
+        $result.Problem = "Its Kubernetes details have $(($unknown | ForEach-Object { "'$_'" }) -join ', '), which Bylaw doesn't write (ADR-0051)."
+        return $result
+    }
+    $mutation = $null -ne (Get-BylawDictionaryValue -Dictionary $Details -Key 'mutationInfo')
+    $infoKey = if ($mutation) { 'mutationInfo' } else { 'templateInfo' }
+    $info = Get-BylawDictionaryValue -Dictionary $Details -Key $infoKey
+    $sourceType = [string] (Get-BylawDictionaryValue -Dictionary $info -Key 'sourceType')
+    $entries = [ordered]@{}
+
+    # The effect: Kubernetes has none of its own, so it is always written.
+    $allowed = if ($mutation) { $script:BylawKubernetesMutationEffects } else { $script:BylawKubernetesTemplateEffects }
+    if ($Spec) {
+        if ($Format -eq 'Epac' -and (Test-BylawGeneratedEffectParameter -Spec $Spec -Allowed $allowed)) {
+            $entries['Effect'] = ConvertTo-BylawSourceString -Text ([string] $Spec.Default)
+            $null = $Parameters.Remove($Spec)
+        }
+        else {
+            $entries['Effect'] = "(Param $($Spec.DslName))"
+        }
+    }
+    else {
+        $canonical = $allowed | Where-Object { $_ -eq [string] $EffectValue } | Select-Object -First 1
+        if (-not $canonical) {
+            $result.Problem = "Its effect, $EffectValue, isn't one a Kubernetes $(if ($mutation) { 'mutation' } else { 'constraint template' }) can have: $($allowed -join ', ')."
+            return $result
+        }
+        # Quoted: in the hashtable form, Effect = Audit would run a command called Audit.
+        $entries['Effect'] = ConvertTo-BylawSourceString -Text $canonical
+    }
+
+    $prefix = if ($mutation) { 'Mutation' } else { 'Template' }
+    if ($sourceType -eq 'PublicURL') {
+        $entries["${prefix}Url"] = ConvertTo-BylawSourceString -Text ([string] (Get-BylawDictionaryValue -Dictionary $info -Key 'url'))
+    }
+    elseif ($sourceType -eq 'Base64Encoded') {
+        $content = [string] (Get-BylawDictionaryValue -Dictionary $info -Key 'content')
+        try {
+            $text = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($content))
+        }
+        catch {
+            $result.Problem = "Its $infoKey content isn't valid base64."
+            return $result
+        }
+        $suffix = if ($mutation) { '.mutation' } else { '' }
+        $path = "templates/$Name$suffix.yaml"
+        $result.Templates[$path] = $text
+        $entries["${prefix}File"] = ConvertTo-BylawSourceString -Text "./$path"
+    }
+    else {
+        $result.Problem = "Its $infoKey has sourceType '$sourceType'; Bylaw writes PublicURL and Base64Encoded (ADR-0051)."
+        return $result
+    }
+
+    foreach ($option in $script:BylawKubernetesMatchOptions.Keys) {
+        $key = $script:BylawKubernetesMatchOptions[$option]
+        if (@($Details.Keys) -ccontains $key) {
+            $entries[$option] = ConvertTo-BylawArgumentSource -Value $Details[$key] -Context $Context
+        }
+    }
+    $values = Get-BylawDictionaryValue -Dictionary $Details -Key 'values'
+    if ($null -ne $values) {
+        if ($values -isnot [System.Collections.IDictionary]) {
+            $result.Problem = 'Its Kubernetes values aren''t an object.'
+            return $result
+        }
+        $pairs = foreach ($key in $values.Keys) {
+            "$(ConvertTo-BylawSourceKey -Text ([string] $key)) = $(ConvertTo-BylawArgumentSource -Value $values[$key] -Context $Context)"
+        }
+        $entries['Values'] = if (@($pairs).Count -gt 0) { "@{ $(@($pairs) -join '; ') }" } else { '@{ }' }
+    }
+
+    # One line when it fits, otherwise the hashtable form, one option per line.
+    $line = 'Kubernetes ' + (@($entries.Keys | ForEach-Object { "-$_ $($entries[$_])" }) -join ' ')
+    $result.Lines = if ($line.Length -le 120) {
+        @($line)
+    }
+    else {
+        @(ConvertTo-BylawSourceHashtable -Name 'Kubernetes' -Entries $entries -Verbatim @($entries.Keys))
+    }
+    $result
 }
 
 function Get-BylawDeploymentSource {
@@ -1259,7 +1400,7 @@ function Get-BylawPropertiesSource {
     }
     $mode = Get-BylawDictionaryValue -Dictionary $Properties -Key 'mode'
     if ($mode) {
-        $entries['Mode'] = if ($mode -eq 'Indexed') { 'Indexed' } else { 'All' }
+        $entries['Mode'] = if ($mode -eq 'Indexed') { 'Indexed' } elseif ($mode -eq $script:BylawKubernetesMode) { $script:BylawKubernetesMode } else { 'All' }
     }
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $Properties -Key 'policyRule')) {
         # A policy without a mode: Azure documents a null mode as the same as Indexed, and Bylaw's

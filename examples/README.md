@@ -31,6 +31,7 @@ The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tes
 | [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.bylaw.ps1) | `DeployIfNotExists` with a template file in [key-vault/templates](key-vault/templates/), roles by ID, and an effect parameter that allows `AuditIfNotExists` |
 | [general-name-matches-a-pattern](general/general-name-matches-a-pattern.bylaw.ps1) | A value count over a parameter, with `Current` as the value each name is compared with |
 | [network-limit-inbound-allow-rules](network/network-limit-inbound-allow-rules.bylaw.ps1) | A field count with `-Where`, compared with an `Integer` parameter |
+| [kubernetes-block-host-namespace](kubernetes/kubernetes-block-host-namespace.bylaw.ps1) | `Kubernetes` with a constraint template at a public URL, for `Mode = 'Microsoft.Kubernetes.Data'`, on both cluster types |
 | [storage-baseline](initiatives/storage-baseline.bylaw.ps1) | An initiative of storage policies from other files, with one `Effect` passed to all of them, and a member that needs no parameters |
 | [tagging-baseline](initiatives/tagging-baseline.bylaw.ps1) | An initiative that passes its own parameter to a policy, includes one policy twice with different reference IDs, and includes a built-in policy by its GUID with `-Version`, its options in a hashtable |
 
