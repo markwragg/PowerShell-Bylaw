@@ -2369,6 +2369,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl6014" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6014
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4562,6 +4573,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl6014" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6014
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4655,6 +4677,11 @@
 <td>Error</td>
 <td>Definition breaks a Bylaw check</td>
 </tr>
+<tr>
+<td><a href="#byl6014">BYL6014</a></td>
+<td>Error</td>
+<td>Parameter key Azure doesn't have</td>
+</tr>
 </tbody>
 </table>
 <h2 id="byl6001">BYL6001<a class="headerlink" href="#byl6001" title="Permanent link">&para;</a></h2>
@@ -4721,6 +4748,11 @@
 <p><strong>Definition breaks a Bylaw check</strong> (error)</p>
 <p>The converted file doesn't compile because of a value ConvertTo-Bylaw copied from the definition as it is, so the definition itself breaks the check, and nothing was written. For example, a parameter type Azure doesn't have, such as int, which is ARM template syntax (BYL1015), a default not of its parameter's type (BYL3027), a display name over 128 characters (BYL3002), or an effect parameter that allows an effect the policy can't have (BYL3062, BYL3072). The message gives the check's own code. A compile error from anything else is a ConvertTo-Bylaw bug, and is reported as BYL6003.</p>
 <p><strong>To fix it:</strong> Look up the code the message names, fix the definition, and convert it again. Or write the policy in Bylaw by hand, using the JSON as a guide.</p>
+<p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
+<h2 id="byl6014">BYL6014<a class="headerlink" href="#byl6014" title="Permanent link">&para;</a></h2>
+<p><strong>Parameter key Azure doesn't have</strong> (error)</p>
+<p>A parameter in the definition has a key a policy parameter doesn't have, such as minValue or maxValue, which come from ARM template parameters. A policy or initiative parameter takes type, metadata, defaultValue, allowedValues and schema, and Azure rejects a definition with any other key: "Could not find member 'minValue' on object of type 'PolicyParameterDefinition'", in every API version (measured 2026-12-02). So there is nothing faithful to convert, and nothing was written.</p>
+<p><strong>To fix it:</strong> Remove the keys from the definition: Azure rejects them rather than ignoring them. To limit a number, use allowedValues, or check the value in the rule. Then convert it again.</p>
 <p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
 
 
