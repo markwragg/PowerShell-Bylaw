@@ -803,6 +803,12 @@ Describe 'ConvertTo-Bylaw' {
             ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so the converted file doesn't compile: $Code*"
         }
 
+        It 'names a parameter in a definition that breaks a check as the source spells it, and suggests the type meant' {
+            $result = Format-TestDefinition -Name 'breaks-check' -Parameters '"softDeleteValue": { "type": "int" }' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''softDeleteValue'')]" }' | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Script | Should -BeLike '*Parameter SoftDeleteValue*' -Because 'the converted file spells it in PascalCase'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLikeExactly "*BYL1015: Parameter 'softDeleteValue' has unknown type 'int'. Did you mean Integer?*"
+        }
+
         It 'keeps BYL6003 for a compile error that isn''t from a check on the source' {
             InModuleScope Bylaw {
                 $result = [pscustomobject]@{ Source = 'x.json'; Status = $null; Diagnostics = [System.Collections.Generic.List[object]]::new() }

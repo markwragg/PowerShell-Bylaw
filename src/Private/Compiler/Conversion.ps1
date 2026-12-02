@@ -271,6 +271,30 @@ function Test-BylawSourceCheck {
     $null -eq $pattern -or $Diagnostic.Message -match $pattern
 }
 
+function Restore-BylawSourceParameterName {
+    # A compile message with each parameter named as the source spells it: ConvertTo-Bylaw writes
+    # softDeleteValue as Parameter SoftDeleteValue, so the message names that, which a search of the
+    # JSON that matches case doesn't find.
+    param([AllowNull()] [object] $Definition, [Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
+
+    if ($Definition -isnot [System.Collections.IDictionary]) {
+        return $Text
+    }
+    $properties = Get-BylawDictionaryValue -Dictionary $Definition -Key 'properties'
+    if ($properties -isnot [System.Collections.IDictionary]) {
+        $properties = $Definition
+    }
+    $parameters = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
+    if ($parameters -isnot [System.Collections.IDictionary]) {
+        return $Text
+    }
+    foreach ($name in @($parameters.Keys)) {
+        # Only where a message names a parameter: "Parameter 'x'", "parameter 'x'".
+        $Text = [regex]::Replace($Text, "(?i)(?<=\bparameter ')$([regex]::Escape($name))(?=')", $name.Replace('$', '$$'))
+    }
+    $Text
+}
+
 function Complete-BylawConversionProof {
     # The status of one result from its compiled output.
     param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [object] $Compiled)
@@ -286,6 +310,7 @@ function Complete-BylawConversionProof {
         # breaks the check, not the conversion (#119). Any other error is still a bug.
         $fromSource = $errors.Count -gt 0 -and @($errors | Where-Object { -not (Test-BylawSourceCheck -Diagnostic $_) }).Count -eq 0
         if ($fromSource) {
+            $first = Restore-BylawSourceParameterName -Definition $Result.Definition -Text $first
             $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6013', "The definition breaks a Bylaw check, so the converted file doesn't compile: $first", $location))
         }
         else {

@@ -4,7 +4,8 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 ## Unreleased
 
-* `ConvertTo-Bylaw` reports a definition that breaks a Bylaw check as BYL6013, with the check's code, rather than as a ConvertTo-Bylaw bug (BYL6003). That's when the converted file doesn't compile only because of a value copied from the definition as it is: a parameter type Azure doesn't have, such as `int` (BYL1015), a default not of its type (BYL3027), a display name or description too long (BYL3002, BYL3003), metadata over Azure's limits (BYL3007), and so on. Community Policy's App Configuration soft delete policy, whose `softDeleteValue` is an `int`, is one. BYL6003 is kept for real bugs, and the gallery says such a definition breaks a Bylaw check, not that it doesn't convert yet (#119).
+* `ConvertTo-Bylaw` reports a definition that breaks a Bylaw check as BYL6013, with the check's code, rather than as a ConvertTo-Bylaw bug (BYL6003). That's when the converted file doesn't compile only because of a value copied from the definition as it is: a parameter type Azure doesn't have, such as `int` (BYL1015), a default not of its type (BYL3027), a display name or description too long (BYL3002, BYL3003), metadata over Azure's limits (BYL3007), and so on. Community Policy's App Configuration soft delete policy, whose `softDeleteValue` is an `int`, is one. The message names each parameter as the definition spells it, `softDeleteValue` rather than the converted file's `SoftDeleteValue`. BYL6003 is kept for real bugs, and the gallery says such a definition breaks a Bylaw check, not that it doesn't convert yet (#119).
+* BYL1015 suggests the type meant for an ARM template type, which isn't a policy parameter type: `Parameter 'Days' has unknown type 'int'. Did you mean Integer?`, and likewise for `bool`, `long`, `double`, `secureString` and `secureObject`.
 
 ## [0.9.0-alpha] - 2026-12-01
 

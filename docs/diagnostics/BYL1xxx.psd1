@@ -140,7 +140,7 @@ Field allowBlobPublicAccess | Must -Be $false
             Code        = 'BYL1015'
             Severity    = 'Error'
             Title       = 'Invalid Parameter declaration'
-            Explanation = 'A Parameter was declared in a way Bylaw can''t use: no name, a name with characters other than letters, digits and underscores, a name declared twice, an unknown type or option, a type that can''t be inferred, or the hashtable form mixed with named options.'
+            Explanation = 'A Parameter was declared in a way Bylaw can''t use: no name, a name with characters other than letters, digits and underscores, a name declared twice, an unknown type or option, a type that can''t be inferred, or the hashtable form mixed with named options. A type from ARM templates, such as int, bool or secureString, isn''t a policy parameter type; the message suggests the one meant.'
             Fix         = 'Give the parameter a name, and its options either as named parameters or as one hashtable. Add -Type when there''s no default or allowed values to infer it from.'
             Example     = @'
 Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Audit
