@@ -3201,6 +3201,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl3151" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3151
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3152" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3152
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3153" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3153
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6462,6 +6495,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl3151" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3151
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3152" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3152
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3153" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3153
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6969,6 +7035,21 @@
 <td><a href="#byl3150">BYL3150</a></td>
 <td>Information</td>
 <td>Description repeats the display name</td>
+</tr>
+<tr>
+<td><a href="#byl3151">BYL3151</a></td>
+<td>Information</td>
+<td>type compared with a broad operator</td>
+</tr>
+<tr>
+<td><a href="#byl3152">BYL3152</a></td>
+<td>Information</td>
+<td>Logical function in a value condition</td>
+</tr>
+<tr>
+<td><a href="#byl3153">BYL3153</a></td>
+<td>Information</td>
+<td>length() of an array alias</td>
 </tr>
 </tbody>
 </table>
@@ -7517,6 +7598,27 @@
 <p><strong>Description repeats the display name</strong> (information)</p>
 <p>The description is the display name again, ignoring case and surrounding spaces. The portal shows both, so the description is the place to say what the policy checks and why. Information, so it is shown only with -InformationAction Continue. Follows azure-policy-linter's description-duplicates-display-name.</p>
 <p><strong>To fix it:</strong> Describe what the policy checks and why, or leave Description out.</p>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3151">BYL3151<a class="headerlink" href="#byl3151" title="Permanent link">&para;</a></h2>
+<p><strong>type compared with a broad operator</strong> (information)</p>
+<p>The type field is compared with like, match or contains, or their negations. They match by pattern or text, so they can match resource types you didn't mean: contains 'virtualMachines' matches Microsoft.Compute/virtualMachines/extensions too, and like 'Microsoft.Compute/*' every Compute type. That can be what's meant, with Resource *, so it is Information. Follows azure-policy-linter's broad-type-matching-operator.</p>
+<p><strong>To fix it:</strong> Use -Be for one type, or -BeIn with a list.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">When</span> <span class="p">{</span> <span class="n">Field</span> <span class="nb">type </span><span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="s1">'Microsoft.Compute/virtualMachines'</span><span class="p">,</span> <span class="s1">'Microsoft.Compute/virtualMachineScaleSets'</span> <span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3152">BYL3152<a class="headerlink" href="#byl3152" title="Permanent link">&para;</a></h2>
+<p><strong>Logical function in a value condition</strong> (information)</p>
+<p>A value condition's expression is and(), or() or not() of other checks. Compliance details then show only its result, not which check failed. if() isn't reported: it is how an expression avoids a failed evaluation, as BYL3140 suggests. Follows azure-policy-linter's logical-functions-in-value-conditions.</p>
+<p><strong>To fix it:</strong> Write each check as its own statement, combined with AllOf or AnyOf, or negated with -Not, unless the function is needed to avoid a failed evaluation.</p>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3153">BYL3153<a class="headerlink" href="#byl3153" title="Permanent link">&para;</a></h2>
+<p><strong>length() of an array alias</strong> (information)</p>
+<p>An expression is length() of an array alias, as a value condition, or as what a count of the same array is compared with. Count says the first directly, and a count compared with its array's own length is "every element" or "none", which Each, or a count of the elements that don't match compared with 0, says directly. Follows azure-policy-linter's length-function-on-array-alias and count-less-than-array-length.</p>
+<p><strong>To fix it:</strong> Use Count path[*], with -Where for the elements to count, or Each.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Count</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLessOrEqual</span> <span class="n">10</span>
+</code></pre></div>
 <p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
 
 
