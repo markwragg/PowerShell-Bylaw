@@ -30,6 +30,12 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * BYL3141: a compared value that is only `tryGet()`, which is null when the property is missing. Use `coalesce()` for a fallback.
   * BYL3142: a claim read directly from `requestContext().identity`, which isn't in every token. Use `tryGet()`.
   * They check `Arm` values and `Condition` statements, anywhere in the rule, the existence condition and Modify and Append operations. None fires on the examples or the ALZ Library.
+* Four warnings for policies that look right but don't apply to some requests, because of how a resource provider behaves (ADR-0053, #77). They follow azure-policy-linter's rules:
+  * BYL3143: a policy that acts on the request, such as Deny, tests the VM OS type alias, `storageProfile.osDisk.osType`, which Azure sets only after the VM is created.
+  * BYL3144: a `Require` statement on an App Service `siteConfig` setting without `-IfPresent`. Azure can return the setting as null, so a compliant app would be a violation.
+  * BYL3145: NSG security rules checked through the security group, or as their own resource, but not both, by any policy in the build.
+  * BYL3146: an App Service setting checked through `siteConfig` or `sites/config`, but not both, by any policy in the build.
+  * BYL3145 and BYL3146 are checked across the build, so a pair of policies in different files, which is how Bylaw fixes it, isn't reported. On the ALZ Library, the one warning is BYL3146 for `Append-AppService-latestTLS`.
 
 ## [0.9.0-alpha] - 2026-12-01
 

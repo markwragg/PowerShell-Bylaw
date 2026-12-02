@@ -220,6 +220,7 @@ function Complete-BylawFileJob {
                         Version       = $policy.Version
                         PolicyVersion = $policy.PolicyVersion
                         Parameters    = @($policy.Parameters)
+                        Checks        = @($policy.Checks)
                         Diagnostics   = @($policy.Diagnostics | ForEach-Object { ConvertFrom-BylawPlainDiagnostic -Plain $_ })
                     }
                 })
@@ -294,6 +295,7 @@ function Invoke-BylawFileCompile {
         $diagnostics = [System.Collections.Generic.List[object]]::new()
         $text = $null
         $parameters = @()
+        $checks = @()
         # After a front-end error the IR may be incomplete, so compiling would only add noise.
         if (-not $frontEndFailed) {
             if ($null -eq $snapshot) {
@@ -310,6 +312,8 @@ function Invoke-BylawFileCompile {
                 $text = $emitted.Text
                 # The parameters as emitted, for the checks of initiative members (ADR-0034).
                 $parameters = @(ConvertTo-BylawPlainParameterList -Document $emitted.Document)
+                # What it checks that has another way in, for the checks across the build (#77).
+                $checks = @(Get-BylawPolicyResourceCheck -Policy $policy -Snapshot $snapshot)
             }
         }
         $policies.Add([pscustomobject]@{
@@ -321,6 +325,7 @@ function Invoke-BylawFileCompile {
                 Version       = if ($policy.Properties) { $policy.Properties.Version } else { $null }
                 PolicyVersion = if ($policy.Properties) { $policy.Properties.PolicyVersion } else { $null }
                 Parameters    = $parameters
+                Checks        = [string[]] $checks
                 Diagnostics   = @($diagnostics | ForEach-Object { ConvertTo-BylawPlainDiagnostic -Diagnostic $_ })
             })
     }

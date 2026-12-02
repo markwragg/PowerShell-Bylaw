@@ -794,5 +794,43 @@ Arm "[coalesce(tryGet(requestContext().identity, 'appid'), '')]" | Must -BeIn (P
 '@
             Adr         = '0053'
         }
+        @{
+            Code        = 'BYL3143'
+            Severity    = 'Warning'
+            Title       = 'VM OS type tested on creation'
+            Explanation = 'The rule tests Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType, which Azure sets only after the VM is created. A request to create a VM doesn''t have it, so an Audit, Deny, Append or Modify policy that depends on it doesn''t act on new VMs as intended. Compliance of existing VMs is right. AuditIfNotExists and DeployIfNotExists evaluate after creation, so they aren''t reported. Follows azure-policy-linter''s vm-os-type-field-alias.'
+            Fix         = 'Identify the OS from the request: osProfile.linuxConfiguration or osProfile.windowsConfiguration exists, or the image, with Microsoft.Compute/imagePublisher, imageOffer, imageSku or imageId.'
+            Example     = @'
+When { Field osProfile.linuxConfiguration | Must -Exist }
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3144'
+            Severity    = 'Warning'
+            Title       = 'siteConfig setting required without -IfPresent'
+            Explanation = 'A Require statement checks an App Service siteConfig setting, Microsoft.Web/sites/siteConfig.* or its slots equivalent, so a missing value is a violation (ADR-0004). Azure returns some siteConfig settings as null when it reads an app, and a request can leave a setting out without changing it, so the policy reports or blocks apps whose setting is in fact compliant. Follows azure-policy-linter''s app-service-config-field-alias.'
+            Fix         = 'Add -IfPresent, so only a value that is set is checked, and check the setting through Microsoft.Web/sites/config too, which reports it reliably.'
+            Example     = @'
+Field siteConfig.ftpsState | Must -BeIn 'FtpsOnly', 'Disabled' -IfPresent
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3145'
+            Severity    = 'Warning'
+            Title       = 'NSG security rules checked one way only'
+            Explanation = 'A security rule can be created or changed in a network security group''s securityRules property, which Azure evaluates against Microsoft.Network/networkSecurityGroups, or on its own, as a Microsoft.Network/networkSecurityGroups/securityRules resource, which it evaluates only against that type. The policy checks one of the two, and no policy in the build checks the other, so rules made the other way aren''t checked. It is checked across the build, so a policy whose partner is in another file isn''t reported. A count of the rules alone, with no condition on them, is about the group and isn''t reported. Follows azure-policy-linter''s nsg-security-rule-parent-only-enforcement and nsg-security-rule-child-only-enforcement.'
+            Fix         = 'Add a policy for the other type, as the network-deny-inbound-from-internet example does.'
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3146'
+            Severity    = 'Warning'
+            Title       = 'App Service setting checked one way only'
+            Explanation = 'An App Service setting can be changed in the app''s siteConfig, which Azure evaluates against Microsoft.Web/sites, or through the app''s Microsoft.Web/sites/config resource, which it evaluates only against that type. The same goes for slots. The policy checks the setting one way, and no policy in the build checks the same setting the other way. Only settings with an alias both ways are reported. It is checked across the build, so a policy whose partner is in another file isn''t reported. Follows azure-policy-linter''s app-service-config-field-alias.'
+            Fix         = 'Add a policy for the other type that checks the same setting: siteConfig.<setting> with -IfPresent on Microsoft.Web/sites, or <setting> on Microsoft.Web/sites/config.'
+            Adr         = '0053'
+        }
     )
 }
