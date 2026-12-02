@@ -6178,7 +6178,7 @@
 <tr>
 <td><a href="#byl3007">BYL3007</a></td>
 <td>Error</td>
-<td>Invalid metadata value</td>
+<td>Invalid or oversized metadata</td>
 </tr>
 <tr>
 <td><a href="#byl3010">BYL3010</a></td>
@@ -6579,12 +6579,12 @@
 <p>See <a href="../../decisions/0010-definition-name-stability/">ADR-0010</a>.</p>
 <h2 id="byl3002">BYL3002<a class="headerlink" href="#byl3002" title="Permanent link">&para;</a></h2>
 <p><strong>Missing or long DisplayName</strong> (error)</p>
-<p>Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters.</p>
+<p>Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters. Some built-ins have longer ones, but Azure rejects a custom policy or initiative whose display name is over 128 (measured 2026-12-02), so ConvertTo-Bylaw reports such a built-in as BYL6013.</p>
 <p><strong>To fix it:</strong> Add DisplayName to Properties, or shorten it. Put the detail in Description.</p>
 <p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
 <h2 id="byl3003">BYL3003<a class="headerlink" href="#byl3003" title="Permanent link">&para;</a></h2>
 <p><strong>Description too long</strong> (error)</p>
-<p>Azure allows at most 512 characters in a definition's description.</p>
+<p>Azure allows at most 512 characters in a definition's description. It rejects a custom policy or initiative whose description is longer (measured 2026-12-02), though some built-ins are.</p>
 <p><strong>To fix it:</strong> Shorten the Description. Longer guidance can go in Metadata or in your own documentation.</p>
 <p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
 <h2 id="byl3004">BYL3004<a class="headerlink" href="#byl3004" title="Permanent link">&para;</a></h2>
@@ -6603,9 +6603,9 @@
 <p><strong>To fix it:</strong> Set it with its own Properties key, e.g. Properties @{ Version = '1.0.0' }, or leave deployedBy to EPAC.</p>
 <p>See <a href="../../decisions/0011-output-formats-and-layout/">ADR-0011</a>.</p>
 <h2 id="byl3007">BYL3007<a class="headerlink" href="#byl3007" title="Permanent link">&para;</a></h2>
-<p><strong>Invalid metadata value</strong> (error)</p>
-<p>Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects, and Azure allows at most 1024 characters per value.</p>
-<p><strong>To fix it:</strong> Use strings, numbers, booleans, arrays and hashtables, and keep each value under 1024 characters.</p>
+<p><strong>Invalid or oversized metadata</strong> (error)</p>
+<p>Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects. Azure limits the whole metadata, as emitted with version, category, preview and deprecated, to 65536 bytes, which it counts as two per character of its JSON: 32768 characters. Learn gives 1024 characters per value, but Azure doesn't apply that, and built-ins such as the Guest Configuration baselines go over it (measured 2026-12-02).</p>
+<p><strong>To fix it:</strong> Use strings, numbers, booleans, arrays and hashtables, and keep the metadata under 32768 characters as JSON.</p>
 <h2 id="byl3010">BYL3010<a class="headerlink" href="#byl3010" title="Permanent link">&para;</a></h2>
 <p><strong>-Be with a list</strong> (error)</p>
 <p>-Be compares with one value. A list would be emitted as an equals with an array, which is never true for a single value.</p>
