@@ -840,5 +840,35 @@ Field siteConfig.ftpsState | Must -BeIn 'FtpsOnly', 'Disabled' -IfPresent
             Fix         = 'Describe what the policy checks and why, or leave Description out.'
             Adr         = '0053'
         }
+        @{
+            Code        = 'BYL3151'
+            Severity    = 'Information'
+            Title       = 'type compared with a broad operator'
+            Explanation = 'The type field is compared with like, match or contains, or their negations. They match by pattern or text, so they can match resource types you didn''t mean: contains ''virtualMachines'' matches Microsoft.Compute/virtualMachines/extensions too, and like ''Microsoft.Compute/*'' every Compute type. That can be what''s meant, with Resource *, so it is Information. Follows azure-policy-linter''s broad-type-matching-operator.'
+            Fix         = 'Use -Be for one type, or -BeIn with a list.'
+            Example     = @'
+When { Field type | Must -BeIn 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineScaleSets' }
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3152'
+            Severity    = 'Information'
+            Title       = 'Logical function in a value condition'
+            Explanation = 'A value condition''s expression is and(), or() or not() of other checks. Compliance details then show only its result, not which check failed. if() isn''t reported: it is how an expression avoids a failed evaluation, as BYL3140 suggests. Follows azure-policy-linter''s logical-functions-in-value-conditions.'
+            Fix         = 'Write each check as its own statement, combined with AllOf or AnyOf, or negated with -Not, unless the function is needed to avoid a failed evaluation.'
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3153'
+            Severity    = 'Information'
+            Title       = 'length() of an array alias'
+            Explanation = 'An expression is length() of an array alias, as a value condition, or as what a count of the same array is compared with. Count says the first directly, and a count compared with its array''s own length is "every element" or "none", which Each, or a count of the elements that don''t match compared with 0, says directly. Follows azure-policy-linter''s length-function-on-array-alias and count-less-than-array-length.'
+            Fix         = 'Use Count path[*], with -Where for the elements to count, or Each.'
+            Example     = @'
+Count securityRules[*] | Must -BeLessOrEqual 10
+'@
+            Adr         = '0053'
+        }
     )
 }

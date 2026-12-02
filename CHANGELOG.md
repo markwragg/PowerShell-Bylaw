@@ -45,6 +45,11 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * BYL3096: `AuditIfNotExists -Role`, whose roles Azure doesn't use.
   * BYL3091: `AuditIfNotExists` on the resource itself, where `Audit` would do.
   * `ConvertTo-Bylaw` no longer repeats them as BYL6009. A test that allowed BYL4010 as an accepted warning can drop the exception.
+* Three Information diagnostics for style and clarity, hidden unless you ask for them with `-InformationAction Continue`, completing #77's diagnostics from azure-policy-linter's rules (ADR-0053):
+  * BYL3151: `type` compared with `-BeLike`, `-Match` or `-ContainText`, which can match resource types you didn't mean.
+  * BYL3152: `and()`, `or()` or `not()` at the top of a value condition, where `AllOf`, `AnyOf` or `-Not` would show which check failed. `if()` isn't reported, as it guards against a failed evaluation.
+  * BYL3153: `length()` of an array alias, where `Count` or `Each` says it directly.
+  * The linter's numeric `equals` rules and `tryGet()` as a subject were judged not worth reporting.
 
 ## [0.9.0-alpha] - 2026-12-01
 
