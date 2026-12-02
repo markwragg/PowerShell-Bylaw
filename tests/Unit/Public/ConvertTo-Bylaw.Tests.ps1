@@ -816,6 +816,24 @@ Describe 'ConvertTo-Bylaw' {
             @($result.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6013'
         }
 
+        It 'reports a parameter key Azure doesn''t have as BYL6014, and writes nothing (#103)' {
+            # Community Policy's soft delete policies, such as audit-azure-files-should-have-soft-delete-enabled.
+            $result = Format-TestDefinition -Name 'min-max' -Parameters '"retentionInDays": { "type": "String", "minValue": 1, "maxValue": 365 }' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''retentionInDays'')]" }' | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            $result.Script | Should -BeNullOrEmpty
+            @($result.Diagnostics | ForEach-Object Code) | Should -Be @('BYL6014')
+            $result.Diagnostics[0].Message | Should -Be "Parameter 'retentionInDays' has minValue and maxValue, which a policy parameter doesn't have, so Azure rejects the definition. A parameter takes type, metadata, defaultValue, allowedValues, schema. Remove the others; nothing was written."
+        }
+
+        It 'reports each parameter with keys Azure doesn''t have, in an initiative too' {
+            $set = '{ "name": "set-keys", "properties": { "displayName": "x", "parameters": { "a": { "type": "Integer", "minLength": 1 }, "b": { "type": "String" }, "c": { "type": "String", "x": 1, "y": 2, "z": 3 } }, "policyDefinitions": [ { "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0a914e76-4921-4c19-b460-a2d36003525a", "policyDefinitionReferenceId": "m" } ] } }'
+            $result = $set | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            @($result.Diagnostics | ForEach-Object Code) | Should -Be @('BYL6014', 'BYL6014')
+            $result.Diagnostics[0].Message | Should -BeLike "Parameter 'a' has minLength, *"
+            $result.Diagnostics[1].Message | Should -BeLike "Parameter 'c' has x, y and z, *"
+        }
+
         It 'converts a count across two array levels to Count, not Condition (#89)' {
             # The private DNS zone DeployIfNotExists built-ins, such as Storage/StoragePrivateDnsZoneGroup_Blob.
             $pe = 'Microsoft.Network/privateEndpoints'

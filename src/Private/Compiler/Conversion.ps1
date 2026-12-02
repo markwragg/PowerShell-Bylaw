@@ -61,6 +61,15 @@ function ConvertTo-BylawConversion {
         return $result
     }
     $result.Definition = $definition
+    # A parameter key Azure doesn't have, such as an ARM template's minValue: Azure rejects the
+    # definition, so there is nothing faithful to write (#103).
+    $unknownKeys = @(Get-BylawUnknownParameterKey -Definition $definition)
+    foreach ($problem in $unknownKeys) {
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6014', "Parameter '$($problem.Name)' has $($problem.Keys), which a policy parameter doesn't have, so Azure rejects the definition. A parameter takes $($script:BylawParameterKeys -join ', '). Remove the others; nothing was written.", $location))
+    }
+    if ($unknownKeys.Count -gt 0) {
+        return $result
+    }
     # EPAC files name their schema; the proof compiles in the same format.
     $result.Format = if ($null -ne (Get-BylawDictionaryValue -Dictionary $definition -Key '$schema')) { 'Epac' } else { 'PlainJson' }
 
@@ -110,6 +119,36 @@ function ConvertTo-BylawConversion {
     $result.Templates = $converted.Templates
     $result.Status = 'Pending'
     $result
+}
+
+# The keys of a policy or initiative parameter. Azure rejects any other, in every API version up
+# to 2026-07-01, with InvalidRequestContent: "Could not find member 'minValue' on object of type
+# 'PolicyParameterDefinition'" (measured 2026-12-02, #103).
+$script:BylawParameterKeys = @('type', 'metadata', 'defaultValue', 'allowedValues', 'schema')
+
+function Get-BylawUnknownParameterKey {
+    # Each parameter with keys Azure doesn't have: Name, and Keys as text ('minValue and maxValue').
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Definition)
+
+    $properties = Get-BylawDictionaryValue -Dictionary $Definition -Key 'properties'
+    if ($properties -isnot [System.Collections.IDictionary]) {
+        $properties = $Definition
+    }
+    $parameters = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
+    if ($parameters -isnot [System.Collections.IDictionary]) {
+        return
+    }
+    foreach ($name in @($parameters.Keys)) {
+        $parameter = $parameters[$name]
+        if ($parameter -isnot [System.Collections.IDictionary]) {
+            continue
+        }
+        $unknown = @($parameter.Keys | Where-Object { [string] $_ -notin $script:BylawParameterKeys } | ForEach-Object { [string] $_ })
+        if ($unknown.Count -gt 0) {
+            $keys = if ($unknown.Count -eq 1) { $unknown[0] } else { "$($unknown[0..($unknown.Count - 2)] -join ', ') and $($unknown[-1])" }
+            [pscustomobject]@{ Name = [string] $name; Keys = $keys }
+        }
+    }
 }
 
 function Get-BylawDefinitionFragment {

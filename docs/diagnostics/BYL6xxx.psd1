@@ -109,5 +109,13 @@
             Fix         = 'Look up the code the message names, fix the definition, and convert it again. Or write the policy in Bylaw by hand, using the JSON as a guide.'
             Adr         = '0039'
         }
+        @{
+            Code        = 'BYL6014'
+            Severity    = 'Error'
+            Title       = 'Parameter key Azure doesn''t have'
+            Explanation = 'A parameter in the definition has a key a policy parameter doesn''t have, such as minValue or maxValue, which come from ARM template parameters. A policy or initiative parameter takes type, metadata, defaultValue, allowedValues and schema, and Azure rejects a definition with any other key: "Could not find member ''minValue'' on object of type ''PolicyParameterDefinition''", in every API version (measured 2026-12-02). So there is nothing faithful to convert, and nothing was written.'
+            Fix         = 'Remove the keys from the definition: Azure rejects them rather than ignoring them. To limit a number, use allowedValues, or check the value in the rule. Then convert it again.'
+            Adr         = '0039'
+        }
     )
 }
