@@ -75,9 +75,31 @@ Describe 'Count (ADR-0032)' {
             Format-BylawTestCondition -Condition (Get-Violation (Invoke-NsgCompile -Requirements $requirements))['count']['where'] | Should -Be 'anyOf[equals, equals]'
         }
 
-        It 'reports BYL2005 for a count path with [*] at two levels, pointing to a nested count' {
-            $result = Invoke-NsgCompile -Requirements "Require 'r' { Count securityRules[*].destinationPortRanges[*] | Must -Be 0 }"
-            Get-Message $result 'BYL2005' | Should -BeLike '*Nest one Each (or Count -Where) per array level instead.'
+        It 'counts across two array levels, as Azure does (#89)' {
+            $violation = Get-Violation (Invoke-NsgCompile -Requirements "Require 'r' { Count 'securityRules[*].destinationPortRanges[*]' -Where { Element | Must -Be '22' } | Must -Be 0 }")
+            $violation['count']['field'] | Should -BeExactly "$Rules.destinationPortRanges[*]"
+            $violation['count']['where']['field'] | Should -BeExactly "$Rules.destinationPortRanges[*]"
+            $violation['count']['where']['equals'] | Should -Be '22'
+            $violation['notEquals'] | Should -Be 0
+        }
+
+        It 'uses Element and Current for the innermost element of a count across arrays' {
+            $script = Format-BylawTestPolicy -Type 'Microsoft.Network/privateEndpoints' -Requirements "Require 'r' { Count 'manualPrivateLinkServiceConnections[*].groupIds[*]' | Must -BeGreaterThan 0; Count 'privateLinkServiceConnections[*].groupIds[*]' -Where { Element | Must -Be (Current) } | Must -BeGreaterThan 0 }"
+            $result = Invoke-BylawTestCompile -Script $script
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            $result.RuleJson | Should -BeLike '*current(''Microsoft.Network/privateEndpoints/privateLinkServiceConnections`[`*`].groupIds`[`*`]'')*'
+        }
+
+        It 'resolves a count across arrays relative to the element inside Each' {
+            $script = Format-BylawTestPolicy -Type 'Microsoft.Network/applicationGateways' -Requirements "Require 'r' { Each 'urlPathMaps[*]' { Count 'pathRules[*].paths[*]' -Where { Element | Must -Be '/admin' } | Must -Be 0 } }"
+            $result = Invoke-BylawTestCompile -Script $script
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            $result.RuleJson | Should -BeLike '*"field": "Microsoft.Network/applicationGateways/urlPathMaps`[`*`].pathRules`[`*`].paths`[`*`]"*'
+        }
+
+        It 'still reports BYL2005 for Each across two array levels, suggesting a nested Each or a Count' {
+            $result = Invoke-NsgCompile -Requirements "Require 'r' { Each 'securityRules[*].destinationPortRanges[*]' { Element | Must -Not -Be '22' } }"
+            Get-Message $result 'BYL2005' | Should -BeLike '*Nest one Each per array level instead, or count the innermost elements across them all: Count securityRules`[`*`].destinationPortRanges`[`*`] -Where { ... } | Must ... (ADR-0032).'
         }
 
         It 'uses Element for the element of a primitive array' {
@@ -261,7 +283,7 @@ Describe 'Count (ADR-0032)' {
 
         It 'suggests Element for a [*] field that is the element itself (BYL2005)' {
             $result = Invoke-NsgCompile -Requirements "Require 'r' { Field 'securityRules[*].destinationPortRanges[*]' | Must -Be '*' }"
-            Get-Message $result 'BYL2005' | Should -BeLike '*Nest one Each (or Count -Where) per array level instead.'
+            Get-Message $result 'BYL2005' | Should -BeLike '*Nest one Each per array level instead, or count the innermost elements across them all: Count securityRules`[`*`].destinationPortRanges`[`*`] -Where*'
             $result = Invoke-NsgCompile -Requirements "Require 'r' { Field 'securityRules[*]' | Must -Be '*' }"
             Get-Message $result 'BYL2005' | Should -BeLike '*e.g. Each securityRules`[`*`] { Element | Must ... }, or count the elements: Count securityRules`[`*`] -Where { Element | Must ... }*'
         }
