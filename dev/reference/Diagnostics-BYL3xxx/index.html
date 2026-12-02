@@ -3113,6 +3113,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl3140" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3140
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3141" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3141
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3142" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3142
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3296,6 +3329,8 @@
   
     
     
+      
+        
       
         
       
@@ -5224,6 +5259,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0053-diagnostics-from-linter-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0053: Diagnostics suggested by azure-policy-linter's rules
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -6249,6 +6319,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl3140" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3140
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3141" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3141
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3142" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3142
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6716,6 +6819,21 @@
 <td><a href="#byl3130">BYL3130</a></td>
 <td>Error</td>
 <td>Invalid Param -Length</td>
+</tr>
+<tr>
+<td><a href="#byl3140">BYL3140</a></td>
+<td>Warning</td>
+<td>substring() without a length check</td>
+</tr>
+<tr>
+<td><a href="#byl3141">BYL3141</a></td>
+<td>Warning</td>
+<td>Compared value is only tryGet()</td>
+</tr>
+<tr>
+<td><a href="#byl3142">BYL3142</a></td>
+<td>Warning</td>
+<td>Identity claim read directly</td>
 </tr>
 </tbody>
 </table>
@@ -7210,6 +7328,30 @@
 <div class="highlight"><pre><span></span><code><span class="n">Count</span> <span class="n">-Value</span> <span class="p">(</span><span class="k">Param</span> <span class="n">NamePatterns</span><span class="p">)</span> <span class="n">-Name</span> <span class="n">pattern</span> <span class="n">-Where</span> <span class="p">{</span> <span class="n">Field</span> <span class="n">name</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLike</span> <span class="p">(</span><span class="n">Current</span> <span class="n">pattern</span><span class="p">)</span> <span class="p">}</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="p">(</span><span class="k">Param</span> <span class="n">NamePatterns</span> <span class="n">-Length</span><span class="p">)</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0020-arm-expression-helpers/">ADR-0020</a>.</p>
+<h2 id="byl3140">BYL3140<a class="headerlink" href="#byl3140" title="Permanent link">&para;</a></h2>
+<p><strong>substring() without a length check</strong> (warning)</p>
+<p>An expression takes substring() of a value that isn't a literal, such as a field or a parameter. substring() fails when the value is shorter than the range, and Learn says a failed evaluation is an implicit deny, so every request with a shorter value is blocked, whether the policy meant to block it or not. A substring() inside an if() whose test uses length() is taken to be guarded. Follows azure-policy-linter's unguarded-substring-function.</p>
+<p><strong>To fix it:</strong> Check the length first, and use the whole value when it's shorter.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Arm</span> <span class="s2">"[if(greaterOrEquals(length(field('name')), 3), substring(field('name'), 0, 3), field('name'))]"</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'abc'</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3141">BYL3141<a class="headerlink" href="#byl3141" title="Permanent link">&para;</a></h2>
+<p><strong>Compared value is only tryGet()</strong> (warning)</p>
+<p>The value a field or expression is compared with is a tryGet() call and nothing else. tryGet() is null when the property is missing, comparing with null fails evaluation, and a failed evaluation denies the request. tryGet() as the subject of a value condition isn't reported: the equality and text operators, such as equals, in, like and contains, treat a null subject as an empty string. Follows azure-policy-linter's unguarded-tryget-operator-value.</p>
+<p><strong>To fix it:</strong> Give it a fallback with coalesce(), one no real value matches.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Field</span> <span class="n">name</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="p">(</span><span class="n">Arm</span> <span class="s2">"[coalesce(tryGet(field('tags'), 'owner'), '')]"</span><span class="p">)</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3142">BYL3142<a class="headerlink" href="#byl3142" title="Permanent link">&para;</a></h2>
+<p><strong>Identity claim read directly</strong> (warning)</p>
+<p>An expression reads a claim of requestContext().identity directly, as requestContext().identity.appid or requestContext().identity['...']. A claim isn't in every token, reading a missing one fails evaluation, and a failed evaluation denies the request. Follows azure-policy-linter's unguarded-request-context-identity-access.</p>
+<p><strong>To fix it:</strong> Read it with tryGet(), which is null for a missing claim, and coalesce() for a fallback.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Arm</span> <span class="s2">"[coalesce(tryGet(requestContext().identity, 'appid'), '')]"</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="p">(</span><span class="k">Param</span> <span class="n">AllowedClientAppIds</span><span class="p">)</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
 
 
 
