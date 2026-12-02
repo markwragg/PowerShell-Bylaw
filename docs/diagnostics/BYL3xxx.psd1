@@ -18,7 +18,7 @@
             Code        = 'BYL3002'
             Severity    = 'Error'
             Title       = 'Missing or long DisplayName'
-            Explanation = 'Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters.'
+            Explanation = 'Every definition needs a DisplayName, the name shown in the portal, and Azure allows at most 128 characters. Some built-ins have longer ones, but Azure rejects a custom policy or initiative whose display name is over 128 (measured 2026-12-02), so ConvertTo-Bylaw reports such a built-in as BYL6013.'
             Fix         = 'Add DisplayName to Properties, or shorten it. Put the detail in Description.'
             Adr         = '0016'
         }
@@ -26,7 +26,7 @@
             Code        = 'BYL3003'
             Severity    = 'Error'
             Title       = 'Description too long'
-            Explanation = 'Azure allows at most 512 characters in a definition''s description.'
+            Explanation = 'Azure allows at most 512 characters in a definition''s description. It rejects a custom policy or initiative whose description is longer (measured 2026-12-02), though some built-ins are.'
             Fix         = 'Shorten the Description. Longer guidance can go in Metadata or in your own documentation.'
             Adr         = '0016'
         }
@@ -57,9 +57,9 @@
         @{
             Code        = 'BYL3007'
             Severity    = 'Error'
-            Title       = 'Invalid metadata value'
-            Explanation = 'Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects, and Azure allows at most 1024 characters per value.'
-            Fix         = 'Use strings, numbers, booleans, arrays and hashtables, and keep each value under 1024 characters.'
+            Title       = 'Invalid or oversized metadata'
+            Explanation = 'Each metadata value must have a JSON form, so no scriptblocks or other PowerShell objects. Azure limits the whole metadata, as emitted with version, category, preview and deprecated, to 65536 bytes, which it counts as two per character of its JSON: 32768 characters. Learn gives 1024 characters per value, but Azure doesn''t apply that, and built-ins such as the Guest Configuration baselines go over it (measured 2026-12-02).'
+            Fix         = 'Use strings, numbers, booleans, arrays and hashtables, and keep the metadata under 32768 characters as JSON.'
         }
         @{
             Code        = 'BYL3010'
@@ -293,6 +293,22 @@ Effect (Param Effect)
             Fix         = 'Add a When or Require, or give the policy a resource type.'
         }
         @{
+            Code        = 'BYL3043'
+            Severity    = 'Error'
+            Title       = 'Mode Indexed on resource groups or subscriptions'
+            Explanation = 'Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything.'
+            Fix         = 'Use Mode = ''All'', which evaluates resource groups and subscriptions.'
+            Adr         = '0016'
+        }
+        @{
+            Code        = 'BYL3044'
+            Severity    = 'Warning'
+            Title       = 'Mode Indexed with a When on resource groups or subscriptions'
+            Explanation = 'Mode Indexed leaves out resource groups and subscriptions. The policy is Resource * with a When that lists one of them as a type, so the policy never applies to that type, though it still applies to the others.'
+            Fix         = 'Use Mode = ''All'', or move the resource group or subscription part into a policy with Mode All.'
+            Adr         = '0016'
+        }
+        @{
             Code        = 'BYL3050'
             Severity    = 'Error'
             Title       = 'Too many field counts on one array'
@@ -322,6 +338,17 @@ Effect (Param Effect)
             Explanation = 'Azure allows a value count at most 100 iterations, with nested counts multiplied. A literal list that long, or nested lists that multiply to it, exceeds that.'
             Fix         = 'Count a shorter list, or pass the list as a parameter, which Azure evaluates at assignment time.'
             Adr         = '0032'
+        }
+        @{
+            Code        = 'BYL3054'
+            Severity    = 'Error'
+            Title       = 'IP filtering with an effect Azure doesn''t allow'
+            Explanation = 'The rule uses requestContext().clientIpAddress (IP filtering, in preview). Azure rejects such a definition (InvalidClientIpAddressExpression) unless its effect is Deny, DenyAction or AuditAction, or, for an effect parameter, unless every allowed value is one of those or Disabled. A literal Disabled is rejected too. Azure matches the expression as text, ignoring case, wherever it is in the rule (measured 2026-12-02).'
+            Fix         = 'Use Effect Deny, or DenyAction. For an effect parameter, allow only Deny and Disabled, or DenyAction, AuditAction and Disabled.'
+            Example     = @'
+Parameter Effect -AllowedValues Deny, Disabled -Default Deny
+'@
+            Adr         = '0017'
         }
         @{
             Code        = 'BYL3060'
