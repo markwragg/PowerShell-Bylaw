@@ -272,6 +272,19 @@ function Build-Bylaw {
                     $owner.Policy.Diagnostics = @($owner.Policy.Diagnostics) + $diagnostic
                 }
             }
+
+            # Security rules and App Service settings checked one way only, with no policy in the
+            # build checking the other (#77). -PassThru reports each with the policy it's about.
+            $checked = @($compiled | Where-Object { $_.Kind -eq 'Policy' -and @($_.Policy.Checks).Count } | ForEach-Object {
+                    [pscustomobject]@{ Name = $_.Policy.Name; File = $_.Source.File; Line = $_.Policy.Line; Checks = @($_.Policy.Checks); Result = $_.Policy }
+                })
+            foreach ($diagnostic in Test-BylawResourceCheckSet -Policies $checked) {
+                $diagnostics.Add($diagnostic)
+                $owner = $checked | Where-Object { $_.File -eq $diagnostic.Location.File -and $_.Line -eq $diagnostic.Location.Line } | Select-Object -First 1
+                if ($owner) {
+                    $owner.Result.Diagnostics = @($owner.Result.Diagnostics) + $diagnostic
+                }
+            }
         }
 
         $warnings = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Warning))
