@@ -1,4 +1,7 @@
 # When narrows the policy to Linux VMs; -BeLike checks a name pattern.
+# Linux VMs are found by their Linux configuration, which the request to create the VM carries.
+# storageProfile.osDisk.osType would be simpler, but Azure only sets it after the VM is created, so
+# a Deny would see it missing and let any VM through.
 Policy 'compute-linux-vm-standards' {
 
     Properties @{
@@ -15,7 +18,7 @@ Policy 'compute-linux-vm-standards' {
     Resource 'Microsoft.Compute/virtualMachines' {
 
         When {
-            Field storageProfile.osDisk.osType | Must -Be 'Linux'
+            Field osProfile.linuxConfiguration | Must -Exist
         }
 
         Require 'Sign-in uses SSH keys only' {
