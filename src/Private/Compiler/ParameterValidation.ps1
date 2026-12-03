@@ -35,7 +35,7 @@ function Test-BylawPolicyParameter {
         }
         # A name that starts with an acronym, such as VMSku, emits as vMSku (ADR-0018).
         if (-not $parameter.JsonName -and $parameter.Name -cmatch '^[A-Z]{2}') {
-            & $Add 'BYL3037' "Parameter '$($parameter.Name)' is emitted as '$jsonName', as only its first letter is lower-cased. Set JsonName to choose the name." $parameter.Location ([BylawSeverity]::Information)
+            & $Add 'BYL3037' "Parameter '$($parameter.Name)' is emitted as '$jsonName', as only its first letter is lower-cased. To emit it exactly as written, set JsonName = '$($parameter.Name)'." $parameter.Location ([BylawSeverity]::Information)
         }
         if ($parameter.AllowedValues -and -not $isArray) {
             $wrong = @($parameter.AllowedValues | Where-Object { -not (Test-BylawParameterValueType -Value $_ -Type $parameter.Type) })

@@ -102,7 +102,7 @@ Describe 'Validation pass' {
         $diagnostic = @($result.Diagnostics | Where-Object Code -EQ 'BYL3037')
         $diagnostic.Count | Should -Be 1
         "$($diagnostic[0].Severity)" | Should -Be 'Information'
-        $diagnostic[0].Message | Should -BeLike "*'VMSku' is emitted as 'vMSku'*Set JsonName*"
+        $diagnostic[0].Message | Should -BeLike "*'VMSku' is emitted as 'vMSku'*To emit it exactly as written, set JsonName = 'VMSku'*"
         $named = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements $require -Extra "Parameter VMSku @{ Default = 'x'; JsonName = 'vmSku' }")
         $named.Codes | Should -Not -Contain 'BYL3037'
         $plain = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements $require.Replace('VMSku', 'VmSku') -Extra "Parameter VmSku -Default 'x'")
