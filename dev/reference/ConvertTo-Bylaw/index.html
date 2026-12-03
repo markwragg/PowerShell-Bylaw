@@ -949,6 +949,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 7
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -993,6 +1004,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -OutputPath
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Name
       </span>
     </span>
   </a>
@@ -4857,6 +4879,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 7
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4901,6 +4934,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -OutputPath
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Name
       </span>
     </span>
   </a>
@@ -5061,8 +5105,9 @@
 <p>Converts Azure Policy definition and initiative JSON into .bylaw.ps1 files that compile back
 to the same definition.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>ConvertTo-Bylaw [[-Path] &lt;String[]&gt;] [-InputObject &lt;Object&gt;] [-OutputPath &lt;String&gt;] [-Force] [-PassThru]
- [-AliasCachePath &lt;String&gt;] [-WhatIf] [-Confirm] [&lt;CommonParameters&gt;]
+<div class="highlight"><pre><span></span><code>ConvertTo-Bylaw [[-Path] &lt;String[]&gt;] [-InputObject &lt;Object&gt;] [-OutputPath &lt;String&gt;] [-Name &lt;String&gt;] [-Force]
+ [-PassThru] [-AliasCachePath &lt;String&gt;] [-WhatIf] [-Confirm]
+ [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>Reads policy definitions in the EPAC format or as plain JSON, writes a .bylaw.ps1 file for
@@ -5078,7 +5123,7 @@ has no descriptions: rename them to say what they require.</p>
 <p>A definition that can't be converted is reported as a non-terminating error with its BYL6xxx
 code, so the others still convert; use -ErrorAction Stop to stop at the first.
 A definition
-without a name is named after its file, with a warning.
+without a name is named after its file, with a warning, or after -Name.
 Use -Verbose to list the files written.
 Each error and warning is shown as a block with a link to its page on the documentation
 site, and a run ends with one line saying how many definitions converted.
@@ -5096,7 +5141,9 @@ look at how a rule reads in Bylaw.
 It is proved as other conversions are, inside a definition
 with stand-ins you never see.
 Its result has Partial set, and it isn't a file Build-Bylaw can
-build, so it is returned, not written, even with -OutputPath (BYL6015).</p>
+build, so it is returned, not written, even with -OutputPath (BYL6015).
+So is a rule
+wrapped only in policyRule, as in Microsoft Learn's examples, when it is piped without -Name.</p>
 <p>Initiatives convert too.
 In EPAC, a member referenced by policyDefinitionName becomes
 PolicyDefinition 'name', a policy in the build; a member referenced by ID keeps its ID, as
@@ -5129,8 +5176,13 @@ definition, so files with the same name in different folders don't overwrite eac
 </code></pre></div>
 <p>Converts JSON from the pipeline.
 Without a file, a definition without a name can't be named
-after it, so it is reported.</p>
+after it, so it is reported: give it one with -Name.</p>
 <h3 id="example-6">EXAMPLE 6<a class="headerlink" href="#example-6" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Get-Content ./learn-example.json -Raw | ConvertTo-Bylaw -Name 'allowed-locations'
+</code></pre></div>
+<p>Converts a definition without a name, such as one copied from Microsoft Learn, to a whole
+file named allowed-locations.</p>
+<h3 id="example-7">EXAMPLE 7<a class="headerlink" href="#example-7" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>'{ "if": { "field": "type", "notLike": "Microsoft.Network/*" }, "then": { "effect": "deny" } }' | ConvertTo-Bylaw | Select-Object -ExpandProperty Script
 </code></pre></div>
 <p>Shows how a rule on its own reads in Bylaw: its Resource block and effect.</p>
@@ -5183,6 +5235,25 @@ When it is inside a folder
 given to -Path, its files aren't read as input.
 Two definitions that would write the same
 file are reported as BYL6011, and only the first is written.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-name">-Name<a class="headerlink" href="#-name" title="Permanent link">&para;</a></h3>
+<p>The name for a definition that has none, such as one copied from Microsoft Learn, in place
+of its file's name, so the result is a whole file.
+It takes one input, and it only fills a
+gap: a definition with a name of its own fails with BYL6002.
+A name Bylaw doesn't allow
+(ADR-0010) fails before anything is converted.
+With a rule on its own, nothing is named, so
+it has no effect on the result.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
