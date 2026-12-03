@@ -103,6 +103,10 @@ function Test-BylawPolicyProperty {
                 & $Add 'BYL3006' "Metadata key 'deployedBy' is set by EPAC at deploy time; don't set it in the definition (ADR-0011)." $location
                 continue
             }
+            if ([string] $key -eq 'generatedBy') {
+                & $Add 'BYL3006' "Metadata key 'generatedBy' is written by Bylaw, with ""provenance"": true in bylaw.json; don't set it in the definition (ADR-0019)." $location
+                continue
+            }
             $serialized = try { ConvertTo-BylawJson -InputObject $properties.Metadata[$key] } catch { $null }
             if ($null -eq $serialized) {
                 & $Add 'BYL3007' "Metadata key '$key' has a value with no JSON form." $location

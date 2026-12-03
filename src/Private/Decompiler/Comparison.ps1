@@ -18,8 +18,9 @@ $script:BylawPositiveOperator = @{
     notcontains           = 'contains'
     notcontainskey        = 'containskey'
 }
-# Metadata Azure or EPAC adds to a deployed definition, which isn't part of its meaning.
-$script:BylawIgnoredMetadataKeys = @('deployedby', 'createdby', 'createdon', 'updatedby', 'updatedon')
+# Metadata Azure, EPAC or Bylaw's provenance marker (ADR-0019) adds to a definition, which isn't
+# part of its meaning. ConvertTo-Bylaw leaves it out, and the comparison ignores it.
+$script:BylawIgnoredMetadataKeys = @('deployedby', 'generatedby', 'createdby', 'createdon', 'updatedby', 'updatedon')
 # String values whose case Azure ignores, by key.
 # 'field' is the alias an Append detail or Modify operation changes: Azure ignores case in aliases,
 # as conditions' fields are compared below.
