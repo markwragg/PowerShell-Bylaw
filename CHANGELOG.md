@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 0.10.0-alpha
+## [0.10.0-alpha] - 2026-12-03
 
 * New command `Get-BylawAlias` searches the alias snapshot offline, so you can find a field's name without signing in to Azure: `Get-BylawAlias Microsoft.Storage/storageAccounts *tls*` gives `minimumTlsVersion`, the name `Field` takes under `Resource`, whether `Modify` can change it, and the full alias. The type takes wildcards, such as `'Microsoft.KeyVault/*'`, and `-Modifiable` lists only what `Modify` can change. A misspelled type is an error that suggests the closest one. The fixes for BYL2001 and BYL2003 mention it.
 * A policy with `Mode = 'Indexed'` on resource groups or subscriptions is an error (BYL3043). Azure's `Indexed` mode leaves those types out, so the policy compiled and deployed but never applied. Use `Mode = 'All'`. On `Resource *` with a `When` that lists one of them as a `type`, it's a warning (BYL3044), since the policy still applies to the other types (#131).
