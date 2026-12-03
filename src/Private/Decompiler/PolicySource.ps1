@@ -16,7 +16,9 @@
 function ConvertTo-BylawPolicySource {
     # The .bylaw.ps1 text for one policy or initiative definition. Returns Name, Script,
     # EscapeHatch (how many Condition statements it needed) and Problem (why it can't be
-    # converted, or $null), with what ConvertTo-Bylaw needs to report and prove it.
+    # converted, or $null), with what ConvertTo-Bylaw needs to report and prove it. For a policy,
+    # Body is the part of the file inside Policy, its Resource block and effect, as written for a
+    # rule on its own (ADR-0039).
     param(
         [Parameter(Mandatory)] [System.Collections.IDictionary] $Definition,
         [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot,
@@ -37,7 +39,7 @@ function ConvertTo-BylawPolicySource {
     if ($properties -isnot [System.Collections.IDictionary]) {
         $properties = $Definition
     }
-    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; ModeMissing = $false; Templates = [ordered]@{}; ReferenceIds = [ordered]@{} }
+    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; ModeMissing = $false; Templates = [ordered]@{}; ReferenceIds = [ordered]@{}; Body = $null }
     $fail = { param($Message) $result.Problem = $Message; $result }
 
     # 1. The rule, and whether Bylaw can write the definition at all.
@@ -124,6 +126,8 @@ function ConvertTo-BylawPolicySource {
     # 6. The file.
     $bodyLines = @(Get-BylawPolicyBodySource -Types $split.Types -Conjuncts $conjuncts -EffectLines $effect.Lines -Context $context)
     $result.Script = Format-BylawDefinitionSource -Keyword 'Policy' -Name $name -Source $Source -Properties $properties -Parameters $parameters -Format $Format -Body $bodyLines
+    # The body on its own, without the Policy block's indent or its first blank line.
+    $result.Body = ((@($bodyLines | Select-Object -Skip 1) | ForEach-Object { $_ -replace '^    ', '' }) -join "`n") + "`n"
     $result.EscapeHatch = $context.EscapeHatch
     $result
 }

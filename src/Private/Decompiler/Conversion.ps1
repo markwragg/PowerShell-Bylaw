@@ -23,6 +23,13 @@ function ConvertTo-BylawConversion {
         # Files the script refers to, such as DeployIfNotExists templates: path relative to the
         # script's folder -> text.
         Templates   = [ordered]@{}
+        # A rule on its own, given directly (ADR-0039): Script is proved as a whole definition with
+        # stand-ins, and replaced by PartialScript, its Resource block and effect, afterwards.
+        Partial       = $false
+        PartialScript = $null
+        # For a partial, how many lines of Script come before its Resource block, so a warning's line
+        # is given in the part the caller sees.
+        PartialOffset = 0
     }
     $location = [BylawSourceLocation]::new($Entry.Source, 0, 0, 'ConvertTo-Bylaw')
 
@@ -39,6 +46,18 @@ function ConvertTo-BylawConversion {
     # templates: skipped in a search, since the definition it comes from is converted; reported
     # when given on its own.
     $fragment = Get-BylawDefinitionFragment -Json $definition
+    # A rule on its own, given directly rather than found by a search, converts to the part of a
+    # file a rule is (ADR-0039). It is proved inside a definition with stand-ins, which the caller
+    # never sees.
+    if ($fragment -and $fragment.Kind -eq 'Rule' -and -not $Entry.Searched) {
+        $standInName = if ($Entry.Source -ne 'input') { [System.IO.Path]::GetFileName($Entry.Source).Split('.')[0] } else { '' }
+        if (-not $standInName -or (Get-BylawNameProblem -Name $standInName)) {
+            $standInName = 'rule'
+        }
+        $definition = ConvertTo-BylawRuleDefinition -Rule $definition -Name $standInName
+        $result.Partial = $true
+        $fragment = $null
+    }
     if ($fragment) {
         if ($Entry.Searched) {
             $what = if ($fragment.Template) { $fragment.Description } else { "only $($fragment.Description)" }
@@ -112,11 +131,103 @@ function ConvertTo-BylawConversion {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6010', "$($converted.ReferenceIds.Count) member(s) have no policyDefinitionReferenceId, so they are named after their policies: $names. Azure generates one for a member without it, so if the initiative is already deployed, set -ReferenceId to the ID Azure gave each member: assignments, exemptions and non-compliance messages refer to members by it.", $location))
     }
     $result.Script = $converted.Script
+    $result.PartialScript = $converted.Body
+    if ($result.Partial -and $converted.Script) {
+        $lines = $converted.Script -split "`n"
+        $result.PartialOffset = [Array]::FindIndex($lines, [Predicate[string]] { param($line) $line -match '^    Resource ' })
+    }
     $result.EscapeHatch = $converted.EscapeHatch
     $result.UnknownType = $converted.UnknownType
     $result.Templates = $converted.Templates
     $result.Status = 'Pending'
     $result
+}
+
+function ConvertTo-BylawRuleDefinition {
+    # A rule on its own wrapped in a definition with stand-ins, so it can be converted and proved
+    # (ADR-0039): the name as name and display name, Mode All, or the Kubernetes mode for a
+    # Kubernetes rule, and a declaration for each parameter the rule uses, with the type its use
+    # suggests and, for the effect's, the effects its details allow. The stand-ins are the same on both sides of the
+    # proof, so only the rule is really compared, and the caller sees only the rule's part.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Rule, [Parameter(Mandatory)] [string] $Name)
+
+    # The effect's details decide which effects its parameter may allow, and a Kubernetes rule
+    # needs its own mode (ADR-0051), as the decompiler tells them apart.
+    $then = Get-BylawDictionaryValue -Dictionary $Rule -Key 'then'
+    $details = Get-BylawDictionaryValue -Dictionary $then -Key 'details'
+    $has = { param([string] $Key) $details -is [System.Collections.IDictionary] -and $null -ne (Get-BylawDictionaryValue -Dictionary $details -Key $Key) }
+    $mode = 'All'
+    $effects = if ($null -eq $details) { $script:BylawSupportedEffects }
+    elseif ($details -isnot [System.Collections.IDictionary]) { $script:BylawEffectKeywords.Append.Allowed }
+    elseif (& $has 'operations') { $script:BylawEffectKeywords.Modify.Allowed }
+    elseif (& $has 'actionNames') { $script:BylawEffectKeywords.DenyAction.Allowed }
+    elseif (& $has 'defaultState') { $script:BylawEffectKeywords.Manual.Allowed }
+    elseif (& $has 'deployment') { $script:BylawEffectKeywords.DeployIfNotExists.Allowed }
+    elseif (& $has 'type') { $script:BylawEffectKeywords.AuditIfNotExists.Allowed }
+    elseif (& $has 'mutationInfo') { $mode = $script:BylawKubernetesMode; $script:BylawKubernetesMutationEffects }
+    elseif (& $has 'templateInfo') { $mode = $script:BylawKubernetesMode; $script:BylawKubernetesTemplateEffects }
+    else { $script:BylawSupportedEffects }
+    $effectParameter = $null
+    $effect = Get-BylawDictionaryValue -Dictionary $then -Key 'effect'
+    if ($effect -is [string] -and $effect -match "^\[parameters\(\s*'([^']+)'\s*\)\]$") {
+        $effectParameter = $Matches[1]
+    }
+
+    $parameters = [ordered]@{}
+    $types = Get-BylawRuleParameterType -Value $Rule
+    foreach ($parameterName in $types.Keys) {
+        $parameters[$parameterName] = [ordered]@{ type = $types[$parameterName] }
+        if ($parameterName -eq $effectParameter) {
+            $parameters[$parameterName]['allowedValues'] = @($effects)
+        }
+    }
+    $properties = [ordered]@{ displayName = $Name; mode = $mode }
+    if ($parameters.Count -gt 0) {
+        $properties['parameters'] = $parameters
+    }
+    $properties['policyRule'] = $Rule
+    [ordered]@{ name = $Name; properties = $properties }
+}
+
+function Get-BylawRuleParameterType {
+    # Each parameter a rule refers to with parameters('name'), in order of first use, and the type
+    # its use suggests: Array as the value of in or notIn, or of a value count, and String otherwise.
+    param([AllowNull()] [object] $Value, [System.Collections.Specialized.OrderedDictionary] $Types = [ordered]@{})
+
+    $listOf = {
+        param([object] $Item)
+        if ($Item -is [string] -and $Item -match "^\[parameters\(\s*'([^']+)'\s*\)\]$") { $Matches[1] }
+    }
+    if ($Value -is [string]) {
+        foreach ($match in [regex]::Matches($Value, "parameters\(\s*'([^']+)'\s*\)")) {
+            $parameterName = $match.Groups[1].Value
+            if (-not $Types.Contains($parameterName)) {
+                $Types[$parameterName] = 'String'
+            }
+        }
+    }
+    elseif ($Value -is [System.Collections.IDictionary]) {
+        foreach ($key in @($Value.Keys)) {
+            $item = $Value[$key]
+            $listName = if ([string] $key -in 'in', 'notIn') {
+                & $listOf $item
+            }
+            elseif ([string] $key -eq 'count' -and $item -is [System.Collections.IDictionary]) {
+                # A value count, count: { value, where }, counts the members of its value.
+                & $listOf (Get-BylawDictionaryValue -Dictionary $item -Key 'value')
+            }
+            if ($listName) {
+                $Types[$listName] = 'Array'
+            }
+            $null = Get-BylawRuleParameterType -Value $item -Types $Types
+        }
+    }
+    elseif ($Value -is [System.Collections.IList]) {
+        foreach ($item in $Value) {
+            $null = Get-BylawRuleParameterType -Value $item -Types $Types
+        }
+    }
+    $Types
 }
 
 # The keys of a policy or initiative parameter. Azure rejects any other, in every API version up
@@ -158,11 +269,11 @@ function Get-BylawDefinitionFragment {
     param([AllowNull()] [object] $Json)
 
     $parts = @{
-        Rule       = [pscustomobject]@{ Description = 'a policy''s rule'; Example = 'azurepolicy.rules.json'; Definition = 'azurepolicy.json'; Template = $false }
-        Parameters = [pscustomobject]@{ Description = 'a definition''s parameters'; Example = 'azurepolicy.parameters.json and azurepolicyset.parameters.json'; Definition = 'azurepolicy.json or azurepolicyset.json'; Template = $false }
-        Members    = [pscustomobject]@{ Description = 'an initiative''s members (policyDefinitions)'; Example = 'azurepolicyset.definitions.json'; Definition = 'azurepolicyset.json'; Template = $false }
-        Groups     = [pscustomobject]@{ Description = 'an initiative''s groups (policyDefinitionGroups)'; Example = 'azurepolicyset.groups.json'; Definition = 'azurepolicyset.json'; Template = $false }
-        Template   = [pscustomobject]@{ Description = 'an ARM deployment template'; Example = ''; Definition = ''; Template = $true }
+        Rule       = [pscustomobject]@{ Kind = 'Rule'; Description = 'a policy''s rule'; Example = 'azurepolicy.rules.json'; Definition = 'azurepolicy.json'; Template = $false }
+        Parameters = [pscustomobject]@{ Kind = 'Parameters'; Description = 'a definition''s parameters'; Example = 'azurepolicy.parameters.json and azurepolicyset.parameters.json'; Definition = 'azurepolicy.json or azurepolicyset.json'; Template = $false }
+        Members    = [pscustomobject]@{ Kind = 'Members'; Description = 'an initiative''s members (policyDefinitions)'; Example = 'azurepolicyset.definitions.json'; Definition = 'azurepolicyset.json'; Template = $false }
+        Groups     = [pscustomobject]@{ Kind = 'Groups'; Description = 'an initiative''s groups (policyDefinitionGroups)'; Example = 'azurepolicyset.groups.json'; Definition = 'azurepolicyset.json'; Template = $false }
+        Template   = [pscustomobject]@{ Kind = 'Template'; Description = 'an ARM deployment template'; Example = ''; Definition = ''; Template = $true }
     }
     # A member or group on its own: only its keys, and the one that identifies it.
     $memberKeys = 'policyDefinitionReferenceId', 'policyDefinitionName', 'policyDefinitionId', 'definitionVersion', 'parameters', 'groupNames', 'effectiveDefinitionVersion', 'latestDefinitionVersion'
@@ -541,6 +652,10 @@ function Find-BylawJsonLine {
     0
 }
 
+# Warnings a rule on its own can only get from its stand-ins (ADR-0039): Mode All with a tag or
+# location test.
+$script:BylawStandInWarnings = @('BYL3040')
+
 function Complete-BylawConversionProof {
     # The status of one result from its compiled output.
     param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [object] $Compiled)
@@ -598,9 +713,12 @@ function Complete-BylawConversionProof {
     # What Build-Bylaw will warn about when the converted file is built, so it isn't a surprise:
     # each under its own code, with the line in the converted file. Unknown aliases (BYL2xxx) are
     # already covered by BYL6007.
-    $warnings = @($diagnostics | Where-Object { $_.Severity -eq [BylawSeverity]::Warning -and -not ($Result.UnknownType -and $_.Code -like 'BYL2*') })
+    # For a rule on its own, a warning about a stand-in, such as the mode, isn't the caller's to fix,
+    # and a line is counted in the part the caller sees (ADR-0039).
+    $warnings = @($diagnostics | Where-Object { $_.Severity -eq [BylawSeverity]::Warning -and -not ($Result.UnknownType -and $_.Code -like 'BYL2*') -and -not ($Result.Partial -and $_.Code -in $script:BylawStandInWarnings) })
     foreach ($warning in $warnings | Sort-Object { if ($_.Location) { $_.Location.Line } else { 0 } }, Code) {
-        $line = if ($warning.Location -and $warning.Location.Line -gt 0) { " at line $($warning.Location.Line)" } else { '' }
+        $at = if ($warning.Location) { $warning.Location.Line - $(if ($Result.Partial) { $Result.PartialOffset } else { 0 }) } else { 0 }
+        $line = if ($at -gt 0) { " at line $at" } else { '' }
         $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6009', "The converted file compiles with a warning$line, $($warning.Code): $($warning.Message)", $location))
     }
 }

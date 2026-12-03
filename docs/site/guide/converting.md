@@ -51,7 +51,44 @@ Policy 'storage-deny-public-network-access' {
 - **Empty lists:** a parameter's empty `allowedValues` and a deployment's empty `parameters` are left out, as they have no effect.
 - **Build warnings:** when a converted file compiles with a warning, such as a location check under `Mode = 'All'`, conversion reports it as BYL6009, with the warning's own code and line, so `Build-Bylaw` holds no surprises.
 - **Aliases:** fields are shortened against the alias snapshot where they resolve back. A type or alias the snapshot lacks is written in full, and the file then builds only with `-AllowUnknownAlias` (BYL6007): run `Update-BylawAliasCache` first for short names everywhere.
-- **Existing files** are left as they are, with a warning (BYL6006), unless `-Force` is given. `-WhatIf` writes nothing, `-Verbose` lists the files written, and without `-OutputPath`, or with `-PassThru`, each result is returned: `Name`, `Source`, `Status`, `Script`, `Templates`, `OutputFile` and `Diagnostics`.
+- **Existing files** are left as they are, with a warning (BYL6006), unless `-Force` is given. `-WhatIf` writes nothing, `-Verbose` lists the files written, and without `-OutputPath`, or with `-PassThru`, each result is returned: `Name`, `Source`, `Status`, `Partial`, `Script`, `Templates`, `OutputFile` and `Diagnostics`.
+
+## A rule on its own
+
+To see how one rule reads in Bylaw, give `ConvertTo-Bylaw` the rule alone, `{ "if": ..., "then": ... }`, without wrapping it in a definition:
+
+```powershell
+'{
+    "if": {
+        "allOf": [
+            { "value": "[resourceGroup().name]", "like": "*netrg" },
+            { "field": "type", "notLike": "Microsoft.Network/*" }
+        ]
+    },
+    "then": { "effect": "deny" }
+}' | ConvertTo-Bylaw | Select-Object -ExpandProperty Script
+```
+
+It converts to the part of a file a rule is, its `Resource` block and effect, and nothing that wasn't in the input:
+
+```powershell
+Resource * {
+
+    When {
+        Arm '[resourceGroup().name]' | Must -BeLike '*netrg'
+    }
+
+    Require 'type is like Microsoft.Network/*' {
+        Field type | Must -BeLike 'Microsoft.Network/*'
+    }
+}
+
+Effect Deny
+```
+
+- **It is proved** as a whole definition is. Bylaw wraps the rule in a definition with stand-ins (a name, `Mode = 'All'`, and a declaration for each parameter the rule uses), converts and proves that, and returns only the rule's part. A parameter is written as `Param <Name>`, as in a full definition.
+- **It is returned, not written.** It isn't a file `Build-Bylaw` can build, so even with `-OutputPath` it is returned rather than written, with a warning (BYL6015). The result's `Partial` property is `$true`.
+- **Only when given directly:** piped, as text or an object, or named in `-Path`. A rule found in a folder, such as Community Policy's `azurepolicy.rules.json`, is still skipped, since the `azurepolicy.json` beside it converts as a whole.
 
 ## Coverage
 

@@ -686,14 +686,20 @@ Describe 'ConvertTo-Bylaw' {
             $results.Name | Should -Be @('community-tls')
         }
 
-        It 'reports a rule or parameters file named with -Path as BYL6001, saying to convert the definition' {
+        It 'reports a parameters file named with -Path as BYL6001, saying to convert the definition' {
             $folder = Join-Path $TestDrive 'community/storage-tls'
-            foreach ($case in @{ File = 'azurepolicy.rules.json'; Part = "a policy's rule" }, @{ File = 'azurepolicy.parameters.json'; Part = "a definition's parameters" }) {
-                $result = ConvertTo-Bylaw -Path (Join-Path $folder $case.File) -PassThru -ErrorAction SilentlyContinue
-                $result.Status | Should -Be 'Failed'
-                $result.Diagnostics.Code | Should -Be 'BYL6001'
-                $result.Diagnostics.Message | Should -BeLike "*only $($case.Part)*Convert the full definition*azurepolicy.json*"
-            }
+            $result = ConvertTo-Bylaw -Path (Join-Path $folder 'azurepolicy.parameters.json') -PassThru -ErrorAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            $result.Diagnostics.Code | Should -Be 'BYL6001'
+            $result.Diagnostics.Message | Should -BeLike "*only a definition's parameters*Convert the full definition*azurepolicy.json*"
+        }
+
+        It 'converts a rules file named with -Path as a rule on its own (ADR-0039)' {
+            $folder = Join-Path $TestDrive 'community/storage-tls'
+            $result = ConvertTo-Bylaw -Path (Join-Path $folder 'azurepolicy.rules.json') -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Partial | Should -BeTrue
+            $result.Script | Should -BeLike "Resource 'Microsoft.Storage/storageAccounts' {*Effect (Param Effect)*"
         }
 
         It 'skips the members, groups and parameters files beside an initiative in a folder, as Community-Policy has' {
@@ -1088,6 +1094,103 @@ Describe 'ConvertTo-Bylaw' {
             $other = Join-Path $TestDrive 'whatif'
             $null = ConvertTo-Bylaw -Path $In -OutputPath $other -WhatIf -WarningAction SilentlyContinue
             Test-Path $other | Should -BeFalse
+        }
+    }
+
+    Context 'a rule on its own (ADR-0039)' {
+        It 'converts a piped rule to its Resource block and effect, with nothing that was not in the input' {
+            $rule = '{ "if": { "allOf": [ { "value": "[resourceGroup().name]", "like": "*netrg" }, { "field": "type", "notLike": "Microsoft.Network/*" } ] }, "then": { "effect": "deny" } }'
+            $result = $rule | ConvertTo-Bylaw
+            $result.Name | Should -Be 'rule'
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Partial | Should -BeTrue
+            $result.Script | Should -BeExactly (@(
+                    'Resource * {'
+                    ''
+                    '    When {'
+                    "        Arm '[resourceGroup().name]' | Must -BeLike '*netrg'"
+                    '    }'
+                    ''
+                    "    Require 'type is like Microsoft.Network/*' {"
+                    "        Field type | Must -BeLike 'Microsoft.Network/*'"
+                    '    }'
+                    '}'
+                    ''
+                    'Effect Deny'
+                    ''
+                ) -join "`n")
+        }
+
+        It 'declares the parameters a rule uses only for the proof, typed from their use' {
+            $rule = @'
+{
+  "if": {
+    "allOf": [
+      { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+      { "field": "location", "in": "[parameters('allowedLocations')]" },
+      { "count": { "value": "[parameters('requiredTags')]", "name": "tag", "where": { "value": "[current('tag')]", "equals": "[parameters('special')]" } }, "greater": 0 }
+    ]
+  },
+  "then": { "effect": "[parameters('effect')]" }
+}
+'@
+            $result = $rule | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -BeIn 'Converted', 'EscapeHatch' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike '*Must -BeIn (Param AllowedLocations)*'
+            $result.Script | Should -BeLike '*Count -Value (Param RequiredTags)*'
+            $result.Script | Should -BeLike '*Effect (Param Effect)*'
+            $result.Script | Should -Not -BeLike '*Parameter *'
+            $result.Script | Should -Not -BeLike '*Properties*'
+            # Mode All is a stand-in, so its warning about a location test isn't the caller's.
+            @($result.Diagnostics | ForEach-Object { $_.Code }) | Should -Not -Contain 'BYL6009'
+        }
+
+        It 'gives the line of a warning in the part the caller sees' {
+            $result = '{ "if": { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, "then": { "effect": "deny" } }' | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $warning = @($result.Diagnostics | Where-Object Code -EQ 'BYL6009')
+            $warning.Count | Should -Be 1
+            $warning[0].Message | Should -BeLike '*at line 1, BYL3041:*'
+        }
+
+        It 'converts a DeployIfNotExists rule, returning its template' {
+            $rule = @'
+{ "if": { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+  "then": { "effect": "[parameters('effect')]", "details": {
+    "type": "Microsoft.Insights/diagnosticSettings", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/749f88d5-cbae-40b8-bcfc-e573ddc772fa" ],
+    "existenceCondition": { "field": "Microsoft.Insights/diagnosticSettings/workspaceId", "equals": "[parameters('workspaceId')]" },
+    "deployment": { "properties": { "mode": "incremental", "template": { "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "parameters": { "workspaceId": { "type": "string" } }, "resources": [] },
+      "parameters": { "workspaceId": { "value": "[parameters('workspaceId')]" } } } } } } }
+'@
+            $result = $rule | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "Resource 'Microsoft.Storage/storageAccounts'*DeployIfNotExists 'Microsoft.Insights/diagnosticSettings'*-Effect (Param Effect)*"
+            @($result.Templates.Keys) | Should -Be @('templates/rule.json')
+        }
+
+        It 'converts a Kubernetes rule, proved under the Kubernetes mode' {
+            $rule = '{ "if": { "field": "type", "in": [ "Microsoft.ContainerService/managedClusters", "Microsoft.Kubernetes/connectedClusters" ] }, "then": { "effect": "[parameters(''effect'')]", "details": { "templateInfo": { "sourceType": "PublicURL", "url": "https://store.policy.core.windows.net/kubernetes/block-host-namespace/v4/template.yaml" }, "apiGroups": [ "" ], "kinds": [ "Pod" ] } } }'
+            $result = $rule | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "Resource 'Microsoft.ContainerService/managedClusters', 'Microsoft.Kubernetes/connectedClusters'*Kubernetes*"
+        }
+
+        It 'returns it, rather than writing it, with -OutputPath (BYL6015)' {
+            $folder = Join-Path $TestDrive 'partial-out'
+            $file = Join-Path $TestDrive 'deny-rule.json'
+            [System.IO.File]::WriteAllText($file, '{ "if": { "field": "type", "notLike": "Microsoft.Network/*" }, "then": { "effect": "deny" } }')
+            $result = ConvertTo-Bylaw -Path $file -OutputPath $folder -WarningAction SilentlyContinue
+            $result.Name | Should -Be 'deny-rule'
+            $result.Partial | Should -BeTrue
+            $result.Diagnostics.Code | Should -Contain 'BYL6015'
+            @(Get-ChildItem -LiteralPath $folder -Recurse -File -ErrorAction SilentlyContinue).Count | Should -Be 0
+        }
+
+        It 'sets Partial to false for a whole definition' {
+            $definition = '{ "name": "whole", "properties": { "displayName": "Whole", "mode": "All", "policyRule": { "if": { "field": "type", "notLike": "Microsoft.Network/*" }, "then": { "effect": "deny" } } } }'
+            $result = $definition | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted'
+            $result.Partial | Should -BeFalse
+            $result.Script | Should -BeLike "*Policy 'whole' {*"
         }
     }
 }
