@@ -965,6 +965,8 @@
       
         
       
+        
+      
     
     
     
@@ -1561,6 +1563,33 @@
     
   
   KeyVaultSecret
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kubernetes
 
     
   </span>
@@ -2767,6 +2796,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         BYL1065
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1066" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1066
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1067" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1067
       </span>
     </span>
   </a>
@@ -5788,6 +5839,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl1066" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1066
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1067" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1067
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6125,6 +6198,16 @@
 <td><a href="#byl1065">BYL1065</a></td>
 <td>Error</td>
 <td>Field -Resource outside an element's -Where</td>
+</tr>
+<tr>
+<td><a href="#byl1066">BYL1066</a></td>
+<td>Error</td>
+<td>Invalid Kubernetes options</td>
+</tr>
+<tr>
+<td><a href="#byl1067">BYL1067</a></td>
+<td>Error</td>
+<td>Invalid Kubernetes template or mutation file</td>
 </tr>
 </tbody>
 </table>
@@ -6552,6 +6635,19 @@
 <span class="p">}</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeGreaterOrEqual</span> <span class="n">1</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0032-count-expressions/">ADR-0032</a>.</p>
+<h2 id="byl1066">BYL1066<a class="headerlink" href="#byl1066" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid Kubernetes options</strong> (error)</p>
+<p>Kubernetes takes exactly one of -TemplateUrl or -TemplateFile, a Gatekeeper constraint template, and -MutationUrl or -MutationFile, a Gatekeeper mutation. -Effect is required, since Kubernetes has no effect of its own name: Audit, Deny or Disabled with a template, Mutate or Disabled with a mutation, or a parameter. A URL is https, and -Values is a hashtable (ADR-0051).</p>
+<p><strong>To fix it:</strong> Give one template or mutation, an -Effect it can have, and the other options as the message says.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Kubernetes</span> <span class="n">-Effect</span> <span class="p">(</span><span class="k">Param</span> <span class="n">Effect</span><span class="p">)</span> <span class="n">-TemplateUrl</span> <span class="s1">'https://store.policy.core.windows.net/kubernetes/block-host-namespace/v4/template.yaml'</span> <span class="n">-Kinds</span> <span class="p">@(</span><span class="s1">'Pod'</span><span class="p">)</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
+<h2 id="byl1067">BYL1067<a class="headerlink" href="#byl1067" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid Kubernetes template or mutation file</strong> (error)</p>
+<p>A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file's folder and embedded in the definition. Bylaw can't read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051).</p>
+<p><strong>To fix it:</strong> Correct the path, or give the file of the kind the option takes.</p>
+<p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
 
 
 

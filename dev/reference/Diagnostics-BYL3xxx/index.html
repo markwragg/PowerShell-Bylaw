@@ -965,6 +965,8 @@
       
         
       
+        
+      
     
     
     
@@ -1561,6 +1563,33 @@
     
   
   KeyVaultSecret
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kubernetes
 
     
   </span>
@@ -3228,6 +3257,39 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         BYL3153
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3160" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3160
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3161" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3161
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3162" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3162
       </span>
     </span>
   </a>
@@ -6602,6 +6664,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl3160" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3160
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3161" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3161
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3162" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3162
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -7125,6 +7220,21 @@
 <td>Information</td>
 <td>length() of an array alias</td>
 </tr>
+<tr>
+<td><a href="#byl3160">BYL3160</a></td>
+<td>Error</td>
+<td>Kubernetes without its mode, or its mode without Kubernetes</td>
+</tr>
+<tr>
+<td><a href="#byl3161">BYL3161</a></td>
+<td>Error</td>
+<td>Resource with several types</td>
+</tr>
+<tr>
+<td><a href="#byl3162">BYL3162</a></td>
+<td>Error</td>
+<td>Invalid Resource for a Kubernetes policy</td>
+</tr>
 </tbody>
 </table>
 <h2 id="byl3001">BYL3001<a class="headerlink" href="#byl3001" title="Permanent link">&para;</a></h2>
@@ -7144,9 +7254,9 @@
 <p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
 <h2 id="byl3004">BYL3004<a class="headerlink" href="#byl3004" title="Permanent link">&para;</a></h2>
 <p><strong>Unsupported Mode</strong> (error)</p>
-<p>Language version 1.0 supports the All and Indexed modes. The resource provider modes, such as Microsoft.Kubernetes.Data, have different rules and effects, which Bylaw doesn't cover yet.</p>
-<p><strong>To fix it:</strong> Use Mode = 'All' or 'Indexed'.</p>
-<p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
+<p>Bylaw supports the All and Indexed modes, and Microsoft.Kubernetes.Data with the Kubernetes keyword. Azure allows the other resource provider modes in the built-ins, such as Microsoft.KeyVault.Data, only in built-in definitions: it rejects a custom definition in them (InvalidPolicyDefinitionMode, measured 2026-12-02), so Bylaw, which builds custom definitions, can't use them (ADR-0051).</p>
+<p><strong>To fix it:</strong> Use Mode = 'All' or 'Indexed', or 'Microsoft.Kubernetes.Data' with Kubernetes.</p>
+<p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
 <h2 id="byl3005">BYL3005<a class="headerlink" href="#byl3005" title="Permanent link">&para;</a></h2>
 <p><strong>Invalid Version</strong> (error)</p>
 <p>A definition's version is major.minor.patch, optionally with -preview or -deprecated, so tools and initiative members can compare versions.</p>
@@ -7694,6 +7804,29 @@
 <div class="highlight"><pre><span></span><code><span class="n">Count</span> <span class="n">securityRules</span><span class="p">[*]</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLessOrEqual</span> <span class="n">10</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3160">BYL3160<a class="headerlink" href="#byl3160" title="Permanent link">&para;</a></h2>
+<p><strong>Kubernetes without its mode, or its mode without Kubernetes</strong> (error)</p>
+<p>Mode = 'Microsoft.Kubernetes.Data' and the Kubernetes keyword go together. The mode evaluates what runs in a cluster, which only a constraint template or mutation describes, and the keyword's details mean nothing in another mode (ADR-0051).</p>
+<p><strong>To fix it:</strong> With Kubernetes, set Mode = 'Microsoft.Kubernetes.Data' in Properties. With that mode, use Kubernetes in place of Effect.</p>
+<p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
+<h2 id="byl3161">BYL3161<a class="headerlink" href="#byl3161" title="Permanent link">&para;</a></h2>
+<p><strong>Resource with several types</strong> (error)</p>
+<p>Resource takes several types only under Mode = 'Microsoft.Kubernetes.Data', for the two cluster types, where they are emitted as type in [ ... ]. Elsewhere, a short field name could belong to either type, so a policy has one (ADR-0051).</p>
+<p><strong>To fix it:</strong> Write one type. For a policy on several types, use Resource * with When { Field type | Must -BeIn ... }, and full alias names.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="p">*</span> <span class="p">{</span>
+    <span class="n">When</span> <span class="p">{</span> <span class="n">Field</span> <span class="nb">type </span><span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="s1">'Microsoft.Storage/storageAccounts'</span><span class="p">,</span> <span class="s1">'Microsoft.KeyVault/vaults'</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
+<h2 id="byl3162">BYL3162<a class="headerlink" href="#byl3162" title="Permanent link">&para;</a></h2>
+<p><strong>Invalid Resource for a Kubernetes policy</strong> (error)</p>
+<p>Under Mode = 'Microsoft.Kubernetes.Data', Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).</p>
+<p><strong>To fix it:</strong> Name one or both cluster types, and leave out the block.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.ContainerService/managedClusters'</span><span class="p">,</span> <span class="s1">'Microsoft.Kubernetes/connectedClusters'</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
 
 
 

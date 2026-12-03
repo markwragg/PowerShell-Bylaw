@@ -963,6 +963,8 @@
       
         
       
+        
+      
     
     
     
@@ -1559,6 +1561,33 @@
     
   
   KeyVaultSecret
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kubernetes
 
     
   </span>
@@ -4915,9 +4944,10 @@
 <li><strong>The template:</strong> <code>-TemplateUrl</code> emits <code>templateInfo</code> with <code>sourceType: PublicURL</code>. <code>-TemplateFile</code> reads a local constraint template and emits it as <code>sourceType: Base64Encoded</code> content, so a custom template lives beside the policy, as a deployment template does. Azure accepts both forms in a custom definition (measured 2026-12-02).</li>
 <li><strong>Checks:</strong> a <code>-TemplateFile</code> must exist, and its text must say <code>kind: ConstraintTemplate</code>. Constraint templates are YAML, and PowerShell has no YAML reader, so Bylaw doesn't read the template further: it is embedded as it is. Checking the keys of <code>-Values</code> against the template's parameter schema (<code>spec.crd.spec.validation.openAPIV3Schema</code>), as <code>Deployment -Parameters</code> is checked against an ARM template (ADR-0031), waits until Bylaw can read YAML. A URL template can't be checked at build time either.</li>
 <li><strong>The match:</strong> <code>-ApiGroups</code>, <code>-Kinds</code>, <code>-Namespaces</code>, <code>-ExcludedNamespaces</code> and <code>-LabelSelector</code> emit the <code>details</code> keys of the same names. <code>-Source</code> and <code>-Warn</code> emit theirs. Each takes a literal or <code>Param</code>.</li>
-<li><strong>Effects:</strong> <code>Audit</code>, <code>Deny</code> and <code>Disabled</code>, literal or from a parameter. <code>mutate</code>, with <code>mutationInfo</code>, is left for later: no built-in in the public cloud set at <code>ef6a0f9</code> needs it to convert.</li>
+<li><strong>Effects:</strong> <code>Audit</code>, <code>Deny</code> and <code>Disabled</code>, literal or from a parameter, with a constraint template. Amended 2026-12-02, while building it: <code>Mutate</code> and <code>Disabled</code>, with <code>-MutationUrl</code> or <code>-MutationFile</code>, emitted as <code>mutationInfo</code>, as <code>PublicURL</code> or <code>Base64Encoded</code> content. The draft left <code>mutate</code> for later, believing no built-in needed it, but 19 of the 76 Kubernetes built-ins at <code>ef6a0f9</code> are Mutate policies. Azure accepts a custom Mutate definition in both forms (measured 2026-12-02), and a mutation file is checked as a template is: it is there, and its <code>kind:</code> is <code>Assign</code>, <code>AssignMetadata</code>, <code>ModifySet</code> or <code>AssignImage</code>.</li>
 <li><strong>The cluster types:</strong> under this mode, <code>Resource</code> takes one or both of the two cluster types, emitting <code>{ "field": "type", "in": [ ... ] }</code> for both, with no body: the cluster's ARM properties aren't what the policy tests. Several types in <code>Resource</code> for other policies is left to its own decision, since a short field name could belong to either type.</li>
-<li><strong>Conversion:</strong> <code>ConvertTo-Bylaw</code> writes <code>Kubernetes</code> for these policies. A <code>PublicURL</code> template becomes <code>-TemplateUrl</code>. <code>Base64Encoded</code> content is decoded and written beside the file as <code>templates/&lt;name&gt;.yaml</code>, as it does for deployment templates. <code>constraintInfo</code>, the older form of <code>templateInfo</code>, is converted the same way if the built-ins still use it.</li>
+<li><strong>Conversion:</strong> <code>ConvertTo-Bylaw</code> writes <code>Kubernetes</code> for these policies, in its hashtable form when it is longer than a line. A <code>PublicURL</code> template becomes <code>-TemplateUrl</code>. <code>Base64Encoded</code> content is decoded and written beside the file as <code>templates/&lt;name&gt;.yaml</code>, as it does for deployment templates. Of the 76 Kubernetes built-ins at <code>ef6a0f9</code>, 74 convert and pass the proof. The other two, both deprecated, have the older <code>constraintTemplate</code> and <code>constraint</code> strings in place of <code>templateInfo</code>, and an <code>AKS Engine</code> type that isn't a cluster type, so they are reported rather than converted.</li>
+<li><strong>Diagnostics:</strong> BYL1066 (the options), BYL1067 (a template or mutation file), BYL3160 (the mode without <code>Kubernetes</code>, or <code>Kubernetes</code> without the mode), BYL3161 (several types in <code>Resource</code> outside the mode), BYL3162 (<code>Resource</code> under the mode naming a type that isn't a cluster type, or with a block), and BYL3004 for a mode Azure allows only in built-in definitions. In EPAC output, BYL4014, Information, notes that the EPAC schema's list of effects leaves out <code>Mutate</code>.</li>
 </ul>
 <p><code>Microsoft.ContainerService.Data</code> (9 built-ins) isn't in Learn's list of modes. Azure rejects it in a custom definition (measured 2026-12-02), so it stays unsupported, with the data-plane modes.</p>
 <h3 id="the-data-plane-modes">The data-plane modes<a class="headerlink" href="#the-data-plane-modes" title="Permanent link">&para;</a></h3>
@@ -4932,7 +4962,7 @@
 <p>At that point the mode needs only <code>Mode</code> to accept it and the aliases in the snapshot, because its rules are ordinary ones.</p>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Good, because 77 Kubernetes built-ins convert, about half of the resource provider mode failures, and Kubernetes policy can be written as custom definitions.</li>
+<li>Good, because 74 of the 76 Kubernetes built-ins convert, about half of the resource provider mode failures, and Kubernetes policy can be written as custom definitions.</li>
 <li>Good, because Bylaw doesn't offer to build definitions that Azure doesn't accept as custom definitions.</li>
 <li>Bad, because 71 built-ins in the other modes still don't convert, so the gallery can't show them as Bylaw. Azure rejects all of them as custom definitions, so Bylaw couldn't build them anyway.</li>
 <li>Bad, because the Kubernetes keyword adds few checks: that a local template is a constraint template, and the shape of <code>details</code>. The rule itself is Rego, and the template is YAML, which Bylaw doesn't read.</li>
