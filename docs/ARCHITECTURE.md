@@ -46,7 +46,7 @@ build/                     build.ps1 and the scripts behind its tasks
 
 ## Compiling: Build-Bylaw
 
-`Build-Bylaw` ([src/Public/Build-Bylaw.ps1](../src/Public/Build-Bylaw.ps1)) runs these steps:
+`Build-Bylaw` ([src/Public/Build-Bylaw.ps1](../src/Public/Build-Bylaw.ps1)) runs these steps, numbered in its code, with the work of each in [BuildSteps.ps1](../src/Private/Compiler/BuildSteps.ps1):
 
 ```mermaid
 flowchart TD

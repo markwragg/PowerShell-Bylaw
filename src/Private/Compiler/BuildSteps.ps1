@@ -1,0 +1,241 @@
+# Build-Bylaw's steps, in the order it runs them. Each returns what the next needs, and diagnostics
+# rather than throwing, so Build-Bylaw decides when the build stops.
+
+function Resolve-BylawBuildOutputFolder {
+    # The output folders, resolved as PowerShell resolves paths and checked before any compiling,
+    # so one that can't be used fails fast (BYL5041). One that doesn't exist yet is created later.
+    # Initiatives go to -InitiativeOutputPath, then initiativeOutputPath in bylaw.json, then the
+    # policies' folder (ADR-0035). Returns OutputRoot, InitiativeRoot and Diagnostics.
+    param(
+        [Parameter(Mandatory)] [System.Management.Automation.PSCmdlet] $Cmdlet,
+        [string] $OutputPath,
+        [string] $InitiativeOutputPath,
+        [Parameter(Mandatory)] [object] $Settings
+    )
+
+    $result = [pscustomobject]@{ OutputRoot = $null; InitiativeRoot = $null; Diagnostics = [System.Collections.Generic.List[object]]::new() }
+    if ($OutputPath) {
+        $resolved = Resolve-BylawOutputPath -Cmdlet $Cmdlet -Path $OutputPath -Parameter '-OutputPath'
+        $result.OutputRoot = $resolved.Path
+        if ($resolved.Diagnostic) { $result.Diagnostics.Add($resolved.Diagnostic) }
+    }
+    $initiativePath, $initiativeSource = if ($InitiativeOutputPath) { $InitiativeOutputPath, '-InitiativeOutputPath' } else { $Settings.InitiativeOutputPath, 'initiativeOutputPath in bylaw.json,' }
+    $result.InitiativeRoot = $result.OutputRoot
+    if ($initiativePath) {
+        $resolved = Resolve-BylawOutputPath -Cmdlet $Cmdlet -Path $initiativePath -Parameter $initiativeSource
+        $result.InitiativeRoot = $resolved.Path
+        if ($resolved.Diagnostic) { $result.Diagnostics.Add($resolved.Diagnostic) }
+    }
+    $result
+}
+
+function Invoke-BylawBuildCompile {
+    # Compiles every file, one fresh runspace each, several at once (ADR-0014). Results come back in
+    # file order, so output doesn't depend on which file finishes first. Returns Compiled, one entry
+    # per policy and initiative: Kind, Source, Policy (its compiled result) and FileDiagnostics; and
+    # Diagnostics, every diagnostic from every file.
+    param(
+        [Parameter(Mandatory)] [object[]] $Sources,
+        [Parameter(Mandatory)] [hashtable] $SnapshotData,
+        [Parameter(Mandatory)] [hashtable] $RoleData,
+        [bool] $AllowUnknownAlias,
+        [Parameter(Mandatory)] [string] $Format,
+        [string] $DefinitionScope,
+        [Parameter(Mandatory)] [int] $ThrottleLimit
+    )
+
+    Write-Verbose "Compiling $($Sources.Count) file(s), up to $ThrottleLimit at once"
+    $results = @(Invoke-BylawFileInRunspace -File @($Sources.File) -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -ThrottleLimit $ThrottleLimit)
+    $diagnostics = [System.Collections.Generic.List[object]]::new()
+    $compiled = [System.Collections.Generic.List[object]]::new()
+    for ($index = 0; $index -lt $Sources.Count; $index++) {
+        $source = $Sources[$index]
+        $result = $results[$index]
+        Write-Verbose "Compiled $($source.Relative)"
+        $diagnostics.AddRange([object[]] @($result.Diagnostics))
+        foreach ($policy in $result.Policies) {
+            $diagnostics.AddRange([object[]] @($policy.Diagnostics))
+            $compiled.Add([pscustomobject]@{ Kind = 'Policy'; Source = $source; Policy = $policy; FileDiagnostics = $result.Diagnostics })
+        }
+        # An initiative is handled like a policy from here on; only its output folder differs.
+        foreach ($initiative in @($result.Initiatives)) {
+            $diagnostics.AddRange([object[]] @($initiative.Diagnostics))
+            $compiled.Add([pscustomobject]@{ Kind = 'Initiative'; Source = $source; Policy = $initiative; FileDiagnostics = $result.Diagnostics })
+        }
+        if ($result.Policies.Count -eq 0 -and @($result.Initiatives).Count -eq 0 -and $result.Diagnostics.Count -eq 0) {
+            $diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL5021', 'The file contains no Policy or Initiative blocks.', [BylawSourceLocation]::new($source.File, 0, 0, $null)))
+        }
+    }
+    [pscustomobject]@{ Compiled = $compiled; Diagnostics = $diagnostics }
+}
+
+function Test-BylawBuildNameSet {
+    # Names are unique across the build, ignoring case, for policies and initiatives together
+    # (ADR-0013, ADR-0033): BYL5020 for each one already used.
+    param([Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled)
+
+    $names = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($entry in $Compiled) {
+        $name = $entry.Policy.Name
+        if ($names.ContainsKey($name)) {
+            $first = $names[$name]
+            [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL5020', "$($entry.Kind) name '$name' is already used by the $($first.Kind.ToLowerInvariant()) at $($first.Source.File):$($first.Policy.Line). Policy and initiative names must be unique across a build, ignoring case.", [BylawSourceLocation]::new($entry.Source.File, $entry.Policy.Line, 0, $entry.Kind))
+        }
+        else {
+            $names[$name] = $entry
+        }
+    }
+}
+
+function Test-BylawBuildPolicySet {
+    # The checks that need every policy in the build, once every file has compiled cleanly: a
+    # policy with errors has nothing reliable to check. Returns their diagnostics, and adds each one
+    # that isn't an error to the result it's about, for -PassThru.
+    param([Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled)
+
+    # Initiative members against the build's policies (ADR-0034).
+    $policyResults = @($Compiled | Where-Object Kind -EQ 'Policy' | ForEach-Object { $_.Policy })
+    $initiativeResults = @($Compiled | Where-Object Kind -EQ 'Initiative' | ForEach-Object {
+            [pscustomobject]@{ Name = $_.Policy.Name; File = $_.Source.File; Parameters = $_.Policy.Parameters; Members = $_.Policy.Members }
+        })
+    foreach ($diagnostic in Test-BylawInitiativeMemberSet -Policies $policyResults -Initiatives $initiativeResults) {
+        $diagnostic
+        # The initiative a warning is about: the last one in the file that starts at or before the
+        # member's line.
+        $owner = $Compiled | Where-Object { $_.Kind -eq 'Initiative' -and $_.Source.File -eq $diagnostic.Location.File -and $_.Policy.Line -le $diagnostic.Location.Line } |
+            Sort-Object { $_.Policy.Line } | Select-Object -Last 1
+        if ($owner -and $diagnostic.Severity -ne [BylawSeverity]::Error) {
+            $owner.Policy.Diagnostics = @($owner.Policy.Diagnostics) + $diagnostic
+        }
+    }
+
+    # Security rules and App Service settings checked one way only, with no policy in the build
+    # checking the other (ADR-0053).
+    $checked = @($Compiled | Where-Object { $_.Kind -eq 'Policy' -and @($_.Policy.Checks).Count } | ForEach-Object {
+            [pscustomobject]@{ Name = $_.Policy.Name; File = $_.Source.File; Line = $_.Policy.Line; Checks = @($_.Policy.Checks); Result = $_.Policy }
+        })
+    foreach ($diagnostic in Test-BylawResourceCheckSet -Policies $checked) {
+        $diagnostic
+        $owner = $checked | Where-Object { $_.File -eq $diagnostic.Location.File -and $_.Line -eq $diagnostic.Location.Line } | Select-Object -First 1
+        if ($owner) {
+            $owner.Result.Diagnostics = @($owner.Result.Diagnostics) + $diagnostic
+        }
+    }
+}
+
+function Set-BylawBuildOutputFile {
+    # Gives each entry its OutputFile, mirroring the source folders (ADR-0011): under the
+    # initiatives' folder for an initiative (ADR-0035), the policies' one otherwise. $null when the
+    # build writes nothing.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Sets a property on in-memory objects only.')]
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled,
+        [string] $OutputRoot,
+        [string] $InitiativeRoot,
+        [Parameter(Mandatory)] [string] $Extension
+    )
+
+    foreach ($entry in $Compiled) {
+        $outputFile = $null
+        $root = if ($entry.Kind -eq 'Initiative') { $InitiativeRoot } else { $OutputRoot }
+        if ($OutputRoot -and $root) {
+            $folder = [System.IO.Path]::GetDirectoryName($entry.Source.Relative)
+            $outputFile = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($root, $folder, $entry.Policy.Name + $Extension))
+        }
+        $entry | Add-Member -NotePropertyName OutputFile -NotePropertyValue $outputFile
+    }
+}
+
+function Write-BylawBuildOutput {
+    # Warns about each file in the output folders this build didn't produce (BYL5030), since Bylaw
+    # never deletes output, then writes each entry's file, skipping one that is unchanged. Returns
+    # Written, Unchanged and Stale, the number of warnings about files not produced. -WhatIf and
+    # -Confirm on Build-Bylaw apply to each file.
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled,
+        [Parameter(Mandatory)] [string] $OutputRoot,
+        [string] $InitiativeRoot,
+        [Parameter(Mandatory)] [string] $Extension,
+        # The settings file, which isn't stale output when the build writes into its folder.
+        [string] $SettingsPath
+    )
+
+    $produced = [System.Collections.Generic.HashSet[string]]::new([string[]] @($Compiled | ForEach-Object { $_.OutputFile }), [System.StringComparer]::OrdinalIgnoreCase)
+    # Files a policy reads, such as a deployment template (ADR-0031), are inputs, not stale output.
+    foreach ($inputFile in @($Compiled | Where-Object Kind -EQ 'Policy' | ForEach-Object { $_.Policy.Inputs })) {
+        if ($inputFile) {
+            $null = $produced.Add([System.IO.Path]::GetFullPath($inputFile))
+        }
+    }
+    if ($SettingsPath) {
+        $null = $produced.Add($SettingsPath)
+    }
+    # Both output folders, each once, and every file in them at most once.
+    $roots = @($OutputRoot, $InitiativeRoot | Where-Object { $_ } | Sort-Object -Unique)
+    $existing = [System.Collections.Generic.SortedSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($root in $roots) {
+        if ([System.IO.Directory]::Exists($root)) {
+            foreach ($file in [System.IO.Directory]::GetFiles($root, '*' + $Extension, [System.IO.SearchOption]::AllDirectories)) {
+                $null = $existing.Add($file)
+            }
+        }
+    }
+    $stale = 0
+    foreach ($file in $existing) {
+        if (-not $produced.Contains($file)) {
+            $stale++
+            Write-BylawDiagnosticBlock -Diagnostics ([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL5030', 'This file was not produced by this build. Bylaw never deletes output; remove it if its policy or initiative is gone.', [BylawSourceLocation]::new($file, 0, 0, $null)))
+        }
+    }
+
+    $encoding = [System.Text.UTF8Encoding]::new($false)
+    $written = 0
+    $unchanged = 0
+    foreach ($entry in $Compiled) {
+        $file = $entry.OutputFile
+        if ([System.IO.File]::Exists($file) -and [System.IO.File]::ReadAllText($file, $encoding) -ceq $entry.Policy.Text) {
+            Write-Verbose "Unchanged $file"
+            $unchanged++
+            continue
+        }
+        $what = if ($entry.Kind -eq 'Initiative') { 'Write initiative definition' } else { 'Write policy definition' }
+        if ($PSCmdlet.ShouldProcess($file, $what)) {
+            $null = [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($file))
+            [System.IO.File]::WriteAllText($file, $entry.Policy.Text, $encoding)
+        }
+        $written++
+    }
+    [pscustomobject]@{ Written = $written; Unchanged = $unchanged; Stale = $stale }
+}
+
+function ConvertTo-BylawBuildResult {
+    # -PassThru's result for each policy and initiative, with the warnings and Information about it
+    # that weren't suppressed, and what a suppression hid, with its reason (ADR-0054).
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled,
+        [Parameter(Mandatory)] [object] $Suppression,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.HashSet[object]] $SuppressedSet
+    )
+
+    foreach ($entry in $Compiled) {
+        $all = @(@($entry.FileDiagnostics) + @($entry.Policy.Diagnostics))
+        $shown = @($all | Where-Object { -not $SuppressedSet.Contains($_) })
+        $warnings = @($shown | Where-Object Severity -EQ ([BylawSeverity]::Warning) | ForEach-Object { $_.ToString() })
+        $notes = @($shown | Where-Object Severity -EQ ([BylawSeverity]::Information) | ForEach-Object { $_.ToString() })
+        $hidden = @($Suppression.Suppressed | Where-Object { $all -contains $_.Diagnostic } | ForEach-Object { "$($_.Diagnostic) (suppressed: $($_.Reason))" })
+        [pscustomobject]@{
+            PSTypeName  = 'Bylaw.BuildResult'
+            Kind        = $entry.Kind
+            Name        = $entry.Policy.Name
+            SourceFile  = $entry.Source.File
+            SourceLine  = $entry.Policy.Line
+            OutputFile  = $entry.OutputFile
+            Json        = $entry.Policy.Text
+            Warnings    = [string[]] $warnings
+            # Information diagnostics, which the console hides unless asked for (ADR-0053).
+            Information = [string[]] $notes
+            Suppressed  = [string[]] $hidden
+        }
+    }
+}

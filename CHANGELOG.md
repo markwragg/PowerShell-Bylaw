@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `Build-Bylaw -WhatIf` and `ConvertTo-Bylaw -WhatIf` no longer print 'What if: Performing the operation "Retrieve the value for property ..."' lines among the files they would write. They came from reading a property with `ForEach-Object <Name>`, which `-WhatIf` reports as an action; Bylaw now reads them with a script block, and a repository test keeps it that way.
+
 ## [0.10.0-alpha] - 2026-12-03
 
 * New command `Get-BylawAlias` searches the alias snapshot offline, so you can find a field's name without signing in to Azure: `Get-BylawAlias Microsoft.Storage/storageAccounts *tls*` gives `minimumTlsVersion`, the name `Field` takes under `Resource`, whether `Modify` can change it, and the full alias. The type takes wildcards, such as `'Microsoft.KeyVault/*'`, and `-Modifiable` lists only what `Modify` can change. A misspelled type is an error that suggests the closest one. The fixes for BYL2001 and BYL2003 mention it.

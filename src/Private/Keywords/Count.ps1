@@ -160,7 +160,7 @@ function Current {
     if ($PSBoundParameters.ContainsKey('Name') -and $Name) {
         $count = $counts | Where-Object { $_.Name -and [string]::Equals($_.Name, $Name, [System.StringComparison]::Ordinal) } | Select-Object -First 1
         if ($null -eq $count) {
-            $names = @($counts | Where-Object Name | ForEach-Object Name)
+            $names = @($counts | Where-Object Name | ForEach-Object { $_.Name })
             $known = if ($names.Count -gt 0) { " Counts here are named: $($names -join ', ')." } else { ' No count here has -Name.' }
             Add-BylawDiagnostic -Severity Error -Code 'BYL1050' -Location $location -Message (
                 "Current $Name doesn't match the -Name of a value count around it.$known"
