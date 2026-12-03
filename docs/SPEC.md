@@ -306,6 +306,8 @@ Done: the site and its versioned diagnostic links released in 0.8.0-alpha, and t
 
 Before 1.0. The gallery converts 94% of Azure's public cloud built-ins (2026-12-02), and its failures show where Bylaw's checks disagree with what Azure accepts, and where `ConvertTo-Bylaw` loses something or falls back to `Condition`. A 1.0 should report only real problems, and convert what Azure accepts. The gallery's coverage page measures progress.
 
+Done on 2026-12-03: the gallery now converts 97% of the built-ins (2,999), 19 of them with `Condition`, down from 39. Of the 88 that don't convert, all but four use a mode Azure allows only in built-in definitions, break a limit Azure applies to custom definitions, or have the Kubernetes form before `templateInfo`. The four are three initiatives whose parameters have `allowedvalues`, and a deprecated Kubernetes test definition. With 13 Community Policy definitions, they are the conversion gaps left.
+
 - Checks that reject what Azure accepts:
   - Done: BYL3012 and some effect-parameter checks become warnings, since Azure accepts what they reject and some of it is intended (#116). `Audit` or `Deny` in the effect parameter of a policy with details is the new warning BYL3076.
   - Done: confirm in a sandbox whether the display name, metadata and Modifiable limits apply only to custom definitions, and relax the checks for what Azure allows (#118). The display name and description limits apply to custom definitions. The metadata limit is on the whole property, 32,768 characters as JSON, not 1,024 per value. The Modifiable check was right, but the alias snapshot missed aliases Modifiable only on some API versions' paths.
@@ -316,7 +318,6 @@ Before 1.0. The gallery converts 94% of Azure's public cloud built-ins (2026-12-
   - Done: a parameter's `minValue` and `maxValue` (#103). Azure rejects them on a policy parameter, so `ConvertTo-Bylaw` reports such a definition as BYL6014 rather than failing its proof.
   - Done: a count over a two-level `[*]` path, such as `privateLinkServiceConnections[*].groupIds[*]`: 39 built-ins (#89). `Count` takes a path across nested arrays (ADR-0032).
   - Done: the resource's own fields inside a `Count -Where`, written `Field <name> -Resource` (ADR-0032): 20 built-ins, 55 conditions, all now converted without `Condition` (#90).
-  - Point a BYL6013 at where the source breaks the check, a line in the definition's JSON, not at the converted file (#129).
   - Done: resource provider modes (#74, ADR-0051, accepted 2026-12-02): a `Kubernetes` keyword for `Microsoft.Kubernetes.Data`, the one mode in the built-ins that Azure allows in custom definitions, with `-TemplateUrl` or `-TemplateFile`, or `-MutationUrl` or `-MutationFile` for `Mutate`, converting 74 of its 76 built-ins, and `Resource` with the two cluster types. The other modes in the built-ins stay unsupported, as Azure rejects them in custom definitions, measured in a sandbox, and `ConvertTo-Bylaw` says so. Moved here from Later on 2026-12-02.
   - Done, already in 0.5.0-alpha: `ConvertTo-Bylaw` reports the warnings its converted files compile with, such as BYL3090 or BYL3075, beside its own, as BYL6009 with the warning's code and line (ADR-0039). Moved here from Milestone 6, but done on 2026-11-29.
 - azure-policy-linter:
