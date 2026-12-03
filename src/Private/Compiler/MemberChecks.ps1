@@ -112,7 +112,7 @@ function Test-BylawInitiativeMemberSet {
             foreach ($value in @($member.Parameters)) {
                 $null = $passed.Add($value.Name)
                 if (-not $parameters.ContainsKey($value.Name)) {
-                    $known = if ($parameters.Count -gt 0) { " Its parameters: $(@($policy.Parameters | ForEach-Object Name) -join ', ')." } else { ' It has no parameters.' }
+                    $known = if ($parameters.Count -gt 0) { " Its parameters: $(@($policy.Parameters | ForEach-Object { $_.Name }) -join ', ')." } else { ' It has no parameters.' }
                     & $new 'BYL3121' "PolicyDefinition '$($member.ReferenceId)' passes '$($value.Name)', which is not a parameter of policy '$($policy.Name)'.$known"
                     continue
                 }

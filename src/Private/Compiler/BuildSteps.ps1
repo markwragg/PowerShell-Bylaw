@@ -94,7 +94,7 @@ function Test-BylawBuildPolicySet {
     param([Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled)
 
     # Initiative members against the build's policies (ADR-0034).
-    $policyResults = @($Compiled | Where-Object Kind -EQ 'Policy' | ForEach-Object Policy)
+    $policyResults = @($Compiled | Where-Object Kind -EQ 'Policy' | ForEach-Object { $_.Policy })
     $initiativeResults = @($Compiled | Where-Object Kind -EQ 'Initiative' | ForEach-Object {
             [pscustomobject]@{ Name = $_.Policy.Name; File = $_.Source.File; Parameters = $_.Policy.Parameters; Members = $_.Policy.Members }
         })
@@ -161,7 +161,7 @@ function Write-BylawBuildOutput {
         [string] $SettingsPath
     )
 
-    $produced = [System.Collections.Generic.HashSet[string]]::new([string[]] @($Compiled | ForEach-Object OutputFile), [System.StringComparer]::OrdinalIgnoreCase)
+    $produced = [System.Collections.Generic.HashSet[string]]::new([string[]] @($Compiled | ForEach-Object { $_.OutputFile }), [System.StringComparer]::OrdinalIgnoreCase)
     # Files a policy reads, such as a deployment template (ADR-0031), are inputs, not stale output.
     foreach ($inputFile in @($Compiled | Where-Object Kind -EQ 'Policy' | ForEach-Object { $_.Policy.Inputs })) {
         if ($inputFile) {

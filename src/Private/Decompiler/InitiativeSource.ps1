@@ -163,7 +163,7 @@ function Get-BylawInitiativeBodySource {
         if ($values.Count -gt 0) {
             $entries['Parameters'] = $null
         }
-        $width = ($entries.Keys | ForEach-Object Length | Measure-Object -Maximum).Maximum
+        $width = ($entries.Keys | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
         $result.Lines.Add("$header @{")
         foreach ($key in $entries.Keys) {
             if ($key -eq 'Parameters') {

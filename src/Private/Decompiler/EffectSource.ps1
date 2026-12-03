@@ -416,7 +416,7 @@ function Get-BylawDeploymentSource {
     if ($pairs.Count -gt 0) {
         $entries['Parameters'] = '[ordered]@{'
     }
-    $width = ($entries.Keys | ForEach-Object Length | Measure-Object -Maximum).Maximum
+    $width = ($entries.Keys | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
     $lines = [System.Collections.Generic.List[string]]::new()
     $lines.Add('Deployment @{')
     foreach ($key in $entries.Keys) {

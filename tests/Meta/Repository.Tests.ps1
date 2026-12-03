@@ -27,6 +27,24 @@ Describe 'Bylaw classes in type names' {
     }
 }
 
+Describe 'ForEach-Object in src' {
+    # ForEach-Object with a member name, such as ForEach-Object Name, treats reading the member as
+    # an action, so under -WhatIf, which Build-Bylaw and ConvertTo-Bylaw support, it prints
+    # 'What if: Performing the operation "Retrieve the value for property ..."' for each item. A
+    # script block, ForEach-Object { $_.Name }, doesn't.
+    It '<Path> uses a script block, not a member name' -ForEach $sourceFiles {
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($FullPath, [ref] $null, [ref] $null)
+        $found = @($ast.FindAll({
+                    param($node)
+                    $node -is [System.Management.Automation.Language.CommandAst] -and
+                    $node.GetCommandName() -in 'ForEach-Object', 'foreach', '%' -and
+                    $node.CommandElements.Count -ge 2 -and
+                    $node.CommandElements[1] -is [System.Management.Automation.Language.StringConstantExpressionAst]
+                }, $true) | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Extent.Text)" })
+        $found | Should -BeNullOrEmpty
+    }
+}
+
 Describe 'Function names in src' {
     # Every file is loaded into one module scope (ADR-0006), so a second function with the same name
     # silently replaces the first, whichever loads last.
