@@ -55,6 +55,8 @@ For a compliant condition `P` on field `f`:
 
 The guard is **omitted** when the inverted operator already gives the required result on a missing field. Omitting a guard is only an optimisation, because a redundant guard never changes the result.
 
+It is also omitted, in every context, for the fields every resource has: `type`, `name`, `fullName` and `id`. They are never missing, so a guard on them never changes the result, and `-IfPresent` and `-Strict` make no difference to them. Added 2026-12-03, so that `ConvertTo-Bylaw` doesn't write `Field type | Must -Not -Be 'X' -IfPresent` for a JSON `type equals X`, which is exactly what the guardless form compiles to.
+
 When several conditions in the same `anyOf` need the same guard, for example several negated checks on one field in one `Require`, the guard is emitted once. A repeated guard in an `anyOf` never changes the result.
 
 ### Observed behaviour on a missing field

@@ -10,17 +10,14 @@ Policy 'Append-KV-SoftDelete' {
         Metadata    = [ordered]@{ alzCloudEnvironments = @('AzureCloud', 'AzureChinaCloud', 'AzureUSGovernment'); source = 'https://github.com/Azure/Enterprise-Scale/' }
     }
 
-    Resource * {
+    Resource 'Microsoft.KeyVault/vaults' {
 
-        Require 'type and enableSoftDelete are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.KeyVault/vaults' -IfPresent
-                Field 'Microsoft.KeyVault/vaults/enableSoftDelete' | Must -Be $true
-            }
+        Require 'enableSoftDelete is true' {
+            Field enableSoftDelete | Must -Be $true
         }
     }
 
     Append {
-        Field 'Microsoft.KeyVault/vaults/enableSoftDelete' | Add $true
+        Field enableSoftDelete | Add $true
     }
 }

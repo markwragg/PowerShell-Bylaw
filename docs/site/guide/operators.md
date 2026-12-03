@@ -44,6 +44,8 @@ If a resource doesn't set a property that a `Require` checks, Bylaw treats it as
 | An existence condition (`AuditIfNotExists`, `DeployIfNotExists`) | a related resource without the field doesn't count | `Must -IfPresent`, as in `Require` |
 | `-Where` (of `Each` or `Count`) | not treated specially; emitted as written, like `When` | |
 
+`type`, `name`, `fullName` and `id` are never missing, since every resource has them, so Bylaw writes no `exists` guard for them, and `-IfPresent` and `-Strict` make no difference: `Field type | Must -Not -Be 'X'` emits `equals 'X'` as the violation.
+
 Some operators already give the right answer on a missing field, and others don't. `notEquals` finds a missing value, so `Must -Be 'Disabled'` needs nothing extra. `equals` doesn't, so for `Must -Not -Be 'X'` Bylaw adds an `exists` check:
 
 ```json

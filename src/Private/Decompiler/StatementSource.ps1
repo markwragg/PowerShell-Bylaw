@@ -206,7 +206,10 @@ function Get-BylawMustStatement {
     # Expressions and Element are never guarded; fields are, by ADR-0004's rules. Find the mode
     # whose guard is the one the JSON has. Inside Each, statements are always violations.
     $mode = ''
-    if ($subject.Kind -ne 'Field' -or $subject.IsElement) {
+    # A field every resource has, such as type, is never missing: the compiler writes no guard for
+    # it, so it takes neither -IfPresent nor -Strict.
+    $alwaysPresent = $subject.Kind -eq 'Field' -and -not $subject.IsElement -and (Test-BylawAlwaysPresentField -Name ([string] $Leaf.Target))
+    if ($subject.Kind -ne 'Field' -or $subject.IsElement -or $alwaysPresent) {
         if ($Guard -ne 'None') {
             return $null
         }

@@ -147,8 +147,9 @@ function ConvertTo-BylawCompliance {
     $operator, $value = Get-BylawAssertedOperator -Assertion $assertion -Invert $false
     $condition = New-BylawAssertionCondition -Assertion $assertion -Operator $operator -Value $value
 
-    # As for the violation form: expressions, exists conditions and Element need no guard.
-    if ($null -ne $assertion.Subject -or $operator -eq 'exists' -or $assertion.Field.Kind -eq [BylawFieldKind]::Element) {
+    # As for the violation form: expressions, exists conditions, Element and fields every resource
+    # has need no guard.
+    if ($null -ne $assertion.Subject -or $operator -eq 'exists' -or $assertion.Field.Kind -eq [BylawFieldKind]::Element -or (Test-BylawGuardlessField -Field $assertion.Field)) {
         return $condition
     }
 
@@ -294,8 +295,8 @@ function ConvertTo-BylawViolation {
     $inverted = New-BylawAssertionCondition -Assertion $assertion -Operator $operator -Value $value
 
     # An expression has no missing state (ADR-0025), exists conditions need no guard, and Element
-    # (the array element itself) is never missing.
-    if ($null -ne $assertion.Subject -or $operator -eq 'exists' -or $assertion.Field.Kind -eq [BylawFieldKind]::Element) {
+    # (the array element itself) and the fields every resource has, such as type, are never missing.
+    if ($null -ne $assertion.Subject -or $operator -eq 'exists' -or $assertion.Field.Kind -eq [BylawFieldKind]::Element -or (Test-BylawGuardlessField -Field $assertion.Field)) {
         return $inverted
     }
 
@@ -336,6 +337,18 @@ function Get-BylawAssertedOperator {
     }
     $operator = if ($flip) { Get-BylawInverseOperator -Operator $Assertion.Operator } else { $Assertion.Operator }
     $operator, $Assertion.Value
+}
+
+function Test-BylawGuardlessField {
+    # True for a named field every resource has, such as type: it is never missing, so -IfPresent
+    # and -Strict make no difference to it and no guard is written.
+    param([AllowNull()] [BylawFieldRef] $Field)
+
+    if ($null -eq $Field -or $Field.Kind -ne [BylawFieldKind]::Field) {
+        return $false
+    }
+    $name = if ($Field.Resolved) { $Field.Resolved } else { $Field.Name }
+    Test-BylawAlwaysPresentField -Name $name
 }
 
 function New-BylawGuardedCondition {

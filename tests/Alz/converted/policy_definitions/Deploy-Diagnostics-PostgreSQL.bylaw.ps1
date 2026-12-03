@@ -44,11 +44,11 @@ Policy 'Deploy-Diagnostics-PostgreSQL' {
     Resource * {
 
         Require 'type is not Microsoft.DBforPostgreSQL/flexibleServers' {
-            Field type | Must -Not -Be 'Microsoft.DBforPostgreSQL/flexibleServers' -IfPresent
+            Field type | Must -Not -Be 'Microsoft.DBforPostgreSQL/flexibleServers'
         }
 
         Require 'type is not Microsoft.DBforPostgreSQL/servers' {
-            Field type | Must -Not -Be 'Microsoft.DBforPostgreSQL/servers' -IfPresent
+            Field type | Must -Not -Be 'Microsoft.DBforPostgreSQL/servers'
         }
     }
 

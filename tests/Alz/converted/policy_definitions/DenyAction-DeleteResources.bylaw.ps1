@@ -34,7 +34,7 @@ Policy 'DenyAction-DeleteResources' {
         }
 
         Require 'name is not like the ResourceName parameter' {
-            Field name | Must -Not -BeLike (Param ResourceName) -IfPresent
+            Field name | Must -Not -BeLike (Param ResourceName)
         }
     }
 

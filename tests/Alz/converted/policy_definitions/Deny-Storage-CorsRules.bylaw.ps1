@@ -21,28 +21,28 @@ Policy 'Deny-Storage-CorsRules' {
 
         Require 'type and cors.corsRules are as required' {
             AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/blobServices' -IfPresent
+                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/blobServices'
                 Count 'Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*]' | Must -Be 0
             }
         }
 
         Require 'type and cors.corsRules are as required' {
             AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/fileServices' -IfPresent
+                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/fileServices'
                 Count 'Microsoft.Storage/storageAccounts/fileServices/cors.corsRules[*]' | Must -Be 0
             }
         }
 
         Require 'type and cors.corsRules are as required' {
             AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/tableServices' -IfPresent
+                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/tableServices'
                 Count 'Microsoft.Storage/storageAccounts/tableServices/cors.corsRules[*]' | Must -Be 0
             }
         }
 
         Require 'type and cors.corsRules are as required' {
             AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/queueServices' -IfPresent
+                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/queueServices'
                 Count 'Microsoft.Storage/storageAccounts/queueServices/cors.corsRules[*]' | Must -Be 0
             }
         }

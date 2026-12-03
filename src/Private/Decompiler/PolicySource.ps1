@@ -264,10 +264,11 @@ function Split-BylawRuleCondition {
     $pending = [System.Collections.Generic.Queue[object]]::new()
     $pending.Enqueue($If)
     while ($pending.Count -gt 0) {
-        $next = $pending.Dequeue()
+        $next = Get-BylawSingleChildCondition -Condition $pending.Dequeue()
         if ((Test-BylawGroupCondition -Condition $next -Kind 'allOf') -and $null -eq (Get-BylawGuardPattern -Condition $next)) {
             foreach ($child in (Get-BylawDictionaryValue -Dictionary $next -Key 'allOf')) {
                 # A missing-field guard, allOf[ exists:true, C ], stays one statement.
+                $child = Get-BylawSingleChildCondition -Condition $child
                 if ((Test-BylawGroupCondition -Condition $child -Kind 'allOf') -and $null -eq (Get-BylawGuardPattern -Condition $child)) { $pending.Enqueue($child) } else { $conjuncts.Add($child) }
             }
         }
@@ -306,6 +307,24 @@ function Split-BylawRuleCondition {
     $result.Types = if ($types.Count -gt 0) { $types } elseif ($type) { @($type) } else { @() }
     $result.Conjuncts = $conjuncts
     $result
+}
+
+function Get-BylawSingleChildCondition {
+    # An allOf or anyOf with one child is that child, so the type condition and the conjuncts in
+    # anyOf[ allOf[ type, ... ] ] are found as in allOf[ type, ... ]. Nested ones are unwrapped too.
+    param([AllowNull()] [object] $Condition)
+
+    while ($true) {
+        $kind = @('allOf', 'anyOf') | Where-Object { Test-BylawGroupCondition -Condition $Condition -Kind $_ } | Select-Object -First 1
+        if (-not $kind) {
+            return , $Condition
+        }
+        $children = Get-BylawDictionaryValue -Dictionary $Condition -Key $kind
+        if ($children -isnot [System.Collections.IList] -or $children.Count -ne 1) {
+            return , $Condition
+        }
+        $Condition = $children[0]
+    }
 }
 
 function Get-BylawOverCountedArray {
