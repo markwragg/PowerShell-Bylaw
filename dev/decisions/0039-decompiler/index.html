@@ -3938,6 +3938,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#a-definition-without-a-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A definition without a name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-it-converts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4684,6 +4695,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#a-definition-without-a-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A definition without a name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-it-converts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4846,6 +4868,23 @@
 <li><strong>Not written to disk.</strong> A partial isn't a file <code>Build-Bylaw</code> can build, since a <code>Resource</code> outside a <code>Policy</code> is an error. So with <code>-OutputPath</code> it isn't written: it is reported with BYL6015, a warning, and returned, even without <code>-PassThru</code>, so it isn't lost.</li>
 </ul>
 <p>Considered and rejected: writing a complete <code>.bylaw.ps1</code> with placeholder values for the name, display name and mode. It could be written to disk and built, but the placeholders look real enough to be deployed by mistake, and the parameter declarations would show types Bylaw guessed.</p>
+<h3 id="a-definition-without-a-name">A definition without a name<a class="headerlink" href="#a-definition-without-a-name" title="Permanent link">&para;</a></h3>
+<p>Proposed 2026-12-03, for acceptance before it is built.</p>
+<p>Microsoft Learn's examples are often definitions without a name: a rule wrapped in <code>policyRule</code>, or a <code>properties</code> object with a display name, mode, parameters and rule. Piped to <code>ConvertTo-Bylaw</code>, both fail with BYL6002, because there is no file to name them after:</p>
+<div class="highlight"><pre><span></span><code><span class="s1">'{ "policyRule": { "if": { "value": "[substring(field(''name''), 0, 3)]", "equals": "abc" }, "then": { "effect": "audit" } } }'</span> <span class="p">|</span> <span class="nb">ConvertTo-Bylaw</span>
+<span class="c"># BYL6002: It has no name. Add a name, or convert it from a file, which gives it the file's name.</span>
+</code></pre></div>
+<p>They are two different cases. The first is only a rule, with nothing else of a definition, so it converts as one. The second has a definition's real content, so it gets a name from the caller.</p>
+<ul>
+<li><strong>A wrapped rule is a rule on its own.</strong> <code>{ "policyRule": { if, then } }</code>, or <code>{ "properties": { "policyRule": { if, then } } }</code>, with no other key at either level, converts as a bare <code>{ if, then }</code> does, to its <code>Resource</code> block and effect with <code>Partial</code> set, when it is given directly and nothing names it: piped, without <code>-Name</code>. From a file it is still a whole definition named after the file, with BYL6008 and BYL6012, as now, and a search still converts it, since it is a definition's shape, not Community Policy's <code>azurepolicy.rules.json</code>.</li>
+<li><strong><code>-Name</code> names a definition that has none.</strong> A new parameter, <code>-Name &lt;string&gt;</code>, gives the name to an input without one, policy or initiative, in place of the file's name, so BYL6008 isn't reported. The file is complete and can be built: the name is one the caller chose, not a placeholder, which is what the rejected option above lacked. A missing mode is still BYL6012, and the display name is still only what the input has.</li>
+<li><strong>One input.</strong> <code>-Name</code> with more than one input, piped or found in <code>-Path</code>, stops before anything is converted, as a parameter error: one name can't identify two definitions.</li>
+<li><strong>Only to fill a gap.</strong> An input with a name of its own fails with BYL6002, which says so. Renaming on conversion, such as giving a built-in a readable name in place of its GUID, would change the definition's identity in Azure (ADR-0010) and what the proof compares, so it is left for its own decision.</li>
+<li><strong>Checked first.</strong> A name Bylaw doesn't allow (ADR-0010) is a parameter error, before anything is converted.</li>
+<li><strong>A bare rule.</strong> <code>{ if, then }</code> with <code>-Name</code> is still a rule on its own: <code>-Name</code> replaces the stand-in name <code>rule</code>, which never appears in the output. Only a definition's shape becomes a whole file.</li>
+<li><strong>BYL6002's message</strong> for an input with no name suggests <code>-Name</code> too: "It has no name. Add one, give one with -Name, or convert it from a file, which gives it the file's name."</li>
+</ul>
+<p>Considered and rejected: prompting for a name. <code>ConvertTo-Bylaw</code> runs in scripts and CI, where a prompt hangs or fails, and with several inputs it would stop partway through the pipeline for each one. A parameter is how a PowerShell command is given a value it can't find.</p>
 <h3 id="how-it-converts">How it converts<a class="headerlink" href="#how-it-converts" title="Permanent link">&para;</a></h3>
 <ol>
 <li><strong>Read</strong> the JSON into the IR, which can hold any supported condition, including <code>not</code> and generic groups.</li>
