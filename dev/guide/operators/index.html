@@ -4667,6 +4667,7 @@
 </tr>
 </tbody>
 </table>
+<p><code>type</code>, <code>name</code>, <code>fullName</code> and <code>id</code> are never missing, since every resource has them, so Bylaw writes no <code>exists</code> guard for them, and <code>-IfPresent</code> and <code>-Strict</code> make no difference: <code>Field type | Must -Not -Be 'X'</code> emits <code>equals 'X'</code> as the violation.</p>
 <p>Some operators already give the right answer on a missing field, and others don't. <code>notEquals</code> finds a missing value, so <code>Must -Be 'Disabled'</code> needs nothing extra. <code>equals</code> doesn't, so for <code>Must -Not -Be 'X'</code> Bylaw adds an <code>exists</code> check:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">"anyOf"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">  </span><span class="p">{</span>
