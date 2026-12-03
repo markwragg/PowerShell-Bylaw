@@ -1,4 +1,4 @@
-# Suppressing a diagnostic someone has accepted (ADR-0054, #143): a comment in a .bylaw.ps1 file,
+# Suppressing a diagnostic someone has accepted (ADR-0054): a comment in a .bylaw.ps1 file,
 #
 #   # bylaw-suppress BYL3041: denies every public IP address, by design
 #

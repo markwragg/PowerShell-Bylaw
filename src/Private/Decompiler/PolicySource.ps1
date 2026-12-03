@@ -28,7 +28,7 @@ function ConvertTo-BylawPolicySource {
 
         # Arrays whose [*] field conditions are kept as written, for Condition, rather than
         # rewritten as counts: set on the second try, when the rewrite would go over Azure's limit
-        # of 5 field counts per array (#115).
+        # of 5 field counts per array (ADR-0045).
         [string[]] $KeepArrays = @()
     )
 
@@ -309,7 +309,7 @@ function Get-BylawOverCountedArray {
     # included. The rewrite writes one count per [*] condition, and conditions on one array can
     # rarely be combined into one count exactly: anyOf of "every element" isn't "every element" of
     # an anyOf. A [*] field condition isn't a count, so on such an array they are kept as written
-    # instead, and convert with Condition (#115).
+    # instead, and convert with Condition (ADR-0045).
     param(
         [Parameter(Mandatory)] [AllowEmptyCollection()] [object] $Conjuncts,
         [AllowNull()] [object] $Rule

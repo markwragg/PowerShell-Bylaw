@@ -312,7 +312,7 @@ function Invoke-BylawFileCompile {
                 $text = $emitted.Text
                 # The parameters as emitted, for the checks of initiative members (ADR-0034).
                 $parameters = @(ConvertTo-BylawPlainParameterList -Document $emitted.Document)
-                # What it checks that has another way in, for the checks across the build (#77).
+                # What it checks that has another way in, for the checks across the build (ADR-0053).
                 $checks = @(Get-BylawPolicyResourceCheck -Policy $policy -Snapshot $snapshot)
             }
         }

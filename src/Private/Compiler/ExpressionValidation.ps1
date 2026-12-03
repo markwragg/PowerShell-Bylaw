@@ -1,4 +1,4 @@
-# Checks on the ARM expressions in a compiled rule (#77): ones that fail evaluation for some
+# Checks on the ARM expressions in a compiled rule (ADR-0053): ones that fail evaluation for some
 # requests. Learn: "If the result of a template function is an error, policy evaluation fails. A
 # failed evaluation is an implicit deny." Azure accepts such definitions, so these are warnings.
 # They follow azure-policy-linter's rules of the same names (ADR-0052).
@@ -73,7 +73,7 @@ function Get-BylawRuleExpression {
 }
 
 function Test-BylawRuleExpression {
-    # BYL3140, BYL3141 and BYL3142 for a compiled policy (#77).
+    # BYL3140, BYL3141 and BYL3142 for a compiled policy.
     [CmdletBinding()]
     [OutputType([BylawDiagnostic])]
     param([Parameter(Mandatory)] [BylawPolicy] $Policy)

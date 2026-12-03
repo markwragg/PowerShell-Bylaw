@@ -242,6 +242,6 @@ Change the emitter, run `./build/build.ps1 -Task UpdateGolden`, and check that t
 
 - **Strict mode is on** everywhere. A common catch: an `if` or a pipeline that returns one item gives a scalar, not an array, so wrap it in `@()` before using `.Count`.
 - **Files use LF line endings.** A repository test fails on any CR.
-- **Decisions are recorded as ADRs** in [docs/adr/](adr/), using [the template](adr/adr-template.md). Code comments name the ADR behind a rule, such as `(ADR-0004)`, so you can find the reasoning.
+- **Decisions are recorded as ADRs** in [docs/adr/](adr/), using [the template](adr/adr-template.md). Code comments name the ADR behind a rule, such as `(ADR-0004)`, so you can find the reasoning. A comment says what the code does and why. When a rule was decided, and which issue asked for it, belong in the ADR and git history, not the comment.
 - **Behaviour of Azure is measured.** Where the documentation is unclear, a decision about what Azure accepts is checked in a sandbox subscription first, and the ADR records what was found.
 - **Changes are listed in [CHANGELOG.md](../CHANGELOG.md)** under `## Unreleased`, for the user, not the code. A `## !Deploy` heading publishes a release when it reaches `main` ([ADR-0036](adr/0036-release-process.md)).

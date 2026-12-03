@@ -161,7 +161,7 @@ function Get-BylawPassedValueProblem {
     $name = $Parameter.Name
     $allowed = $Parameter.AllowedValues
     $isArray = $Parameter.Type -eq 'Array'
-    # Values as JSON, so an empty array reads [] and a number 5 rather than '5' (#117).
+    # Values as JSON, so an empty array reads [] and a number 5 rather than '5'.
     $show = { param($Values) @($Values | ForEach-Object { Format-BylawDiagnosticValue -Value $_ }) -join ', ' }
     $allowedText = if ($null -ne $allowed) { Format-BylawDiagnosticValue -Value ([object[]] $allowed) }
     $outside = {

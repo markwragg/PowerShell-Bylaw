@@ -1,6 +1,6 @@
 # A small reader for the ARM template expressions policy rules use, such as
 # "[if(greaterOrEquals(length(field('name')), 3), substring(field('name'), 0, 3), '')]", so checks
-# can look at their structure (#77). It reads function calls, string, number and boolean literals,
+# can look at their structure (ADR-0053). It reads function calls, string, number and boolean literals,
 # and member (.name) and index ([...]) access. Anything else, it gives up on and returns $null, so
 # a check never reports what it can't read.
 #

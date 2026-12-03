@@ -216,7 +216,7 @@ function Get-BylawExistenceCondition {
 
 function Remove-BylawEmptyDisplayText {
     # Removes a comparable dictionary's displayname and description when they are empty strings or
-    # null, as some Community Policy parameters' descriptions are (#104).
+    # null, as some Community Policy parameters' descriptions are.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Changes an in-memory copy made for the comparison only.')]
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Dictionary)
 
@@ -589,7 +589,7 @@ function Get-BylawUncoveredArrayPath {
 function Get-BylawArrayConditionForm {
     # A condition on a [*] field outside a count of its array, as the count it means: no element
     # breaks it, count(a[*] where not C) equals 0. That is true for an empty array, as C is, and
-    # for a missing one, where C is what its operator is on a missing field (measured 2026-11-29,
+    # for a missing one, where C is what its operator is on a missing field (measured in a sandbox by
     # build/verify-array-fields): true for notEquals, but false for equals, so then the array must
     # also exist. Array is the [*] path, such as 'a[*]'.
     param(

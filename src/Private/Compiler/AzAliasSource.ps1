@@ -27,7 +27,7 @@ function Get-BylawAzBuiltInRole {
 
 function Get-BylawAzPolicyAlias {
     # Resource provider alias data, as returned by Get-AzPolicyAlias -ListAvailable: every resource
-    # type, including those with no aliases, such as Microsoft.Resources/subscriptions (#80).
+    # type, including those with no aliases, such as Microsoft.Resources/subscriptions (ADR-0008).
     param([string] $NamespaceMatch)
 
     $query = @{ ErrorAction = 'Stop'; ListAvailable = $true }
@@ -41,7 +41,7 @@ function Test-BylawAliasEndpointType {
     # True for a resource type with no aliases that is an API endpoint rather than a resource a
     # policy could target: operations, region-scoped APIs under locations/, operation statuses and
     # results, name checks, usages and the like. Update-BylawAliasCache leaves these out, so
-    # BYL2003 still catches a name such as Microsoft.Storage/operations (#80). Only types with no
+    # BYL2003 still catches a name such as Microsoft.Storage/operations. Only types with no
     # aliases are tested: a type with aliases is always kept.
     param([Parameter(Mandatory)] [string] $ResourceType)
 

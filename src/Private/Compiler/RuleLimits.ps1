@@ -78,7 +78,7 @@ function Measure-BylawCondition {
 # IP filtering, requestContext().clientIpAddress, in preview. Azure matches the expression as text,
 # ignoring case, and rejects the definition (InvalidClientIpAddressExpression) unless its effect is
 # one of these, or, for an effect parameter, every allowed value is one of these or Disabled.
-# Measured 2026-12-02 (#121): a literal Disabled is rejected too.
+# Measured in a sandbox: a literal Disabled is rejected too (ADR-0017).
 $script:BylawClientIpAddressPattern = '(?i)requestContext\(\)\s*\.\s*clientIpAddress'
 
 $script:BylawClientIpAddressEffects = @('Deny', 'DenyAction', 'AuditAction')
@@ -96,7 +96,7 @@ function Test-BylawUsesClientIpAddress {
 }
 
 function Test-BylawClientIpAddressEffect {
-    # BYL3054: IP filtering with an effect Azure doesn't allow it with (#121).
+    # BYL3054: IP filtering with an effect Azure doesn't allow it with (ADR-0017).
     [OutputType([BylawDiagnostic])]
     param([Parameter(Mandatory)] [BylawPolicy] $Policy)
 

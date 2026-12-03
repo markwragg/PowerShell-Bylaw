@@ -85,7 +85,7 @@ function Test-BylawValueIn {
 
 function Format-BylawDiagnosticValue {
     # A value for a diagnostic message, as JSON on one line, so an empty array reads [] and a
-    # string "x", rather than PowerShell's '' and x (#117). Long values are cut at 120 characters.
+    # string "x", rather than PowerShell's '' and x. Long values are cut at 120 characters.
     param([AllowNull()] [object] $Value)
 
     $json = try { ConvertTo-BylawJson -InputObject $Value } catch { $null }

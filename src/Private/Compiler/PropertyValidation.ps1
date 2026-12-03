@@ -35,14 +35,14 @@ function Get-BylawNameProblem {
 }
 
 # Modes Azure allows only in built-in definitions: it rejects a custom definition in each with
-# InvalidPolicyDefinitionMode (measured 2026-12-02, ADR-0051).
+# InvalidPolicyDefinitionMode, measured in a sandbox (ADR-0051).
 $script:BylawBuiltInOnlyModes = @(
     'Microsoft.KeyVault.Data', 'Microsoft.ManagedHSM.Data', 'Microsoft.CognitiveServices.Data',
     'Microsoft.MachineLearningServices.Data', 'Microsoft.MachineLearningServices.v2.Data',
     'Microsoft.DataFactory.Data', 'Microsoft.LoadTestService.Data', 'Microsoft.ContainerService.Data'
 )
 
-# The longest metadata Azure accepts, in characters of compact JSON (#118).
+# The longest metadata Azure accepts, in characters of compact JSON (ADR-0016).
 $script:BylawMetadataMaxLength = 32768
 
 function Test-BylawPolicyProperty {
@@ -88,7 +88,7 @@ function Test-BylawPolicyProperty {
     if ($properties.Metadata) {
         foreach ($key in $properties.Metadata.Keys) {
             # A value of the type Properties takes belongs there. One of another type, such as
-            # preview = 'true', can't be set from Properties, so it is kept as written (#115),
+            # preview = 'true', can't be set from Properties, so it is kept as written (ADR-0016),
             # unless Properties sets the key too, which would overwrite it.
             $value = $properties.Metadata[$key]
             $propertyName = (Get-Culture).TextInfo.ToTitleCase(([string] $key).ToLowerInvariant())
@@ -111,7 +111,7 @@ function Test-BylawPolicyProperty {
         }
     }
     # Azure limits the whole metadata to 65536 bytes, counting two per character of its JSON, so
-    # 32768 characters. Learn's 1024 per property isn't applied: measured 2026-12-02 (#118).
+    # 32768 characters. Learn's 1024 per property isn't applied, as a sandbox showed (ADR-0016).
     $metadata = if (-not $unserializable) { ConvertTo-BylawMetadataObject -Properties $properties }
     if ($metadata -and $metadata.Count) {
         $length = (ConvertTo-Json -InputObject $metadata -Depth 100 -Compress).Length
@@ -129,7 +129,7 @@ $script:BylawIndexedExcludedTypes = @(
 )
 
 function Test-BylawIndexedModeType {
-    # Mode Indexed on resource groups or subscriptions, which it never evaluates (ADR-0016, #131).
+    # Mode Indexed on resource groups or subscriptions, which it never evaluates (ADR-0016).
     # An error, BYL3043, when Resource names one of those types, since the policy can never apply;
     # a warning, BYL3044, when Resource * and a When on type lists one, since only that part never
     # applies.

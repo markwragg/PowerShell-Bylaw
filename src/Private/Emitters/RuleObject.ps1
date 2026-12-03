@@ -1,8 +1,8 @@
 # Policy layer -> ordered objects, shared by every emitter (ADR-0006, ADR-0009 key order).
 
 $script:BylawSupportedEffects = @('Audit', 'Deny', 'Disabled')
-# Effects a Modify block's effect may take (ADR-0024). Audit was measured in the sandbox on
-# 2026-11-26: with a managed identity, an assignment with effect Audit reports compliance.
+# Effects a Modify block's effect may take (ADR-0024). Audit was measured in a sandbox: with a
+# managed identity, an assignment with effect Audit reports compliance.
 $script:BylawModifyEffects = @('Modify', 'Audit', 'Disabled')
 # The allowed values of the effect parameter generated for a literal Modify, as built-in Modify
 # policies use.
@@ -11,8 +11,8 @@ $script:BylawModifyGeneratedEffects = @('Modify', 'Disabled')
 # Keywords that take the place of Effect (ADR-0017). Allowed: the values the keyword's effect
 # parameter may allow. Generated: the allowed values of the EPAC effect parameter generated for a
 # literal effect, which is the keyword's own effect. AuditAction isn't on Learn's list of effects, but
-# Azure validates it as DenyAction's audit-only form: measured in the sandbox on 2026-12-02, an
-# assignment with AuditAction let a delete through and logged it as a policy audit event (#116).
+# Azure validates it as DenyAction's audit-only form: measured in a sandbox, an assignment with
+# AuditAction let a delete through and logged it as a policy audit event (ADR-0017).
 $script:BylawEffectKeywords = [ordered]@{
     Modify     = @{ Allowed = $script:BylawModifyEffects; Generated = $script:BylawModifyGeneratedEffects; Example = "Modify -Role 'Tag Contributor' { Tag Environment | AddOrReplace 'Production' }" }
     Append     = @{ Allowed = @('Append', 'Disabled'); Generated = @('Append', 'Disabled'); Example = 'Append { Field supportsHttpsTrafficOnly | Add $true }' }

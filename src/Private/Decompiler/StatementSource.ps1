@@ -445,7 +445,7 @@ function Get-BylawConditionFieldName {
 function ConvertTo-BylawArrayPathSource {
     # The path of an Each or Count, relative to the element inside another array; $null when the
     # language can't write it. -AllowNested, for a Count, allows a path across more than one array,
-    # a[*].b[*], which counts the innermost elements across all the outer ones (#89).
+    # a[*].b[*], which counts the innermost elements across all the outer ones (ADR-0032).
     param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [switch] $AllowNested)
 
     if (-not $Name.EndsWith('[*]')) {

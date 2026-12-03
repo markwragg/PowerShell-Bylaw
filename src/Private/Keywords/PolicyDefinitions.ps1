@@ -1,6 +1,6 @@
 # PolicyDefinition and DefinitionGroup, inside Initiative (ADR-0033).
 
-# definitionVersion, as Azure accepts it (measured 2026-12-01, #120): {major}.{minor|*}[.*][-preview],
+# definitionVersion, as Azure accepts it, measured in a sandbox (ADR-0033): {major}.{minor|*}[.*][-preview],
 # each number without leading zeros, and the major version above 0. The patch is always * or left
 # out: Azure always takes the newest patch, and rejects 1.0.3 on an initiative member or assignment.
 $script:BylawDefinitionVersionPattern = '^[1-9]\d*\.(0|[1-9]\d*|\*)(\.\*)?(-preview)?$'

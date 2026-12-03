@@ -79,7 +79,7 @@ function Test-BylawKeywordEffectName {
     # An allowed value of the effect parameter of a keyword in place of Effect: Modify, Audit or
     # Disabled for Modify (ADR-0024, BYL3062); the keyword's effect or Disabled for the others
     # (ADR-0017, BYL3072). Audit and Deny read nothing from details, so Azure accepts them on any
-    # policy and applies them to whatever matches the if: a warning, BYL3076 (#116).
+    # policy and applies them to whatever matches the if: a warning, BYL3076.
     param(
         [Parameter(Mandatory)] [AllowEmptyString()] [string] $Name,
         [Parameter(Mandatory)] [string] $Keyword,

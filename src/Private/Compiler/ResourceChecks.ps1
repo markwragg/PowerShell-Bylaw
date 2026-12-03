@@ -1,4 +1,4 @@
-# Resource-model traps (#77, group 2 of ADR-0053): a policy that looks right but doesn't apply to
+# Resource-model traps (group 2 of ADR-0053): a policy that looks right but doesn't apply to
 # some requests, because of how a resource provider behaves. They follow azure-policy-linter's
 # rules, and are warnings, since Azure accepts the definitions.
 #

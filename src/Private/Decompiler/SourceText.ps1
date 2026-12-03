@@ -27,7 +27,7 @@ function ConvertTo-BylawSourceHashtable {
 function Split-BylawSourceLine {
     # PowerShell source as lines for a caller to indent, split only at line breaks outside strings. A
     # line break inside a string is part of its value: indenting the line after it would change the
-    # string, as it did to multi-line descriptions (#109's layout of Schema split them).
+    # string, such as a multi-line description.
     param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
 
     if (-not $Text.Contains("`n")) {
