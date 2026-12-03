@@ -231,4 +231,12 @@ Describe 'ConvertTo-Bylaw with Kubernetes (ADR-0051)' {
         $result.Status | Should -Be 'Failed'
         @($result.Diagnostics | Where-Object Code -EQ 'BYL6002')[0].Message | Should -BeLike $Message
     }
+
+    It 'reports the constraintTemplate form, not its AKS Engine type' {
+        $if = '{ "field": "type", "in": [ "AKS Engine", "Microsoft.Kubernetes/connectedClusters", "Microsoft.ContainerService/managedClusters" ] }'
+        $then = '{ "effect": "audit", "details": { "constraintTemplate": "https://a/t.yaml", "constraint": "https://a/c.yaml" } }'
+        $result = Format-KubernetesDefinition -If $if -Then $then | ConvertTo-Bylaw -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
+        $result.Status | Should -Be 'Failed'
+        @($result.Diagnostics | Where-Object Code -EQ 'BYL6002')[0].Message | Should -BeLike '*constraintTemplate and constraint, the form before templateInfo*'
+    }
 }
