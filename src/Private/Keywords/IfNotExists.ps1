@@ -386,6 +386,12 @@ function Read-BylawTemplateFile {
         return $null
     }
     $fullPath = Resolve-BylawTemplatePath -Path $Path -Location $Location
+    # In restricted mode, only a file under the project root (ADR-0047).
+    $outside = Test-BylawProjectPath -FullPath $fullPath
+    if ($outside) {
+        & $report "Template file '$Path' can't be read. $outside"
+        return $null
+    }
     if (-not [System.IO.File]::Exists($fullPath)) {
         & $report "Template file '$Path' was not found (looked for $fullPath). Paths are relative to the .bylaw.ps1 file's folder."
         return $null

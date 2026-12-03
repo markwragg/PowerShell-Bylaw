@@ -58,6 +58,25 @@ Describe 'Golden files in <Name> (<Format>)' -ForEach $GoldenRoots {
         @($BuildWarnings) | Should -BeNullOrEmpty
     }
 
+    It 'builds the same with -Restricted, apart from the examples that use PowerShell on purpose' {
+        # ADR-0047: these 4 use dot-sourcing, loops, data files and string interpolation, to show
+        # what full PowerShell allows. Every other file is keywords and literals.
+        $powerShell = @('powershell/allowed-skus.bylaw.ps1', 'powershell/public-network-access.bylaw.ps1', 'powershell/require-tag.bylaw.ps1', 'storage/storage-require-baseline.bylaw.ps1')
+        $files = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter '*.bylaw.ps1' | Where-Object {
+                [System.IO.Path]::GetRelativePath($Root, $_.FullName).Replace('\', '/') -notin $powerShell
+            })
+        $build = @{ Path = $files.FullName; Format = $Format; PassThru = $true; Restricted = $true }
+        if ($DefinitionScope) {
+            $build.DefinitionScope = $DefinitionScope
+        }
+        $restricted = @(Build-Bylaw @build -WarningAction SilentlyContinue)
+        $expected = @($Results | Where-Object SourceFile -In $files.FullName)
+        $restricted.Count | Should -Be $expected.Count
+        foreach ($result in $expected) {
+            ($restricted | Where-Object Name -EQ $result.Name).Json | Should -BeExactly $result.Json -Because "$($result.Name) should compile the same in restricted mode"
+        }
+    }
+
     It 'has a golden file for every policy, and a policy for every golden file' {
         $expected = @($Golden.Relative | Sort-Object -Culture ([cultureinfo]::InvariantCulture))
         @($Produced | Sort-Object -Culture ([cultureinfo]::InvariantCulture)) | Should -Be $expected

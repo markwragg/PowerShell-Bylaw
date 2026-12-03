@@ -46,6 +46,8 @@ Chosen option: "A check of the file's syntax tree against an allowlist, before i
 
 Accepted on 2026-12-03, as opt-in, in 1.0 and after: see "Why opt-in" below. The review before building it added the limits on file reads, the runspace, and nesting, in "What else it limits".
 
+Built on 2026-12-03, as `Build-Bylaw -Restricted` and `"restricted": true`, with BYL1068 and BYL1069. Building it settled small points the sections below now include: a negative number such as `-1` is a value; a script block may also be assigned to a variable or put in a hashtable, since its contents are checked wherever it is; `#requires` is refused, since it can import modules; and the nesting limit is 64, where no file in the repository nests more than 10.
+
 ### What restricted mode allows
 
 The file is parsed, and every node in its syntax tree must be one of the following:
@@ -53,19 +55,19 @@ The file is parsed, and every node in its syntax tree must be one of the followi
 * **Commands:** Bylaw's keywords, called by their bare name, such as `Field` or `Must`. Calls with `&`, dot-sourcing, module-qualified names, splatting and redirection are not allowed.
 * **Statements:** a pipeline of keyword commands, such as `Field minimumTlsVersion | Must -Be 'TLS1_2'`, or an assignment `$name = <value>`. The variable must be a plain name, not an automatic, preference, scoped or `env:` variable, and the value must be allowed.
 * **Values:**
-  * numbers and single-quoted strings;
+  * numbers, including negative ones, and single-quoted strings;
   * double-quoted strings with no `$` or subexpression;
   * `$true`, `$false` and `$null`;
   * variables assigned earlier in the file;
   * hashtables with constant keys, and `[ordered]` on a hashtable literal;
   * arrays, with `,` or `@()`;
   * a keyword call in parentheses, such as `(Param EffectDisks)` or `(Current)`.
-* **Script blocks:** literals passed to a keyword. Their contents are checked by the same rules.
-* **Comments.**
+* **Script blocks:** literals passed to a keyword, or held in a variable or hashtable for one. Their contents are checked by the same rules.
+* **Comments**, other than `#requires`.
 
 Everything else is an error, including:
 
-* function, class, enum and `param` definitions, and `using` statements;
+* function, class, enum and `param` definitions, `using` statements and `#requires`;
 * `if`, `foreach`, `while`, `switch`, `try` and `trap`;
 * member access and method calls;
 * casts and type literals other than `[ordered]`;
@@ -101,7 +103,7 @@ The case for a default was that people rarely turn on a security setting, and th
 The allowlist decides what a file may say. Three limits decide what Bylaw does while running one, so that a keyword can't be used to reach outside the project:
 
 * **File reads.** `Deployment -TemplateFile` reads any path, including `..` and absolute paths, and compiles the contents into the output, where a pull request could publish them. In restricted mode it reads only files under the project root, after resolving links: the folder holding `bylaw.json`, or the folder being built when there is no `bylaw.json`. Anything else is refused with the keyword's own file error, BYL1045. The same rule applies to every keyword that reads a file, such as `Kubernetes -TemplateFile` and `-MutationFile` (BYL1067).
-* **The runspace, as a second layer.** In restricted mode, the compile runspace makes every command that isn't a keyword private, turns off module autoloading, and loads no profile. This adds to the allowlist rather than replacing it: hiding commands alone doesn't stop a script from calling them (see the options below), but a keyword bug that let a string reach the command line would find nothing to run.
+* **The runspace, as a second layer.** In restricted mode, the compile runspace makes every command that isn't a keyword private, turns off module autoloading, and loads no profile. This adds to the allowlist rather than replacing it: hiding commands alone doesn't stop a script from calling them (see the options below), but a keyword bug that let a string reach the command line would find nothing to run. PowerShell's own modules are loaded when the runspace is made, since autoloading is off, and the script that imports Bylaw and runs the file is itself a script block, since a private command can be called from a script but not by the host.
 * **Nesting.** A maximum nesting depth for hashtables, arrays and script blocks, so a hostile file fails with a diagnostic rather than exhausting the stack.
 
 ### Errors

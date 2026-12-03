@@ -45,7 +45,7 @@ Build-Bylaw -Path ./policies -OutputPath ./out
 That writes `out/storage-require-tls12.json`, a policy definition you can deploy with EPAC, Bicep, Terraform, the Azure CLI or `New-AzPolicyDefinition`. [Building](guide/building.md) covers the output formats, `bylaw.json` settings and refreshing the alias snapshot.
 
 !!! warning "Compiling a policy file runs it"
-    A `.bylaw.ps1` file is a PowerShell script, and `Build-Bylaw` runs it with your permissions. Each file runs in its own runspace, but that is not a security sandbox. Don't build files you don't trust. In CI, don't run `Build-Bylaw` on pull requests from forks with access to secrets.
+    A `.bylaw.ps1` file is a PowerShell script, and `Build-Bylaw` runs it with your permissions. Each file runs in its own runspace, but that is not a security sandbox. Don't build files you don't trust. To build files you don't control, such as a pull request's, use `Build-Bylaw -Restricted`, which runs only Bylaw's keywords: see [Bylaw in a pipeline](guide/building.md#bylaw-in-a-pipeline).
 
 ## Already have policies?
 

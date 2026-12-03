@@ -18,7 +18,8 @@ function Build-Bylaw {
         progress bar counts the files done; $ProgressPreference = 'SilentlyContinue' hides it.
 
         Compiling a policy file runs it: .bylaw.ps1 files are PowerShell scripts and run with your
-        permissions. Don't build files you don't trust.
+        permissions. Don't build files you don't trust. To build files you don't control, such as
+        those in a pull request, use -Restricted, which runs only Bylaw's keywords (ADR-0047).
 
     .PARAMETER Path
         Source files or folders. Defaults to the current folder.
@@ -76,8 +77,22 @@ function Build-Bylaw {
         written. Information never fails it. "warningsAsErrors": true in bylaw.json does the same for
         every build (ADR-0054).
 
+    .PARAMETER Restricted
+        Compiles only files made of Bylaw's keywords, literals, hashtables, arrays and variables
+        assigned those, for pipelines that build files they can't trust (ADR-0047). Each file is
+        checked before any of it runs, and one that uses anything else, such as a loop, a function or
+        another command, fails with BYL1068 at its line and doesn't run. Keywords read template files
+        only from under the project root: the folder holding bylaw.json, or the folder being built.
+        "restricted": true in bylaw.json does the same for every build, and nothing in a file or in
+        bylaw.json turns it off.
+
     .EXAMPLE
         Build-Bylaw -Path ./policies -OutputPath ./Definitions/policyDefinitions
+
+    .EXAMPLE
+        Build-Bylaw -Path ./policies -OutputPath ./out -Restricted
+
+        Builds a pull request's files without running anything but Bylaw's keywords.
 
     .EXAMPLE
         Build-Bylaw -Path ./policies/storage.bylaw.ps1 -PassThru | Select-Object Name, Json
@@ -125,7 +140,9 @@ function Build-Bylaw {
         [ValidateRange(1, 64)]
         [int] $ThrottleLimit,
 
-        [switch] $WarningsAsErrors
+        [switch] $WarningsAsErrors,
+
+        [switch] $Restricted
     )
 
     begin {
@@ -218,7 +235,12 @@ function Build-Bylaw {
         # 3. Compile every file, each in its own runspace (ADR-0014).
         $throttle = if ($PSBoundParameters.ContainsKey('ThrottleLimit')) { $ThrottleLimit } else { Get-BylawDefaultThrottleLimit }
         $throttle = [Math]::Min($throttle, $sources.Count)
-        $compile = Invoke-BylawBuildCompile -Sources @($sources) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $AllowUnknownAlias.IsPresent -Format $emitter.Name -DefinitionScope $scope -ThrottleLimit $throttle
+        # Restricted mode, from -Restricted or bylaw.json; neither can turn the other off (ADR-0047).
+        $isRestricted = $Restricted.IsPresent -or $settingsResult.Settings.Restricted
+        if ($isRestricted) {
+            Write-Verbose 'Restricted mode: files may use only Bylaw''s keywords and literals'
+        }
+        $compile = Invoke-BylawBuildCompile -Sources @($sources) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $AllowUnknownAlias.IsPresent -Format $emitter.Name -DefinitionScope $scope -ThrottleLimit $throttle -Restricted $isRestricted -SettingsPath $settingsResult.Settings.Path
         $compiled = $compile.Compiled
         $diagnostics = $compile.Diagnostics
 

@@ -202,6 +202,12 @@ function Read-BylawKubernetesFile {
 
     $option = if ($Mutation) { '-MutationFile' } else { '-TemplateFile' }
     $fullPath = Resolve-BylawTemplatePath -Path $Path -Location $Location
+    # In restricted mode, only a file under the project root (ADR-0047).
+    $outside = Test-BylawProjectPath -FullPath $fullPath
+    if ($outside) {
+        Add-BylawDiagnostic -Severity Error -Code 'BYL1067' -Location $Location -Message "Kubernetes $option '$Path' can't be read. $outside"
+        return $null
+    }
     if (-not [System.IO.File]::Exists($fullPath)) {
         Add-BylawDiagnostic -Severity Error -Code 'BYL1067' -Location $Location -Message "Kubernetes $option '$Path' was not found (looked for $fullPath). Paths are relative to the .bylaw.ps1 file's folder."
         return $null

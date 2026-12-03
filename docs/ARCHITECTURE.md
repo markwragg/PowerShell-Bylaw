@@ -65,7 +65,7 @@ A build either writes everything or nothing. If any file has an error, no output
 
 Each file runs in a fresh runspace ([ADR-0014](adr/0014-runspace-isolation.md)), so one file can't leave anything behind that affects another. [FileCompile.ps1](../src/Private/Compiler/FileCompile.ps1) does this. Inside the runspace:
 
-1. Bylaw is imported, and the file is run as a script. Running it executes the keywords, which build the IR. This step is the **front end**.
+1. Bylaw is imported, and the file is run as a script. Running it executes the keywords, which build the IR. This step is the **front end**. In restricted mode ([ADR-0047](adr/0047-restricted-mode.md)), [RestrictedMode.ps1](../src/Private/Compiler/RestrictedMode.ps1) first checks the file's syntax tree against an allowlist of keywords and literals, and the checked tree runs, not the file; the runspace's commands are private, and keywords read files only under the project root.
 2. `Invoke-BylawFileCompile` then runs the compiler passes on each policy the file defined, and the emitter for the output format.
 3. Only plain data comes back: the JSON text and the diagnostics as hashtables. Each runspace has its own copy of Bylaw's classes, so an object from one can't be used in another.
 
