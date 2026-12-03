@@ -49,10 +49,13 @@ function Build-Bylaw {
 
     .PARAMETER PassThru
         Returns one result per policy and initiative: Kind, Name, SourceFile, SourceLine,
-        OutputFile, Json, Warnings. Without -OutputPath, compiles in memory and writes nothing.
+        OutputFile, Json, Warnings, Information and Suppressed. Warnings and Information are
+        diagnostics, with Code, Severity, Message and Location, and Suppressed has each one a
+        suppression hid, with its Reason; each prints as the line the console shows. Without
+        -OutputPath, compiles in memory and writes nothing.
 
-    .PARAMETER Settings
-        Path to a bylaw.json settings file. By default, the nearest bylaw.json at or above -Path
+    .PARAMETER SettingsPath
+        Path to a bylaw.json settings file. -Settings is an alias. By default, the nearest bylaw.json at or above -Path
         is used, up to the repository root.
 
     .PARAMETER AliasCachePath
@@ -110,7 +113,8 @@ function Build-Bylaw {
 
         [switch] $PassThru,
 
-        [string] $Settings,
+        [Alias('Settings')]
+        [string] $SettingsPath,
 
         [string] $AliasCachePath,
 
@@ -158,7 +162,7 @@ function Build-Bylaw {
         # 2. What the whole build reads once: settings (ADR-0012), the format (ADR-0011), the output
         # folders, the alias snapshot (ADR-0008), the role map (ADR-0022) and the definition scope
         # (ADR-0035). Each is checked before any file is compiled, so a problem fails fast.
-        $settingsPath = if ($Settings) { $Settings } else { Find-BylawSettingsFile -StartPath $sources[0].Root }
+        $settingsPath = if ($SettingsPath) { $SettingsPath } else { Find-BylawSettingsFile -StartPath $sources[0].Root }
         $settingsResult = Read-BylawSettingsFile -Path $settingsPath
         if ($settingsResult.Diagnostics.Count -gt 0) {
             Write-BylawDiagnosticBlock -Diagnostics $settingsResult.Diagnostics

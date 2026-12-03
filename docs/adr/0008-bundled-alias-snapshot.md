@@ -64,6 +64,39 @@ Chosen option: "A bundled snapshot plus an optional refreshed cache, with lookup
 
 Since 2026-12-01 (#80), `Update-BylawAliasCache` calls `Get-AzPolicyAlias -ListAvailable`, which also returns resource types with no aliases, and keeps them with an empty `aliases` object. Without them, `Resource 'Microsoft.Resources/subscriptions'`, and `resourceGroups`, failed with BYL2003 unless built with `-AllowUnknownAlias`: 634 of Azure's built-in policies, and 9 of the Azure Landing Zones Library's, needed it for `subscriptions` alone. Of the 4,615 types Azure returned with no aliases, about 2,000 are API endpoints rather than resources a policy can target, such as `.../operations`, `.../locations/...`, `.../operationStatuses` and `.../checkNameAvailability`. These are left out by name (`Test-BylawAliasEndpointType`), so BYL2003 still catches a type such as `Microsoft.Storage/operations`. A type with aliases is always kept. Retired types, such as `Microsoft.Media/mediaservices`, aren't returned at all, and still fail with BYL2003.
 
+### A limited cache overlays the bundled snapshot
+
+Proposed 2026-12-03, for acceptance before it is built.
+
+`Update-BylawAliasCache -Namespace` and `-ResourceType` write a cache of only those namespaces or types. Until now, a limited cache was used on its own, like any other: the first file found wins, and nothing falls back to the bundled snapshot. So `Update-BylawAliasCache -Namespace Microsoft.Storage`, which writes to the user cache by default, made every policy on another provider fail with BYL2003, though the bundled snapshot knows its type. The building guide suggests `-Namespace` to limit a refresh, so following it leads there.
+
+Instead, a limited cache says what it covers, and Bylaw uses it for that, and the bundled snapshot for the rest:
+
+```json
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "covers": {
+    "namespaces": [ "Microsoft.Storage" ],
+    "resourceTypes": [ "Microsoft.KeyVault/vaults" ]
+  },
+  "types": { ... }
+}
+```
+
+* **Writing it.** `Update-BylawAliasCache` writes `covers` when `-Namespace` or `-ResourceType` is given, with what was asked for. Without them it writes no `covers`: the cache is complete, and is used on its own, as before.
+* **Reading it.** When the snapshot chosen by the order above has `covers`, Bylaw loads the bundled snapshot, removes from it every type in a covered namespace and every covered type, and adds the cache's types. Within what it covers, the cache decides, so a type Azure has removed is gone, and one it has added is there. Outside it, the bundled snapshot decides.
+* **The base is always the bundled snapshot,** not the next file in the order. A limited `aliasCache` in `bylaw.json` doesn't layer over the user cache: one cache and the bundled snapshot is predictable, and two caches would make a build depend on what's in the home folder of whoever runs it.
+* **Compatibility.** `covers` is optional, and the loader already ignores keys it doesn't know, so `schemaVersion` stays 1. Older versions of Bylaw read a limited cache as complete, as they do now. A limited cache written before this change has no `covers`, so it is still used on its own; running `Update-BylawAliasCache` again with the same filter adds it.
+* **Reporting.** `-Verbose` names both files, such as "Alias snapshot: ~/.bylaw/aliases.json for Microsoft.Storage, over the bundled snapshot". BYL2003 and BYL2001 name both, so an unknown type says where it was looked for.
+* **Cost.** A limited cache now loads the bundled snapshot too, about 2.5 seconds once per build, as a build without a cache already does. A complete cache costs the same as before.
+
+Considered and rejected:
+
+* **A union of the two, without `covers`.** It needs no format change, but it can't tell a type Azure has removed from one the cache left out, so retired types would never fail with BYL2003 again.
+* **Refusing a limited cache in the default location**, by making `-Namespace` and `-ResourceType` require `-OutputPath`. It stops the trap, but leaves limited caches all-or-nothing wherever they're used, which is still not what someone asking for one namespace expects.
+* **Only a warning** when a limited cache is written or loaded. Small, but it leaves the trap in place.
+
 ### Resolution rules, in order
 
 1. **Reserved fields** pass through unchanged and are not aliases: `name`, `fullName`, `kind`, `type`, `location`, `id`, `identity.type`, `identity.userAssignedIdentities`, `extendedLocation`, `extendedLocation.name`, `extendedLocation.type`, `tags`, `tags['<name>']` and `tags.<name>`.
@@ -92,10 +125,12 @@ Azure ignores case in resource types and aliases, but its alias data doesn't spe
 * Good, because compiling is offline and deterministic, and typos fail the build.
 * Good, because a refreshed cache never needs write access to the module folder.
 * Bad, because the bundled snapshot goes stale between releases. Users who need new aliases run `Update-BylawAliasCache`.
+* Good, if the overlay is accepted, because refreshing one provider's aliases no longer hides every other provider's.
+* Bad, if it is accepted, because a limited cache depends on the bundled snapshot of the installed version, so the same cache can give different results under two Bylaw versions, for types it doesn't cover.
 
 ### Confirmation
 
-Unit tests cover each resolution rule, each error, the order in which snapshot locations are tried, and stable output from a refresh (with Az mocked).
+Unit tests cover each resolution rule, each error, the order in which snapshot locations are tried, and stable output from a refresh (with Az mocked). For the overlay, if accepted: a limited cache writes `covers`, and a complete one doesn't; a type outside what a cache covers resolves from the bundled snapshot; a type inside a covered namespace that the cache lacks fails with BYL2003; a cache without `covers` is used on its own; and `-Verbose` and BYL2003 name both files.
 
 ## More Information
 

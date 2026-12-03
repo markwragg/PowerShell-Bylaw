@@ -154,7 +154,17 @@ Policy 'deploy-policy' {
         $result.SourceLine | Should -Be 2
         $result.OutputFile | Should -Be ([System.IO.Path]::GetFullPath((Join-Path $Out 'storage/storage-public.json')))
         $result.Json | Should -BeLike '*"name": "storage-public"*'
-        , $result.Warnings | Should -BeOfType [string[]]
+    }
+
+    It 'returns warnings as diagnostics, which print as the line the console shows' {
+        # No Require block: BYL3041.
+        $project = New-TestProject @{ 'a.bylaw.ps1' = Get-TestPolicyText -Body '' }
+        $result = Build-Bylaw -Path $project -PassThru -WarningAction SilentlyContinue
+        $warning = @($result.Warnings | Where-Object { $_.Code -eq 'BYL3041' })
+        $warning.Count | Should -Be 1
+        $warning[0].GetType().Name | Should -Be 'BylawDiagnostic'
+        $warning[0].Severity | Should -Be 'Warning'
+        "$($warning[0])" | Should -BeLike '*BYL3041: *'
     }
 
     It 'writes the JSON as UTF-8 without BOM, exactly as returned' {
@@ -477,8 +487,9 @@ Describe 'Build-Bylaw settings and aliases' {
         $record.Exception.Diagnostics.Code | Should -Be @('BYL5004')
     }
 
-    It 'uses -Settings over a discovered bylaw.json' {
+    It 'uses -SettingsPath over a discovered bylaw.json, and -Settings as its alias' {
         $project = New-TestProject @{ 'bylaw.json' = '{ "bad": 1 }'; 'good.json' = '{ "languageVersion": "1.0" }'; 'a.bylaw.ps1' = Get-TestPolicyText }
+        (Build-Bylaw -Path $project -SettingsPath (Join-Path $project 'good.json') -PassThru).Name | Should -Be 'test-policy'
         (Build-Bylaw -Path $project -Settings (Join-Path $project 'good.json') -PassThru).Name | Should -Be 'test-policy'
     }
 
@@ -761,6 +772,8 @@ Policy 'accepted' {
         $suppressed.Count | Should -Be 2
         $suppressed -join "`n" | Should -BeLike '*BYL3041*(suppressed: denies every public IP address, by design)*'
         $suppressed -join "`n" | Should -BeLike "*BYL3029: Parameter 'Spare'*(suppressed: kept for assignments that set it)*"
+        # Objects a script can filter, as well as text.
+        ($suppressed | Where-Object Code -EQ 'BYL3029').Reason | Should -Be 'kept for assignments that set it'
         @($build.Results[0].Warnings).Count | Should -Be 1
     }
 

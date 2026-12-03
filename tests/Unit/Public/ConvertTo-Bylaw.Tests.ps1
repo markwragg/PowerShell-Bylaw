@@ -1198,6 +1198,7 @@ Describe 'ConvertTo-Bylaw' {
             $definition = '{ "name": "whole", "properties": { "displayName": "Whole", "mode": "All", "policyRule": { "if": { "field": "type", "notLike": "Microsoft.Network/*" }, "then": { "effect": "deny" } } } }'
             $result = $definition | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted'
+            $result.PSObject.TypeNames | Should -Contain 'Bylaw.ConversionResult'
             $result.Partial | Should -BeFalse
             $result.Script | Should -BeLike "*Policy 'whole' {*"
         }

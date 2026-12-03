@@ -28,7 +28,8 @@ function Must {
     .EXAMPLE
         Field minimumTlsVersion | Must -BeIn 'TLS1_2', 'TLS1_3' -IfPresent
     #>
-    [CmdletBinding()]
+    # Every operator is named, as in Field x | Must -Be 'y': none takes a position.
+    [CmdletBinding(PositionalBinding = $false)]
     param(
         # What is tested: a Field, Tag, Element, Count or value, piped to Must.
         [Parameter(ValueFromPipeline)]

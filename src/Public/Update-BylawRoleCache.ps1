@@ -30,6 +30,7 @@ function Update-BylawRoleCache {
     #>
     [CmdletBinding(SupportsShouldProcess)]
     param(
+        [Parameter(Position = 0)]
         [string] $OutputPath = (Get-BylawUserRoleCachePath),
         [switch] $PassThru
     )
