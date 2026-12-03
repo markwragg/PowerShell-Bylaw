@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-30
 decision-makers: Bylaw maintainers
 ---
@@ -44,6 +44,8 @@ How can a pipeline compile policy files without running arbitrary code from them
 
 Chosen option: "A check of the file's syntax tree against an allowlist, before it runs", together with the guidance. On 2026-11-30, PowerShell's own mechanisms were tried and failed (see the options below), and a data format would be a second language. The guidance is still worth giving, because restricted mode doesn't sandbox Bylaw itself.
 
+Accepted on 2026-12-03, as opt-in, in 1.0 and after: see "Why opt-in" below. The review before building it added the limits on file reads, the runspace, and nesting, in "What else it limits".
+
 ### What restricted mode allows
 
 The file is parsed, and every node in its syntax tree must be one of the following:
@@ -80,11 +82,31 @@ The check runs in the compile runspace. Bylaw runs the checked syntax tree, thro
 * **`"restricted": true` in `bylaw.json`** (ADR-0012) also turns it on for a project.
 * Nothing in a file or in `bylaw.json` can turn it off when the caller asked for it. A pull request can only weaken it by changing the pipeline definition, which security teams already protect.
 * **`ConvertTo-Bylaw`'s proof** (ADR-0039) always compiles in restricted mode. The files it writes must pass, which also enforces what ADR-0014's exception for reused runspaces assumes.
-* During the preview it is opt-in, so the README's examples that use PowerShell keep working.
+* It is opt-in, in 1.0 and after. A build without `-Restricted` or `"restricted": true` runs files as PowerShell, as it always has.
+* It is required where Bylaw builds files nobody in the pipeline wrote: contributed gallery files (ADR-0050), and any later MCP server that compiles bylaw a user supplies (#102). The Agent Skill has agents check the files they write with `Build-Bylaw -Restricted`.
+
+### Why opt-in
+
+Restricted by default was considered, and rejected on 2026-12-03:
+
+* **PowerShell is Bylaw's strength.** Loops, data files and helper functions are what make it better than writing JSON or Bicep, and the PowerShell community is who Bylaw is for first. Restricting by default would make its most versatile form something to ask for, and surprise the users it is aimed at.
+* **The threat isn't Bylaw's alone.** A repository that builds Bylaw files in CI also runs its build scripts and Pester tests from the same pull request. Restricting Bylaw alone doesn't close that gap unless the rest of the pipeline is locked down too, and the teams who have done that are the formal environments that will turn it on. Pester runs arbitrary code too, and the community accepts that.
+* **The pipeline still decides.** The decision driver is that the pipeline, not the file or the pull request, chooses restricted mode. Opt-in meets it: a pipeline that asks for it gets it, and nothing in a file can turn it off.
+* **A later default isn't ruled out.** A later language version (ADR-0012) could make it the default for projects that declare that version, without changing anything for projects on 1.0.
+
+The case for a default was that people rarely turn on a security setting, and that going from opt-in to default after 1.0 is a breaking change. The language version answers the second. The first is answered by making the option easy to find: the README's "Bylaw in a pipeline" section is linked from the install and quick start sections, and `Build-Bylaw`'s help names `-Restricted` beside its warning that building a file runs it.
+
+### What else it limits
+
+The allowlist decides what a file may say. Three limits decide what Bylaw does while running one, so that a keyword can't be used to reach outside the project:
+
+* **File reads.** `Deployment -TemplateFile` reads any path, including `..` and absolute paths, and compiles the contents into the output, where a pull request could publish them. In restricted mode it reads only files under the project root, after resolving links: the folder holding `bylaw.json`, or the folder being built when there is no `bylaw.json`. Anything else is refused with the keyword's own file error, BYL1045. The same rule applies to every keyword that reads a file, such as `Kubernetes -TemplateFile` and `-MutationFile` (BYL1067).
+* **The runspace, as a second layer.** In restricted mode, the compile runspace makes every command that isn't a keyword private, turns off module autoloading, and loads no profile. This adds to the allowlist rather than replacing it: hiding commands alone doesn't stop a script from calling them (see the options below), but a keyword bug that let a string reach the command line would find nothing to run.
+* **Nesting.** A maximum nesting depth for hashtables, arrays and script blocks, so a hostile file fails with a diagnostic rather than exhausting the stack.
 
 ### Errors
 
-A new front-end error, the next free BYL1xxx code, is "not allowed in restricted mode". It names the construct and points at its line. All of them are reported before anything in the file runs. The file isn't run, and the build fails.
+A new front-end error, the next free BYL1xxx code after BYL1067, is "not allowed in restricted mode". It names the construct and points at its line. All of them are reported before anything in the file runs. The file isn't run, and the build fails. A file nested deeper than the limit gets an error of its own, the code after it. A file read outside the project root is the reading keyword's own error, as above.
 
 ### Guidance in the README
 
@@ -94,6 +116,8 @@ A "Bylaw in a pipeline" section recommends:
 * Commit the compiled JSON next to the source, and review its diff. Bylaw's output is deterministic (ADR-0009), so CI can rebuild and fail when the committed JSON differs.
 * Use `-Restricted` on pull requests, and in any stage that builds files the author of the pipeline doesn't control.
 
+The section is linked from the README's install and quick start sections, and `Build-Bylaw`'s help names `-Restricted` beside its warning that building a file runs it, so the option is found by the people who need it.
+
 ### Consequences
 
 * Good, because a security team can require that building a policy file runs nothing but Bylaw's keywords, and enforce it from the pipeline.
@@ -101,6 +125,7 @@ A "Bylaw in a pipeline" section recommends:
 * Good, because the check is cheap. Parsing and walking the 193 converted Azure Landing Zones files, 65,811 nodes, took 0.7 seconds in one process.
 * Bad, because the allowlist is a second set of rules to maintain. Each new keyword, and each new form of value a keyword accepts, has to be allowed.
 * Bad, because restricted files can't use loops, helpers or data files. Authors who need them can build those files without `-Restricted` in a stage they trust, or generate plain files from a script.
+* Bad, because it is opt-in: a pipeline that doesn't ask for it runs files as PowerShell. The guidance, and the links to it, are what make it found.
 * Bad, because it isn't an operating system sandbox. Bylaw itself still runs with the caller's permissions, so a bug in a keyword, or in PowerShell's parameter binding, could still be exploited. The guidance limits what such a bug could reach.
 
 ### Confirmation
@@ -109,6 +134,8 @@ A "Bylaw in a pipeline" section recommends:
 * For each disallowed construct, a test checks that the file is rejected with the new error at the right line. It also checks that nothing in the file ran, using a statement with a visible side effect.
 * A test checks that the allowlist holds exactly Bylaw's keywords, and that no command in the default runspace, such as an alias, has a keyword's name.
 * A test checks that no keyword evaluates a string as code: no `Invoke-Expression`, `[scriptblock]::Create`, `ExpandString` or `NewScriptBlock` under `src/Private/Keywords`.
+* Tests check that, in restricted mode, each keyword that reads a file refuses one outside the project root, including through `..`, an absolute path and a link; that a file nested past the limit fails with its error; and that a command other than a keyword can't be called from the compile runspace.
+* A test checks that a build without `-Restricted` is unchanged: the 4 examples that use PowerShell still build.
 
 ## Pros and Cons of the Options
 
@@ -149,6 +176,6 @@ Examples are `.psd1`, YAML or JSON.
 
 ## Later
 
-* Making restricted mode the default at 1.0, with `-AllowScript` for full PowerShell, through the language version (ADR-0012).
+* Making restricted mode the default only through a later language version (ADR-0012), for projects that declare it, with `-AllowScript` for full PowerShell. Never for language version 1.0.
 * `Build-Bylaw -Check`, which compares a fresh build with the committed output and fails on a difference, so the guidance needs no script.
 * Signing the module, so it can be trusted by WDAC on locked-down machines.
