@@ -4577,7 +4577,7 @@
 <div class="highlight"><pre><span></span><code><span class="nb">Connect-AzAccount</span>
 <span class="nb">Update-BylawAliasCache</span>
 </code></pre></div>
-<p>That writes <code>~/.bylaw/aliases.json</code>, which Bylaw then uses by default. To limit it to some providers, use <code>-Namespace 'Microsoft.Storage', 'Microsoft.KeyVault'</code>. To keep the alias cache with your policies, write it with <code>-OutputPath</code> and point <code>aliasCache</code> in <code>bylaw.json</code> at it.</p>
+<p>That writes <code>~/.bylaw/aliases.json</code>, which Bylaw then uses by default. To refresh only some providers, use <code>-Namespace 'Microsoft.Storage', 'Microsoft.KeyVault'</code>, or only some types with <code>-ResourceType</code>: the cache records what it covers, and Bylaw uses it for those and the bundled snapshot for everything else. A refresh without them covers every type, and replaces the bundled snapshot. To keep the alias cache with your policies, write it with <code>-OutputPath</code> and point <code>aliasCache</code> in <code>bylaw.json</code> at it.</p>
 <p>The snapshot used is the first of: <code>-AliasCachePath</code>, <code>aliasCache</code> in <code>bylaw.json</code>, the alias cache at <code>~/.bylaw/aliases.json</code>, and the bundled snapshot.</p>
 <p>To find a field's name, search the snapshot with <code>Get-BylawAlias</code>, which works offline too:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">Get-BylawAlias</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">Storage</span><span class="p">/</span><span class="n">storageAccounts</span> <span class="p">*</span><span class="n">tls</span><span class="p">*</span>
