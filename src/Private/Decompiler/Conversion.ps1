@@ -3,8 +3,8 @@
 
 function ConvertTo-BylawConversion {
     # One input converted: Name, Source, Relative, Format, Status, Script, Diagnostics, and the
-    # parsed Definition for the proof.
-    param([Parameter(Mandatory)] [object] $Entry, [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot)
+    # parsed Definition for the proof. Name, from -Name, names a definition that has none (ADR-0039).
+    param([Parameter(Mandatory)] [object] $Entry, [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot, [string] $Name = '')
 
     $result = [pscustomobject]@{
         Name        = $null
@@ -45,12 +45,20 @@ function ConvertTo-BylawConversion {
     # and azurepolicyset.json, or a deployment template, such as one ConvertTo-Bylaw writes to
     # templates: skipped in a search, since the definition it comes from is converted; reported
     # when given on its own.
+    # A rule wrapped only in policyRule, piped with nothing to name it, is a rule on its own too
+    # (ADR-0039): from a file, or with -Name, it is a whole definition, named after either.
+    if ($Entry.Source -eq 'input' -and -not $Name) {
+        $wrapped = Get-BylawWrappedRule -Json $definition
+        if ($null -ne $wrapped) {
+            $definition = $wrapped
+        }
+    }
     $fragment = Get-BylawDefinitionFragment -Json $definition
     # A rule on its own, given directly rather than found by a search, converts to the part of a
     # file a rule is (ADR-0039). It is proved inside a definition with stand-ins, which the caller
-    # never sees.
+    # never sees. -Name, when given, is the stand-in name.
     if ($fragment -and $fragment.Kind -eq 'Rule' -and -not $Entry.Searched) {
-        $standInName = if ($Entry.Source -ne 'input') { [System.IO.Path]::GetFileName($Entry.Source).Split('.')[0] } else { '' }
+        $standInName = if ($Name) { $Name } elseif ($Entry.Source -ne 'input') { [System.IO.Path]::GetFileName($Entry.Source).Split('.')[0] } else { '' }
         if (-not $standInName -or (Get-BylawNameProblem -Name $standInName)) {
             $standInName = 'rule'
         }
@@ -92,9 +100,33 @@ function ConvertTo-BylawConversion {
 
     # A definition without a name is named after its file: the part before the first dot, since a
     # name can't contain one (ADR-0010), so x.json and x.alz_policy_definition.json are both x.
+    # -Name names one without a name in place of its file (ADR-0039). It only fills a gap: renaming
+    # would change the definition's identity in Azure (ADR-0010), and what the proof compares.
     $fromFile = $Entry.Source -ne 'input'
     $fileName = if ($fromFile) { [System.IO.Path]::GetFileName($Entry.Source) } else { 'pipeline input' }
-    $fallback = if ($fromFile) { $fileName.Split('.')[0] } else { '' }
+    $fallback = if ($Name) { $Name } elseif ($fromFile) { $fileName.Split('.')[0] } else { '' }
+    $ownName = [string] (Get-BylawDictionaryValue -Dictionary $definition -Key 'name')
+    if ($Name -and $ownName) {
+        $result.Name = $ownName
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6002', "It has a name, '$ownName', so -Name '$Name' wasn't used: -Name is only for a definition without one. Leave -Name out to convert it as '$ownName'.", $location))
+        return $result
+    }
+    # Without a display name, which Bylaw requires (ADR-0016), -Name is the display name too
+    # (ADR-0039). The proof compares a copy of the input with it filled in, so the input isn't changed.
+    $properties = Get-BylawDictionaryValue -Dictionary $definition -Key 'properties'
+    if ($properties -isnot [System.Collections.IDictionary]) {
+        $properties = $definition
+    }
+    if ($Name -and -not [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'displayName')) {
+        $definition = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $definition)
+        $properties = Get-BylawDictionaryValue -Dictionary $definition -Key 'properties'
+        if ($properties -isnot [System.Collections.IDictionary]) {
+            $properties = $definition
+        }
+        $properties['displayName'] = $Name
+        $result.Definition = $definition
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6016', "The definition has no display name, which Bylaw requires, so its display name is '$Name', from -Name. Change DisplayName to describe what it requires.", $location))
+    }
     try {
         $converted = ConvertTo-BylawPolicySource -Definition $definition -Snapshot $Snapshot -Format $result.Format -Source $fileName -FallbackName $fallback
     }
@@ -104,7 +136,7 @@ function ConvertTo-BylawConversion {
         return $result
     }
     $result.Name = $converted.Name
-    if ($converted.NameFromFile) {
+    if ($converted.NameFromFile -and -not $Name) {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6008', "The definition has no name, so it is named '$($converted.Name)' after its file. Check the name: it is the definition's identity in Azure (ADR-0010).", $location))
     }
     if ($converted.Problem) {
@@ -258,6 +290,28 @@ function Get-BylawUnknownParameterKey {
             [pscustomobject]@{ Name = [string] $name; Keys = $keys }
         }
     }
+}
+
+function Get-BylawWrappedRule {
+    # The rule, when the JSON is a rule wrapped in policyRule and nothing else, as Microsoft Learn's
+    # examples often are: { policyRule } or { properties: { policyRule } }, with no other key at
+    # either level, and the rule with if and then. $null for anything else (ADR-0039).
+    param([AllowNull()] [object] $Json)
+
+    $only = {
+        param([object] $Item, [string] $Key)
+        if ($Item -is [System.Collections.IDictionary] -and $Item.Count -eq 1) {
+            Get-BylawDictionaryValue -Dictionary $Item -Key $Key
+        }
+    }
+    $rule = & $only $Json 'policyRule'
+    if ($null -eq $rule) {
+        $rule = & $only (& $only $Json 'properties') 'policyRule'
+    }
+    if ($rule -is [System.Collections.IDictionary] -and $null -ne (Get-BylawDictionaryValue -Dictionary $rule -Key 'if') -and $null -ne (Get-BylawDictionaryValue -Dictionary $rule -Key 'then')) {
+        return $rule
+    }
+    $null
 }
 
 function Get-BylawDefinitionFragment {

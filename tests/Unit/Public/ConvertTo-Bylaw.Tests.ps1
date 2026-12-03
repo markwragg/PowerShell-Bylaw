@@ -1202,6 +1202,95 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLike "*Policy 'whole' {*"
         }
     }
+
+    Context 'a definition without a name (ADR-0039)' {
+        BeforeAll {
+            # As Microsoft Learn's examples are: a rule wrapped in policyRule, with no name.
+            $script:learnRule = '{ "if": { "value": "[substring(field(''name''), 0, 3)]", "equals": "abc" }, "then": { "effect": "audit" } }'
+            $script:wrapped = "{ ""policyRule"": $learnRule }"
+            $script:unnamed = '{ "properties": { "displayName": "Allowed locations", "mode": "Indexed", "policyRule": { "if": { "field": "location", "notIn": [ "uksouth" ] }, "then": { "effect": "deny" } } } }'
+        }
+
+        It 'converts a piped rule wrapped in <Case> as a rule on its own' -ForEach @(
+            @{ Case = 'policyRule'; Wrap = '{0}' }
+            @{ Case = 'properties and policyRule'; Wrap = '{{ "properties": {0} }}' }
+        ) {
+            $result = ($Wrap -f $wrapped) | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Partial | Should -BeTrue
+            $result.Name | Should -Be 'rule'
+            $result.Script | Should -BeExactly ($learnRule | ConvertTo-Bylaw -WarningAction SilentlyContinue).Script
+        }
+
+        It 'reports a piped definition with no name as BYL6002, suggesting -Name, when it has more than its rule' {
+            $errors = $null
+            $result = '{ "mode": "All", "policyRule": { "if": { "field": "location", "equals": "uksouth" }, "then": { "effect": "deny" } } }' | ConvertTo-Bylaw -ErrorVariable errors -ErrorAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            $result.Partial | Should -BeFalse
+            $errors[0].Exception.Message | Should -BeLike '*BYL6002: It has no name. Add one, give one with -Name, or convert it from a file*'
+        }
+
+        It 'still converts a wrapped rule in a file as a whole definition, named after the file' {
+            $file = Join-Path $TestDrive 'wrapped-rule.json'
+            [System.IO.File]::WriteAllText($file, $wrapped)
+            $result = ConvertTo-Bylaw -Path $file -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Name | Should -Be 'wrapped-rule'
+            $result.Partial | Should -BeFalse
+        }
+
+        It 'names a definition without a name with -Name, without BYL6008' {
+            $result = $unnamed | ConvertTo-Bylaw -Name 'allowed-locations' -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Partial | Should -BeFalse
+            $result.Name | Should -Be 'allowed-locations'
+            $result.Script | Should -BeLike "*Policy 'allowed-locations' {*DisplayName = 'Allowed locations'*"
+            @($result.Diagnostics | ForEach-Object { $_.Code }) | Should -Not -Contain 'BYL6008'
+            @($result.Diagnostics | ForEach-Object { $_.Code }) | Should -Not -Contain 'BYL6016'
+        }
+
+        It 'converts a wrapped rule with -Name to a whole file, with -Name as its display name (BYL6016)' {
+            $result = $wrapped | ConvertTo-Bylaw -Name 'abc-names' -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Partial | Should -BeFalse
+            $result.Script | Should -BeLike "*Policy 'abc-names' {*DisplayName = 'abc-names'*Mode *= 'Indexed'*"
+            $codes = @($result.Diagnostics | ForEach-Object { $_.Code })
+            $codes | Should -Contain 'BYL6016'
+            $codes | Should -Contain 'BYL6012'
+            $codes | Should -Not -Contain 'BYL6008'
+        }
+
+        It 'writes the file named with -Name, with -OutputPath' {
+            $folder = Join-Path $TestDrive 'named-out'
+            $null = $unnamed | ConvertTo-Bylaw -Name 'allowed-locations' -OutputPath $folder -WarningAction SilentlyContinue
+            Test-Path -LiteralPath (Join-Path $folder 'allowed-locations.bylaw.ps1') | Should -BeTrue
+        }
+
+        It 'uses -Name as the stand-in name of a bare rule, which is still a rule on its own' {
+            $result = $learnRule | ConvertTo-Bylaw -Name 'abc-names' -WarningAction SilentlyContinue
+            $result.Partial | Should -BeTrue
+            $result.Name | Should -Be 'abc-names'
+            $result.Script | Should -Not -BeLike '*abc-names*'
+        }
+
+        It 'reports a definition with a name of its own given with -Name as BYL6002' {
+            $errors = $null
+            $result = '{ "name": "mine", "properties": { "displayName": "Mine", "mode": "All", "policyRule": { "if": { "field": "type", "notLike": "Microsoft.Network/*" }, "then": { "effect": "deny" } } } }' |
+                ConvertTo-Bylaw -Name 'other' -ErrorVariable errors -ErrorAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            $result.Name | Should -Be 'mine'
+            $errors[0].Exception.Message | Should -BeLike "*BYL6002: It has a name, 'mine', so -Name 'other' wasn't used*"
+        }
+
+        It 'stops before converting anything for <Case>' -ForEach @(
+            @{ Case = 'a name Bylaw doesn''t allow'; Name = 'a/b'; Count = 1; Id = 'BylawInvalidName'; Message = "*-Name 'a/b' contains '/'*" }
+            @{ Case = 'more than one input'; Name = 'one'; Count = 2; Id = 'BylawNameForManyInputs'; Message = '*-Name names one definition, but there are 2 inputs*' }
+        ) {
+            $inputs = @(1..$Count | ForEach-Object { $unnamed })
+            $thrown = { $inputs | ConvertTo-Bylaw -Name $Name -InformationAction Ignore } | Should -Throw -PassThru
+            $thrown.FullyQualifiedErrorId | Should -BeLike "$Id,*"
+            $thrown.Exception.Message | Should -BeLike $Message
+        }
+    }
 }
 
 Describe 'Split-BylawSourceLine' {

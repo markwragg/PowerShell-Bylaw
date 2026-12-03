@@ -46,7 +46,7 @@ Policy 'storage-deny-public-network-access' {
 - **Initiatives** become `Initiative` files. EPAC members referenced by name are written by name, built-in policies by GUID, and any other ID in full.
 - **What Bylaw's keywords can't express** is written with `Condition` ([Raw conditions](raw-conditions.md#raw-conditions)), and the result's status is `EscapeHatch` rather than `Converted`, with a warning (BYL6005). Check those statements, and replace them as the language grows.
 - **What it can't convert** is reported as an error, with a `BYL6xxx` code and the reason, and nothing is written for it; the other definitions still convert. Use `-ErrorAction Stop` to stop at the first.
-- **Names:** a definition without a name, such as a `properties` file, is named after its file, with a warning (BYL6008).
+- **Names:** a definition without a name, such as a `properties` file, is named after its file, with a warning (BYL6008). See [A definition without a name](#a-definition-without-a-name) for one on the pipeline.
 - **Mode:** a policy without a `mode` is converted as `Mode = 'Indexed'`, which is what Azure treats a missing mode as, with a warning (BYL6012). `New-AzPolicyDefinition` is the exception: it deploys a definition without a mode as `All`. Fields Azure sets, `policyType` and `versions`, are ignored.
 - **Empty lists:** a parameter's empty `allowedValues` and a deployment's empty `parameters` are left out, as they have no effect.
 - **Build warnings:** when a converted file compiles with a warning, such as a location check under `Mode = 'All'`, conversion reports it as BYL6009, with the warning's own code and line, so `Build-Bylaw` holds no surprises.
@@ -89,6 +89,20 @@ Effect Deny
 - **It is proved** as a whole definition is. Bylaw wraps the rule in a definition with stand-ins (a name, `Mode = 'All'`, and a declaration for each parameter the rule uses), converts and proves that, and returns only the rule's part. A parameter is written as `Param <Name>`, as in a full definition.
 - **It is returned, not written.** It isn't a file `Build-Bylaw` can build, so even with `-OutputPath` it is returned rather than written, with a warning (BYL6015). The result's `Partial` property is `$true`.
 - **Only when given directly:** piped, as text or an object, or named in `-Path`. A rule found in a folder, such as Community Policy's `azurepolicy.rules.json`, is still skipped, since the `azurepolicy.json` beside it converts as a whole.
+- **Wrapped in `policyRule`:** a piped rule wrapped only in `policyRule`, as Microsoft Learn's examples often are, converts the same way: `{ "policyRule": { "if": ..., "then": ... } }`, or the same inside `properties`, with no other keys.
+
+## A definition without a name
+
+Microsoft Learn's examples often have no name. Piped, a definition like that has no file to be named after, so it fails with BYL6002, unless it's only a wrapped rule, which converts as [a rule on its own](#a-rule-on-its-own). To convert it to a whole file, give it a name with `-Name`:
+
+```powershell
+Get-Content ./learn-example.json -Raw | ConvertTo-Bylaw -Name 'allowed-locations' -OutputPath ./policies
+```
+
+- **It names one definition.** With more than one input, `ConvertTo-Bylaw` stops before converting anything.
+- **It only fills a gap.** A definition with a name of its own fails with BYL6002: the name is its identity in Azure.
+- **It is the display name too, when there's none** (BYL6016), since Bylaw requires one. Change `DisplayName` to describe what the policy requires.
+- **A missing mode** is still converted as `Mode = 'Indexed'`, with a warning (BYL6012).
 
 ## Coverage
 
