@@ -71,9 +71,9 @@
         @{
             Code        = 'BYL5008'
             Severity    = 'Error'
-            Title       = 'Invalid suppress or warningsAsErrors'
-            Explanation = 'suppress in bylaw.json is an object of Bylaw diagnostic codes, each with the reason the project accepts it, and warningsAsErrors is true or false (ADR-0054). A code that isn''t a Bylaw code, or one without a reason, is an error, so a suppression always says why.'
-            Fix         = 'Give each code its reason, and warningsAsErrors a boolean.'
+            Title       = 'Invalid suppress, warningsAsErrors or restricted'
+            Explanation = 'suppress in bylaw.json is an object of Bylaw diagnostic codes, each with the reason the project accepts it, and warningsAsErrors and restricted are true or false (ADR-0054, ADR-0047). A code that isn''t a Bylaw code, or one without a reason, is an error, so a suppression always says why.'
+            Fix         = 'Give each code its reason, and warningsAsErrors and restricted a boolean.'
             Example     = @'
 {
   "suppress": {

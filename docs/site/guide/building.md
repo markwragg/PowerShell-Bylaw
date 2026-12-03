@@ -4,7 +4,7 @@
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]
             [-Format <Epac|PlainJson>] [-DefinitionScope <string>] [-PassThru]
             [-SettingsPath <string>] [-AliasCachePath <string>] [-RoleCachePath <string>]
-            [-AllowUnknownAlias] [-ThrottleLimit <int>] [-WarningsAsErrors] [-WhatIf]
+            [-AllowUnknownAlias] [-ThrottleLimit <int>] [-WarningsAsErrors] [-Restricted] [-WhatIf]
 ```
 
 - **Formats:** `PlainJson`, the default, writes `{ "name", "properties" }`, the layout Azure publishes built-in definitions in, for `New-AzPolicyDefinition`, the Azure CLI, Bicep, Terraform or the portal. It emits the policy as written: a literal effect stays literal, nothing is generated, and `Category` and `Version` are optional. `Epac` writes EPAC policy definition files with a `$schema`, and generates what EPAC requires: an `effect` parameter for a literal effect, and parameter display names. EPAC also needs `Category` and `Version` in `Properties`. The policy rule is the same in both, apart from the effect. `-Format` chooses for one build, and `format` in `bylaw.json` for every build.
@@ -15,6 +15,7 @@ Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath
 - **Unique names:** policy and initiative names must be unique across a build, ignoring case.
 - **Errors, warnings and information:** an error fails the build, and nothing is written. A warning is shown, and the build goes on: something is probably wrong, or doesn't do what it seems to. Information is something worth knowing that isn't likely to be wrong, such as a description that repeats the display name. It is hidden unless you ask for it with `-InformationAction Continue`, and the summary line says how many there are.
 - **`-PassThru`** returns a result for each policy and initiative, with its `Kind`, `Name`, source, output file, JSON, warnings and information.
+- **`-Restricted`** compiles only files made of Bylaw's keywords and literals, for pipelines that build files they can't trust. See [Bylaw in a pipeline](#bylaw-in-a-pipeline).
 
 ## Aliases
 
@@ -68,11 +69,12 @@ An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at 
   "initiativeOutputPath": "./Definitions/policySetDefinitions",
   "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso",
   "suppress": { "BYL3029": "Parameters are kept for assignments that set them." },
-  "warningsAsErrors": true
+  "warningsAsErrors": true,
+  "restricted": true
 }
 ```
 
-`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. `suppress` and `warningsAsErrors` are described in [Suppressing a diagnostic](#suppressing-a-diagnostic). Command-line parameters take precedence over these settings, and unknown keys fail the build.
+`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. `suppress` and `warningsAsErrors` are described in [Suppressing a diagnostic](#suppressing-a-diagnostic), and `restricted` in [Bylaw in a pipeline](#bylaw-in-a-pipeline). Command-line parameters take precedence over these settings, and unknown keys fail the build.
 
 ## Suppressing a diagnostic
 
@@ -94,3 +96,23 @@ Policy 'deny-public-ip' {
 - **For a whole project:** `"suppress": { "BYL3029": "reason" }` in `bylaw.json`, for a warning the team has decided doesn't apply anywhere.
 - **What you see:** suppressed diagnostics aren't shown, and the summary line says how many there were. `-PassThru` results list them in `Suppressed`, with their reasons. A comment that suppressed nothing is reported as Information (BYL5051), so stale ones can be removed.
 - **The opposite:** `-WarningsAsErrors`, or `"warningsAsErrors": true` in `bylaw.json`, fails the build when a warning that isn't suppressed remains, as an error does, so nothing is written. Information never fails it. Use it in a pipeline that wants a clean build to mean no warnings.
+
+## Bylaw in a pipeline
+
+Compiling a policy file runs it. A `.bylaw.ps1` file is a PowerShell script, and `Build-Bylaw` runs it with your permissions: each file has its own runspace, but that isn't a security sandbox. So a pull request that changes a policy file runs code in the pipeline that builds it. To build policy as code safely:
+
+- **Build in a stage with no Azure credentials**, and deploy in a separate stage that only reads the build's output.
+- **Commit the compiled JSON** next to the source, and review its diff. The same input always gives the same output, so CI can rebuild and fail when the committed JSON differs.
+- **Use `-Restricted`** on pull requests, and in any stage that builds files the pipeline's author doesn't control:
+
+```powershell
+Build-Bylaw ./policies -OutputPath ./definitions -Restricted
+```
+
+Restricted mode compiles only files made of Bylaw's keywords, called by name, and values: numbers, strings that don't expand, `$true`, `$false` and `$null`, hashtables, `[ordered]` hashtables, arrays, variables assigned those, keyword calls in parentheses such as `(Param Effect)`, and script blocks holding the same. Each file is checked before any of it runs. Anything else, such as a function, a loop, an `if`, another command, a method call, an operator or a string that expands a variable, fails the build with BYL1068 at its line, and the file doesn't run. Files that `ConvertTo-Bylaw` writes always pass, as do most policies written by hand.
+
+In restricted mode, `Deployment -TemplateFile` and `Kubernetes -TemplateFile` and `-MutationFile` read only files under the project root: the folder holding `bylaw.json`, or the folder being built when there isn't one. A path through `..`, an absolute path, or a link to somewhere else is refused. Hashtables, arrays and script blocks can be nested 64 deep (BYL1069).
+
+`"restricted": true` in `bylaw.json` turns it on for every build of the project. Nothing in a file or in `bylaw.json` turns it off when `-Restricted` is given, so the pipeline decides, not the pull request.
+
+Restricted mode limits what a policy file can do, not Bylaw itself, which still runs with your permissions, so the first two points still apply. Files that need PowerShell's loops, helpers or data files, as in the [examples](https://github.com/markwragg/PowerShell-Bylaw/tree/main/examples/powershell), can be built without `-Restricted`, in a stage you trust. See [ADR-0047](../decisions/0047-restricted-mode.md).

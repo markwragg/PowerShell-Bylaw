@@ -422,7 +422,10 @@ function Confirm-BylawConversion {
                 $file
             }
             $first = $group.Group[0]
-            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle -Activity 'Proving conversions' -Offset $proved -Total $pending.Count -Noun 'definitions' -ReuseRunspace)
+            # Always in restricted mode, so every file ConvertTo-Bylaw writes passes it (ADR-0047),
+            # with each script's own folder as its project root.
+            $roots = [string[]] @($files | ForEach-Object { [System.IO.Path]::GetDirectoryName($_) })
+            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle -Activity 'Proving conversions' -Offset $proved -Total $pending.Count -Noun 'definitions' -ReuseRunspace -ProjectRoot $roots)
             $proved += $group.Group.Count
             for ($index = 0; $index -lt $group.Group.Count; $index++) {
                 Complete-BylawConversionProof -Result $group.Group[$index] -Compiled $compiled[$index]

@@ -9,7 +9,7 @@
 # relative to the settings file.
 
 $script:BylawSettingsFileName = 'bylaw.json'
-$script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'initiativeOutputPath', 'definitionScope', 'format', 'suppress', 'warningsAsErrors')
+$script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'initiativeOutputPath', 'definitionScope', 'format', 'suppress', 'warningsAsErrors', 'restricted')
 # The output formats, as -Format and format in bylaw.json spell them (ADR-0011).
 $script:BylawFormats = @('PlainJson', 'Epac')
 # The scope the build's policies are deployed at: a management group or a subscription (ADR-0035).
@@ -43,12 +43,12 @@ function Find-BylawSettingsFile {
 function Read-BylawSettingsFile {
     # Settings from a bylaw.json path, or the defaults when Path is empty.
     # Returns @{ Settings = @{ Path; LanguageVersion; AliasCache; RoleCache; InitiativeOutputPath;
-    # DefinitionScope; Format; Suppress; WarningsAsErrors }; Diagnostics = @(...) }.
+    # DefinitionScope; Format; Suppress; WarningsAsErrors; Restricted }; Diagnostics = @(...) }.
     [CmdletBinding()]
     [OutputType([hashtable])]
     param([string] $Path)
 
-    $settings = @{ Path = $null; LanguageVersion = '1.0'; AliasCache = $null; RoleCache = $null; InitiativeOutputPath = $null; DefinitionScope = $null; Format = $null; Suppress = @{}; WarningsAsErrors = $false }
+    $settings = @{ Path = $null; LanguageVersion = '1.0'; AliasCache = $null; RoleCache = $null; InitiativeOutputPath = $null; DefinitionScope = $null; Format = $null; Suppress = @{}; WarningsAsErrors = $false; Restricted = $false }
     $diagnostics = [System.Collections.Generic.List[object]]::new()
     $result = @{ Settings = $settings; Diagnostics = $diagnostics }
     if (-not $Path) {
@@ -165,6 +165,15 @@ function Read-BylawSettingsFile {
         }
         else {
             $settings.WarningsAsErrors = $data['warningsAsErrors']
+        }
+    }
+    # Restricted mode for every build of the project (ADR-0047). false doesn't turn off -Restricted.
+    if ($data.Contains('restricted')) {
+        if ($data['restricted'] -isnot [bool]) {
+            & $add 'BYL5008' "restricted must be true or false (it is '$($data['restricted'])')."
+        }
+        else {
+            $settings.Restricted = $data['restricted']
         }
     }
     $result

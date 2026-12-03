@@ -42,7 +42,7 @@ What Bylaw gives you over writing Azure Policy JSON by hand:
 Bylaw only compiles. Deploy the output with EPAC, or any other tool that takes policy definition files.
 
 > [!WARNING]
-> **Compiling a policy file runs it.** A `.bylaw.ps1` file is a PowerShell script, and `Build-Bylaw` runs it with your permissions. Each file runs in its own runspace, but that is not a security sandbox. Don't build files you don't trust. In CI, don't run `Build-Bylaw` on pull requests from forks with access to secrets.
+> **Compiling a policy file runs it.** A `.bylaw.ps1` file is a PowerShell script, and `Build-Bylaw` runs it with your permissions. Each file runs in its own runspace, but that is not a security sandbox. Don't build files you don't trust. To build files you don't control, such as a pull request's, use `Build-Bylaw -Restricted`, which runs only Bylaw's keywords: see [Bylaw in a pipeline](#bylaw-in-a-pipeline).
 
 ## Status
 
@@ -66,6 +66,8 @@ Set-Location PowerShell-Bylaw
 ./build/build.ps1 -Task Package
 Import-Module ./out/Bylaw/Bylaw.psd1
 ```
+
+To build policies in CI, read [Bylaw in a pipeline](#bylaw-in-a-pipeline) first.
 
 ## Quick start
 
@@ -204,6 +206,20 @@ EPAC files have a `$schema`, and Bylaw generates what EPAC's schema requires. A 
 ```
 
 </details>
+
+### Bylaw in a pipeline
+
+Compiling a policy file runs it, so a pull request that changes one runs code in the pipeline that builds it. To build policy as code safely:
+
+- **Build without Azure credentials**, and deploy in a separate stage that only reads the build's output.
+- **Commit the compiled JSON** next to the source, and review its diff. The same input always gives the same output.
+- **Use `-Restricted`** on pull requests, and wherever the files aren't yours. It compiles only files made of Bylaw's keywords and literals, checking each before any of it runs, and reads template files only from inside the project. A file that uses anything else, such as a loop, a function or another command, fails with BYL1068 and doesn't run. `"restricted": true` in `bylaw.json` turns it on for every build.
+
+```powershell
+Build-Bylaw ./policies -OutputPath ./definitions -Restricted
+```
+
+Files `ConvertTo-Bylaw` writes always pass. [Building](https://bylaw.cloud/latest/guide/building/#bylaw-in-a-pipeline) says what restricted mode allows.
 
 ## Next steps
 

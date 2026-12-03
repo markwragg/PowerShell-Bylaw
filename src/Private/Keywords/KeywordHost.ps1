@@ -29,23 +29,26 @@ $script:BylawSessionStateProperty = [scriptblock].GetProperty(
 
 # Defines the keywords in its own scope, makes errors terminating so the Policy can report them as
 # diagnostics, then dot-sources the body into the same scope. Variable names are prefixed to avoid
-# colliding with the author's variables.
-$script:BylawWrapperText = {
+# colliding with the author's variables. Kept as a syntax tree, so each Policy gets a new script
+# block from it without evaluating a string (ADR-0047).
+$script:BylawWrapperAst = {
     param($__bylawDefinitions, $__bylawBody)
     foreach ($__bylawEntry in $__bylawDefinitions.GetEnumerator()) {
         Microsoft.PowerShell.Management\Set-Item -LiteralPath ('function:local:' + $__bylawEntry.Key) -Value $__bylawEntry.Value
     }
     $ErrorActionPreference = 'Stop'
     $null = . $__bylawBody
-}.ToString()
+}.Ast
 
 $script:BylawKeywordDefinitions = $null
 
 function Reset-BylawFrontEnd {
-    # Clears collected policies, diagnostics and the keyword frame stack.
+    # Clears collected policies, diagnostics and the keyword frame stack. -ProjectRoot is given in
+    # restricted mode: keywords read files only under it (ADR-0047).
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Resets in-memory module state only.')]
-    param()
+    param([string] $ProjectRoot)
 
+    $script:BylawProjectRoot = $ProjectRoot
     $script:BylawCollectedPolicies = [System.Collections.Generic.List[object]]::new()
     $script:BylawCollectedInitiatives = [System.Collections.Generic.List[object]]::new()
     $script:BylawDiagnostics = [System.Collections.Generic.List[object]]::new()
@@ -329,7 +332,7 @@ function Invoke-BylawPolicyBody {
     # Runs a Policy body in the caller's session state with the inner keywords in scope.
     param([Parameter(Mandatory)] [scriptblock] $Body)
 
-    $wrapper = [scriptblock]::Create($script:BylawWrapperText)
+    $wrapper = $script:BylawWrapperAst.GetScriptBlock()
     $script:BylawSessionStateProperty.SetValue($wrapper, $script:BylawSessionStateProperty.GetValue($Body))
     & $wrapper (Get-BylawKeywordDefinition) $Body
 }

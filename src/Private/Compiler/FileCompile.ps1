@@ -9,17 +9,42 @@
 
 # Runs in the new runspace. The file is invoked from outside the module, as an author would run it.
 # A reused runspace already has Bylaw, imported by this script for an earlier file.
+#
+# In restricted mode (ADR-0047), Bylaw's commands other than Policy and Initiative are made
+# private once imported, as the runspace's own commands already are, and the file is checked
+# against the allowlist before any of it runs. The checked syntax tree is what runs, so the file
+# can't change in between. A file that fails the check doesn't run. The runner is a script block
+# of its own, since a private command can be called from a script but not by the host directly.
 $script:BylawFileRunnerScript = @'
-param($ModuleManifest, $File, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope)
+& {
+param($ModuleManifest, $File, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope, $ProjectRoot)
 Set-Location -LiteralPath ([System.IO.Path]::GetDirectoryName($File))
 $module = Get-Module -Name Bylaw
 if (-not $module) {
     $module = Import-Module -Name $ModuleManifest -PassThru -Force -ErrorAction Stop
+    if ($ProjectRoot) {
+        foreach ($command in $module.ExportedCommands.Values) {
+            if ($command.Name -notin 'Policy', 'Initiative') {
+                $command.Visibility = [System.Management.Automation.SessionStateEntryVisibility]::Private
+            }
+        }
+    }
 }
-& $module { Reset-BylawFrontEnd }
+& $module { param($Root) Reset-BylawFrontEnd -ProjectRoot $Root } $ProjectRoot
 $thrown = $null
 try {
-    $null = & $File
+    if ($ProjectRoot) {
+        $checked = & $module { param($File) Test-BylawRestrictedFile -File $File } $File
+        if ($checked.ParseErrors.Count -gt 0) {
+            throw [System.Management.Automation.ParseException]::new([System.Management.Automation.Language.ParseError[]] $checked.ParseErrors)
+        }
+        if ($null -ne $checked.Ast) {
+            $null = & ($checked.Ast.GetScriptBlock())
+        }
+    }
+    else {
+        $null = & $File
+    }
 }
 catch {
     $thrown = $_
@@ -28,6 +53,7 @@ catch {
     param($File, $Thrown, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope)
     Invoke-BylawFileCompile -File $File -Thrown $Thrown -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope
 } $File $thrown $SnapshotData $RoleData $AllowUnknownAlias $Format $DefinitionScope
+} @args
 '@
 
 function Get-BylawDefaultThrottleLimit {
@@ -46,6 +72,10 @@ function Invoke-BylawFileInRunspace {
     # -ReuseRunspace keeps each runspace for the next file, so Bylaw is imported once per runspace
     # rather than once per file. Only for files Bylaw wrote itself, such as ConvertTo-Bylaw's proof:
     # an author's file could leave state behind for the next one (ADR-0014).
+    #
+    # -ProjectRoot, one folder per file, turns on restricted mode (ADR-0047): each file is checked
+    # against the allowlist before it runs, keywords read files only under its root, and the
+    # runspace's commands are private.
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param(
@@ -63,9 +93,15 @@ function Invoke-BylawFileInRunspace {
         [int] $Offset = 0,
         [int] $Total = 0,
         [string] $Noun = 'files',
-        [switch] $ReuseRunspace
+        [switch] $ReuseRunspace,
+        # In restricted mode, the project root of each file, in the order of -File.
+        [string[]] $ProjectRoot
     )
 
+    $restricted = $null -ne $ProjectRoot -and $ProjectRoot.Count -gt 0
+    if ($restricted -and $ProjectRoot.Count -ne $File.Count) {
+        throw [System.ArgumentException]::new('-ProjectRoot needs one folder for each file.')
+    }
     if ($Total -lt $Offset + $File.Count) {
         $Total = $Offset + $File.Count
     }
@@ -83,7 +119,8 @@ function Invoke-BylawFileInRunspace {
         while ($next -lt $File.Count -or $running.Count -gt 0) {
             while ($running.Count -lt $ThrottleLimit -and $next -lt $File.Count) {
                 $reused = if ($idle.Count -gt 0) { $idle.Pop() } else { $null }
-                $running.Add((Start-BylawFileJob -Index $next -File $File[$next] -Manifest $manifest -ExecutionPolicy $executionPolicy -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -Runspace $reused))
+                $root = if ($restricted) { $ProjectRoot[$next] } else { $null }
+                $running.Add((Start-BylawFileJob -Index $next -File $File[$next] -Manifest $manifest -ExecutionPolicy $executionPolicy -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -Runspace $reused -ProjectRoot $root))
                 $next++
             }
             # Wait in short slices so Ctrl+C can stop the build.
@@ -139,6 +176,27 @@ function Write-BylawProgress {
     Write-Progress -Id 1 -Activity $Activity -Status "$Done of $Total $Noun" -PercentComplete ([int] (100 * $Done / $Total))
 }
 
+function New-BylawCompileSessionState {
+    # The initial state of a compile runspace. No profile is loaded. In restricted mode (ADR-0047),
+    # as a second layer behind the allowlist: PowerShell's own modules are loaded up front, module
+    # autoloading is off, and every command is private, so a command name that reached the runspace
+    # from outside a script would find nothing to run. Bylaw's commands are made private once the
+    # runner imports it.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Creates an in-memory object only.')]
+    [OutputType([System.Management.Automation.Runspaces.InitialSessionState])]
+    param([switch] $Restricted)
+
+    if (-not $Restricted) {
+        return [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault2()
+    }
+    $initialState = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
+    $initialState.Variables.Add([System.Management.Automation.Runspaces.SessionStateVariableEntry]::new('PSModuleAutoLoadingPreference', [System.Management.Automation.PSModuleAutoLoadingPreference]::None, ''))
+    foreach ($command in $initialState.Commands) {
+        $command.Visibility = [System.Management.Automation.SessionStateEntryVisibility]::Private
+    }
+    $initialState
+}
+
 function Start-BylawFileJob {
     # Starts compiling one file in a new runspace, asynchronously.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Starts an in-memory runspace only.')]
@@ -153,12 +211,14 @@ function Start-BylawFileJob {
         [string] $Format,
         [string] $DefinitionScope,
         # With -ReuseRunspace, an open runspace that compiled an earlier file; otherwise a new one.
-        [AllowNull()] [System.Management.Automation.Runspaces.Runspace] $Runspace
+        [AllowNull()] [System.Management.Automation.Runspaces.Runspace] $Runspace,
+        # In restricted mode, the file's project root (ADR-0047).
+        [string] $ProjectRoot
     )
 
     $runspace = $Runspace
     if ($null -eq $runspace) {
-        $initialState = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault2()
+        $initialState = New-BylawCompileSessionState -Restricted:([bool] $ProjectRoot)
         if ($null -ne $ExecutionPolicy) {
             $initialState.ExecutionPolicy = $ExecutionPolicy
         }
@@ -172,7 +232,7 @@ function Start-BylawFileJob {
         $shell = [powershell]::Create()
         $shell.Runspace = $runspace
         $null = $shell.AddScript($script:BylawFileRunnerScript)
-        foreach ($argument in @($Manifest, $File, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope)) {
+        foreach ($argument in @($Manifest, $File, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope, $ProjectRoot)) {
             $null = $shell.AddArgument($argument)
         }
         $async = $shell.BeginInvoke()

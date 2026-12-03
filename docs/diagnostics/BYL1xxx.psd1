@@ -405,7 +405,7 @@ DeployIfNotExists -Type 'Microsoft.Insights/diagnosticSettings' -Role 'Contribut
             Code        = 'BYL1045'
             Severity    = 'Error'
             Title       = 'Invalid deployment template'
-            Explanation = 'The template file couldn''t be found or read as JSON, it isn''t an ARM template (an object with a resources array), or a -Template hashtable contains Param or Arm. The template is evaluated by the deployment, not by the policy.'
+            Explanation = 'The template file couldn''t be found or read as JSON, it isn''t an ARM template (an object with a resources array), or a -Template hashtable contains Param or Arm. The template is evaluated by the deployment, not by the policy. In restricted mode, a template file outside the project root, the folder holding bylaw.json or the folder being built, can''t be read, even through a link (ADR-0047).'
             Fix         = 'Check the path, which is relative to the .bylaw.ps1 file, and the JSON. Pass policy values with -Parameters, and use them in the template as [parameters(''name'')].'
             Adr         = '0031'
         }
@@ -631,9 +631,38 @@ Kubernetes -Effect (Param Effect) -TemplateUrl 'https://store.policy.core.window
             Code        = 'BYL1067'
             Severity    = 'Error'
             Title       = 'Invalid Kubernetes template or mutation file'
-            Explanation = 'A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file''s folder and embedded in the definition. Bylaw can''t read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051).'
-            Fix         = 'Correct the path, or give the file of the kind the option takes.'
+            Explanation = 'A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file''s folder and embedded in the definition. Bylaw can''t read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051). In restricted mode, a file outside the project root, the folder holding bylaw.json or the folder being built, can''t be read, even through a link (ADR-0047).'
+            Fix         = 'Correct the path, or give the file of the kind the option takes. In restricted mode, keep the file under the project root.'
             Adr         = '0051'
+        }
+        @{
+            Code        = 'BYL1068'
+            Severity    = 'Error'
+            Title       = 'Not allowed in restricted mode'
+            Explanation = 'Restricted mode, turned on by Build-Bylaw -Restricted or "restricted": true in bylaw.json, compiles only files made of Bylaw''s keywords called by name, numbers and strings that don''t expand, $true, $false and $null, hashtables, [ordered] hashtables, arrays, variables assigned those, keyword calls in parentheses such as (Param Effect), and script blocks holding the same. The file used something else, such as a function, a loop, an if, another command, a method call, an operator, a cast, a string that expands a variable, or an automatic variable. Every such construct is reported at its line before anything in the file runs, and the file doesn''t run (ADR-0047).'
+            Fix         = 'Write the value out, or generate a plain .bylaw.ps1 file from a script and build that. A file that needs loops, helpers or data files can be built without -Restricted, in a stage of the pipeline you trust.'
+            Example     = @'
+$locations = 'uksouth', 'ukwest'
+
+Policy 'allowed-locations' {
+    Properties @{ DisplayName = 'Resources must be in an allowed location'; Mode = 'Indexed' }
+    Resource * {
+        Require 'An allowed location' {
+            Field location | Must -BeIn $locations
+        }
+    }
+    Effect Deny
+}
+'@
+            Adr         = '0047'
+        }
+        @{
+            Code        = 'BYL1069'
+            Severity    = 'Error'
+            Title       = 'Nested too deeply for restricted mode'
+            Explanation = 'In restricted mode, hashtables, arrays, parentheses and script blocks can be nested 64 deep, so a file can''t exhaust the stack while it''s checked or run. Real policies nest far less: no file in Bylaw''s repository, including the 193 converted from the Azure Landing Zones Library, nests more than 10 deep (ADR-0047).'
+            Fix         = 'Flatten the value, for example by assigning inner parts to variables first.'
+            Adr         = '0047'
         }
     )
 }
