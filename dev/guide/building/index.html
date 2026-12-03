@@ -3215,7 +3215,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4664,10 +4664,11 @@ Microsoft.Storage/storageAccounts minimumTlsVersion       True Microsoft.Storage
 <span class="w">  </span><span class="nt">"definitionScope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/contoso"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"suppress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"BYL3029"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Parameters are kept for assignments that set them."</span><span class="w"> </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">"warningsAsErrors"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"restricted"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">  </span><span class="nt">"restricted"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"provenance"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>languageVersion</code> pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to <code>1.0</code>. <code>format</code> is <code>PlainJson</code>, the default, or <code>Epac</code>, for every build that uses the file. Paths are relative to <code>bylaw.json</code>. <code>definitionScope</code> is a management group or subscription ID. <code>suppress</code> and <code>warningsAsErrors</code> are described in <a href="#suppressing-a-diagnostic">Suppressing a diagnostic</a>, and <code>restricted</code> in <a href="#bylaw-in-a-pipeline">Bylaw in a pipeline</a>. Command-line parameters take precedence over these settings, and unknown keys fail the build.</p>
+<p><code>languageVersion</code> pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to <code>1.0</code>. <code>format</code> is <code>PlainJson</code>, the default, or <code>Epac</code>, for every build that uses the file. Paths are relative to <code>bylaw.json</code>. <code>definitionScope</code> is a management group or subscription ID. <code>suppress</code> and <code>warningsAsErrors</code> are described in <a href="#suppressing-a-diagnostic">Suppressing a diagnostic</a>, and <code>restricted</code> in <a href="#bylaw-in-a-pipeline">Bylaw in a pipeline</a>. <code>provenance</code> writes <code>"generatedBy": "bylaw"</code> in the metadata of every definition, so definitions Bylaw built can be told apart in Azure. The value never changes, so it adds no noise to diffs, but turning it on changes every definition once, and EPAC, which compares metadata, redeploys them all. It is off by default. Command-line parameters take precedence over these settings, and unknown keys fail the build.</p>
 <h2 id="suppressing-a-diagnostic">Suppressing a diagnostic<a class="headerlink" href="#suppressing-a-diagnostic" title="Permanent link">&para;</a></h2>
 <p>When you've read a warning and the policy is as you intended, suppress it, so it isn't shown on every build. Say why, where a reviewer will read it:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'deny-public-ip'</span> <span class="p">{</span>

@@ -3124,7 +3124,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -3149,7 +3149,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4776,13 +4776,18 @@
 <li>No provenance at all</li>
 </ul>
 <h2 id="decision-outcome">Decision Outcome<a class="headerlink" href="#decision-outcome" title="Permanent link">&para;</a></h2>
-<p>Proposed: "Off by default, with an opt-in static marker".</p>
-<p>Deferred 2026-11-29 until there's demand. It is listed in the SPEC under "Later", with what its review needs to settle. Being opt-in, it can be added at any time without changing anyone's output.</p>
+<p>Chosen option: "Off by default, with an opt-in static marker".</p>
+<p>Deferred 2026-11-29 until there's demand, then accepted on 2026-12-03 for Milestone 10, together with ADR-0047. Being opt-in, it changes no one's output.</p>
 <ul>
 <li>By default, no provenance keys are emitted.</li>
-<li>With <code>"provenance": true</code> in <code>bylaw.json</code> (or <code>Build-Bylaw -Provenance</code>), the compiler emits <code>metadata.generatedBy: "bylaw"</code>. This value is static, with no version, timestamp or path, so it never changes output.</li>
-<li>Optionally, <code>metadata.source</code> could hold the source path relative to the folder that contains <code>bylaw.json</code>, with <code>/</code> separators. It is stable unless the file moves. This is to be decided when the proposal is reviewed.</li>
-<li>Never emitted: the Bylaw version, timestamps, commit hashes or <code>deployedBy</code>.</li>
+<li>With <code>"provenance": true</code> in <code>bylaw.json</code>, the compiler emits <code>metadata.generatedBy: "bylaw"</code> in every policy and initiative, after the author's own metadata keys. This value is static, with no version, timestamp or path, so it never changes output by itself. It is a project setting only, with no <code>Build-Bylaw -Provenance</code>: a project chooses it once, and a parameter that differed between builds would change every file.</li>
+<li>Never emitted: the Bylaw version, timestamps, commit hashes, the source path or <code>deployedBy</code>.</li>
+</ul>
+<p>The review settled three points:</p>
+<ul>
+<li><strong>No <code>metadata.source</code>.</strong> The source path would change the output when a file moves, which ADR-0009 avoids, and source control already records where a definition came from.</li>
+<li><strong><code>ConvertTo-Bylaw</code> and its comparison ignore <code>generatedBy</code>,</strong> as they ignore EPAC's <code>deployedBy</code>. A definition Bylaw built converts back without it, and its proof still passes. Setting <code>generatedBy</code> in <code>Metadata</code> by hand is BYL3006, as <code>deployedBy</code> is.</li>
+<li><strong>Turning it on makes EPAC redeploy every definition once,</strong> since EPAC compares metadata. The building guide and the README say so.</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>
