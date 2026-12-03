@@ -17,7 +17,7 @@ function ConvertTo-Bylaw {
 
         A definition that can't be converted is reported as a non-terminating error with its BYL6xxx
         code, so the others still convert; use -ErrorAction Stop to stop at the first. A definition
-        without a name is named after its file, with a warning. Use -Verbose to list the files written.
+        without a name is named after its file, with a warning, or after -Name. Use -Verbose to list the files written.
         Each error and warning is shown as a block with a link to its page on the documentation
         site, and a run ends with one line saying how many definitions converted. Both go to the host, out of the
         pipeline: -InformationAction Ignore hides them. A progress bar counts the definitions converted,
@@ -30,7 +30,8 @@ function ConvertTo-Bylaw {
         folder, converts to the part of a file a rule is: its Resource block and effect, for a quick
         look at how a rule reads in Bylaw. It is proved as other conversions are, inside a definition
         with stand-ins you never see. Its result has Partial set, and it isn't a file Build-Bylaw can
-        build, so it is returned, not written, even with -OutputPath (BYL6015).
+        build, so it is returned, not written, even with -OutputPath (BYL6015). So is a rule
+        wrapped only in policyRule, as in Microsoft Learn's examples, when it is piped without -Name.
 
         Initiatives convert too. In EPAC, a member referenced by policyDefinitionName becomes
         PolicyDefinition 'name', a policy in the build; a member referenced by ID keeps its ID, as
@@ -59,6 +60,13 @@ function ConvertTo-Bylaw {
         doesn't exist, fails before anything is converted (BYL5041). When it is inside a folder
         given to -Path, its files aren't read as input. Two definitions that would write the same
         file are reported as BYL6011, and only the first is written.
+
+    .PARAMETER Name
+        The name for a definition that has none, such as one copied from Microsoft Learn, in place
+        of its file's name, so the result is a whole file. It takes one input, and it only fills a
+        gap: a definition with a name of its own fails with BYL6002. A name Bylaw doesn't allow
+        (ADR-0010) fails before anything is converted. With a rule on its own, nothing is named, so
+        it has no effect on the result.
 
     .PARAMETER Force
         Overwrite existing .bylaw.ps1 files and templates. Without it, a definition whose file or
@@ -93,7 +101,13 @@ function ConvertTo-Bylaw {
         Get-Content ./storage-tls.json -Raw | ConvertTo-Bylaw
 
         Converts JSON from the pipeline. Without a file, a definition without a name can't be named
-        after it, so it is reported.
+        after it, so it is reported: give it one with -Name.
+
+    .EXAMPLE
+        Get-Content ./learn-example.json -Raw | ConvertTo-Bylaw -Name 'allowed-locations'
+
+        Converts a definition without a name, such as one copied from Microsoft Learn, to a whole
+        file named allowed-locations.
 
     .EXAMPLE
         '{ "if": { "field": "type", "notLike": "Microsoft.Network/*" }, "then": { "effect": "deny" } }' | ConvertTo-Bylaw | Select-Object -ExpandProperty Script
@@ -111,6 +125,8 @@ function ConvertTo-Bylaw {
         [object] $InputObject,
 
         [string] $OutputPath,
+
+        [string] $Name,
 
         [switch] $Force,
 
@@ -157,6 +173,19 @@ function ConvertTo-Bylaw {
         $reportError = {
             param([object] $Diagnostic, [object] $Target, [System.Management.Automation.ErrorCategory] $Category)
             $PSCmdlet.WriteError((& $newErrorRecord $Diagnostic $Target $Category))
+        }
+
+        # -Name names one definition that has none (ADR-0039): a name Bylaw doesn't allow (ADR-0010)
+        # fails before any work.
+        $throwArgument = {
+            param([string] $Message, [string] $Id)
+            $PSCmdlet.ThrowTerminatingError([System.Management.Automation.ErrorRecord]::new([System.ArgumentException]::new($Message, 'Name'), $Id, [System.Management.Automation.ErrorCategory]::InvalidArgument, $Name))
+        }
+        if ($PSBoundParameters.ContainsKey('Name')) {
+            $nameProblem = Get-BylawNameProblem -Name $Name
+            if ($nameProblem) {
+                & $throwArgument "-Name '$Name' $nameProblem." 'BylawInvalidName'
+            }
         }
 
         # The output folder, resolved as PowerShell resolves paths, so a relative one is relative to
@@ -215,12 +244,17 @@ function ConvertTo-Bylaw {
             & $addPath $full $true
         }
 
+        # One name can't identify two definitions, so -Name takes one input.
+        if ($Name -and $inputs.Count -gt 1) {
+            & $throwArgument "-Name names one definition, but there are $($inputs.Count) inputs. Convert them one at a time, or leave -Name out." 'BylawNameForManyInputs'
+        }
+
         $snapshotPath = Resolve-BylawAliasSnapshotPath -AliasCachePath $AliasCachePath -SettingsAliasCache $null
         $snapshot = Get-BylawAliasSnapshot -Path $snapshotPath
         $converted = 0
         $results = foreach ($entry in $inputs) {
             Write-BylawProgress -Activity 'Converting' -Done $converted -Total $inputs.Count -Noun 'definitions'
-            ConvertTo-BylawConversion -Entry $entry -Snapshot $snapshot
+            ConvertTo-BylawConversion -Entry $entry -Snapshot $snapshot -Name $Name
             $converted++
         }
         Write-BylawProgress -Activity 'Converting' -Done $converted -Total $inputs.Count -Noun 'definitions'

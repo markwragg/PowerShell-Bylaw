@@ -81,7 +81,7 @@ Considered and rejected: writing a complete `.bylaw.ps1` with placeholder values
 
 ### A definition without a name
 
-Proposed 2026-12-03, for acceptance before it is built.
+Accepted 2026-12-03.
 
 Microsoft Learn's examples are often definitions without a name: a rule wrapped in `policyRule`, or a `properties` object with a display name, mode, parameters and rule. Piped to `ConvertTo-Bylaw`, both fail with BYL6002, because there is no file to name them after:
 
@@ -93,7 +93,8 @@ Microsoft Learn's examples are often definitions without a name: a rule wrapped 
 They are two different cases. The first is only a rule, with nothing else of a definition, so it converts as one. The second has a definition's real content, so it gets a name from the caller.
 
 * **A wrapped rule is a rule on its own.** `{ "policyRule": { if, then } }`, or `{ "properties": { "policyRule": { if, then } } }`, with no other key at either level, converts as a bare `{ if, then }` does, to its `Resource` block and effect with `Partial` set, when it is given directly and nothing names it: piped, without `-Name`. From a file it is still a whole definition named after the file, with BYL6008 and BYL6012, as now, and a search still converts it, since it is a definition's shape, not Community Policy's `azurepolicy.rules.json`.
-* **`-Name` names a definition that has none.** A new parameter, `-Name <string>`, gives the name to an input without one, policy or initiative, in place of the file's name, so BYL6008 isn't reported. The file is complete and can be built: the name is one the caller chose, not a placeholder, which is what the rejected option above lacked. A missing mode is still BYL6012, and the display name is still only what the input has.
+* **`-Name` names a definition that has none.** A new parameter, `-Name <string>`, gives the name to an input without one, policy or initiative, in place of the file's name, so BYL6008 isn't reported. The file is complete and can be built: the name is one the caller chose, not a placeholder, which is what the rejected option above lacked. A missing mode is still BYL6012.
+  * **The display name.** Bylaw requires one (BYL3002, ADR-0016), and a definition copied from Microsoft Learn often has none, so without one `-Name` is the display name too, with a warning, BYL6016. The proof compares a copy of the input with it filled in, as for an initiative member's reference ID, so the input isn't changed. Building it settled this: as proposed, with the display name only what the input has, the wrapped rule above failed with BYL6013 every time. It is the caller's own name, not a placeholder, so the rejected option's concern doesn't apply. A definition named after its file still needs a display name of its own.
   * **One input.** `-Name` with more than one input, piped or found in `-Path`, stops before anything is converted, as a parameter error: one name can't identify two definitions.
   * **Only to fill a gap.** An input with a name of its own fails with BYL6002, which says so. Renaming on conversion, such as giving a built-in a readable name in place of its GUID, would change the definition's identity in Azure (ADR-0010) and what the proof compares, so it is left for its own decision.
   * **Checked first.** A name Bylaw doesn't allow (ADR-0010) is a parameter error, before anything is converted.

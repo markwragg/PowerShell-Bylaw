@@ -167,7 +167,7 @@ function Get-BylawFallbackNameProblem {
     param([string] $FallbackName)
 
     if (-not $FallbackName) {
-        return 'It has no name. Add a name, or convert it from a file, which gives it the file''s name.'
+        return 'It has no name. Add one, give one with -Name, or convert it from a file, which gives it the file''s name.'
     }
     # The file name must be a valid definition name too (ADR-0010), or the compile would fail.
     $nameProblem = Get-BylawNameProblem -Name $FallbackName
