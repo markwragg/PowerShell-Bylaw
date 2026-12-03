@@ -335,15 +335,50 @@ Done on 2026-12-03: the gallery now converts 97% of the built-ins (2,999), 19 of
 
 Before 1.0. Milestones 8 and 9 were the last ones marked "before 1.0", and the language now covers every effect, initiatives, and conversion of 97% of the built-ins. A 1.0 is a promise not to break what users depend on, so this milestone settles what that promise covers and fixes anything awkward first. It is released as 0.11.0-beta, which tells early users the surface is meant to hold, while a change is still cheap. 1.0 follows when a beta has gone a while without a breaking change. The policy behaviour tests and caller identity milestones add to the language without breaking it, so they can come after 1.0.
 
-- Decide restricted mode's default (ADR-0047). Keeping it opt-in after 1.0 breaks nothing, since it can be added later behind `-Restricted`. Making it the default, with `-AllowScript` for full PowerShell, is a breaking change, so it either happens before 1.0, which means accepting ADR-0047 and building it in this milestone, or the ADR records that it stays opt-in.
-- Review what users will depend on, and fix what's awkward:
+It has two parts: the beta, and adoption work done alongside it. Both depend on the naming review, which comes first: editor support and the Agent Skill write keyword, parameter and diagnostic names into grammars, snippets and instructions, so those names are settled before either is built. Planned on 2026-12-03.
+
+Suggested order: the naming review; accepting ADR-0047 and ADR-0019 together; restricted mode; then `Microsoft.Network.Data`, the file name suffix and the provenance marker, each a small change; then the 1.0 promise and the beta release. The adoption work runs alongside from the ADR reviews on, and doesn't hold the beta back.
+
+#### The beta
+
+- Review what users will depend on, and fix what's awkward. Done first, then names are frozen for the beta:
   - keyword, parameter and option names, and their positional forms;
   - the `bylaw.json` schema, and the language version it sets (ADR-0012);
   - output paths and file names (ADR-0009, ADR-0010);
   - diagnostic codes and severities, which suppressions now name (ADR-0054);
   - the public commands and their parameters, and what `-PassThru` returns.
+- Restricted mode, for pipelines that can't trust the files they build (ADR-0047, proposed), built in this milestone, with its default decided. Making it the default, with `-AllowScript` for full PowerShell, is a breaking change, so it happens before 1.0 or not at all; the lean is to make it the default through the language version (ADR-0012), so the examples that use loops, dot-sourcing and data files keep working by asking for `-AllowScript`. The ADR is revisited and accepted before work starts. It is turned on by `Build-Bylaw -Restricted`, or by `"restricted": true` in `bylaw.json`, and nothing in a file can turn it off. Each file's syntax tree is checked against an allowlist before any of it runs. The allowlist holds Bylaw's keywords by bare name, literals, hashtables and arrays, `[ordered]`, variables assigned those, keyword calls in parentheses, and script blocks passed to keywords, whose contents are checked by the same rules. Anything else is a new BYL1xxx error at its line, and the file doesn't run. The checked tree is what runs, so the file can't change in between. PowerShell's own mechanisms were tried and don't fit:
+  - Constrained Language Mode breaks Bylaw's classes.
+  - The `data` section language rejects script blocks.
+  - Hiding commands doesn't stop a script from calling them.
+  - What the ADR's review needs to add before building it:
+    - **File reads.** `Deployment -TemplateFile` reads any path, including `..` and absolute paths, and compiles the contents into the output, where a pull request could publish them. In restricted mode it reads only files under the project root (the folder holding `bylaw.json`, or the folder being built when there is no `bylaw.json`), after resolving links, and refuses anything else with BYL1045. The same rule applies to any later keyword that reads a file, such as `Kubernetes -TemplateFile`.
+    - **The runspace, as a second layer.** This adds to the allowlist and doesn't replace it. In restricted mode, the compile runspace makes every command that isn't a keyword private, turns off module autoloading, and loads no profile. Then a keyword bug that lets a string reach the command line finds nothing to run.
+    - **Limits.** A maximum nesting depth for hashtables, arrays and script blocks, so a hostile file fails with a diagnostic rather than exhausting the stack.
+    - **Who uses it.** `ConvertTo-Bylaw`'s proof always compiles in restricted mode, so every file it writes passes. The Agent Skill has agents check their files with it. Contributed gallery files (ADR-0050) and any later MCP server that compiles user bylaw (#102) are built only in restricted mode.
+    - **What it isn't.** It isn't an operating system sandbox: Bylaw itself still runs with the caller's permissions. The README's "Bylaw in a pipeline" guidance still applies: build without Azure credentials, commit the compiled JSON, and review its diff.
+- `Microsoft.Network.Data`, Azure Virtual Network Manager's mode, which Azure allows in custom definitions, with an `AddToNetworkGroup` effect and `-NetworkGroupId` (#152). It follows the `Kubernetes` keyword's pattern (ADR-0051), and its rules test ordinary `Microsoft.Network/virtualNetworks` aliases. Check in a sandbox which other effects the mode allows, such as `Disabled`, and which resource types; convert such policies, and confirm Azure accepts what Bylaw builds. It adds to the language without breaking it, but is small and wanted. Moved here from Later on 2026-12-03.
+- An optional file name suffix, as a `bylaw.json` setting, writing `<name>.policy.json` and `<name>.initiative.json`. It tells policies and initiatives apart in a shared output folder, lets editors match plain JSON files to a schema by name, and limits the stale-output check to Bylaw's own files. Off by default; a project chooses it once, because switching renames every output file. Part of the output paths review. Moved here from Later on 2026-12-03.
+- A provenance marker (ADR-0019, proposed). With `"provenance": true` in `bylaw.json`, the compiler writes a static `metadata.generatedBy: "bylaw"`, so generated definitions can be told apart in Azure. It is off by default, so adding it changes no one's output. Moved here from Later on 2026-12-03. The ADR's review settles three things, with the lean given:
+  - Whether to add `metadata.source`: leave it out, since it changes the output when a file moves (ADR-0009).
+  - `ConvertTo-Bylaw` and the comparison ignore `generatedBy`, as they ignore EPAC's `deployedBy`.
+  - A README note that turning it on makes EPAC redeploy every definition once.
 - Write down what 1.0 promises and what it doesn't, such as diagnostic messages, which can change, and new warnings, which a minor release can add. Link it from the README and the site.
 - Conversion gaps from the gallery, where they are cheap (#156).
+
+#### Adoption, alongside the beta
+
+Writing Bylaw should be easy in an editor and for an AI agent. None of this changes the language, so it can ship on its own schedule, but it is built against the frozen names.
+
+- Editor support. Bylaw files are `.bylaw.ps1`, so the PowerShell extension already highlights them; this adds what it can't:
+  - Argument completers for `Field` driven by the enclosing `Resource` type, and for other keyword parameters, in the module itself, so they work in any editor that uses PowerShell Editor Services.
+  - A VS Code extension, in its own repository and released on its own: snippets for the keywords and common patterns, BYL diagnostics in the Problems panel from `Build-Bylaw`, and a preview of the compiled JSON beside the file. Compiling on save uses restricted mode, or VS Code's workspace trust.
+  - A JSON schema matched by file name for `bylaw.json`, and for the output when the suffix is on.
+- AI support (#102), without an MCP server:
+  - An `llms.txt` and a one-page DSL reference on bylaw.cloud, generated by the site build, so they follow any renames. These can start before the naming review.
+  - An Agent Skill, in this repository at `skills/bylaw/SKILL.md`, versioned with the language it teaches. A `.claude-plugin/marketplace.json` at the repository root makes it installable with `/plugin marketplace add markwragg/Bylaw`; it follows the open Agent Skills format, so other agents can use it, and the site offers it as a download. It isn't shipped in the module, since each tool installs skills its own way, and a fix to the skill shouldn't wait for a module release. The `SKILL.md` is short: when to use Bylaw, and the required loop of writing the file, running `Build-Bylaw -Restricted`, and fixing every BYL error and warning before finishing. References it loads when needed: a keyword cheat sheet, common patterns, and starting from a similar built-in with `ConvertTo-Bylaw`.
+  - An evaluation that measures the skill. Each built-in's description is a plain-English request; an agent with the skill writes a bylaw file from it, and the compiled result is compared with the built-in by the same check `ConvertTo-Bylaw`'s proof uses. A fixed sample of 30 to 50 built-ins, spread across effects, gives a figure such as "N of M built-ins written correctly from their descriptions", with and without the skill. Some misses are legitimate, such as an equally valid alias, so the figure is a trend, not a pass mark. It costs model calls, so it runs by hand or at release, not on every pull request. The policy behaviour tests (ADR-0038) can sharpen the comparison later.
+  - A "Writing Bylaw with AI" page on the site: one real session from prompt to first draft, the BYL diagnostics it got, the fix, and the compiled JSON, with the evaluation's figure and how to install the skill.
 
 ### Future milestone: policy behaviour tests (not yet numbered)
 
@@ -368,28 +403,10 @@ To be scheduled. The design is proposed in ADR-0044, to be revisited and accepte
 
 ### Later (do not build yet, but don't design them out)
 
-- `Microsoft.Network.Data`, Azure Virtual Network Manager's mode, which Azure allows in custom definitions, with an `AddToNetworkGroup` effect (#152)
 - Bicep emitter
 - YAML: output if a consumer needs it, and possibly reading YAML definitions in `ConvertTo-Bylaw`
-- VS Code syntax support and argument completers for `Field` driven by the enclosing `Resource` type
-- Help for AI agents writing bylaw files (#102), in this order: an `llms.txt` and a one-page DSL reference on the site; an Agent Skill that teaches the DSL and requires compiling and fixing every BYL diagnostic before finishing; an MCP server (alias lookup, compile, diagnose, convert) only if the skill isn't enough. An MCP server that compiles bylaw a user supplies runs arbitrary script, so that needs settling first, by restricted mode below.
-- Restricted mode, for pipelines that can't trust the files they build (ADR-0047, proposed). The design is to be revisited and accepted before work starts. It is turned on by `Build-Bylaw -Restricted`, or by `"restricted": true` in `bylaw.json`, and nothing in a file can turn it off. Each file's syntax tree is checked against an allowlist before any of it runs. The allowlist holds Bylaw's keywords by bare name, literals, hashtables and arrays, `[ordered]`, variables assigned those, keyword calls in parentheses, and script blocks passed to keywords, whose contents are checked by the same rules. Anything else is a new BYL1xxx error at its line, and the file doesn't run. The checked tree is what runs, so the file can't change in between. PowerShell's own mechanisms were tried and don't fit:
-  - Constrained Language Mode breaks Bylaw's classes.
-  - The `data` section language rejects script blocks.
-  - Hiding commands doesn't stop a script from calling them.
-  - What the ADR's review needs to add before building it:
-    - **File reads.** `Deployment -TemplateFile` reads any path, including `..` and absolute paths, and compiles the contents into the output, where a pull request could publish them. In restricted mode it reads only files under the project root (the folder holding `bylaw.json`, or the folder being built when there is no `bylaw.json`), after resolving links, and refuses anything else with BYL1045. The same rule applies to any later keyword that reads a file.
-    - **The runspace, as a second layer.** This adds to the allowlist and doesn't replace it. In restricted mode, the compile runspace makes every command that isn't a keyword private, turns off module autoloading, and loads no profile. Then a keyword bug that lets a string reach the command line finds nothing to run.
-    - **Limits.** A maximum nesting depth for hashtables, arrays and script blocks, so a hostile file fails with a diagnostic rather than exhausting the stack.
-    - **Who uses it.** `ConvertTo-Bylaw`'s proof always compiles in restricted mode, so every file it writes passes. Contributed gallery files (ADR-0050) and an MCP server that compiles user bylaw (#102) are built only in restricted mode.
-    - **What it isn't.** It isn't an operating system sandbox: Bylaw itself still runs with the caller's permissions. The README's "Bylaw in a pipeline" guidance still applies: build without Azure credentials, commit the compiled JSON, and review its diff.
-  - Opt-in until 1.0. It could then become the default, with `-AllowScript` for full PowerShell, through the language version (ADR-0012). That way the examples that use loops, dot-sourcing and data files keep working by asking for it.
-  - With it, or after it: `Build-Bylaw -Check`, which fails when a fresh build differs from the committed JSON, and a signed module, so WDAC can trust Bylaw on locked-down machines.
-- A provenance marker, when there's demand (ADR-0019, proposed). With `"provenance": true` in `bylaw.json`, the compiler writes a static `metadata.generatedBy: "bylaw"`, so generated definitions can be told apart in Azure. It is off by default, so adding it later changes no one's output. Before building it, its review needs to settle three things:
-  - Whether to add `metadata.source`. I'd leave it out, since it changes the output when a file moves (ADR-0009).
-  - `ConvertTo-Bylaw` and the comparison ignoring `generatedBy`, as they ignore EPAC's `deployedBy`.
-  - A README note that turning it on makes EPAC redeploy every definition once.
-- To consider after Milestone 4: an optional file name suffix, as a `bylaw.json` setting, writing `<name>.policy.json` and `<name>.initiative.json`. It would tell policies and initiatives apart in a shared output folder, let editors match plain JSON files to a schema by name, and limit the stale-output check to Bylaw's own files. A project would choose it once, because switching renames every output file.
+- An MCP server for AI agents writing bylaw files (#102), with tools such as alias lookup, compile, diagnose and convert, only if the Agent Skill (Milestone 10) falls short, for agents with no shell. It is built only on restricted mode, since compiling bylaw a user supplies runs arbitrary script.
+- After restricted mode (Milestone 10): `Build-Bylaw -Check`, which fails when a fresh build differs from the committed JSON, and a signed module, so WDAC can trust Bylaw on locked-down machines.
 
 ## Definition of done for Milestone 1
 
