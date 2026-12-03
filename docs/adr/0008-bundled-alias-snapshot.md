@@ -66,7 +66,7 @@ Since 2026-12-01 (#80), `Update-BylawAliasCache` calls `Get-AzPolicyAlias -ListA
 
 ### A limited cache overlays the bundled snapshot
 
-Proposed 2026-12-03, for acceptance before it is built.
+Accepted 2026-12-03.
 
 `Update-BylawAliasCache -Namespace` and `-ResourceType` write a cache of only those namespaces or types. Until now, a limited cache was used on its own, like any other: the first file found wins, and nothing falls back to the bundled snapshot. So `Update-BylawAliasCache -Namespace Microsoft.Storage`, which writes to the user cache by default, made every policy on another provider fail with BYL2003, though the bundled snapshot knows its type. The building guide suggests `-Namespace` to limit a refresh, so following it leads there.
 
@@ -125,12 +125,12 @@ Azure ignores case in resource types and aliases, but its alias data doesn't spe
 * Good, because compiling is offline and deterministic, and typos fail the build.
 * Good, because a refreshed cache never needs write access to the module folder.
 * Bad, because the bundled snapshot goes stale between releases. Users who need new aliases run `Update-BylawAliasCache`.
-* Good, if the overlay is accepted, because refreshing one provider's aliases no longer hides every other provider's.
-* Bad, if it is accepted, because a limited cache depends on the bundled snapshot of the installed version, so the same cache can give different results under two Bylaw versions, for types it doesn't cover.
+* Good, because refreshing one provider's aliases no longer hides every other provider's.
+* Bad, because a limited cache depends on the bundled snapshot of the installed version, so the same cache can give different results under two Bylaw versions, for types it doesn't cover.
 
 ### Confirmation
 
-Unit tests cover each resolution rule, each error, the order in which snapshot locations are tried, and stable output from a refresh (with Az mocked). For the overlay, if accepted: a limited cache writes `covers`, and a complete one doesn't; a type outside what a cache covers resolves from the bundled snapshot; a type inside a covered namespace that the cache lacks fails with BYL2003; a cache without `covers` is used on its own; and `-Verbose` and BYL2003 name both files.
+Unit tests cover each resolution rule, each error, the order in which snapshot locations are tried, and stable output from a refresh (with Az mocked). For the overlay: a limited cache writes `covers`, and a complete one doesn't; a type outside what a cache covers resolves from the bundled snapshot; a type inside a covered namespace that the cache lacks fails with BYL2003; a cache without `covers` is used on its own; and `-Verbose` and BYL2003 name both files.
 
 ## More Information
 

@@ -845,6 +845,9 @@ class BylawInitiative : BylawNode {
 class BylawAliasSnapshot {
     # Where the snapshot was loaded from, for diagnostics.
     [string] $Path
+    # Where it came from, for messages: the file, or a limited cache over the bundled snapshot
+    # (ADR-0008).
+    [string] $Description
     [string] $GeneratedAt
 
     # Type name -> alias names, from Read-BylawAliasSnapshotData.
@@ -870,6 +873,7 @@ class BylawAliasSnapshot {
             $this.Modifiable.UnionWith($modifiable)
         }
         $this.Path = $path
+        $this.Description = $path
         $this.GeneratedAt = $generatedAt
         $this.Types = $types
         $this.TypeNames = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)

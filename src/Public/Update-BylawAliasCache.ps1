@@ -20,10 +20,14 @@ function Update-BylawAliasCache {
         Where to write the alias cache. Defaults to $HOME/.bylaw/aliases.json.
 
     .PARAMETER ResourceType
-        Only include these resource types, e.g. 'Microsoft.Storage/storageAccounts'.
+        Only include these resource types, e.g. 'Microsoft.Storage/storageAccounts'. The cache
+        records what it covers, so Bylaw uses it for these types and the bundled snapshot for every
+        other (ADR-0008).
 
     .PARAMETER Namespace
-        Only include these resource provider namespaces, e.g. 'Microsoft.Storage'.
+        Only include these resource provider namespaces, e.g. 'Microsoft.Storage'. The cache records
+        what it covers, so Bylaw uses it for these namespaces and the bundled snapshot for every
+        other (ADR-0008).
 
     .PARAMETER PassThru
         Return a summary object (path, type count, alias count).
@@ -115,8 +119,24 @@ function Update-BylawAliasCache {
     $snapshot = [ordered]@{
         schemaVersion = $script:BylawAliasSnapshotSchemaVersion
         generatedAt   = [datetime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ', [cultureinfo]::InvariantCulture)
-        types         = $types
     }
+    # A limited cache says what it covers, so Bylaw uses it for that and the bundled snapshot for
+    # the rest (ADR-0008). A complete one says nothing, and is used on its own.
+    if ($filtered) {
+        $covers = [ordered]@{}
+        if ($wantedNamespaces.Count -gt 0) {
+            $names = [string[]] @($wantedNamespaces)
+            [array]::Sort($names, [System.StringComparer]::Ordinal)
+            $covers['namespaces'] = $names
+        }
+        if ($wantedTypes.Count -gt 0) {
+            $names = [string[]] @($wantedTypes)
+            [array]::Sort($names, [System.StringComparer]::Ordinal)
+            $covers['resourceTypes'] = $names
+        }
+        $snapshot['covers'] = $covers
+    }
+    $snapshot['types'] = $types
 
     if ($PSCmdlet.ShouldProcess($OutputPath, "Write alias snapshot ($($types.Count) types, $aliasCount aliases)")) {
         Write-BylawJsonFile -Path $OutputPath -InputObject $snapshot -Confirm:$false

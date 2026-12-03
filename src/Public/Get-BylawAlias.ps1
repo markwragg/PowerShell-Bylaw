@@ -79,7 +79,7 @@ function Get-BylawAlias {
                 if (-not $canonical) {
                     $closest = Get-BylawClosestMatch -Value $typePattern -Candidates $typeNames
                     $hint = if ($closest) { " Did you mean '$closest'?" } else { '' }
-                    $message = "Resource type '$typePattern' is not in the alias snapshot ($($snapshot.Path)).$hint Check the spelling, or refresh the snapshot with Update-BylawAliasCache."
+                    $message = "Resource type '$typePattern' is not in the alias snapshot ($($snapshot.Description)).$hint Check the spelling, or refresh the snapshot with Update-BylawAliasCache."
                     Write-Error -Message $message -Category ObjectNotFound -TargetObject $typePattern -ErrorId 'BylawResourceTypeNotFound'
                     continue
                 }

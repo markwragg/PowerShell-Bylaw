@@ -25,7 +25,7 @@ Connect-AzAccount
 Update-BylawAliasCache
 ```
 
-That writes `~/.bylaw/aliases.json`, which Bylaw then uses by default. To limit it to some providers, use `-Namespace 'Microsoft.Storage', 'Microsoft.KeyVault'`. To keep the alias cache with your policies, write it with `-OutputPath` and point `aliasCache` in `bylaw.json` at it.
+That writes `~/.bylaw/aliases.json`, which Bylaw then uses by default. To refresh only some providers, use `-Namespace 'Microsoft.Storage', 'Microsoft.KeyVault'`, or only some types with `-ResourceType`: the cache records what it covers, and Bylaw uses it for those and the bundled snapshot for everything else. A refresh without them covers every type, and replaces the bundled snapshot. To keep the alias cache with your policies, write it with `-OutputPath` and point `aliasCache` in `bylaw.json` at it.
 
 The snapshot used is the first of: `-AliasCachePath`, `aliasCache` in `bylaw.json`, the alias cache at `~/.bylaw/aliases.json`, and the bundled snapshot.
 

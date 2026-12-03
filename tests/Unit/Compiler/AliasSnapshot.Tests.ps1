@@ -345,3 +345,114 @@ Describe 'Update-BylawAliasCache' {
         }
     }
 }
+
+Describe 'A limited alias cache over the bundled snapshot (ADR-0008)' {
+    BeforeAll {
+        # A cache of Microsoft.Storage, as Update-BylawAliasCache -Namespace writes it, with one
+        # type and two aliases: everything else in the namespace is gone, as if Azure removed it.
+        function script:Write-LimitedCache([string] $Path, [string] $Covers) {
+            $json = @"
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "covers": $Covers,
+  "types": {
+    "Microsoft.Storage/storageAccounts": {
+      "aliases": {
+        "Microsoft.Storage/storageAccounts/publicNetworkAccess": { "modifiable": true, "type": "String" },
+        "Microsoft.Storage/storageAccounts/newSetting": { "type": "String" }
+      }
+    }
+  }
+}
+"@
+            [System.IO.File]::WriteAllText($Path, $json)
+            $Path
+        }
+        $script:namespaceCache = Write-LimitedCache (Join-Path $TestDrive 'storage-namespace.json') '{ "namespaces": [ "Microsoft.Storage" ] }'
+        $script:typeCache = Write-LimitedCache (Join-Path $TestDrive 'storage-type.json') '{ "resourceTypes": [ "microsoft.storage/storageaccounts" ] }'
+    }
+
+    It 'uses the cache for a namespace it covers, and the bundled snapshot for the rest' {
+        InModuleScope Bylaw -Parameters @{ Path = $namespaceCache } {
+            param($Path)
+            $snapshot = Get-BylawAliasSnapshot -Path $Path
+            # Outside what it covers: the bundled snapshot, with its Modifiable flags.
+            $snapshot.GetTypeName('Microsoft.KeyVault/vaults') | Should -Be 'Microsoft.KeyVault/vaults'
+            $snapshot.IsModifiable('Microsoft.KeyVault/vaults/enableRbacAuthorization') | Should -BeTrue
+            # Inside it: only the cache, so an alias or type it lacks is gone, and one it adds is there.
+            $snapshot.FindAlias('Microsoft.Storage/storageAccounts/newSetting') | Should -Not -BeNullOrEmpty
+            $snapshot.FindAlias('Microsoft.Storage/storageAccounts/minimumTlsVersion') | Should -BeNullOrEmpty
+            $snapshot.GetTypeName('Microsoft.Storage/storageAccounts/blobServices') | Should -BeNullOrEmpty
+            $snapshot.IsModifiable('Microsoft.Storage/storageAccounts/publicNetworkAccess') | Should -BeTrue
+            $snapshot.Description | Should -BeLike "*storage-namespace.json, for Microsoft.Storage, over the bundled snapshot *aliases.json"
+        }
+    }
+
+    It 'covers only the types it names, ignoring case, when it names types rather than a namespace' {
+        InModuleScope Bylaw -Parameters @{ Path = $typeCache } {
+            param($Path)
+            $snapshot = Get-BylawAliasSnapshot -Path $Path
+            $snapshot.FindAlias('Microsoft.Storage/storageAccounts/minimumTlsVersion') | Should -BeNullOrEmpty
+            $snapshot.GetTypeName('Microsoft.Storage/storageAccounts/blobServices') | Should -Be 'Microsoft.Storage/storageAccounts/blobServices'
+        }
+    }
+
+    It 'uses a cache without covers on its own, as a complete one' {
+        $path = Join-Path $TestDrive 'complete.json'
+        [System.IO.File]::WriteAllText($path, '{ "schemaVersion": 1, "generatedAt": "2026-12-03T00:00:00Z", "types": { "Microsoft.Storage/storageAccounts": { "aliases": {} } } }')
+        InModuleScope Bylaw -Parameters @{ Path = $path } {
+            param($Path)
+            $snapshot = Get-BylawAliasSnapshot -Path $Path
+            $snapshot.GetTypeName('Microsoft.KeyVault/vaults') | Should -BeNullOrEmpty
+            $snapshot.Description | Should -Be $snapshot.Path
+        }
+    }
+
+    It 'rejects covers that are <Case>' -ForEach @(
+        @{ Case = 'not an object'; Covers = '[ "Microsoft.Storage" ]'; Message = '*covers must be an object*' }
+        @{ Case = 'a list of something other than names'; Covers = '{ "namespaces": [ 1 ] }'; Message = '*covers.namespaces must be a list of names*' }
+        @{ Case = 'empty'; Covers = '{ }'; Message = '*covers names no namespace or resource type*' }
+    ) {
+        $path = Write-LimitedCache (Join-Path $TestDrive "bad-$([guid]::NewGuid().ToString('n')).json") $Covers
+        InModuleScope Bylaw -Parameters @{ Path = $path; Message = $Message } {
+            param($Path, $Message)
+            { Read-BylawAliasSnapshotData -Path $Path } | Should -Throw -ExpectedMessage "BYL2010*$Message"
+        }
+    }
+
+    It 'builds a policy outside what the cache covers, and names both files for a type it lacks' {
+        $policies = Join-Path $TestDrive 'limited-build'
+        $null = New-Item -ItemType Directory -Path $policies -Force
+        Set-Content -Path (Join-Path $policies 'vault.bylaw.ps1') -Value "Policy 'vault-rbac' { Properties @{ DisplayName = 'Vaults use RBAC' }; Resource 'Microsoft.KeyVault/vaults' { Require 'RBAC' { Field enableRbacAuthorization | Must -Be `$true } }; Effect Deny }"
+        $built = Build-Bylaw -Path $policies -AliasCachePath $namespaceCache -PassThru
+        $built.Name | Should -Be 'vault-rbac'
+
+        Set-Content -Path (Join-Path $policies 'blob.bylaw.ps1') -Value "Policy 'blob' { Properties @{ DisplayName = 'Blob' }; Resource 'Microsoft.Storage/storageAccounts/blobServices' { Require 'x' { Field name | Must -Be 'default' } }; Effect Deny }"
+        $failure = { Build-Bylaw -Path $policies -AliasCachePath $namespaceCache -PassThru -ErrorAction Stop } | Should -Throw -PassThru
+        "$($failure.Exception.Message)" | Should -BeLike '*BYL2003*storage-namespace.json, for Microsoft.Storage, over the bundled snapshot*'
+    }
+
+    It 'writes covers for a limited refresh, and none for a complete one' {
+        $providers = @(
+            [pscustomobject]@{ Namespace = 'Microsoft.Storage'; ResourceType = 'storageAccounts'; Aliases = @([pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/kind2'; DefaultMetadata = $null }) }
+            [pscustomobject]@{ Namespace = 'Microsoft.KeyVault'; ResourceType = 'vaults'; Aliases = @([pscustomobject]@{ Name = 'Microsoft.KeyVault/vaults/sku.name'; DefaultMetadata = $null }) }
+        )
+        InModuleScope Bylaw -Parameters @{ Folder = $TestDrive; Providers = $providers } {
+            param($Folder, $Providers)
+            Mock Assert-BylawAzContext {}
+            Mock Get-BylawAzPolicyAlias { $Providers }
+
+            $limited = Join-Path $Folder 'refresh-limited.json'
+            Update-BylawAliasCache -Namespace 'Microsoft.Storage' -ResourceType 'Microsoft.KeyVault/vaults' -OutputPath $limited
+            $data = ConvertFrom-BylawJson -Json (Get-Content -Path $limited -Raw)
+            @($data.Keys) | Should -Be @('schemaVersion', 'generatedAt', 'covers', 'types')
+            @($data.covers.namespaces) | Should -Be @('Microsoft.Storage')
+            @($data.covers.resourceTypes) | Should -Be @('Microsoft.KeyVault/vaults')
+
+            $complete = Join-Path $Folder 'refresh-complete.json'
+            Update-BylawAliasCache -OutputPath $complete
+            (ConvertFrom-BylawJson -Json (Get-Content -Path $complete -Raw)).Contains('covers') | Should -BeFalse
+        }
+    }
+}

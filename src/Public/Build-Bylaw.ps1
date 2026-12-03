@@ -191,7 +191,7 @@ function Build-Bylaw {
         catch {
             $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawAliasSnapshot' -Category ObjectNotFound))
         }
-        Write-Verbose "Alias snapshot: $($snapshotData.Path)"
+        Write-Verbose "Alias snapshot: $($snapshotData.Description)"
         try {
             $roleMapPath = Resolve-BylawRoleMapPath -RoleCachePath $RoleCachePath -SettingsRoleCache $settingsResult.Settings.RoleCache
             $roleData = Read-BylawRoleMapData -Path $roleMapPath
