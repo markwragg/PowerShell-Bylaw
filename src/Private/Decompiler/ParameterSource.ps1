@@ -88,7 +88,7 @@ function Get-BylawPropertiesSource {
     }
     $mode = Get-BylawDictionaryValue -Dictionary $Properties -Key 'mode'
     if ($mode) {
-        $entries['Mode'] = if ($mode -eq 'Indexed') { 'Indexed' } elseif ($mode -eq $script:BylawKubernetesMode) { $script:BylawKubernetesMode } else { 'All' }
+        $entries['Mode'] = if ($mode -eq 'Indexed') { 'Indexed' } elseif ($mode -eq $script:BylawKubernetesMode) { $script:BylawKubernetesMode } elseif ($mode -eq $script:BylawNetworkDataMode) { $script:BylawNetworkDataMode } else { 'All' }
     }
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $Properties -Key 'policyRule')) {
         # A policy without a mode: Azure documents a null mode as the same as Indexed, and Bylaw's

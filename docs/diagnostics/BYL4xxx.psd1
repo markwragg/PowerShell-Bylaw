@@ -123,7 +123,7 @@ Build-Bylaw ./policies -Format PlainJson -DefinitionScope '/providers/Microsoft.
             Code        = 'BYL4014'
             Severity    = 'Information'
             Title       = 'Effect EPAC''s schema doesn''t list'
-            Explanation = 'The effect parameter allows an effect Azure accepts, such as Kubernetes'' Mutate or DenyAction''s AuditAction, that the EPAC schema''s list of effects leaves out, so editors that validate against it will flag the file.'
+            Explanation = 'The effect parameter allows an effect Azure accepts, such as Kubernetes'' Mutate, DenyAction''s AuditAction or addToNetworkGroup, that the EPAC schema''s list of effects leaves out, so editors that validate against it will flag the file.'
             Fix         = 'Nothing is needed: the output is correct for Azure.'
             Adr         = '0051'
         }

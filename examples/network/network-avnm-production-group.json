@@ -1,0 +1,46 @@
+{
+  "name": "network-avnm-production-group",
+  "properties": {
+    "displayName": "Production virtual networks join the production network group",
+    "mode": "Microsoft.Network.Data",
+    "description": "Adds virtual networks tagged Environment = Production, in UK South, to the network group Virtual Network Manager connects production networks with.",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Network"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "allowedValues": [
+          "addToNetworkGroup",
+          "Disabled"
+        ],
+        "defaultValue": "addToNetworkGroup"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Network/virtualNetworks"
+          },
+          {
+            "field": "tags['Environment']",
+            "equals": "Production"
+          },
+          {
+            "field": "location",
+            "equals": "uksouth"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "networkGroupId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkManagers/nm-hub/networkGroups/ng-production"
+        }
+      }
+    }
+  }
+}

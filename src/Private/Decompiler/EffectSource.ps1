@@ -55,6 +55,7 @@ function Get-BylawEffectSource {
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'deployment')) { 'DeployIfNotExists' }
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'type')) { 'AuditIfNotExists' }
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'templateInfo') -or $null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'mutationInfo')) { 'Kubernetes' }
+    elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'networkGroupId')) { 'AddToNetworkGroup' }
     else { $null }
     if ($null -eq $keyword) {
         $result.Problem = 'Its effect''s details aren''t a shape ConvertTo-Bylaw recognises.'
@@ -104,6 +105,16 @@ function Get-BylawEffectSource {
     }
 
     switch ($keyword) {
+        'AddToNetworkGroup' {
+            # Exactly networkGroupId, written out: Azure takes nothing else there (ADR-0056).
+            $id = Get-BylawDictionaryValue -Dictionary $details -Key 'networkGroupId'
+            $others = @($details.Keys | Where-Object { [string] $_ -ne 'networkGroupId' })
+            if ($others.Count -gt 0 -or $id -isnot [string] -or $id -notmatch $script:BylawNetworkGroupIdPattern) {
+                $result.Problem = 'Its addToNetworkGroup details aren''t one network group ID written out, which is all Azure accepts (ADR-0056).'
+                return $result
+            }
+            $result.Lines = @("AddToNetworkGroup -NetworkGroupId '$id'$effectOption")
+        }
         'Manual' {
             $state = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'defaultState')
             $stateOption = if ($state) { " -DefaultState $($state -replace '-', '')" } else { '' }

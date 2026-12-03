@@ -199,6 +199,7 @@ function ConvertTo-BylawRuleDefinition {
     elseif (& $has 'type') { $script:BylawEffectKeywords.AuditIfNotExists.Allowed }
     elseif (& $has 'mutationInfo') { $mode = $script:BylawKubernetesMode; $script:BylawKubernetesMutationEffects }
     elseif (& $has 'templateInfo') { $mode = $script:BylawKubernetesMode; $script:BylawKubernetesTemplateEffects }
+    elseif (& $has 'networkGroupId') { $mode = $script:BylawNetworkDataMode; $script:BylawNetworkDataEffects }
     else { $script:BylawSupportedEffects }
     $effectParameter = $null
     $effect = Get-BylawDictionaryValue -Dictionary $then -Key 'effect'

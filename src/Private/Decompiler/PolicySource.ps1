@@ -124,7 +124,7 @@ function ConvertTo-BylawPolicySource {
     $result.Templates = $effect.Templates
 
     # 6. The file.
-    $bodyLines = @(Get-BylawPolicyBodySource -Types $split.Types -Conjuncts $conjuncts -EffectLines $effect.Lines -Context $context)
+    $bodyLines = @(Get-BylawPolicyBodySource -Types $split.Types -Conjuncts $conjuncts -EffectLines $effect.Lines -Context $context -SelectOnly:($mode -eq $script:BylawNetworkDataMode))
     $result.Script = Format-BylawDefinitionSource -Keyword 'Policy' -Name $name -Source $Source -Properties $properties -Parameters $parameters -Format $Format -Body $bodyLines
     # The body on its own, without the Policy block's indent or its first blank line.
     $result.Body = ((@($bodyLines | Select-Object -Skip 1) | ForEach-Object { $_ -replace '^    ', '' }) -join "`n") + "`n"
@@ -194,7 +194,7 @@ function Get-BylawDecompileFormProblem {
         return 'It has a top-level version, for Azure''s custom policy versioning, which EPAC''s schemas don''t have (ADR-0016). Convert it as plain JSON, where it is Properties PolicyVersion.'
     }
     $kubernetes = $Mode -eq $script:BylawKubernetesMode
-    if ($Mode -and $Mode -notin 'All', 'Indexed' -and -not $kubernetes) {
+    if ($Mode -and $Mode -notin 'All', 'Indexed', $script:BylawNetworkDataMode -and -not $kubernetes) {
         # ADR-0051: Azure rejects the data-plane modes in a custom definition, which is all Bylaw
         # builds.
         $builtInOnly = $script:BylawBuiltInOnlyModes | Where-Object { $_ -eq $Mode } | Select-Object -First 1
@@ -354,12 +354,15 @@ function Get-BylawPolicyBodySource {
         [string[]] $Types = @(),
         [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[object]] $Conjuncts,
         [string[]] $EffectLines = @(),
-        [Parameter(Mandatory)] [object] $Context
+        [Parameter(Mandatory)] [object] $Context,
+        # Every conjunct is a When, with no violation: for AddToNetworkGroup, whose if selects what
+        # to add to the group (ADR-0056).
+        [switch] $SelectOnly
     )
 
     $when = [System.Collections.Generic.List[object]]::new($Conjuncts)
     $violation = $null
-    if ($when.Count -gt 0) {
+    if ($when.Count -gt 0 -and -not $SelectOnly) {
         $violation = $when[$when.Count - 1]
         $when.RemoveAt($when.Count - 1)
     }

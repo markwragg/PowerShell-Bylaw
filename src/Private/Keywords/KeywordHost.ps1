@@ -13,11 +13,11 @@ $script:BylawKeywordNames = @(
     'Field', 'Element', 'Tag', 'ResourceGroupTag', 'Must', 'Effect', 'Param', 'Arm',
     'Modify', 'AddOrReplace', 'Add', 'Remove', 'DenyAction', 'Manual', 'Append', 'AuditIfNotExists',
     'DeployIfNotExists', 'Deployment', 'KeyVaultSecret', 'Count', 'Current', 'PolicyDefinition', 'DefinitionGroup', 'Condition',
-    'Kubernetes'
+    'Kubernetes', 'AddToNetworkGroup'
 )
 
 # Keywords that set the effect. A policy has exactly one (ADR-0017).
-$script:BylawEffectKeywordNames = @('Effect', 'Modify', 'Append', 'DenyAction', 'Manual', 'AuditIfNotExists', 'DeployIfNotExists', 'Kubernetes')
+$script:BylawEffectKeywordNames = @('Effect', 'Modify', 'Append', 'DenyAction', 'Manual', 'AuditIfNotExists', 'DeployIfNotExists', 'Kubernetes', 'AddToNetworkGroup')
 
 # Group keywords (ADR-0026). Keywords inside a group follow the rules of the block the group is in.
 $script:BylawGroupKeywords = @('AnyOf', 'AllOf')

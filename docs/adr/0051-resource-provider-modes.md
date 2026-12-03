@@ -96,7 +96,7 @@ Policy 'k8s-block-host-namespace' {
 
 ### `Microsoft.Network.Data`
 
-An earlier draft of this ADR counted `Microsoft.Network.Data` as built-in only. It isn't: Azure accepts it in a custom definition, as Azure Virtual Network Manager's policies are. Its rules test ordinary ARM fields of virtual networks, and its effect is `addToNetworkGroup`, with `details.networkGroupId`. It can be supported later with an `AddToNetworkGroup` keyword, and the mode added to `Mode`, as #152 describes. It isn't part of this decision.
+An earlier draft of this ADR counted `Microsoft.Network.Data` as built-in only. It isn't: Azure accepts it in a custom definition, as Azure Virtual Network Manager's policies are. Its rules test ordinary ARM fields of virtual networks, and its effect is `addToNetworkGroup`, with `details.networkGroupId`. It isn't part of this decision. It is supported with an `AddToNetworkGroup` keyword, in ADR-0056, which measured what Azure accepts in the mode: its rules test only `id`, `name`, `type`, `location` and `tags`, not aliases.
 
 This is revisited for a mode when both of these hold:
 

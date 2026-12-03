@@ -573,6 +573,17 @@ class BylawKubernetes : BylawEffect {
     BylawKubernetes([BylawValue] $value) : base($value) {}
 }
 
+class BylawAddToNetworkGroup : BylawEffect {
+    # AddToNetworkGroup, for Mode = 'Microsoft.Network.Data' (ADR-0056). Value is the literal
+    # 'AddToNetworkGroup', or the -Effect parameter or expression. Azure takes only a literal network
+    # group ID, which it checks when the definition is created.
+    [string] $NetworkGroupId
+
+    BylawAddToNetworkGroup() {}
+
+    BylawAddToNetworkGroup([BylawValue] $value) : base($value) {}
+}
+
 class BylawPolicyRule : BylawNode {
     [BylawCondition] $If
     [BylawEffect] $Then

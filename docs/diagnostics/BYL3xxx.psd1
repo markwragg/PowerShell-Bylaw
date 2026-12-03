@@ -34,8 +34,8 @@
             Code        = 'BYL3004'
             Severity    = 'Error'
             Title       = 'Unsupported Mode'
-            Explanation = 'Bylaw supports the All and Indexed modes, and Microsoft.Kubernetes.Data with the Kubernetes keyword. Azure allows the other resource provider modes in the built-ins, such as Microsoft.KeyVault.Data, only in built-in definitions: it rejects a custom definition in them (InvalidPolicyDefinitionMode, measured 2026-12-02), so Bylaw, which builds custom definitions, can''t use them (ADR-0051).'
-            Fix         = 'Use Mode = ''All'' or ''Indexed'', or ''Microsoft.Kubernetes.Data'' with Kubernetes.'
+            Explanation = 'Bylaw supports the All and Indexed modes, Microsoft.Kubernetes.Data with the Kubernetes keyword, and Microsoft.Network.Data with AddToNetworkGroup (ADR-0056). Azure allows the other resource provider modes in the built-ins, such as Microsoft.KeyVault.Data, only in built-in definitions: it rejects a custom definition in them (InvalidPolicyDefinitionMode, measured 2026-12-02), so Bylaw, which builds custom definitions, can''t use them (ADR-0051).'
+            Fix         = 'Use Mode = ''All'' or ''Indexed'', ''Microsoft.Kubernetes.Data'' with Kubernetes, or ''Microsoft.Network.Data'' with AddToNetworkGroup.'
             Adr         = '0051'
         }
         @{
@@ -474,7 +474,7 @@ Resource * {
             Code        = 'BYL3072'
             Severity    = 'Error'
             Title       = 'Effect parameter allows an effect the policy can''t use'
-            Explanation = 'The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can''t use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn''t an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning.'
+            Explanation = 'The effect parameter of an Append, DenyAction, Manual, AuditIfNotExists or DeployIfNotExists policy allows an effect that kind of policy can''t use, such as DeployIfNotExists on an AuditIfNotExists policy, whose details have no deployment, or a name that isn''t an Azure effect. The message lists the ones it can. Audit and Deny are reported as BYL3076, a warning, except on a Kubernetes or AddToNetworkGroup policy, whose modes don''t support them (ADR-0051, ADR-0056).'
             Fix         = 'Remove the other values from -AllowedValues.'
             Adr         = '0017'
         }
@@ -912,6 +912,51 @@ Resource * {
 Resource 'Microsoft.ContainerService/managedClusters', 'Microsoft.Kubernetes/connectedClusters'
 '@
             Adr         = '0051'
+        }
+        @{
+            Code        = 'BYL3163'
+            Severity    = 'Error'
+            Title       = 'AddToNetworkGroup without its mode, or the mode without it'
+            Explanation = 'Mode = ''Microsoft.Network.Data'' and AddToNetworkGroup go together. Azure allows the addToNetworkGroup effect in no other mode, and only addToNetworkGroup and Disabled in this one, measured in a sandbox (ADR-0056).'
+            Fix         = 'With AddToNetworkGroup, set Mode = ''Microsoft.Network.Data'' in Properties. With that mode, use AddToNetworkGroup in place of Effect.'
+            Adr         = '0056'
+        }
+        @{
+            Code        = 'BYL3164'
+            Severity    = 'Error'
+            Title       = 'Field Microsoft.Network.Data doesn''t allow'
+            Explanation = 'Under Mode = ''Microsoft.Network.Data'', a rule can test only id, name, type, location and tags. Azure rejects every alias, and fields such as kind and fullName, when the definition is created, measured in a sandbox (ADR-0056).'
+            Fix         = 'Select the virtual networks by id, name, location or tags, or by a value condition such as resourceGroup().name.'
+            Example     = @'
+When {
+    Field name | Must -BeLike 'vnet-prod-*'
+    Tag Environment | Must -Be 'Production'
+}
+'@
+            Adr         = '0056'
+        }
+        @{
+            Code        = 'BYL3165'
+            Severity    = 'Error'
+            Title       = 'Require under Microsoft.Network.Data'
+            Explanation = 'An AddToNetworkGroup policy adds the virtual networks its rule selects to the network group. A Require block would add the ones that break the requirement, which reads backwards, so the conditions go in When (ADR-0056).'
+            Fix         = 'Move the conditions to When, as what a virtual network must be to join the group.'
+            Example     = @'
+Resource 'Microsoft.Network/virtualNetworks' {
+    When {
+        Tag Environment | Must -Be 'Production'
+    }
+}
+'@
+            Adr         = '0056'
+        }
+        @{
+            Code        = 'BYL3166'
+            Severity    = 'Warning'
+            Title       = 'A type a network group can''t hold'
+            Explanation = 'A Virtual Network Manager network group holds virtual networks or subnets. Azure accepts an AddToNetworkGroup policy on any type, but one on another type adds nothing (ADR-0056).'
+            Fix         = 'Use Resource ''Microsoft.Network/virtualNetworks'', or ''Microsoft.Network/virtualNetworks/subnets'' for a group of subnets.'
+            Adr         = '0056'
         }
     )
 }

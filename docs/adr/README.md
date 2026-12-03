@@ -59,3 +59,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0053](0053-diagnostics-from-linter-rules.md) | Diagnostics suggested by azure-policy-linter's rules | Accepted |
 | [0054](0054-suppressing-diagnostics.md) | Suppressing a diagnostic someone has accepted | Accepted |
 | [0055](0055-several-resource-types.md) | A policy can name several resource types: in one Resource, or in several Resource blocks | Proposed |
+| [0056](0056-network-data-mode.md) | Virtual Network Manager policies: an AddToNetworkGroup keyword for the Microsoft.Network.Data mode | Accepted |
