@@ -120,7 +120,7 @@ function ConvertTo-BylawPolicySource {
     if ($kubernetes -and $then -is [System.Collections.IDictionary]) {
         $kubernetesDetails = Get-BylawDictionaryValue -Dictionary $then -Key 'details'
         if ($kubernetesDetails -is [System.Collections.IDictionary] -and $null -ne (Get-BylawDictionaryValue -Dictionary $kubernetesDetails -Key 'constraintTemplate')) {
-            return & $fail $script:BylawKubernetesLegacyProblem
+            return & $fail 'Its details have constraintTemplate and constraint, the form before templateInfo, for the retired Gatekeeper v2 add-on. Bylaw writes templateInfo (ADR-0051).'
         }
     }
     $result.ModeMissing = -not $isInitiative -and -not $mode
@@ -869,10 +869,6 @@ function Get-BylawEffectSource {
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'type')) { 'AuditIfNotExists' }
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'templateInfo') -or $null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'mutationInfo')) { 'Kubernetes' }
     else { $null }
-    if ($null -eq $keyword -and $null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'constraintTemplate')) {
-        $result.Problem = $script:BylawKubernetesLegacyProblem
-        return $result
-    }
     if ($null -eq $keyword) {
         $result.Problem = 'Its effect''s details aren''t a shape ConvertTo-Bylaw recognises.'
         return $result
