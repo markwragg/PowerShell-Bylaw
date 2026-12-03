@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.9/guide/building/">
+        <link rel="canonical" href="https://bylaw.cloud/0.10/guide/building/">
       
       
       
@@ -635,6 +635,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#suppressing-a-diagnostic" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Suppressing a diagnostic
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -976,6 +987,8 @@
   
     
     
+      
+        
       
         
       
@@ -1641,6 +1654,33 @@
     
   
   KeyVaultSecret
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kubernetes
 
     
   </span>
@@ -2359,6 +2399,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -4250,6 +4298,146 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0051-resource-provider-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0051: Resource provider modes: Kubernetes gets a keyword, and the data-plane modes stay unsupported while Azure allows only built-in definitions to use them
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0052-policy-linter-in-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0052: Run azure-policy-linter over Bylaw's output in CI, as an advisory check
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0053-diagnostics-from-linter-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0053: Diagnostics suggested by azure-policy-linter's rules
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0054-suppressing-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0054: Suppressing a diagnostic someone has accepted
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4340,6 +4528,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#suppressing-a-diagnostic" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Suppressing a diagnostic
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4370,7 +4569,8 @@
 <li><strong>No deletion:</strong> Bylaw never deletes output. It warns about JSON files in the output folders that the build didn't produce, so you can remove policies and initiatives you've deleted. Deployment template files are inputs, so they're never reported.</li>
 <li><strong>Isolation:</strong> each file is compiled in a fresh runspace, so variables and functions can't leak between files. Several files compile at once; <code>-ThrottleLimit</code> sets how many, and <code>-ThrottleLimit 1</code> compiles one at a time. Files that change environment variables or other process-wide state should be built with <code>-ThrottleLimit 1</code>.</li>
 <li><strong>Unique names:</strong> policy and initiative names must be unique across a build, ignoring case.</li>
-<li><strong><code>-PassThru</code></strong> returns a result for each policy and initiative, with its <code>Kind</code>, <code>Name</code>, source, output file, JSON and warnings.</li>
+<li><strong>Errors, warnings and information:</strong> an error fails the build, and nothing is written. A warning is shown, and the build goes on: something is probably wrong, or doesn't do what it seems to. Information is something worth knowing that isn't likely to be wrong, such as a description that repeats the display name. It is hidden unless you ask for it with <code>-InformationAction Continue</code>, and the summary line says how many there are.</li>
+<li><strong><code>-PassThru</code></strong> returns a result for each policy and initiative, with its <code>Kind</code>, <code>Name</code>, source, output file, JSON, warnings and information.</li>
 </ul>
 <h2 id="aliases">Aliases<a class="headerlink" href="#aliases" title="Permanent link">&para;</a></h2>
 <p>Bylaw checks field names against an alias snapshot, offline. The bundled snapshot has every resource type's aliases as of its generation date, so most policies need nothing more. For types or aliases Azure has added since, refresh it from Azure. This needs <code>Az.Resources</code> and a signed-in account, and only reads alias metadata:</p>
@@ -4401,10 +4601,30 @@ Microsoft.Storage/storageAccounts minimumTlsVersion       True Microsoft.Storage
 <span class="w">  </span><span class="nt">"aliasCache"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./aliases.json"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"roleCache"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./roles.json"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"initiativeOutputPath"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./Definitions/policySetDefinitions"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"definitionScope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/contoso"</span>
+<span class="w">  </span><span class="nt">"definitionScope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/contoso"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"suppress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"BYL3029"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Parameters are kept for assignments that set them."</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"warningsAsErrors"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>languageVersion</code> pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to <code>1.0</code>. <code>format</code> is <code>PlainJson</code>, the default, or <code>Epac</code>, for every build that uses the file. Paths are relative to <code>bylaw.json</code>. <code>definitionScope</code> is a management group or subscription ID. Command-line parameters take precedence over these settings, and unknown keys fail the build.</p>
+<p><code>languageVersion</code> pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to <code>1.0</code>. <code>format</code> is <code>PlainJson</code>, the default, or <code>Epac</code>, for every build that uses the file. Paths are relative to <code>bylaw.json</code>. <code>definitionScope</code> is a management group or subscription ID. <code>suppress</code> and <code>warningsAsErrors</code> are described in <a href="#suppressing-a-diagnostic">Suppressing a diagnostic</a>. Command-line parameters take precedence over these settings, and unknown keys fail the build.</p>
+<h2 id="suppressing-a-diagnostic">Suppressing a diagnostic<a class="headerlink" href="#suppressing-a-diagnostic" title="Permanent link">&para;</a></h2>
+<p>When you've read a warning and the policy is as you intended, suppress it, so it isn't shown on every build. Say why, where a reviewer will read it:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'deny-public-ip'</span> <span class="p">{</span>
+    <span class="n">Properties</span> <span class="p">@{</span> <span class="n">DisplayName</span> <span class="p">=</span> <span class="s1">'Public IP addresses are not allowed'</span> <span class="p">}</span>
+
+    <span class="c"># bylaw-suppress BYL3041: denies every public IP address, by design</span>
+    <span class="n">Resource</span> <span class="s1">'Microsoft.Network/publicIPAddresses'</span>
+
+    <span class="n">Effect</span> <span class="n">Deny</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong>Where:</strong> at the end of the line the diagnostic points to, or on its own line directly above it. It suppresses only that line, so the same warning elsewhere is still shown. For a diagnostic about a whole policy that points at its first line, such as BYL3145, put it above <code>Policy</code>.</li>
+<li><strong>What:</strong> one or more codes, separated by commas, then a colon and the reason, which is required. Warnings and Information can be suppressed. An error never can: it is something Azure rejects or Bylaw can't compile.</li>
+<li><strong>For a whole project:</strong> <code>"suppress": { "BYL3029": "reason" }</code> in <code>bylaw.json</code>, for a warning the team has decided doesn't apply anywhere.</li>
+<li><strong>What you see:</strong> suppressed diagnostics aren't shown, and the summary line says how many there were. <code>-PassThru</code> results list them in <code>Suppressed</code>, with their reasons. A comment that suppressed nothing is reported as Information (BYL5051), so stale ones can be removed.</li>
+<li><strong>The opposite:</strong> <code>-WarningsAsErrors</code>, or <code>"warningsAsErrors": true</code> in <code>bylaw.json</code>, fails the build when a warning that isn't suppressed remains, as an error does, so nothing is written. Information never fails it. Use it in a pipeline that wants a clean build to mean no warnings.</li>
+</ul>
 
 
 

@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.9/guide/effects/">
+        <link rel="canonical" href="https://bylaw.cloud/0.10/guide/effects/">
       
       
       
@@ -561,6 +561,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#kubernetes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Kubernetes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#related-resources-auditifnotexists-and-deployifnotexists" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -993,6 +1004,8 @@
   
     
     
+      
+        
       
         
       
@@ -1658,6 +1671,33 @@
     
   
   KeyVaultSecret
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kubernetes
 
     
   </span>
@@ -2376,6 +2416,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -4267,6 +4315,146 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0051-resource-provider-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0051: Resource provider modes: Kubernetes gets a keyword, and the data-plane modes stay unsupported while Azure allows only built-in definitions to use them
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0052-policy-linter-in-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0052: Run azure-policy-linter over Bylaw's output in CI, as an advisory check
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0053-diagnostics-from-linter-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0053: Diagnostics suggested by azure-policy-linter's rules
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0054-suppressing-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0054: Suppressing a diagnostic someone has accepted
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4360,6 +4548,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kubernetes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Kubernetes
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -4483,7 +4682,7 @@ An assignment of a Modify policy needs a managed identity with the roles in <cod
 </code></pre></div>
 <ul>
 <li><strong><code>Append</code></strong> on <code>x[*]</code> adds an element to the array. On a property of the elements, such as <code>Field 'networkAcls.ipRules[*].action' | Add 'Allow'</code>, it adds the value to that property of every element. One array level is allowed, as <a href="https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays">Learn documents</a>; <code>x[*].y[*]</code> is an error (BYL3080).</li>
-<li><code>Append</code> warns when it adds a tag (Azure recommends <code>Modify</code> for tags), and when it adds a field that no <code>Require</code> checks. Its <code>details</code> are an array, as Azure requires, which the EPAC schema doesn't allow, so EPAC output warns (BYL4010). EPAC deploys it.</li>
+<li><code>Append</code> warns when it adds a tag (Azure recommends <code>Modify</code> for tags), and when it adds a field that no <code>Require</code> checks. Its <code>details</code> are an array, as Azure requires, which the EPAC schema doesn't allow, so EPAC output reports it as Information (BYL4010). EPAC deploys it.</li>
 <li><strong><code>DenyAction</code> and <code>Manual</code></strong> usually have only <code>When</code> conditions: they apply to every resource that matches. A <code>Resource</code> type DenyAction never applies to, such as locks, is a warning.</li>
 <li><strong><code>AuditAction</code></strong>: a DenyAction policy's effect parameter can allow it. It isn't in Learn's list of effects, but Azure accepts it: it lets the action through and records it in the activity log, rather than blocking it.</li>
 </ul>
@@ -4497,6 +4696,31 @@ An assignment of a Modify policy needs a managed identity with the roles in <cod
 <span class="n">DenyAction</span> <span class="n">Delete</span>
 </code></pre></div>
 <p>Azure rejects a definition that uses it unless the effect is <code>Deny</code>, <code>DenyAction</code> or <code>AuditAction</code>, so any other effect is an error (BYL3054). An effect parameter may also allow <code>Disabled</code>. In EPAC output, the effect parameter generated for a literal <code>Effect Deny</code> allows <code>Deny</code> and <code>Disabled</code>, without <code>Audit</code>. <code>ipRangeContains</code> takes one range, so test an IPv4 range and an IPv6 range in separate conditions: mixing the two fails when the policy is evaluated.</p>
+<h2 id="kubernetes">Kubernetes<a class="headerlink" href="#kubernetes" title="Permanent link">&para;</a></h2>
+<p>A policy on what runs in AKS and Arc-enabled Kubernetes clusters has <code>Mode = 'Microsoft.Kubernetes.Data'</code>, and <code>Kubernetes</code> in place of <code>Effect</code>. Its rule is an <a href="https://open-policy-agent.github.io/gatekeeper/">OPA Gatekeeper</a> constraint template, or for <code>Mutate</code> a Gatekeeper mutation, and the policy says which clusters, and what in them, it applies to:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'kubernetes-block-host-namespace'</span> <span class="p">{</span>
+    <span class="n">Properties</span> <span class="p">@{</span> <span class="n">DisplayName</span> <span class="p">=</span> <span class="s1">'Kubernetes pods must not share the host namespace'</span><span class="p">;</span> <span class="n">Mode</span> <span class="p">=</span> <span class="s1">'Microsoft.Kubernetes.Data'</span> <span class="p">}</span>
+
+    <span class="k">Parameter</span> <span class="n">Effect</span> <span class="n">-AllowedValues</span> <span class="n">Audit</span><span class="p">,</span> <span class="n">Deny</span><span class="p">,</span> <span class="n">Disabled</span> <span class="n">-Default</span> <span class="n">Audit</span>
+    <span class="k">Parameter</span> <span class="n">ExcludedNamespaces</span> <span class="n">-Type</span> <span class="n">Array</span> <span class="n">-Default</span> <span class="s1">'kube-system'</span><span class="p">,</span> <span class="s1">'gatekeeper-system'</span>
+
+    <span class="n">Resource</span> <span class="s1">'Microsoft.ContainerService/managedClusters'</span><span class="p">,</span> <span class="s1">'Microsoft.Kubernetes/connectedClusters'</span>
+
+    <span class="n">Kubernetes</span> <span class="p">@{</span>
+        <span class="n">Effect</span>             <span class="p">=</span> <span class="p">(</span><span class="k">Param</span> <span class="n">Effect</span><span class="p">)</span>
+        <span class="n">TemplateUrl</span>        <span class="p">=</span> <span class="s1">'https://store.policy.core.windows.net/kubernetes/block-host-namespace/v4/template.yaml'</span>
+        <span class="n">Kinds</span>              <span class="p">=</span> <span class="p">@(</span><span class="s1">'Pod'</span><span class="p">)</span>
+        <span class="n">ExcludedNamespaces</span> <span class="p">=</span> <span class="p">(</span><span class="k">Param</span> <span class="n">ExcludedNamespaces</span><span class="p">)</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong>The template:</strong> <code>-TemplateUrl</code> for one at a public URL, such as the ones Azure's built-ins use, or <code>-TemplateFile</code> for a file beside the policy, which is embedded in the definition. Bylaw can't read YAML, so it checks only that a file is there and that its <code>kind:</code> is <code>ConstraintTemplate</code>.</li>
+<li><strong>The effect:</strong> <code>-Effect</code> is required, as <code>Audit</code>, <code>Deny</code> or <code>Disabled</code>, or a parameter. <code>Mutate</code> takes <code>-MutationUrl</code> or <code>-MutationFile</code> instead of a template, and <code>Mutate</code> or <code>Disabled</code>.</li>
+<li><strong>What it applies to:</strong> <code>-ApiGroups</code>, <code>-Kinds</code>, <code>-Namespaces</code>, <code>-ExcludedNamespaces</code> and <code>-LabelSelector</code>, with <code>-Source</code> and <code>-Warn</code>. <code>-Values</code> passes the constraint its parameters. Each takes a literal or a parameter.</li>
+<li><strong>The clusters:</strong> <code>Resource</code> names one or both cluster types, with no block: the template decides what complies. This is the one place <code>Resource</code> takes more than one type.</li>
+<li><strong>Other resource provider modes:</strong> Azure allows the others in the built-ins, such as <code>Microsoft.KeyVault.Data</code>, only in built-in definitions, so Bylaw doesn't build them (BYL3004). <code>ConvertTo-Bylaw</code> says so for those built-ins.</li>
+</ul>
 <h2 id="related-resources-auditifnotexists-and-deployifnotexists">Related resources: AuditIfNotExists and DeployIfNotExists<a class="headerlink" href="#related-resources-auditifnotexists-and-deployifnotexists" title="Permanent link">&para;</a></h2>
 <p>These effects check a <em>related</em> resource: a virtual machine's extensions, or a key vault's diagnostic settings. The first argument, <code>-Type</code>, is the related resource's type (the name can be left out, as with <code>Resource</code>), and the <code>Require</code> blocks inside describe it: what a related resource must look like for the evaluated resource to be compliant. Their field names resolve against <code>-Type</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Compute/virtualMachines'</span> <span class="p">{</span>
@@ -4552,7 +4776,7 @@ An assignment of a Modify policy needs a managed identity with the roles in <cod
 </code></pre></div>
 - <strong>Secrets</strong> come from Key Vault with <code>KeyVaultSecret</code>, so they're never in the policy: <code>domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName 'domain-password')</code>. Resource Manager reads the secret when it deploys, so the vault must allow template deployment (<a href="../../decisions/0043-key-vault-secret/">ADR-0043</a>). <code>-SecretVersion</code> picks a version; without it, the current one is used.
 - <strong>The keyword sets the details, <code>-Effect</code> sets the effect.</strong> Azure can run a <code>deployIfNotExists</code> rule as <code>AuditIfNotExists</code>, which reports without deploying, or as <code>Disabled</code>. So the effect parameter may allow <code>DeployIfNotExists</code>, <code>AuditIfNotExists</code> and <code>Disabled</code>, and whoever assigns the policy chooses. You only need <code>-Effect (Param Effect)</code> to allow <code>AuditIfNotExists</code>: without it, EPAC output gets a generated parameter allowing <code>DeployIfNotExists</code> and <code>Disabled</code>. <code>AuditIfNotExists</code> works the same way, allowing <code>AuditIfNotExists</code> and <code>Disabled</code>.
-- <strong><code>AuditIfNotExists -Role</code></strong> is accepted, as Azure accepts <code>roleDefinitionIds</code> under <code>auditIfNotExists</code>, but it is a warning (BYL3096): an audit changes nothing, so Azure doesn't use the roles. It's there so a converted built-in that has them builds back exactly.</p>
+- <strong><code>AuditIfNotExists -Role</code></strong> is accepted, as Azure accepts <code>roleDefinitionIds</code> under <code>auditIfNotExists</code>, and reported as Information (BYL3096): an audit changes nothing, so Azure doesn't use the roles. It's there so a converted built-in that has them builds back exactly.</p>
 
 
 

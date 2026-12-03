@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.9/guide/array-properties/">
+        <link rel="canonical" href="https://bylaw.cloud/0.10/guide/array-properties/">
       
       
       
@@ -517,6 +517,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Across nested arrays
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-resources-own-fields-in-where" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The resource's own fields in -Where
       </span>
     </span>
   </a>
@@ -1037,6 +1048,8 @@
   
     
     
+      
+        
       
         
       
@@ -1702,6 +1715,33 @@
     
   
   KeyVaultSecret
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kubernetes
 
     
   </span>
@@ -2420,6 +2460,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -4311,6 +4359,146 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0051-resource-provider-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0051: Resource provider modes: Kubernetes gets a keyword, and the data-plane modes stay unsupported while Azure allows only built-in definitions to use them
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0052-policy-linter-in-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0052: Run azure-policy-linter over Bylaw's output in CI, as an advisory check
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0053-diagnostics-from-linter-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0053: Diagnostics suggested by azure-policy-linter's rules
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0054-suppressing-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0054: Suppressing a diagnostic someone has accepted
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4418,6 +4606,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Across nested arrays
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-resources-own-fields-in-where" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The resource's own fields in -Where
       </span>
     </span>
   </a>
@@ -4560,6 +4759,21 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>In <code>-Where</code>, <code>Element</code> and field names are relative to the innermost element. <code>Each</code> takes one array level at a time: nest one <code>Each</code> per level instead.</p>
+<h3 id="the-resources-own-fields-in-where">The resource's own fields in -Where<a class="headerlink" href="#the-resources-own-fields-in-where" title="Permanent link">&para;</a></h3>
+<p>A <code>-Where</code> can also test a field of the resource rather than of the element. Add <code>-Resource</code> to <code>Field</code>, and the name resolves as it would outside the count. In this existence condition, <code>retentionPolicy.enabled</code> belongs to each log, and <code>storageAccountId</code> to the diagnostic setting:</p>
+<div class="highlight"><pre><span></span><code><span class="n">AuditIfNotExists</span> <span class="s1">'Microsoft.Insights/diagnosticSettings'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'Every enabled log has retention, and the setting a storage account'</span> <span class="p">{</span>
+        <span class="n">Count</span> <span class="n">logs</span><span class="p">[*]</span> <span class="n">-Where</span> <span class="p">{</span>
+            <span class="n">Field</span> <span class="n">enabled</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'true'</span>
+            <span class="n">AnyOf</span> <span class="p">{</span>
+                <span class="n">Field</span> <span class="n">retentionPolicy</span><span class="p">.</span><span class="n">enabled</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Be</span> <span class="s1">'true'</span>
+                <span class="n">Field</span> <span class="n">storageAccountId</span> <span class="n">-Resource</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-Exist</span>
+            <span class="p">}</span>
+        <span class="p">}</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="n">0</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>-Resource</code> works in any <code>-Where</code> inside a field count or <code>Each</code>. <code>Tag</code> always names the resource's tag, so it doesn't need <code>-Resource</code>. A field of the resource gives the same answer for every element, so when the condition doesn't depend on the element, putting it outside the count is often clearer.</p>
 <h2 id="counting-a-list-of-values">Counting a list of values<a class="headerlink" href="#counting-a-list-of-values" title="Permanent link">&para;</a></h2>
 <p>A value count counts the members of a list rather than an array property: a literal array, <code>Param</code> or <code>Arm</code>. <code>Current</code> is the member being counted, and <code>-Name</code> gives it a name, which nested counts need:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Require</span> <span class="s1">'The name matches an allowed pattern'</span> <span class="p">{</span>

@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.9/decisions/0032-count-expressions/">
+        <link rel="canonical" href="https://bylaw.cloud/0.10/decisions/0032-count-expressions/">
       
       
       
@@ -963,6 +963,8 @@
       
         
       
+        
+      
     
     
     
@@ -1559,6 +1561,33 @@
     
   
   KeyVaultSecret
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kubernetes
 
     
   </span>
@@ -2281,6 +2310,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -4426,6 +4463,146 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0051-resource-provider-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0051: Resource provider modes: Kubernetes gets a keyword, and the data-plane modes stay unsupported while Azure allows only built-in definitions to use them
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0052-policy-linter-in-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0052: Run azure-policy-linter over Bylaw's output in CI, as an advisory check
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0053-diagnostics-from-linter-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0053: Diagnostics suggested by azure-policy-linter's rules
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0054-suppressing-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0054: Suppressing a diagnostic someone has accepted
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4744,6 +4921,7 @@
 <li><code>Count path[*]</code> is a field count, emitted as <code>{ "count": { "field": "&lt;alias&gt;[*]" } }</code>. <code>Count -Value &lt;array&gt; [-Name &lt;name&gt;]</code> is a value count. The array is a literal, a <code>Param</code> or an <code>Arm</code> expression.</li>
 <li><code>-Where { }</code> selects the elements to count, emitted as <code>count.where</code>. Without it, every element is counted. Statements in <code>-Where</code> are emitted <strong>as written</strong>, like <code>When</code>: they select elements, they aren't requirements, so they aren't inverted and get no missing-field guards. As in <code>When</code>, <code>-IfPresent</code> and <code>-Strict</code> are compile errors there. <code>AnyOf</code>, <code>AllOf</code> and nested <code>Count</code> work inside. <code>Each</code> isn't allowed inside <code>-Where</code>: use a nested <code>Count</code>.</li>
 <li>In a field count's <code>-Where</code>, field names are relative to the element, as in <code>Each</code>, and <code>Element</code> is the element itself.</li>
+<li><code>Field &lt;name&gt; -Resource</code> in a <code>-Where</code> is a field of the resource, not of the element. Amended 2026-12-02 (#90): Azure lets a count's <code>where</code> test any field of the resource, which it evaluates against the resource itself, and <code>ConvertTo-Bylaw</code> fell back to <code>Condition</code> for them, in 20 built-ins, the <code>*_AuditDiagnosticLog_Audit</code> family among them. The name resolves as it would outside the count: a short name, a full alias or a reserved field, against the resource type, or the related type in an existence condition. A full alias that isn't under the counted array was considered instead, with no switch, but then the meaning depends on how the field is spelt, and a short name or a reserved field such as <code>location</code> couldn't name the resource's. <code>-Resource</code> is allowed in a <code>-Where</code> inside a field count or <code>Each</code>, including a value count's <code>-Where</code> nested in one. Elsewhere, fields already name the resource, and in an <code>Each</code> body they are requirements with missing-field guards, so it is an error there (BYL1065). <code>Tag</code> always names the resource's tag, so it needs no switch.</li>
 <li><code>Count</code> is piped to <code>Must</code> like a value condition (ADR-0025). In <code>Require</code> the assertion is inverted and never guarded, since a count is never missing. In <code>When</code> it is emitted as written. The operators are <code>-Be</code>, <code>-BeIn</code> and the four comparisons. Others are a compile error.</li>
 <li><code>Count</code> works in <code>When</code>, <code>Require</code> and <code>Each</code>, and in an existence condition (ADR-0030). Inside <code>Each</code>, a field count's path is relative to the element, which gives the nested counts Learn allows.</li>
 <li>A field count's path may cross more than one array, such as <code>Count 'privateLinkServiceConnections[*].groupIds[*]'</code>. Amended 2026-12-02 (#89): this was BYL2005, and <code>ConvertTo-Bylaw</code> fell back to <code>Condition</code> for it, in 39 built-ins, nearly every private DNS zone DeployIfNotExists policy among them. Azure counts the innermost elements across all the outer ones, which a nested count per level doesn't express: <code>Count a[*] -Where { Count b[*] ... }</code> counts outer elements. So the path is emitted as written, <code>-Where</code> fields and <code>Element</code> are relative to the innermost element, and <code>Current</code> is <code>[current('&lt;full path&gt;')]</code>. <code>Each</code> stays one array level per block, since "every element across all the outer ones" is a nested <code>Each</code>.</li>
@@ -4773,7 +4951,7 @@
 </ul>
 <h3 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Front end: BYL1047 (neither or both of a path and <code>-Value</code>, a path without <code>[*]</code>, or a <code>-Value</code> that is not a list), BYL1048 (<code>-Name</code> on a field count, or not letters and digits), BYL1049 (a nested value count without <code>-Name</code>), BYL1050 (<code>Current</code> outside <code>-Where</code>, with a name no count has, or without a name in a nested value count), BYL1051 (an operator a count doesn't take, or <code>-IfPresent</code> or <code>-Strict</code> on a count), BYL1052 (<code>Count</code> used as a value). <code>-IfPresent</code> and <code>-Strict</code> in <code>-Where</code> are BYL1010, an empty <code>-Where</code> is BYL1013, and <code>Each</code> in <code>-Where</code> is BYL1002. <code>Tag (Current)</code> is BYL1059.</li>
+<li>Front end: BYL1047 (neither or both of a path and <code>-Value</code>, a path without <code>[*]</code>, or a <code>-Value</code> that is not a list), BYL1048 (<code>-Name</code> on a field count, or not letters and digits), BYL1049 (a nested value count without <code>-Name</code>), BYL1050 (<code>Current</code> outside <code>-Where</code>, with a name no count has, or without a name in a nested value count), BYL1051 (an operator a count doesn't take, or <code>-IfPresent</code> or <code>-Strict</code> on a count), BYL1052 (<code>Count</code> used as a value). <code>-IfPresent</code> and <code>-Strict</code> in <code>-Where</code> are BYL1010, an empty <code>-Where</code> is BYL1013, and <code>Each</code> in <code>-Where</code> is BYL1002. <code>Tag (Current)</code> is BYL1059. <code>Field -Resource</code> outside a <code>-Where</code> inside a field count or <code>Each</code> is BYL1065.</li>
 <li>Validation: BYL3100 (a count compared with something other than a whole number), BYL3101 (a <code>-Value</code> parameter that is not an <code>Array</code>), BYL3052 (more than 10 value counts in a rule), BYL3053 (more than 100 iterations over literal lists, nested counts multiplied).</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>

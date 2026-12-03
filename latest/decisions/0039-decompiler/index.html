@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.9/decisions/0039-decompiler/">
+        <link rel="canonical" href="https://bylaw.cloud/0.10/decisions/0039-decompiler/">
       
       
       
@@ -963,6 +963,8 @@
       
         
       
+        
+      
     
     
     
@@ -1559,6 +1561,33 @@
     
   
   KeyVaultSecret
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Kubernetes
 
     
   </span>
@@ -2281,6 +2310,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -4371,6 +4408,146 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0051-resource-provider-modes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0051: Resource provider modes: Kubernetes gets a keyword, and the data-plane modes stay unsupported while Azure allows only built-in definitions to use them
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0052-policy-linter-in-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0052: Run azure-policy-linter over Bylaw's output in CI, as an advisory check
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0053-diagnostics-from-linter-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0053: Diagnostics suggested by azure-policy-linter's rules
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0054-suppressing-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0054: Suppressing a diagnostic someone has accepted
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4617,7 +4794,7 @@
 <li><strong>Input:</strong> <code>-Path</code> takes files and folders of policy and policy set definitions in the EPAC format, plain <code>{ name, properties }</code> JSON, or a bare <code>properties</code> object, and objects from <code>Get-AzPolicyDefinition</code> and <code>Get-AzPolicySetDefinition</code> on the pipeline. Built-in definitions can be converted too.</li>
 <li><strong>Output:</strong> one <code>.bylaw.ps1</code> file per definition, named after it, mirroring the input folders. A DeployIfNotExists template is written beside it, in <code>templates/&lt;name&gt;.json</code>, and referenced with <code>-TemplateFile</code> (ADR-0031). <code>-PassThru</code> returns, per definition: name, source, the script text, a status, and diagnostics. Without <code>-OutputPath</code>, nothing is written.</li>
 <li><strong>Status:</strong> <code>Converted</code> (the file uses only the language), <code>EscapeHatch</code> (it uses raw conditions for some parts, ADR-0040), or <code>Failed</code> (nothing was written, and the diagnostics say why). Diagnostics are a new range, BYL6xxx, in the catalogue (ADR-0037). Since 2026-11-29, the warnings a converted file compiles with are reported too, as BYL6009 with the warning's own code and line, so they show at conversion rather than at the first build. Unknown-alias warnings are left out, since BYL6007 covers them.</li>
-<li><strong>A parameter key Azure doesn't have.</strong> A definition whose parameter has a key other than <code>type</code>, <code>metadata</code>, <code>defaultValue</code>, <code>allowedValues</code> and <code>schema</code>, such as an ARM template's <code>minValue</code> and <code>maxValue</code>, fails with BYL6014, naming the parameter and the keys, and nothing is written. Added 2026-12-02 (#103): two Community Policy definitions have <code>minValue</code> and <code>maxValue</code> on a <code>String</code> parameter. They were dropped, so the proof failed with BYL6004, which looked like a bug. A sandbox run showed that Azure rejects any such key in every API version up to 2026-07-01 (<code>InvalidRequestContent</code>: "Could not find member 'minValue' on object of type 'PolicyParameterDefinition'"), so there is nothing to keep or check. Like BYL6013, it says the definition is the problem, not the conversion, and the gallery shows such a definition as one Azure rejects.</li>
+<li><strong>A parameter key Azure doesn't have.</strong> A definition whose parameter has a key other than <code>type</code>, <code>metadata</code>, <code>defaultValue</code>, <code>allowedValues</code> and <code>schema</code>, such as an ARM template's <code>minValue</code> and <code>maxValue</code>, fails with BYL6014, naming the parameter and the keys, and nothing is written. Added 2026-12-02 (#103): three Community Policy soft delete definitions have <code>minValue</code> and <code>maxValue</code> on a parameter, two of them a <code>String</code>, reported upstream as <a href="https://github.com/Azure/Community-Policy/issues/560">Azure/Community-Policy#560</a>. They were dropped, so the proof failed with BYL6004, which looked like a bug. A sandbox run showed that Azure rejects any such key in every API version up to 2026-07-01 (<code>InvalidRequestContent</code>: "Could not find member 'minValue' on object of type 'PolicyParameterDefinition'"), so there is nothing to keep or check. Like BYL6013, it says the definition is the problem, not the conversion, and the gallery shows such a definition as one Azure rejects.</li>
 <li>Existing files are never overwritten unless <code>-Force</code> is given.</li>
 </ul>
 <h3 id="how-it-converts">How it converts<a class="headerlink" href="#how-it-converts" title="Permanent link">&para;</a></h3>
