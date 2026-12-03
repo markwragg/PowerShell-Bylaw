@@ -1,0 +1,59 @@
+{
+  "name": "kubernetes-block-host-namespace",
+  "properties": {
+    "displayName": "Kubernetes pods must not share the host namespace",
+    "mode": "Microsoft.Kubernetes.Data",
+    "description": "Blocks pods in AKS and Arc-enabled Kubernetes clusters from sharing the host's process ID or IPC namespace.",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Kubernetes"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "allowedValues": [
+          "Audit",
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Audit"
+      },
+      "excludedNamespaces": {
+        "type": "Array",
+        "metadata": {
+          "description": "Namespaces the constraint doesn't apply to."
+        },
+        "defaultValue": [
+          "kube-system",
+          "gatekeeper-system",
+          "azure-arc"
+        ]
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "in": [
+          "Microsoft.ContainerService/managedClusters",
+          "Microsoft.Kubernetes/connectedClusters"
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "templateInfo": {
+            "sourceType": "PublicURL",
+            "url": "https://store.policy.core.windows.net/kubernetes/block-host-namespace/v4/template.yaml"
+          },
+          "apiGroups": [
+            ""
+          ],
+          "kinds": [
+            "Pod"
+          ],
+          "excludedNamespaces": "[parameters('excludedNamespaces')]"
+        }
+      }
+    }
+  }
+}

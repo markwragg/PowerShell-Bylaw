@@ -20,6 +20,9 @@ $script:BylawEffectKeywords = [ordered]@{
     DeployIfNotExists = @{ Allowed = @('DeployIfNotExists', 'AuditIfNotExists', 'Disabled'); Generated = @('DeployIfNotExists', 'Disabled'); Example = "DeployIfNotExists '...' -Role 'Contributor' { Require ...; Deployment ... }" }
     DenyAction = @{ Allowed = @('DenyAction', 'AuditAction', 'Disabled'); Generated = @('DenyAction', 'Disabled'); Example = 'DenyAction Delete' }
     Manual     = @{ Allowed = @('Manual', 'Disabled'); Generated = @('Manual', 'Disabled'); Example = 'Manual -DefaultState Unknown' }
+    # With a constraint template; with a mutation, Mutate and Disabled (Get-BylawAllowedEffect,
+    # ADR-0051).
+    Kubernetes = @{ Allowed = @('Audit', 'Deny', 'Disabled'); Generated = @('Audit', 'Deny', 'Disabled'); Example = 'Kubernetes -Effect (Param Effect) -TemplateUrl https://... -Kinds Pod' }
 }
 
 function Get-BylawEffectKeyword {
@@ -33,6 +36,7 @@ function Get-BylawEffectKeyword {
     if ($Effect -is [BylawDeployIfNotExists]) { return 'DeployIfNotExists' }
     if ($Effect -is [BylawDenyAction]) { return 'DenyAction' }
     if ($Effect -is [BylawManual]) { return 'Manual' }
+    if ($Effect -is [BylawKubernetes]) { return 'Kubernetes' }
     'Effect'
 }
 
@@ -45,6 +49,10 @@ function Get-BylawAllowedEffect {
     $keyword = Get-BylawEffectKeyword -Effect $Effect
     if ($keyword -eq 'Effect') {
         return $script:BylawSupportedEffects
+    }
+    # A Kubernetes mutation takes Mutate and Disabled, not a template's effects (ADR-0051).
+    if ($Effect -is [BylawKubernetes] -and $Effect.Mutation) {
+        return $script:BylawKubernetesMutationEffects
     }
     $entry = $script:BylawEffectKeywords[$keyword]
     if ($Generated) { $entry.Generated } else { $entry.Allowed }
@@ -228,10 +236,41 @@ function ConvertTo-BylawPolicyRuleObject {
     elseif ($then -is [BylawManual] -and $then.DefaultState) {
         $thenObject['details'] = [ordered]@{ defaultState = $then.DefaultState }
     }
+    elseif ($then -is [BylawKubernetes]) {
+        $thenObject['details'] = ConvertTo-BylawKubernetesDetailsObject -Kubernetes $then -Policy $Policy
+    }
     [ordered]@{
         if   = ConvertTo-BylawConditionObject -Condition $Policy.Rule.If -Policy $Policy
         then = $thenObject
     }
+}
+
+function ConvertTo-BylawKubernetesDetailsObject {
+    # { templateInfo or mutationInfo, then the match and values } (ADR-0051). A URL is PublicURL, and
+    # a local file is embedded as Base64Encoded content.
+    param([Parameter(Mandatory)] [BylawKubernetes] $Kubernetes, [Parameter(Mandatory)] [BylawPolicy] $Policy)
+
+    $info = if ($Kubernetes.Url) {
+        [ordered]@{ sourceType = 'PublicURL'; url = $Kubernetes.Url }
+    }
+    else {
+        [ordered]@{ sourceType = 'Base64Encoded'; content = $Kubernetes.Content }
+    }
+    $key = if ($Kubernetes.Mutation) { 'mutationInfo' } else { 'templateInfo' }
+    $details = [ordered]@{ $key = $info }
+    foreach ($option in $script:BylawKubernetesMatchOptions.Keys) {
+        if ($null -ne $Kubernetes.$option) {
+            $details[$script:BylawKubernetesMatchOptions[$option]] = ConvertTo-BylawValueObject -Value $Kubernetes.$option -Policy $Policy
+        }
+    }
+    if ($null -ne $Kubernetes.Values) {
+        $values = [ordered]@{}
+        foreach ($name in $Kubernetes.Values.Keys) {
+            $values[$name] = ConvertTo-BylawValueObject -Value $Kubernetes.Values[$name] -Policy $Policy
+        }
+        $details['values'] = $values
+    }
+    $details
 }
 
 function ConvertTo-BylawIfNotExistsDetailsObject {

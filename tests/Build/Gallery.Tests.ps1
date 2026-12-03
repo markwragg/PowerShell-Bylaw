@@ -17,7 +17,8 @@ BeforeAll {
     $rule = '"policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" } ] }, "then": { "effect": "Deny" } }'
     Write-Definition 'tls.json' "{ `"name`": `"fixture-tls`", `"properties`": { `"displayName`": `"Fixture TLS`", `"description`": `"Requires TLS 1.2.`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
     Write-Definition 'markup.json' "{ `"name`": `"fixture-markup`", `"properties`": { `"displayName`": `"<script>alert(1)</script> & co`", `"description`": `"<img src=x onerror=alert(2)>`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
-    Write-Definition 'kubernetes.json' '{ "name": "fixture-kubernetes", "properties": { "displayName": "Fixture Kubernetes", "description": "A resource provider mode.", "mode": "Microsoft.Kubernetes.Data", "metadata": { "category": "Kubernetes", "version": "1.0.0" }, "policyRule": { "if": { "field": "type", "equals": "Microsoft.ContainerService/managedClusters" }, "then": { "effect": "Audit" } } } }'
+    # A mode Azure allows only in built-in definitions, so it doesn't convert (ADR-0051).
+    Write-Definition 'keyvault-data.json' '{ "name": "fixture-keyvault-data", "properties": { "displayName": "Fixture Key Vault data", "description": "A resource provider mode for built-in definitions only.", "mode": "Microsoft.KeyVault.Data", "metadata": { "category": "Key Vault", "version": "1.0.0" }, "policyRule": { "if": { "field": "type", "equals": "Microsoft.KeyVault.Data/vaults/certificates" }, "then": { "effect": "Audit" } } } }'
     # A parameter type Azure doesn't have, as in Community Policy's App Configuration soft delete policy.
     Write-Definition 'minvalue.json' '{ "name": "fixture-minvalue", "properties": { "displayName": "Fixture minValue", "description": "An ARM template parameter key.", "mode": "Indexed", "metadata": { "category": "Storage", "version": "1.0.0" }, "parameters": { "days": { "type": "String", "minValue": 1, "maxValue": 365 } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" } ] }, "then": { "effect": "Deny" } } } }'
     Write-Definition 'int.json' '{ "name": "fixture-int", "properties": { "displayName": "Fixture int", "description": "An ARM template type.", "mode": "Indexed", "metadata": { "category": "Storage", "version": "1.0.0" }, "parameters": { "days": { "type": "int" } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" } ] }, "then": { "effect": "Deny" } } } }'
@@ -47,7 +48,7 @@ Describe 'New-GallerySite' {
     It 'converts what it shows, and counts what it leaves out' {
         $Summary.Count | Should -Be 1
         $Summary[0].Converted | Should -Be 3 -Because 'both policies and the initiative convert'
-        $Summary[0].Failed | Should -Be 3 -Because 'the int and minValue fixtures break a check or Azure, and Kubernetes has a resource provider mode'
+        $Summary[0].Failed | Should -Be 3 -Because 'the int and minValue fixtures break a check or Azure, and Key Vault data has a mode for built-in definitions only'
         $Summary[0].Initiatives | Should -Be 1
         $Summary[0].LeftOut.Path | Should -Be 1
         $Summary[0].LeftOut.Placeholder | Should -Be 1
@@ -76,7 +77,7 @@ Describe 'New-GallerySite' {
     }
 
     It 'shows why a definition doesn''t convert, with the diagnostic''s link' {
-        $page = Get-Entry 'Fixture Kubernetes'
+        $page = Get-Entry 'Fixture Key Vault data'
         $page | Should -Match "Doesn&#39;t convert yet|Doesn't convert yet"
         $page | Should -Match '<a href="https://bylaw\.cloud/[^"]+#byl6002">BYL6002</a>'
         $page | Should -Not -Match '<strong>Bylaw</strong>'

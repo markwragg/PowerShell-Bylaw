@@ -33,9 +33,10 @@ function Resource {
     #>
     [CmdletBinding()]
     param(
-        # The resource type, e.g. Microsoft.Storage/storageAccounts, or * for every type.
+        # The resource type, e.g. Microsoft.Storage/storageAccounts, or * for every type. Under
+        # Mode = 'Microsoft.Kubernetes.Data', one or both cluster types (ADR-0051).
         [Parameter(Mandatory, Position = 0)]
-        [string] $Type,
+        [string[]] $Type,
 
         # Optional: without it, every resource of the type is selected (ADR-0002).
         [Parameter(Position = 1)]
@@ -47,14 +48,21 @@ function Resource {
     if ($null -eq $parent -or -not (Test-BylawSingleton -Frame $parent -Keyword 'Resource' -Location $location)) {
         return
     }
-    if ($Type -ne '*' -and $Type -notmatch '^[A-Za-z0-9.]+/[A-Za-z0-9./]+$') {
-        Add-BylawDiagnostic -Severity Error -Code 'BYL1021' -Location $location -Message (
-            "Resource type '$Type' is not a valid type such as 'Microsoft.Storage/storageAccounts'. Use Resource * for no type condition."
-        )
-        return
+    $types = @($Type)
+    foreach ($one in $types) {
+        if (($one -ne '*' -or $types.Count -gt 1) -and $one -notmatch '^[A-Za-z0-9.]+/[A-Za-z0-9./]+$') {
+            Add-BylawDiagnostic -Severity Error -Code 'BYL1021' -Location $location -Message (
+                "Resource type '$one' is not a valid type such as 'Microsoft.Storage/storageAccounts'. Use Resource * for no type condition."
+            )
+            return
+        }
     }
 
-    $scope = [BylawResourceScope]::new($Type)
+    $scope = [BylawResourceScope]::new($types[0])
+    if ($types.Count -gt 1) {
+        # Several types are checked against the mode in validation (ADR-0051, BYL3161, BYL3162).
+        $scope.Types = [string[]] $types
+    }
     $scope.Location = $location
     $parent.Node.Resource = $scope
 

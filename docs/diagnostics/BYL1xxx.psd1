@@ -616,5 +616,24 @@ Count logs[*] -Where {
 '@
             Adr         = '0032'
         }
+        @{
+            Code        = 'BYL1066'
+            Severity    = 'Error'
+            Title       = 'Invalid Kubernetes options'
+            Explanation = 'Kubernetes takes exactly one of -TemplateUrl or -TemplateFile, a Gatekeeper constraint template, and -MutationUrl or -MutationFile, a Gatekeeper mutation. -Effect is required, since Kubernetes has no effect of its own name: Audit, Deny or Disabled with a template, Mutate or Disabled with a mutation, or a parameter. A URL is https, and -Values is a hashtable (ADR-0051).'
+            Fix         = 'Give one template or mutation, an -Effect it can have, and the other options as the message says.'
+            Example     = @'
+Kubernetes -Effect (Param Effect) -TemplateUrl 'https://store.policy.core.windows.net/kubernetes/block-host-namespace/v4/template.yaml' -Kinds @('Pod')
+'@
+            Adr         = '0051'
+        }
+        @{
+            Code        = 'BYL1067'
+            Severity    = 'Error'
+            Title       = 'Invalid Kubernetes template or mutation file'
+            Explanation = 'A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file''s folder and embedded in the definition. Bylaw can''t read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051).'
+            Fix         = 'Correct the path, or give the file of the kind the option takes.'
+            Adr         = '0051'
+        }
     )
 }

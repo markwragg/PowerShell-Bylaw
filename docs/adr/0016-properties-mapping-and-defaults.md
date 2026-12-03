@@ -24,7 +24,7 @@ Chosen option: "`Version` maps to `metadata.version` only, and `Mode` defaults t
 |---|---|---|---|
 | `DisplayName` | `properties.displayName` | yes | 1 to 128 characters. Azure rejects a longer one on a custom policy or initiative, though some built-ins have one (measured 2026-12-02, #118). |
 | `Description` | `properties.description` | no | at most 512 characters. Azure rejects a longer one on a custom definition (measured 2026-12-02, #118). |
-| `Mode` | `properties.mode` | no, defaults to `All` | `All` or `Indexed`, ignoring case, emitted as `All` or `Indexed` |
+| `Mode` | `properties.mode` | no, defaults to `All` | `All` or `Indexed`, ignoring case, emitted as `All` or `Indexed`. Since 2026-12-02 also `Microsoft.Kubernetes.Data`, with the `Kubernetes` keyword (ADR-0051). |
 | `Version` | `metadata.version` | no | SemVer `major.minor.patch`, optionally with a `-preview` or `-deprecated` suffix |
 | `PolicyVersion` | `properties.version`, plain JSON only | no | `major.minor.patch`, optionally with `-preview`, as Learn gives it. EPAC output reports BYL4013. |
 | `Category` | `metadata.category` | no | string |

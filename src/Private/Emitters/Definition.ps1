@@ -3,11 +3,17 @@
 # Format-specific rules, such as EPAC's effect parameter conventions, belong in the emitter.
 
 function Get-BylawCanonicalMode {
-    # 'All' or 'Indexed', from Properties.Mode (validated earlier, ignoring case). Defaults to All.
+    # 'All', 'Indexed' or 'Microsoft.Kubernetes.Data', from Properties.Mode (validated earlier,
+    # ignoring case). Defaults to All.
     param([AllowNull()] [BylawProperties] $Properties)
 
     if ($null -ne $Properties -and $Properties.Mode -and $Properties.Mode -eq 'Indexed') {
         return 'Indexed'
+    }
+    # The one resource provider mode Azure allows in a custom definition that Bylaw supports
+    # (ADR-0051).
+    if ($null -ne $Properties -and $Properties.Mode -and $Properties.Mode -eq $script:BylawKubernetesMode) {
+        return $script:BylawKubernetesMode
     }
     'All'
 }

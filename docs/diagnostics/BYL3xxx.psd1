@@ -34,9 +34,9 @@
             Code        = 'BYL3004'
             Severity    = 'Error'
             Title       = 'Unsupported Mode'
-            Explanation = 'Language version 1.0 supports the All and Indexed modes. The resource provider modes, such as Microsoft.Kubernetes.Data, have different rules and effects, which Bylaw doesn''t cover yet.'
-            Fix         = 'Use Mode = ''All'' or ''Indexed''.'
-            Adr         = '0016'
+            Explanation = 'Bylaw supports the All and Indexed modes, and Microsoft.Kubernetes.Data with the Kubernetes keyword. Azure allows the other resource provider modes in the built-ins, such as Microsoft.KeyVault.Data, only in built-in definitions: it rejects a custom definition in them (InvalidPolicyDefinitionMode, measured 2026-12-02), so Bylaw, which builds custom definitions, can''t use them (ADR-0051).'
+            Fix         = 'Use Mode = ''All'' or ''Indexed'', or ''Microsoft.Kubernetes.Data'' with Kubernetes.'
+            Adr         = '0051'
         }
         @{
             Code        = 'BYL3005'
@@ -869,6 +869,38 @@ When { Field type | Must -BeIn 'Microsoft.Compute/virtualMachines', 'Microsoft.C
 Count securityRules[*] | Must -BeLessOrEqual 10
 '@
             Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3160'
+            Severity    = 'Error'
+            Title       = 'Kubernetes without its mode, or its mode without Kubernetes'
+            Explanation = 'Mode = ''Microsoft.Kubernetes.Data'' and the Kubernetes keyword go together. The mode evaluates what runs in a cluster, which only a constraint template or mutation describes, and the keyword''s details mean nothing in another mode (ADR-0051).'
+            Fix         = 'With Kubernetes, set Mode = ''Microsoft.Kubernetes.Data'' in Properties. With that mode, use Kubernetes in place of Effect.'
+            Adr         = '0051'
+        }
+        @{
+            Code        = 'BYL3161'
+            Severity    = 'Error'
+            Title       = 'Resource with several types'
+            Explanation = 'Resource takes several types only under Mode = ''Microsoft.Kubernetes.Data'', for the two cluster types, where they are emitted as type in [ ... ]. Elsewhere, a short field name could belong to either type, so a policy has one (ADR-0051).'
+            Fix         = 'Write one type. For a policy on several types, use Resource * with When { Field type | Must -BeIn ... }, and full alias names.'
+            Example     = @'
+Resource * {
+    When { Field type | Must -BeIn 'Microsoft.Storage/storageAccounts', 'Microsoft.KeyVault/vaults' }
+}
+'@
+            Adr         = '0051'
+        }
+        @{
+            Code        = 'BYL3162'
+            Severity    = 'Error'
+            Title       = 'Invalid Resource for a Kubernetes policy'
+            Explanation = 'Under Mode = ''Microsoft.Kubernetes.Data'', Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).'
+            Fix         = 'Name one or both cluster types, and leave out the block.'
+            Example     = @'
+Resource 'Microsoft.ContainerService/managedClusters', 'Microsoft.Kubernetes/connectedClusters'
+'@
+            Adr         = '0051'
         }
     )
 }

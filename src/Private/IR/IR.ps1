@@ -547,6 +547,32 @@ class BylawManual : BylawEffect {
     BylawManual([BylawValue] $value) : base($value) {}
 }
 
+class BylawKubernetes : BylawEffect {
+    # Kubernetes, for Mode = 'Microsoft.Kubernetes.Data' (ADR-0051). Value is the -Effect: Audit,
+    # Deny, Mutate or Disabled, or a parameter or expression. A constraint template for Audit and
+    # Deny, or a mutation for Mutate, as a URL or a local file embedded as Base64Encoded.
+    [bool] $Mutation
+    [string] $Url
+    # The local file's full path, and its content as base64, or $null for a URL.
+    [string] $File
+    [string] $Content
+    # The details that match what the constraint applies to, and its values: each $null when not
+    # set, or a literal, Param or Arm.
+    [BylawValue] $ApiGroups
+    [BylawValue] $Kinds
+    [BylawValue] $Namespaces
+    [BylawValue] $ExcludedNamespaces
+    [BylawValue] $LabelSelector
+    [BylawValue] $Source
+    [BylawValue] $Warn
+    # Constraint parameter name -> value, in the order written, or $null.
+    [System.Collections.Specialized.OrderedDictionary] $Values
+
+    BylawKubernetes() {}
+
+    BylawKubernetes([BylawValue] $value) : base($value) {}
+}
+
 class BylawPolicyRule : BylawNode {
     [BylawCondition] $If
     [BylawEffect] $Then
@@ -665,8 +691,11 @@ class BylawApplicability : BylawNode {
 }
 
 class BylawResourceScope : BylawNode {
-    # Resource type as written, or '*' for no type condition.
+    # Resource type as written, or '*' for no type condition. With several types, the first.
     [string] $Type
+    # Every type, when more than one is written: only under Mode = 'Microsoft.Kubernetes.Data',
+    # for the two cluster types (ADR-0051). Empty otherwise.
+    [string[]] $Types = @()
     # Type in the alias snapshot's casing, set by the alias resolution pass.
     [string] $ResolvedType
     [System.Collections.Generic.List[object]] $When = [System.Collections.Generic.List[object]]::new()

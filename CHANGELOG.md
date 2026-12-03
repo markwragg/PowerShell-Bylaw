@@ -56,6 +56,10 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * For a whole project, with `"suppress": { "BYL3029": "reason" }` in `bylaw.json`.
   * An error can't be suppressed. The summary line says how many diagnostics were suppressed, and `-PassThru` results list them in `Suppressed`, with their reasons. A comment that suppressed nothing is reported as Information (BYL5051), and one without a reason warns (BYL5050).
 * `Build-Bylaw -WarningsAsErrors`, or `"warningsAsErrors": true` in `bylaw.json`, fails the build when a warning that isn't suppressed remains, so a pipeline can require a clean build. Information never fails it.
+* Kubernetes policy, with `Mode = 'Microsoft.Kubernetes.Data'` and a `Kubernetes` keyword in place of `Effect` (ADR-0051, #74). Its rule is a Gatekeeper constraint template, from `-TemplateUrl` or a `-TemplateFile` beside the policy, which is embedded. `Mutate` takes a Gatekeeper mutation, from `-MutationUrl` or `-MutationFile`. `-ApiGroups`, `-Kinds`, `-Namespaces`, `-ExcludedNamespaces`, `-LabelSelector`, `-Source`, `-Warn` and `-Values` set the rest of its details, and it takes its options as a hashtable too. `Resource` names one or both cluster types, with no block. A sandbox run confirmed that Azure accepts these as custom definitions.
+  * `ConvertTo-Bylaw` converts 74 of Azure's 76 Kubernetes built-ins, which it couldn't before. The other two are deprecated, in a form from before `templateInfo`.
+  * Azure allows the other resource provider modes in the built-ins, such as `Microsoft.KeyVault.Data`, only in built-in definitions: a sandbox run found it rejects a custom definition in each. So BYL3004 and `ConvertTo-Bylaw` now say that, rather than that Bylaw doesn't support them yet.
+  * The example `kubernetes-block-host-namespace` shows the keyword, and the effects guide has a Kubernetes section.
 
 ## [0.9.0-alpha] - 2026-12-01
 

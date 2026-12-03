@@ -432,11 +432,16 @@ function ConvertFrom-BylawPlainDiagnostic {
 }
 
 function Get-BylawPolicyInputFile {
-    # Full paths of the files a policy reads besides its source: a DeployIfNotExists template file.
+    # Full paths of the files a policy reads besides its source: a DeployIfNotExists template file,
+    # or a Kubernetes template or mutation file.
     [OutputType([string])]
     param([Parameter(Mandatory)] [BylawPolicy] $Policy)
 
     if ($Policy.Effect -is [BylawDeployIfNotExists] -and $null -ne $Policy.Effect.Deployment -and $Policy.Effect.Deployment.TemplateFile) {
         $Policy.Effect.Deployment.TemplateFile
+    }
+    # A Kubernetes constraint template or mutation file (ADR-0051).
+    if ($Policy.Effect -is [BylawKubernetes] -and $Policy.Effect.File) {
+        $Policy.Effect.File
     }
 }
