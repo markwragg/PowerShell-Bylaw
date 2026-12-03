@@ -271,6 +271,17 @@ Effect (Param Effect)
             Adr         = '0021'
         }
         @{
+            Code        = 'BYL3037'
+            Severity    = 'Information'
+            Title       = 'Parameter name starts with an acronym'
+            Explanation = 'A parameter''s JSON name is its name with only the first letter lower-cased, so a name that starts with two capitals, such as VMSku, is emitted as vMSku.'
+            Fix         = 'To emit the name exactly as written, set JsonName to it as well. JsonName is emitted as given, so it can also be any other name you want in the JSON, such as vmSku.'
+            Example     = @'
+Parameter VMSku @{ Type = 'String'; JsonName = 'VMSku' }
+'@
+            Adr         = '0018'
+        }
+        @{
             Code        = 'BYL3040'
             Severity    = 'Warning'
             Title       = 'Tags or location checked with Mode All'
