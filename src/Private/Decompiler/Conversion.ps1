@@ -106,7 +106,8 @@ function ConvertTo-BylawConversion {
     $fileName = if ($fromFile) { [System.IO.Path]::GetFileName($Entry.Source) } else { 'pipeline input' }
     $fallback = if ($Name) { $Name } elseif ($fromFile) { $fileName.Split('.')[0] } else { '' }
     $ownName = [string] (Get-BylawDictionaryValue -Dictionary $definition -Key 'name')
-    if ($Name -and $ownName) {
+    # A rule on its own has the stand-in's name, which may be -Name, so it isn't a name of its own.
+    if ($Name -and $ownName -and -not $result.Partial) {
         $result.Name = $ownName
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6002', "It has a name, '$ownName', so -Name '$Name' wasn't used: -Name is only for a definition without one. Leave -Name out to convert it as '$ownName'.", $location))
         return $result

@@ -1266,7 +1266,8 @@ Describe 'ConvertTo-Bylaw' {
         }
 
         It 'uses -Name as the stand-in name of a bare rule, which is still a rule on its own' {
-            $result = $learnRule | ConvertTo-Bylaw -Name 'abc-names' -WarningAction SilentlyContinue
+            $result = $learnRule | ConvertTo-Bylaw -Name 'abc-names' -WarningAction SilentlyContinue -ErrorAction Stop
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
             $result.Partial | Should -BeTrue
             $result.Name | Should -Be 'abc-names'
             $result.Script | Should -Not -BeLike '*abc-names*'
