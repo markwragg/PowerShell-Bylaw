@@ -23,6 +23,8 @@ $script:BylawEffectKeywords = [ordered]@{
     # With a constraint template; with a mutation, Mutate and Disabled (Get-BylawAllowedEffect,
     # ADR-0051).
     Kubernetes = @{ Allowed = @('Audit', 'Deny', 'Disabled'); Generated = @('Audit', 'Deny', 'Disabled'); Example = 'Kubernetes -Effect (Param Effect) -TemplateUrl https://... -Kinds Pod' }
+    # As Azure spells them; the only effects Mode = 'Microsoft.Network.Data' allows (ADR-0056).
+    AddToNetworkGroup = @{ Allowed = @('addToNetworkGroup', 'Disabled'); Generated = @('addToNetworkGroup', 'Disabled'); Example = "AddToNetworkGroup -NetworkGroupId '/subscriptions/.../networkGroups/ng-production'" }
 }
 
 function Get-BylawEffectKeyword {
@@ -37,6 +39,7 @@ function Get-BylawEffectKeyword {
     if ($Effect -is [BylawDenyAction]) { return 'DenyAction' }
     if ($Effect -is [BylawManual]) { return 'Manual' }
     if ($Effect -is [BylawKubernetes]) { return 'Kubernetes' }
+    if ($Effect -is [BylawAddToNetworkGroup]) { return 'AddToNetworkGroup' }
     'Effect'
 }
 
@@ -238,6 +241,10 @@ function ConvertTo-BylawPolicyRuleObject {
     }
     elseif ($then -is [BylawKubernetes]) {
         $thenObject['details'] = ConvertTo-BylawKubernetesDetailsObject -Kubernetes $then -Policy $Policy
+    }
+    elseif ($then -is [BylawAddToNetworkGroup]) {
+        # Exactly networkGroupId: Azure's schema for the details allows nothing else (ADR-0056).
+        $thenObject['details'] = [ordered]@{ networkGroupId = $then.NetworkGroupId }
     }
     [ordered]@{
         if   = ConvertTo-BylawConditionObject -Condition $Policy.Rule.If -Policy $Policy

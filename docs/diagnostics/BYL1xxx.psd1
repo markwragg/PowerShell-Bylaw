@@ -664,5 +664,16 @@ Policy 'allowed-locations' {
             Fix         = 'Flatten the value, for example by assigning inner parts to variables first.'
             Adr         = '0047'
         }
+        @{
+            Code        = 'BYL1070'
+            Severity    = 'Error'
+            Title       = 'Invalid AddToNetworkGroup -NetworkGroupId'
+            Explanation = 'AddToNetworkGroup needs -NetworkGroupId, the network group''s full resource ID, written out. Azure checks it against the form /subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.Network/networkManagers/<manager>/networkGroups/<name>, so it can''t be a parameter or expression, measured in a sandbox. Azure also checks that the group exists and that you can join it, which Bylaw can''t (ADR-0056).'
+            Fix         = 'Give the network group''s resource ID, from the portal or Get-AzNetworkManagerGroup.'
+            Example     = @'
+AddToNetworkGroup -NetworkGroupId '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkManagers/nm-hub/networkGroups/ng-production'
+'@
+            Adr         = '0056'
+        }
     )
 }

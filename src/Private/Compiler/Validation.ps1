@@ -31,6 +31,7 @@ function Invoke-BylawValidation {
     Test-BylawPolicyParameter -Policy $Policy -Add $add
     Test-BylawEffect -Policy $Policy -Add $add
     Test-BylawKubernetesPolicy -Policy $Policy -Add $add
+    Test-BylawNetworkDataPolicy -Policy $Policy -Add $add
 
     $scope = $Policy.Resource
     $assertions = if ($null -ne $scope) { @(Get-BylawAssertion -Scope $scope) } else { @() }
@@ -69,7 +70,7 @@ function Invoke-BylawValidation {
         # DenyAction and Manual apply to every resource that matches the type and When: those are
         # the resources that can't be deleted, or whose compliance is attested (ADR-0017). For
         # AuditIfNotExists and DeployIfNotExists, the existence condition decides (ADR-0030).
-        $selectsOnly = $Policy.Effect -is [BylawDenyAction] -or $Policy.Effect -is [BylawManual] -or $Policy.Effect -is [BylawIfNotExists] -or $Policy.Effect -is [BylawKubernetes]
+        $selectsOnly = $Policy.Effect -is [BylawDenyAction] -or $Policy.Effect -is [BylawManual] -or $Policy.Effect -is [BylawIfNotExists] -or $Policy.Effect -is [BylawKubernetes] -or $Policy.Effect -is [BylawAddToNetworkGroup]
         if ($scope.Requirements.Count -eq 0 -and -not $selectsOnly) {
             $message = if ($scope.IsAnyType() -and $scope.When.Count -eq 0) {
                 $null

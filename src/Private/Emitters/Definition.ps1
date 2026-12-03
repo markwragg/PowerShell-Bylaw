@@ -3,7 +3,7 @@
 # Format-specific rules, such as EPAC's effect parameter conventions, belong in the emitter.
 
 function Get-BylawCanonicalMode {
-    # 'All', 'Indexed' or 'Microsoft.Kubernetes.Data', from Properties.Mode (validated earlier,
+    # 'All', 'Indexed', 'Microsoft.Kubernetes.Data' or 'Microsoft.Network.Data', from Properties.Mode (validated earlier,
     # ignoring case). Defaults to All.
     param([AllowNull()] [BylawProperties] $Properties)
 
@@ -14,6 +14,10 @@ function Get-BylawCanonicalMode {
     # (ADR-0051).
     if ($null -ne $Properties -and $Properties.Mode -and $Properties.Mode -eq $script:BylawKubernetesMode) {
         return $script:BylawKubernetesMode
+    }
+    # Azure Virtual Network Manager's mode, for AddToNetworkGroup (ADR-0056).
+    if ($null -ne $Properties -and $Properties.Mode -and $Properties.Mode -eq $script:BylawNetworkDataMode) {
+        return $script:BylawNetworkDataMode
     }
     'All'
 }
