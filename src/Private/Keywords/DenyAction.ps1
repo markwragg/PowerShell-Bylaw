@@ -81,6 +81,7 @@ function Manual {
     param(
         # The compliance state before anyone attests: Unknown (Azure's default), Compliant or
         # NonCompliant.
+        [Parameter(Position = 0)]
         [string] $DefaultState,
 
         # The effect as a parameter, (Param Effect). Without it, the effect is Manual.

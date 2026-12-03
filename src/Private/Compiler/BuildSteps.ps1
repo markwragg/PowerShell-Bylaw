@@ -211,7 +211,8 @@ function Write-BylawBuildOutput {
 
 function ConvertTo-BylawBuildResult {
     # -PassThru's result for each policy and initiative, with the warnings and Information about it
-    # that weren't suppressed, and what a suppression hid, with its reason (ADR-0054).
+    # that weren't suppressed, as diagnostics, and what a suppression hid, with its reason
+    # (ADR-0054). Each prints as the line the console shows, so a script can read it as text.
     param(
         [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled,
         [Parameter(Mandatory)] [object] $Suppression,
@@ -221,9 +222,12 @@ function ConvertTo-BylawBuildResult {
     foreach ($entry in $Compiled) {
         $all = @(@($entry.FileDiagnostics) + @($entry.Policy.Diagnostics))
         $shown = @($all | Where-Object { -not $SuppressedSet.Contains($_) })
-        $warnings = @($shown | Where-Object Severity -EQ ([BylawSeverity]::Warning) | ForEach-Object { $_.ToString() })
-        $notes = @($shown | Where-Object Severity -EQ ([BylawSeverity]::Information) | ForEach-Object { $_.ToString() })
-        $hidden = @($Suppression.Suppressed | Where-Object { $all -contains $_.Diagnostic } | ForEach-Object { "$($_.Diagnostic) (suppressed: $($_.Reason))" })
+        $warnings = @($shown | Where-Object Severity -EQ ([BylawSeverity]::Warning))
+        $notes = @($shown | Where-Object Severity -EQ ([BylawSeverity]::Information))
+        $hidden = @($Suppression.Suppressed | Where-Object { $all -contains $_.Diagnostic } | ForEach-Object {
+                $item = [pscustomobject]@{ PSTypeName = 'Bylaw.SuppressedDiagnostic'; Code = $_.Diagnostic.Code; Diagnostic = $_.Diagnostic; Reason = $_.Reason }
+                $item | Add-Member -MemberType ScriptMethod -Name ToString -Value { "$($this.Diagnostic) (suppressed: $($this.Reason))" } -Force -PassThru
+            })
         [pscustomobject]@{
             PSTypeName  = 'Bylaw.BuildResult'
             Kind        = $entry.Kind
@@ -232,10 +236,10 @@ function ConvertTo-BylawBuildResult {
             SourceLine  = $entry.Policy.Line
             OutputFile  = $entry.OutputFile
             Json        = $entry.Policy.Text
-            Warnings    = [string[]] $warnings
+            Warnings    = [object[]] $warnings
             # Information diagnostics, which the console hides unless asked for (ADR-0053).
-            Information = [string[]] $notes
-            Suppressed  = [string[]] $hidden
+            Information = [object[]] $notes
+            Suppressed  = [object[]] $hidden
         }
     }
 }
