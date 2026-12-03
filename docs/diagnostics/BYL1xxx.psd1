@@ -630,7 +630,7 @@ Kubernetes -Effect (Param Effect) -TemplateUrl 'https://store.policy.core.window
         @{
             Code        = 'BYL1067'
             Severity    = 'Error'
-            Title       = 'Kubernetes template or mutation file'
+            Title       = 'Invalid Kubernetes template or mutation file'
             Explanation = 'A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file''s folder and embedded in the definition. Bylaw can''t read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051).'
             Fix         = 'Correct the path, or give the file of the kind the option takes.'
             Adr         = '0051'
