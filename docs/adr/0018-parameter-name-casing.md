@@ -34,7 +34,7 @@ Chosen option: "Lower-case the first character, with a `JsonName` override".
 ### Consequences
 
 * Good, because the common case matches built-in conventions with no extra syntax.
-* Bad, because names that start with an acronym come out awkwardly (`vMSku`) unless `JsonName` is set. A compile-time warning could suggest `JsonName` when a name starts with two capitals.
+* Bad, because names that start with an acronym come out awkwardly (`vMSku`) unless `JsonName` is set. A name that starts with two capitals is reported as Information (BYL3037), suggesting `JsonName`; not a warning, as the emitted name may be what's wanted.
 
 ## Pros and Cons of the Options
 

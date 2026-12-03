@@ -33,6 +33,10 @@ function Test-BylawPolicyParameter {
         if ($null -ne $parameter.Schema -and $parameter.Type -ne 'Object') {
             & $Add 'BYL3036' "Parameter '$($parameter.Name)' has a Schema, which Azure documents only for Object parameters, but it is $($parameter.Type)." $parameter.Location ([BylawSeverity]::Warning)
         }
+        # A name that starts with an acronym, such as VMSku, emits as vMSku (ADR-0018).
+        if (-not $parameter.JsonName -and $parameter.Name -cmatch '^[A-Z]{2}') {
+            & $Add 'BYL3037' "Parameter '$($parameter.Name)' is emitted as '$jsonName', as only its first letter is lower-cased. Set JsonName to choose the name." $parameter.Location ([BylawSeverity]::Information)
+        }
         if ($parameter.AllowedValues -and -not $isArray) {
             $wrong = @($parameter.AllowedValues | Where-Object { -not (Test-BylawParameterValueType -Value $_ -Type $parameter.Type) })
             if ($wrong.Count -gt 0) {

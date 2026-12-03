@@ -95,6 +95,20 @@ Describe 'Validation pass' {
         $other.Codes | Should -Not -Contain 'BYL3150'
     }
 
+    It 'reports a parameter name that starts with two capitals as Information, unless JsonName is set (BYL3037)' {
+        $require = "Require 'r' { Field publicNetworkAccess | Must -Be (Param VMSku) }"
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements $require -Extra "Parameter VMSku -Default 'x'")
+        $result.Errors | Should -BeNullOrEmpty
+        $diagnostic = @($result.Diagnostics | Where-Object Code -EQ 'BYL3037')
+        $diagnostic.Count | Should -Be 1
+        "$($diagnostic[0].Severity)" | Should -Be 'Information'
+        $diagnostic[0].Message | Should -BeLike "*'VMSku' is emitted as 'vMSku'*Set JsonName*"
+        $named = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements $require -Extra "Parameter VMSku @{ Default = 'x'; JsonName = 'vmSku' }")
+        $named.Codes | Should -Not -Contain 'BYL3037'
+        $plain = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements $require.Replace('VMSku', 'VmSku') -Extra "Parameter VmSku -Default 'x'")
+        $plain.Codes | Should -Not -Contain 'BYL3037'
+    }
+
     It 'warns but compiles for <Code> (<Case>)' -ForEach @(
         @{ Code = 'BYL3012'; Case = 'a * in -ContainText, which contains looks for literally'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -ContainText 'a*' }") }
         @{ Code = 'BYL3013'; Case = 'a regex-looking -Match pattern'; Script = (Format-BylawTestPolicy -Requirements "Require 'r' { Field publicNetworkAccess | Must -Match '^Dis.*$' }") }
