@@ -115,6 +115,14 @@ function ConvertTo-BylawPolicySource {
         }
         return & $fail "Its mode, $mode, is a resource provider mode Bylaw doesn't support yet (ADR-0051)."
     }
+    # The form before templateInfo, for the retired Gatekeeper v2 add-on, is reported before its
+    # if, whose type list has the 'AKS Engine' pseudo-type that went with it.
+    if ($kubernetes -and $then -is [System.Collections.IDictionary]) {
+        $kubernetesDetails = Get-BylawDictionaryValue -Dictionary $then -Key 'details'
+        if ($kubernetesDetails -is [System.Collections.IDictionary] -and $null -ne (Get-BylawDictionaryValue -Dictionary $kubernetesDetails -Key 'constraintTemplate')) {
+            return & $fail $script:BylawKubernetesLegacyProblem
+        }
+    }
     $result.ModeMissing = -not $isInitiative -and -not $mode
     # Parameters, with the DSL name each JSON name is written as.
     $parameterData = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
@@ -862,7 +870,7 @@ function Get-BylawEffectSource {
     elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'templateInfo') -or $null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'mutationInfo')) { 'Kubernetes' }
     else { $null }
     if ($null -eq $keyword -and $null -ne (Get-BylawDictionaryValue -Dictionary $details -Key 'constraintTemplate')) {
-        $result.Problem = 'Its details have constraintTemplate and constraint, the form before templateInfo, which only deprecated built-ins have. Bylaw writes templateInfo (ADR-0051).'
+        $result.Problem = $script:BylawKubernetesLegacyProblem
         return $result
     }
     if ($null -eq $keyword) {

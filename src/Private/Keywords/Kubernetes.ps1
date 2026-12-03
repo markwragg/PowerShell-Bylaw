@@ -11,6 +11,9 @@ $script:BylawKubernetesTemplateEffects = @('Audit', 'Deny', 'Disabled')
 $script:BylawKubernetesMutationEffects = @('Mutate', 'Disabled')
 # The kinds of Gatekeeper mutator a mutation file can be.
 $script:BylawKubernetesMutatorKinds = @('Assign', 'AssignMetadata', 'ModifySet', 'AssignImage')
+# What ConvertTo-Bylaw reports for the form before templateInfo, which deprecated built-ins and
+# older Community Policy definitions have.
+$script:BylawKubernetesLegacyProblem = 'Its details have constraintTemplate and constraint, the form before templateInfo, for the retired Gatekeeper v2 add-on. Bylaw writes templateInfo (ADR-0051).'
 # The options that emit a details key of their own, in the order they are emitted.
 $script:BylawKubernetesMatchOptions = [ordered]@{
     ApiGroups          = 'apiGroups'
