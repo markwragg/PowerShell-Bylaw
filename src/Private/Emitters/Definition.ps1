@@ -18,12 +18,20 @@ function Get-BylawCanonicalMode {
     'All'
 }
 
+# With "provenance": true in bylaw.json, set for each file's runspace by Invoke-BylawFileCompile.
+$script:BylawProvenance = $false
+
 function ConvertTo-BylawMetadataObject {
-    # metadata: version, category, preview, deprecated, then the author's Metadata keys (ADR-0016).
+    # metadata: version, category, preview, deprecated, then the author's Metadata keys (ADR-0016),
+    # then generatedBy, with provenance on (ADR-0019). Its value is static, so it never changes
+    # output by itself.
     param([AllowNull()] [BylawProperties] $Properties)
 
     $metadata = [ordered]@{}
     if ($null -eq $Properties) {
+        if ($script:BylawProvenance) {
+            $metadata['generatedBy'] = 'bylaw'
+        }
         return $metadata
     }
     if ($Properties.Version) {
@@ -40,6 +48,9 @@ function ConvertTo-BylawMetadataObject {
     }
     foreach ($key in (Get-BylawDictionaryKey -Dictionary $Properties.Metadata)) {
         $metadata[$key] = ConvertTo-BylawJsonCompatibleValue -Value $Properties.Metadata[$key]
+    }
+    if ($script:BylawProvenance) {
+        $metadata['generatedBy'] = 'bylaw'
     }
     $metadata
 }

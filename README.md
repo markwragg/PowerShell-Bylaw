@@ -155,6 +155,8 @@ For an [EPAC](https://github.com/Azure/enterprise-azure-policy-as-code) project,
 
 EPAC files have a `$schema`, and Bylaw generates what EPAC's schema requires. A literal effect becomes an `effect` parameter, so `Effect Deny` allows `Audit`, `Deny` and `Disabled`, with `Deny` as the default, and every parameter gets a display name. EPAC also needs `Category` and `Version` in `Properties`.
 
+To mark the definitions Bylaw built, so they can be told apart in Azure, add `"provenance": true` to `bylaw.json`. Every definition gets `"generatedBy": "bylaw"` in its metadata. That changes every definition once, so EPAC redeploys them all the first time.
+
 <details>
 <summary>The EPAC file</summary>
 

@@ -50,8 +50,8 @@
             Code        = 'BYL3006'
             Severity    = 'Error'
             Title       = 'Metadata key set elsewhere'
-            Explanation = 'Metadata can''t set a key that Bylaw writes from Properties, such as version or category, or deployedBy, which EPAC sets when it deploys. A value Properties can''t take, such as preview = ''true'', a string where Properties takes $true or $false, is kept in Metadata as written.'
-            Fix         = 'Set it with its own Properties key, e.g. Properties @{ Version = ''1.0.0'' }, or leave deployedBy to EPAC.'
+            Explanation = 'Metadata can''t set a key that Bylaw writes from Properties, such as version or category, deployedBy, which EPAC sets when it deploys, or generatedBy, which Bylaw writes with "provenance": true in bylaw.json (ADR-0019). A value Properties can''t take, such as preview = ''true'', a string where Properties takes $true or $false, is kept in Metadata as written.'
+            Fix         = 'Set it with its own Properties key, e.g. Properties @{ Version = ''1.0.0'' }, leave deployedBy to EPAC, and turn on generatedBy with "provenance": true in bylaw.json.'
             Adr         = '0011'
         }
         @{
