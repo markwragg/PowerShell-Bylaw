@@ -4313,7 +4313,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4883,6 +4883,7 @@
 <li><strong>Lenient:</strong> violation = <code>allOf[ {f exists: true}, inv(P) ]</code></li>
 </ul>
 <p>The guard is <strong>omitted</strong> when the inverted operator already gives the required result on a missing field. Omitting a guard is only an optimisation, because a redundant guard never changes the result.</p>
+<p>It is also omitted, in every context, for the fields every resource has: <code>type</code>, <code>name</code>, <code>fullName</code> and <code>id</code>. They are never missing, so a guard on them never changes the result, and <code>-IfPresent</code> and <code>-Strict</code> make no difference to them. Added 2026-12-03, so that <code>ConvertTo-Bylaw</code> doesn't write <code>Field type | Must -Not -Be 'X' -IfPresent</code> for a JSON <code>type equals X</code>, which is exactly what the guardless form compiles to.</p>
 <p>When several conditions in the same <code>anyOf</code> need the same guard, for example several negated checks on one field in one <code>Require</code>, the guard is emitted once. A repeated guard in an <code>anyOf</code> never changes the result.</p>
 <h3 id="observed-behaviour-on-a-missing-field">Observed behaviour on a missing field<a class="headerlink" href="#observed-behaviour-on-a-missing-field" title="Permanent link">&para;</a></h3>
 <p>These results come from sandbox runs on 2026-11-25 and 2026-11-26. A missing tag and a missing alias property of the resource's own type gave identical results, and so did a missing property of a related resource in an <code>AuditIfNotExists</code> existence condition. The full tables are in <a href="../assets/0004-missing-field-results/">assets/0004-missing-field-results.md</a>.</p>

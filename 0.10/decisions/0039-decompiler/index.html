@@ -3927,6 +3927,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#a-rule-on-its-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A rule on its own
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-definition-without-a-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A definition without a name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-it-converts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4291,7 +4313,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4662,6 +4684,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#a-rule-on-its-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A rule on its own
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-definition-without-a-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A definition without a name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-it-converts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4797,6 +4841,51 @@
 <li><strong>A parameter key Azure doesn't have.</strong> A definition whose parameter has a key other than <code>type</code>, <code>metadata</code>, <code>defaultValue</code>, <code>allowedValues</code> and <code>schema</code>, such as an ARM template's <code>minValue</code> and <code>maxValue</code>, fails with BYL6014, naming the parameter and the keys, and nothing is written. Added 2026-12-02 (#103): three Community Policy soft delete definitions have <code>minValue</code> and <code>maxValue</code> on a parameter, two of them a <code>String</code>, reported upstream as <a href="https://github.com/Azure/Community-Policy/issues/560">Azure/Community-Policy#560</a>. They were dropped, so the proof failed with BYL6004, which looked like a bug. A sandbox run showed that Azure rejects any such key in every API version up to 2026-07-01 (<code>InvalidRequestContent</code>: "Could not find member 'minValue' on object of type 'PolicyParameterDefinition'"), so there is nothing to keep or check. Like BYL6013, it says the definition is the problem, not the conversion, and the gallery shows such a definition as one Azure rejects.</li>
 <li>Existing files are never overwritten unless <code>-Force</code> is given.</li>
 </ul>
+<h3 id="a-rule-on-its-own">A rule on its own<a class="headerlink" href="#a-rule-on-its-own" title="Permanent link">&para;</a></h3>
+<p>Accepted 2026-12-03.</p>
+<p>Someone who knows Azure Policy will often want to see what one rule looks like in Bylaw, without wrapping it in a definition first:</p>
+<div class="highlight"><pre><span></span><code><span class="s1">'{ "if": { "allOf": [ { "value": "[resourceGroup().name]", "like": "*netrg" }, { "field": "type", "notLike": "Microsoft.Network/*" } ] }, "then": { "effect": "deny" } }'</span> <span class="p">|</span> <span class="nb">ConvertTo-Bylaw</span>
+</code></pre></div>
+<p>Until now this fails with BYL6001, because a bare <code>{ if, then }</code> is only part of a definition. Instead, <code>ConvertTo-Bylaw</code> converts it to the part of a Bylaw file that a rule is: the <code>Resource</code> block and the effect. For the rule above, that is what the decompiler writes today for the same rule in a full definition:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="p">*</span> <span class="p">{</span>
+
+    <span class="n">When</span> <span class="p">{</span>
+        <span class="n">Arm</span> <span class="s1">'[resourceGroup().name]'</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLike</span> <span class="s1">'*netrg'</span>
+    <span class="p">}</span>
+
+    <span class="n">Require</span> <span class="s1">'type is like Microsoft.Network/*'</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="nb">type </span><span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLike</span> <span class="s1">'Microsoft.Network/*'</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Effect</span> <span class="n">Deny</span>
+</code></pre></div>
+<ul>
+<li><strong>Which inputs.</strong> A bare policy rule, <code>{ if, then }</code>, given directly: as text or an object on the pipeline, or a file named in <code>-Path</code>. One found by a search, in a folder or piped from <code>Get-ChildItem</code>, is still skipped, as Community Policy's <code>azurepolicy.rules.json</code> is, since the full definition beside it converts. Other parts of a definition, such as a parameters map or an initiative's members, are still BYL6001: they have no rule to show.</li>
+<li><strong>What it writes.</strong> The <code>Resource</code> block, with its <code>When</code> and <code>Require</code> blocks, and the effect statement, as they would appear inside <code>Policy</code>. Nothing that isn't in the input is written: no name, display name, mode, or <code>Parameter</code> statements. A parameter the rule uses is written as <code>Param &lt;Name&gt;</code>, as in a full definition, and <code>[parameters('effect')]</code> as <code>Effect (Param Effect)</code>.</li>
+<li><strong>The proof.</strong> The rule is still proved, so the snippet is known to be right. <code>ConvertTo-Bylaw</code> wraps it in a definition with stand-ins: the file's name, or <code>rule</code> for piped input, as the name and display name, <code>Mode = 'All'</code>, and a declaration for each parameter the rule uses, typed from how it's used (<code>Array</code> with <code>in</code>, <code>notIn</code> or as a count's value, otherwise <code>String</code>). Building it settled three details. The parameter used as the effect allows the effects its details allow, as the compiler requires (BYL3032, BYL3062, BYL3072): <code>Audit</code>, <code>Deny</code> and <code>Disabled</code> without details, and each effect keyword's own list otherwise. A Kubernetes rule, with <code>templateInfo</code> or <code>mutationInfo</code>, gets <code>Mode = 'Microsoft.Kubernetes.Data'</code> in place of <code>All</code> (ADR-0051). And a warning's line is counted in the part the caller sees, not in the definition it was proved in. It converts that definition, proves it as usual, and returns only the body of the converted file. The stand-ins are the same on both sides of the comparison, so only the rule is really compared. They never appear in the output, and a warning about them, such as one about the mode, isn't reported as BYL6009.</li>
+<li><strong>The result.</strong> The result has a new <code>Partial</code> property, <code>$true</code> for a rule on its own, so a script can tell a snippet from a file. <code>Status</code> is <code>Converted</code>, <code>EscapeHatch</code> or <code>Failed</code>, as for a definition. A DeployIfNotExists template is returned in <code>Templates</code>.</li>
+<li><strong>Not written to disk.</strong> A partial isn't a file <code>Build-Bylaw</code> can build, since a <code>Resource</code> outside a <code>Policy</code> is an error. So with <code>-OutputPath</code> it isn't written: it is reported with BYL6015, a warning, and returned, even without <code>-PassThru</code>, so it isn't lost.</li>
+</ul>
+<p>Considered and rejected: writing a complete <code>.bylaw.ps1</code> with placeholder values for the name, display name and mode. It could be written to disk and built, but the placeholders look real enough to be deployed by mistake, and the parameter declarations would show types Bylaw guessed.</p>
+<h3 id="a-definition-without-a-name">A definition without a name<a class="headerlink" href="#a-definition-without-a-name" title="Permanent link">&para;</a></h3>
+<p>Accepted 2026-12-03.</p>
+<p>Microsoft Learn's examples are often definitions without a name: a rule wrapped in <code>policyRule</code>, or a <code>properties</code> object with a display name, mode, parameters and rule. Piped to <code>ConvertTo-Bylaw</code>, both fail with BYL6002, because there is no file to name them after:</p>
+<div class="highlight"><pre><span></span><code><span class="s1">'{ "policyRule": { "if": { "value": "[substring(field(''name''), 0, 3)]", "equals": "abc" }, "then": { "effect": "audit" } } }'</span> <span class="p">|</span> <span class="nb">ConvertTo-Bylaw</span>
+<span class="c"># BYL6002: It has no name. Add a name, or convert it from a file, which gives it the file's name.</span>
+</code></pre></div>
+<p>They are two different cases. The first is only a rule, with nothing else of a definition, so it converts as one. The second has a definition's real content, so it gets a name from the caller.</p>
+<ul>
+<li><strong>A wrapped rule is a rule on its own.</strong> <code>{ "policyRule": { if, then } }</code>, or <code>{ "properties": { "policyRule": { if, then } } }</code>, with no other key at either level, converts as a bare <code>{ if, then }</code> does, to its <code>Resource</code> block and effect with <code>Partial</code> set, when it is given directly and nothing names it: piped, without <code>-Name</code>. From a file it is still a whole definition named after the file, with BYL6008 and BYL6012, as now, and a search still converts it, since it is a definition's shape, not Community Policy's <code>azurepolicy.rules.json</code>.</li>
+<li><strong><code>-Name</code> names a definition that has none.</strong> A new parameter, <code>-Name &lt;string&gt;</code>, gives the name to an input without one, policy or initiative, in place of the file's name, so BYL6008 isn't reported. The file is complete and can be built: the name is one the caller chose, not a placeholder, which is what the rejected option above lacked. A missing mode is still BYL6012.</li>
+<li><strong>The display name.</strong> Bylaw requires one (BYL3002, ADR-0016), and a definition copied from Microsoft Learn often has none, so without one <code>-Name</code> is the display name too, with a warning, BYL6016. The proof compares a copy of the input with it filled in, as for an initiative member's reference ID, so the input isn't changed. Building it settled this: as proposed, with the display name only what the input has, the wrapped rule above failed with BYL6013 every time. It is the caller's own name, not a placeholder, so the rejected option's concern doesn't apply. A definition named after its file still needs a display name of its own.</li>
+<li><strong>One input.</strong> <code>-Name</code> with more than one input, piped or found in <code>-Path</code>, stops before anything is converted, as a parameter error: one name can't identify two definitions.</li>
+<li><strong>Only to fill a gap.</strong> An input with a name of its own fails with BYL6002, which says so. Renaming on conversion, such as giving a built-in a readable name in place of its GUID, would change the definition's identity in Azure (ADR-0010) and what the proof compares, so it is left for its own decision.</li>
+<li><strong>Checked first.</strong> A name Bylaw doesn't allow (ADR-0010) is a parameter error, before anything is converted.</li>
+<li><strong>A bare rule.</strong> <code>{ if, then }</code> with <code>-Name</code> is still a rule on its own: <code>-Name</code> replaces the stand-in name <code>rule</code>, which never appears in the output. Only a definition's shape becomes a whole file.</li>
+<li><strong>BYL6002's message</strong> for an input with no name suggests <code>-Name</code> too: "It has no name. Add one, give one with -Name, or convert it from a file, which gives it the file's name."</li>
+</ul>
+<p>Considered and rejected: prompting for a name. <code>ConvertTo-Bylaw</code> runs in scripts and CI, where a prompt hangs or fails, and with several inputs it would stop partway through the pipeline for each one. A parameter is how a PowerShell command is given a value it can't find.</p>
 <h3 id="how-it-converts">How it converts<a class="headerlink" href="#how-it-converts" title="Permanent link">&para;</a></h3>
 <ol>
 <li><strong>Read</strong> the JSON into the IR, which can hold any supported condition, including <code>not</code> and generic groups.</li>
@@ -4820,6 +4909,8 @@
 <li>Good, because migrating a set of definitions is one command, with a status per definition.</li>
 <li>Bad, because the generated <code>Require</code> descriptions describe the condition, not the intent, and need a person to improve them.</li>
 <li>Bad, because the proof is only as strong as the comparison (ADR-0041): a pair it can't prove equivalent is reported as failed, even if it is.</li>
+<li>Good, because a quick look at one rule needs no wrapping, and is still proved.</li>
+<li>Bad, because <code>Script</code> is no longer always a file that builds: a script that writes it somewhere itself must check <code>Partial</code>.</li>
 </ul>
 <h3 id="confirmation">Confirmation<a class="headerlink" href="#confirmation" title="Permanent link">&para;</a></h3>
 <p>The round-trip tests (ADR-0041) convert every golden file and every example back to Bylaw, prove each one, and compare the converted source with the original where the original is in the style the converter writes. The ALZ coverage report (ADR-0042) runs it over the Azure Landing Zones Library.</p>

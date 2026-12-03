@@ -2409,6 +2409,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl6015" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6015
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl6016" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6016
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4293,7 +4315,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4761,6 +4783,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl6015" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6015
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl6016" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6016
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4859,17 +4903,27 @@
 <td>Error</td>
 <td>Parameter key Azure doesn't have</td>
 </tr>
+<tr>
+<td><a href="#byl6015">BYL6015</a></td>
+<td>Warning</td>
+<td>Rule on its own returned, not written</td>
+</tr>
+<tr>
+<td><a href="#byl6016">BYL6016</a></td>
+<td>Warning</td>
+<td>Display name taken from -Name</td>
+</tr>
 </tbody>
 </table>
 <h2 id="byl6001">BYL6001<a class="headerlink" href="#byl6001" title="Permanent link">&para;</a></h2>
 <p><strong>Input isn't a policy definition</strong> (error)</p>
-<p>The input isn't valid JSON, or isn't a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline. A bare policy rule ({ if, then }), a parameters map, or a list of an initiative's members or groups, such as Community-Policy's azurepolicy.rules.json, azurepolicy.parameters.json, azurepolicyset.definitions.json and azurepolicyset.groups.json, is only part of a definition, and an ARM deployment template, such as one ConvertTo-Bylaw writes to templates, isn't a definition: each is skipped when found in a folder or piped from Get-ChildItem, and reported when given on its own.</p>
+<p>The input isn't valid JSON, or isn't a JSON object. ConvertTo-Bylaw reads EPAC definitions, plain { name, properties } JSON, or a properties object, from .json and .jsonc files or the pipeline. A parameters map, or a list of an initiative's members or groups, such as Community-Policy's azurepolicy.parameters.json, azurepolicyset.definitions.json and azurepolicyset.groups.json, is only part of a definition, and an ARM deployment template, such as one ConvertTo-Bylaw writes to templates, isn't a definition: each is skipped when found in a folder or piped from Get-ChildItem, and reported when given on its own. A bare policy rule ({ if, then }), such as azurepolicy.rules.json, is skipped when found too, but given on its own it converts to its Resource block and effect (BYL6015).</p>
 <p><strong>To fix it:</strong> Check the file is a single policy definition. Comments and trailing commas are allowed, as in EPAC's .jsonc files. For a file that is part of a definition, convert the full definition it comes from, such as the azurepolicy.json or azurepolicyset.json beside it. For a deployment template, convert the policy that deploys it.</p>
 <p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
 <h2 id="byl6002">BYL6002<a class="headerlink" href="#byl6002" title="Permanent link">&para;</a></h2>
 <p><strong>Definition can't be converted</strong> (error)</p>
-<p>The definition uses something this version of ConvertTo-Bylaw doesn't convert, or that Bylaw's keywords can't write: a resource provider mode, an effect parameter it doesn't declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn't write, a group with a display name, category or description in EPAC (which its schema doesn't allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don't have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. The message says which.</p>
-<p><strong>To fix it:</strong> Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more.</p>
+<p>The definition uses something this version of ConvertTo-Bylaw doesn't convert, or that Bylaw's keywords can't write: a resource provider mode, an effect parameter it doesn't declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn't write, a group with a display name, category or description in EPAC (which its schema doesn't allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don't have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.</p>
+<p><strong>To fix it:</strong> Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more. For a definition with no name, give it one with -Name; for one with a name, leave -Name out.</p>
 <p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
 <h2 id="byl6003">BYL6003<a class="headerlink" href="#byl6003" title="Permanent link">&para;</a></h2>
 <p><strong>Conversion failed</strong> (error)</p>
@@ -4899,7 +4953,7 @@
 <h2 id="byl6008">BYL6008<a class="headerlink" href="#byl6008" title="Permanent link">&para;</a></h2>
 <p><strong>Definition named after its file</strong> (warning)</p>
 <p>The definition has no name, as when a file holds only the properties object, so it is named after its file: the part of the file name before the first dot. The name is the definition's identity in Azure and its output file name, so renaming it later creates a new definition.</p>
-<p><strong>To fix it:</strong> Check the name in the converted file's Policy line, and change it there if it isn't the one you deploy the definition with.</p>
+<p><strong>To fix it:</strong> Check the name in the converted file's Policy line, and change it there if it isn't the one you deploy the definition with. To choose the name when converting, give it with -Name.</p>
 <p>See <a href="../../decisions/0010-definition-name-stability/">ADR-0010</a>.</p>
 <h2 id="byl6009">BYL6009<a class="headerlink" href="#byl6009" title="Permanent link">&para;</a></h2>
 <p><strong>The converted file compiles with a warning</strong> (warning)</p>
@@ -4978,6 +5032,30 @@
 <p><strong>Parameter key Azure doesn't have</strong> (error)</p>
 <p>A parameter in the definition has a key a policy parameter doesn't have, such as minValue or maxValue, which come from ARM template parameters. A policy or initiative parameter takes type, metadata, defaultValue, allowedValues and schema, and Azure rejects a definition with any other key: "Could not find member 'minValue' on object of type 'PolicyParameterDefinition'", in every API version (measured 2026-12-02). So there is nothing faithful to convert, and nothing was written.</p>
 <p><strong>To fix it:</strong> Remove the keys from the definition: Azure rejects them rather than ignoring them. To limit a number, use allowedValues, or check the value in the rule. Then convert it again.</p>
+<p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
+<h2 id="byl6015">BYL6015<a class="headerlink" href="#byl6015" title="Permanent link">&para;</a></h2>
+<p><strong>Rule on its own returned, not written</strong> (warning)</p>
+<p>The input is a policy rule on its own, { "if": ..., "then": ... }, or one wrapped only in policyRule and piped without -Name, as in Microsoft Learn's examples, which converts to the part of a file a rule is: its Resource block and effect. That isn't a file Build-Bylaw can build, since a Resource outside a Policy is an error, so with -OutputPath it is returned rather than written, with Partial set on the result.</p>
+<p><strong>To fix it:</strong> Use the returned Script to see how the rule reads in Bylaw. To write a file, put it in a Policy block with Properties, or convert the whole definition the rule comes from.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'deny-non-network-resources'</span> <span class="p">{</span>
+    <span class="n">Properties</span> <span class="p">@{</span> <span class="n">DisplayName</span> <span class="p">=</span> <span class="s1">'Only network resources in network resource groups'</span> <span class="p">}</span>
+
+    <span class="n">Resource</span> <span class="p">*</span> <span class="p">{</span>
+        <span class="n">When</span> <span class="p">{</span> <span class="n">Arm</span> <span class="s1">'[resourceGroup().name]'</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLike</span> <span class="s1">'*netrg'</span> <span class="p">}</span>
+        <span class="n">Require</span> <span class="s1">'type is like Microsoft.Network/*'</span> <span class="p">{</span>
+            <span class="n">Field</span> <span class="nb">type </span><span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLike</span> <span class="s1">'Microsoft.Network/*'</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="n">Effect</span> <span class="n">Deny</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
+<h2 id="byl6016">BYL6016<a class="headerlink" href="#byl6016" title="Permanent link">&para;</a></h2>
+<p><strong>Display name taken from -Name</strong> (warning)</p>
+<p>The definition has no display name, as Microsoft Learn's examples often don't, and Bylaw requires one (ADR-0016). It was named with -Name, so that name is its display name too. The proof compares the input with the display name filled in, so the rule is still proved the same.</p>
+<p><strong>To fix it:</strong> Change DisplayName in the converted file's Properties to describe what the policy requires. A display name can be changed without creating a new definition in Azure.</p>
 <p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
 
 

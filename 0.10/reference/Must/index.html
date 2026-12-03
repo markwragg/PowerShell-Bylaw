@@ -4415,7 +4415,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -5026,8 +5026,8 @@
 <h2 id="synopsis">SYNOPSIS<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
 <p>Asserts the compliant state of the piped field. Exactly one operator per Must.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>Must [[-InputObject] &lt;Object&gt;] [[-Be] &lt;Object&gt;] [[-BeIn] &lt;Object[]&gt;] [[-BeLike] &lt;Object&gt;] [[-Match] &lt;Object&gt;] [[-MatchCase] &lt;Object&gt;] [[-ContainText] &lt;Object&gt;] [[-ContainKey] &lt;Object&gt;] [-Exist] [[-BeG
-reaterThan] &lt;Object&gt;] [[-BeGreaterOrEqual] &lt;Object&gt;] [[-BeLessThan] &lt;Object&gt;] [[-BeLessOrEqual] &lt;Object&gt;] [-Not] [-IfPresent] [-Strict] [&lt;CommonParameters&gt;]
+<div class="highlight"><pre><span></span><code>Must [-InputObject &lt;Object&gt;] [-Be &lt;Object&gt;] [-BeIn &lt;Object[]&gt;] [-BeLike &lt;Object&gt;] [-Match &lt;Object&gt;] [-MatchCase &lt;Object&gt;] [-ContainText &lt;Object&gt;] [-ContainKey &lt;Object&gt;] [-Exist] [-BeGreaterThan &lt;Objec
+t&gt;] [-BeGreaterOrEqual &lt;Object&gt;] [-BeLessThan &lt;Object&gt;] [-BeLessOrEqual &lt;Object&gt;] [-Not] [-IfPresent] [-Strict] [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="used-in">USED IN<a class="headerlink" href="#used-in" title="Permanent link">&para;</a></h2>
 <p>When, Require, Each, AnyOf, AllOf, Count -Where</p>
@@ -5041,33 +5041,34 @@ reaterThan] &lt;Object&gt;] [[-BeGreaterOrEqual] &lt;Object&gt;] [[-BeLessThan] 
 <h3 id="example-3">Example 3<a class="headerlink" href="#example-3" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">Field</span> <span class="n">minimumTlsVersion</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="s1">'TLS1_2'</span><span class="p">,</span> <span class="s1">'TLS1_3'</span> <span class="n">-IfPresent</span>
 </code></pre></div>
+<p>Every operator is named, as in Field x | Must -Be 'y': none takes a position.</p>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-inputobject">-InputObject<a class="headerlink" href="#-inputobject" title="Permanent link">&para;</a></h3>
 <p>What is tested: a Field, Tag, Element, Count or value, piped to Must.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true (ByValue)</span>
 </code></pre></div>
 <h3 id="-be">-Be<a class="headerlink" href="#-be" title="Permanent link">&para;</a></h3>
 <p>Compliant when the value equals this. Emits equals; the violation is notEquals.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-bein">-BeIn<a class="headerlink" href="#-bein" title="Permanent link">&para;</a></h3>
 <p>Compliant when the value is one of these. Emits in; the violation is notIn.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object[]</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-belike">-BeLike<a class="headerlink" href="#-belike" title="Permanent link">&para;</a></h3>
 <p>Compliant when the value matches this wildcard pattern, with at most one *. Emits like.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-match">-Match<a class="headerlink" href="#-match" title="Permanent link">&para;</a></h3>
@@ -5075,28 +5076,28 @@ reaterThan] &lt;Object&gt;] [[-BeGreaterOrEqual] &lt;Object&gt;] [[-BeLessThan] 
 character), ignoring case. Emits matchInsensitively.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-matchcase">-MatchCase<a class="headerlink" href="#-matchcase" title="Permanent link">&para;</a></h3>
 <p>As -Match, but case-sensitive. Emits match.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">6</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-containtext">-ContainText<a class="headerlink" href="#-containtext" title="Permanent link">&para;</a></h3>
 <p>Compliant when the value contains this text. Emits contains.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">7</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-containkey">-ContainKey<a class="headerlink" href="#-containkey" title="Permanent link">&para;</a></h3>
 <p>Compliant when the value has this key, such as a tag name. Emits containsKey.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-exist">-Exist<a class="headerlink" href="#-exist" title="Permanent link">&para;</a></h3>
@@ -5110,28 +5111,28 @@ character), ignoring case. Emits matchInsensitively.</p>
 <p>Compliant when the value is greater than this. Emits greater.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-begreaterorequal">-BeGreaterOrEqual<a class="headerlink" href="#-begreaterorequal" title="Permanent link">&para;</a></h3>
 <p>Compliant when the value is greater than or equal to this. Emits greaterOrEquals.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-belessthan">-BeLessThan<a class="headerlink" href="#-belessthan" title="Permanent link">&para;</a></h3>
 <p>Compliant when the value is less than this. Emits less.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">11</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-belessorequal">-BeLessOrEqual<a class="headerlink" href="#-belessorequal" title="Permanent link">&para;</a></h3>
 <p>Compliant when the value is less than or equal to this. Emits lessOrEquals.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">12</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">named</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h3 id="-not">-Not<a class="headerlink" href="#-not" title="Permanent link">&para;</a></h3>

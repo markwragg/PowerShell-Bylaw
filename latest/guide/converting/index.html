@@ -576,6 +576,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#a-rule-on-its-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A rule on its own
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-definition-without-a-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A definition without a name
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#coverage" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4148,7 +4170,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4463,6 +4485,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#a-rule-on-its-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A rule on its own
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-definition-without-a-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A definition without a name
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#coverage" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4532,12 +4576,54 @@
 <li><strong>Initiatives</strong> become <code>Initiative</code> files. EPAC members referenced by name are written by name, built-in policies by GUID, and any other ID in full.</li>
 <li><strong>What Bylaw's keywords can't express</strong> is written with <code>Condition</code> (<a href="../raw-conditions/#raw-conditions">Raw conditions</a>), and the result's status is <code>EscapeHatch</code> rather than <code>Converted</code>, with a warning (BYL6005). Check those statements, and replace them as the language grows.</li>
 <li><strong>What it can't convert</strong> is reported as an error, with a <code>BYL6xxx</code> code and the reason, and nothing is written for it; the other definitions still convert. Use <code>-ErrorAction Stop</code> to stop at the first.</li>
-<li><strong>Names:</strong> a definition without a name, such as a <code>properties</code> file, is named after its file, with a warning (BYL6008).</li>
+<li><strong>Names:</strong> a definition without a name, such as a <code>properties</code> file, is named after its file, with a warning (BYL6008). See <a href="#a-definition-without-a-name">A definition without a name</a> for one on the pipeline.</li>
 <li><strong>Mode:</strong> a policy without a <code>mode</code> is converted as <code>Mode = 'Indexed'</code>, which is what Azure treats a missing mode as, with a warning (BYL6012). <code>New-AzPolicyDefinition</code> is the exception: it deploys a definition without a mode as <code>All</code>. Fields Azure sets, <code>policyType</code> and <code>versions</code>, are ignored.</li>
 <li><strong>Empty lists:</strong> a parameter's empty <code>allowedValues</code> and a deployment's empty <code>parameters</code> are left out, as they have no effect.</li>
 <li><strong>Build warnings:</strong> when a converted file compiles with a warning, such as a location check under <code>Mode = 'All'</code>, conversion reports it as BYL6009, with the warning's own code and line, so <code>Build-Bylaw</code> holds no surprises.</li>
 <li><strong>Aliases:</strong> fields are shortened against the alias snapshot where they resolve back. A type or alias the snapshot lacks is written in full, and the file then builds only with <code>-AllowUnknownAlias</code> (BYL6007): run <code>Update-BylawAliasCache</code> first for short names everywhere.</li>
-<li><strong>Existing files</strong> are left as they are, with a warning (BYL6006), unless <code>-Force</code> is given. <code>-WhatIf</code> writes nothing, <code>-Verbose</code> lists the files written, and without <code>-OutputPath</code>, or with <code>-PassThru</code>, each result is returned: <code>Name</code>, <code>Source</code>, <code>Status</code>, <code>Script</code>, <code>Templates</code>, <code>OutputFile</code> and <code>Diagnostics</code>.</li>
+<li><strong>Existing files</strong> are left as they are, with a warning (BYL6006), unless <code>-Force</code> is given. <code>-WhatIf</code> writes nothing, <code>-Verbose</code> lists the files written, and without <code>-OutputPath</code>, or with <code>-PassThru</code>, each result is returned: <code>Name</code>, <code>Source</code>, <code>Status</code>, <code>Partial</code>, <code>Script</code>, <code>Templates</code>, <code>OutputFile</code> and <code>Diagnostics</code>.</li>
+</ul>
+<h2 id="a-rule-on-its-own">A rule on its own<a class="headerlink" href="#a-rule-on-its-own" title="Permanent link">&para;</a></h2>
+<p>To see how one rule reads in Bylaw, give <code>ConvertTo-Bylaw</code> the rule alone, <code>{ "if": ..., "then": ... }</code>, without wrapping it in a definition:</p>
+<div class="highlight"><pre><span></span><code><span class="s1">'{</span>
+<span class="s1">    "if": {</span>
+<span class="s1">        "allOf": [</span>
+<span class="s1">            { "value": "[resourceGroup().name]", "like": "*netrg" },</span>
+<span class="s1">            { "field": "type", "notLike": "Microsoft.Network/*" }</span>
+<span class="s1">        ]</span>
+<span class="s1">    },</span>
+<span class="s1">    "then": { "effect": "deny" }</span>
+<span class="s1">}'</span> <span class="p">|</span> <span class="nb">ConvertTo-Bylaw</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-ExpandProperty</span> <span class="n">Script</span>
+</code></pre></div>
+<p>It converts to the part of a file a rule is, its <code>Resource</code> block and effect, and nothing that wasn't in the input:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="p">*</span> <span class="p">{</span>
+
+    <span class="n">When</span> <span class="p">{</span>
+        <span class="n">Arm</span> <span class="s1">'[resourceGroup().name]'</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLike</span> <span class="s1">'*netrg'</span>
+    <span class="p">}</span>
+
+    <span class="n">Require</span> <span class="s1">'type is like Microsoft.Network/*'</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="nb">type </span><span class="p">|</span> <span class="n">Must</span> <span class="n">-BeLike</span> <span class="s1">'Microsoft.Network/*'</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">Effect</span> <span class="n">Deny</span>
+</code></pre></div>
+<ul>
+<li><strong>It is proved</strong> as a whole definition is. Bylaw wraps the rule in a definition with stand-ins (a name, <code>Mode = 'All'</code>, and a declaration for each parameter the rule uses), converts and proves that, and returns only the rule's part. A parameter is written as <code>Param &lt;Name&gt;</code>, as in a full definition.</li>
+<li><strong>It is returned, not written.</strong> It isn't a file <code>Build-Bylaw</code> can build, so even with <code>-OutputPath</code> it is returned rather than written, with a warning (BYL6015). The result's <code>Partial</code> property is <code>$true</code>.</li>
+<li><strong>Only when given directly:</strong> piped, as text or an object, or named in <code>-Path</code>. A rule found in a folder, such as Community Policy's <code>azurepolicy.rules.json</code>, is still skipped, since the <code>azurepolicy.json</code> beside it converts as a whole.</li>
+<li><strong>Wrapped in <code>policyRule</code>:</strong> a piped rule wrapped only in <code>policyRule</code>, as Microsoft Learn's examples often are, converts the same way: <code>{ "policyRule": { "if": ..., "then": ... } }</code>, or the same inside <code>properties</code>, with no other keys.</li>
+</ul>
+<h2 id="a-definition-without-a-name">A definition without a name<a class="headerlink" href="#a-definition-without-a-name" title="Permanent link">&para;</a></h2>
+<p>Microsoft Learn's examples often have no name. Piped, a definition like that has no file to be named after, so it fails with BYL6002, unless it's only a wrapped rule, which converts as <a href="#a-rule-on-its-own">a rule on its own</a>. To convert it to a whole file, give it a name with <code>-Name</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Get-Content</span> <span class="p">./</span><span class="n">learn-example</span><span class="p">.</span><span class="n">json</span> <span class="n">-Raw</span> <span class="p">|</span> <span class="nb">ConvertTo-Bylaw</span> <span class="n">-Name</span> <span class="s1">'allowed-locations'</span> <span class="n">-OutputPath</span> <span class="p">./</span><span class="n">policies</span>
+</code></pre></div>
+<ul>
+<li><strong>It names one definition.</strong> With more than one input, <code>ConvertTo-Bylaw</code> stops before converting anything.</li>
+<li><strong>It only fills a gap.</strong> A definition with a name of its own fails with BYL6002: the name is its identity in Azure.</li>
+<li><strong>It is the display name too, when there's none</strong> (BYL6016), since Bylaw requires one. Change <code>DisplayName</code> to describe what the policy requires.</li>
+<li><strong>A missing mode</strong> is still converted as <code>Mode = 'Indexed'</code>, with a warning (BYL6012).</li>
 </ul>
 <h2 id="coverage">Coverage<a class="headerlink" href="#coverage" title="Permanent link">&para;</a></h2>
 <p>The test suite converts a pinned copy of the <a href="https://github.com/Azure/Azure-Landing-Zones-Library">Azure Landing Zones Library</a>, at <code>3ac1ed6</code> (2026-11-21), and fails if any definition converts worse than its recorded baseline (<a href="../../decisions/0042-alz-coverage/">ADR-0042</a>). Every conversion is proven:</p>

@@ -984,10 +984,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#-settings" class="md-nav__link">
+  <a href="#-settingspath" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        -Settings
+        -SettingsPath
       </span>
     </span>
   </a>
@@ -4476,7 +4476,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4963,10 +4963,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#-settings" class="md-nav__link">
+  <a href="#-settingspath" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        -Settings
+        -SettingsPath
       </span>
     </span>
   </a>
@@ -5149,7 +5149,7 @@
 <p>Compiles *.bylaw.ps1 files to Azure Policy definition files.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>Build-Bylaw [[-Path] &lt;String[]&gt;] [[-OutputPath] &lt;String&gt;] [-InitiativeOutputPath &lt;String&gt;]
- [-DefinitionScope &lt;String&gt;] [-Format &lt;String&gt;] [-PassThru] [-Settings &lt;String&gt;] [-AliasCachePath &lt;String&gt;]
+ [-DefinitionScope &lt;String&gt;] [-Format &lt;String&gt;] [-PassThru] [-SettingsPath &lt;String&gt;] [-AliasCachePath &lt;String&gt;]
  [-RoleCachePath &lt;String&gt;] [-AllowUnknownAlias] [-ThrottleLimit &lt;Int32&gt;] [-WarningsAsErrors]
  [-WhatIf] [-Confirm] [&lt;CommonParameters&gt;]
 </code></pre></div>
@@ -5276,8 +5276,12 @@ Set "format": "Epac" in bylaw.json
 </code></pre></div>
 <h3 id="-passthru">-PassThru<a class="headerlink" href="#-passthru" title="Permanent link">&para;</a></h3>
 <p>Returns one result per policy and initiative: Kind, Name, SourceFile, SourceLine,
-OutputFile, Json, Warnings.
-Without -OutputPath, compiles in memory and writes nothing.</p>
+OutputFile, Json, Warnings, Information and Suppressed.
+Warnings and Information are
+diagnostics, with Code, Severity, Message and Location, and Suppressed has each one a
+suppression hid, with its Reason; each prints as the line the console shows.
+Without
+-OutputPath, compiles in memory and writes nothing.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SwitchParameter</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
@@ -5288,13 +5292,14 @@ Without -OutputPath, compiles in memory and writes nothing.</p>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
-<h3 id="-settings">-Settings<a class="headerlink" href="#-settings" title="Permanent link">&para;</a></h3>
+<h3 id="-settingspath">-SettingsPath<a class="headerlink" href="#-settingspath" title="Permanent link">&para;</a></h3>
 <p>Path to a bylaw.json settings file.
+-Settings is an alias.
 By default, the nearest bylaw.json at or above -Path
 is used, up to the repository root.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
-<span class="nt">Aliases</span><span class="p">:</span>
+<span class="nt">Aliases</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Settings</span>
 
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
