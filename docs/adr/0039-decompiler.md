@@ -44,6 +44,41 @@ Get-AzPolicyDefinition -Custom | ConvertTo-Bylaw -OutputPath ./policies
 * **A parameter key Azure doesn't have.** A definition whose parameter has a key other than `type`, `metadata`, `defaultValue`, `allowedValues` and `schema`, such as an ARM template's `minValue` and `maxValue`, fails with BYL6014, naming the parameter and the keys, and nothing is written. Added 2026-12-02 (#103): three Community Policy soft delete definitions have `minValue` and `maxValue` on a parameter, two of them a `String`, reported upstream as [Azure/Community-Policy#560](https://github.com/Azure/Community-Policy/issues/560). They were dropped, so the proof failed with BYL6004, which looked like a bug. A sandbox run showed that Azure rejects any such key in every API version up to 2026-07-01 (`InvalidRequestContent`: "Could not find member 'minValue' on object of type 'PolicyParameterDefinition'"), so there is nothing to keep or check. Like BYL6013, it says the definition is the problem, not the conversion, and the gallery shows such a definition as one Azure rejects.
 * Existing files are never overwritten unless `-Force` is given.
 
+### A rule on its own
+
+Proposed 2026-12-03, for acceptance before it is built.
+
+Someone who knows Azure Policy will often want to see what one rule looks like in Bylaw, without wrapping it in a definition first:
+
+```powershell
+'{ "if": { "allOf": [ { "value": "[resourceGroup().name]", "like": "*netrg" }, { "field": "type", "notLike": "Microsoft.Network/*" } ] }, "then": { "effect": "deny" } }' | ConvertTo-Bylaw
+```
+
+Until now this fails with BYL6001, because a bare `{ if, then }` is only part of a definition. Instead, `ConvertTo-Bylaw` converts it to the part of a Bylaw file that a rule is: the `Resource` block and the effect. For the rule above, that is what the decompiler writes today for the same rule in a full definition:
+
+```powershell
+Resource * {
+
+    When {
+        Arm '[resourceGroup().name]' | Must -BeLike '*netrg'
+    }
+
+    Require 'type is like Microsoft.Network/*' {
+        Field type | Must -BeLike 'Microsoft.Network/*'
+    }
+}
+
+Effect Deny
+```
+
+* **Which inputs.** A bare policy rule, `{ if, then }`, given directly: as text or an object on the pipeline, or a file named in `-Path`. One found by a search, in a folder or piped from `Get-ChildItem`, is still skipped, as Community Policy's `azurepolicy.rules.json` is, since the full definition beside it converts. Other parts of a definition, such as a parameters map or an initiative's members, are still BYL6001: they have no rule to show.
+* **What it writes.** The `Resource` block, with its `When` and `Require` blocks, and the effect statement, as they would appear inside `Policy`. Nothing that isn't in the input is written: no name, display name, mode, or `Parameter` statements. A parameter the rule uses is written as `Param <Name>`, as in a full definition, and `[parameters('effect')]` as `Effect (Param Effect)`.
+* **The proof.** The rule is still proved, so the snippet is known to be right. `ConvertTo-Bylaw` wraps it in a definition with stand-ins: the file's name, or `rule` for piped input, as the name and display name, `Mode = 'All'`, and a declaration for each parameter the rule uses, typed from how it's used (`Array` with `in`, `notIn` or as a count's value, otherwise `String`). It converts that definition, proves it as usual, and returns only the body of the converted file. The stand-ins are the same on both sides of the comparison, so only the rule is really compared. They never appear in the output, and a warning about them, such as one about the mode, isn't reported as BYL6009.
+* **The result.** The result has a new `Partial` property, `$true` for a rule on its own, so a script can tell a snippet from a file. `Status` is `Converted`, `EscapeHatch` or `Failed`, as for a definition. A DeployIfNotExists template is returned in `Templates`.
+* **Not written to disk.** A partial isn't a file `Build-Bylaw` can build, since a `Resource` outside a `Policy` is an error. So with `-OutputPath` it isn't written: it is reported with BYL6015, a warning, and returned, even without `-PassThru`, so it isn't lost.
+
+Considered and rejected: writing a complete `.bylaw.ps1` with placeholder values for the name, display name and mode. It could be written to disk and built, but the placeholders look real enough to be deployed by mistake, and the parameter declarations would show types Bylaw guessed.
+
 ### How it converts
 
 1. **Read** the JSON into the IR, which can hold any supported condition, including `not` and generic groups.
@@ -68,6 +103,8 @@ Anything step 2 can't express in the language is written with the escape hatch (
 * Good, because migrating a set of definitions is one command, with a status per definition.
 * Bad, because the generated `Require` descriptions describe the condition, not the intent, and need a person to improve them.
 * Bad, because the proof is only as strong as the comparison (ADR-0041): a pair it can't prove equivalent is reported as failed, even if it is.
+* Good, if the proposal for a rule on its own is accepted, because a quick look at one rule needs no wrapping, and is still proved.
+* Bad, if it is accepted, because `Script` is no longer always a file that builds: a script that writes it somewhere itself must check `Partial`.
 
 ### Confirmation
 
