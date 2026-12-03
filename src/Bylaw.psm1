@@ -18,6 +18,7 @@ Set-StrictMode -Version Latest
 $loadOrder = @(
     'Private/IR'
     'Private/Compiler'
+    'Private/Decompiler'
     'Private/Emitters'
     'Private/Keywords'
     'Private'

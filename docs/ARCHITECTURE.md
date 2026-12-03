@@ -27,7 +27,8 @@ src/
   Private/
     IR/IR.ps1              Every class: the intermediate representation, diagnostics, the alias snapshot
     Keywords/              The keywords used inside a Policy block: Resource, Require, Field, Must ...
-    Compiler/              The passes, the checks, file compilation, and the decompiler
+    Compiler/              The passes, the checks, and file compilation
+    Decompiler/            ConvertTo-Bylaw's steps: the decompiler, and the proof's comparison
     Emitters/              IR to JSON, in each output format
     ModuleInit.ps1         Runs once at import
   Data/                    The bundled alias snapshot and built-in role map
@@ -41,7 +42,7 @@ tests/                     Pester tests, described in Testing below
 build/                     build.ps1 and the scripts behind its tasks
 ```
 
-`Bylaw.psm1` loads the folders in a fixed order: `IR` first, because PowerShell classes must be defined before anything uses them, then `Compiler`, `Emitters`, `Keywords`, and `Public`. Files are parsed afresh on every import rather than dot-sourced. Dot-sourced scripts are cached per process, which would make every runspace share one runspace's classes ([ADR-0006](adr/0006-intermediate-representation.md)). The release build merges every file into one, in the same order ([ADR-0014](adr/0014-runspace-isolation.md)).
+`Bylaw.psm1` loads the folders in a fixed order: `IR` first, because PowerShell classes must be defined before anything uses them, then `Compiler`, `Decompiler`, `Emitters`, `Keywords`, and `Public`. Files are parsed afresh on every import rather than dot-sourced. Dot-sourced scripts are cached per process, which would make every runspace share one runspace's classes ([ADR-0006](adr/0006-intermediate-representation.md)). The release build merges every file into one, in the same order ([ADR-0014](adr/0014-runspace-isolation.md)).
 
 ## Compiling: Build-Bylaw
 
@@ -146,12 +147,28 @@ An emitter turns a `BylawPolicy` with its compiled rule into JSON. [Emitter.ps1]
 
 `ConvertTo-Bylaw` ([src/Public/ConvertTo-Bylaw.ps1](../src/Public/ConvertTo-Bylaw.ps1)) runs these steps for each definition ([ADR-0039](adr/0039-decompiler.md)):
 
-1. **Read** the JSON, and work out whether it's a policy, an initiative, or only part of one, such as a Community Policy `azurepolicy.rules.json` ([Conversion.ps1](../src/Private/Compiler/Conversion.ps1)).
-2. **Decompile** it to the text of a `.bylaw.ps1` file ([Decompiler.ps1](../src/Private/Compiler/Decompiler.ps1)). The decompiler works from the parsed JSON and writes source text directly; it doesn't build the IR. It rewrites each violation condition into the compliant form the language uses, and falls back to the `Condition` keyword, which takes raw policy JSON, for anything it can't express ([ADR-0040](adr/0040-raw-conditions.md)).
-3. **Prove** it: `Confirm-BylawConversion` compiles every converted file with the compiler, in the input's format. `Compare-BylawDefinition` ([Comparison.ps1](../src/Private/Compiler/Comparison.ps1)) then checks that the output means the same as the input, allowing differences that don't change the meaning, such as `in` with one value against `equals` ([ADR-0041](adr/0041-semantic-comparison.md)).
+1. **Read** the JSON, and work out whether it's a policy, an initiative, or only part of one, such as a Community Policy `azurepolicy.rules.json` ([Conversion.ps1](../src/Private/Decompiler/Conversion.ps1)).
+2. **Decompile** it to the text of a `.bylaw.ps1` file ([PolicySource.ps1](../src/Private/Decompiler/PolicySource.ps1)). The decompiler works from the parsed JSON and writes source text directly; it doesn't build the IR. It rewrites each violation condition into the compliant form the language uses, and falls back to the `Condition` keyword, which takes raw policy JSON, for anything it can't express ([ADR-0040](adr/0040-raw-conditions.md)).
+3. **Prove** it: `Confirm-BylawConversion` compiles every converted file with the compiler, in the input's format. `Compare-BylawDefinition` ([Comparison.ps1](../src/Private/Decompiler/Comparison.ps1)) then checks that the output means the same as the input, allowing differences that don't change the meaning, such as `in` with one value against `equals` ([ADR-0041](adr/0041-semantic-comparison.md)).
 4. **Write** only the files that were proved. Each result is `Converted`, `EscapeHatch` (converted, using `Condition`) or `Failed`, with BYL6xxx diagnostics saying why.
 
 The decompiler can be wrong, but a wrong file is caught by the proof rather than written. So its choices are about readability, and correctness is checked separately.
+
+### Inside the decompiler
+
+`ConvertTo-BylawPolicySource`, in [PolicySource.ps1](../src/Private/Decompiler/PolicySource.ps1), takes one parsed definition, policy or initiative, and returns the file's text. For a policy, it reads the `if` as the compiler writes it: `allOf[ type condition, When conditions..., the violation ]`. Then it writes each part, using the files beside it:
+
+| File | Writes |
+|---|---|
+| [ParameterSource.ps1](../src/Private/Decompiler/ParameterSource.ps1) | `Properties` and `Parameter` |
+| [EffectSource.ps1](../src/Private/Decompiler/EffectSource.ps1) | The effect: `Effect`, or the effect's own keyword, such as `Modify`, `DeployIfNotExists` with its `Deployment`, or `Kubernetes` |
+| [PositiveForm.ps1](../src/Private/Decompiler/PositiveForm.ps1) | Nothing directly: it rewrites a condition the language can't write as it is, such as a `not` around a field condition, into one it can, where that is exact ([ADR-0045](adr/0045-negated-conditions.md)) |
+| [StatementSource.ps1](../src/Private/Decompiler/StatementSource.ps1) | The statements: each violation as `Field ... \| Must` in its compliant form, `Each` and `Count` for arrays, and `Condition` for anything else |
+| [RequirementDescription.ps1](../src/Private/Decompiler/RequirementDescription.ps1) | The description of each `Require`, made from its statements, since the JSON has none |
+| [InitiativeSource.ps1](../src/Private/Decompiler/InitiativeSource.ps1) | An initiative's `PolicyDefinition` and `DefinitionGroup` statements |
+| [SourceText.ps1](../src/Private/Decompiler/SourceText.ps1) | Values as PowerShell source: strings, literals and hashtables, and long lines split |
+
+A step that can't write something returns a problem rather than throwing. `ConvertTo-BylawPolicySource` passes it back, and `ConvertTo-BylawConversion`, in [Conversion.ps1](../src/Private/Decompiler/Conversion.ps1), reports it as BYL6002.
 
 ## Diagnostics
 
@@ -180,7 +197,7 @@ Errors fail the build. Warnings show but don't fail it, unless `-WarningsAsError
 
 | Folder | What it tests |
 |---|---|
-| `tests/Unit/` | Each part on its own, mirroring `src/`: `Keywords/`, `Compiler/`, `Emitters/`, `IR/`, `Public/` |
+| `tests/Unit/` | Each part on its own, mirroring `src/`: `Keywords/`, `Compiler/`, `Decompiler/`, `Emitters/`, `IR/`, `Public/`. The decompiler itself is tested through `tests/Unit/Public/ConvertTo-Bylaw.Tests.ps1`. |
 | `tests/Golden/`, `tests/GoldenPlainJson/`, `examples/` | Golden files: each `.bylaw.ps1` beside the exact JSON it must compile to, byte for byte. [GoldenRoots.psd1](../tests/Golden/GoldenRoots.psd1) lists the folders and their formats. After an intended change to the output, run `./build/build.ps1 -Task UpdateGolden` and review the diff. |
 | `tests/RoundTrip/` | Every golden file and example converted back with `ConvertTo-Bylaw` and proved |
 | `tests/Alz/` | The Azure Landing Zones Library at a pinned commit, converted and proved, against a recorded baseline ([ADR-0042](adr/0042-alz-coverage.md)) |
