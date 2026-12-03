@@ -59,7 +59,7 @@ function Invoke-BylawAliasResolution {
         if (-not $Snapshot.GetTypeName($other)) {
             $severity = if ($context.AllowUnknownAlias) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
             $context.Diagnostics.Add([BylawDiagnostic]::new($severity, 'BYL2003', (
-                        "Resource type '$other' is not in the alias snapshot ($($Snapshot.Path)). " +
+                        "Resource type '$other' is not in the alias snapshot ($($Snapshot.Description)). " +
                         'Check the spelling, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.'
                     ), $scope.Location))
         }
@@ -75,7 +75,7 @@ function Invoke-BylawAliasResolution {
             $context.Type = $scope.Type
             $severity = if ($context.AllowUnknownAlias) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
             $context.Diagnostics.Add([BylawDiagnostic]::new($severity, 'BYL2003', (
-                        "Resource type '$($scope.Type)' is not in the alias snapshot ($($Snapshot.Path)). " +
+                        "Resource type '$($scope.Type)' is not in the alias snapshot ($($Snapshot.Description)). " +
                         'Check the spelling, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.'
                     ), $scope.Location))
         }
@@ -138,7 +138,7 @@ function Invoke-BylawAliasResolution {
             $effect.ResolvedType = $effect.Type
             $severity = if ($context.AllowUnknownAlias) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
             $context.Diagnostics.Add([BylawDiagnostic]::new($severity, 'BYL2003', (
-                        "Related resource type '$($effect.Type)' is not in the alias snapshot ($($Snapshot.Path)). " +
+                        "Related resource type '$($effect.Type)' is not in the alias snapshot ($($Snapshot.Description)). " +
                         'Check the spelling, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.'
                     ), $effect.Location))
         }
@@ -450,8 +450,10 @@ function Resolve-BylawUnknownAlias {
             $hint = " Did you mean '$closest'?"
         }
     }
+    # Under a limited cache, which snapshot it looked in, since part of it is the bundled one (ADR-0008).
+    $where = if ($Context.Snapshot.Description -ne $Context.Snapshot.Path) { " ($($Context.Snapshot.Description))" } else { '' }
     Add-BylawResolutionDiagnostic -Context $Context -Code 'BYL2001' -Location $Field.Location -Message (
-        "$Description is not in the alias snapshot.$hint Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache."
+        "$Description is not in the alias snapshot$where.$hint Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache."
     )
     ''
 }

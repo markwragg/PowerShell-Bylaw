@@ -136,9 +136,60 @@ function Get-BylawAliasSnapshot {
 }
 
 function Read-BylawAliasSnapshotData {
-    # Parses and checks a snapshot file. Returns plain data (no Bylaw classes), so Build-Bylaw can
-    # read the file once and hand it to every file's runspace (ADR-0014):
-    #   @{ Path; GeneratedAt; Types = Dictionary[type name -> alias names] }
+    # The snapshot a build uses, from the file at Path: the file itself, or, when it is a limited
+    # cache, which says what it covers, the cache over the bundled snapshot (ADR-0008). Plain data
+    # (no Bylaw classes), so Build-Bylaw can read it once and hand it to every file's runspace
+    # (ADR-0014): @{ Path; Description; GeneratedAt; Types; Modifiable; Covers }.
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param([Parameter(Mandatory)] [string] $Path)
+
+    $data = Read-BylawAliasSnapshotFile -Path $Path
+    if ($null -eq $data.Covers) {
+        return $data
+    }
+    $bundled = Read-BylawAliasSnapshotFile -Path (Get-BylawBundledAliasSnapshotPath)
+    Merge-BylawAliasSnapshotData -Base $bundled -Cache $data
+}
+
+function Merge-BylawAliasSnapshotData {
+    # A limited cache over the bundled snapshot (ADR-0008): the bundled types, less every type in a
+    # namespace the cache covers and every type it covers, plus the cache's types. Within what it
+    # covers the cache decides, so a type Azure removed is gone; outside it, the bundled snapshot
+    # does. Neither input is changed, since both are cached.
+    param([Parameter(Mandatory)] [hashtable] $Base, [Parameter(Mandatory)] [hashtable] $Cache)
+
+    $ignoreCase = [System.StringComparer]::OrdinalIgnoreCase
+    $namespaces = [System.Collections.Generic.HashSet[string]]::new([string[]] @($Cache.Covers.Namespaces), $ignoreCase)
+    $coveredTypes = [System.Collections.Generic.HashSet[string]]::new([string[]] @($Cache.Covers.ResourceTypes), $ignoreCase)
+    $types = [System.Collections.Generic.Dictionary[string, string[]]]::new([System.StringComparer]::Ordinal)
+    $removed = [System.Collections.Generic.HashSet[string]]::new($ignoreCase)
+    foreach ($entry in $Base.Types.GetEnumerator()) {
+        if ($namespaces.Contains($entry.Key.Split('/')[0]) -or $coveredTypes.Contains($entry.Key)) {
+            $removed.UnionWith([string[]] @($entry.Value))
+            continue
+        }
+        $types[$entry.Key] = $entry.Value
+    }
+    foreach ($entry in $Cache.Types.GetEnumerator()) {
+        $types[$entry.Key] = $entry.Value
+    }
+    $modifiable = @(@($Base.Modifiable | Where-Object { -not $removed.Contains($_) }) + @($Cache.Modifiable) | Where-Object { $_ })
+    $covered = (@($Cache.Covers.Namespaces) + @($Cache.Covers.ResourceTypes) | Where-Object { $_ }) -join ', '
+    @{
+        Path        = $Cache.Path
+        Description = "$($Cache.Path), for $covered, over the bundled snapshot $($Base.Path)"
+        GeneratedAt = $Cache.GeneratedAt
+        Types       = $types
+        Modifiable  = [string[]] $modifiable
+        Covers      = $Cache.Covers
+    }
+}
+
+function Read-BylawAliasSnapshotFile {
+    # Parses and checks one snapshot file, with what it covers when it is a limited cache:
+    #   @{ Path; Description; GeneratedAt; Types = Dictionary[type name -> alias names]; Modifiable;
+    #      Covers = @{ Namespaces; ResourceTypes } or $null }
     # Only alias names are kept; walking the JSON directly is much faster than converting it all.
     # Cached on path and last write time.
     [CmdletBinding()]
@@ -193,11 +244,12 @@ function Read-BylawAliasSnapshotData {
         if ($root.TryGetProperty('generatedAt', [ref] $generatedAt) -and $generatedAt.ValueKind -eq [System.Text.Json.JsonValueKind]::String) {
             $generated = $generatedAt.GetString()
         }
+        $covers = Read-BylawAliasSnapshotCoverage -Root $root -NotSnapshot $notSnapshot
 
         $reader = Get-BylawAliasSnapshotReader
         if ($null -ne $reader) {
             $walked = $reader::ReadTypes($typesElement)
-            $data = @{ Path = $fullPath; GeneratedAt = $generated; Types = $walked.Types; Modifiable = $walked.Modifiable }
+            $data = @{ Path = $fullPath; Description = $fullPath; GeneratedAt = $generated; Types = $walked.Types; Modifiable = $walked.Modifiable; Covers = $covers }
             $script:BylawAliasSnapshotDataCache[$fullPath] = @{ Stamp = $stamp; Data = $data }
             return $data
         }
@@ -228,10 +280,45 @@ function Read-BylawAliasSnapshotData {
         $document.Dispose()
     }
 
-    $data = @{ Path = $fullPath; GeneratedAt = $generated; Types = $types; Modifiable = $modifiable.ToArray() }
+    $data = @{ Path = $fullPath; Description = $fullPath; GeneratedAt = $generated; Types = $types; Modifiable = $modifiable.ToArray(); Covers = $covers }
     $script:BylawAliasSnapshotDataCache[$fullPath] = @{ Stamp = $stamp; Data = $data }
     $data
 }
+function Read-BylawAliasSnapshotCoverage {
+    # What a limited cache covers, from its covers object: @{ Namespaces; ResourceTypes }, or $null
+    # for a complete snapshot, which has none (ADR-0008).
+    param([Parameter(Mandatory)] [System.Text.Json.JsonElement] $Root, [Parameter(Mandatory)] [string] $NotSnapshot)
+
+    $coversElement = [System.Text.Json.JsonElement]::new()
+    if (-not $Root.TryGetProperty('covers', [ref] $coversElement)) {
+        return $null
+    }
+    if ($coversElement.ValueKind -ne [System.Text.Json.JsonValueKind]::Object) {
+        throw [System.IO.InvalidDataException]::new("$NotSnapshot Its covers must be an object with namespaces and resourceTypes.")
+    }
+    $lists = @{}
+    foreach ($key in 'namespaces', 'resourceTypes') {
+        $list = [System.Text.Json.JsonElement]::new()
+        $names = [System.Collections.Generic.List[string]]::new()
+        if ($coversElement.TryGetProperty($key, [ref] $list)) {
+            if ($list.ValueKind -ne [System.Text.Json.JsonValueKind]::Array) {
+                throw [System.IO.InvalidDataException]::new("$NotSnapshot Its covers.$key must be a list of names.")
+            }
+            foreach ($item in $list.EnumerateArray()) {
+                if ($item.ValueKind -ne [System.Text.Json.JsonValueKind]::String -or -not $item.GetString()) {
+                    throw [System.IO.InvalidDataException]::new("$NotSnapshot Its covers.$key must be a list of names.")
+                }
+                $names.Add($item.GetString())
+            }
+        }
+        $lists[$key] = $names.ToArray()
+    }
+    if ($lists.namespaces.Count + $lists.resourceTypes.Count -eq 0) {
+        throw [System.IO.InvalidDataException]::new("$NotSnapshot Its covers names no namespace or resource type.")
+    }
+    @{ Namespaces = $lists.namespaces; ResourceTypes = $lists.resourceTypes }
+}
+
 function New-BylawAliasSnapshot {
     # A snapshot object from Read-BylawAliasSnapshotData output. The data is only read, never
     # changed, so several runspaces can share it one after another.
@@ -241,5 +328,10 @@ function New-BylawAliasSnapshot {
     param([Parameter(Mandatory)] [hashtable] $Data)
 
     $modifiable = if ($Data.Modifiable) { [string[]] $Data.Modifiable } else { [string[]] @() }
-    [BylawAliasSnapshot]::new($Data.Path, $Data.GeneratedAt, $Data.Types, $modifiable)
+    $snapshot = [BylawAliasSnapshot]::new($Data.Path, $Data.GeneratedAt, $Data.Types, $modifiable)
+    # Where it came from, for messages: the file, or a limited cache over the bundled snapshot.
+    if ($Data.ContainsKey('Description') -and $Data.Description) {
+        $snapshot.Description = $Data.Description
+    }
+    $snapshot
 }

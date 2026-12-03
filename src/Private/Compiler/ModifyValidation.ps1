@@ -80,7 +80,7 @@ function Test-BylawModify {
         }
         else {
             if ($Snapshot -and $Snapshot.FindAlias($name) -and -not $Snapshot.IsModifiable($name)) {
-                & $Add 'BYL3064' "Alias '$name' isn't marked Modifiable in the alias snapshot ($($Snapshot.Path)), so Modify can't change it." $location
+                & $Add 'BYL3064' "Alias '$name' isn't marked Modifiable in the alias snapshot ($($Snapshot.Description)), so Modify can't change it." $location
                 continue
             }
             $aliasOperation = if ($aliasOperation) { $aliasOperation } else { $operation }
