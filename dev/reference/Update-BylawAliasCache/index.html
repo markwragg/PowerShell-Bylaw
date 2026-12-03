@@ -4892,10 +4892,11 @@
 
 <h1 id="update-bylawaliascache">Update-BylawAliasCache<a class="headerlink" href="#update-bylawaliascache" title="Permanent link">&para;</a></h1>
 <h2 id="synopsis">SYNOPSIS<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
-<p>Refreshes the Azure Policy alias snapshot that Bylaw validates field names against.</p>
+<p>Writes your alias cache: a fresh Azure Policy alias snapshot, which Bylaw then validates
+field names against in place of the snapshot bundled with the module.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>Update-BylawAliasCache [[-OutputPath] &lt;String&gt;] [[-ResourceType] &lt;String[]&gt;] [[-Namespace] &lt;String[]&gt;]
- [-PassThru] [-WhatIf] [-Confirm] [&lt;CommonParameters&gt;]
+<div class="highlight"><pre><span></span><code>Update-BylawAliasCache [[-OutputPath] &lt;String&gt;] [-ResourceType &lt;String[]&gt;] [-Namespace &lt;String[]&gt;] [-PassThru]
+ [-WhatIf] [-Confirm] [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>Reads alias metadata with Get-AzPolicyAlias -ListAvailable (read-only) and writes a Bylaw
@@ -4906,8 +4907,10 @@ aliases, such as .../operations and .../checkNameAvailability, are left out.
 Requires Az.Resources and a signed-in context (Connect-AzAccount).
 Compiling policies never
 needs Az; it uses the snapshot offline (ADR-0008).</p>
-<p>By default the snapshot is written to the user cache ($HOME/.bylaw/aliases.json), which
-Build-Bylaw uses in preference to the snapshot bundled with the module.</p>
+<p>By default the alias cache is $HOME/.bylaw/aliases.json, which Build-Bylaw, ConvertTo-Bylaw
+and Get-BylawAlias use in preference to the bundled snapshot.
+-OutputPath writes it
+elsewhere, such as beside your policies, for -AliasCachePath or aliasCache in bylaw.json.</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="example-1">EXAMPLE 1<a class="headerlink" href="#example-1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Connect-AzAccount
@@ -4918,8 +4921,8 @@ Update-BylawAliasCache
 </code></pre></div>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-outputpath">-OutputPath<a class="headerlink" href="#-outputpath" title="Permanent link">&para;</a></h3>
-<p>Where to write the snapshot.
-Defaults to the user cache.</p>
+<p>Where to write the alias cache.
+Defaults to $HOME/.bylaw/aliases.json.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
@@ -4938,7 +4941,7 @@ Defaults to the user cache.</p>
 <span class="nt">Aliases</span><span class="p">:</span>
 
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
 <span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
@@ -4951,7 +4954,7 @@ Defaults to the user cache.</p>
 <span class="nt">Aliases</span><span class="p">:</span>
 
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
-<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
 <span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
