@@ -79,6 +79,29 @@ Effect Deny
 
 Considered and rejected: writing a complete `.bylaw.ps1` with placeholder values for the name, display name and mode. It could be written to disk and built, but the placeholders look real enough to be deployed by mistake, and the parameter declarations would show types Bylaw guessed.
 
+### A definition without a name
+
+Proposed 2026-12-03, for acceptance before it is built.
+
+Microsoft Learn's examples are often definitions without a name: a rule wrapped in `policyRule`, or a `properties` object with a display name, mode, parameters and rule. Piped to `ConvertTo-Bylaw`, both fail with BYL6002, because there is no file to name them after:
+
+```powershell
+'{ "policyRule": { "if": { "value": "[substring(field(''name''), 0, 3)]", "equals": "abc" }, "then": { "effect": "audit" } } }' | ConvertTo-Bylaw
+# BYL6002: It has no name. Add a name, or convert it from a file, which gives it the file's name.
+```
+
+They are two different cases. The first is only a rule, with nothing else of a definition, so it converts as one. The second has a definition's real content, so it gets a name from the caller.
+
+* **A wrapped rule is a rule on its own.** `{ "policyRule": { if, then } }`, or `{ "properties": { "policyRule": { if, then } } }`, with no other key at either level, converts as a bare `{ if, then }` does, to its `Resource` block and effect with `Partial` set, when it is given directly and nothing names it: piped, without `-Name`. From a file it is still a whole definition named after the file, with BYL6008 and BYL6012, as now, and a search still converts it, since it is a definition's shape, not Community Policy's `azurepolicy.rules.json`.
+* **`-Name` names a definition that has none.** A new parameter, `-Name <string>`, gives the name to an input without one, policy or initiative, in place of the file's name, so BYL6008 isn't reported. The file is complete and can be built: the name is one the caller chose, not a placeholder, which is what the rejected option above lacked. A missing mode is still BYL6012, and the display name is still only what the input has.
+  * **One input.** `-Name` with more than one input, piped or found in `-Path`, stops before anything is converted, as a parameter error: one name can't identify two definitions.
+  * **Only to fill a gap.** An input with a name of its own fails with BYL6002, which says so. Renaming on conversion, such as giving a built-in a readable name in place of its GUID, would change the definition's identity in Azure (ADR-0010) and what the proof compares, so it is left for its own decision.
+  * **Checked first.** A name Bylaw doesn't allow (ADR-0010) is a parameter error, before anything is converted.
+  * **A bare rule.** `{ if, then }` with `-Name` is still a rule on its own: `-Name` replaces the stand-in name `rule`, which never appears in the output. Only a definition's shape becomes a whole file.
+* **BYL6002's message** for an input with no name suggests `-Name` too: "It has no name. Add one, give one with -Name, or convert it from a file, which gives it the file's name."
+
+Considered and rejected: prompting for a name. `ConvertTo-Bylaw` runs in scripts and CI, where a prompt hangs or fails, and with several inputs it would stop partway through the pipeline for each one. A parameter is how a PowerShell command is given a value it can't find.
+
 ### How it converts
 
 1. **Read** the JSON into the IR, which can hold any supported condition, including `not` and generic groups.
