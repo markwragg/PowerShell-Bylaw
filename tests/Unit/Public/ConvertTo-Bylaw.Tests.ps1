@@ -336,6 +336,15 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLike "*Require '$Name' {*"
         }
 
+        It 'names a Require from a field in Condition JSON with its quotes as written, quoted once' {
+            # The JSON is in a single-quoted string, so its quotes are doubled there; the description
+            # takes them undoubled, so they are doubled once more, not twice, when it is written.
+            $if = '{ "count": { "value": [ "env", "owner" ], "name": "tag", "where": { "field": "[concat(''tags['', current(''tag''), '']'')]", "exists": false } }, "greater": 0 }'
+            $result = Format-TestDefinition -Name 'require-quotes' -Type 'Microsoft.Storage/storageAccounts' -If $if | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Not -Be 'Failed' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script.Contains("Require '[concat(''tags['', current(''tag''), '']'')] is as required' {") | Should -BeTrue -Because $result.Script
+        }
+
         It 'names a Require from each of its statements, joined' {
             # An existence condition's allOf is one Require with several statements.
             $existence = '{ "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" }, { "field": "Microsoft.Compute/virtualMachines/extensions/type", "equals": "IaaSAntimalware" } ] }'

@@ -35,7 +35,10 @@ function Get-BylawRequirementDescription {
     )
     foreach ($pattern in $patterns) {
         foreach ($match in [regex]::Matches($text, $pattern)) {
-            $name = if ($match.Groups['tag'].Success) { "tag $($match.Groups['tag'].Value)" } else { Get-BylawShortFieldName -Name $match.Groups['name'].Value }
+            # A name from Condition's JSON is inside a single-quoted string, with each quote doubled:
+            # undoubled here, since the description is quoted again when it is written.
+            $found = if ($pattern -like '"field"*') { $match.Groups['name'].Value.Replace("''", "'") } else { $match.Groups['name'].Value }
+            $name = if ($match.Groups['tag'].Success) { "tag $($match.Groups['tag'].Value)" } else { Get-BylawShortFieldName -Name $found }
             if ($name -and -not $name.StartsWith('-') -and -not ($fields | Where-Object { [string]::Equals($_, $name, [System.StringComparison]::OrdinalIgnoreCase) })) {
                 $fields.Add($name)
             }

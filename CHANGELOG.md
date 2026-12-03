@@ -5,6 +5,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 ## Unreleased
 
 * `Build-Bylaw -WhatIf` and `ConvertTo-Bylaw -WhatIf` no longer print 'What if: Performing the operation "Retrieve the value for property ..."' lines among the files they would write. They came from reading a property with `ForEach-Object <Name>`, which `-WhatIf` reports as an action; Bylaw now reads them with a script block, and a repository test keeps it that way.
+* `ConvertTo-Bylaw` no longer doubles the quotes twice in a `Require` description made from a field in `Condition` JSON. A field such as `[concat('tags[', current('tag'), ']')]` was described as `'[concat(''''tags['''', ...'`, and is now `'[concat(''tags['', ...'`, which reads as the field.
 
 ## [0.10.0-alpha] - 2026-12-03
 
