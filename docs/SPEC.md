@@ -306,7 +306,7 @@ Done: the site and its versioned diagnostic links released in 0.8.0-alpha, and t
 
 Before 1.0. The gallery converts 94% of Azure's public cloud built-ins (2026-12-02), and its failures show where Bylaw's checks disagree with what Azure accepts, and where `ConvertTo-Bylaw` loses something or falls back to `Condition`. A 1.0 should report only real problems, and convert what Azure accepts. The gallery's coverage page measures progress.
 
-Done on 2026-12-03: the gallery now converts 97% of the built-ins (2,999), 19 of them with `Condition`, down from 39. Of the 88 that don't convert, all but four use a mode Azure allows only in built-in definitions, break a limit Azure applies to custom definitions, or have the Kubernetes form before `templateInfo`. The four are three initiatives whose parameters have `allowedvalues`, and a deprecated Kubernetes test definition. With 13 Community Policy definitions, they are the conversion gaps left.
+Done on 2026-12-03: the gallery now converts 97% of the built-ins (2,999), 19 of them with `Condition`, down from 39. Of the 88 that don't convert, all but four use a mode Azure allows only in built-in definitions, break a limit Azure applies to custom definitions, or have the Kubernetes form before `templateInfo`. The four are three initiatives whose parameters have `allowedvalues`, and a deprecated Kubernetes test definition. With 13 Community Policy definitions, they are the conversion gaps left, tracked in #156.
 
 - Checks that reject what Azure accepts:
   - Done: BYL3012 and some effect-parameter checks become warnings, since Azure accepts what they reject and some of it is intended (#116). `Audit` or `Deny` in the effect parameter of a policy with details is the new warning BYL3076.
@@ -330,6 +330,20 @@ Done on 2026-12-03: the gallery now converts 97% of the built-ins (2,999), 19 of
     - Done: style and clarity, as `Information`: broad `type` operators, logical functions in a value condition and `length()` of an array alias, BYL3151 to BYL3153. Numeric `equals` and `tryGet()` as a subject were left out, as not worth reporting.
     - Done: move warnings that are really information to it (#144): BYL3091, BYL3096, BYL3114, BYL4009 and BYL4010.
     - Done: let a project suppress diagnostics it has accepted (#143, ADR-0054), with a `# bylaw-suppress` comment or `suppress` in `bylaw.json`, and fail a build on any warning that remains with `-WarningsAsErrors`.
+
+### Milestone 10: 1.0 readiness, released as a beta
+
+Before 1.0. Milestones 8 and 9 were the last ones marked "before 1.0", and the language now covers every effect, initiatives, and conversion of 97% of the built-ins. A 1.0 is a promise not to break what users depend on, so this milestone settles what that promise covers and fixes anything awkward first. It is released as 0.11.0-beta, which tells early users the surface is meant to hold, while a change is still cheap. 1.0 follows when a beta has gone a while without a breaking change. The policy behaviour tests and caller identity milestones add to the language without breaking it, so they can come after 1.0.
+
+- Decide restricted mode's default (ADR-0047). Keeping it opt-in after 1.0 breaks nothing, since it can be added later behind `-Restricted`. Making it the default, with `-AllowScript` for full PowerShell, is a breaking change, so it either happens before 1.0, which means accepting ADR-0047 and building it in this milestone, or the ADR records that it stays opt-in.
+- Review what users will depend on, and fix what's awkward:
+  - keyword, parameter and option names, and their positional forms;
+  - the `bylaw.json` schema, and the language version it sets (ADR-0012);
+  - output paths and file names (ADR-0009, ADR-0010);
+  - diagnostic codes and severities, which suppressions now name (ADR-0054);
+  - the public commands and their parameters, and what `-PassThru` returns.
+- Write down what 1.0 promises and what it doesn't, such as diagnostic messages, which can change, and new warnings, which a minor release can add. Link it from the README and the site.
+- Conversion gaps from the gallery, where they are cheap (#156).
 
 ### Future milestone: policy behaviour tests (not yet numbered)
 
