@@ -2516,6 +2516,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3037" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3037
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3040" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5917,6 +5928,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3037" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3037
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl3040" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -6881,6 +6903,11 @@
 <td>Schema on a parameter that isn't an Object</td>
 </tr>
 <tr>
+<td><a href="#byl3037">BYL3037</a></td>
+<td>Information</td>
+<td>Parameter name starts with an acronym</td>
+</tr>
+<tr>
 <td><a href="#byl3040">BYL3040</a></td>
 <td>Warning</td>
 <td>Tags or location checked with Mode All</td>
@@ -7408,6 +7435,14 @@
 <p>A parameter's Schema is a JSON Schema that Azure checks the assigned value against. Azure documents it only for Object parameters, so on another type it may not be checked.</p>
 <p><strong>To fix it:</strong> Declare the parameter with -Type Object, or remove the Schema.</p>
 <p>See <a href="../../decisions/0021-parameter-usage-validation/">ADR-0021</a>.</p>
+<h2 id="byl3037">BYL3037<a class="headerlink" href="#byl3037" title="Permanent link">&para;</a></h2>
+<p><strong>Parameter name starts with an acronym</strong> (information)</p>
+<p>A parameter's JSON name is its name with only the first letter lower-cased, so a name that starts with two capitals, such as VMSku, is emitted as vMSku.</p>
+<p><strong>To fix it:</strong> To emit the name exactly as written, set JsonName to it as well. JsonName is emitted as given, so it can also be any other name you want in the JSON, such as vmSku.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">VMSku</span> <span class="p">@{</span> <span class="nb">Type </span><span class="p">=</span> <span class="s1">'String'</span><span class="p">;</span> <span class="n">JsonName</span> <span class="p">=</span> <span class="s1">'VMSku'</span> <span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0018-parameter-name-casing/">ADR-0018</a>.</p>
 <h2 id="byl3040">BYL3040<a class="headerlink" href="#byl3040" title="Permanent link">&para;</a></h2>
 <p><strong>Tags or location checked with Mode All</strong> (warning)</p>
 <p>With Mode All, the policy also evaluates resource types that don't support tags or location, which are then reported as non-compliant. Azure recommends Indexed for policies on tags and location.</p>
