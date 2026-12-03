@@ -46,7 +46,7 @@ Get-AzPolicyDefinition -Custom | ConvertTo-Bylaw -OutputPath ./policies
 
 ### A rule on its own
 
-Proposed 2026-12-03, for acceptance before it is built.
+Accepted 2026-12-03.
 
 Someone who knows Azure Policy will often want to see what one rule looks like in Bylaw, without wrapping it in a definition first:
 
@@ -73,7 +73,7 @@ Effect Deny
 
 * **Which inputs.** A bare policy rule, `{ if, then }`, given directly: as text or an object on the pipeline, or a file named in `-Path`. One found by a search, in a folder or piped from `Get-ChildItem`, is still skipped, as Community Policy's `azurepolicy.rules.json` is, since the full definition beside it converts. Other parts of a definition, such as a parameters map or an initiative's members, are still BYL6001: they have no rule to show.
 * **What it writes.** The `Resource` block, with its `When` and `Require` blocks, and the effect statement, as they would appear inside `Policy`. Nothing that isn't in the input is written: no name, display name, mode, or `Parameter` statements. A parameter the rule uses is written as `Param <Name>`, as in a full definition, and `[parameters('effect')]` as `Effect (Param Effect)`.
-* **The proof.** The rule is still proved, so the snippet is known to be right. `ConvertTo-Bylaw` wraps it in a definition with stand-ins: the file's name, or `rule` for piped input, as the name and display name, `Mode = 'All'`, and a declaration for each parameter the rule uses, typed from how it's used (`Array` with `in`, `notIn` or as a count's value, otherwise `String`). It converts that definition, proves it as usual, and returns only the body of the converted file. The stand-ins are the same on both sides of the comparison, so only the rule is really compared. They never appear in the output, and a warning about them, such as one about the mode, isn't reported as BYL6009.
+* **The proof.** The rule is still proved, so the snippet is known to be right. `ConvertTo-Bylaw` wraps it in a definition with stand-ins: the file's name, or `rule` for piped input, as the name and display name, `Mode = 'All'`, and a declaration for each parameter the rule uses, typed from how it's used (`Array` with `in`, `notIn` or as a count's value, otherwise `String`). Building it settled three details. The parameter used as the effect allows the effects its details allow, as the compiler requires (BYL3032, BYL3062, BYL3072): `Audit`, `Deny` and `Disabled` without details, and each effect keyword's own list otherwise. A Kubernetes rule, with `templateInfo` or `mutationInfo`, gets `Mode = 'Microsoft.Kubernetes.Data'` in place of `All` (ADR-0051). And a warning's line is counted in the part the caller sees, not in the definition it was proved in. It converts that definition, proves it as usual, and returns only the body of the converted file. The stand-ins are the same on both sides of the comparison, so only the rule is really compared. They never appear in the output, and a warning about them, such as one about the mode, isn't reported as BYL6009.
 * **The result.** The result has a new `Partial` property, `$true` for a rule on its own, so a script can tell a snippet from a file. `Status` is `Converted`, `EscapeHatch` or `Failed`, as for a definition. A DeployIfNotExists template is returned in `Templates`.
 * **Not written to disk.** A partial isn't a file `Build-Bylaw` can build, since a `Resource` outside a `Policy` is an error. So with `-OutputPath` it isn't written: it is reported with BYL6015, a warning, and returned, even without `-PassThru`, so it isn't lost.
 
@@ -103,8 +103,8 @@ Anything step 2 can't express in the language is written with the escape hatch (
 * Good, because migrating a set of definitions is one command, with a status per definition.
 * Bad, because the generated `Require` descriptions describe the condition, not the intent, and need a person to improve them.
 * Bad, because the proof is only as strong as the comparison (ADR-0041): a pair it can't prove equivalent is reported as failed, even if it is.
-* Good, if the proposal for a rule on its own is accepted, because a quick look at one rule needs no wrapping, and is still proved.
-* Bad, if it is accepted, because `Script` is no longer always a file that builds: a script that writes it somewhere itself must check `Partial`.
+* Good, because a quick look at one rule needs no wrapping, and is still proved.
+* Bad, because `Script` is no longer always a file that builds: a script that writes it somewhere itself must check `Partial`.
 
 ### Confirmation
 

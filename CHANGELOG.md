@@ -4,6 +4,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 ## Unreleased
 
+* `ConvertTo-Bylaw` converts a policy rule on its own, `{ "if": ..., "then": ... }`, for a quick look at how it reads in Bylaw: `'{ "if": ..., "then": ... }' | ConvertTo-Bylaw`. It returns the rule's `Resource` block and effect, and nothing that wasn't in the input, with the new `Partial` property set on the result (ADR-0039). It is proved inside a definition with stand-ins, which you never see. It isn't a file `Build-Bylaw` can build, so with `-OutputPath` it is returned rather than written, with a warning (BYL6015). A rule found in a folder, such as Community Policy's `azurepolicy.rules.json`, is still skipped, as the full definition beside it converts.
 * `Build-Bylaw -WhatIf` and `ConvertTo-Bylaw -WhatIf` no longer print 'What if: Performing the operation "Retrieve the value for property ..."' lines among the files they would write. They came from reading a property with `ForEach-Object <Name>`, which `-WhatIf` reports as an action; Bylaw now reads them with a script block, and a repository test keeps it that way.
 
 ## [0.10.0-alpha] - 2026-12-03

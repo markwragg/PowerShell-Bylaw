@@ -26,6 +26,12 @@ function ConvertTo-Bylaw {
         Every effect converts, with its details. A DeployIfNotExists template is written beside the
         file, as templates/<name>.json, and returned in the result's Templates.
 
+        A policy rule on its own, { "if": ..., "then": ... }, given directly rather than found in a
+        folder, converts to the part of a file a rule is: its Resource block and effect, for a quick
+        look at how a rule reads in Bylaw. It is proved as other conversions are, inside a definition
+        with stand-ins you never see. Its result has Partial set, and it isn't a file Build-Bylaw can
+        build, so it is returned, not written, even with -OutputPath (BYL6015).
+
         Initiatives convert too. In EPAC, a member referenced by policyDefinitionName becomes
         PolicyDefinition 'name', a policy in the build; a member referenced by ID keeps its ID, as
         the GUID alone for a built-in policy. A member or group too long for one line has its
@@ -88,6 +94,11 @@ function ConvertTo-Bylaw {
 
         Converts JSON from the pipeline. Without a file, a definition without a name can't be named
         after it, so it is reported.
+
+    .EXAMPLE
+        '{ "if": { "field": "type", "notLike": "Microsoft.Network/*" }, "then": { "effect": "deny" } }' | ConvertTo-Bylaw | Select-Object -ExpandProperty Script
+
+        Shows how a rule on its own reads in Bylaw: its Resource block and effect.
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([pscustomobject])]
@@ -234,11 +245,21 @@ function ConvertTo-Bylaw {
             $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6003', "The converted file couldn't be proved, which is a ConvertTo-Bylaw bug, so it wasn't kept: $reason", [BylawSourceLocation]::new($result.Source, 0, 0, 'ConvertTo-Bylaw')))
         }
 
+        # A rule on its own (ADR-0039): the caller gets its Resource block and effect, never the
+        # stand-ins it was proved with. It isn't a file Build-Bylaw can build, so it is returned
+        # rather than written (BYL6015).
+        foreach ($result in @($results | Where-Object Partial)) {
+            $result.Script = $result.PartialScript
+            if ($outputRoot -and $result.Status -ne 'Failed') {
+                $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6015', 'It is a policy rule on its own, which converts to a Resource block and an effect rather than a file Build-Bylaw can build, so it was returned, not written. Put it in a Policy block with Properties, or convert the whole definition.', [BylawSourceLocation]::new($result.Source, 0, 0, 'ConvertTo-Bylaw')))
+            }
+        }
+
         # Two definitions that would write the same file (BYL6011): the first is written, and the
         # others fail, rather than one replacing the other.
         $claimed = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
         if ($outputRoot) {
-            foreach ($result in @($results | Where-Object Status -NE 'Failed')) {
+            foreach ($result in @($results | Where-Object { $_.Status -ne 'Failed' -and -not $_.Partial })) {
                 $file = [System.IO.Path]::Combine($outputRoot, $result.Relative, "$($result.Name).bylaw.ps1")
                 if ($claimed.ContainsKey($file)) {
                     $message = "$($result.Name) would be written to $(Get-BylawDisplayPath -Path $file), as $(Get-BylawDisplayPath -Path $claimed[$file].Source) is, so it wasn't written. Definitions in one folder need different names."
@@ -262,7 +283,7 @@ function ConvertTo-Bylaw {
                     Write-BylawDiagnosticBlock -Diagnostics $diagnostic
                 }
             }
-            if ($outputRoot -and $result.Status -ne 'Failed') {
+            if ($outputRoot -and $result.Status -ne 'Failed' -and -not $result.Partial) {
                 $folder = if ($result.Relative) { Join-Path $outputRoot $result.Relative } else { $outputRoot }
                 $file = Join-Path $folder "$($result.Name).bylaw.ps1"
                 # The script and its templates are written together, or not at all.
@@ -281,11 +302,13 @@ function ConvertTo-Bylaw {
                     }
                 }
             }
-            if (-not $OutputPath -or $PassThru) {
+            # A partial is returned even with -OutputPath, since it isn't written.
+            if (-not $OutputPath -or $PassThru -or $result.Partial) {
                 [pscustomobject]@{
                     Name        = $result.Name
                     Source      = $result.Source
                     Status      = $result.Status
+                    Partial     = $result.Partial
                     Script      = $result.Script
                     Templates   = $result.Templates
                     OutputFile  = $result.OutputFile
