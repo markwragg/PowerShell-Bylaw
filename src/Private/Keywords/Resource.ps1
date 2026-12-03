@@ -60,7 +60,7 @@ function Resource {
 
     $scope = [BylawResourceScope]::new($types[0])
     if ($types.Count -gt 1) {
-        # Several types are checked against the mode in validation (ADR-0051, BYL3161).
+        # Several types are checked against the mode in validation (ADR-0051, BYL3161, BYL3162).
         $scope.Types = [string[]] $types
     }
     $scope.Location = $location

@@ -381,7 +381,7 @@ $script:BylawBuiltInOnlyModes = @(
 
 function Test-BylawKubernetesPolicy {
     # Mode = 'Microsoft.Kubernetes.Data' and the Kubernetes keyword go together (BYL3160), and its
-    # Resource names one or both cluster types, with no block (BYL3161). Several types in Resource
+    # Resource names one or both cluster types, with no block (BYL3162). Several types in Resource
     # are for this mode only (ADR-0051).
     param([Parameter(Mandatory)] [BylawPolicy] $Policy, [Parameter(Mandatory)] [scriptblock] $Add)
 
@@ -389,10 +389,11 @@ function Test-BylawKubernetesPolicy {
     $kubernetesMode = $mode -and $mode -eq $script:BylawKubernetesMode
     $keyword = $Policy.Effect -is [BylawKubernetes]
     if ($keyword -and -not $kubernetesMode) {
-        & $Add 'BYL3160' "Kubernetes is for Mode = '$script:BylawKubernetesMode'. Add it to Properties." $Policy.Effect.Location
+        $now = if ($mode) { "Mode is '$mode'" } else { 'the policy has no Mode' }
+        & $Add 'BYL3160' "Kubernetes needs Mode = '$script:BylawKubernetesMode', but $now. Set Mode = '$script:BylawKubernetesMode' in Properties." $Policy.Effect.Location
     }
     elseif ($kubernetesMode -and $null -ne $Policy.Effect -and -not $keyword) {
-        & $Add 'BYL3160' "Mode '$script:BylawKubernetesMode' takes the Kubernetes keyword in place of $(Get-BylawEffectKeyword -Effect $Policy.Effect), with a constraint template or mutation: Kubernetes -Effect (Param Effect) -TemplateUrl https://..." $Policy.Effect.Location
+        & $Add 'BYL3160' "Mode = '$script:BylawKubernetesMode' needs Kubernetes in place of $(Get-BylawEffectKeyword -Effect $Policy.Effect), since a Kubernetes policy's rule is a constraint template or mutation. For example: Kubernetes -Effect (Param Effect) -TemplateUrl 'https://...'." $Policy.Effect.Location
     }
 
     if ($keyword) {
@@ -417,10 +418,11 @@ function Test-BylawKubernetesPolicy {
     }
     $others = @($types | Where-Object { $_ -notin $script:BylawKubernetesClusterTypes })
     if ($others.Count -gt 0) {
-        & $Add 'BYL3161' "Under Mode = '$script:BylawKubernetesMode', Resource names the clusters the policy applies to: $($script:BylawKubernetesClusterTypes -join ', '), or both. $(($others | ForEach-Object { "'$_'" }) -join ', ') isn't one." $scope.Location
+        $noun = if ($others.Count -eq 1) { "isn't a cluster type" } else { "aren't cluster types" }
+        & $Add 'BYL3162' "$(($others | ForEach-Object { "'$_'" }) -join ', ') $noun. Under Mode = '$script:BylawKubernetesMode', Resource names the clusters the policy applies to: $($script:BylawKubernetesClusterTypes -join ', '), or both." $scope.Location
     }
     if ($scope.When.Count -gt 0 -or $scope.Requirements.Count -gt 0) {
-        & $Add 'BYL3161' "Under Mode = '$script:BylawKubernetesMode', Resource has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to." $scope.Location
+        & $Add 'BYL3162' "Resource can't have a block under Mode = '$script:BylawKubernetesMode'. The constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to." $scope.Location
     }
 }
 

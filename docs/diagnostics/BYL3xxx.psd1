@@ -873,17 +873,30 @@ Count securityRules[*] | Must -BeLessOrEqual 10
         @{
             Code        = 'BYL3160'
             Severity    = 'Error'
-            Title       = 'Kubernetes and its mode'
-            Explanation = 'Mode = ''Microsoft.Kubernetes.Data'' and the Kubernetes keyword go together: the mode evaluates what runs in a cluster, which only a constraint template or mutation describes, and the keyword''s details mean nothing in another mode (ADR-0051).'
-            Fix         = 'Add Mode = ''Microsoft.Kubernetes.Data'' to Properties, or use Kubernetes in place of Effect.'
+            Title       = 'Kubernetes without its mode, or its mode without Kubernetes'
+            Explanation = 'Mode = ''Microsoft.Kubernetes.Data'' and the Kubernetes keyword go together. The mode evaluates what runs in a cluster, which only a constraint template or mutation describes, and the keyword''s details mean nothing in another mode (ADR-0051).'
+            Fix         = 'With Kubernetes, set Mode = ''Microsoft.Kubernetes.Data'' in Properties. With that mode, use Kubernetes in place of Effect.'
             Adr         = '0051'
         }
         @{
             Code        = 'BYL3161'
             Severity    = 'Error'
-            Title       = 'Resource for a Kubernetes policy'
-            Explanation = 'Under Mode = ''Microsoft.Kubernetes.Data'', Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, with no block: the constraint template decides what complies. Several types in Resource are for this mode only, where they are emitted as type in [ ... ] (ADR-0051).'
-            Fix         = 'Name one or both cluster types, and leave out the block. For other policies, write one type, or Resource * with When { Field type | Must -BeIn ... }.'
+            Title       = 'Resource with several types'
+            Explanation = 'Resource takes several types only under Mode = ''Microsoft.Kubernetes.Data'', for the two cluster types, where they are emitted as type in [ ... ]. Elsewhere, a short field name could belong to either type, so a policy has one (ADR-0051).'
+            Fix         = 'Write one type. For a policy on several types, use Resource * with When { Field type | Must -BeIn ... }, and full alias names.'
+            Example     = @'
+Resource * {
+    When { Field type | Must -BeIn 'Microsoft.Storage/storageAccounts', 'Microsoft.KeyVault/vaults' }
+}
+'@
+            Adr         = '0051'
+        }
+        @{
+            Code        = 'BYL3162'
+            Severity    = 'Error'
+            Title       = 'Invalid Resource for a Kubernetes policy'
+            Explanation = 'Under Mode = ''Microsoft.Kubernetes.Data'', Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).'
+            Fix         = 'Name one or both cluster types, and leave out the block.'
             Example     = @'
 Resource 'Microsoft.ContainerService/managedClusters', 'Microsoft.Kubernetes/connectedClusters'
 '@

@@ -136,21 +136,24 @@ Describe 'Kubernetes (ADR-0051)' {
     Context 'the policy around it' {
         It 'reports BYL3160 for Kubernetes without its mode' {
             $result = Invoke-BylawTestCompile -Script (Format-KubernetesPolicy -Properties "DisplayName = 'k8s'")
-            @(Get-Message $result 'BYL3160')[0] | Should -Be "Kubernetes is for Mode = 'Microsoft.Kubernetes.Data'. Add it to Properties."
+            @(Get-Message $result 'BYL3160')[0] | Should -Be "Kubernetes needs Mode = 'Microsoft.Kubernetes.Data', but the policy has no Mode. Set Mode = 'Microsoft.Kubernetes.Data' in Properties."
+            $indexed = Invoke-BylawTestCompile -Script (Format-KubernetesPolicy -Properties "DisplayName = 'k8s'; Mode = 'Indexed'")
+            @(Get-Message $indexed 'BYL3160')[0] | Should -BeLike "Kubernetes needs Mode = 'Microsoft.Kubernetes.Data', but Mode is 'Indexed'.*"
         }
 
         It 'reports BYL3160 for the mode with another effect' {
             $script = Format-KubernetesPolicy -Extra '' -Kubernetes 'Effect Deny'
             $result = Invoke-BylawTestCompile -Script $script
-            @(Get-Message $result 'BYL3160')[0] | Should -BeLike "Mode 'Microsoft.Kubernetes.Data' takes the Kubernetes keyword in place of Effect*"
+            @(Get-Message $result 'BYL3160')[0] | Should -BeLike "Mode = 'Microsoft.Kubernetes.Data' needs Kubernetes in place of Effect, since a Kubernetes policy's rule is a constraint template or mutation.*"
         }
 
-        It 'reports BYL3161 for <Case>' -ForEach @(
-            @{ Case = 'a type that isn''t a cluster type'; Resource = "Resource 'Microsoft.Storage/storageAccounts'"; Message = "*'Microsoft.Storage/storageAccounts' isn't one." }
-            @{ Case = 'a Resource block'; Resource = "Resource 'Microsoft.ContainerService/managedClusters' { When { Field name | Must -Be 'x' } }"; Message = '*Resource has no block*' }
+        It 'reports BYL3162 for <Case>' -ForEach @(
+            @{ Case = 'a type that isn''t a cluster type'; Resource = "Resource 'Microsoft.Storage/storageAccounts'"; Message = "'Microsoft.Storage/storageAccounts' isn't a cluster type. Under Mode = 'Microsoft.Kubernetes.Data', Resource names the clusters*" }
+            @{ Case = 'a Resource block'; Resource = "Resource 'Microsoft.ContainerService/managedClusters' { When { Field name | Must -Be 'x' } }"; Message = "Resource can't have a block under Mode = 'Microsoft.Kubernetes.Data'.*" }
         ) {
             $result = Invoke-BylawTestCompile -Script (Format-KubernetesPolicy -Resource $Resource)
-            @(Get-Message $result 'BYL3161')[0] | Should -BeLike $Message
+            @(Get-Message $result 'BYL3162')[0] | Should -BeLike $Message
+            $result.Codes | Should -Not -Contain 'BYL3161'
         }
 
         It 'reports BYL3161 for several types without the Kubernetes mode' {
