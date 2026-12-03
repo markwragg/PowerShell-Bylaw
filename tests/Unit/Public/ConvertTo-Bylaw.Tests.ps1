@@ -34,6 +34,9 @@ BeforeAll {
         'json-name'              = Format-TestDefinition -Name 'json-name' -Parameters '"VMSku": { "type": "String", "defaultValue": "Standard_D2s_v5" }' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""[parameters('VMSku')]"" }"
         'effect-parameter'       = Format-TestDefinition -Name 'effect-parameter' -Parameters '"effect": { "type": "String", "allowedValues": [ "Audit", "Disabled" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If "{ ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" }"
         'raw'                    = Format-TestDefinition -Name 'raw' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""greater"": ""TLS1_0"" } }"
+        'single-child-any-of'    = Format-TestDefinition -Name 'single-child-any-of' -Type '' -If "{ ""anyOf"": [ { ""allOf"": [ { ""field"": ""type"", ""equals"": ""$storage"" }, { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" } ] } ] }"
+        'type-always-present'    = Format-TestDefinition -Name 'type-always-present' -Type '' -If '{ "field": "type", "in": [ "Microsoft.Automation/automationAccounts/runbooks", "Microsoft.Automation/automationAccounts/variables" ] }'
+        'name-always-present'    = Format-TestDefinition -Name 'name-always-present' -If '{ "field": "name", "like": "tmp*" }'
         'not-field'              = Format-TestDefinition -Name 'not-field' -If "{ ""not"": { ""field"": ""$storage/minimumTlsVersion"", ""equals"": ""TLS1_2"" } }"
         'not-value-like'         = Format-TestDefinition -Name 'not-value-like' -If '{ "not": { "value": "[resourceGroup().name]", "like": "FL_*" } }'
         'not-value-contains'     = Format-TestDefinition -Name 'not-value-contains' -If "{ ""not"": { ""value"": ""[replace(field('$storage/minimumTlsVersion'), ' ', '')]"", ""contains"": ""TLS"" } }"
@@ -139,6 +142,11 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'manual-parameter'; Expected = 'Manual -Effect (Param Effect)' }
             @{ Case = 'audit-if-not-exists'; Expected = "AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -ExistenceScope Subscription -EvaluationDelay AfterProvisioning {*Field publisher | Must -Be 'Microsoft.Azure.Security'*Field 'Microsoft.Compute/virtualMachines/extensions/type' | Must -Be 'IaaSAntimalware'*}" }
             @{ Case = 'exists-string'; Expected = 'Field minimumTlsVersion | Must -Exist' }
+            # A one-child anyOf is its child, so the type inside it is still the Resource.
+            @{ Case = 'single-child-any-of'; Expected = "Resource 'Microsoft.Storage/storageAccounts' {*Require 'minimumTlsVersion is TLS1_2' {*Field minimumTlsVersion | Must -Be 'TLS1_2'`n*" }
+            # Every resource has a type and a name, so they take no -IfPresent.
+            @{ Case = 'type-always-present'; Expected = "Field type | Must -Not -BeIn @('Microsoft.Automation/automationAccounts/runbooks', 'Microsoft.Automation/automationAccounts/variables')`n" }
+            @{ Case = 'name-always-present'; Expected = "Field name | Must -Not -BeLike 'tmp*'`n" }
             @{ Case = 'not-field'; Expected = "Field minimumTlsVersion | Must -Be 'TLS1_2'`n" }
             @{ Case = 'not-negated'; Expected = "Field minimumTlsVersion | Must -Not -BeLike 'TLS1_*' -IfPresent" }
             @{ Case = 'not-value-like'; Expected = "Arm '[resourceGroup().name]' | Must -BeLike 'FL_*'" }

@@ -27,7 +27,7 @@ Policy 'Deny-Subnet-Without-Udr' {
 
         Require 'type, subnets, routeTable.id and 1 more are as required' {
             AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks' -IfPresent
+                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks'
                 Count 'Microsoft.Network/virtualNetworks/subnets[*]' -Where {
                     Field routeTable.id | Must -Not -Exist
                     Field name | Must -Not -BeIn (Param ExcludedSubnets)
@@ -37,7 +37,7 @@ Policy 'Deny-Subnet-Without-Udr' {
 
         Require 'type, name and routeTable.id are as required' {
             AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks/subnets' -IfPresent
+                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks/subnets'
                 Field name | Must -BeIn (Param ExcludedSubnets)
                 Field 'Microsoft.Network/virtualNetworks/subnets/routeTable.id' | Must -Exist
             }

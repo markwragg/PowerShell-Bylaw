@@ -27,7 +27,7 @@ Policy 'Deny-MgmtPorts-From-Internet' {
 
         Require 'type, access, direction and 4 more are as required' {
             AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/networkSecurityGroups/securityRules' -IfPresent
+                Field type | Must -Not -Be 'Microsoft.Network/networkSecurityGroups/securityRules'
                 AnyOf {
                     Field 'Microsoft.Network/networkSecurityGroups/securityRules/access' | Must -Not -Be 'Allow' -IfPresent
                     Field 'Microsoft.Network/networkSecurityGroups/securityRules/direction' | Must -Not -Be 'Inbound' -IfPresent
@@ -69,7 +69,7 @@ Policy 'Deny-MgmtPorts-From-Internet' {
 
         Require 'type, securityRules, access and 5 more are as required' {
             AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/networkSecurityGroups' -IfPresent
+                Field type | Must -Not -Be 'Microsoft.Network/networkSecurityGroups'
                 Each 'Microsoft.Network/networkSecurityGroups/securityRules[*]' -Where {
                     Field access | Must -Be 'Allow'
                     Field direction | Must -Be 'Inbound'

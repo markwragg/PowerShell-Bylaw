@@ -53,3 +53,16 @@ function Test-BylawFalseOnMissing {
     }
     $script:BylawFalseOnMissingOperators -contains $Operator
 }
+
+# Fields every resource has, so they are never missing and need no exists guard (ADR-0004).
+$script:BylawAlwaysPresentFields = @('type', 'name', 'fullName', 'id')
+
+function Test-BylawAlwaysPresentField {
+    # True when the field name is one every resource has. Names match ignoring case, as in Azure.
+    param([AllowNull()] [string] $Name)
+
+    if (-not $Name) {
+        return $false
+    }
+    $script:BylawAlwaysPresentFields -contains $Name
+}

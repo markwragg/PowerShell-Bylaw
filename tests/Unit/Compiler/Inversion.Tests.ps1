@@ -88,6 +88,23 @@ Describe 'Inversion truth table (ADR-0004)' {
         Get-ViolationText -Must '-Not -Exist' -Context $Context | Should -BeExactly 'exists:true'
     }
 
+    It 'adds no guard for <Field>, which every resource has, with or without -IfPresent' -ForEach @(
+        @{ Field = 'type' }, @{ Field = 'name' }, @{ Field = 'fullName' }, @{ Field = 'id' }, @{ Field = 'Name' }
+    ) {
+        foreach ($mode in '', ' -IfPresent') {
+            $requirements = "Require 'r' { Field $Field | Must -Not -Be 'x'$mode }"
+            $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements $requirements)
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
+            Format-BylawTestCondition -Condition $result.RuleObject['if']['allOf'][1] | Should -BeExactly 'equals'
+        }
+    }
+
+    It 'still guards location, which a resource may not have' {
+        $requirements = "Require 'r' { Field location | Must -Not -Be 'x' }"
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements $requirements)
+        Format-BylawTestCondition -Condition $result.RuleObject['if']['allOf'][1] | Should -BeExactly 'anyOf[exists:false, equals]'
+    }
+
     It 'adds no guard for Element' {
         $requirements = "Require 'r' { Each networkAcls.ipRules[*] { Element | Must -Not -Be 'x' } }"
         $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements $requirements)
