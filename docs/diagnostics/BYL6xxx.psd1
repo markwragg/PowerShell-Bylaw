@@ -17,8 +17,8 @@
             Code        = 'BYL6002'
             Severity    = 'Error'
             Title       = 'Definition can''t be converted'
-            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that Bylaw''s keywords can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don''t have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. The message says which.'
-            Fix         = 'Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more.'
+            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that Bylaw''s keywords can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don''t have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.'
+            Fix         = 'Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more. For a definition with no name, give it one with -Name; for one with a name, leave -Name out.'
             Adr         = '0039'
         }
         @{
@@ -66,7 +66,7 @@
             Severity    = 'Warning'
             Title       = 'Definition named after its file'
             Explanation = 'The definition has no name, as when a file holds only the properties object, so it is named after its file: the part of the file name before the first dot. The name is the definition''s identity in Azure and its output file name, so renaming it later creates a new definition.'
-            Fix         = 'Check the name in the converted file''s Policy line, and change it there if it isn''t the one you deploy the definition with.'
+            Fix         = 'Check the name in the converted file''s Policy line, and change it there if it isn''t the one you deploy the definition with. To choose the name when converting, give it with -Name.'
             Adr         = '0010'
         }
         @{
@@ -137,7 +137,7 @@ Each check''s own page describes it as Bylaw writes it, such as a Parameter decl
             Code        = 'BYL6015'
             Severity    = 'Warning'
             Title       = 'Rule on its own returned, not written'
-            Explanation = 'The input is a policy rule on its own, { "if": ..., "then": ... }, which converts to the part of a file a rule is: its Resource block and effect. That isn''t a file Build-Bylaw can build, since a Resource outside a Policy is an error, so with -OutputPath it is returned rather than written, with Partial set on the result.'
+            Explanation = 'The input is a policy rule on its own, { "if": ..., "then": ... }, or one wrapped only in policyRule and piped without -Name, as in Microsoft Learn''s examples, which converts to the part of a file a rule is: its Resource block and effect. That isn''t a file Build-Bylaw can build, since a Resource outside a Policy is an error, so with -OutputPath it is returned rather than written, with Partial set on the result.'
             Fix         = 'Use the returned Script to see how the rule reads in Bylaw. To write a file, put it in a Policy block with Properties, or convert the whole definition the rule comes from.'
             Example     = @'
 Policy 'deny-non-network-resources' {
@@ -153,6 +153,14 @@ Policy 'deny-non-network-resources' {
     Effect Deny
 }
 '@
+            Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6016'
+            Severity    = 'Warning'
+            Title       = 'Display name taken from -Name'
+            Explanation = 'The definition has no display name, as Microsoft Learn''s examples often don''t, and Bylaw requires one (ADR-0016). It was named with -Name, so that name is its display name too. The proof compares the input with the display name filled in, so the rule is still proved the same.'
+            Fix         = 'Change DisplayName in the converted file''s Properties to describe what the policy requires. A display name can be changed without creating a new definition in Azure.'
             Adr         = '0039'
         }
     )
