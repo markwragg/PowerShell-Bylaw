@@ -900,6 +900,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 5
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1043,6 +1054,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -WarningsAsErrors
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-restricted" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Restricted
       </span>
     </span>
   </a>
@@ -4916,6 +4938,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 5
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5066,6 +5099,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-restricted" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Restricted
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#-whatif" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5187,7 +5231,7 @@
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>Build-Bylaw [[-Path] &lt;String[]&gt;] [[-OutputPath] &lt;String&gt;] [-InitiativeOutputPath &lt;String&gt;]
  [-DefinitionScope &lt;String&gt;] [-Format &lt;String&gt;] [-PassThru] [-SettingsPath &lt;String&gt;] [-AliasCachePath &lt;String&gt;]
- [-RoleCachePath &lt;String&gt;] [-AllowUnknownAlias] [-ThrottleLimit &lt;Int32&gt;] [-WarningsAsErrors]
+ [-RoleCachePath &lt;String&gt;] [-AllowUnknownAlias] [-ThrottleLimit &lt;Int32&gt;] [-WarningsAsErrors] [-Restricted]
  [-WhatIf] [-Confirm] [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
@@ -5208,21 +5252,27 @@ While it compiles, a
 progress bar counts the files done; $ProgressPreference = 'SilentlyContinue' hides it.</p>
 <p>Compiling a policy file runs it: .bylaw.ps1 files are PowerShell scripts and run with your
 permissions.
-Don't build files you don't trust.</p>
+Don't build files you don't trust.
+To build files you don't control, such as
+those in a pull request, use -Restricted, which runs only Bylaw's keywords (ADR-0047).</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="example-1">EXAMPLE 1<a class="headerlink" href="#example-1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Build-Bylaw -Path ./policies -OutputPath ./Definitions/policyDefinitions
 </code></pre></div>
 <h3 id="example-2">EXAMPLE 2<a class="headerlink" href="#example-2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Build-Bylaw -Path ./policies -OutputPath ./out -Restricted
+</code></pre></div>
+<p>Builds a pull request's files without running anything but Bylaw's keywords.</p>
+<h3 id="example-3">EXAMPLE 3<a class="headerlink" href="#example-3" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Build-Bylaw -Path ./policies/storage.bylaw.ps1 -PassThru | Select-Object Name, Json
 </code></pre></div>
-<h3 id="example-3">EXAMPLE 3<a class="headerlink" href="#example-3" title="Permanent link">&para;</a></h3>
+<h3 id="example-4">EXAMPLE 4<a class="headerlink" href="#example-4" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Get-ChildItem ./policies -Filter *.bylaw.ps1 -Recurse | Build-Bylaw -OutputPath ./out
 </code></pre></div>
 <p>Builds the files Get-ChildItem finds.
 Piped files are compiled together, as one build, so
 names are checked for clashes across all of them and initiatives can include their policies.</p>
-<h3 id="example-4">EXAMPLE 4<a class="headerlink" href="#example-4" title="Permanent link">&para;</a></h3>
+<h3 id="example-5">EXAMPLE 5<a class="headerlink" href="#example-5" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Build-Bylaw ./policies -OutputPath ./Definitions/policyDefinitions -InitiativeOutputPath ./Definitions/policySetDefinitions -Format Epac
 </code></pre></div>
 <p>Builds EPAC files into an EPAC project's folders.
@@ -5402,6 +5452,26 @@ written.
 Information never fails it.
 "warningsAsErrors": true in bylaw.json does the same for
 every build (ADR-0054).</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SwitchParameter</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-restricted">-Restricted<a class="headerlink" href="#-restricted" title="Permanent link">&para;</a></h3>
+<p>Compiles only files made of Bylaw's keywords, literals, hashtables, arrays and variables
+assigned those, for pipelines that build files they can't trust (ADR-0047).
+Each file is
+checked before any of it runs, and one that uses anything else, such as a loop, a function or
+another command, fails with BYL1068 at its line and doesn't run.
+Keywords read template files
+only from under the project root: the folder holding bylaw.json, or the folder being built.
+"restricted": true in bylaw.json does the same for every build, and nothing in a file or in
+bylaw.json turns it off.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SwitchParameter</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>

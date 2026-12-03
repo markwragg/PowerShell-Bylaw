@@ -646,6 +646,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#bylaw-in-a-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bylaw in a pipeline
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4576,6 +4587,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#bylaw-in-a-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bylaw in a pipeline
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4597,7 +4619,7 @@
 <div class="highlight"><pre><span></span><code><span class="n">Build-Bylaw</span> <span class="p">[[</span><span class="n">-Path</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">[]&gt;]</span> <span class="p">[[</span><span class="n">-OutputPath</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-InitiativeOutputPath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
             <span class="p">[</span><span class="n">-Format</span> <span class="p">&lt;</span><span class="n">Epac</span><span class="p">|</span><span class="n">PlainJson</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-DefinitionScope</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-PassThru</span><span class="p">]</span>
             <span class="p">[</span><span class="n">-SettingsPath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AliasCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-RoleCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
-            <span class="p">[</span><span class="n">-AllowUnknownAlias</span><span class="p">]</span> <span class="p">[</span><span class="n">-ThrottleLimit</span> <span class="p">&lt;</span><span class="n">int</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-WarningsAsErrors</span><span class="p">]</span> <span class="p">[</span><span class="n">-WhatIf</span><span class="p">]</span>
+            <span class="p">[</span><span class="n">-AllowUnknownAlias</span><span class="p">]</span> <span class="p">[</span><span class="n">-ThrottleLimit</span> <span class="p">&lt;</span><span class="n">int</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-WarningsAsErrors</span><span class="p">]</span> <span class="p">[</span><span class="n">-Restricted</span><span class="p">]</span> <span class="p">[</span><span class="n">-WhatIf</span><span class="p">]</span>
 </code></pre></div>
 <ul>
 <li><strong>Formats:</strong> <code>PlainJson</code>, the default, writes <code>{ "name", "properties" }</code>, the layout Azure publishes built-in definitions in, for <code>New-AzPolicyDefinition</code>, the Azure CLI, Bicep, Terraform or the portal. It emits the policy as written: a literal effect stays literal, nothing is generated, and <code>Category</code> and <code>Version</code> are optional. <code>Epac</code> writes EPAC policy definition files with a <code>$schema</code>, and generates what EPAC requires: an <code>effect</code> parameter for a literal effect, and parameter display names. EPAC also needs <code>Category</code> and <code>Version</code> in <code>Properties</code>. The policy rule is the same in both, apart from the effect. <code>-Format</code> chooses for one build, and <code>format</code> in <code>bylaw.json</code> for every build.</li>
@@ -4608,6 +4630,7 @@
 <li><strong>Unique names:</strong> policy and initiative names must be unique across a build, ignoring case.</li>
 <li><strong>Errors, warnings and information:</strong> an error fails the build, and nothing is written. A warning is shown, and the build goes on: something is probably wrong, or doesn't do what it seems to. Information is something worth knowing that isn't likely to be wrong, such as a description that repeats the display name. It is hidden unless you ask for it with <code>-InformationAction Continue</code>, and the summary line says how many there are.</li>
 <li><strong><code>-PassThru</code></strong> returns a result for each policy and initiative, with its <code>Kind</code>, <code>Name</code>, source, output file, JSON, warnings and information.</li>
+<li><strong><code>-Restricted</code></strong> compiles only files made of Bylaw's keywords and literals, for pipelines that build files they can't trust. See <a href="#bylaw-in-a-pipeline">Bylaw in a pipeline</a>.</li>
 </ul>
 <h2 id="aliases">Aliases<a class="headerlink" href="#aliases" title="Permanent link">&para;</a></h2>
 <p>Bylaw checks field names against an alias snapshot, offline: every resource type's aliases at one point in time. The <strong>bundled snapshot</strong> ships with the module, so most policies need nothing more. For types or aliases Azure has added since, write a fresh snapshot from Azure, your <strong>alias cache</strong>, which builds then use instead. This needs <code>Az.Resources</code> and a signed-in account, and only reads alias metadata:</p>
@@ -4640,10 +4663,11 @@ Microsoft.Storage/storageAccounts minimumTlsVersion       True Microsoft.Storage
 <span class="w">  </span><span class="nt">"initiativeOutputPath"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./Definitions/policySetDefinitions"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"definitionScope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/providers/Microsoft.Management/managementGroups/contoso"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"suppress"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"BYL3029"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Parameters are kept for assignments that set them."</span><span class="w"> </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"warningsAsErrors"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">  </span><span class="nt">"warningsAsErrors"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"restricted"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>languageVersion</code> pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to <code>1.0</code>. <code>format</code> is <code>PlainJson</code>, the default, or <code>Epac</code>, for every build that uses the file. Paths are relative to <code>bylaw.json</code>. <code>definitionScope</code> is a management group or subscription ID. <code>suppress</code> and <code>warningsAsErrors</code> are described in <a href="#suppressing-a-diagnostic">Suppressing a diagnostic</a>. Command-line parameters take precedence over these settings, and unknown keys fail the build.</p>
+<p><code>languageVersion</code> pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to <code>1.0</code>. <code>format</code> is <code>PlainJson</code>, the default, or <code>Epac</code>, for every build that uses the file. Paths are relative to <code>bylaw.json</code>. <code>definitionScope</code> is a management group or subscription ID. <code>suppress</code> and <code>warningsAsErrors</code> are described in <a href="#suppressing-a-diagnostic">Suppressing a diagnostic</a>, and <code>restricted</code> in <a href="#bylaw-in-a-pipeline">Bylaw in a pipeline</a>. Command-line parameters take precedence over these settings, and unknown keys fail the build.</p>
 <h2 id="suppressing-a-diagnostic">Suppressing a diagnostic<a class="headerlink" href="#suppressing-a-diagnostic" title="Permanent link">&para;</a></h2>
 <p>When you've read a warning and the policy is as you intended, suppress it, so it isn't shown on every build. Say why, where a reviewer will read it:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'deny-public-ip'</span> <span class="p">{</span>
@@ -4662,6 +4686,19 @@ Microsoft.Storage/storageAccounts minimumTlsVersion       True Microsoft.Storage
 <li><strong>What you see:</strong> suppressed diagnostics aren't shown, and the summary line says how many there were. <code>-PassThru</code> results list them in <code>Suppressed</code>, with their reasons. A comment that suppressed nothing is reported as Information (BYL5051), so stale ones can be removed.</li>
 <li><strong>The opposite:</strong> <code>-WarningsAsErrors</code>, or <code>"warningsAsErrors": true</code> in <code>bylaw.json</code>, fails the build when a warning that isn't suppressed remains, as an error does, so nothing is written. Information never fails it. Use it in a pipeline that wants a clean build to mean no warnings.</li>
 </ul>
+<h2 id="bylaw-in-a-pipeline">Bylaw in a pipeline<a class="headerlink" href="#bylaw-in-a-pipeline" title="Permanent link">&para;</a></h2>
+<p>Compiling a policy file runs it. A <code>.bylaw.ps1</code> file is a PowerShell script, and <code>Build-Bylaw</code> runs it with your permissions: each file has its own runspace, but that isn't a security sandbox. So a pull request that changes a policy file runs code in the pipeline that builds it. To build policy as code safely:</p>
+<ul>
+<li><strong>Build in a stage with no Azure credentials</strong>, and deploy in a separate stage that only reads the build's output.</li>
+<li><strong>Commit the compiled JSON</strong> next to the source, and review its diff. The same input always gives the same output, so CI can rebuild and fail when the committed JSON differs.</li>
+<li><strong>Use <code>-Restricted</code></strong> on pull requests, and in any stage that builds files the pipeline's author doesn't control:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="n">Build-Bylaw</span> <span class="p">./</span><span class="n">policies</span> <span class="n">-OutputPath</span> <span class="p">./</span><span class="n">definitions</span> <span class="n">-Restricted</span>
+</code></pre></div>
+<p>Restricted mode compiles only files made of Bylaw's keywords, called by name, and values: numbers, strings that don't expand, <code>$true</code>, <code>$false</code> and <code>$null</code>, hashtables, <code>[ordered]</code> hashtables, arrays, variables assigned those, keyword calls in parentheses such as <code>(Param Effect)</code>, and script blocks holding the same. Each file is checked before any of it runs. Anything else, such as a function, a loop, an <code>if</code>, another command, a method call, an operator or a string that expands a variable, fails the build with BYL1068 at its line, and the file doesn't run. Files that <code>ConvertTo-Bylaw</code> writes always pass, as do most policies written by hand.</p>
+<p>In restricted mode, <code>Deployment -TemplateFile</code> and <code>Kubernetes -TemplateFile</code> and <code>-MutationFile</code> read only files under the project root: the folder holding <code>bylaw.json</code>, or the folder being built when there isn't one. A path through <code>..</code>, an absolute path, or a link to somewhere else is refused. Hashtables, arrays and script blocks can be nested 64 deep (BYL1069).</p>
+<p><code>"restricted": true</code> in <code>bylaw.json</code> turns it on for every build of the project. Nothing in a file or in <code>bylaw.json</code> turns it off when <code>-Restricted</code> is given, so the pipeline decides, not the pull request.</p>
+<p>Restricted mode limits what a policy file can do, not Bylaw itself, which still runs with your permissions, so the first two points still apply. Files that need PowerShell's loops, helpers or data files, as in the <a href="https://github.com/markwragg/PowerShell-Bylaw/tree/main/examples/powershell">examples</a>, can be built without <code>-Restricted</code>, in a stage you trust. See <a href="../../decisions/0047-restricted-mode/">ADR-0047</a>.</p>
 
 
 

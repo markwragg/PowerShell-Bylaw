@@ -5014,25 +5014,26 @@
 <h2 id="decision-outcome">Decision Outcome<a class="headerlink" href="#decision-outcome" title="Permanent link">&para;</a></h2>
 <p>Chosen option: "A check of the file's syntax tree against an allowlist, before it runs", together with the guidance. On 2026-11-30, PowerShell's own mechanisms were tried and failed (see the options below), and a data format would be a second language. The guidance is still worth giving, because restricted mode doesn't sandbox Bylaw itself.</p>
 <p>Accepted on 2026-12-03, as opt-in, in 1.0 and after: see "Why opt-in" below. The review before building it added the limits on file reads, the runspace, and nesting, in "What else it limits".</p>
+<p>Built on 2026-12-03, as <code>Build-Bylaw -Restricted</code> and <code>"restricted": true</code>, with BYL1068 and BYL1069. Building it settled small points the sections below now include: a negative number such as <code>-1</code> is a value; a script block may also be assigned to a variable or put in a hashtable, since its contents are checked wherever it is; <code>#requires</code> is refused, since it can import modules; and the nesting limit is 64, where no file in the repository nests more than 10.</p>
 <h3 id="what-restricted-mode-allows">What restricted mode allows<a class="headerlink" href="#what-restricted-mode-allows" title="Permanent link">&para;</a></h3>
 <p>The file is parsed, and every node in its syntax tree must be one of the following:</p>
 <ul>
 <li><strong>Commands:</strong> Bylaw's keywords, called by their bare name, such as <code>Field</code> or <code>Must</code>. Calls with <code>&amp;</code>, dot-sourcing, module-qualified names, splatting and redirection are not allowed.</li>
 <li><strong>Statements:</strong> a pipeline of keyword commands, such as <code>Field minimumTlsVersion | Must -Be 'TLS1_2'</code>, or an assignment <code>$name = &lt;value&gt;</code>. The variable must be a plain name, not an automatic, preference, scoped or <code>env:</code> variable, and the value must be allowed.</li>
 <li><strong>Values:</strong></li>
-<li>numbers and single-quoted strings;</li>
+<li>numbers, including negative ones, and single-quoted strings;</li>
 <li>double-quoted strings with no <code>$</code> or subexpression;</li>
 <li><code>$true</code>, <code>$false</code> and <code>$null</code>;</li>
 <li>variables assigned earlier in the file;</li>
 <li>hashtables with constant keys, and <code>[ordered]</code> on a hashtable literal;</li>
 <li>arrays, with <code>,</code> or <code>@()</code>;</li>
 <li>a keyword call in parentheses, such as <code>(Param EffectDisks)</code> or <code>(Current)</code>.</li>
-<li><strong>Script blocks:</strong> literals passed to a keyword. Their contents are checked by the same rules.</li>
-<li><strong>Comments.</strong></li>
+<li><strong>Script blocks:</strong> literals passed to a keyword, or held in a variable or hashtable for one. Their contents are checked by the same rules.</li>
+<li><strong>Comments</strong>, other than <code>#requires</code>.</li>
 </ul>
 <p>Everything else is an error, including:</p>
 <ul>
-<li>function, class, enum and <code>param</code> definitions, and <code>using</code> statements;</li>
+<li>function, class, enum and <code>param</code> definitions, <code>using</code> statements and <code>#requires</code>;</li>
 <li><code>if</code>, <code>foreach</code>, <code>while</code>, <code>switch</code>, <code>try</code> and <code>trap</code>;</li>
 <li>member access and method calls;</li>
 <li>casts and type literals other than <code>[ordered]</code>;</li>
@@ -5063,7 +5064,7 @@
 <p>The allowlist decides what a file may say. Three limits decide what Bylaw does while running one, so that a keyword can't be used to reach outside the project:</p>
 <ul>
 <li><strong>File reads.</strong> <code>Deployment -TemplateFile</code> reads any path, including <code>..</code> and absolute paths, and compiles the contents into the output, where a pull request could publish them. In restricted mode it reads only files under the project root, after resolving links: the folder holding <code>bylaw.json</code>, or the folder being built when there is no <code>bylaw.json</code>. Anything else is refused with the keyword's own file error, BYL1045. The same rule applies to every keyword that reads a file, such as <code>Kubernetes -TemplateFile</code> and <code>-MutationFile</code> (BYL1067).</li>
-<li><strong>The runspace, as a second layer.</strong> In restricted mode, the compile runspace makes every command that isn't a keyword private, turns off module autoloading, and loads no profile. This adds to the allowlist rather than replacing it: hiding commands alone doesn't stop a script from calling them (see the options below), but a keyword bug that let a string reach the command line would find nothing to run.</li>
+<li><strong>The runspace, as a second layer.</strong> In restricted mode, the compile runspace makes every command that isn't a keyword private, turns off module autoloading, and loads no profile. This adds to the allowlist rather than replacing it: hiding commands alone doesn't stop a script from calling them (see the options below), but a keyword bug that let a string reach the command line would find nothing to run. PowerShell's own modules are loaded when the runspace is made, since autoloading is off, and the script that imports Bylaw and runs the file is itself a script block, since a private command can be called from a script but not by the host.</li>
 <li><strong>Nesting.</strong> A maximum nesting depth for hashtables, arrays and script blocks, so a hostile file fails with a diagnostic rather than exhausting the stack.</li>
 </ul>
 <h3 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h3>

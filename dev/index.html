@@ -4644,7 +4644,7 @@
 <p>That writes <code>out/storage-require-tls12.json</code>, a policy definition you can deploy with EPAC, Bicep, Terraform, the Azure CLI or <code>New-AzPolicyDefinition</code>. <a href="guide/building/">Building</a> covers the output formats, <code>bylaw.json</code> settings and refreshing the alias snapshot.</p>
 <div class="admonition warning">
 <p class="admonition-title">Compiling a policy file runs it</p>
-<p>A <code>.bylaw.ps1</code> file is a PowerShell script, and <code>Build-Bylaw</code> runs it with your permissions. Each file runs in its own runspace, but that is not a security sandbox. Don't build files you don't trust. In CI, don't run <code>Build-Bylaw</code> on pull requests from forks with access to secrets.</p>
+<p>A <code>.bylaw.ps1</code> file is a PowerShell script, and <code>Build-Bylaw</code> runs it with your permissions. Each file runs in its own runspace, but that is not a security sandbox. Don't build files you don't trust. To build files you don't control, such as a pull request's, use <code>Build-Bylaw -Restricted</code>, which runs only Bylaw's keywords: see <a href="guide/building/#bylaw-in-a-pipeline">Bylaw in a pipeline</a>.</p>
 </div>
 <h2 id="already-have-policies">Already have policies?<a class="headerlink" href="#already-have-policies" title="Permanent link">&para;</a></h2>
 <p><code>ConvertTo-Bylaw</code> turns existing policy definition JSON into Bylaw files, and proves each one compiles back to the same rule. See <a href="guide/converting/">Converting existing policies</a>.</p>

@@ -2824,6 +2824,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl1068" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1068
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1069" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1069
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5898,6 +5920,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl1068" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1068
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1069" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1069
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6246,6 +6290,16 @@
 <td>Error</td>
 <td>Invalid Kubernetes template or mutation file</td>
 </tr>
+<tr>
+<td><a href="#byl1068">BYL1068</a></td>
+<td>Error</td>
+<td>Not allowed in restricted mode</td>
+</tr>
+<tr>
+<td><a href="#byl1069">BYL1069</a></td>
+<td>Error</td>
+<td>Nested too deeply for restricted mode</td>
+</tr>
 </tbody>
 </table>
 <h2 id="byl1001">BYL1001<a class="headerlink" href="#byl1001" title="Permanent link">&para;</a></h2>
@@ -6519,7 +6573,7 @@
 <p>See <a href="../../decisions/0031-deployment-templates/">ADR-0031</a>.</p>
 <h2 id="byl1045">BYL1045<a class="headerlink" href="#byl1045" title="Permanent link">&para;</a></h2>
 <p><strong>Invalid deployment template</strong> (error)</p>
-<p>The template file couldn't be found or read as JSON, it isn't an ARM template (an object with a resources array), or a -Template hashtable contains Param or Arm. The template is evaluated by the deployment, not by the policy.</p>
+<p>The template file couldn't be found or read as JSON, it isn't an ARM template (an object with a resources array), or a -Template hashtable contains Param or Arm. The template is evaluated by the deployment, not by the policy. In restricted mode, a template file outside the project root, the folder holding bylaw.json or the folder being built, can't be read, even through a link (ADR-0047).</p>
 <p><strong>To fix it:</strong> Check the path, which is relative to the .bylaw.ps1 file, and the JSON. Pass policy values with -Parameters, and use them in the template as [parameters('name')].</p>
 <p>See <a href="../../decisions/0031-deployment-templates/">ADR-0031</a>.</p>
 <h2 id="byl1046">BYL1046<a class="headerlink" href="#byl1046" title="Permanent link">&para;</a></h2>
@@ -6682,9 +6736,32 @@
 <p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
 <h2 id="byl1067">BYL1067<a class="headerlink" href="#byl1067" title="Permanent link">&para;</a></h2>
 <p><strong>Invalid Kubernetes template or mutation file</strong> (error)</p>
-<p>A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file's folder and embedded in the definition. Bylaw can't read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051).</p>
-<p><strong>To fix it:</strong> Correct the path, or give the file of the kind the option takes.</p>
+<p>A -TemplateFile or -MutationFile is read relative to the .bylaw.ps1 file's folder and embedded in the definition. Bylaw can't read YAML, so it checks only that the file is there and that its kind: line says what it is: ConstraintTemplate for a template, and Assign, AssignMetadata, ModifySet or AssignImage for a mutation (ADR-0051). In restricted mode, a file outside the project root, the folder holding bylaw.json or the folder being built, can't be read, even through a link (ADR-0047).</p>
+<p><strong>To fix it:</strong> Correct the path, or give the file of the kind the option takes. In restricted mode, keep the file under the project root.</p>
 <p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
+<h2 id="byl1068">BYL1068<a class="headerlink" href="#byl1068" title="Permanent link">&para;</a></h2>
+<p><strong>Not allowed in restricted mode</strong> (error)</p>
+<p>Restricted mode, turned on by Build-Bylaw -Restricted or "restricted": true in bylaw.json, compiles only files made of Bylaw's keywords called by name, numbers and strings that don't expand, $true, $false and $null, hashtables, [ordered] hashtables, arrays, variables assigned those, keyword calls in parentheses such as (Param Effect), and script blocks holding the same. The file used something else, such as a function, a loop, an if, another command, a method call, an operator, a cast, a string that expands a variable, or an automatic variable. Every such construct is reported at its line before anything in the file runs, and the file doesn't run (ADR-0047).</p>
+<p><strong>To fix it:</strong> Write the value out, or generate a plain .bylaw.ps1 file from a script and build that. A file that needs loops, helpers or data files can be built without -Restricted, in a stage of the pipeline you trust.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$locations</span> <span class="p">=</span> <span class="s1">'uksouth'</span><span class="p">,</span> <span class="s1">'ukwest'</span>
+
+<span class="n">Policy</span> <span class="s1">'allowed-locations'</span> <span class="p">{</span>
+    <span class="n">Properties</span> <span class="p">@{</span> <span class="n">DisplayName</span> <span class="p">=</span> <span class="s1">'Resources must be in an allowed location'</span><span class="p">;</span> <span class="n">Mode</span> <span class="p">=</span> <span class="s1">'Indexed'</span> <span class="p">}</span>
+    <span class="n">Resource</span> <span class="p">*</span> <span class="p">{</span>
+        <span class="n">Require</span> <span class="s1">'An allowed location'</span> <span class="p">{</span>
+            <span class="n">Field</span> <span class="n">location</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="nv">$locations</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+    <span class="n">Effect</span> <span class="n">Deny</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0047-restricted-mode/">ADR-0047</a>.</p>
+<h2 id="byl1069">BYL1069<a class="headerlink" href="#byl1069" title="Permanent link">&para;</a></h2>
+<p><strong>Nested too deeply for restricted mode</strong> (error)</p>
+<p>In restricted mode, hashtables, arrays, parentheses and script blocks can be nested 64 deep, so a file can't exhaust the stack while it's checked or run. Real policies nest far less: no file in Bylaw's repository, including the 193 converted from the Azure Landing Zones Library, nests more than 10 deep (ADR-0047).</p>
+<p><strong>To fix it:</strong> Flatten the value, for example by assigning inner parts to variables first.</p>
+<p>See <a href="../../decisions/0047-restricted-mode/">ADR-0047</a>.</p>
 
 
 
