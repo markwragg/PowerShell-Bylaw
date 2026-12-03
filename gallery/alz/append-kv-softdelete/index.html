@@ -77,7 +77,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Append-KV-SoftDelete.bylaw.ps1 &middot; 26 lines</span></div><pre><code># Converted from Append-KV-SoftDelete.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Append-KV-SoftDelete.bylaw.ps1 &middot; 23 lines</span></div><pre><code># Converted from Append-KV-SoftDelete.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Append-KV-SoftDelete&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -89,18 +89,15 @@
         Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.KeyVault/vaults&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type and enableSoftDelete are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.KeyVault/vaults&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.KeyVault/vaults/enableSoftDelete&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-            }
+        <span class="k">Require</span> <span class="s">&#39;enableSoftDelete is true&#39;</span> {
+            <span class="k">Field</span> enableSoftDelete | <span class="k">Must</span> <span class="p">-Be</span> $true
         }
     }
 
     <span class="k">Append</span> {
-        <span class="k">Field</span> <span class="s">&#39;Microsoft.KeyVault/vaults/enableSoftDelete&#39;</span> | <span class="k">Add</span> $true
+        <span class="k">Field</span> enableSoftDelete | <span class="k">Add</span> $true
     }
 }</code></pre></div>
 </div>

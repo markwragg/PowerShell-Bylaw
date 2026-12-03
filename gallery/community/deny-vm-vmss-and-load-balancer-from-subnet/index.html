@@ -142,14 +142,14 @@
 
         <span class="k">Require</span> <span class="s">&#39;type and networkInterfaceConfigurations.ipConfigurations.subnet.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/VirtualMachineScaleSets&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/VirtualMachineScaleSets&#39;</span>
                 <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Compute/VirtualMachineScaleSets/networkInterfaceConfigurations[*].ipConfigurations[*].subnet.id&quot;, &quot;Contains&quot;: &quot;[parameters(&#39;&#39;deniedSubnetName&#39;&#39;)]&quot; }&#39;</span>
             }
         }
 
         <span class="k">Require</span> <span class="s">&#39;type, ipconfigurations and subnet.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/networkInterfaces&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/networkInterfaces&#39;</span>
                 <span class="k">AnyOf</span> {
                     <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkInterfaces/ipconfigurations&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
                     <span class="k">Count</span> <span class="s">&#39;Microsoft.Network/networkInterfaces/ipconfigurations[*]&#39;</span> <span class="p">-Where</span> {
@@ -161,7 +161,7 @@
 
         <span class="k">Require</span> <span class="s">&#39;type, frontendIPConfigurations and subnet.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/loadBalancers&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/loadBalancers&#39;</span>
                 <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/loadBalancers/frontendIPConfigurations[*]&#39;</span> {
                     <span class="k">Field</span> subnet.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;,parameters(&#39;&#39;deniedSubnetName&#39;&#39;))]&#39;</span>)
                 }

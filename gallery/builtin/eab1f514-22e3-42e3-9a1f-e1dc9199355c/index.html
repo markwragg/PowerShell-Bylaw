@@ -647,7 +647,7 @@
 
         <span class="k">Require</span> <span class="s">&#39;type and osName are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>
                 <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osName&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Windows&#39;</span> <span class="p">-IfPresent</span>
             }
         }
@@ -655,18 +655,18 @@
         <span class="k">Require</span> <span class="s">&#39;type, storageProfile.osDisk.osType, virtualMachineProfile.storageProfile.osDisk.osType and 4 more are as required&#39;</span> {
             <span class="k">AnyOf</span> {
                 <span class="k">AllOf</span> {
-                    <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
-                    <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
+                    <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>
                 }
                 <span class="k">AllOf</span> {
                     <span class="k">AnyOf</span> {
                         <span class="k">Param</span> ScopeToSupportedImages | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
-                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
                         <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows*&#39;</span> <span class="p">-IfPresent</span>
                     }
                     <span class="k">AnyOf</span> {
                         <span class="k">Param</span> ScopeToSupportedImages | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
-                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span> <span class="p">-IfPresent</span>
+                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>
                         <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/virtualMachineProfile.storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows*&#39;</span> <span class="p">-IfPresent</span>
                     }
                     <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageId&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ListOfWindowsImageIdToInclude) <span class="p">-IfPresent</span>

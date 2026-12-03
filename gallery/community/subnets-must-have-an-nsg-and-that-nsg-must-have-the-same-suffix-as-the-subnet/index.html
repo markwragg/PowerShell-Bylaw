@@ -162,7 +162,7 @@
 
         <span class="k">Require</span> <span class="s">&#39;type, subnets, name and 2 more are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>
                 <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets[*]&#39;</span> <span class="p">-Where</span> {
                     <span class="k">Arm</span> <span class="s">&#39;[if(empty(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].networkSecurityGroup.id&#39;&#39;)), bool(&#39;&#39;false&#39;&#39;), endswith(substring(last(split(string(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].networkSecurityGroup.id&#39;&#39;)), &#39;&#39;networkSecurityGroups/&#39;&#39;)), 0, sub(length(last(split(string(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].networkSecurityGroup.id&#39;&#39;)), &#39;&#39;networkSecurityGroups/&#39;&#39;))), 2)), substring(last(split(string(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].name&#39;&#39;)), &#39;&#39;-&#39;&#39;)), 0, sub(length(last(split(string(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].name&#39;&#39;)), &#39;&#39;-&#39;&#39;))), 2))))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $false
                 } {
@@ -176,7 +176,7 @@
 
         <span class="k">Require</span> <span class="s">&#39;type, name and networkSecurityGroup.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span>
                 <span class="k">Arm</span> <span class="s">&#39;[if(empty(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/networkSecurityGroup.id&#39;&#39;)), bool(&#39;&#39;false&#39;&#39;), endswith(last(split(substring(last(split(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/networkSecurityGroup.id&#39;&#39;), &#39;&#39;networkSecurityGroups/&#39;&#39;)), 0, length(last(split(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/networkSecurityGroup.id&#39;&#39;), &#39;&#39;networkSecurityGroups/&#39;&#39;)))), &#39;&#39;-&#39;&#39;)), last(split(field(&#39;&#39;name&#39;&#39;),&#39;&#39;-&#39;&#39;))))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
                 <span class="k">AnyOf</span> {
                     <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;GatewaySubnet&#39;</span>

@@ -149,7 +149,7 @@
 
         <span class="k">Require</span> <span class="s">&#39;type, networkSecurityGroup.id, name and 1 more are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span>
                 <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets/networkSecurityGroup.id&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
                 <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;GatewaySubnet&#39;</span>, <span class="s">&#39;AzureFirewallSubnet&#39;</span>, <span class="s">&#39;AzureFirewallManagementSubnet&#39;</span>)
                 <span class="k">Arm</span> <span class="s">&#39;[length(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/privateEndpoints[*]&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
@@ -158,7 +158,7 @@
 
         <span class="k">Require</span> <span class="s">&#39;type, subnets, networkSecurityGroup.id and 2 more are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>
                 <span class="k">Count</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets[*]&#39;</span> <span class="p">-Where</span> {
                     <span class="k">Field</span> networkSecurityGroup.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
                     <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;GatewaySubnet&#39;</span>, <span class="s">&#39;AzureFirewallSubnet&#39;</span>, <span class="s">&#39;AzureFirewallManagementSubnet&#39;</span>)

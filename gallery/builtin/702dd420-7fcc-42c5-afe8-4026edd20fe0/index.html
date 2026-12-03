@@ -245,14 +245,14 @@
 
         <span class="k">Require</span> <span class="s">&#39;type and storageProfile.osDisk.managedDisk.diskEncryptionSet.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
                 <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.managedDisk.diskEncryptionSet.id&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
             }
         }
 
         <span class="k">Require</span> <span class="s">&#39;type, storageProfile.dataDisks, managedDisk.id and 1 more are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
                 <span class="k">Arm</span> <span class="s">&#39;[length(field(&#39;&#39;Microsoft.Compute/virtualMachines/storageProfile.dataDisks&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> <span class="l">0</span>
                 <span class="k">Count</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.dataDisks[*]&#39;</span> <span class="p">-Where</span> {
                     <span class="k">Field</span> managedDisk.id | <span class="k">Must</span> <span class="p">-Exist</span>
@@ -265,14 +265,14 @@
 
         <span class="k">Require</span> <span class="s">&#39;type and virtualMachineProfile.storageProfile.osDisk.managedDisk.diskEncryptionSet.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>
                 <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/virtualMachineProfile.storageProfile.osDisk.managedDisk.diskEncryptionSet.id&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
             }
         }
 
         <span class="k">Require</span> <span class="s">&#39;type, virtualMachineProfile.storageProfile.dataDisks and managedDisk.diskEncryptionSet.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>
                 <span class="k">Count</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/virtualMachineProfile.storageProfile.dataDisks[*]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
                 <span class="k">AllOf</span> {
                     <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets/virtualMachineProfile.storageProfile.dataDisks&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
@@ -285,21 +285,21 @@
 
         <span class="k">Require</span> <span class="s">&#39;type and encryption.diskEncryptionSetId are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/disks&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/disks&#39;</span>
                 <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/disks/encryption.diskEncryptionSetId&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
             }
         }
 
         <span class="k">Require</span> <span class="s">&#39;type, publishingProfile.targetRegions.encryption.osDiskImage.diskEncryptionSetId and publishingProfile.targetRegions are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/galleries/images/versions&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/galleries/images/versions&#39;</span>
                 <span class="k">Arm</span> <span class="s">&#39;[length(field(&#39;&#39;Microsoft.Compute/galleries/images/versions/publishingProfile.targetRegions[*].encryption.osDiskImage.diskEncryptionSetId&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[length(field(&#39;&#39;Microsoft.Compute/galleries/images/versions/publishingProfile.targetRegions[*]&#39;&#39;))]&#39;</span>)
             }
         }
 
         <span class="k">Require</span> <span class="s">&#39;type, publishingProfile.targetRegions, encryption.dataDiskImages and 2 more are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/galleries/images/versions&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/galleries/images/versions&#39;</span>
                 <span class="k">Arm</span> <span class="s">&#39;[length(field(&#39;&#39;Microsoft.Compute/galleries/images/versions/storageProfile.dataDiskImages[*]&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> <span class="l">0</span>
                 <span class="k">AllOf</span> {
                     <span class="k">Count</span> <span class="s">&#39;Microsoft.Compute/galleries/images/versions/publishingProfile.targetRegions[*]&#39;</span> <span class="p">-Where</span> {
@@ -318,14 +318,14 @@
 
         <span class="k">Require</span> <span class="s">&#39;type and storageProfile.osDisk.diskEncryptionSet.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/images&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/images&#39;</span>
                 <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/images/storageProfile.osDisk.diskEncryptionSet.id&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
             }
         }
 
         <span class="k">Require</span> <span class="s">&#39;type, storageProfile.dataDisks and diskEncryptionSet.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/images&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/images&#39;</span>
                 <span class="k">Arm</span> <span class="s">&#39;[length(field(&#39;&#39;Microsoft.Compute/images/storageProfile.dataDisks[*]&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> <span class="l">0</span>
                 <span class="k">AllOf</span> {
                     <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/images/storageProfile.dataDisks&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>

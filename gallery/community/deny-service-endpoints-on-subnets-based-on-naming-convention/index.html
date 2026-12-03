@@ -146,7 +146,7 @@
 
         <span class="k">Require</span> <span class="s">&#39;type, subnets, name and 2 more are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>
                 <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets[*]&#39;</span> <span class="p">-Where</span> {
                     <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Param</span> TargetSubnetName)
                 } {
@@ -159,8 +159,8 @@
 
         <span class="k">Require</span> <span class="s">&#39;type, name, serviceEndpoints and 1 more are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> (<span class="k">Param</span> TargetSubnetName) <span class="p">-IfPresent</span>
+                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span>
+                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> (<span class="k">Param</span> TargetSubnetName)
                 <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets/serviceEndpoints[*]&#39;</span> {
                     <span class="k">Field</span> service | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;*&#39;</span>
                 }
