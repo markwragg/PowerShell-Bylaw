@@ -165,7 +165,7 @@ function Resolve-BylawCountAlias {
     $whereAlias = $ArrayAlias
     if ($Count.IsFieldCount()) {
         # A path may cross more than one array, a[*].b[*]: Azure counts the innermost elements
-        # across all the outer ones (#89). Each stays one level per block.
+        # across all the outer ones (ADR-0032). Each stays one level per block.
         $whereAlias = Resolve-BylawFieldAlias -Field $Count.Field -Context $Context -ArrayAlias $ArrayAlias -IsArrayPath -AllowArrayField -PassThru
         if (-not $whereAlias) {
             # The array itself didn't resolve; its -Where would only repeat the error.

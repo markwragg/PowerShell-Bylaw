@@ -132,14 +132,14 @@ function ConvertTo-BylawPositiveLeaf {
         [Parameter(Mandatory)] [bool] $Negated,
         [Parameter(Mandatory)] [object] $Snapshot,
         [string[]] $CountArrays = @(),
-        # Arrays to keep [*] conditions on as written, as the rule limit requires (#115).
+        # Arrays to keep [*] conditions on as written, as the rule limit requires.
         [string[]] $KeepArrays = @()
     )
 
     $inverses = @('equals', 'notEquals', 'in', 'notIn', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey')
     if ($Leaf.Subject -eq 'value') {
         # A value has no missing case, so not(v equals x) is v notEquals x, and so on for each
-        # operator with a complement (#91). The ordering operators are kept as written, as for fields.
+        # operator with a complement (ADR-0045). The ordering operators are kept as written, as for fields.
         if ($Negated -and $Leaf.Operator -in $inverses) {
             return [ordered]@{ value = $Leaf.Target; (Get-BylawInverseOperator -Operator $Leaf.Operator) = $Leaf.Value }
         }

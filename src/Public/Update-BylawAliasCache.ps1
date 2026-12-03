@@ -73,7 +73,7 @@ function Update-BylawAliasCache {
             continue
         }
         # A type with no aliases, such as Microsoft.Resources/subscriptions, is kept with none, so
-        # Resource and Type accept it; API endpoints such as .../operations are left out (#80).
+        # Resource and Type accept it; API endpoints such as .../operations are left out (ADR-0008).
         if (-not $provider.Aliases -and (Test-BylawAliasEndpointType -ResourceType ([string] $provider.ResourceType))) {
             continue
         }
@@ -84,7 +84,7 @@ function Update-BylawAliasCache {
             $metadata = $alias.DefaultMetadata
             # An alias can be Modifiable only on the paths of some API versions, with no default
             # metadata, as Microsoft.MachineLearningServices/workspaces/computes/disableLocalAuth
-            # is. Azure accepts Modify on such an alias (measured 2026-12-02, #118).
+            # is. Azure accepts Modify on such an alias, measured in a sandbox (ADR-0024).
             $paths = if ($alias.PSObject.Properties['Paths']) { @($alias.Paths | Where-Object { $null -ne $_ }) } else { @() }
             $pathMetadata = @($paths | ForEach-Object { if ($_.PSObject.Properties['Metadata']) { $_.Metadata } } | Where-Object { $null -ne $_ })
             if (($metadata -and [string] $metadata.Attributes -match 'Modifiable') -or @($pathMetadata | Where-Object { [string] $_.Attributes -match 'Modifiable' }).Count) {

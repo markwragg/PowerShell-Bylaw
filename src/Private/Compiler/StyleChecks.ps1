@@ -1,4 +1,4 @@
-# Style and clarity (#77, group 4 of ADR-0053): Information, hidden unless asked for, since the
+# Style and clarity (group 4 of ADR-0053): Information, hidden unless asked for, since the
 # policy works. They follow azure-policy-linter's rules.
 #
 #   BYL3151  type compared with like, match or contains (broad-type-matching-operator)
@@ -65,7 +65,7 @@ function Get-BylawLengthOfArray {
 }
 
 function Test-BylawRuleStyle {
-    # BYL3151, BYL3152 and BYL3153 for a compiled policy (#77).
+    # BYL3151, BYL3152 and BYL3153 for a compiled policy.
     [CmdletBinding()]
     [OutputType([BylawDiagnostic])]
     param([Parameter(Mandatory)] [BylawPolicy] $Policy)

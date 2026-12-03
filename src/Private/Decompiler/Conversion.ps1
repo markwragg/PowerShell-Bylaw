@@ -16,7 +16,7 @@ function ConvertTo-BylawConversion {
         OutputFile  = $null
         Diagnostics = [System.Collections.Generic.List[object]]::new()
         Definition  = $null
-        # The JSON as written, for the line of a check it breaks (#129); $null for an object piped in.
+        # The JSON as written, for the line of a check it breaks (ADR-0039); $null for an object piped in.
         SourceText  = $null
         EscapeHatch = 0
         UnknownType = $false
@@ -60,7 +60,7 @@ function ConvertTo-BylawConversion {
     }
     $result.Definition = $definition
     # A parameter key Azure doesn't have, such as an ARM template's minValue: Azure rejects the
-    # definition, so there is nothing faithful to write (#103).
+    # definition, so there is nothing faithful to write (ADR-0039).
     $unknownKeys = @(Get-BylawUnknownParameterKey -Definition $definition)
     foreach ($problem in $unknownKeys) {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6014', "Parameter '$($problem.Name)' has $($problem.Keys), which a policy parameter doesn't have, so Azure rejects the definition. A parameter takes $($script:BylawParameterKeys -join ', '). Remove the others; nothing was written.", $location))
@@ -121,7 +121,7 @@ function ConvertTo-BylawConversion {
 
 # The keys of a policy or initiative parameter. Azure rejects any other, in every API version up
 # to 2026-07-01, with InvalidRequestContent: "Could not find member 'minValue' on object of type
-# 'PolicyParameterDefinition'" (measured 2026-12-02, #103).
+# 'PolicyParameterDefinition'", measured in a sandbox (ADR-0039).
 $script:BylawParameterKeys = @('type', 'metadata', 'defaultValue', 'allowedValues', 'schema')
 
 function Get-BylawUnknownParameterKey {
@@ -281,7 +281,7 @@ function Write-BylawConversionTemplate {
 }
 
 # The checks that look only at values ConvertTo-Bylaw copies from the source as they are, so an
-# error from one means the source breaks it (#119). A pattern limits a code to the messages that
+# error from one means the source breaks it (ADR-0039). A pattern limits a code to the messages that
 # do: BYL1015 also reports declarations the conversion writes itself.
 $script:BylawSourceChecks = @{
     BYL1015 = '^Parameter ''[^'']*'' has unknown type '  # a type Azure doesn't have, such as 'int'
@@ -308,7 +308,7 @@ function Test-BylawSourceCheck {
 }
 
 function Restore-BylawSourceMessage {
-    # A source check's message in the JSON's own terms (#129). Each parameter is named as the source
+    # A source check's message in the JSON's own terms (ADR-0039). Each parameter is named as the source
     # spells it: ConvertTo-Bylaw writes softDeleteValue as Parameter SoftDeleteValue, so the message
     # names that, which a search of the JSON that matches case doesn't find. And a deployment's
     # template is the one in the JSON, not the file ConvertTo-Bylaw writes it to.
@@ -338,7 +338,7 @@ function Get-BylawSourcePropertyBag {
 }
 
 function Get-BylawSourceCheckPath {
-    # Where in the definition's JSON a source check's error is (#129), as the keys and indexes from
+    # Where in the definition's JSON a source check's error is (ADR-0039), as the keys and indexes from
     # its root, each key as the JSON spells it. Each check's message names what it is about, such
     # as a parameter, so the path comes from that. As far as it goes when the JSON doesn't have all
     # of it, and empty when nothing in the message points anywhere.
@@ -553,10 +553,10 @@ function Complete-BylawConversionProof {
         $first = @($errors | Select-Object -First 3 | ForEach-Object { "$($_.Code): $($_.Message)" }) -join ' '
         $Result.Status = 'Failed'
         # When every error is a check on a value copied from the source as it is, the definition
-        # breaks the check, not the conversion (#119). Any other error is still a bug.
+        # breaks the check, not the conversion (ADR-0039). Any other error is still a bug.
         $fromSource = $errors.Count -gt 0 -and @($errors | Where-Object { -not (Test-BylawSourceCheck -Diagnostic $_) }).Count -eq 0
         if ($fromSource) {
-            # Each error at the place in the JSON it is about, and the first one's line (#129).
+            # Each error at the place in the JSON it is about, and the first one's line.
             $line = 0
             $reasons = foreach ($problem in @($errors | Select-Object -First 3)) {
                 $path = @(Get-BylawSourceCheckPath -Definition $Result.Definition -Diagnostic $problem)

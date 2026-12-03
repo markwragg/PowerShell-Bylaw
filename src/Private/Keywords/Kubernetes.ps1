@@ -6,7 +6,7 @@ $script:BylawKubernetesMode = 'Microsoft.Kubernetes.Data'
 # The cluster types a Kubernetes policy applies to.
 $script:BylawKubernetesClusterTypes = @('Microsoft.ContainerService/managedClusters', 'Microsoft.Kubernetes/connectedClusters')
 # The effects: Audit, Deny and Disabled with a constraint template; Mutate and Disabled with a
-# mutation. Azure accepts all four in a custom definition (measured 2026-12-02).
+# mutation. Azure accepts all four in a custom definition, measured in a sandbox (ADR-0051).
 $script:BylawKubernetesTemplateEffects = @('Audit', 'Deny', 'Disabled')
 $script:BylawKubernetesMutationEffects = @('Mutate', 'Disabled')
 # The kinds of Gatekeeper mutator a mutation file can be.

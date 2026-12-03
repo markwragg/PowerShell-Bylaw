@@ -70,7 +70,7 @@ function Get-BylawPropertiesSource {
             switch ($lower) {
                 # Properties takes a string Category and Version and a boolean Preview and
                 # Deprecated. A value of another type, such as the "preview": "true" of some
-                # built-ins, stays in Metadata as it is (ADR-0016, #115).
+                # built-ins, stays in Metadata as it is (ADR-0016).
                 { $_ -in 'category', 'version' -and $metadata[$key] -is [string] } { $entries[(Get-Culture).TextInfo.ToTitleCase($lower)] = $metadata[$key]; break }
                 { $_ -in 'preview', 'deprecated' -and $metadata[$key] -is [bool] } { $entries[(Get-Culture).TextInfo.ToTitleCase($lower)] = $metadata[$key]; break }
                 { $_ -in 'category', 'version', 'preview', 'deprecated' } { $other[[string] $key] = $metadata[$key]; break }

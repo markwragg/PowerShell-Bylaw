@@ -29,7 +29,7 @@ function Get-BylawEpacEffectParameter {
     # (ADR-0024, ADR-0017).
     $supported = Get-BylawAllowedEffect -Effect $Policy.Effect -Generated
     if (Test-BylawUsesClientIpAddress -Policy $Policy) {
-        # Azure rejects IP filtering in a definition whose effect parameter allows Audit (#121).
+        # Azure rejects IP filtering in a definition whose effect parameter allows Audit (ADR-0017).
         $supported = @($supported | Where-Object { $_ -in @($script:BylawClientIpAddressEffects) + 'Disabled' })
     }
     $generated = [BylawParameter]::new('effect')
