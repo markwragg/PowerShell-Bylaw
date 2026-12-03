@@ -3,8 +3,8 @@
 ```powershell
 Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath <string>]
             [-Format <Epac|PlainJson>] [-DefinitionScope <string>] [-PassThru]
-            [-Settings <string>] [-AliasCachePath <string>] [-RoleCachePath <string>]
-            [-AllowUnknownAlias] [-ThrottleLimit <int>] [-WhatIf]
+            [-SettingsPath <string>] [-AliasCachePath <string>] [-RoleCachePath <string>]
+            [-AllowUnknownAlias] [-ThrottleLimit <int>] [-WarningsAsErrors] [-WhatIf]
 ```
 
 - **Formats:** `PlainJson`, the default, writes `{ "name", "properties" }`, the layout Azure publishes built-in definitions in, for `New-AzPolicyDefinition`, the Azure CLI, Bicep, Terraform or the portal. It emits the policy as written: a literal effect stays literal, nothing is generated, and `Category` and `Version` are optional. `Epac` writes EPAC policy definition files with a `$schema`, and generates what EPAC requires: an `effect` parameter for a literal effect, and parameter display names. EPAC also needs `Category` and `Version` in `Properties`. The policy rule is the same in both, apart from the effect. `-Format` chooses for one build, and `format` in `bylaw.json` for every build.
@@ -18,16 +18,16 @@ Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath
 
 ## Aliases
 
-Bylaw checks field names against an alias snapshot, offline. The bundled snapshot has every resource type's aliases as of its generation date, so most policies need nothing more. For types or aliases Azure has added since, refresh it from Azure. This needs `Az.Resources` and a signed-in account, and only reads alias metadata:
+Bylaw checks field names against an alias snapshot, offline: every resource type's aliases at one point in time. The **bundled snapshot** ships with the module, so most policies need nothing more. For types or aliases Azure has added since, write a fresh snapshot from Azure, your **alias cache**, which builds then use instead. This needs `Az.Resources` and a signed-in account, and only reads alias metadata:
 
 ```powershell
 Connect-AzAccount
 Update-BylawAliasCache
 ```
 
-That writes `~/.bylaw/aliases.json`, which Bylaw then uses by default. To limit it to some providers, use `-Namespace 'Microsoft.Storage', 'Microsoft.KeyVault'`. To keep a snapshot with your policies, write it with `-OutputPath` and point `bylaw.json` at it.
+That writes `~/.bylaw/aliases.json`, which Bylaw then uses by default. To limit it to some providers, use `-Namespace 'Microsoft.Storage', 'Microsoft.KeyVault'`. To keep the alias cache with your policies, write it with `-OutputPath` and point `aliasCache` in `bylaw.json` at it.
 
-The snapshot used is the first of: `-AliasCachePath`, `aliasCache` in `bylaw.json`, `~/.bylaw/aliases.json`, the bundled snapshot.
+The snapshot used is the first of: `-AliasCachePath`, `aliasCache` in `bylaw.json`, the alias cache at `~/.bylaw/aliases.json`, and the bundled snapshot.
 
 To find a field's name, search the snapshot with `Get-BylawAlias`, which works offline too:
 
@@ -57,7 +57,7 @@ The map used is the first of: `-RoleCachePath`, `roleCache` in `bylaw.json`, `~/
 
 ## `bylaw.json`
 
-An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at the repository root, or uses `-Settings`.
+An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at the repository root, or uses `-SettingsPath`.
 
 ```json
 {

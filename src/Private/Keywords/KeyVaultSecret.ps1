@@ -22,7 +22,7 @@ function KeyVaultSecret {
     .EXAMPLE
         KeyVaultSecret -VaultId '/subscriptions/.../providers/Microsoft.KeyVault/vaults/contoso' -SecretName 'domain-password' -SecretVersion (Param SecretVersion)
     #>
-    [CmdletBinding()]
+    [CmdletBinding(PositionalBinding = $false)]
     param(
         # The vault's resource ID: a string, Param or Arm.
         [Parameter(Mandatory)]

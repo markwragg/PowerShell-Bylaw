@@ -41,4 +41,21 @@ Describe 'Bylaw module import' {
         $expected = @($manifest.FunctionsToExport | Sort-Object)
         $exported | Should -Be $expected
     }
+
+    It 'gives a position only to the parameters each command and keyword declares one for' {
+        # A function that declares no position makes every parameter positional, in order, so a
+        # form nobody designed, such as Must 'a' 'b', would become part of the 1.0 surface. Each
+        # declares its positions, or turns positional binding off.
+        $names = @($module.ExportedCommands.Keys) + @(& $module { $script:BylawKeywordNames }) | Select-Object -Unique
+        $implicit = foreach ($name in $names) {
+            $function = & $module { param($Name) Get-Command -Name $Name -CommandType Function } $name
+            $ast = $function.ScriptBlock.Ast
+            $declared = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.NamedAttributeArgumentAst] -and $node.ArgumentName -in 'Position', 'PositionalBinding' }, $true)).Count
+            $positional = @($function.ParameterSets | ForEach-Object { $_.Parameters | Where-Object Position -GE 0 })
+            if ($declared -eq 0 -and $positional.Count -gt 0) {
+                "$name ($(@($positional.Name | Select-Object -Unique) -join ', '))"
+            }
+        }
+        $implicit | Should -BeNullOrEmpty
+    }
 }

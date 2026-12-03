@@ -341,7 +341,7 @@ Suggested order: the naming review; accepting ADR-0047 and ADR-0019 together; re
 
 #### The beta
 
-- Review what users will depend on, and fix what's awkward. Done first, then names are frozen for the beta:
+- Done: review what users will depend on, and fix what's awkward. Done first, then names are frozen for the beta. Reviewed on 2026-12-03, from the surface the module exposes. Changed: positions nobody designed made named-only (`Must`'s operators, `Manual -Effect`, `KeyVaultSecret`, `Update-BylawAliasCache -ResourceType` and `-Namespace`), with a module test that every command and keyword declares its positions; `Build-Bylaw -PassThru` returns diagnostics rather than strings, and `ConvertTo-Bylaw`'s results have a type name; `-Settings` is `-SettingsPath`, with the old name as an alias; and the docs separate the bundled alias snapshot from your alias cache. Looked at and kept: `Must -MatchCase` rather than Pester's `-MatchExactly`, since Azure's `match` isn't a regular expression (ADR-0015); `Param`, whose clash with PowerShell's `param` block has its own diagnostic; `Version` and `PolicyVersion` (ADR-0042); `aliasCache` and `roleCache` in `bylaw.json`; and `Kubernetes -Values`, Azure's own name. What the diagnostic codes promise goes in the 1.0 promise, below. The review covered:
   - keyword, parameter and option names, and their positional forms;
   - the `bylaw.json` schema, and the language version it sets (ADR-0012);
   - output paths and file names (ADR-0009, ADR-0010);

@@ -101,7 +101,7 @@ function ConvertTo-Bylaw {
         Shows how a rule on its own reads in Bylaw: its Resource block and effect.
     #>
     [CmdletBinding(SupportsShouldProcess)]
-    [OutputType([pscustomobject])]
+    [OutputType('Bylaw.ConversionResult')]
     param(
         [Parameter(Position = 0)]
         [string[]] $Path,
@@ -305,6 +305,7 @@ function ConvertTo-Bylaw {
             # A partial is returned even with -OutputPath, since it isn't written.
             if (-not $OutputPath -or $PassThru -or $result.Partial) {
                 [pscustomobject]@{
+                    PSTypeName  = 'Bylaw.ConversionResult'
                     Name        = $result.Name
                     Source      = $result.Source
                     Status      = $result.Status
