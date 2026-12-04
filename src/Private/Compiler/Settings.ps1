@@ -9,7 +9,7 @@
 # relative to the settings file.
 
 $script:BylawSettingsFileName = 'bylaw.json'
-$script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'initiativeOutputPath', 'definitionScope', 'format', 'suppress', 'warningsAsErrors', 'restricted', 'provenance')
+$script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'initiativeOutputPath', 'definitionScope', 'format', 'suppress', 'warningsAsErrors', 'restricted', 'provenance', 'fileSuffix')
 # The output formats, as -Format and format in bylaw.json spell them (ADR-0011).
 $script:BylawFormats = @('PlainJson', 'Epac')
 # The scope the build's policies are deployed at: a management group or a subscription (ADR-0035).
@@ -43,12 +43,12 @@ function Find-BylawSettingsFile {
 function Read-BylawSettingsFile {
     # Settings from a bylaw.json path, or the defaults when Path is empty.
     # Returns @{ Settings = @{ Path; LanguageVersion; AliasCache; RoleCache; InitiativeOutputPath;
-    # DefinitionScope; Format; Suppress; WarningsAsErrors; Restricted; Provenance }; Diagnostics = @(...) }.
+    # DefinitionScope; Format; Suppress; WarningsAsErrors; Restricted; Provenance; FileSuffix }; Diagnostics = @(...) }.
     [CmdletBinding()]
     [OutputType([hashtable])]
     param([string] $Path)
 
-    $settings = @{ Path = $null; LanguageVersion = '1.0'; AliasCache = $null; RoleCache = $null; InitiativeOutputPath = $null; DefinitionScope = $null; Format = $null; Suppress = @{}; WarningsAsErrors = $false; Restricted = $false; Provenance = $false }
+    $settings = @{ Path = $null; LanguageVersion = '1.0'; AliasCache = $null; RoleCache = $null; InitiativeOutputPath = $null; DefinitionScope = $null; Format = $null; Suppress = @{}; WarningsAsErrors = $false; Restricted = $false; Provenance = $false; FileSuffix = $false }
     $diagnostics = [System.Collections.Generic.List[object]]::new()
     $result = @{ Settings = $settings; Diagnostics = $diagnostics }
     if (-not $Path) {
@@ -184,6 +184,16 @@ function Read-BylawSettingsFile {
         }
         else {
             $settings.Provenance = $data['provenance']
+        }
+    }
+    # <name>.policy.json and <name>.initiative.json. Off by default, since switching renames every
+    # output file.
+    if ($data.Contains('fileSuffix')) {
+        if ($data['fileSuffix'] -isnot [bool]) {
+            & $add 'BYL5008' "fileSuffix must be true or false (it is '$($data['fileSuffix'])')."
+        }
+        else {
+            $settings.FileSuffix = $data['fileSuffix']
         }
     }
     $result
