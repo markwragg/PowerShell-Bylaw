@@ -334,7 +334,7 @@ Done on 2026-12-03: the gallery now converts 97% of the built-ins (2,999), 19 of
 
 ### Milestone 10: 1.0 readiness, released as a beta
 
-Before 1.0. Milestones 8 and 9 were the last ones marked "before 1.0", and the language now covers every effect, initiatives, and conversion of 97% of the built-ins. A 1.0 is a promise not to break what users depend on, so this milestone settles what that promise covers and fixes anything awkward first. It is released as 0.11.0-beta, which tells early users the surface is meant to hold, while a change is still cheap. 1.0 follows when a beta has gone a while without a breaking change. The policy behaviour tests and caller identity milestones add to the language without breaking it, so they can come after 1.0.
+Before 1.0. Milestones 8 and 9 were the last ones marked "before 1.0", and the language now covers every effect, initiatives, and conversion of 97% of the built-ins. A 1.0 is a promise not to break what users depend on, so this milestone settles what that promise covers and fixes anything awkward first. It is released as 0.11.0-beta, which tells early users the surface is meant to hold, while a change is still cheap. Staged for release on 2026-12-04, with every item in the beta list below done. 1.0 follows when a beta has gone a while without a breaking change. The policy behaviour tests and caller identity milestones add to the language without breaking it, so they can come after 1.0.
 
 It has two parts: the beta, and adoption work done alongside it. Both depend on the naming review, which comes first: editor support and the Agent Skill write keyword, parameter and diagnostic names into grammars, snippets and instructions, so those names are settled before either is built. Planned on 2026-12-03.
 

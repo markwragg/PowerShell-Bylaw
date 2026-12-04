@@ -2,7 +2,14 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## Unreleased
+## !Deploy 0.11.0-beta
+
+* **The first beta.** Bylaw's keywords, commands and `bylaw.json` settings are now settled for 1.0, and the new [Compatibility](https://bylaw.cloud/0.11/compatibility/) page says what 1.0 promises not to break. The betas are meant to hold to it too. This release adds restricted mode, several resource types in one policy, Virtual Network Manager policies, a provenance marker, an output file name suffix, and a guide to building in GitHub Actions and Azure DevOps.
+* **Breaking changes since 0.10.0-alpha**, from the names review below. Each only affects a form the documentation never used:
+  * `Must`'s operators, `Manual -Effect`, `KeyVaultSecret`'s parameters, and `Update-BylawAliasCache -ResourceType` and `-Namespace` take names only, not positions.
+  * `Build-Bylaw -PassThru`'s `Warnings` and `Information` are diagnostic objects rather than strings. They print as before, so text matching still works, but a script that checks for `[string]` doesn't.
+* **Output changes since 0.10.0-alpha:** a `Require` on `type`, `name`, `fullName` or `id` compiles without its `exists` guard, as below. The policy means the same, but its JSON changes, so EPAC redeploys each definition that has one.
+* A Pipelines guide shows how to build and deploy Bylaw policies in GitHub Actions and Azure DevOps: a build that fails on any error, warning or difference from the committed JSON, in restricted mode, and a deployment that only reads its output.
 
 * A Compatibility page on the documentation site says what 1.0 promises not to break, and what a minor release may change: new warnings and Information, errors only for what Azure rejects, fixes to wrong output, listed under "Output changes", message wording, and the bundled alias snapshot. Linked from the README and the site's landing page. CI now runs the tests on PowerShell 7.2, the oldest the module allows, as well as the current version.
 * `ConvertTo-Bylaw` deals with the 17 conversion gaps left in the gallery (#156). 9 now convert, and the others say clearly why not, rather than reporting a ConvertTo-Bylaw bug or a difference in the proof:
