@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/general/">General</a> &rsaquo; Azure Community Policy</p>
 <h1>Use match condition on tag value.</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>Enforce a text pattern on tag value.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.10/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (DifferentAsWritten), so it wasn&#39;t kept. properties.policyRule.if: The conditions differ as written: with [tags.date match &quot;##-???-####&quot;] true, [tags[&#39;date&#39;] match &quot;##-???-####&quot;] false, the second matches and the first doesn&#39;t. Leaf conditions are treated as independent, so they may still be equivalent.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 39 lines</span></div><pre><code>{
@@ -70,13 +68,40 @@
     }
   }
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c16955f5-8268-4875-9354-c8d81247ffe4.bylaw.ps1 &middot; 27 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;c16955f5-8268-4875-9354-c8d81247ffe4&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Use match condition on tag value.&#39;</span>
+        Description = <span class="s">&#39;Enforce a text pattern on tag value.&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Category    = <span class="s">&#39;General&#39;</span>
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;tag date matches ##-???-####&#39;</span> {
+            <span class="k">Tag</span> date | <span class="k">Must</span> <span class="p">-MatchCase</span> <span class="s">&#39;##-???-####&#39;</span>
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/General/use-match-condition-on-tag-value/azurepolicy.json">policyDefinitions/General/use-match-condition-on-tag-value/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

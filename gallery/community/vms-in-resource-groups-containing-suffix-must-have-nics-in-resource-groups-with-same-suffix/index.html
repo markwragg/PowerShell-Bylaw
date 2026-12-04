@@ -117,7 +117,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>e5eae955-3615-45b5-979a-075c292fc35a.bylaw.ps1 &middot; 48 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>e5eae955-3615-45b5-979a-075c292fc35a.bylaw.ps1 &middot; 51 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;e5eae955-3615-45b5-979a-075c292fc35a&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -140,26 +140,29 @@
         Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type, networkProfile.networkInterfaces and networkProfile.networkInterfaces.id are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
-                <span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;, parameters(&#39;&#39;resourceGroupSuffix&#39;&#39;))]&#39;</span>)
-                <span class="k">Count</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/networkProfile.networkInterfaces[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Arm</span> <span class="s">&#39;[split(string(field(&#39;&#39;Microsoft.Compute/virtualMachines/networkProfile.networkInterfaces[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[4]]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;, parameters(&#39;&#39;resourceGroupSuffix&#39;&#39;))]&#39;</span>)
-                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-            }
+        <span class="k">When</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;, parameters(&#39;&#39;resourceGroupSuffix&#39;&#39;))]&#39;</span>)
         }
 
-        <span class="k">Require</span> <span class="s">&#39;type, networkProfile.networkInterfaces and networkProfile.networkInterfaces.id are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
-                <span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;, parameters(&#39;&#39;resourceGroupSuffix&#39;&#39;))]&#39;</span>)
-                <span class="k">Count</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/networkProfile.networkInterfaces[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Arm</span> <span class="s">&#39;[split(string(field(&#39;&#39;Microsoft.Compute/virtualMachines/networkProfile.networkInterfaces[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[4]]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;, parameters(&#39;&#39;resourceGroupSuffix&#39;&#39;))]&#39;</span>)
-                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-            }
+        <span class="k">Require</span> <span class="s">&#39;networkProfile.networkInterfaces and networkProfile.networkInterfaces.id are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;networkProfile.networkInterfaces[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[split(string(field(&#39;&#39;Microsoft.Compute/virtualMachines/networkProfile.networkInterfaces[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[4]]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;, parameters(&#39;&#39;resourceGroupSuffix&#39;&#39;))]&#39;</span>)
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[resourceGroup().name]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;, parameters(&#39;&#39;resourceGroupSuffix&#39;&#39;))]&#39;</span>)
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;networkProfile.networkInterfaces and networkProfile.networkInterfaces.id are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;networkProfile.networkInterfaces[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[split(string(field(&#39;&#39;Microsoft.Compute/virtualMachines/networkProfile.networkInterfaces[*].id&#39;&#39;)), &#39;&#39;/&#39;&#39;)[4]]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;, parameters(&#39;&#39;resourceGroupSuffix&#39;&#39;))]&#39;</span>)
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
         }
     }
 
@@ -171,7 +174,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

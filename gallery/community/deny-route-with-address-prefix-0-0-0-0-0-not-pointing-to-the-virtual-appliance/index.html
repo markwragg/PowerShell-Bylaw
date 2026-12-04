@@ -131,7 +131,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>00f51d76-8d35-478a-b447-aaee861e794e.bylaw.ps1 &middot; 51 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>00f51d76-8d35-478a-b447-aaee861e794e.bylaw.ps1 &middot; 52 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;00f51d76-8d35-478a-b447-aaee861e794e&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -154,29 +154,30 @@
         Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/routeTables&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type, routes, addressPrefix and 3 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/routeTables&#39;</span>
-                <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/routeTables/routes[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Field</span> addressPrefix | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span>
-                } {
-                    <span class="k">Field</span> nextHopType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;VirtualAppliance&#39;</span> <span class="p">-Strict</span>
-                    <span class="k">Field</span> nextHopIpAddress | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;routeTableSettings&#39;&#39;)[field(&#39;&#39;location&#39;&#39;)].virtualApplianceIpAddress]&#39;</span>) <span class="p">-Strict</span>
-                }
+        <span class="k">Require</span> <span class="s">&#39;routes, addressPrefix, nextHopType and 2 more are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;routes[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> addressPrefix | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span>
+            } {
+                <span class="k">Field</span> nextHopType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;VirtualAppliance&#39;</span> <span class="p">-Strict</span>
+                <span class="k">Field</span> nextHopIpAddress | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;routeTableSettings&#39;&#39;)[field(&#39;&#39;location&#39;&#39;)].virtualApplianceIpAddress]&#39;</span>) <span class="p">-Strict</span>
             }
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type, addressPrefix, nextHopType and 2 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/routeTables/routes&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/routeTables/routes/addressPrefix&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">AllOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/routeTables/routes/nextHopType&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;VirtualAppliance&#39;</span>
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/routeTables/routes/nextHopIpAddress&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;routeTableSettings&#39;&#39;)[field(&#39;&#39;location&#39;&#39;)].virtualApplianceIpAddress]&#39;</span>)
-                }
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/routeTables/routes&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> addressPrefix | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;nextHopType is VirtualAppliance&#39;</span> {
+            <span class="k">Field</span> nextHopType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;VirtualAppliance&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;nextHopIpAddress and location are as required&#39;</span> {
+            <span class="k">Field</span> nextHopIpAddress | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;routeTableSettings&#39;&#39;)[field(&#39;&#39;location&#39;&#39;)].virtualApplianceIpAddress]&#39;</span>)
         }
     }
 
@@ -188,7 +189,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

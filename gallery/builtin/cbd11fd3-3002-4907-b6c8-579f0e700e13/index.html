@@ -95,7 +95,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/cbd11fd3-3002-4907-b6c8-579f0e700e13&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;cbd11fd3-3002-4907-b6c8-579f0e700e13&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>cbd11fd3-3002-4907-b6c8-579f0e700e13.bylaw.ps1 &middot; 38 lines</span></div><pre><code># Converted from AuditPublicNetworkAccess.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>cbd11fd3-3002-4907-b6c8-579f0e700e13.bylaw.ps1 &middot; 35 lines</span></div><pre><code># Converted from AuditPublicNetworkAccess.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;cbd11fd3-3002-4907-b6c8-579f0e700e13&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -114,20 +114,17 @@
         Description   = <span class="s">&#39;The desired effect of the policy.&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ServiceBus/namespaces/networkRuleSets&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type and publicNetworkAccess are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ServiceBus/namespaces/networkRuleSets&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.ServiceBus/namespaces/networkRuleSets/publicNetworkAccess&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span>
-            }
+        <span class="k">Require</span> <span class="s">&#39;publicNetworkAccess is Disabled&#39;</span> {
+            <span class="k">Field</span> publicNetworkAccess | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and publicNetworkAccess are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ServiceBus/namespaces&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.ServiceBus/namespaces/publicNetworkAccess&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ServiceBus/namespaces&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;publicNetworkAccess is Disabled&#39;</span> {
+            <span class="k">Field</span> publicNetworkAccess | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span>
         }
     }
 
@@ -139,7 +136,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

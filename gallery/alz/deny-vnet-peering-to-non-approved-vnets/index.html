@@ -140,27 +140,27 @@
         Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/virtualNetworkPeerings&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type and remoteVirtualNetwork.id are as required&#39;</span> {
+        <span class="k">Require</span> <span class="s">&#39;remoteVirtualNetwork.id is one of the AllowedVnets parameter&#39;</span> {
+            <span class="k">Field</span> remoteVirtualNetwork.id | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedVnets)
+        }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> {
+
+        <span class="k">When</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/virtualNetworkPeerings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/virtualNetworkPeerings/remoteVirtualNetwork.id&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedVnets)
+                <span class="k">Field</span> virtualNetworkPeerings | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Count</span> <span class="s">&#39;virtualNetworkPeerings[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Field</span> remoteVirtualNetwork.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedVnets)
+                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
             }
         }
 
-        <span class="k">Require</span> <span class="s">&#39;type, virtualNetworkPeerings and remoteVirtualNetwork.id are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>
-                <span class="k">AllOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/virtualNetworkPeerings&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
-                    <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/virtualNetworkPeerings[*]&#39;</span> {
-                        <span class="k">Field</span> remoteVirtualNetwork.id | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedVnets) <span class="p">-Strict</span>
-                    }
-                }
-                <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/virtualNetworkPeerings[*]&#39;</span> {
-                    <span class="k">Field</span> remoteVirtualNetwork.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-                }
+        <span class="k">Require</span> <span class="s">&#39;virtualNetworkPeerings and remoteVirtualNetwork.id are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;virtualNetworkPeerings[*]&#39;</span> {
+                <span class="k">Field</span> remoteVirtualNetwork.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
             }
         }
     }
@@ -173,7 +173,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

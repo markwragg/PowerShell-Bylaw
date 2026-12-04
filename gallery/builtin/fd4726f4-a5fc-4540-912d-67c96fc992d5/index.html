@@ -85,7 +85,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/fd4726f4-a5fc-4540-912d-67c96fc992d5&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;fd4726f4-a5fc-4540-912d-67c96fc992d5&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>fd4726f4-a5fc-4540-912d-67c96fc992d5.bylaw.ps1 &middot; 33 lines</span></div><pre><code># Converted from Conformance_AINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>fd4726f4-a5fc-4540-912d-67c96fc992d5.bylaw.ps1 &middot; 28 lines</span></div><pre><code># Converted from Conformance_AINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;fd4726f4-a5fc-4540-912d-67c96fc992d5&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -105,12 +105,7 @@
         Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
-
-        <span class="k">Require</span> <span class="s">&#39;type is not one of 3 values&#39;</span> {
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>, <span class="s">&#39;Microsoft.AzureStackHci/clusters&#39;</span>)
-        }
-    }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>, <span class="s">&#39;Microsoft.AzureStackHci/clusters&#39;</span>
 
     <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.Automanage/configurationProfileAssignments&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
         <span class="k">Require</span> <span class="s">&#39;status is one of 2 values&#39;</span> {
@@ -124,7 +119,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

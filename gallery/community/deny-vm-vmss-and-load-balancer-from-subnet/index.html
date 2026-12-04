@@ -115,7 +115,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>bbb6be92-8628-4d86-a2b7-744b6d94ee51.bylaw.ps1 &middot; 56 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>bbb6be92-8628-4d86-a2b7-744b6d94ee51.bylaw.ps1 &middot; 53 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;bbb6be92-8628-4d86-a2b7-744b6d94ee51&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -138,33 +138,30 @@
         Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/VirtualMachineScaleSets&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type and networkInterfaceConfigurations.ipConfigurations.subnet.id are as required&#39;</span> {
+        <span class="k">Require</span> <span class="s">&#39;networkInterfaceConfigurations.ipConfigurations.subnet.id is as required&#39;</span> {
+            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Compute/VirtualMachineScaleSets/networkInterfaceConfigurations[*].ipConfigurations[*].subnet.id&quot;, &quot;Contains&quot;: &quot;[parameters(&#39;&#39;deniedSubnetName&#39;&#39;)]&quot; }&#39;</span>
+        }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkInterfaces&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;ipConfigurations and subnet.id are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/VirtualMachineScaleSets&#39;</span>
-                <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;Microsoft.Compute/VirtualMachineScaleSets/networkInterfaceConfigurations[*].ipConfigurations[*].subnet.id&quot;, &quot;Contains&quot;: &quot;[parameters(&#39;&#39;deniedSubnetName&#39;&#39;)]&quot; }&#39;</span>
+                <span class="k">Field</span> ipConfigurations | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Count</span> <span class="s">&#39;ipconfigurations[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Field</span> subnet.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> (<span class="k">Param</span> DeniedSubnetName)
+                } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
             }
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type, ipconfigurations and subnet.id are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/networkInterfaces&#39;</span>
-                <span class="k">AnyOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkInterfaces/ipconfigurations&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-                    <span class="k">Count</span> <span class="s">&#39;Microsoft.Network/networkInterfaces/ipconfigurations[*]&#39;</span> <span class="p">-Where</span> {
-                        <span class="k">Field</span> subnet.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> (<span class="k">Param</span> DeniedSubnetName)
-                    } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
-                }
-            }
-        }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/loadBalancers&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type, frontendIPConfigurations and subnet.id are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/loadBalancers&#39;</span>
-                <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/loadBalancers/frontendIPConfigurations[*]&#39;</span> {
-                    <span class="k">Field</span> subnet.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;,parameters(&#39;&#39;deniedSubnetName&#39;&#39;))]&#39;</span>)
-                }
+        <span class="k">Require</span> <span class="s">&#39;frontendIPConfigurations and subnet.id are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;frontendIPConfigurations[*]&#39;</span> {
+                <span class="k">Field</span> subnet.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(&#39;&#39;*&#39;&#39;,parameters(&#39;&#39;deniedSubnetName&#39;&#39;))]&#39;</span>)
             }
         }
     }
@@ -177,7 +174,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -117,7 +117,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>23aee5bc-ea1a-43f5-b5ff-4566562de5ee.bylaw.ps1 &middot; 34 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>23aee5bc-ea1a-43f5-b5ff-4566562de5ee.bylaw.ps1 &middot; 33 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;23aee5bc-ea1a-43f5-b5ff-4566562de5ee&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -135,17 +135,16 @@
         Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/VirtualMachineScaleSets&#39;</span> {
 
         <span class="k">When</span> {
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/VirtualMachineScaleSets&#39;</span>)
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;redhat&#39;</span>
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;rhel-byos&#39;</span>
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;rhel-lvm74&#39;</span>, <span class="s">&#39;rhel-lvm75&#39;</span>, <span class="s">&#39;rhel-lvm76&#39;</span>, <span class="s">&#39;rhel-lvm76-gen2&#39;</span>, <span class="s">&#39;rhel-lvm77&#39;</span>, <span class="s">&#39;rhel-lvm77-gen2&#39;</span>, <span class="s">&#39;rhel-lvm78&#39;</span>, <span class="s">&#39;rhel-lvm78-gen2&#39;</span>, <span class="s">&#39;rhel-lvm79&#39;</span>, <span class="s">&#39;rhel-lvm79-gen2&#39;</span>, <span class="s">&#39;rhel-lvm8&#39;</span>, <span class="s">&#39;rhel-lvm8-gen2&#39;</span>, <span class="s">&#39;rhel-lvm81&#39;</span>, <span class="s">&#39;rhel-lvm81-gen2&#39;</span>, <span class="s">&#39;rhel-lvm82&#39;</span>, <span class="s">&#39;rhel-lvm82-gen2&#39;</span>, <span class="s">&#39;rhel-lvm83&#39;</span>, <span class="s">&#39;rhel-lvm83-gen2&#39;</span>, <span class="s">&#39;rhel-lvm84&#39;</span>, <span class="s">&#39;rhel-lvm84-gen2&#39;</span>, <span class="s">&#39;rhel-lvm85&#39;</span>, <span class="s">&#39;rhel-lvm85-gen2&#39;</span>, <span class="s">&#39;rhel-raw-ci76&#39;</span>, <span class="s">&#39;rhel-raw69&#39;</span>, <span class="s">&#39;rhel-raw72&#39;</span>, <span class="s">&#39;rhel-raw75&#39;</span>, <span class="s">&#39;rhel-raw76&#39;</span>)
+            <span class="k">Field</span> imagePublisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;redhat&#39;</span>
+            <span class="k">Field</span> imageOffer | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;rhel-byos&#39;</span>
+            <span class="k">Field</span> imageSku | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;rhel-lvm74&#39;</span>, <span class="s">&#39;rhel-lvm75&#39;</span>, <span class="s">&#39;rhel-lvm76&#39;</span>, <span class="s">&#39;rhel-lvm76-gen2&#39;</span>, <span class="s">&#39;rhel-lvm77&#39;</span>, <span class="s">&#39;rhel-lvm77-gen2&#39;</span>, <span class="s">&#39;rhel-lvm78&#39;</span>, <span class="s">&#39;rhel-lvm78-gen2&#39;</span>, <span class="s">&#39;rhel-lvm79&#39;</span>, <span class="s">&#39;rhel-lvm79-gen2&#39;</span>, <span class="s">&#39;rhel-lvm8&#39;</span>, <span class="s">&#39;rhel-lvm8-gen2&#39;</span>, <span class="s">&#39;rhel-lvm81&#39;</span>, <span class="s">&#39;rhel-lvm81-gen2&#39;</span>, <span class="s">&#39;rhel-lvm82&#39;</span>, <span class="s">&#39;rhel-lvm82-gen2&#39;</span>, <span class="s">&#39;rhel-lvm83&#39;</span>, <span class="s">&#39;rhel-lvm83-gen2&#39;</span>, <span class="s">&#39;rhel-lvm84&#39;</span>, <span class="s">&#39;rhel-lvm84-gen2&#39;</span>, <span class="s">&#39;rhel-lvm85&#39;</span>, <span class="s">&#39;rhel-lvm85-gen2&#39;</span>, <span class="s">&#39;rhel-raw-ci76&#39;</span>, <span class="s">&#39;rhel-raw69&#39;</span>, <span class="s">&#39;rhel-raw72&#39;</span>, <span class="s">&#39;rhel-raw75&#39;</span>, <span class="s">&#39;rhel-raw76&#39;</span>)
         }
 
         <span class="k">Require</span> <span class="s">&#39;licenseType is RHEL_BYOS&#39;</span> {
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/licenseType&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RHEL_BYOS&#39;</span>
+            <span class="k">Field</span> licenseType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RHEL_BYOS&#39;</span>
         }
     }
 
@@ -157,7 +156,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

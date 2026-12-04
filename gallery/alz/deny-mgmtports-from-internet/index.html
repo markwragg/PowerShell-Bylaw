@@ -302,7 +302,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-MgmtPorts-From-Internet.bylaw.ps1 &middot; 117 lines</span></div><pre><code># Converted from Deny-MgmtPorts-From-Internet.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-MgmtPorts-From-Internet.bylaw.ps1 &middot; 128 lines</span></div><pre><code># Converted from Deny-MgmtPorts-From-Internet.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deny-MgmtPorts-From-Internet&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -327,89 +327,100 @@
         Description = <span class="s">&#39;Ports to be blocked&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type, access, direction and 4 more are as required&#39;</span> {
+        <span class="k">When</span> {
+            <span class="k">Field</span> access | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Allow&#39;</span>
+            <span class="k">Field</span> direction | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Inbound&#39;</span>
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules&#39;</span>
+                <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
+                <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> Ports)
+                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> Ports) <span class="p">-Where</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[if(and(not(empty(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;&#39;))), contains(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;&#39;),&#39;&#39;-&#39;&#39;)), and(lessOrEquals(int(first(split(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current())),greaterOrEquals(int(last(split(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current()))), &#39;&#39;false&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> Ports) <span class="p">-Name</span> ports <span class="p">-Where</span> {
+                    <span class="k">Count</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> <span class="p">-Where</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[if(and(not(empty(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;&#39;))), contains(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;&#39;),&#39;&#39;-&#39;&#39;)), and(lessOrEquals(int(first(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;))),greaterOrEquals(int(last(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;)))) , &#39;&#39;false&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                    } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+                <span class="k">Count</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
+                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+                <span class="k">Count</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> Ports)
+                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;sourceAddressPrefix is not *&#39;</span> {
+            <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;sourceAddressPrefix is not Internet&#39;</span> {
+            <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;sourceAddressPrefix is not 0.0.0.0/0&#39;</span> {
+            <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;sourceAddressPrefixes is as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
+                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;sourceAddressPrefixes is as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
+                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;sourceAddressPrefixes is as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
+                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span>
+            }
+        }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;securityRules, access, direction and 4 more are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;securityRules[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> access | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Allow&#39;</span>
+                <span class="k">Field</span> direction | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Inbound&#39;</span>
+            } {
                 <span class="k">AnyOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/access&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Allow&#39;</span> <span class="p">-IfPresent</span>
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/direction&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Inbound&#39;</span> <span class="p">-IfPresent</span>
                     <span class="k">AllOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> Ports) <span class="p">-IfPresent</span>
-                        <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> Ports) <span class="p">-Where</span> {
-                            <span class="k">Arm</span> <span class="s">&#39;[if(and(not(empty(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;&#39;))), contains(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;&#39;),&#39;&#39;-&#39;&#39;)), and(lessOrEquals(int(first(split(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current())),greaterOrEquals(int(last(split(field(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current()))), &#39;&#39;false&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                        <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
+                        <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> Ports)
+                        <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> Ports) <span class="p">-Name</span> ports <span class="p">-Where</span> {
+                            <span class="k">Arm</span> <span class="s">&#39;[if(and(not(empty(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;))), contains(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;),&#39;&#39;-&#39;&#39;)), and(lessOrEquals(int(first(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;))),greaterOrEquals(int(last(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;)))), &#39;&#39;false&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
                         } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
                         <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> Ports) <span class="p">-Name</span> ports <span class="p">-Where</span> {
-                            <span class="k">Count</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;</span> <span class="p">-Where</span> {
-                                <span class="k">Arm</span> <span class="s">&#39;[if(and(not(empty(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;&#39;))), contains(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;&#39;),&#39;&#39;-&#39;&#39;)), and(lessOrEquals(int(first(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;))),greaterOrEquals(int(last(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;)))) , &#39;&#39;false&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+                            <span class="k">Count</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> <span class="p">-Where</span> {
+                                <span class="k">Arm</span> <span class="s">&#39;[if(and(not(empty(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;))), contains(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;),&#39;&#39;-&#39;&#39;)), and(lessOrEquals(int(first(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;))),greaterOrEquals(int(last(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;)))) , &#39;&#39;false&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
                             } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
                         } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-                        <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;</span> {
+                        <span class="k">Each</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> {
                             <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
                         }
-                        <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]&#39;</span> {
+                        <span class="k">Each</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> {
                             <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> Ports)
                         }
                     }
                     <span class="k">AllOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefix&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefix&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefix&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]&#39;</span> {
+                        <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
+                        <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span>
+                        <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span>
+                        <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
                             <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
                         }
-                        <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]&#39;</span> {
+                        <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
                             <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span>
                         }
-                        <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]&#39;</span> {
+                        <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
                             <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span>
-                        }
-                    }
-                }
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;type, securityRules, access and 5 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span>
-                <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Field</span> access | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Allow&#39;</span>
-                    <span class="k">Field</span> direction | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Inbound&#39;</span>
-                } {
-                    <span class="k">AnyOf</span> {
-                        <span class="k">AllOf</span> {
-                            <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
-                            <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> Ports)
-                            <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> Ports) <span class="p">-Name</span> ports <span class="p">-Where</span> {
-                                <span class="k">Arm</span> <span class="s">&#39;[if(and(not(empty(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;))), contains(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;),&#39;&#39;-&#39;&#39;)), and(lessOrEquals(int(first(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;))),greaterOrEquals(int(last(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;)))), &#39;&#39;false&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
-                            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-                            <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> Ports) <span class="p">-Name</span> ports <span class="p">-Where</span> {
-                                <span class="k">Count</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> <span class="p">-Where</span> {
-                                    <span class="k">Arm</span> <span class="s">&#39;[if(and(not(empty(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;))), contains(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;),&#39;&#39;-&#39;&#39;)), and(lessOrEquals(int(first(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;))),greaterOrEquals(int(last(split(current(&#39;&#39;Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRanges[*]&#39;&#39;), &#39;&#39;-&#39;&#39;))),int(current(&#39;&#39;ports&#39;&#39;)))) , &#39;&#39;false&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
-                                } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
-                            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-                            <span class="k">Each</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> {
-                                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
-                            }
-                            <span class="k">Each</span> <span class="s">&#39;destinationPortRanges[*]&#39;</span> {
-                                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> Ports)
-                            }
-                        }
-                        <span class="k">AllOf</span> {
-                            <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
-                            <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span>
-                            <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span>
-                            <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
-                                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
-                            }
-                            <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
-                                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Internet&#39;</span>
-                            }
-                            <span class="k">Each</span> <span class="s">&#39;sourceAddressPrefixes[*]&#39;</span> {
-                                <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;0.0.0.0/0&#39;</span>
-                            }
                         }
                     }
                 }
@@ -425,7 +436,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

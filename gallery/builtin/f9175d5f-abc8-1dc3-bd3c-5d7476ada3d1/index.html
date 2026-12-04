@@ -290,7 +290,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1.bylaw.ps1 &middot; 94 lines</span></div><pre><code># Converted from Deploy-GitOps-Flux2-Extension-to-Kubernetes-cluster_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1.bylaw.ps1 &middot; 89 lines</span></div><pre><code># Converted from Deploy-GitOps-Flux2-Extension-to-Kubernetes-cluster_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;f9175d5f-abc8-1dc3-bd3c-5d7476ada3d1&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -350,12 +350,7 @@
         Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
-
-        <span class="k">Require</span> <span class="s">&#39;type is not one of 2 values&#39;</span> {
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Kubernetes/connectedClusters&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>)
-        }
-    }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Kubernetes/connectedClusters&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>
 
     <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.KubernetesConfiguration/extensions&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
         <span class="k">Require</span> <span class="s">&#39;extensionType, provisioningState, releaseTrain and 2 more are as required&#39;</span> {
@@ -391,7 +386,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

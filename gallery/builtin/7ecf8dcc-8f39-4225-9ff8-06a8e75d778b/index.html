@@ -132,7 +132,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7ecf8dcc-8f39-4225-9ff8-06a8e75d778b&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;7ecf8dcc-8f39-4225-9ff8-06a8e75d778b&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>7ecf8dcc-8f39-4225-9ff8-06a8e75d778b.bylaw.ps1 &middot; 54 lines</span></div><pre><code># Converted from VNETAllowedServiceDelegations_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>7ecf8dcc-8f39-4225-9ff8-06a8e75d778b.bylaw.ps1 &middot; 50 lines</span></div><pre><code># Converted from VNETAllowedServiceDelegations_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;7ecf8dcc-8f39-4225-9ff8-06a8e75d778b&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -157,11 +157,7 @@
         Description = <span class="s">&#39; Allowed Service Names for Delegation. Example: Microsoft.Web/serverFarms, Microsoft.Synapse/workspaces&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
-
-        <span class="k">When</span> {
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>, <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span>)
-        }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>, <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span> {
 
         <span class="k">Require</span> <span class="s">&#39;type and delegations are as required&#39;</span> {
             <span class="k">AnyOf</span> {
@@ -192,7 +188,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

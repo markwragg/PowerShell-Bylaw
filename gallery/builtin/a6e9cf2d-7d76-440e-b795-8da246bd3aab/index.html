@@ -131,7 +131,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/a6e9cf2d-7d76-440e-b795-8da246bd3aab&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;a6e9cf2d-7d76-440e-b795-8da246bd3aab&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>a6e9cf2d-7d76-440e-b795-8da246bd3aab.bylaw.ps1 &middot; 52 lines</span></div><pre><code># Converted from EnforceAutoShutdown.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>a6e9cf2d-7d76-440e-b795-8da246bd3aab.bylaw.ps1 &middot; 60 lines</span></div><pre><code># Converted from EnforceAutoShutdown.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;a6e9cf2d-7d76-440e-b795-8da246bd3aab&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -155,29 +155,37 @@
         Description = <span class="s">&#39;Optionally enter the lab Plan Id to exclude for this policy assignment.&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.LabServices/labs&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type, labPlanId, autoShutdownProfile.shutdownOnDisconnect and 2 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.LabServices/labs&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.LabServices/labs/labPlanId&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ExcludeLabPlanId)
-                <span class="k">AllOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.LabServices/labs/autoShutdownProfile.shutdownOnDisconnect&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span> <span class="p">-IfPresent</span>
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.LabServices/labs/autoShutdownProfile.shutdownWhenNotConnected&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span> <span class="p">-IfPresent</span>
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.LabServices/labs/autoShutdownProfile.shutdownOnIdle&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span> <span class="p">-IfPresent</span>
-                }
-            }
+        <span class="k">When</span> {
+            <span class="k">Field</span> labPlanId | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> ExcludeLabPlanId)
         }
 
-        <span class="k">Require</span> <span class="s">&#39;type, defaultAutoShutdownProfile.shutdownOnDisconnect, defaultAutoShutdownProfile.shutdownWhenNotConnected and 1 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.LabServices/labplans&#39;</span>
-                <span class="k">AllOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.LabServices/labPlans/defaultAutoShutdownProfile.shutdownOnDisconnect&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span> <span class="p">-IfPresent</span>
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.LabServices/labPlans/defaultAutoShutdownProfile.shutdownWhenNotConnected&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span> <span class="p">-IfPresent</span>
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.LabServices/labPlans/defaultAutoShutdownProfile.shutdownOnIdle&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span> <span class="p">-IfPresent</span>
-                }
-            }
+        <span class="k">Require</span> <span class="s">&#39;autoShutdownProfile.shutdownOnDisconnect is not Disabled&#39;</span> {
+            <span class="k">Field</span> autoShutdownProfile.shutdownOnDisconnect | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;autoShutdownProfile.shutdownWhenNotConnected is not Disabled&#39;</span> {
+            <span class="k">Field</span> autoShutdownProfile.shutdownWhenNotConnected | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;autoShutdownProfile.shutdownOnIdle is not None&#39;</span> {
+            <span class="k">Field</span> autoShutdownProfile.shutdownOnIdle | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.LabServices/labplans&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;defaultAutoShutdownProfile.shutdownOnDisconnect is not Disabled&#39;</span> {
+            <span class="k">Field</span> defaultAutoShutdownProfile.shutdownOnDisconnect | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;defaultAutoShutdownProfile.shutdownWhenNotConnected is not Disabled&#39;</span> {
+            <span class="k">Field</span> defaultAutoShutdownProfile.shutdownWhenNotConnected | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Disabled&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;defaultAutoShutdownProfile.shutdownOnIdle is not None&#39;</span> {
+            <span class="k">Field</span> defaultAutoShutdownProfile.shutdownOnIdle | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span> <span class="p">-IfPresent</span>
         }
     }
 
@@ -189,7 +197,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

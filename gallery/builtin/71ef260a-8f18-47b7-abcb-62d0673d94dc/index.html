@@ -96,7 +96,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/71ef260a-8f18-47b7-abcb-62d0673d94dc&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;71ef260a-8f18-47b7-abcb-62d0673d94dc&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>71ef260a-8f18-47b7-abcb-62d0673d94dc.bylaw.ps1 &middot; 38 lines</span></div><pre><code># Converted from DisableLocalAuth_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>71ef260a-8f18-47b7-abcb-62d0673d94dc.bylaw.ps1 &middot; 35 lines</span></div><pre><code># Converted from DisableLocalAuth_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;71ef260a-8f18-47b7-abcb-62d0673d94dc&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -115,20 +115,17 @@
         Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.CognitiveServices/accounts&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type and disableLocalAuth are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.CognitiveServices/accounts&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.CognitiveServices/accounts/disableLocalAuth&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-            }
+        <span class="k">Require</span> <span class="s">&#39;disableLocalAuth is true&#39;</span> {
+            <span class="k">Field</span> disableLocalAuth | <span class="k">Must</span> <span class="p">-Be</span> $true
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and disableLocalAuth are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Search/searchServices&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Search/searchServices/disableLocalAuth&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Search/searchServices&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;disableLocalAuth is true&#39;</span> {
+            <span class="k">Field</span> disableLocalAuth | <span class="k">Must</span> <span class="p">-Be</span> $true
         }
     }
 
@@ -140,7 +137,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

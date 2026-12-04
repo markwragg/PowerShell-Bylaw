@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/backup/">Backup</a> &rsaquo; Azure built-in policies</p>
 <h1>Deploy Diagnostic Settings for Recovery Services Vault to Log Analytics workspace for resource specific categories.</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.2</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.2</span></p>
 <div class="description"><p>Deploy Diagnostic Settings for Recovery Services Vault to stream to Log Analytics workspace for Resource specific categories. If any of the Resource specific categories are not enabled, a new diagnostic setting is created.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>EnableRecoveryServiceVaultDiagnosticSetting_DINE.json &middot; 193 lines</span></div><pre><code>{
@@ -258,8 +258,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.RecoveryServices/vaults&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;[concat(&#39;&#39;tags[&#39;&#39;,parameters(&#39;&#39;tagName&#39;&#39;), &#39;&#39;]&#39;&#39;)] is as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;[concat(&#39;&#39;tags[&#39;&#39;,parameters(&#39;&#39;tagName&#39;&#39;), &#39;&#39;]&#39;&#39;)]&quot;, &quot;notEquals&quot;: &quot;[parameters(&#39;&#39;tagValue&#39;&#39;)]&quot; }&#39;</span>
+        <span class="k">Require</span> <span class="s">&#39;tag (Param TagName) is the TagValue parameter&#39;</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> TagName) | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> TagValue)
         }
     }
 
@@ -286,7 +286,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

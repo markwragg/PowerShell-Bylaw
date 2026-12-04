@@ -94,7 +94,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>0932fbee-733b-4745-ae2d-f7ebf2b462b5.bylaw.ps1 &middot; 35 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>0932fbee-733b-4745-ae2d-f7ebf2b462b5.bylaw.ps1 &middot; 31 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;0932fbee-733b-4745-ae2d-f7ebf2b462b5&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -112,17 +112,13 @@
         Description   = <span class="s">&#39;Audit or Disabled the execution of the Policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
-
-        <span class="k">When</span> {
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/VirtualMachineScaleSets&#39;</span>)
-        }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/VirtualMachineScaleSets&#39;</span> {
 
         <span class="k">Require</span> <span class="s">&#39;licenseType, imageOffer and imagePublisher are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/licenseType&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Windows_Server&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;byos&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Canonical&#39;</span>, <span class="s">&#39;Debian&#39;</span>, <span class="s">&#39;OpenLogic&#39;</span>)
+                <span class="k">Field</span> licenseType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Windows_Server&#39;</span>
+                <span class="k">Field</span> imageOffer | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;byos&#39;</span>
+                <span class="k">Field</span> imagePublisher | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Canonical&#39;</span>, <span class="s">&#39;Debian&#39;</span>, <span class="s">&#39;OpenLogic&#39;</span>)
             }
         }
     }
@@ -135,7 +131,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

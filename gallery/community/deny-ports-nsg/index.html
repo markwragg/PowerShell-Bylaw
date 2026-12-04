@@ -126,7 +126,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>8abf7f28-f631-4700-9ff7-26f7e994458a.bylaw.ps1 &middot; 46 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>8abf7f28-f631-4700-9ff7-26f7e994458a.bylaw.ps1 &middot; 47 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;8abf7f28-f631-4700-9ff7-26f7e994458a&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -144,28 +144,29 @@
         Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type, sourceAddressPrefix and destinationPortRange are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefix&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">AllOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;22&#39;</span> <span class="p">-IfPresent</span>
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;3389&#39;</span> <span class="p">-IfPresent</span>
-                }
-            }
+        <span class="k">When</span> {
+            <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
         }
 
-        <span class="k">Require</span> <span class="s">&#39;type, securityRules, sourceAddressPrefix and 1 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span>
-                <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups/securityRules[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
-                } {
-                    <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;22&#39;</span>
-                    <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;3389&#39;</span>
-                }
+        <span class="k">Require</span> <span class="s">&#39;destinationPortRange is not 22&#39;</span> {
+            <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;22&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;destinationPortRange is not 3389&#39;</span> {
+            <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;3389&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;securityRules, sourceAddressPrefix and destinationPortRange are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;securityRules[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> sourceAddressPrefix | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
+            } {
+                <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;22&#39;</span>
+                <span class="k">Field</span> destinationPortRange | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;3389&#39;</span>
             }
         }
     }
@@ -178,7 +179,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

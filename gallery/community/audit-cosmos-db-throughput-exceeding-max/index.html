@@ -180,7 +180,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>151e2bb7-ae7c-4d9f-92a8-1032f180eea6.bylaw.ps1 &middot; 91 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>151e2bb7-ae7c-4d9f-92a8-1032f180eea6.bylaw.ps1 &middot; 88 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;151e2bb7-ae7c-4d9f-92a8-1032f180eea6&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -203,69 +203,66 @@
         Description   = <span class="s">&#39;Audit or Disabled the execution of the Policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type and default.resource.throughput are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings/default.resource.throughput&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
-            }
+        <span class="k">Require</span> <span class="s">&#39;default.resource.throughput is at most the ThroughputMax parameter&#39;</span> {
+            <span class="k">Field</span> default.resource.throughput | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and default.resource.throughput are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/cassandraKeyspaces/throughputSettings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/cassandraKeyspaces/throughputSettings/default.resource.throughput&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/cassandraKeyspaces/throughputSettings&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;default.resource.throughput is at most the ThroughputMax parameter&#39;</span> {
+            <span class="k">Field</span> default.resource.throughput | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and default.resource.throughput are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/throughputSettings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/throughputSettings/default.resource.throughput&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/throughputSettings&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;default.resource.throughput is at most the ThroughputMax parameter&#39;</span> {
+            <span class="k">Field</span> default.resource.throughput | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and default.resource.throughput are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/throughputSettings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/throughputSettings/default.resource.throughput&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/throughputSettings&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;default.resource.throughput is at most the ThroughputMax parameter&#39;</span> {
+            <span class="k">Field</span> default.resource.throughput | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and default.resource.throughput are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/tables/throughputSettings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/tables/throughputSettings/default.resource.throughput&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/tables/throughputSettings&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;default.resource.throughput is at most the ThroughputMax parameter&#39;</span> {
+            <span class="k">Field</span> default.resource.throughput | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and default.resource.throughput are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings/default.resource.throughput&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;default.resource.throughput is at most the ThroughputMax parameter&#39;</span> {
+            <span class="k">Field</span> default.resource.throughput | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and default.resource.throughput are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/cassandraKeyspaces/tables/throughputSettings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/cassandraKeyspaces/tables/throughputSettings/default.resource.throughput&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/cassandraKeyspaces/tables/throughputSettings&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;default.resource.throughput is at most the ThroughputMax parameter&#39;</span> {
+            <span class="k">Field</span> default.resource.throughput | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and default.resource.throughput are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs/throughputSettings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs/throughputSettings/default.resource.throughput&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs/throughputSettings&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;default.resource.throughput is at most the ThroughputMax parameter&#39;</span> {
+            <span class="k">Field</span> default.resource.throughput | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and default.resource.throughput are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings/default.resource.throughput&#39;</span> | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;default.resource.throughput is at most the ThroughputMax parameter&#39;</span> {
+            <span class="k">Field</span> default.resource.throughput | <span class="k">Must</span> <span class="p">-BeLessOrEqual</span> (<span class="k">Param</span> ThroughputMax) <span class="p">-IfPresent</span>
         }
     }
 
@@ -277,7 +274,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

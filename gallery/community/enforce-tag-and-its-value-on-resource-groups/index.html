@@ -23,10 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/tags/">Tags</a> &rsaquo; Azure Community Policy</p>
 <h1>Enforce tag and its value on resource groups</h1>
-<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>Enforces a required tag and its value on resource groups.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 59 lines</span></div><pre><code>{
@@ -116,8 +116,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions/resourceGroups&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;[concat(&#39;&#39;tags[&#39;&#39;,parameters(&#39;&#39;tagName&#39;&#39;), &#39;&#39;]&#39;&#39;)] is as required&#39;</span> {
-            <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;field&quot;: &quot;[concat(&#39;&#39;tags[&#39;&#39;,parameters(&#39;&#39;tagName&#39;&#39;), &#39;&#39;]&#39;&#39;)]&quot;, &quot;notEquals&quot;: &quot;[parameters(&#39;&#39;tagValue&#39;&#39;)]&quot; }&#39;</span>
+        <span class="k">Require</span> <span class="s">&#39;tag (Param TagName) is the TagValue parameter&#39;</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> TagName) | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> TagValue)
         }
     }
 
@@ -129,7 +129,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

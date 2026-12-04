@@ -191,7 +191,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>dd573e60-c793-4d20-b170-04fadf4d6298.bylaw.ps1 &middot; 72 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>dd573e60-c793-4d20-b170-04fadf4d6298.bylaw.ps1 &middot; 70 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;dd573e60-c793-4d20-b170-04fadf4d6298&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -214,49 +214,47 @@
         Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type, subnets and addressPrefixes are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>
-                <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets[*]&#39;</span> {
+        <span class="k">Require</span> <span class="s">&#39;subnets and addressPrefixes are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;subnets[*]&#39;</span> {
+                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RestrictedCIDRs) <span class="p">-Name</span> restrictedCIDR <span class="p">-Where</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;restrictedCIDR&#39;&#39;), if(empty(current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefix&#39;&#39;)), &#39;&#39;0.0.0.0/32&#39;&#39;, current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefix&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                        <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(if(empty(current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefix&#39;&#39;)), &#39;&#39;0.0.0.0/32&#39;&#39;, current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefix&#39;&#39;)), current(&#39;&#39;restrictedCIDR&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    }
+                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+                <span class="k">Each</span> <span class="s">&#39;addressPrefixes[*]&#39;</span> {
                     <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RestrictedCIDRs) <span class="p">-Name</span> restrictedCIDR <span class="p">-Where</span> {
                         <span class="k">AnyOf</span> {
-                            <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;restrictedCIDR&#39;&#39;), if(empty(current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefix&#39;&#39;)), &#39;&#39;0.0.0.0/32&#39;&#39;, current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefix&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-                            <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(if(empty(current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefix&#39;&#39;)), &#39;&#39;0.0.0.0/32&#39;&#39;, current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefix&#39;&#39;)), current(&#39;&#39;restrictedCIDR&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                            <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;restrictedCIDR&#39;&#39;), current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefixes[*]&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                            <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefixes[*]&#39;&#39;), current(&#39;&#39;restrictedCIDR&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
                         }
                     } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-                    <span class="k">Each</span> <span class="s">&#39;addressPrefixes[*]&#39;</span> {
-                        <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RestrictedCIDRs) <span class="p">-Name</span> restrictedCIDR <span class="p">-Where</span> {
-                            <span class="k">AnyOf</span> {
-                                <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;restrictedCIDR&#39;&#39;), current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefixes[*]&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-                                <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets[*].addressPrefixes[*]&#39;&#39;), current(&#39;&#39;restrictedCIDR&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-                            }
-                        } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-                    }
                 }
             }
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type, addressPrefixes and addressPrefix are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span>
-                <span class="k">AllOf</span> {
-                    <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RestrictedCIDRs) <span class="p">-Name</span> restrictedCIDR <span class="p">-Where</span> {
-                        <span class="k">AnyOf</span> {
-                            <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;restrictedCIDR&#39;&#39;), if(empty(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefix&#39;&#39;)), &#39;&#39;0.0.0.0/32&#39;&#39;, field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefix&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-                            <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(if(empty(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefix&#39;&#39;)), &#39;&#39;0.0.0.0/32&#39;&#39;, field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefix&#39;&#39;)), current(&#39;&#39;restrictedCIDR&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-                        }
-                    } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-                    <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefixes[*]&#39;</span> {
-                        <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RestrictedCIDRs) <span class="p">-Name</span> restrictedCIDR <span class="p">-Where</span> {
-                            <span class="k">AnyOf</span> {
-                                <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;restrictedCIDR&#39;&#39;), current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefixes[*]&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-                                <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefixes[*]&#39;&#39;), current(&#39;&#39;restrictedCIDR&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-                            }
-                        } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-                    }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;addressPrefix is as required&#39;</span> {
+            <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RestrictedCIDRs) <span class="p">-Name</span> restrictedCIDR <span class="p">-Where</span> {
+                <span class="k">AnyOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;restrictedCIDR&#39;&#39;), if(empty(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefix&#39;&#39;)), &#39;&#39;0.0.0.0/32&#39;&#39;, field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefix&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(if(empty(field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefix&#39;&#39;)), &#39;&#39;0.0.0.0/32&#39;&#39;, field(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefix&#39;&#39;)), current(&#39;&#39;restrictedCIDR&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
                 }
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;addressPrefixes is as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;addressPrefixes[*]&#39;</span> {
+                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> RestrictedCIDRs) <span class="p">-Name</span> restrictedCIDR <span class="p">-Where</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;restrictedCIDR&#39;&#39;), current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefixes[*]&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                        <span class="k">Arm</span> <span class="s">&#39;[ipRangeContains(current(&#39;&#39;Microsoft.Network/virtualNetworks/subnets/addressPrefixes[*]&#39;&#39;), current(&#39;&#39;restrictedCIDR&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    }
+                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
             }
         }
     }
@@ -269,7 +267,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

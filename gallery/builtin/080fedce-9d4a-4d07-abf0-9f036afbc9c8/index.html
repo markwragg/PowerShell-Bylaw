@@ -150,7 +150,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/080fedce-9d4a-4d07-abf0-9f036afbc9c8&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;080fedce-9d4a-4d07-abf0-9f036afbc9c8&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>080fedce-9d4a-4d07-abf0-9f036afbc9c8.bylaw.ps1 &middot; 51 lines</span></div><pre><code># Converted from ASC_Azure_Defender_Servers_Disable_ResourceLevel_ByTag_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>080fedce-9d4a-4d07-abf0-9f036afbc9c8.bylaw.ps1 &middot; 47 lines</span></div><pre><code># Converted from ASC_Azure_Defender_Servers_Disable_ResourceLevel_ByTag_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;080fedce-9d4a-4d07-abf0-9f036afbc9c8&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -180,11 +180,7 @@
         Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
-
-        <span class="k">When</span> {
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>, <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>)
-        }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>, <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> {
 
         <span class="k">Require</span> <span class="s">&#39;tag (Param InclusionTagName) is not one of the InclusionTagValues parameter&#39;</span> {
             <span class="k">Tag</span> (<span class="k">Param</span> InclusionTagName) | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> InclusionTagValues) <span class="p">-IfPresent</span>
@@ -208,7 +204,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

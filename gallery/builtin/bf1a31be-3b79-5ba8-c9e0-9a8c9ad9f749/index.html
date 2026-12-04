@@ -495,7 +495,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/bf1a31be-3b79-5ba8-c9e0-9a8c9ad9f749&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;bf1a31be-3b79-5ba8-c9e0-9a8c9ad9f749&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>bf1a31be-3b79-5ba8-c9e0-9a8c9ad9f749.bylaw.ps1 &middot; 182 lines</span></div><pre><code># Converted from Deploy-GitOps-Flux2-to-Kubernetes-cluster-HTTPS-secrets_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>bf1a31be-3b79-5ba8-c9e0-9a8c9ad9f749.bylaw.ps1 &middot; 177 lines</span></div><pre><code># Converted from Deploy-GitOps-Flux2-to-Kubernetes-cluster-HTTPS-secrets_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;bf1a31be-3b79-5ba8-c9e0-9a8c9ad9f749&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -625,12 +625,7 @@
         Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
-
-        <span class="k">Require</span> <span class="s">&#39;type is not one of 2 values&#39;</span> {
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Kubernetes/connectedClusters&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>)
-        }
-    }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Kubernetes/connectedClusters&#39;</span>, <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>
 
     <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.KubernetesConfiguration/fluxConfigurations&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
         <span class="k">Require</span> <span class="s">&#39;scope, namespace, gitRepository.url and 8 more are as required&#39;</span> {
@@ -684,7 +679,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

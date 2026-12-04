@@ -106,7 +106,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/d6759c02-b87f-42b7-892e-71b3f471d782&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;d6759c02-b87f-42b7-892e-71b3f471d782&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>d6759c02-b87f-42b7-892e-71b3f471d782.bylaw.ps1 &middot; 42 lines</span></div><pre><code># Converted from EnablePrivateEndpoints_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>d6759c02-b87f-42b7-892e-71b3f471d782.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from EnablePrivateEndpoints_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;d6759c02-b87f-42b7-892e-71b3f471d782&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -125,24 +125,21 @@
         Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.CognitiveServices/accounts&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type, privateEndpointConnections and privateLinkServiceConnectionState.status are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.CognitiveServices/accounts&#39;</span>
-                <span class="k">Count</span> <span class="s">&#39;Microsoft.CognitiveServices/accounts/privateEndpointConnections[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Field</span> privateLinkServiceConnectionState.status | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Approved&#39;</span>
-                } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
-            }
+        <span class="k">Require</span> <span class="s">&#39;privateEndpointConnections and privateLinkServiceConnectionState.status are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;privateEndpointConnections[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> privateLinkServiceConnectionState.status | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Approved&#39;</span>
+            } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type, privateEndpointConnections and privateLinkServiceConnectionState.status are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Search/searchServices&#39;</span>
-                <span class="k">Count</span> <span class="s">&#39;Microsoft.Search/searchServices/privateEndpointConnections[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Field</span> privateLinkServiceConnectionState.status | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Approved&#39;</span>
-                } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Search/searchServices&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;privateEndpointConnections and privateLinkServiceConnectionState.status are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;privateEndpointConnections[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> privateLinkServiceConnectionState.status | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Approved&#39;</span>
+            } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
         }
     }
 
@@ -154,7 +151,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

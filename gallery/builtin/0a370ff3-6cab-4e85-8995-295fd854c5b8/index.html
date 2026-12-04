@@ -111,7 +111,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0a370ff3-6cab-4e85-8995-295fd854c5b8&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;0a370ff3-6cab-4e85-8995-295fd854c5b8&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>0a370ff3-6cab-4e85-8995-295fd854c5b8.bylaw.ps1 &middot; 40 lines</span></div><pre><code># Converted from SqlServer_EnsureServerTDEisEncryptedWithYourOwnKey_Deny.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>0a370ff3-6cab-4e85-8995-295fd854c5b8.bylaw.ps1 &middot; 47 lines</span></div><pre><code># Converted from SqlServer_EnsureServerTDEisEncryptedWithYourOwnKey_Deny.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;0a370ff3-6cab-4e85-8995-295fd854c5b8&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -130,22 +130,29 @@
         Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Sql/servers&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type and keyid are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Sql/servers&#39;</span>
-                <span class="k">Arm</span> <span class="s">&#39;[resourcegroup().managedBy]&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;/providers/Microsoft.Synapse/&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Sql/servers/keyid&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;&#39;</span>
-            }
+        <span class="k">When</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[resourcegroup().managedBy]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;/providers/Microsoft.Synapse/&#39;</span>
         }
 
-        <span class="k">Require</span> <span class="s">&#39;type and serverKeyType are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Sql/servers/encryptionProtector&#39;</span>
-                <span class="k">Arm</span> <span class="s">&#39;[resourcegroup().managedBy]&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;/providers/Microsoft.Synapse/&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Sql/servers/encryptionProtector/serverKeyType&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AzureKeyVault&#39;</span>
-            }
+        <span class="k">Require</span> <span class="s">&#39;keyId exists&#39;</span> {
+            <span class="k">Field</span> keyId | <span class="k">Must</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;keyId is not&#39;</span> {
+            <span class="k">Field</span> keyId | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Sql/servers/encryptionProtector&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Arm</span> <span class="s">&#39;[resourcegroup().managedBy]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;/providers/Microsoft.Synapse/&#39;</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;serverKeyType is AzureKeyVault&#39;</span> {
+            <span class="k">Field</span> serverKeyType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AzureKeyVault&#39;</span>
         }
     }
 
@@ -157,7 +164,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

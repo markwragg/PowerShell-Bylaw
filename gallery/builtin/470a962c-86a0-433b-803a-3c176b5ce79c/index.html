@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/regulatory-compliance/">Regulatory Compliance</a> &rsaquo; Azure built-in policies</p>
 <h1>CIS Azure Foundations v3.0.0</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Initiative</span> <span class="badge">Version 1.3.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.3.0</span></p>
 <div class="description"><p>CIS Azure Foundations 3.0 defines benchmark controls to improve cloud security in Microsoft Azure. The standard aligns with industry best practices for risk reduction and secure configurations.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this initiative yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.10/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Different), so it wasn&#39;t kept. properties.parameters.listoflocations-b6e2945c-0b7b-40f5-9233-7a5323b5cdc6.allowedvalues: Only the first has allowedvalues. properties.parameters.requiredretentiondays-cf820ca0-f99e-4f3e-84fb-66e913812d21.allowedvalues: Only the first has allowedvalues. properties.parameters.resourcegroupname-b6e2945c-0b7b-40f5-9233-7a5323b5cdc6.allowedvalues: Only the first has allowedvalues.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>CIS_Azure_Foundations_v3.0.0.json &middot; 1892 lines</span></div><pre><code>{
@@ -1923,6 +1921,1318 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policySetDefinitions/470a962c-86a0-433b-803a-3c176b5ce79c&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;470a962c-86a0-433b-803a-3c176b5ce79c&quot;</span>
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>470a962c-86a0-433b-803a-3c176b5ce79c.bylaw.ps1 &middot; 1312 lines</span></div><pre><code># Converted from CIS_Azure_Foundations_v3.0.0.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;470a962c-86a0-433b-803a-3c176b5ce79c&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;CIS Azure Foundations v3.0.0&#39;</span>
+        Description   = <span class="s">&#39;CIS Azure Foundations 3.0 defines benchmark controls to improve cloud security in Microsoft Azure. The standard aligns with industry best practices for risk reduction and secure configurations.&#39;</span>
+        Version       = <span class="s">&#39;1.3.0&#39;</span>
+        Category      = <span class="s">&#39;Regulatory Compliance&#39;</span>
+        PolicyVersion = <span class="s">&#39;1.3.0&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect_a70ca396_0a34_413a_88e1_b956c1e683be @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Virtual machines should have the Log Analytics extension installed&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-a70ca396-0a34-413a-88e1-b956c1e683be&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> Effect_6df2fee6_a9ed_4fef_bced_e13be1b25f1c @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Enable Security Center&#39;&#39;s auto provisioning of the Log Analytics agent on your subscriptions with default workspace.&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-6df2fee6-a9ed-4fef-bced-e13be1b25f1c&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> Effect_8e7da0a5_0a0e_4bbc_bfc0_7773c018b616 @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Enable Security Center&#39;&#39;s auto provisioning of the Log Analytics agent on your subscriptions with custom workspace.&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-8e7da0a5-0a0e-4bbc-bfc0-7773c018b616&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> LogAnalytics_8e7da0a5_0a0e_4bbc_bfc0_7773c018b616 @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace&#39;</span>
+        Description = <span class="s">&#39;Auto provision the Log Analytics agent on your subscriptions to monitor and collect security data using a custom workspace.&#39;</span>
+        JsonName    = <span class="s">&#39;logAnalytics-8e7da0a5-0a0e-4bbc-bfc0-7773c018b616&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span>; deprecated = $true }
+    }
+    <span class="k">Parameter</span> Effect_4da35fc9_c9e7_4960_aec9_797fe7d9051d @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Defender for servers should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-4da35fc9-c9e7-4960-aec9-797fe7d9051d&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_1c988dd6_ade4_430f_a608_2a3e5b0a6d38 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Microsoft Defender for Containers should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-1c988dd6-ade4-430f-a608-2a3e5b0a6d38&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_2913021d_f2fd_4f3d_b958_22354e2bdbcb @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Defender for App Service should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-2913021d-f2fd-4f3d-b958-22354e2bdbcb&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_adbe85b5_83e6_4350_ab58_bf3a4f736e5e @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Microsoft Defender for Azure Cosmos DB should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-adbe85b5-83e6-4350-ab58-bf3a4f736e5e&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_0a9fbe0d_c5c4_4da8_87d8_f4fd77338835 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Defender for open-source relational databases should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-0a9fbe0d-c5c4-4da8-87d8-f4fd77338835&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_abfb7388_5bf4_4ad7_ba99_2cd2f41cebb9 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Defender for SQL should be enabled for unprotected SQL Managed Instances&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-abfb7388-5bf4-4ad7-ba99-2cd2f41cebb9&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_6581d072_105e_4418_827f_bd446d56421b @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Defender for SQL servers on machines should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-6581d072-105e-4418-827f-bd446d56421b&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_0e6763cc_5078_4e64_889d_ff4d9a839047 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Defender for Key Vault should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-0e6763cc-5078-4e64-889d-ff4d9a839047&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_c3d20c29_b36d_48fe_808b_99a87530ad99 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Defender for Resource Manager should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-c3d20c29-b36d-48fe-808b-99a87530ad99&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_6e2593d9_add6_4083_9c9b_4b7d2188c899 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Email notification for high severity alerts should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-6e2593d9-add6-4083-9c9b-4b7d2188c899&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_152b15f7_8e1f_4c1f_ab71_8c010ba5dbc0 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Key Vault keys should have an expiration date&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-152b15f7-8e1f-4c1f-ab71-8c010ba5dbc0&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_98728c90_32c7_4049_8429_847dc0f4fe37 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Key Vault secrets should have an expiration date&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-98728c90-32c7-4049-8429-847dc0f4fe37&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_0b60c0b2_2dc2_4e1c_b5c9_abbed971de53 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Key vaults should have deletion protection enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-0b60c0b2-2dc2-4e1c-b5c9-abbed971de53&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_1e66c121_a66a_4b1f_9b83_0fd99bf0fc2d @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Key vaults should have soft delete enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_12d4fa5e_1f9f_4c21_97a9_b99b3c6611b5 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Azure Key Vault should use RBAC permission model&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-12d4fa5e-1f9f-4c21-97a9-b99b3c6611b5&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_404c3081_a854_4457_ae30_26a93ef643f9 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Secure transfer to storage accounts should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-404c3081-a854-4457-ae30-26a93ef643f9&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_4733ea7b_a883_42fe_8cac_97454c2a9e4a @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Storage accounts should have infrastructure encryption&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-4733ea7b-a883-42fe-8cac-97454c2a9e4a&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_4fa4b6c0_31ca_4c0d_b10d_24b96f62a751 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Storage account public access should be disallowed&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-4fa4b6c0-31ca-4c0d-b10d-24b96f62a751&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_34c877ad_507e_4c82_993e_3452a6e0ad3c @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Storage accounts should restrict network access&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-34c877ad-507e-4c82-993e-3452a6e0ad3c&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_2a1a9cdf_e04d_429a_8416_3bfb72a1b26f @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Storage accounts should restrict network access using virtual network rules&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-2a1a9cdf-e04d-429a-8416-3bfb72a1b26f&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_c9d007d0_c057_4772_b18c_01e546713bcd @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Storage accounts should allow access from trusted Microsoft services&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-c9d007d0-c057-4772-b18c-01e546713bcd&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_6edd7eda_6dd8_40f7_810d_67160c639cd9 @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Storage accounts should use private link&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-6edd7eda-6dd8-40f7-810d-67160c639cd9&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_fe83a0eb_a853_422d_aac2_1bffd182c5d0 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Storage accounts should have the specified minimum TLS version&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span>
+    }
+    <span class="k">Parameter</span> MinimumTlsVersion_fe83a0eb_a853_422d_aac2_1bffd182c5d0 @{
+        AllowedValues = @(<span class="s">&#39;TLS1_0&#39;</span>, <span class="s">&#39;TLS1_1&#39;</span>, <span class="s">&#39;TLS1_2&#39;</span>)
+        Default       = <span class="s">&#39;TLS1_2&#39;</span>
+        DisplayName   = <span class="s">&#39;Minimum TLS Version&#39;</span>
+        Description   = <span class="s">&#39;Minimum version of TLS required to access data in this storage account&#39;</span>
+        JsonName      = <span class="s">&#39;minimumTlsVersion-fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_a6fb4358_5bf4_4ad7_ba82_2cd2f41ce5e9 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Auditing on SQL server should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-a6fb4358-5bf4-4ad7-ba82-2cd2f41ce5e9&#39;</span>
+    }
+    <span class="k">Parameter</span> Setting_a6fb4358_5bf4_4ad7_ba82_2cd2f41ce5e9 @{
+        AllowedValues = @(<span class="s">&#39;enabled&#39;</span>, <span class="s">&#39;disabled&#39;</span>)
+        Default       = <span class="s">&#39;enabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Desired Auditing setting&#39;</span>
+        JsonName      = <span class="s">&#39;setting-a6fb4358-5bf4-4ad7-ba82-2cd2f41ce5e9&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_17k78e20_9358_41c9_923c_fb736d382a12 @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Transparent Data Encryption on SQL databases should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-17k78e20-9358-41c9-923c-fb736d382a12&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_86a912f6_9a06_4e26_b447_11b16ba8659f @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Deploy SQL DB transparent data encryption&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-86a912f6-9a06-4e26-b447-11b16ba8659f&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> Effect_89099bee_89e0_4b26_a5f4_165451757743 @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: SQL servers with auditing to storage account destination should be configured with 90 days retention or higher&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-89099bee-89e0-4b26-a5f4-165451757743&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_eb6f77b9_bd53_4e35_a23d_7f65d5f0e43d @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Log checkpoints should be enabled for PostgreSQL database servers&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-eb6f77b9-bd53-4e35-a23d-7f65d5f0e43d&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_5345bb39_67dc_4960_a1bf_427e16b9a0bd @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Connection throttling should be enabled for PostgreSQL database servers&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-5345bb39-67dc-4960-a1bf-427e16b9a0bd&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_b52376f7_9612_48a1_81cd_1ffe4b61032c @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Public network access should be disabled for PostgreSQL servers&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-b52376f7-9612-48a1-81cd-1ffe4b61032c&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_5e1de0e3_42cb_4ebc_a86d_61d0c619ca48 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Public network access should be disabled for PostgreSQL flexible servers&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-5e1de0e3-42cb-4ebc-a86d-61d0c619ca48&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_eb6f77b9_bd53_4e35_a23d_7f65d5f0e442 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Log connections should be enabled for PostgreSQL database servers&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-eb6f77b9-bd53-4e35-a23d-7f65d5f0e442&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_eb6f77b9_bd53_4e35_a23d_7f65d5f0e446 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Disconnections should be logged for PostgreSQL database servers.&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-eb6f77b9-bd53-4e35-a23d-7f65d5f0e446&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_24fba194_95d6_48c0_aea7_f65bf859c598 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Infrastructure encryption should be enabled for Azure Database for PostgreSQL servers&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-24fba194-95d6-48c0-aea7-f65bf859c598&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_58440f8a_10c5_4151_bdce_dfbaad4a20b7 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: CosmosDB accounts should use private link&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-58440f8a-10c5-4151-bdce-dfbaad4a20b7&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_6fac406b_40ca_413b_bf8e_0bf964659c25 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Storage accounts should use customer-managed key for encryption&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-6fac406b-40ca-413b-bf8e-0bf964659c25&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_cf820ca0_f99e_4f3e_84fb_66e913812d21 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Resource logs in Key Vault should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-cf820ca0-f99e-4f3e-84fb-66e913812d21&#39;</span>
+    }
+    <span class="k">Parameter</span> RequiredRetentionDays_cf820ca0_f99e_4f3e_84fb_66e913812d21 @{
+        Default     = <span class="s">&#39;365&#39;</span>
+        DisplayName = <span class="s">&#39;Required retention (days)&#39;</span>
+        Description = <span class="s">&#39;The required resource logs retention in days&#39;</span>
+        JsonName    = <span class="s">&#39;requiredRetentionDays-cf820ca0-f99e-4f3e-84fb-66e913812d21&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_c5447c04_a4d7_4ba8_a263_c9ee321a6858 @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: An activity log alert should exist for specific Policy operations&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-c5447c04-a4d7-4ba8-a263-c9ee321a6858&#39;</span>
+    }
+    <span class="k">Parameter</span> OperationName_c5447c04_a4d7_4ba8_a263_c9ee321a6858 @{
+        AllowedValues = @(<span class="s">&#39;Microsoft.Authorization/policyAssignments/write&#39;</span>, <span class="s">&#39;Microsoft.Authorization/policyAssignments/delete&#39;</span>)
+        Default       = <span class="s">&#39;Microsoft.Authorization/policyAssignments/write&#39;</span>
+        DisplayName   = <span class="s">&#39;Operation Name&#39;</span>
+        Description   = <span class="s">&#39;Policy Operation name for which activity log alert should exist&#39;</span>
+        JsonName      = <span class="s">&#39;operationName-c5447c04-a4d7-4ba8-a263-c9ee321a6858&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_b6e2945c_0b7b_40f5_9233_7a5323b5cdc6 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Network Watcher should be enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-b6e2945c-0b7b-40f5-9233-7a5323b5cdc6&#39;</span>
+    }
+    <span class="k">Parameter</span> ListOfLocations_b6e2945c_0b7b_40f5_9233_7a5323b5cdc6 @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;Locations&#39;</span>
+        Description = <span class="s">&#39;Audit if Network Watcher is not enabled for region(s).&#39;</span>
+        JsonName    = <span class="s">&#39;listOfLocations-b6e2945c-0b7b-40f5-9233-7a5323b5cdc6&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span>; deprecated = $true }
+    }
+    <span class="k">Parameter</span> ResourceGroupName_b6e2945c_0b7b_40f5_9233_7a5323b5cdc6 @{
+        Default     = <span class="s">&#39;NetworkWatcherRG&#39;</span>
+        DisplayName = <span class="s">&#39;NetworkWatcher resource group name&#39;</span>
+        Description = <span class="s">&#39;Name of the resource group of NetworkWatcher, such as NetworkWatcherRG. This is the resource group where the Network Watchers are located.&#39;</span>
+        JsonName    = <span class="s">&#39;resourceGroupName-b6e2945c-0b7b-40f5-9233-7a5323b5cdc6&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_702dd420_7fcc_42c5_afe8_4026edd20fe0 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: OS and data disks should be encrypted with a customer-managed key&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-702dd420-7fcc-42c5-afe8-4026edd20fe0&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_8405fdab_1faf_48aa_b702_999c9c172094 @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Managed disks should disable public network access&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-8405fdab-1faf-48aa-b702-999c9c172094&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_8426280e_b5be_43d9_979e_653d12a08638 @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Configure managed disks to disable public network access&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-8426280e-b5be-43d9-979e-653d12a08638&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> Location_8426280e_b5be_43d9_979e_653d12a08638 @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Location&#39;</span>
+        Description = <span class="s">&#39;All disks in this region are validated and disk access resource would be associated with them.&#39;</span>
+        JsonName    = <span class="s">&#39;location-8426280e-b5be-43d9-979e-653d12a08638&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span>; deprecated = $true }
+    }
+    <span class="k">Parameter</span> DiskAccessId_8426280e_b5be_43d9_979e_653d12a08638 @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;Resource Id for the DiskAccess in the given location to which the disk resource needs to be linked&#39;</span>
+        Description = <span class="s">&#39;Disk access resources enable exporting managed disks securely via private endpoints. Learn more at: https://aka.ms/disksprivatelinksdoc&#39;</span>
+        JsonName    = <span class="s">&#39;diskAccessId-8426280e-b5be-43d9-979e-653d12a08638&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.Compute/diskAccesses&#39;</span>; deprecated = $true }
+    }
+    <span class="k">Parameter</span> Effect_1c30f9cd_b84c_49cc_aa2c_9288447cc3b3 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: vTPM should be enabled on supported virtual machines&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-1c30f9cd-b84c-49cc-aa2c-9288447cc3b3&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_97566dd7_78ae_4997_8b36_1c7bfe0d8121 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Secure Boot should be enabled on supported Windows virtual machines&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-97566dd7-78ae-4997-8b36-1c7bfe0d8121&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_a4af4a39_4135_47fb_b175_47fbdf85311d @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: App Service apps should only be accessible over HTTPS&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_6d555dd1_86f2_4f1c_8ed7_5abae7c6cbab @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Function apps should only be accessible over HTTPS&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_b7ddfbdc_1260_477d_91fd_98bd9be789a6 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: API App should only be accessible over HTTPS&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-b7ddfbdc-1260-477d-91fd-98bd9be789a6&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> Effect_95bccee9_a7f8_4bec_9ee9_62c3473701fc @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: App Service apps should have authentication enabled&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-95bccee9-a7f8-4bec-9ee9-62c3473701fc&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_399b2637_a50f_4f95_96f8_3a145476eb15 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Function apps should require FTPS only&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-399b2637-a50f-4f95-96f8-3a145476eb15&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_4d24b6d4_5e53_4a4f_a7f4_618fa573ee4b @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: App Service apps should require FTPS only&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-4d24b6d4-5e53-4a4f-a7f4-618fa573ee4b&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_9a1b8c48_453a_4044_86c3_d8bfd823e4f5 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: FTPS only should be required in your API App&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-9a1b8c48-453a-4044-86c3-d8bfd823e4f5&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> Effect_8cb6aa8b_9e41_4f4e_aa25_089a7ac2581e @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Latest TLS version should be used in your API App&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-8cb6aa8b-9e41-4f4e-aa25-089a7ac2581e&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+    <span class="k">Parameter</span> Effect_f0e6e85b_9b9f_4a4b_b67b_f730d42f1b0b @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: App Service apps should use the latest TLS version&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_f9d614c5_c173_4d56_95a7_b4437057d193 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Function apps should use the latest TLS version&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_e2c1c086_2d84_4019_bff3_c44ccd95113c @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Function apps should use latest &#39;&#39;HTTP Version&#39;&#39;&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-e2c1c086-2d84-4019-bff3-c44ccd95113c&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_8c122334_9d20_4eb8_89ea_ac9a705b74ae @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: App Service apps should use latest &#39;&#39;HTTP Version&#39;&#39;&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-8c122334-9d20-4eb8-89ea-ac9a705b74ae&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_cb510bfd_1cba_4d9f_a230_cb0976f4bb71 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: App Service apps should have remote debugging turned off&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-cb510bfd-1cba-4d9f-a230-cb0976f4bb71&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_0e60b895_3786_45da_8377_9c6b4b6ac5f9 @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Function apps should have remote debugging turned off&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-0e60b895-3786-45da-8377-9c6b4b6ac5f9&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect_e9c8d085_d9cc_4b17_9cdc_059f1f01f19e @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect for policy: Remote debugging should be turned off for API Apps&#39;</span>
+        Description   = <span class="s">&#39;For more information about effects, visit https://aka.ms/policyeffects&#39;</span>
+        JsonName      = <span class="s">&#39;effect-e9c8d085-d9cc-4b17-9cdc-059f1f01f19e&#39;</span>
+        Metadata      = [ordered]@{ deprecated = $true }
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.3.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.3.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.4.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.4.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.5&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.5&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.5.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.5.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.6&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.6&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.6.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.6.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.7&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.7&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.7.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.7.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.7.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.7.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.7.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.7.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.7.4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.7.4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.8&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.8&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.8.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.8.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.9&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.9&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.9.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.9.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.14&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.1.14&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.3.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.3.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.3.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.3.4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.5&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.3.5&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.6&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.3.6&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.7&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_3.3.7&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_4.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_4.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.6&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_4.6&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.7&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_4.7&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.8&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_4.8&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.9&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_4.9&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.15&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_4.15&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.1.5&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.1.5&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.1.6&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.1.6&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.2.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.2.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.5&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.2.5&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.6&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.2.6&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.7&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.2.7&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.8&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.2.8&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.4.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_5.4.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_6&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_6.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_6.1.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.1.4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_6.1.4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_6.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.2.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_6.2.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.2.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_6.2.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_7&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_7&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_7.6&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_7.6&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_8&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_8&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_8.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_8.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_8.5&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_8.5&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_8.11&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_8.11&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_9&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_9.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_9.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_9.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_9.4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.10&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_9.10&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.12&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/CIS_Azure_Foundations_v3.0.0_9.12&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;4da35fc9-c9e7-4960-aec9-797fe7d9051d&#39;</span>
+        ReferenceId = <span class="s">&#39;4da35fc9-c9e7-4960-aec9-797fe7d9051d&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.3.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_4da35fc9_c9e7_4960_aec9_797fe7d9051d)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1c988dd6-ade4-430f-a608-2a3e5b0a6d38&#39;</span>
+        ReferenceId = <span class="s">&#39;1c988dd6-ade4-430f-a608-2a3e5b0a6d38&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.4.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_1c988dd6_ade4_430f_a608_2a3e5b0a6d38)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2913021d-f2fd-4f3d-b958-22354e2bdbcb&#39;</span>
+        ReferenceId = <span class="s">&#39;2913021d-f2fd-4f3d-b958-22354e2bdbcb&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.6.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_2913021d_f2fd_4f3d_b958_22354e2bdbcb)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;adbe85b5-83e6-4350-ab58-bf3a4f736e5e&#39;</span>
+        ReferenceId = <span class="s">&#39;adbe85b5-83e6-4350-ab58-bf3a4f736e5e&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.7.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_adbe85b5_83e6_4350_ab58_bf3a4f736e5e)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0a9fbe0d-c5c4-4da8-87d8-f4fd77338835&#39;</span>
+        ReferenceId = <span class="s">&#39;0a9fbe0d-c5c4-4da8-87d8-f4fd77338835&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.7.2&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_0a9fbe0d_c5c4_4da8_87d8_f4fd77338835)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;abfb7388-5bf4-4ad7-ba99-2cd2f41cebb9&#39;</span>
+        ReferenceId = <span class="s">&#39;abfb7388-5bf4-4ad7-ba99-2cd2f41cebb9&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.7.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_abfb7388_5bf4_4ad7_ba99_2cd2f41cebb9)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6581d072-105e-4418-827f-bd446d56421b&#39;</span>
+        ReferenceId = <span class="s">&#39;6581d072-105e-4418-827f-bd446d56421b&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.7.4&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_6581d072_105e_4418_827f_bd446d56421b)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0e6763cc-5078-4e64-889d-ff4d9a839047&#39;</span>
+        ReferenceId = <span class="s">&#39;0e6763cc-5078-4e64-889d-ff4d9a839047&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.8.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_0e6763cc_5078_4e64_889d_ff4d9a839047)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;c3d20c29-b36d-48fe-808b-99a87530ad99&#39;</span>
+        ReferenceId = <span class="s">&#39;c3d20c29-b36d-48fe-808b-99a87530ad99&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.9.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_c3d20c29_b36d_48fe_808b_99a87530ad99)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6e2593d9-add6-4083-9c9b-4b7d2188c899&#39;</span>
+        ReferenceId = <span class="s">&#39;6e2593d9-add6-4083-9c9b-4b7d2188c899&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.1.14&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_6e2593d9_add6_4083_9c9b_4b7d2188c899)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;152b15f7-8e1f-4c1f-ab71-8c010ba5dbc0&#39;</span>
+        ReferenceId = <span class="s">&#39;152b15f7-8e1f-4c1f-ab71-8c010ba5dbc0&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.1&#39;</span>, <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.2&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_152b15f7_8e1f_4c1f_ab71_8c010ba5dbc0)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;98728c90-32c7-4049-8429-847dc0f4fe37&#39;</span>
+        ReferenceId = <span class="s">&#39;98728c90-32c7-4049-8429-847dc0f4fe37&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.3&#39;</span>, <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.4&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_98728c90_32c7_4049_8429_847dc0f4fe37)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0b60c0b2-2dc2-4e1c-b5c9-abbed971de53&#39;</span>
+        ReferenceId = <span class="s">&#39;0b60c0b2-2dc2-4e1c-b5c9-abbed971de53&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.5&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_0b60c0b2_2dc2_4e1c_b5c9_abbed971de53)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d&#39;</span>
+        ReferenceId = <span class="s">&#39;1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.5&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_1e66c121_a66a_4b1f_9b83_0fd99bf0fc2d)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;12d4fa5e-1f9f-4c21-97a9-b99b3c6611b5&#39;</span>
+        ReferenceId = <span class="s">&#39;12d4fa5e-1f9f-4c21-97a9-b99b3c6611b5&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_3.3.6&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_12d4fa5e_1f9f_4c21_97a9_b99b3c6611b5)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;404c3081-a854-4457-ae30-26a93ef643f9&#39;</span>
+        ReferenceId = <span class="s">&#39;404c3081-a854-4457-ae30-26a93ef643f9&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_404c3081_a854_4457_ae30_26a93ef643f9)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;4733ea7b-a883-42fe-8cac-97454c2a9e4a&#39;</span>
+        ReferenceId = <span class="s">&#39;4733ea7b-a883-42fe-8cac-97454c2a9e4a&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.2&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_4733ea7b_a883_42fe_8cac_97454c2a9e4a)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;4fa4b6c0-31ca-4c0d-b10d-24b96f62a751&#39;</span>
+        ReferenceId = <span class="s">&#39;4fa4b6c0-31ca-4c0d-b10d-24b96f62a751&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.6&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_4fa4b6c0_31ca_4c0d_b10d_24b96f62a751)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;34c877ad-507e-4c82-993e-3452a6e0ad3c&#39;</span>
+        ReferenceId = <span class="s">&#39;34c877ad-507e-4c82-993e-3452a6e0ad3c&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.7&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_34c877ad_507e_4c82_993e_3452a6e0ad3c)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;2a1a9cdf-e04d-429a-8416-3bfb72a1b26f&#39;</span>
+        ReferenceId = <span class="s">&#39;2a1a9cdf-e04d-429a-8416-3bfb72a1b26f&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.7&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_2a1a9cdf_e04d_429a_8416_3bfb72a1b26f)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;c9d007d0-c057-4772-b18c-01e546713bcd&#39;</span>
+        ReferenceId = <span class="s">&#39;c9d007d0-c057-4772-b18c-01e546713bcd&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.8&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_c9d007d0_c057_4772_b18c_01e546713bcd)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6edd7eda-6dd8-40f7-810d-67160c639cd9&#39;</span>
+        ReferenceId = <span class="s">&#39;6edd7eda-6dd8-40f7-810d-67160c639cd9&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.9&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_6edd7eda_6dd8_40f7_810d_67160c639cd9)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span>
+        ReferenceId = <span class="s">&#39;fe83a0eb-a853-422d-aac2-1bffd182c5d0&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_4.15&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> Effect_fe83a0eb_a853_422d_aac2_1bffd182c5d0)
+            minimumTlsVersion = (<span class="k">Param</span> MinimumTlsVersion_fe83a0eb_a853_422d_aac2_1bffd182c5d0)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a6fb4358-5bf4-4ad7-ba82-2cd2f41ce5e9&#39;</span>
+        ReferenceId = <span class="s">&#39;a6fb4358-5bf4-4ad7-ba82-2cd2f41ce5e9&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.1.1&#39;</span>
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> Effect_a6fb4358_5bf4_4ad7_ba82_2cd2f41ce5e9)
+            setting = (<span class="k">Param</span> Setting_a6fb4358_5bf4_4ad7_ba82_2cd2f41ce5e9)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;/providers/Microsoft.Authorization/policyDefinitions/17k78e20-9358-41c9-923c-fb736d382a12&#39;</span>
+        ReferenceId = <span class="s">&#39;17k78e20-9358-41c9-923c-fb736d382a12&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.1.5&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_17k78e20_9358_41c9_923c_fb736d382a12)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;89099bee-89e0-4b26-a5f4-165451757743&#39;</span>
+        ReferenceId = <span class="s">&#39;89099bee-89e0-4b26-a5f4-165451757743&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.1.6&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_89099bee_89e0_4b26_a5f4_165451757743)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;eb6f77b9-bd53-4e35-a23d-7f65d5f0e43d&#39;</span>
+        ReferenceId = <span class="s">&#39;eb6f77b9-bd53-4e35-a23d-7f65d5f0e43d&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.2&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_eb6f77b9_bd53_4e35_a23d_7f65d5f0e43d)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5345bb39-67dc-4960-a1bf-427e16b9a0bd&#39;</span>
+        ReferenceId = <span class="s">&#39;5345bb39-67dc-4960-a1bf-427e16b9a0bd&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_5345bb39_67dc_4960_a1bf_427e16b9a0bd)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;b52376f7-9612-48a1-81cd-1ffe4b61032c&#39;</span>
+        ReferenceId = <span class="s">&#39;b52376f7-9612-48a1-81cd-1ffe4b61032c&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.5&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_b52376f7_9612_48a1_81cd_1ffe4b61032c)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;5e1de0e3-42cb-4ebc-a86d-61d0c619ca48&#39;</span>
+        ReferenceId = <span class="s">&#39;5e1de0e3-42cb-4ebc-a86d-61d0c619ca48&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.5&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_5e1de0e3_42cb_4ebc_a86d_61d0c619ca48)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;eb6f77b9-bd53-4e35-a23d-7f65d5f0e442&#39;</span>
+        ReferenceId = <span class="s">&#39;eb6f77b9-bd53-4e35-a23d-7f65d5f0e442&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.6&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_eb6f77b9_bd53_4e35_a23d_7f65d5f0e442)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;eb6f77b9-bd53-4e35-a23d-7f65d5f0e446&#39;</span>
+        ReferenceId = <span class="s">&#39;eb6f77b9-bd53-4e35-a23d-7f65d5f0e446&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.7&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_eb6f77b9_bd53_4e35_a23d_7f65d5f0e446)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;24fba194-95d6-48c0-aea7-f65bf859c598&#39;</span>
+        ReferenceId = <span class="s">&#39;24fba194-95d6-48c0-aea7-f65bf859c598&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.2.8&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_24fba194_95d6_48c0_aea7_f65bf859c598)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;58440f8a-10c5-4151-bdce-dfbaad4a20b7&#39;</span>
+        ReferenceId = <span class="s">&#39;58440f8a-10c5-4151-bdce-dfbaad4a20b7&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_5.4.2&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_58440f8a_10c5_4151_bdce_dfbaad4a20b7)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6fac406b-40ca-413b-bf8e-0bf964659c25&#39;</span>
+        ReferenceId = <span class="s">&#39;6fac406b-40ca-413b-bf8e-0bf964659c25&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.1.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_6fac406b_40ca_413b_bf8e_0bf964659c25)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;cf820ca0-f99e-4f3e-84fb-66e913812d21&#39;</span>
+        ReferenceId = <span class="s">&#39;cf820ca0-f99e-4f3e-84fb-66e913812d21&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.1.4&#39;</span>
+        Parameters  = [ordered]@{
+            effect                = (<span class="k">Param</span> Effect_cf820ca0_f99e_4f3e_84fb_66e913812d21)
+            requiredRetentionDays = (<span class="k">Param</span> RequiredRetentionDays_cf820ca0_f99e_4f3e_84fb_66e913812d21)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;c5447c04-a4d7-4ba8-a263-c9ee321a6858&#39;</span>
+        ReferenceId = <span class="s">&#39;c5447c04-a4d7-4ba8-a263-c9ee321a6858&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.2.1&#39;</span>, <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_6.2.2&#39;</span>)
+        Parameters  = [ordered]@{
+            effect        = (<span class="k">Param</span> Effect_c5447c04_a4d7_4ba8_a263_c9ee321a6858)
+            operationName = (<span class="k">Param</span> OperationName_c5447c04_a4d7_4ba8_a263_c9ee321a6858)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;b6e2945c-0b7b-40f5-9233-7a5323b5cdc6&#39;</span>
+        ReferenceId = <span class="s">&#39;b6e2945c-0b7b-40f5-9233-7a5323b5cdc6&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_7.6&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> Effect_b6e2945c_0b7b_40f5_9233_7a5323b5cdc6)
+            listOfLocations   = (<span class="k">Param</span> ListOfLocations_b6e2945c_0b7b_40f5_9233_7a5323b5cdc6)
+            resourceGroupName = (<span class="k">Param</span> ResourceGroupName_b6e2945c_0b7b_40f5_9233_7a5323b5cdc6)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;702dd420-7fcc-42c5-afe8-4026edd20fe0&#39;</span>
+        ReferenceId = <span class="s">&#39;702dd420-7fcc-42c5-afe8-4026edd20fe0&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_8.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_702dd420_7fcc_42c5_afe8_4026edd20fe0)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;8405fdab-1faf-48aa-b702-999c9c172094&#39;</span>
+        ReferenceId = <span class="s">&#39;8405fdab-1faf-48aa-b702-999c9c172094&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_8.5&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_8405fdab_1faf_48aa_b702_999c9c172094)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;1c30f9cd-b84c-49cc-aa2c-9288447cc3b3&#39;</span>
+        ReferenceId = <span class="s">&#39;1c30f9cd-b84c-49cc-aa2c-9288447cc3b3&#39;</span>
+        Version     = <span class="s">&#39;2.*.*-preview&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_8.11&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_1c30f9cd_b84c_49cc_aa2c_9288447cc3b3)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;97566dd7-78ae-4997-8b36-1c7bfe0d8121&#39;</span>
+        ReferenceId = <span class="s">&#39;97566dd7-78ae-4997-8b36-1c7bfe0d8121&#39;</span>
+        Version     = <span class="s">&#39;4.*.*-preview&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_8.11&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_97566dd7_78ae_4997_8b36_1c7bfe0d8121)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span>
+        ReferenceId = <span class="s">&#39;a4af4a39-4135-47fb-b175-47fbdf85311d&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_a4af4a39_4135_47fb_b175_47fbdf85311d)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span>
+        ReferenceId = <span class="s">&#39;6d555dd1-86f2-4f1c-8ed7-5abae7c6cbab&#39;</span>
+        Version     = <span class="s">&#39;5.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_6d555dd1_86f2_4f1c_8ed7_5abae7c6cbab)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;95bccee9-a7f8-4bec-9ee9-62c3473701fc&#39;</span>
+        ReferenceId = <span class="s">&#39;95bccee9-a7f8-4bec-9ee9-62c3473701fc&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.2&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_95bccee9_a7f8_4bec_9ee9_62c3473701fc)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;399b2637-a50f-4f95-96f8-3a145476eb15&#39;</span>
+        ReferenceId = <span class="s">&#39;399b2637-a50f-4f95-96f8-3a145476eb15&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_399b2637_a50f_4f95_96f8_3a145476eb15)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;4d24b6d4-5e53-4a4f-a7f4-618fa573ee4b&#39;</span>
+        ReferenceId = <span class="s">&#39;4d24b6d4-5e53-4a4f-a7f4-618fa573ee4b&#39;</span>
+        Version     = <span class="s">&#39;3.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_4d24b6d4_5e53_4a4f_a7f4_618fa573ee4b)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span>
+        ReferenceId = <span class="s">&#39;f0e6e85b-9b9f-4a4b-b67b-f730d42f1b0b&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.4&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_f0e6e85b_9b9f_4a4b_b67b_f730d42f1b0b)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span>
+        ReferenceId = <span class="s">&#39;f9d614c5-c173-4d56-95a7-b4437057d193&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.4&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_f9d614c5_c173_4d56_95a7_b4437057d193)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;e2c1c086-2d84-4019-bff3-c44ccd95113c&#39;</span>
+        ReferenceId = <span class="s">&#39;e2c1c086-2d84-4019-bff3-c44ccd95113c&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.10&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_e2c1c086_2d84_4019_bff3_c44ccd95113c)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;8c122334-9d20-4eb8-89ea-ac9a705b74ae&#39;</span>
+        ReferenceId = <span class="s">&#39;8c122334-9d20-4eb8-89ea-ac9a705b74ae&#39;</span>
+        Version     = <span class="s">&#39;4.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.10&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_8c122334_9d20_4eb8_89ea_ac9a705b74ae)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;cb510bfd-1cba-4d9f-a230-cb0976f4bb71&#39;</span>
+        ReferenceId = <span class="s">&#39;cb510bfd-1cba-4d9f-a230-cb0976f4bb71&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.12&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_cb510bfd_1cba_4d9f_a230_cb0976f4bb71)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0e60b895-3786-45da-8377-9c6b4b6ac5f9&#39;</span>
+        ReferenceId = <span class="s">&#39;0e60b895-3786-45da-8377-9c6b4b6ac5f9&#39;</span>
+        Version     = <span class="s">&#39;2.*.*&#39;</span>
+        Group       = <span class="s">&#39;CIS_Azure_Foundations_v3.0.0_9.12&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> Effect_0e60b895_3786_45da_8377_9c6b4b6ac5f9)
+        }
+    }
+}</code></pre></div>
 </div>
 <h2>Members (53)</h2><ul class="members">
 <li><a href="../../builtin/4da35fc9-c9e7-4960-aec9-797fe7d9051d/">Azure Defender for servers should be enabled</a></li>
@@ -1984,7 +3294,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

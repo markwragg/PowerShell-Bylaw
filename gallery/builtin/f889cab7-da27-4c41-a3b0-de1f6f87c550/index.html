@@ -667,7 +667,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/f889cab7-da27-4c41-a3b0-de1f6f87c550&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;f889cab7-da27-4c41-a3b0-de1f6f87c550&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>f889cab7-da27-4c41-a3b0-de1f6f87c550.bylaw.ps1 &middot; 273 lines</span></div><pre><code># Converted from Deployv2.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>f889cab7-da27-4c41-a3b0-de1f6f87c550.bylaw.ps1 &middot; 272 lines</span></div><pre><code># Converted from Deployv2.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;f889cab7-da27-4c41-a3b0-de1f6f87c550&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -703,7 +703,7 @@
         Description = <span class="s">&#39;Value of the tag to use for including VMs in the scope of this policy (in case of multiple values, use a comma-separated list). This should be used along with the Inclusion Tag Name parameter.&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> {
 
         <span class="k">When</span> {
             <span class="k">AnyOf</span> {
@@ -712,7 +712,6 @@
                 <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;inclusionTagName&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
             }
             <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;eastus&#39;</span>, <span class="s">&#39;eastus2&#39;</span>, <span class="s">&#39;westus&#39;</span>, <span class="s">&#39;westus2&#39;</span>, <span class="s">&#39;centralus&#39;</span>, <span class="s">&#39;southcentralus&#39;</span>, <span class="s">&#39;westcentralus&#39;</span>, <span class="s">&#39;northeurope&#39;</span>, <span class="s">&#39;westeurope&#39;</span>, <span class="s">&#39;canadacentral&#39;</span>, <span class="s">&#39;japaneast&#39;</span>, <span class="s">&#39;uksouth&#39;</span>, <span class="s">&#39;australiaeast&#39;</span>, <span class="s">&#39;australiasoutheast&#39;</span>, <span class="s">&#39;southeastasia&#39;</span>)
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>, <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>)
         }
 
         <span class="k">Require</span> <span class="s">&#39;imagePublisher is not one of 7 values&#39;</span> {
@@ -947,7 +946,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/backup/">Backup</a> &rsaquo; Azure Community Policy</p>
 <h1>Resource Lock should be enabled</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>With this policy: any resource that has the tag key LockLevel with the value CanNotDelete means authorized users can read and modify the resource, but they can t delete it.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.10/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (DifferentAsWritten), so it wasn&#39;t kept. properties.policyRule.if: The conditions differ as written: with [[concat(&#39;tags[&#39;,parameters(&#39;tagname&#39;), &#39;]&#39;)] equals &quot;[parameters(&#39;tagValue&#39;)]&quot;] false, [tags.locklevel equals &quot;cannotdelete&quot;] true, [tags[&#39;locklevel&#39;] equals &quot;cannotdelete&quot;] false, [&quot;[length(split(field(&#39;type&#39;),&#39;/&#39;))]&quot; equals 2] true, the first matches and the second doesn&#39;t. Leaf conditions are treated as independent, so they may still be equivalent.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>azurepolicy.json &middot; 127 lines</span></div><pre><code>{
@@ -158,13 +156,67 @@
     }
   }
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>5c91215f-8ca0-4ca3-8b56-a4a3ec336d8d.bylaw.ps1 &middot; 53 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;5c91215f-8ca0-4ca3-8b56-a4a3ec336d8d&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Resource Lock should be enabled&#39;</span>
+        Description = <span class="s">&#39;With this policy: any resource that has the tag key LockLevel with the value CanNotDelete means authorized users can read and modify the resource, but they can t delete it.&#39;</span>
+        Category    = <span class="s">&#39;Backup&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+    }
+
+    <span class="k">Parameter</span> TagName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;_MVP_Resource_Lock_should_be_enabled&#39;</span>
+        DisplayName = <span class="s">&#39;Exclusion Tag Name&#39;</span>
+        Description = <span class="s">&#39;Name of the tag to use for excluding resources from this policy. This should be used along with the Exclusion Tag Value parameter.&#39;</span>
+    }
+    <span class="k">Parameter</span> TagValue @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;exclude&#39;</span>
+        DisplayName = <span class="s">&#39;Exclusion Tag Value&#39;</span>
+        Description = <span class="s">&#39;Value of the tag to use for excluding resources from this policy. This should be used along with the Exclusion Tag Name parameter.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;DeployIfNotExists, AuditIfNotExists or Disabled the execution of the Policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">When</span> {
+            <span class="k">Tag</span> LockLevel | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;CanNotDelete&#39;</span>
+            <span class="k">Arm</span> <span class="s">&#39;[length(split(field(&#39;&#39;type&#39;&#39;),&#39;&#39;/&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">2</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;tag (Param TagName) is the TagValue parameter&#39;</span> {
+            <span class="k">Tag</span> (<span class="k">Param</span> TagName) | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> TagValue)
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Authorization/locks&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Owner&#39;</span> <span class="p">-Name</span> <span class="s">&#39;ResourceLockedByPolicy&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;level is one of 1 value and notes is Locked by Azure Policy&#39;</span> {
+            <span class="k">Field</span> level | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;CanNotDelete&#39;</span>)
+            <span class="k">Field</span> notes | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Locked by Azure Policy&#39;</span>
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/5c91215f-8ca0-4ca3-8b56-a4a3ec336d8d.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                resourceName = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                resourceType = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;type&#39;&#39;)]&#39;</span>)
+            })
+    }
+}</code></pre></div>
 </div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/5c91215f-8ca0-4ca3-8b56-a4a3ec336d8d.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Backup/resource-lock-should-be-enabled/azurepolicy.json">policyDefinitions/Backup/resource-lock-should-be-enabled/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -268,7 +268,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-Diagnostics-PostgreSQL.bylaw.ps1 &middot; 71 lines</span></div><pre><code># Converted from Deploy-Diagnostics-PostgreSQL.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-Diagnostics-PostgreSQL.bylaw.ps1 &middot; 64 lines</span></div><pre><code># Converted from Deploy-Diagnostics-PostgreSQL.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deploy-Diagnostics-PostgreSQL&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -311,16 +311,9 @@
         Description = <span class="s">&#39;The diagnostic settings profile name&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DBforPostgreSQL/flexibleServers&#39;</span>
 
-        <span class="k">Require</span> <span class="s">&#39;type is not Microsoft.DBforPostgreSQL/flexibleServers&#39;</span> {
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DBforPostgreSQL/flexibleServers&#39;</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;type is not Microsoft.DBforPostgreSQL/servers&#39;</span> {
-            <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.DBforPostgreSQL/servers&#39;</span>
-        }
-    }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DBforPostgreSQL/servers&#39;</span>
 
     <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Monitoring Contributor&#39;</span>, <span class="s">&#39;Log Analytics Contributor&#39;</span> <span class="p">-Name</span> (<span class="k">Param</span> ProfileName) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
         <span class="k">Require</span> <span class="s">&#39;logs.enabled is true, metrics.enabled is true and workspaceId is the LogAnalytics parameter&#39;</span> {
@@ -346,7 +339,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

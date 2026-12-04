@@ -92,7 +92,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>1bcf6131-5f68-45ab-8ae9-d41bbc588674.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>1bcf6131-5f68-45ab-8ae9-d41bbc588674.bylaw.ps1 &middot; 36 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;1bcf6131-5f68-45ab-8ae9-d41bbc588674&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -110,22 +110,19 @@
         Description   = <span class="s">&#39;Deny, Audit or Disabled the execution of the Policy&#39;</span>
     }
 
-    <span class="k">Resource</span> * {
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;type, subnets and routeTable.id are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>
-                <span class="k">Each</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets[*]&#39;</span> {
-                    <span class="k">Field</span> routeTable.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-                }
+        <span class="k">Require</span> <span class="s">&#39;subnets and routeTable.id are as required&#39;</span> {
+            <span class="k">Each</span> <span class="s">&#39;subnets[*]&#39;</span> {
+                <span class="k">Field</span> routeTable.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
             }
         }
+    }
 
-        <span class="k">Require</span> <span class="s">&#39;type and routeTable.id are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets/routeTable.id&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-            }
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;routeTable.id does not exist&#39;</span> {
+            <span class="k">Field</span> routeTable.id | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
         }
     }
 
@@ -137,7 +134,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.10.0-alpha from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>
