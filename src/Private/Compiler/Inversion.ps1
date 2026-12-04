@@ -6,6 +6,8 @@
 #                 anyOf[ violation(R1), violation(R2), ... ] ]
 #   then = effect
 #
+# With several Resource blocks, if = anyOf[ one such allOf for each block ] (ADR-0055).
+#
 # A violation is NOT(compliant), pushed inward with De Morgan and operator inversion. Missing-field
 # guards are added only where the inverted operator wouldn't already give the required result:
 #
@@ -35,7 +37,32 @@ function ConvertTo-BylawPolicyRule {
     [OutputType([BylawPolicyRule])]
     param([Parameter(Mandatory)] [BylawPolicy] $Policy)
 
-    $scope = $Policy.Resource
+    # Several Resource blocks are an anyOf with a branch for each, in source order (ADR-0055).
+    # One block is its branch alone, so its rule is as it was before there could be several.
+    $branches = @(foreach ($scope in $Policy.ResourceScopes()) { ConvertTo-BylawScopeCondition -Scope $scope })
+    $if = if ($branches.Count -eq 1) {
+        $branches[0]
+    }
+    else {
+        $any = [BylawGroup]::new([BylawGroupKind]::AnyOf, [object[]] $branches)
+        $any.Location = $Policy.Resource.Location
+        $any
+    }
+
+    if ($Policy.Effect -is [BylawIfNotExists]) {
+        $Policy.Effect.ExistenceCondition = ConvertTo-BylawExistenceCondition -Effect $Policy.Effect
+    }
+
+    $rule = [BylawPolicyRule]::new((Optimize-BylawCondition -Condition $if), $Policy.Effect)
+    $rule.Location = $Policy.Location
+    $rule
+}
+
+function ConvertTo-BylawScopeCondition {
+    # One Resource block's rule: allOf[ type condition, When conditions, anyOf[ violations ] ].
+    param([Parameter(Mandatory)] [BylawResourceScope] $Scope)
+
+    $scope = $Scope
     $conditions = [System.Collections.Generic.List[object]]::new()
 
     if (-not $scope.IsAnyType()) {
@@ -43,8 +70,7 @@ function ConvertTo-BylawPolicyRule {
         $typeField.Resolved = 'type'
         $typeField.Location = $scope.Location
         $typeValue = if ($scope.ResolvedType) { $scope.ResolvedType } else { $scope.Type }
-        # Several types, as the two cluster types of a Kubernetes policy, are type in [ ... ]
-        # (ADR-0051).
+        # Several types are type in [ ... ] (ADR-0051, ADR-0055).
         $typeCondition = if (@($scope.Types).Count -gt 1) {
             [BylawFieldCondition]::new($typeField, 'in', [BylawLiteral]::new([object[]] @($scope.Types)))
         }
@@ -78,15 +104,10 @@ function ConvertTo-BylawPolicyRule {
         $conditions.Add($anyViolation)
     }
 
-    if ($Policy.Effect -is [BylawIfNotExists]) {
-        $Policy.Effect.ExistenceCondition = ConvertTo-BylawExistenceCondition -Effect $Policy.Effect
-    }
-
-    $if = [BylawGroup]::new([BylawGroupKind]::AllOf, $conditions.ToArray())
-    $if.Location = $scope.Location
-    $rule = [BylawPolicyRule]::new((Optimize-BylawCondition -Condition $if), $Policy.Effect)
-    $rule.Location = $Policy.Location
-    $rule
+    $branch = [BylawGroup]::new([BylawGroupKind]::AllOf, $conditions.ToArray())
+    $branch.Location = $scope.Location
+    $branch.Origin = $scope
+    $branch
 }
 
 function ConvertTo-BylawExistenceCondition {

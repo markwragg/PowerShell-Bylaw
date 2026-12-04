@@ -41,16 +41,9 @@ Policy 'Deploy-Diagnostics-PostgreSQL' {
         Description = 'The diagnostic settings profile name'
     }
 
-    Resource * {
+    Resource 'Microsoft.DBforPostgreSQL/flexibleServers'
 
-        Require 'type is not Microsoft.DBforPostgreSQL/flexibleServers' {
-            Field type | Must -Not -Be 'Microsoft.DBforPostgreSQL/flexibleServers'
-        }
-
-        Require 'type is not Microsoft.DBforPostgreSQL/servers' {
-            Field type | Must -Not -Be 'Microsoft.DBforPostgreSQL/servers'
-        }
-    }
+    Resource 'Microsoft.DBforPostgreSQL/servers'
 
     DeployIfNotExists 'Microsoft.Insights/diagnosticSettings' -Role 'Monitoring Contributor', 'Log Analytics Contributor' -Name (Param ProfileName) -Effect (Param Effect) {
         Require 'logs.enabled is true, metrics.enabled is true and workspaceId is the LogAnalytics parameter' {

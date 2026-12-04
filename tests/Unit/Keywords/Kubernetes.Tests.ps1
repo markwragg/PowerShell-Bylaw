@@ -150,13 +150,13 @@ Describe 'Kubernetes (ADR-0051)' {
         It 'reports BYL3162 for <Case>' -ForEach @(
             @{ Case = 'a type that isn''t a cluster type'; Resource = "Resource 'Microsoft.Storage/storageAccounts'"; Message = "'Microsoft.Storage/storageAccounts' isn't a cluster type. Under Mode = 'Microsoft.Kubernetes.Data', Resource names the clusters*" }
             @{ Case = 'a Resource block'; Resource = "Resource 'Microsoft.ContainerService/managedClusters' { When { Field name | Must -Be 'x' } }"; Message = "Resource can't have a block under Mode = 'Microsoft.Kubernetes.Data'.*" }
+            @{ Case = 'a second Resource'; Resource = "Resource 'Microsoft.ContainerService/managedClusters'; Resource 'Microsoft.Kubernetes/connectedClusters'"; Message = "A policy has one Resource under Mode = 'Microsoft.Kubernetes.Data', naming one or both cluster types*" }
         ) {
             $result = Invoke-BylawTestCompile -Script (Format-KubernetesPolicy -Resource $Resource)
             @(Get-Message $result 'BYL3162')[0] | Should -BeLike $Message
-            $result.Codes | Should -Not -Contain 'BYL3161'
         }
 
-        It 'reports BYL3161 for several types without the Kubernetes mode' {
+        It 'allows several types without the Kubernetes mode (ADR-0055)' {
             $script = @"
 Policy 'two-types' {
     Properties @{ DisplayName = 'Two types' }
@@ -164,7 +164,8 @@ Policy 'two-types' {
     Effect Audit
 }
 "@
-            @(Get-Message (Invoke-BylawTestCompile -Script $script) 'BYL3161')[0] | Should -BeLike "Resource takes several types only under Mode = 'Microsoft.Kubernetes.Data'*"
+            $result = Invoke-BylawTestCompile -Script $script
+            $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
         }
 
         It 'reports BYL3072 for an effect parameter that allows Mutate with a template, not BYL3076 for Audit with a mutation' {

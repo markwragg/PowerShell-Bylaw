@@ -104,6 +104,7 @@ Considered and rejected:
 3. **Short name under `Resource '<type>'`**: an exact match on `<type>/<name>`, ignoring case. Otherwise, a unique match among that type's aliases whose name ends in `/<name>`. Not every alias is prefixed with its full type path, for example `Microsoft.Compute/imagePublisher` under `Microsoft.Compute/virtualMachines`, so this is a lookup, not string concatenation. More than one match is an error that lists the candidates.
 4. **Inside `Each <array>[*]`**: `Field x` resolves to `<array alias>[*].x`, and `Element` refers to the element itself (`<array alias>[*]`), for arrays of plain values.
 5. **`Resource *`**: there is no type context, so only reserved fields and full aliases are allowed.
+   Amended 2026-12-03 (ADR-0055): **under several types**, in one `Resource` or, for the effect's fields, across several `Resource` blocks, a short name is the one alias whose property path is the name that every type has, such as `Microsoft.Compute/imagePublisher` under virtual machines and scale sets. Otherwise it is an error, BYL2021.
 6. **`[*]` outside `Each`** is a compile error. Azure evaluates a `[*]` field condition as "every element satisfies it", and as true for an empty array, so negating it by swapping the operator would be wrong. See ADR-0002.
 
 ### Casing

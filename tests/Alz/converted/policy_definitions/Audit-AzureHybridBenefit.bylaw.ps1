@@ -17,23 +17,22 @@ Policy 'Audit-AzureHybridBenefit' {
         Description   = 'Enable or disable the execution of the policy'
     }
 
-    Resource * {
+    Resource 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineScaleSets' {
 
         When {
-            Field type | Must -BeIn @('Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineScaleSets')
-            Field 'Microsoft.Compute/imagePublisher' | Must -Be 'MicrosoftWindowsServer'
-            Field 'Microsoft.Compute/imageOffer' | Must -Be 'WindowsServer'
+            Field imagePublisher | Must -Be 'MicrosoftWindowsServer'
+            Field imageOffer | Must -Be 'WindowsServer'
             AnyOf {
-                Field 'Microsoft.Compute/imageSKU' | Must -BeLike '2008-R2-SP1*'
-                Field 'Microsoft.Compute/imageSKU' | Must -BeLike '2012-*'
-                Field 'Microsoft.Compute/imageSKU' | Must -BeLike '2016-*'
-                Field 'Microsoft.Compute/imageSKU' | Must -BeLike '2019-*'
-                Field 'Microsoft.Compute/imageSKU' | Must -BeLike '2022-*'
+                Field imageSku | Must -BeLike '2008-R2-SP1*'
+                Field imageSku | Must -BeLike '2012-*'
+                Field imageSku | Must -BeLike '2016-*'
+                Field imageSku | Must -BeLike '2019-*'
+                Field imageSku | Must -BeLike '2022-*'
             }
         }
 
         Require 'licenseType is Windows_Server' {
-            Field 'Microsoft.Compute/licenseType' | Must -Be 'Windows_Server'
+            Field licenseType | Must -Be 'Windows_Server'
         }
     }
 

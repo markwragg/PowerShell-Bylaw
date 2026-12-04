@@ -34,11 +34,13 @@ function Invoke-BylawValidation {
     Test-BylawNetworkDataPolicy -Policy $Policy -Add $add
 
     $scope = $Policy.Resource
-    $assertions = if ($null -ne $scope) { @(Get-BylawAssertion -Scope $scope) } else { @() }
+    # Every Resource block's (ADR-0055).
+    $scopes = @($Policy.ResourceScopes())
+    $assertions = @(foreach ($one in $scopes) { Get-BylawAssertion -Scope $one })
     # Assertions in an existence condition describe the related resource (ADR-0030).
     $relatedAssertions = if ($Policy.Effect -is [BylawIfNotExists]) { @(Get-BylawAssertion -Requirements $Policy.Effect.Requirements) } else { @() }
     # Condition statements (ADR-0040) use parameters too.
-    $rawStatements = @(if ($null -ne $scope) { Get-BylawRawStatement -Scope $scope }) + @(if ($Policy.Effect -is [BylawIfNotExists]) { Get-BylawRawStatement -Requirements @($Policy.Effect.Requirements) })
+    $rawStatements = @(foreach ($one in $scopes) { Get-BylawRawStatement -Scope $one }) + @(if ($Policy.Effect -is [BylawIfNotExists]) { Get-BylawRawStatement -Requirements @($Policy.Effect.Requirements) })
     $used = Get-BylawUsedParameterName -Policy $Policy -Assertions (@($assertions) + @($relatedAssertions)) -RawStatements $rawStatements
     foreach ($parameter in $Policy.Parameters) {
         if (-not $used.Contains($parameter.Name)) {
@@ -71,20 +73,21 @@ function Invoke-BylawValidation {
         # the resources that can't be deleted, or whose compliance is attested (ADR-0017). For
         # AuditIfNotExists and DeployIfNotExists, the existence condition decides (ADR-0030).
         $selectsOnly = $Policy.Effect -is [BylawDenyAction] -or $Policy.Effect -is [BylawManual] -or $Policy.Effect -is [BylawIfNotExists] -or $Policy.Effect -is [BylawKubernetes] -or $Policy.Effect -is [BylawAddToNetworkGroup]
-        if ($scope.Requirements.Count -eq 0 -and -not $selectsOnly) {
-            $message = if ($scope.IsAnyType() -and $scope.When.Count -eq 0) {
-                $null
+        foreach ($one in $scopes) {
+            if ($one.Requirements.Count -eq 0 -and -not $selectsOnly -and -not ($one.IsAnyType() -and $one.When.Count -eq 0)) {
+                $message = if ($scopes.Count -gt 1) {
+                    "This Resource block of policy '$($Policy.Name)' has no Require block, so every resource that matches its type and When conditions is non-compliant."
+                }
+                else {
+                    "Policy '$($Policy.Name)' has no Require block, so every resource that matches the type and When conditions is non-compliant."
+                }
+                & $add 'BYL3041' $message $one.Location ([BylawSeverity]::Warning)
             }
-            else {
-                "Policy '$($Policy.Name)' has no Require block, so every resource that matches the type and When conditions is non-compliant."
-            }
-            if ($message) {
-                & $add 'BYL3041' $message $scope.Location ([BylawSeverity]::Warning)
+            if ($one.IsAnyType() -and $one.When.Count -eq 0 -and $one.Requirements.Count -eq 0) {
+                & $add 'BYL3042' "Policy '$($Policy.Name)' has no conditions at all: Resource * with no When or Require would match every resource." $one.Location
             }
         }
-        if ($scope.IsAnyType() -and $scope.When.Count -eq 0 -and $scope.Requirements.Count -eq 0) {
-            & $add 'BYL3042' "Policy '$($Policy.Name)' has no conditions at all: Resource * with no When or Require would match every resource." $scope.Location
-        }
+        Test-BylawRepeatedResource -Policy $Policy -Add $add
 
         $mode = if ($Policy.Properties -and $Policy.Properties.Mode) { $Policy.Properties.Mode } else { 'All' }
         if ($mode -eq 'All') {
@@ -99,11 +102,30 @@ function Invoke-BylawValidation {
             }
         }
         elseif ($mode -eq 'Indexed') {
-            Test-BylawIndexedModeType -Scope $scope -Add $add
+            foreach ($one in $scopes) {
+                Test-BylawIndexedModeType -Scope $one -Add $add -OneOfSeveral:($scopes.Count -gt 1)
+            }
         }
     }
 
     $diagnostics
+}
+
+function Test-BylawRepeatedResource {
+    # Two Resource blocks with the same types and the same block are one branch twice: harmless,
+    # since Azure evaluates each, but likely a copy that was meant to change (BYL3167, ADR-0055).
+    param([Parameter(Mandatory)] [BylawPolicy] $Policy, [Parameter(Mandatory)] [scriptblock] $Add)
+
+    $seen = @{}
+    foreach ($scope in $Policy.ResourceScopes()) {
+        $types = (@($scope.AllTypes() | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object) -join ',')
+        $key = "$types|$($scope.BodyText)"
+        if ($seen.ContainsKey($key)) {
+            & $Add 'BYL3167' "This Resource block is the same as the one at line $($seen[$key].Line), so it adds nothing to the rule. Remove it, or change what it checks." $scope.Location ([BylawSeverity]::Warning)
+            continue
+        }
+        $seen[$key] = $scope.Location
+    }
 }
 
 function Get-BylawAssertion {

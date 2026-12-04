@@ -22,27 +22,25 @@ function Test-BylawNetworkDataPolicy {
         return
     }
 
-    $scope = $Policy.Resource
-    if ($null -eq $scope) {
-        return
-    }
-    foreach ($assertion in @(Get-BylawAssertion -Scope $scope)) {
-        $field = $assertion.Field
-        if ($field -isnot [BylawFieldRef] -or $field.Kind -eq [BylawFieldKind]::Tag) {
-            continue
+    # Each Resource block (ADR-0055).
+    foreach ($scope in $Policy.ResourceScopes()) {
+        foreach ($assertion in @(Get-BylawAssertion -Scope $scope)) {
+            $field = $assertion.Field
+            if ($field -isnot [BylawFieldRef] -or $field.Kind -eq [BylawFieldKind]::Tag) {
+                continue
+            }
+            $resolved = if ($field.Resolved) { $field.Resolved } else { $field.Name }
+            $allowed = $resolved -in 'id', 'name', 'type', 'location' -or $resolved -eq 'tags' -or $resolved -like 'tags.*' -or $resolved -like 'tags`[*'
+            if (-not $allowed) {
+                & $Add 'BYL3164' "Field '$($field.Name)' can't be tested under Mode = '$script:BylawNetworkDataMode', which allows only $($script:BylawNetworkDataFields -join ', ') and no aliases (ADR-0056)." $field.Location
+            }
         }
-        $resolved = if ($field.Resolved) { $field.Resolved } else { $field.Name }
-        $allowed = $resolved -in 'id', 'name', 'type', 'location' -or $resolved -eq 'tags' -or $resolved -like 'tags.*' -or $resolved -like 'tags`[*'
-        if (-not $allowed) {
-            & $Add 'BYL3164' "Field '$($field.Name)' can't be tested under Mode = '$script:BylawNetworkDataMode', which allows only $($script:BylawNetworkDataFields -join ', ') and no aliases (ADR-0056)." $field.Location
+        if ($scope.Requirements.Count -gt 0) {
+            & $Add 'BYL3165' "Resource can't have Require blocks under Mode = '$script:BylawNetworkDataMode'. The policy adds what it selects to the network group, so say which virtual networks with When, e.g. When { Tag Environment | Must -Be 'Production' }." $scope.Location
         }
-    }
-    if ($scope.Requirements.Count -gt 0) {
-        & $Add 'BYL3165' "Resource can't have Require blocks under Mode = '$script:BylawNetworkDataMode'. The policy adds what it selects to the network group, so say which virtual networks with When, e.g. When { Tag Environment | Must -Be 'Production' }." $scope.Location
-    }
-    $types = @(if (@($scope.Types).Count -gt 0) { $scope.Types } else { $scope.Type })
-    $others = @($types | Where-Object { $_ -ne '*' -and $_ -notin $script:BylawNetworkDataTypes })
-    if ($others.Count -gt 0) {
-        & $Add 'BYL3166' "A network group holds virtual networks or subnets, not $($others -join ', '), so this policy adds nothing. Use Resource '$($script:BylawNetworkDataTypes[0])', or '$($script:BylawNetworkDataTypes[1])' for a group of subnets." $scope.Location ([BylawSeverity]::Warning)
+        $others = @($scope.AllTypes() | Where-Object { $_ -ne '*' -and $_ -notin $script:BylawNetworkDataTypes })
+        if ($others.Count -gt 0) {
+            & $Add 'BYL3166' "A network group holds virtual networks or subnets, not $($others -join ', '), so this policy adds nothing. Use Resource '$($script:BylawNetworkDataTypes[0])', or '$($script:BylawNetworkDataTypes[1])' for a group of subnets." $scope.Location ([BylawSeverity]::Warning)
+        }
     }
 }
