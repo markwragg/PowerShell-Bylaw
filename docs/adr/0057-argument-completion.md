@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-04
 decision-makers: Bylaw maintainers
 ---
@@ -43,6 +43,8 @@ What can make completion work, without undoing ADR-0005?
 * Completion only in the planned VS Code extension
 
 ## Decision Outcome
+
+Accepted on 2026-12-04.
 
 Chosen option: "Native argument completers for each keyword's name", because it is the only option that completes keyword arguments without exporting the keywords. Parameter names, such as `-Be` after `Must -B`, aren't completed: that would need the stubs below, which ADR-0005 rejected for the same names.
 
