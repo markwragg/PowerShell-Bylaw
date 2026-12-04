@@ -117,9 +117,8 @@ function Get-BylawViolationStatement {
         if ($statement) {
             return $statement
         }
-        # A guard Bylaw never writes, such as anyOf[ exists: false, notEquals ], where notEquals is
-        # already true on a missing field: it is still a group of two field conditions, so its
-        # parts are written on their own below, as Must -Exist beside Must -Be.
+        # A guard no Must statement compiles to: it is still a group of two field conditions, so
+        # its parts are written on their own below.
     }
     # Statements in an And body all hold: their violations combine with anyOf, their compliant
     # forms with allOf. The other group is an AnyOf of alternatives; inside one, the first group
@@ -203,6 +202,13 @@ function Get-BylawMustStatement {
 
     $compliant = if ($Compliance) { $Leaf.Operator } else { Get-BylawInverseOperator -Operator $Leaf.Operator }
     $falseOnMissing = Test-BylawFalseOnMissing -Operator $Leaf.Operator -Value $null
+    # A guard that changes nothing, as in ALZ's allOf[ exists: true, less ], where less is already
+    # false on a missing field, or anyOf[ exists: false, notEquals ], where notEquals is already
+    # true: the condition alone is the same (ADR-0004), so it is written as if unguarded, and the
+    # comparison proves the two equivalent (ADR-0041).
+    if (($Guard -eq 'ExistsTrue' -and $falseOnMissing) -or ($Guard -eq 'ExistsFalse' -and -not $falseOnMissing)) {
+        $Guard = 'None'
+    }
     # Expressions and Element are never guarded; fields are, by ADR-0004's rules. Find the mode
     # whose guard is the one the JSON has. Inside Each, statements are always violations.
     $mode = ''

@@ -160,7 +160,7 @@ Describe 'ConvertTo-Bylaw' {
             # Every condition selects: no element may match them all.
             @{ Case = 'count-none'; Expected = "Count 'securityRules[*]' -Where {`n                Field direction | Must -Be 'Inbound'`n                Field access | Must -Be 'Allow'`n            } | Must -Be 0" }
             # A field the requirement tests stays with it, guard and all, rather than in -Where.
-            @{ Case = 'each-where-same-field'; Expected = "Each 'securityRules[*]' -Where {`n                Field access | Must -Be 'Allow'`n            } {`n                AnyOf {`n                    Field priority | Must -Not -Exist`n                    Field priority | Must -BeGreaterOrEqual 100`n                }`n            }" }
+            @{ Case = 'each-where-same-field'; Expected = "Each 'securityRules[*]' -Where {`n                Field access | Must -Be 'Allow'`n            } {`n                Field priority | Must -BeGreaterOrEqual 100`n            }" }
             @{ Case = 'not-value-contains'; Expected = "| Must -ContainText 'TLS'" }
             @{ Case = 'not-value-current'; Expected = "Arm '[current(''Microsoft.Network/networkSecurityGroups/securityRules[*].access'')]' | Must -Not -Be 'Deny'" }
             @{ Case = 'not-exists'; Expected = "Field minimumTlsVersion | Must -Exist`n" }
@@ -368,11 +368,11 @@ Describe 'ConvertTo-Bylaw' {
         }
 
         It 'names the field once when every statement of a Require tests it' {
-            $existence = '{ "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "exists": true }, { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Azure.Security" } ] }'
+            $existence = '{ "allOf": [ { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "like": "Microsoft.*" }, { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "notEquals": "Microsoft.Azure.Security" } ] }'
             $json = Format-TestDefinition -Name 'require-same-field' -Type 'Microsoft.Compute/virtualMachines' -Effect "`"AuditIfNotExists`", `"details`": { `"type`": `"Microsoft.Compute/virtualMachines/extensions`", `"existenceCondition`": $existence }" -If '{ "field": "location", "notEquals": "global" }'
             $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
-            $result.Script | Should -BeLike "*Require 'publisher exists and is Microsoft.Azure.Security' {*"
+            $result.Script | Should -BeLike "*Require 'publisher is like Microsoft.`* and is not Microsoft.Azure.Security' {*"
         }
 
         It 'reports a warning the converted file compiles with, with its code and line (BYL6009)' {
@@ -471,16 +471,17 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script.Contains($Expected) | Should -BeTrue -Because $result.Script
         }
 
-        It 'writes the parts of a guard Bylaw never writes on their own: <Case>' -ForEach @(
-            # notEquals is already true on a missing field, so the exists: false adds nothing Bylaw would.
-            # At the top, each alternative of the violation is a Require of its own.
-            @{ Case = 'unused-guard-or'; Expected = "Require 'supportsHttpsTrafficOnly exists' {*Field supportsHttpsTrafficOnly | Must -Exist*}*Require 'supportsHttpsTrafficOnly is true' {*Field supportsHttpsTrafficOnly | Must -Be `$true*}" }
-            # less is already false on a missing field, so the exists: true adds nothing Bylaw would.
-            @{ Case = 'unused-guard-and'; Expected = "AnyOf {*Field minimumTlsVersion | Must -Not -Exist*Field minimumTlsVersion | Must -BeGreaterOrEqual 'TLS1_2' -IfPresent*}" }
+        It 'drops a guard that changes nothing, as ALZ writes them: <Case>' -ForEach @(
+            # notEquals is already true on a missing field, so the exists: false changes nothing.
+            @{ Case = 'unused-guard-or'; Expected = "Field supportsHttpsTrafficOnly | Must -Be `$true" }
+            # less is already false on a missing field, so the exists: true changes nothing.
+            @{ Case = 'unused-guard-and'; Expected = "Field minimumTlsVersion | Must -BeGreaterOrEqual 'TLS1_2' -IfPresent" }
         ) {
             $result = $Results[$Case]
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
             $result.Script | Should -BeLike "*$Expected*"
+            $result.Script | Should -Not -BeLike '*-Exist*'
+            $result.Script | Should -Not -BeLike '*AnyOf*'
         }
 
         It 'guards the array only for an operator that is false on a missing field' {

@@ -19,10 +19,6 @@ Policy 'Deny-MachineLearning-HbiWorkspace' {
 
     Resource 'Microsoft.MachineLearningServices/workspaces' {
 
-        Require 'hbiWorkspace exists' {
-            Field hbiWorkspace | Must -Exist
-        }
-
         Require 'hbiWorkspace is true' {
             Field hbiWorkspace | Must -Be $true
         }

@@ -25,12 +25,8 @@ Policy 'Deny-SqlMi-minTLS' {
 
     Resource 'Microsoft.Sql/managedInstances' {
 
-        Require 'minimalTlsVersion exists' {
-            Field minimalTlsVersion | Must -Exist
-        }
-
         Require 'minimalTlsVersion is at least the MinimalTlsVersion parameter' {
-            Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
+            Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion)
         }
     }
 

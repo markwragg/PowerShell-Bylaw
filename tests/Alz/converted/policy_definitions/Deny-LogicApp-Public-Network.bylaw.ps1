@@ -23,10 +23,6 @@ Policy 'Deny-LogicApp-Public-Network' {
             Field kind | Must -ContainText 'workflowapp'
         }
 
-        Require 'publicNetworkAccess exists' {
-            Field publicNetworkAccess | Must -Exist
-        }
-
         Require 'publicNetworkAccess is Disabled' {
             Field publicNetworkAccess | Must -Be 'Disabled'
         }

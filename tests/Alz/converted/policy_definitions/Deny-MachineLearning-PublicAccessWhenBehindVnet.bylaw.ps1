@@ -19,10 +19,6 @@ Policy 'Deny-MachineLearning-PublicAccessWhenBehindVnet' {
 
     Resource 'Microsoft.MachineLearningServices/workspaces' {
 
-        Require 'allowPublicAccessWhenBehindVnet exists' {
-            Field allowPublicAccessWhenBehindVnet | Must -Exist
-        }
-
         Require 'allowPublicAccessWhenBehindVnet is false' {
             Field allowPublicAccessWhenBehindVnet | Must -Be $false
         }

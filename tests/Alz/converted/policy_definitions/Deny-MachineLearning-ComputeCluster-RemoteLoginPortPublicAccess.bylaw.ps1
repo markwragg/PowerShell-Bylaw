@@ -23,10 +23,6 @@ Policy 'Deny-MachineLearning-ComputeCluster-RemoteLoginPortPublicAccess' {
             Field computeType | Must -Be 'AmlCompute'
         }
 
-        Require 'remoteLoginPortPublicAccess exists' {
-            Field remoteLoginPortPublicAccess | Must -Exist
-        }
-
         Require 'remoteLoginPortPublicAccess is Disabled' {
             Field remoteLoginPortPublicAccess | Must -Be 'Disabled'
         }

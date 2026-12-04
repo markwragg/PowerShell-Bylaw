@@ -23,12 +23,8 @@ Policy 'Deny-LogicApps-Without-Https' {
             Field kind | Must -ContainText 'workflowapp'
         }
 
-        Require 'httpsOnly exists' {
-            Field httpsOnly | Must -Exist
-        }
-
         Require 'httpsOnly is not false' {
-            Field httpsOnly | Must -Not -Be 'false' -IfPresent
+            Field httpsOnly | Must -Not -Be 'false'
         }
     }
 

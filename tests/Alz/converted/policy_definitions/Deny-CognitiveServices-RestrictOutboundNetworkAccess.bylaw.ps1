@@ -19,10 +19,6 @@ Policy 'Deny-CognitiveServices-RestrictOutboundNetworkAccess' {
 
     Resource 'Microsoft.CognitiveServices/accounts' {
 
-        Require 'restrictOutboundNetworkAccess exists' {
-            Field restrictOutboundNetworkAccess | Must -Exist
-        }
-
         Require 'restrictOutboundNetworkAccess is true' {
             Field restrictOutboundNetworkAccess | Must -Be $true
         }
