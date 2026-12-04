@@ -39,6 +39,7 @@ Chosen option: "Generated pages pushed to the wiki by the release job".
 
 * `docs/diagnostics/` holds one PowerShell data file per range. Each entry has the code, its severity (error, warning, or, since 2026-12-02, information, ADR-0053), a title, an explanation of what it means and why Bylaw checks it, how to fix it, and optionally a Bylaw example and the ADR it comes from.
 * A test checks that every code `src` emits has an entry, that every entry is still emitted, and that the severities match. A new diagnostic can't ship without its documentation, and a removed one can't linger.
+* Added 2026-12-04: a code that is no longer emitted isn't deleted but retired. Its entry keeps its code and title, and gives `Retired`, the date, and `Reason`, why, with its ADR if it has one. Retired codes are listed last on their range's page, each with a section of its own, so a link from an older release still finds it. The test checks that a retired code is never emitted, and that codes are unique across live and retired entries, so a number is never given to another check. The module keeps the same list, so a suppression that names a retired code says so (BYL5051, BYL5053). BYL3077, BYL3116 and BYL3161, removed before this, were restored as retired entries.
 
 ### Links from diagnostics
 
