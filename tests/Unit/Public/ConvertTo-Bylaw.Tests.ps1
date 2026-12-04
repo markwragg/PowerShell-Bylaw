@@ -82,6 +82,11 @@ BeforeAll {
         'deployment-raw-value'   = Format-TestDefinition -Name 'deployment-raw-value' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "parameters": { "password": { "type": "string" } }, "resources": [] }, "parameters": { "password": "x" } } } }' -If '{ "field": "location", "notEquals": "global" }'
         'deny-action-write'      = Format-TestDefinition -Name 'deny-action-write' -Effect '"DenyAction", "details": { "actionNames": [ "write" ] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'modify-no-role'         = Format-TestDefinition -Name 'modify-no-role' -Effect '"Modify", "details": { "roleDefinitionIds": [], "operations": [] }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        # Community Policy's protect-resources-with-deny-action and the DSC and private DNS zone
+        # policies (#156).
+        'deny-action-parameter'  = Format-TestDefinition -Name 'deny-action-parameter' -Parameters '"cascadeBehavior": { "type": "String", "defaultValue": "deny" }' -Effect '"DenyAction", "details": { "actionNames": [ "delete" ], "cascadeBehaviors": { "resourceGroup": "[parameters(''cascadeBehavior'')]" } }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
+        'related-type-expression' = Format-TestDefinition -Name 'related-type-expression' -Type 'Microsoft.Compute/virtualMachines' -Effect '"AuditIfNotExists", "details": { "type": "[if(equals(field(''type''), ''x''), ''Microsoft.Compute/virtualMachines/extensions'', ''Microsoft.HybridCompute/machines/extensions'')]" }' -If '{ "field": "location", "notEquals": "global" }'
+        'deployment-name'        = Format-TestDefinition -Name 'deployment-name' -Type 'Microsoft.Compute/virtualMachines' -Effect '"DeployIfNotExists", "details": { "type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "name": "x", "template": { "resources": [] } } } }' -If '{ "field": "location", "notEquals": "global" }'
         'unknown-details'        = Format-TestDefinition -Name 'unknown-details' -Effect '"Audit", "details": { "something": true }' -If "{ ""field"": ""tags['x']"", ""exists"": false }"
         'modify'                 = Format-TestDefinition -Name 'modify' -Effect '"Modify", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f" ], "conflictEffect": "audit", "operations": [ { "operation": "addOrReplace", "field": "tags[''Environment'']", "value": "Production" }, { "operation": "Remove", "field": "tags[''Temp'']" } ] }' -If "{ ""field"": ""tags['Environment']"", ""notEquals"": ""Production"" }"
         'append'                 = Format-TestDefinition -Name 'append' -Effect '"Append", "details": [ { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "value": { "value": "40.40.40.0/24", "action": "Allow" } } ]' -If "{ ""field"": ""$storage/networkAcls.defaultAction"", ""notEquals"": ""Deny"" }"
@@ -507,6 +512,9 @@ Describe 'ConvertTo-Bylaw' {
             @{ Case = 'deny-action-write'; Message = 'Its DenyAction blocks write*' }
             @{ Case = 'modify-no-role'; Message = 'Its Modify details have no roleDefinitionIds*' }
             @{ Case = 'unknown-details'; Message = '*details aren''t a shape*' }
+            @{ Case = 'deny-action-parameter'; Message = "Its DenyAction's cascadeBehaviors.resourceGroup is '*', not Deny or Allow*" }
+            @{ Case = 'related-type-expression'; Message = 'Its AuditIfNotExists related resource type is an expression, `[if(*; AuditIfNotExists takes the type written out*' }
+            @{ Case = 'deployment-name'; Message = "Its deployment's properties have 'name', which Deployment doesn't write*" }
         ) {
             $result = $Results[$Case]
             $result.Status | Should -Be 'Failed'
@@ -829,12 +837,16 @@ Describe 'ConvertTo-Bylaw' {
             # Community Policy's App Configuration soft delete policy declares an ARM template type.
             @{ Case = 'a parameter type Azure doesn''t have'; Parameters = '"days": { "type": "int" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" }'; Code = 'BYL1015'; Path = 'properties.parameters.days.type' }
             @{ Case = 'a default not of its type'; Parameters = '"tiers": { "type": "Array", "defaultValue": "None" }'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notIn": "[parameters(''tiers'')]" }'; Code = 'BYL3027'; Path = 'properties.parameters.tiers.defaultValue' }
+            # Community Policy's regional Event Hub diagnostic settings policies (#156).
+            @{ Case = 'an Array parameter compared with equals'; Parameters = '"locations": { "type": "Array" }'; If = '{ "field": "location", "equals": "[parameters(''locations'')]" }'; Code = 'BYL3023'; Path = 'properties.policyRule.if.allOf[1].equals' }
+            # Community Policy's audit-changes-to-route-tables-udrs (#156).
+            @{ Case = 'a condition Azure''s language doesn''t have'; Parameters = ''; If = '{ "anyOf": [ { "source": "action", "like": "Microsoft.Network/routeTables/*" } ] }'; Code = 'BYL1060'; Path = 'properties.policyRule.if.allOf[1].anyOf[0]' }
         ) {
             $result = Format-TestDefinition -Name 'breaks-check' -Parameters $Parameters -If $If | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Failed'
             $result.Diagnostics.Code | Should -Contain 'BYL6013'
             $result.Diagnostics.Code | Should -Not -Contain 'BYL6003'
-            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: $Code at $Path*"
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: $Code at $([WildcardPattern]::Escape($Path))*"
         }
 
         It 'converts a definition that Azure accepts and Bylaw used to reject: <Case>' -ForEach @(
@@ -848,6 +860,29 @@ Describe 'ConvertTo-Bylaw' {
             $result = Format-TestDefinition -Name 'azure-accepts' -Parameters $Parameters -Effect $Effect -If $If | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Status | Should -Not -Be 'Failed' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
             @($result.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6013'
+        }
+
+        It 'converts <Case> (#156)' -ForEach @(
+            # Community Policy's deploy-advanced-data-security-managed-instances tests a child type's
+            # alias, which stays in full: the compiler reads a name with a '/' as a full alias.
+            @{ Case = 'a child type''s alias'; Type = 'Microsoft.Sql/managedInstances'; Parameters = ''; If = '{ "field": "Microsoft.Sql/managedInstances/securityAlertPolicies/state", "equals": "Disabled" }'; Expected = "*Field 'Microsoft.Sql/managedInstances/securityAlertPolicies/state'*" }
+            # Community Policy's resource-lock-should-be-enabled spaces its concat() differently.
+            @{ Case = 'a tag named by a parameter, unspaced'; Type = 'Microsoft.Storage/storageAccounts'; Parameters = '"tagName": { "type": "String" }'; If = '{ "field": "[concat(''tags['',parameters(''tagName''), '']'')]", "equals": "x" }'; Expected = '*Tag (Param TagName)*' }
+            # Community Policy's use-match-condition-on-tag-value writes tags.date.
+            @{ Case = 'a tag written tags.name'; Type = 'Microsoft.Storage/storageAccounts'; Parameters = ''; If = '{ "field": "tags.date", "match": "##-???-####" }'; Expected = '*Tag date*' }
+        ) {
+            $result = Format-TestDefinition -Name 'converts' -Type $Type -Parameters $Parameters -If $If | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
+            $result.Script | Should -BeLike $Expected
+        }
+
+        It 'converts a flat definition with its name beside its properties, and a null allowedValues (#156)' {
+            # As Community Policy's storage-account-upgrade-gpv1-storage-account-to-gpv2 and the
+            # built-in CIS_Azure_Foundations_v3.0.0 initiative have them.
+            $json = '{ "name": "flat", "displayName": "flat", "mode": "Indexed", "parameters": { "tls": { "type": "String", "defaultValue": "TLS1_2", "allowedValues": null } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''tls'')]" } ] }, "then": { "effect": "Deny" } } }'
+            $result = $json | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
+            $result.Name | Should -Be 'flat'
         }
 
         It 'reports a parameter key Azure doesn''t have as BYL6014, and writes nothing (#103)' {
@@ -924,6 +959,9 @@ Describe 'ConvertTo-Bylaw' {
             @{ Code = 'BYL3064'; Case = 'by alias'; Message = "Alias 'Microsoft.Storage/storageAccounts/sku.name' isn't marked Modifiable in the alias snapshot (x), so Modify can't change it."; Path = 'properties.policyRule.then.details.operations[1].field' }
             @{ Code = 'BYL3064'; Case = 'by short name'; Message = "Modify can't change 'sku.name'. It can change tags, identity.type and aliases marked Modifiable."; Path = 'properties.policyRule.then.details.operations[1].field' }
             @{ Code = 'BYL3093'; Case = ''; Message = "Deployment passes 'Location', which is not a parameter of the template file 'x.json'. It has no parameters."; Path = 'properties.policyRule.then.details.deployment.properties.parameters.location' }
+            @{ Code = 'BYL3094'; Case = ''; Message = "The template file 'x.json' requires parameter 'vmName', which has no defaultValue. Pass it: Deployment ... -Parameters @{ vmName = ... }."; Path = 'properties.policyRule.then.details.deployment.properties.template.parameters.vmName' }
+            @{ Code = 'BYL3023'; Case = ''; Message = "-Be compares with a single value, but parameter 'Locations' is an Array. Use -BeIn to match any value in the list."; Path = 'properties.policyRule.if.allOf[2].equals' }
+            @{ Code = 'BYL1060'; Case = ''; Message = "Condition isn't a valid policy condition: condition needs exactly one of allOf, anyOf, not, field, value or count (found none)."; Path = 'properties.policyRule.if.allOf[3].not' }
         ) {
             InModuleScope Bylaw -Parameters @{ Code = $Code; Message = $Message; Path = $Path } {
                 $definition = ConvertFrom-BylawJson -Json '{
@@ -933,13 +971,14 @@ Describe 'ConvertTo-Bylaw' {
                         "parameters": {
                             "softDeleteValue": { "type": "int", "defaultValue": "x" },
                             "tier": { "type": "String" },
+                            "locations": { "type": "Array" },
                             "effect": { "type": "String", "allowedValues": [ "Modify", "Append", "Disabled" ] }
                         },
                         "policyRule": {
-                            "if": { "allOf": [ { "field": "type", "equals": "x" }, { "field": "x", "notIn": "[parameters(''tier'')]" } ] },
+                            "if": { "allOf": [ { "field": "type", "equals": "x" }, { "field": "x", "notIn": "[parameters(''tier'')]" }, { "field": "location", "equals": "[parameters(''locations'')]" }, { "not": { "source": "action", "like": "x" } } ] },
                             "then": { "effect": "Modify", "details": {
                                 "operations": [ { "operation": "addOrReplace", "field": "tags[''a'']", "value": "x" }, { "operation": "addOrReplace", "field": "Microsoft.Storage/storageAccounts/sku.name", "value": "x" } ],
-                                "deployment": { "properties": { "parameters": { "location": { "value": "x" } } } }
+                                "deployment": { "properties": { "template": { "parameters": { "vmName": { "type": "String" } } }, "parameters": { "location": { "value": "x" } } } }
                             } }
                         }
                     }
@@ -963,6 +1002,8 @@ Describe 'ConvertTo-Bylaw' {
             InModuleScope Bylaw {
                 $diagnostic = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3093', "Deployment passes 'location', which is not a parameter of the template file 'deploy-x.json'. It has no parameters.", $null)
                 Restore-BylawSourceMessage -Definition $null -Diagnostic $diagnostic | Should -Be "Deployment passes 'location', which is not a parameter of its template. It has no parameters."
+                $required = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3094', "The template file 'deploy-x.json' requires parameter 'vmName', which has no defaultValue.", $null)
+                Restore-BylawSourceMessage -Definition $null -Diagnostic $required | Should -Be "Its template requires parameter 'vmName', which has no defaultValue."
             }
         }
 

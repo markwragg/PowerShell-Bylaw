@@ -262,6 +262,10 @@ function Get-BylawSubjectSource {
     [pscustomobject]@{ Kind = 'Field'; Text = $field.Text; IsElement = $field.IsElement }
 }
 
+# A tag named by a parameter, [concat('tags[', parameters('tagName'), ']')], spaced or not, as
+# Community Policy writes it both ways.
+$script:BylawTagParameterField = "^\[concat\(\s*'tags\[',\s*parameters\(\s*'([^']+)'\s*\)\s*,\s*'\]'\s*\)\]$"
+
 function ConvertTo-BylawFieldSource {
     # Field, Tag or Element for a field name, in the shortest form that resolves back to it; $null
     # when it needs Condition: a [*] field outside its array, or a name that is an expression.
@@ -293,7 +297,7 @@ function ConvertTo-BylawFieldSource {
         return [pscustomobject]@{ Text = "Field $(ConvertTo-BylawSourceWord -Text $relative)$allow"; IsElement = $false }
     }
     if ($Name.StartsWith('[') -or $Name.Contains('[*]')) {
-        if ($Name -match "^\[concat\('tags\[', parameters\('([^']+)'\), '\]'\)\]$") {
+        if ($Name -match $script:BylawTagParameterField) {
             $dsl = $Context.ParameterMap[$Matches[1]]
             if ($dsl) {
                 return [pscustomobject]@{ Text = "Tag (Param $dsl)"; IsElement = $false }
@@ -484,7 +488,10 @@ function Get-BylawShortAliasSource {
     # @( ): an if's output is unrolled, so one type would otherwise be a string, with no Count.
     $types = @(if ($Context.PSObject.Properties['Types']) { $Context.Types })
     if ($types.Count -le 1) {
-        if ($Context.TypeKnown -and $Alias.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) {
+        # Not when the rest still has a '/', as a child type's alias does, such as
+        # Microsoft.Sql/managedInstances/securityAlertPolicies/state under Microsoft.Sql/managedInstances:
+        # the compiler reads a name with a '/' as a full alias.
+        if ($Context.TypeKnown -and $Alias.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase) -and -not $Alias.Substring($Context.Type.Length + 1).Contains('/')) {
             return $Alias.Substring($Context.Type.Length + 1)
         }
         return ''
