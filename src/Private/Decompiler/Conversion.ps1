@@ -455,15 +455,18 @@ function Write-BylawConversionTemplate {
 # do: BYL1015 also reports declarations the conversion writes itself.
 $script:BylawSourceChecks = @{
     BYL1015 = '^Parameter ''[^'']*'' has unknown type '  # a type Azure doesn't have, such as 'int'
+    BYL1060 = '^Condition isn''t a valid policy condition: '  # a condition copied as raw JSON that isn't one, such as {"source": "action"}
     BYL3002 = $null  # a display name over 128 characters
     BYL3003 = $null  # a description over 512 characters
     BYL3007 = $null  # a metadata key or value over Azure's limits
+    BYL3023 = $null  # a single-value operator, such as equals, with an Array parameter
     BYL3024 = $null  # in or notIn with a parameter that isn't a list
     BYL3027 = $null  # a default not of its parameter's type
     BYL3062 = $null  # an effect parameter that allows an effect the policy can't have
     BYL3064 = $null  # Modify on a field Azure doesn't mark as modifiable
     BYL3072 = $null  # an effect parameter that allows an effect the policy can't have
     BYL3093 = $null  # a deployment passing a parameter its template doesn't have
+    BYL3094 = $null  # a template parameter without a default that the deployment doesn't pass
 }
 
 function Test-BylawSourceCheck {
@@ -487,6 +490,9 @@ function Restore-BylawSourceMessage {
     $text = [string] $Diagnostic.Message
     if ($Diagnostic.Code -eq 'BYL3093') {
         $text = $text -replace "\bthe template file '[^']*'", 'its template'
+    }
+    if ($Diagnostic.Code -eq 'BYL3094') {
+        $text = $text -replace "^The template file '[^']*'", 'Its template'
     }
     $parameters = Get-BylawDictionaryValue -Dictionary (Get-BylawSourcePropertyBag -Definition $Definition) -Key 'parameters'
     if ($parameters -isnot [System.Collections.IDictionary]) {
@@ -524,13 +530,31 @@ function Get-BylawSourceCheckPath {
     $details = @('policyRule', 'then', 'details')
     $relative = switch ($Diagnostic.Code) {
         'BYL1015' { , @('parameters', $name, 'type') }
+        'BYL1060' {
+            # The first condition in the rule that isn't one Azure's language has.
+            $rule = Get-BylawDictionaryValue -Dictionary $properties -Key 'policyRule'
+            $inner = Find-BylawInvalidCondition -Node (Get-BylawDictionaryValue -Dictionary $rule -Key 'if')
+            if ($null -ne $inner) {
+                , (@('policyRule', 'if') + $inner)
+            }
+            else {
+                $inner = Find-BylawInvalidCondition -Node (Get-BylawExistenceCondition -Then (Get-BylawDictionaryValue -Dictionary $rule -Key 'then'))
+                if ($null -ne $inner) { , (@('policyRule', 'then', 'details', 'existenceCondition') + $inner) }
+            }
+        }
         'BYL3002' { , @('displayName') }
         'BYL3003' { , @('description') }
         'BYL3007' { , @('metadata') }
+        'BYL3023' {
+            # The single-value comparison that uses the parameter, or else the parameter's type.
+            $rule = Get-BylawDictionaryValue -Dictionary $properties -Key 'policyRule'
+            $found = Find-BylawParameterCondition -Node $rule -Name $name -Operator $script:BylawSingleValueOperators
+            if ($null -ne $found) { , (@('policyRule') + $found) } else { , @('parameters', $name, 'type') }
+        }
         'BYL3024' {
             # The in or notIn that uses the parameter, or else the parameter's type.
             $rule = Get-BylawDictionaryValue -Dictionary $properties -Key 'policyRule'
-            $found = Find-BylawParameterListCondition -Node $rule -Name $name
+            $found = Find-BylawParameterCondition -Node $rule -Name $name -Operator 'in', 'notIn'
             if ($null -ne $found) { , (@('policyRule') + $found) } else { , @('parameters', $name, 'type') }
         }
         'BYL3027' { , @('parameters', $name, 'defaultValue') }
@@ -562,6 +586,7 @@ function Get-BylawSourceCheckPath {
             $passed = if ($message -match "^Deployment passes '([^']*)'") { $Matches[1] }
             , ($details + @('deployment', 'properties', 'parameters', $passed))
         }
+        'BYL3094' { , ($details + @('deployment', 'properties', 'template', 'parameters', $name)) }
     }
     if ($null -eq $relative -or @($relative | Where-Object { $null -eq $_ -or ($_ -is [string] -and $_ -eq '') }).Count -gt 0) {
         # A message that doesn't name what the path needs.
@@ -571,9 +596,49 @@ function Get-BylawSourceCheckPath {
     if ($path.Count -gt $base.Count) { $path }
 }
 
-function Find-BylawParameterListCondition {
-    # The path, from Node, to the first in or notIn whose list is the parameter Name, or $null.
-    param([AllowNull()] [object] $Node, [AllowNull()] [string] $Name)
+function Find-BylawInvalidCondition {
+    # The path, from Node, to the first condition without exactly one of allOf, anyOf, not, field,
+    # value or count, or $null. A count's where is a condition too.
+    param([AllowNull()] [object] $Node)
+
+    if ($Node -isnot [System.Collections.IDictionary]) {
+        return $null
+    }
+    $kinds = @('allOf', 'anyOf', 'not', 'field', 'value', 'count' | Where-Object { $null -ne (Get-BylawDictionaryValue -Dictionary $Node -Key $_) })
+    if ($kinds.Count -ne 1) {
+        return , @()
+    }
+    $key = @($Node.Keys | Where-Object { [string]::Equals([string] $_, $kinds[0], [System.StringComparison]::OrdinalIgnoreCase) })[0]
+    # Each child condition with its path from Node.
+    $children = [System.Collections.Generic.List[object]]::new()
+    switch ($kinds[0]) {
+        { $_ -in 'allOf', 'anyOf' } {
+            $list = $Node[$key]
+            if ($list -is [System.Collections.IList]) {
+                for ($index = 0; $index -lt $list.Count; $index++) { $children.Add([pscustomobject]@{ Path = @($key, $index); Node = $list[$index] }) }
+            }
+        }
+        'not' { $children.Add([pscustomobject]@{ Path = @($key); Node = $Node[$key] }) }
+        'count' {
+            $where = Get-BylawDictionaryValue -Dictionary $Node[$key] -Key 'where'
+            if ($null -ne $where) { $children.Add([pscustomobject]@{ Path = @($key, 'where'); Node = $where }) }
+        }
+    }
+    foreach ($child in $children) {
+        $inner = Find-BylawInvalidCondition -Node $child.Node
+        if ($null -ne $inner) {
+            return , (@($child.Path) + $inner)
+        }
+    }
+    $null
+}
+
+# The condition operators that compare with a single value, which an Array parameter isn't (BYL3023).
+$script:BylawSingleValueOperators = @('equals', 'notEquals', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'containsKey', 'notContainsKey', 'greater', 'greaterOrEquals', 'less', 'lessOrEquals')
+
+function Find-BylawParameterCondition {
+    # The path, from Node, to the first of the operators whose value is the parameter Name, or $null.
+    param([AllowNull()] [object] $Node, [AllowNull()] [string] $Name, [Parameter(Mandatory)] [string[]] $Operator)
 
     if (-not $Name) {
         return $null
@@ -581,10 +646,10 @@ function Find-BylawParameterListCondition {
     if ($Node -is [System.Collections.IDictionary]) {
         foreach ($key in @($Node.Keys)) {
             $value = $Node[$key]
-            if ([string] $key -in 'in', 'notIn' -and $value -is [string] -and $value -match "^\[\s*parameters\(\s*'$([regex]::Escape($Name))'\s*\)\s*\]$") {
+            if ([string] $key -in $Operator -and $value -is [string] -and $value -match "^\[\s*parameters\(\s*'$([regex]::Escape($Name))'\s*\)\s*\]$") {
                 return , @([string] $key)
             }
-            $inner = Find-BylawParameterListCondition -Node $value -Name $Name
+            $inner = Find-BylawParameterCondition -Node $value -Name $Name -Operator $Operator
             if ($null -ne $inner) {
                 return , (@([string] $key) + $inner)
             }
@@ -592,7 +657,7 @@ function Find-BylawParameterListCondition {
     }
     elseif ($Node -is [System.Collections.IList]) {
         for ($index = 0; $index -lt $Node.Count; $index++) {
-            $inner = Find-BylawParameterListCondition -Node $Node[$index] -Name $Name
+            $inner = Find-BylawParameterCondition -Node $Node[$index] -Name $Name -Operator $Operator
             if ($null -ne $inner) {
                 return , (@($index) + $inner)
             }

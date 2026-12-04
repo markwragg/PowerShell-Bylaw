@@ -66,14 +66,15 @@ function Compare-BylawDefinition {
     # An empty or null displayName or description is the same as none, as the portal shows nothing
     # for either, and so is a parameter's empty metadata: Bylaw writes neither (ADR-0041). So is an empty
     # allowedValues, which restricts nothing: built-ins such as AdministratorsGroupMembers_AINE have
-    # one on a parameter that assignments set. A null schema is no schema, as in the built-in
+    # one on a parameter that assignments set. So is a null allowedValues, as in the built-in
+    # CIS_Azure_Foundations_v3.0.0 initiative. A null schema is no schema, as in the built-in
     # Resources_ZoneResilient initiative.
     foreach ($rest in $leftRest, $rightRest) {
         Remove-BylawEmptyDisplayText -Dictionary $rest
         $parameters = $rest['parameters']
         if ($parameters -is [System.Collections.IDictionary]) {
             foreach ($parameter in @($parameters.Values | Where-Object { $_ -is [System.Collections.IDictionary] })) {
-                if ($parameter.Contains('allowedvalues') -and $parameter['allowedvalues'] -is [System.Collections.IList] -and $parameter['allowedvalues'].Count -eq 0) {
+                if ($parameter.Contains('allowedvalues') -and ($null -eq $parameter['allowedvalues'] -or ($parameter['allowedvalues'] -is [System.Collections.IList] -and $parameter['allowedvalues'].Count -eq 0))) {
                     $parameter.Remove('allowedvalues')
                 }
                 if ($parameter.Contains('schema') -and $null -eq $parameter['schema']) {
@@ -190,7 +191,19 @@ function ConvertTo-BylawComparableDefinition {
     if ($properties -is [System.Collections.IDictionary]) {
         return [pscustomobject]@{ Name = (Get-BylawDictionaryValue -Dictionary $data -Key 'name'); Properties = $properties }
     }
-    [pscustomobject]@{ Name = $null; Properties = $data }
+    # A flat definition, as Community Policy's azurepolicy.json files are, may have its name beside
+    # its properties: it is the name, as in the other shapes, not one of the properties.
+    $flat = [ordered]@{}
+    $name = $null
+    foreach ($key in $data.Keys) {
+        if ([string]::Equals([string] $key, 'name', [System.StringComparison]::OrdinalIgnoreCase)) {
+            $name = $data[$key]
+        }
+        else {
+            $flat[$key] = $data[$key]
+        }
+    }
+    [pscustomobject]@{ Name = $name; Properties = $flat }
 }
 
 function Get-BylawDictionaryValue {
@@ -460,7 +473,7 @@ function ConvertTo-BylawNormalForm {
     }
 
     $subject = if ($subjectKey -eq 'field') {
-        'field:' + ([string] (Get-BylawDictionaryValue -Dictionary $Condition -Key 'field')).ToLowerInvariant()
+        'field:' + (ConvertTo-BylawComparableFieldName -Name ([string] (Get-BylawDictionaryValue -Dictionary $Condition -Key 'field')))
     }
     else {
         'value:' + (ConvertTo-BylawCanonicalOperand -Value (Get-BylawDictionaryValue -Dictionary $Condition -Key 'value') -Operator 'value')
@@ -478,6 +491,22 @@ function ConvertTo-BylawNormalForm {
         $value = @($value)[0]
     }
     New-BylawFormNode -Kind 'atom' -Key "$subject|$operator|$(ConvertTo-BylawCanonicalOperand -Value $value -Operator $operator)" -Negated $negated
+}
+
+function ConvertTo-BylawComparableFieldName {
+    # A field name as Azure reads it, in lower case. tags.<name>, tags[<name>] and tags['<name>'] are
+    # the same tag, so each is written tags['<name>']; and a tag named by a parameter is the same
+    # however its concat() is spaced.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Name)
+
+    $lower = $Name.ToLowerInvariant()
+    if ($lower -match $script:BylawTagParameterField) {
+        return "tags[parameters('$($Matches[1])')]"
+    }
+    if ($lower -match "^tags\['([^'\[\]]+)'\]$" -or $lower -match '^tags\[([^''\[\]]+)\]$' -or $lower -match '^tags\.([a-z0-9_-]+)$') {
+        return "tags['$($Matches[1])']"
+    }
+    $lower
 }
 
 function ConvertTo-BylawCanonicalOperand {

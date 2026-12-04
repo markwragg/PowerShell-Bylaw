@@ -41,6 +41,17 @@ Describe 'Compare-BylawDefinition' {
                 Right = '{ "allOf": [ { "field": "c", "equals": "3" }, { "field": "a", "equals": "1" }, { "field": "b", "equals": "2" } ] }'
             }
             @{
+                # Azure reads tags.<name>, tags[<name>] and tags['<name>'] as the same tag (#156).
+                Case  = 'a tag written three ways'
+                Left  = '{ "allOf": [ { "field": "tags.date", "equals": "1" }, { "field": "tags[env]", "equals": "2" } ] }'
+                Right = '{ "allOf": [ { "field": "tags[''date'']", "equals": "1" }, { "field": "tags[''env'']", "equals": "2" } ] }'
+            }
+            @{
+                Case  = 'a tag named by a parameter, spaced or not'
+                Left  = '{ "field": "[concat(''tags['',parameters(''tagName''), '']'')]", "equals": "x" }'
+                Right = '{ "field": "[concat(''tags['', parameters(''tagName''), '']'')]", "equals": "x" }'
+            }
+            @{
                 Case  = 'a group of one'
                 Left  = '{ "anyOf": [ { "field": "a", "equals": "1" } ] }'
                 Right = '{ "field": "a", "equals": "1" }'
@@ -202,6 +213,21 @@ Describe 'Compare-BylawDefinition' {
             $result = Compare-TestDefinition -Left $Base -Right $Base.Replace($Old, $New)
             $result.Result | Should -Be 'Different'
             $result.Differences.Path | Should -Contain $Path
+        }
+
+        It 'treats a null allowedValues as none, as the built-in CIS_Azure_Foundations_v3.0.0 has it (#156)' {
+            $other = $Base.Replace('"defaultValue": "Audit" }', '"defaultValue": "Audit" }, "days": { "type": "Integer", "allowedValues": null }')
+            $none = $Base.Replace('"defaultValue": "Audit" }', '"defaultValue": "Audit" }, "days": { "type": "Integer" }')
+            (Compare-TestDefinition -Left $other -Right $none).Result | Should -Be 'Equivalent'
+        }
+
+        It 'reads a flat definition''s name as its name, not one of its properties (#156)' {
+            $flat = '{ "name": "p", "displayName": "P", "mode": "Indexed", "policyRule": { "if": { "field": "type", "equals": "x" }, "then": { "effect": "Deny" } } }'
+            $wrapped = '{ "name": "p", "properties": { "displayName": "P", "mode": "Indexed", "policyRule": { "if": { "field": "type", "equals": "x" }, "then": { "effect": "Deny" } } } }'
+            (Compare-TestDefinition -Left $flat -Right $wrapped).Result | Should -Be 'Equivalent'
+            $renamed = Compare-TestDefinition -Left $flat -Right $wrapped.Replace('"name": "p"', '"name": "q"')
+            $renamed.Result | Should -Be 'Different'
+            $renamed.Differences.Path | Should -Contain 'name'
         }
 
         It 'ignores versions, which Azure sets on built-in and deployed definitions' {
