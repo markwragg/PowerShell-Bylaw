@@ -61,7 +61,7 @@ The build fails, and nothing is deployed, when:
 
 Add your [tests](testing.md) after the build, such as `Invoke-Pester ./tests -CI`, to fail it on those too.
 
-Pin the Bylaw version, as the examples below do. A new release may add warnings, which `-WarningsAsErrors` turns into failures (see [Compatibility](../compatibility.md)), so upgrade on a branch of its own.
+Pin the Bylaw version, as the examples below do. A new release may add warnings, which `-WarningsAsErrors` turns into failures, so upgrade on a branch of its own.
 
 ## Deploying the definitions
 
@@ -88,8 +88,8 @@ foreach ($kind in $kinds) {
     foreach ($file in Get-ChildItem -Path $folder -Filter *.json -Recurse) {
         $name = (Get-Content -Path $file.FullName -Raw | ConvertFrom-Json).name
         Write-Host "Deploying $($kind.Resource)/$name"
-        az rest --method put --output none --body "@$($file.FullName)" `
-            --url "$scope/providers/Microsoft.Authorization/$($kind.Resource)/${name}?api-version=2023-04-01"
+        $url = "$scope/providers/Microsoft.Authorization/$($kind.Resource)/${name}?api-version=2023-04-01"
+        az rest --method put --url $url --body "@$($file.FullName)" --output none
         if ($LASTEXITCODE -ne 0) { throw "Deploying $name failed." }
     }
 }
