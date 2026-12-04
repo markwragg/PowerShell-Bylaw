@@ -1,6 +1,6 @@
 @{
     RootModule           = 'Bylaw.psm1'
-    ModuleVersion        = '0.10.0'
+    ModuleVersion        = '0.11.0'
     GUID                 = '48713c6a-b8d3-4f37-b1c0-2f988b83a3bc'
     Author               = 'Mark Wragg'
     Copyright            = '(c) 2026 Mark Wragg. MIT licence.'
@@ -23,7 +23,7 @@
             IconUri      = 'https://raw.githubusercontent.com/markwragg/PowerShell-Bylaw/main/bylaw-logo.png'
             ReleaseNotes = 'https://github.com/markwragg/PowerShell-Bylaw/blob/main/CHANGELOG.md'
             # Set by ./build/build.ps1 -Task Publish from CHANGELOG.md (ADR-0036).
-            Prerelease   = 'alpha'
+            Prerelease   = 'beta'
         }
     }
 }
