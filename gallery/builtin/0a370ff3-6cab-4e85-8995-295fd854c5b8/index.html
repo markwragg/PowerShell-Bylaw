@@ -111,7 +111,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0a370ff3-6cab-4e85-8995-295fd854c5b8&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;0a370ff3-6cab-4e85-8995-295fd854c5b8&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>0a370ff3-6cab-4e85-8995-295fd854c5b8.bylaw.ps1 &middot; 47 lines</span></div><pre><code># Converted from SqlServer_EnsureServerTDEisEncryptedWithYourOwnKey_Deny.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>0a370ff3-6cab-4e85-8995-295fd854c5b8.bylaw.ps1 &middot; 43 lines</span></div><pre><code># Converted from SqlServer_EnsureServerTDEisEncryptedWithYourOwnKey_Deny.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;0a370ff3-6cab-4e85-8995-295fd854c5b8&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -136,12 +136,8 @@
             <span class="k">Arm</span> <span class="s">&#39;[resourcegroup().managedBy]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;/providers/Microsoft.Synapse/&#39;</span>
         }
 
-        <span class="k">Require</span> <span class="s">&#39;keyId exists&#39;</span> {
-            <span class="k">Field</span> keyId | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;keyId is not&#39;</span> {
-            <span class="k">Field</span> keyId | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;&#39;</span> <span class="p">-IfPresent</span>
+            <span class="k">Field</span> keyId | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;&#39;</span>
         }
     }
 

@@ -87,7 +87,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b874ab2d-72dd-47f1-8cb5-4a306478a4e7&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;b874ab2d-72dd-47f1-8cb5-4a306478a4e7&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>b874ab2d-72dd-47f1-8cb5-4a306478a4e7.bylaw.ps1 &middot; 32 lines</span></div><pre><code># Converted from ManagedIdentity_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>b874ab2d-72dd-47f1-8cb5-4a306478a4e7.bylaw.ps1 &middot; 28 lines</span></div><pre><code># Converted from ManagedIdentity_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;b874ab2d-72dd-47f1-8cb5-4a306478a4e7&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -108,12 +108,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.App/containerApps&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;identity.type exists&#39;</span> {
-            <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;identity.type is not none&#39;</span> {
-            <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;none&#39;</span> <span class="p">-IfPresent</span>
+            <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;none&#39;</span>
         }
     }
 

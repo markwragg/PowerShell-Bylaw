@@ -88,7 +88,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/7d7be79c-23ba-4033-84dd-45e2a5ccdd67&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;7d7be79c-23ba-4033-84dd-45e2a5ccdd67&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>7d7be79c-23ba-4033-84dd-45e2a5ccdd67.bylaw.ps1 &middot; 33 lines</span></div><pre><code># Converted from AKS_CMK_Deny.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>7d7be79c-23ba-4033-84dd-45e2a5ccdd67.bylaw.ps1 &middot; 29 lines</span></div><pre><code># Converted from AKS_CMK_Deny.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;7d7be79c-23ba-4033-84dd-45e2a5ccdd67&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -110,12 +110,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;diskEncryptionSetID exists&#39;</span> {
-            <span class="k">Field</span> diskEncryptionSetID | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;diskEncryptionSetID is not&#39;</span> {
-            <span class="k">Field</span> diskEncryptionSetID | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;&#39;</span> <span class="p">-IfPresent</span>
+            <span class="k">Field</span> diskEncryptionSetID | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;&#39;</span>
         }
     }
 

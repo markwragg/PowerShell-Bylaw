@@ -102,7 +102,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-FileServices-InsecureSmbChannel.bylaw.ps1 &middot; 38 lines</span></div><pre><code># Converted from Deny-FileServices-InsecureSmbChannel.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-FileServices-InsecureSmbChannel.bylaw.ps1 &middot; 34 lines</span></div><pre><code># Converted from Deny-FileServices-InsecureSmbChannel.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deny-FileServices-InsecureSmbChannel&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -129,12 +129,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts/fileServices&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;protocolSettings.smb.channelEncryption exists&#39;</span> {
-            <span class="k">Field</span> protocolSettings.smb.channelEncryption | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;protocolSettings.smb.channelEncryption does not contain the NotAllowedChannelEncryption parameter&#39;</span> {
-            <span class="k">Field</span> protocolSettings.smb.channelEncryption | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> (<span class="k">Param</span> NotAllowedChannelEncryption) <span class="p">-IfPresent</span>
+            <span class="k">Field</span> protocolSettings.smb.channelEncryption | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> (<span class="k">Param</span> NotAllowedChannelEncryption)
         }
     }
 

@@ -104,7 +104,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-FileServices-InsecureSmbVersions.bylaw.ps1 &middot; 38 lines</span></div><pre><code># Converted from Deny-FileServices-InsecureSmbVersions.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-FileServices-InsecureSmbVersions.bylaw.ps1 &middot; 34 lines</span></div><pre><code># Converted from Deny-FileServices-InsecureSmbVersions.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deny-FileServices-InsecureSmbVersions&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -130,10 +130,6 @@
     }
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts/fileServices&#39;</span> {
-
-        <span class="k">Require</span> <span class="s">&#39;protocolSettings.smb.versions exists&#39;</span> {
-            <span class="k">Field</span> protocolSettings.smb.versions | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
 
         <span class="k">Require</span> <span class="s">&#39;protocolSettings.smb.versions contains the AllowedSmbVersion parameter&#39;</span> {
             <span class="k">Field</span> protocolSettings.smb.versions | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Param</span> AllowedSmbVersion)

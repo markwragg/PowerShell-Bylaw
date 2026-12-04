@@ -109,7 +109,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/ef619a2c-cc4d-4d03-b2ba-8c94a834d85b&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ef619a2c-cc4d-4d03-b2ba-8c94a834d85b&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>ef619a2c-cc4d-4d03-b2ba-8c94a834d85b.bylaw.ps1 &middot; 43 lines</span></div><pre><code># Converted from VNETEnabled_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>ef619a2c-cc4d-4d03-b2ba-8c94a834d85b.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from VNETEnabled_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;ef619a2c-cc4d-4d03-b2ba-8c94a834d85b&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -141,12 +141,8 @@
             <span class="k">Field</span> sku.name | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> EvaluatedSkuNames)
         }
 
-        <span class="k">Require</span> <span class="s">&#39;virtualNetworkType exists&#39;</span> {
-            <span class="k">Field</span> virtualNetworkType | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;virtualNetworkType is not None&#39;</span> {
-            <span class="k">Field</span> virtualNetworkType | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span> <span class="p">-IfPresent</span>
+            <span class="k">Field</span> virtualNetworkType | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span>
         }
     }
 

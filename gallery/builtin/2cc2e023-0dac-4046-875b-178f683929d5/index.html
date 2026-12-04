@@ -86,7 +86,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/2cc2e023-0dac-4046-875b-178f683929d5&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;2cc2e023-0dac-4046-875b-178f683929d5&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>2cc2e023-0dac-4046-875b-178f683929d5.bylaw.ps1 &middot; 32 lines</span></div><pre><code># Converted from AKS_WorkloadIdentity_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>2cc2e023-0dac-4046-875b-178f683929d5.bylaw.ps1 &middot; 28 lines</span></div><pre><code># Converted from AKS_WorkloadIdentity_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;2cc2e023-0dac-4046-875b-178f683929d5&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -107,12 +107,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;securityProfile.workloadIdentity.enabled exists&#39;</span> {
-            <span class="k">Field</span> securityProfile.workloadIdentity.enabled | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;securityProfile.workloadIdentity.enabled is not false&#39;</span> {
-            <span class="k">Field</span> securityProfile.workloadIdentity.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span> <span class="p">-IfPresent</span>
+            <span class="k">Field</span> securityProfile.workloadIdentity.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span>
         }
     }
 

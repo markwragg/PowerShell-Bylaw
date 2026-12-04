@@ -117,7 +117,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-Storage-NetworkAclsBypass.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from Deny-Storage-NetworkAclsBypass.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-Storage-NetworkAclsBypass.bylaw.ps1 &middot; 35 lines</span></div><pre><code># Converted from Deny-Storage-NetworkAclsBypass.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deny-Storage-NetworkAclsBypass&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -144,10 +144,6 @@
     }
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span> {
-
-        <span class="k">Require</span> <span class="s">&#39;networkAcls.bypass exists&#39;</span> {
-            <span class="k">Field</span> networkAcls.bypass | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
 
         <span class="k">Require</span> <span class="s">&#39;networkAcls.bypass is one of the AllowedBypassOptions parameter&#39;</span> {
             <span class="k">Field</span> networkAcls.bypass | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedBypassOptions)

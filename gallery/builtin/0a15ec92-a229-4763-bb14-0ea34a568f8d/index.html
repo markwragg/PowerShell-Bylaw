@@ -86,7 +86,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0a15ec92-a229-4763-bb14-0ea34a568f8d&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;0a15ec92-a229-4763-bb14-0ea34a568f8d&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>0a15ec92-a229-4763-bb14-0ea34a568f8d.bylaw.ps1 &middot; 32 lines</span></div><pre><code># Converted from AKS_AzurePolicyAddOn_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>0a15ec92-a229-4763-bb14-0ea34a568f8d.bylaw.ps1 &middot; 28 lines</span></div><pre><code># Converted from AKS_AzurePolicyAddOn_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;0a15ec92-a229-4763-bb14-0ea34a568f8d&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -107,12 +107,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;addonProfiles.azurePolicy.enabled exists&#39;</span> {
-            <span class="k">Field</span> addonProfiles.azurePolicy.enabled | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;addonProfiles.azurePolicy.enabled is not false&#39;</span> {
-            <span class="k">Field</span> addonProfiles.azurePolicy.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span> <span class="p">-IfPresent</span>
+            <span class="k">Field</span> addonProfiles.azurePolicy.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span>
         }
     }
 

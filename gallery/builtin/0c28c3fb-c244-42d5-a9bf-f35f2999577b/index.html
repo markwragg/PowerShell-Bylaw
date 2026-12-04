@@ -87,7 +87,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/0c28c3fb-c244-42d5-a9bf-f35f2999577b&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;0c28c3fb-c244-42d5-a9bf-f35f2999577b&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>0c28c3fb-c244-42d5-a9bf-f35f2999577b.bylaw.ps1 &middot; 32 lines</span></div><pre><code># Converted from SqlManagedInstance_ADOnlyEnabled_DisableADAuth_Deny.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>0c28c3fb-c244-42d5-a9bf-f35f2999577b.bylaw.ps1 &middot; 28 lines</span></div><pre><code># Converted from SqlManagedInstance_ADOnlyEnabled_DisableADAuth_Deny.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;0c28c3fb-c244-42d5-a9bf-f35f2999577b&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -108,12 +108,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Sql/managedInstances/azureADOnlyAuthentications&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;azureADOnlyAuthentication exists&#39;</span> {
-            <span class="k">Field</span> azureADOnlyAuthentication | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;azureADOnlyAuthentication is not false&#39;</span> {
-            <span class="k">Field</span> azureADOnlyAuthentication | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false <span class="p">-IfPresent</span>
+            <span class="k">Field</span> azureADOnlyAuthentication | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
         }
     }
 

@@ -23,10 +23,12 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
 <h1>Authentication to Linux machines should require SSH keys</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.2.0</span></p>
+<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.2.0</span></p>
 <div class="description"><p>Although SSH itself provides an encrypted connection, using passwords with SSH still leaves the VM vulnerable to brute-force attacks. The most secure option for authenticating to an Azure Linux virtual machine over SSH is with a public-private key pair, also known as SSH keys. Learn more: https://docs.microsoft.com/azure/virtual-machines/linux/create-ssh-keys-detailed.</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Unproven), so it wasn&#39;t kept. properties.policyRule.if: The conditions are written differently, and have 26 distinct leaf conditions, more than the 16 the comparison can check.</li>
+</ul>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>LinuxNoPasswordForSSH_AINE.json &middot; 281 lines</span></div><pre><code>{
@@ -309,116 +311,6 @@
   },
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/630c64f9-8b6b-4c64-b511-6544ceff6fd6&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;630c64f9-8b6b-4c64-b511-6544ceff6fd6&quot;</span>
-}</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>630c64f9-8b6b-4c64-b511-6544ceff6fd6.bylaw.ps1 &middot; 110 lines</span></div><pre><code># Converted from LinuxNoPasswordForSSH_AINE.json by ConvertTo-Bylaw.
-<span class="k">Policy</span> <span class="s">&#39;630c64f9-8b6b-4c64-b511-6544ceff6fd6&#39;</span> {
-
-    <span class="k">Properties</span> @{
-        DisplayName   = <span class="s">&#39;Authentication to Linux machines should require SSH keys&#39;</span>
-        Description   = <span class="s">&#39;Although SSH itself provides an encrypted connection, using passwords with SSH still leaves the VM vulnerable to brute-force attacks. The most secure option for authenticating to an Azure Linux virtual machine over SSH is with a public-private key pair, also known as SSH keys. Learn more: https://docs.microsoft.com/azure/virtual-machines/linux/create-ssh-keys-detailed.&#39;</span>
-        Version       = <span class="s">&#39;3.2.0&#39;</span>
-        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
-        PolicyVersion = <span class="s">&#39;3.2.0&#39;</span>
-        Mode          = <span class="s">&#39;Indexed&#39;</span>
-        Metadata      = [ordered]@{ requiredProviders = @(<span class="s">&#39;Microsoft.GuestConfiguration&#39;</span>); guestConfiguration = [ordered]@{ name = <span class="s">&#39;LinuxNoPasswordForSSH&#39;</span>; version = <span class="s">&#39;1.*&#39;</span> } }
-    }
-
-    <span class="k">Parameter</span> IncludeArcMachines @{
-        Type          = <span class="s">&#39;string&#39;</span>
-        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
-        Default       = <span class="s">&#39;false&#39;</span>
-        DisplayName   = <span class="s">&#39;Include Arc connected servers&#39;</span>
-        Description   = <span class="s">&#39;By selecting this option, you agree to be charged monthly per Arc connected machine.&#39;</span>
-        JsonName      = <span class="s">&#39;IncludeArcMachines&#39;</span>
-        Metadata      = [ordered]@{ portalReview = <span class="s">&#39;true&#39;</span> }
-    }
-    <span class="k">Parameter</span> Effect @{
-        Type          = <span class="s">&#39;string&#39;</span>
-        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
-        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
-        DisplayName   = <span class="s">&#39;Effect&#39;</span>
-        Description   = <span class="s">&#39;Enable or disable the execution of this policy&#39;</span>
-    }
-
-    <span class="k">Resource</span> * {
-
-        <span class="k">Require</span> <span class="s">&#39;type, imagePublisher, imageSKU and 3 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
-                <span class="k">AllOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;microsoft-aks&#39;</span>, <span class="s">&#39;qubole-inc&#39;</span>, <span class="s">&#39;datastax&#39;</span>, <span class="s">&#39;couchbase&#39;</span>, <span class="s">&#39;scalegrid&#39;</span>, <span class="s">&#39;checkpoint&#39;</span>, <span class="s">&#39;paloaltonetworks&#39;</span>, <span class="s">&#39;debian&#39;</span>, <span class="s">&#39;credativ&#39;</span>) <span class="p">-IfPresent</span>
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Oracle&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;cis-win*&#39;</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Suse&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;11*&#39;</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Canonical&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;dsvm-win*&#39;</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span> <span class="p">-IfPresent</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span> <span class="p">-IfPresent</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">AllOf</span> {
-                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.linuxConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Linux*&#39;</span> <span class="p">-IfPresent</span>
-                        }
-                        <span class="k">AllOf</span> {
-                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
-                            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;OpenLogic&#39;</span>, <span class="s">&#39;RedHat&#39;</span>, <span class="s">&#39;credativ&#39;</span>, <span class="s">&#39;Suse&#39;</span>, <span class="s">&#39;Canonical&#39;</span>, <span class="s">&#39;microsoft-dsvm&#39;</span>, <span class="s">&#39;cloudera&#39;</span>, <span class="s">&#39;microsoft-ads&#39;</span>, <span class="s">&#39;center-for-internet-security-inc&#39;</span>, <span class="s">&#39;Oracle&#39;</span>, <span class="s">&#39;AzureDatabricks&#39;</span>, <span class="s">&#39;azureopenshift&#39;</span>)
-                        }
-                    }
-                }
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;type, imageOffer and osProfile.osType are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Param</span> IncludeArcMachines | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
-                <span class="k">AllOf</span> {
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span> <span class="p">-IfPresent</span>
-                    }
-                    <span class="k">AnyOf</span> {
-                        <span class="k">Field</span> type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines&#39;</span>
-                        <span class="k">Field</span> <span class="s">&#39;Microsoft.ConnectedVMwarevSphere/virtualMachines/osProfile.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span> <span class="p">-IfPresent</span>
-                    }
-                }
-            }
-        }
-    }
-
-    <span class="k">AuditIfNotExists</span> <span class="s">&#39;Microsoft.GuestConfiguration/guestConfigurationAssignments&#39;</span> <span class="p">-Name</span> <span class="s">&#39;LinuxNoPasswordForSSH&#39;</span> <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
-        <span class="k">Require</span> <span class="s">&#39;complianceStatus is Compliant&#39;</span> {
-            <span class="k">Field</span> complianceStatus | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Compliant&#39;</span>
-        }
-    }
 }</code></pre></div>
 </div>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/LinuxNoPasswordForSSH_AINE.json">built-in-policies/policyDefinitions/Guest Configuration/LinuxNoPasswordForSSH_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>

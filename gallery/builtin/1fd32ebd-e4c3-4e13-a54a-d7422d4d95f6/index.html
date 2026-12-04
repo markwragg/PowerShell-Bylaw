@@ -87,7 +87,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/1fd32ebd-e4c3-4e13-a54a-d7422d4d95f6&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;1fd32ebd-e4c3-4e13-a54a-d7422d4d95f6&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>1fd32ebd-e4c3-4e13-a54a-d7422d4d95f6.bylaw.ps1 &middot; 32 lines</span></div><pre><code># Converted from EncryptionAtHost_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>1fd32ebd-e4c3-4e13-a54a-d7422d4d95f6.bylaw.ps1 &middot; 28 lines</span></div><pre><code># Converted from EncryptionAtHost_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;1fd32ebd-e4c3-4e13-a54a-d7422d4d95f6&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -108,12 +108,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.HDInsight/clusters&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;diskEncryptionProperties.encryptionAtHost exists&#39;</span> {
-            <span class="k">Field</span> diskEncryptionProperties.encryptionAtHost | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;diskEncryptionProperties.encryptionAtHost is not false&#39;</span> {
-            <span class="k">Field</span> diskEncryptionProperties.encryptionAtHost | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false <span class="p">-IfPresent</span>
+            <span class="k">Field</span> diskEncryptionProperties.encryptionAtHost | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false
         }
     }
 

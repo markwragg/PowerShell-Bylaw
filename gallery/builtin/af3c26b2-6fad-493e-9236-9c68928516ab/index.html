@@ -87,7 +87,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/af3c26b2-6fad-493e-9236-9c68928516ab&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;af3c26b2-6fad-493e-9236-9c68928516ab&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>af3c26b2-6fad-493e-9236-9c68928516ab.bylaw.ps1 &middot; 33 lines</span></div><pre><code># Converted from AKS_ImageCleaner_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>af3c26b2-6fad-493e-9236-9c68928516ab.bylaw.ps1 &middot; 29 lines</span></div><pre><code># Converted from AKS_ImageCleaner_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;af3c26b2-6fad-493e-9236-9c68928516ab&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -109,12 +109,8 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;securityProfile.imageCleaner.enabled exists&#39;</span> {
-            <span class="k">Field</span> securityProfile.imageCleaner.enabled | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;securityProfile.imageCleaner.enabled is not false&#39;</span> {
-            <span class="k">Field</span> securityProfile.imageCleaner.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span> <span class="p">-IfPresent</span>
+            <span class="k">Field</span> securityProfile.imageCleaner.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;false&#39;</span>
         }
     }
 

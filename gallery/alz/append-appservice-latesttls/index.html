@@ -100,7 +100,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Append-AppService-latestTLS.bylaw.ps1 &middot; 39 lines</span></div><pre><code># Converted from Append-AppService-latestTLS.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Append-AppService-latestTLS.bylaw.ps1 &middot; 36 lines</span></div><pre><code># Converted from Append-AppService-latestTLS.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Append-AppService-latestTLS&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -127,11 +127,8 @@
 
     <span class="k">Resource</span> * {
 
-        <span class="k">Require</span> <span class="s">&#39;minTlsVersion is as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Web/sites/config/minTlsVersion&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Web/sites/config/minTlsVersion&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> (<span class="k">Param</span> MinTlsVersion) <span class="p">-IfPresent</span>
-            }
+        <span class="k">Require</span> <span class="s">&#39;minTlsVersion is at least the MinTlsVersion parameter&#39;</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.Web/sites/config/minTlsVersion&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> (<span class="k">Param</span> MinTlsVersion) <span class="p">-IfPresent</span>
         }
     }
 

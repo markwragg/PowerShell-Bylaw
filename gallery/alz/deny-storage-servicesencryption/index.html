@@ -129,7 +129,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-Storage-ServicesEncryption.bylaw.ps1 &middot; 44 lines</span></div><pre><code># Converted from Deny-Storage-ServicesEncryption.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deny-Storage-ServicesEncryption.bylaw.ps1 &middot; 40 lines</span></div><pre><code># Converted from Deny-Storage-ServicesEncryption.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deny-Storage-ServicesEncryption&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -150,23 +150,19 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;encryption.services.blob.enabled exists and is true&#39;</span> {
-            <span class="k">Field</span> encryption.services.blob.enabled | <span class="k">Must</span> <span class="p">-Exist</span>
+        <span class="k">Require</span> <span class="s">&#39;encryption.services.blob.enabled is true&#39;</span> {
             <span class="k">Field</span> encryption.services.blob.enabled | <span class="k">Must</span> <span class="p">-Be</span> $true
         }
 
-        <span class="k">Require</span> <span class="s">&#39;encryption.services.file.enabled exists and is true&#39;</span> {
-            <span class="k">Field</span> encryption.services.file.enabled | <span class="k">Must</span> <span class="p">-Exist</span>
+        <span class="k">Require</span> <span class="s">&#39;encryption.services.file.enabled is true&#39;</span> {
             <span class="k">Field</span> encryption.services.file.enabled | <span class="k">Must</span> <span class="p">-Be</span> $true
         }
 
-        <span class="k">Require</span> <span class="s">&#39;encryption.services.queue.keyType exists and is Account&#39;</span> {
-            <span class="k">Field</span> encryption.services.queue.keyType | <span class="k">Must</span> <span class="p">-Exist</span>
+        <span class="k">Require</span> <span class="s">&#39;encryption.services.queue.keyType is Account&#39;</span> {
             <span class="k">Field</span> encryption.services.queue.keyType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Account&#39;</span>
         }
 
-        <span class="k">Require</span> <span class="s">&#39;encryption.services.table.keyType exists and is Account&#39;</span> {
-            <span class="k">Field</span> encryption.services.table.keyType | <span class="k">Must</span> <span class="p">-Exist</span>
+        <span class="k">Require</span> <span class="s">&#39;encryption.services.table.keyType is Account&#39;</span> {
             <span class="k">Field</span> encryption.services.table.keyType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Account&#39;</span>
         }
     }

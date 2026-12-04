@@ -411,7 +411,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/3cf2ab00-13f1-4d0c-8971-2ac904541a7e&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;3cf2ab00-13f1-4d0c-8971-2ac904541a7e&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>3cf2ab00-13f1-4d0c-8971-2ac904541a7e.bylaw.ps1 &middot; 130 lines</span></div><pre><code># Converted from AddSystemIdentityWhenNone_Prerequisite.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>3cf2ab00-13f1-4d0c-8971-2ac904541a7e.bylaw.ps1 &middot; 126 lines</span></div><pre><code># Converted from AddSystemIdentityWhenNone_Prerequisite.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;3cf2ab00-13f1-4d0c-8971-2ac904541a7e&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -528,12 +528,8 @@
             <span class="k">Arm</span> <span class="s">&#39;[requestContext().apiVersion]&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="s">&#39;2018-10-01&#39;</span>
         }
 
-        <span class="k">Require</span> <span class="s">&#39;identity.type exists&#39;</span> {
-            <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
-
         <span class="k">Require</span> <span class="s">&#39;identity.type is not None&#39;</span> {
-            <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span> <span class="p">-IfPresent</span>
+            <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span>
         }
     }
 

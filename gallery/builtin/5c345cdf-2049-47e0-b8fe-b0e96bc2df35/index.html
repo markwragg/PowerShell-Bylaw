@@ -106,7 +106,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/5c345cdf-2049-47e0-b8fe-b0e96bc2df35&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;5c345cdf-2049-47e0-b8fe-b0e96bc2df35&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>5c345cdf-2049-47e0-b8fe-b0e96bc2df35.bylaw.ps1 &middot; 40 lines</span></div><pre><code># Converted from AKS_Autoupgrade_Cluster_Audit.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>5c345cdf-2049-47e0-b8fe-b0e96bc2df35.bylaw.ps1 &middot; 36 lines</span></div><pre><code># Converted from AKS_Autoupgrade_Cluster_Audit.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;5c345cdf-2049-47e0-b8fe-b0e96bc2df35&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -134,10 +134,6 @@
     }
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
-
-        <span class="k">Require</span> <span class="s">&#39;autoUpgradeProfile.upgradeChannel exists&#39;</span> {
-            <span class="k">Field</span> autoUpgradeProfile.upgradeChannel | <span class="k">Must</span> <span class="p">-Exist</span>
-        }
 
         <span class="k">Require</span> <span class="s">&#39;autoUpgradeProfile.upgradeChannel is one of the AllowedClusterAutoUpgradeChannels parameter&#39;</span> {
             <span class="k">Field</span> autoUpgradeProfile.upgradeChannel | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> AllowedClusterAutoUpgradeChannels)
