@@ -60,3 +60,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0054](0054-suppressing-diagnostics.md) | Suppressing a diagnostic someone has accepted | Accepted |
 | [0055](0055-several-resource-types.md) | A policy can name several resource types: in one Resource, or in several Resource blocks | Accepted |
 | [0056](0056-network-data-mode.md) | Virtual Network Manager policies: an AddToNetworkGroup keyword for the Microsoft.Network.Data mode | Accepted |
+| [0057](0057-argument-completion.md) | Argument completion for keywords, from native completers that read the syntax tree | Accepted |
