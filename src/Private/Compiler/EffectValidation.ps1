@@ -125,8 +125,12 @@ function Test-BylawDenyAction {
     if ($DenyAction.CascadeBehavior -and $mode -ne 'Indexed') {
         & $Add 'BYL3073' "DenyAction -CascadeBehavior is only supported with Mode = 'Indexed' (Mode is $mode). Add Mode = 'Indexed' to Properties, or remove -CascadeBehavior." $DenyAction.Location
     }
-    $type = $Policy.Resource.Type
-    if ($script:BylawDenyActionExemptTypes -contains $type) {
-        & $Add 'BYL3074' "DenyAction never applies to $type, so this policy has no effect." $Policy.Resource.Location ([BylawSeverity]::Warning)
+    # Each type of each Resource block (ADR-0055).
+    foreach ($scope in $Policy.ResourceScopes()) {
+        $exempt = @($scope.AllTypes() | Where-Object { $script:BylawDenyActionExemptTypes -contains $_ })
+        foreach ($type in $exempt) {
+            $effectOn = if (@($Policy.ResourceTypes()).Count -gt 1) { 'so the policy has no effect on it' } else { 'so this policy has no effect' }
+            & $Add 'BYL3074' "DenyAction never applies to $type, $effectOn." $scope.Location ([BylawSeverity]::Warning)
+        }
     }
 }

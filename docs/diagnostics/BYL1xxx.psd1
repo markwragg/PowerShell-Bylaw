@@ -43,8 +43,8 @@ Policy 'storage-tls' {
             Code        = 'BYL1004'
             Severity    = 'Error'
             Title       = 'Keyword used more than once'
-            Explanation = 'Properties and Resource can appear only once in a Policy, and Deployment only once in a DeployIfNotExists. The message gives the line of the first one.'
-            Fix         = 'Merge the two into one: all the properties in one Properties hashtable, or all the requirements in one Resource. A policy has one resource type; for several, use one policy each, or Resource * with a type condition in When.'
+            Explanation = 'Properties can appear only once in a Policy, and Deployment only once in a DeployIfNotExists. The message gives the line of the first one. Resource can appear more than once (ADR-0055).'
+            Fix         = 'Merge the two into one: all the properties in one Properties hashtable, or one deployment.'
         }
         @{
             Code        = 'BYL1005'
@@ -663,6 +663,33 @@ Policy 'allowed-locations' {
             Explanation = 'In restricted mode, hashtables, arrays, parentheses and script blocks can be nested 64 deep, so a file can''t exhaust the stack while it''s checked or run. Real policies nest far less: no file in Bylaw''s repository, including the 193 converted from the Azure Landing Zones Library, nests more than 10 deep (ADR-0047).'
             Fix         = 'Flatten the value, for example by assigning inner parts to variables first.'
             Adr         = '0047'
+        }
+        @{
+            Code        = 'BYL1070'
+            Severity    = 'Error'
+            Title       = 'Resource * with another Resource block'
+            Explanation = 'A policy can have several Resource blocks, compiled as an anyOf with a branch for each, but Resource * only on its own. Its branch has no type condition, so it already matches every resource the other blocks would (ADR-0055).'
+            Fix         = 'Put the conditions in one Resource *, with a type condition in When where they differ by type, or name the types in each block.'
+            Example     = @'
+Resource 'Microsoft.Compute/virtualMachines' {
+    Require 'Encryption at host' { Field securityProfile.encryptionAtHost | Must -Be $true }
+}
+Resource 'Microsoft.Compute/virtualMachineScaleSets' {
+    Require 'Encryption at host' { Field virtualMachineProfile.securityProfile.encryptionAtHost | Must -Be $true }
+}
+'@
+            Adr         = '0055'
+        }
+        @{
+            Code        = 'BYL1071'
+            Severity    = 'Error'
+            Title       = 'Resource names a type twice'
+            Explanation = 'Resource names the same type more than once, ignoring case. Each type is emitted once in type in [ ... ] (ADR-0055).'
+            Fix         = 'Name each type once.'
+            Example     = @'
+Resource 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineScaleSets' { ... }
+'@
+            Adr         = '0055'
         }
     )
 }

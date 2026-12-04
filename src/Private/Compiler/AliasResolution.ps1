@@ -38,59 +38,43 @@ function Invoke-BylawAliasResolution {
         [switch] $AllowUnknownAlias
     )
 
-    $scope = $Policy.Resource
-    if ($null -eq $scope) {
+    $scopes = @($Policy.ResourceScopes())
+    if ($scopes.Count -eq 0) {
         return
     }
+    $diagnostics = [System.Collections.Generic.List[object]]::new()
 
-    $context = [pscustomobject]@{
-        Policy            = $Policy
-        Snapshot          = $Snapshot
-        Type              = $null
-        TypeKnown         = $false
-        AnyType           = $scope.IsAnyType()
-        AllowUnknownAlias = $AllowUnknownAlias.IsPresent
-        Diagnostics       = [System.Collections.Generic.List[object]]::new()
-    }
-
-    # Each of several types is checked too; the first is the one fields resolve against, and a
-    # Kubernetes policy, the one case with several, has no fields (ADR-0051).
-    foreach ($other in @($scope.Types | Select-Object -Skip 1)) {
-        if (-not $Snapshot.GetTypeName($other)) {
-            $severity = if ($context.AllowUnknownAlias) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
-            $context.Diagnostics.Add([BylawDiagnostic]::new($severity, 'BYL2003', (
-                        "Resource type '$other' is not in the alias snapshot ($($Snapshot.Description)). " +
-                        'Check the spelling, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.'
-                    ), $scope.Location))
+    # Each Resource block resolves its own fields against its own types (ADR-0055).
+    foreach ($scope in $scopes) {
+        foreach ($type in @(if (-not $scope.IsAnyType()) { $scope.AllTypes() })) {
+            if (-not $Snapshot.GetTypeName($type)) {
+                $severity = if ($AllowUnknownAlias) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
+                $diagnostics.Add([BylawDiagnostic]::new($severity, 'BYL2003', (
+                            "Resource type '$type' is not in the alias snapshot ($($Snapshot.Description)). " +
+                            'Check the spelling, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.'
+                        ), $scope.Location))
+            }
         }
-    }
-    if (-not $context.AnyType) {
-        if ($Snapshot.GetTypeName($scope.Type)) {
+        if (-not $scope.IsAnyType()) {
             $scope.ResolvedType = $scope.Type
-            $context.Type = $scope.Type
-            $context.TypeKnown = $true
         }
-        else {
-            $scope.ResolvedType = $scope.Type
-            $context.Type = $scope.Type
-            $severity = if ($context.AllowUnknownAlias) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
-            $context.Diagnostics.Add([BylawDiagnostic]::new($severity, 'BYL2003', (
-                        "Resource type '$($scope.Type)' is not in the alias snapshot ($($Snapshot.Description)). " +
-                        'Check the spelling, refresh the snapshot with Update-BylawAliasCache, or use -AllowUnknownAlias.'
-                    ), $scope.Location))
+        $context = Get-BylawResolutionContext -Policy $Policy -Snapshot $Snapshot -Types $(if ($scope.IsAnyType()) { @() } else { $scope.AllTypes() }) -AnyType:($scope.IsAnyType()) -AllowUnknownAlias:$AllowUnknownAlias -Diagnostics $diagnostics
+        foreach ($applicability in $scope.When) {
+            foreach ($child in $applicability.Children) {
+                Resolve-BylawNodeAlias -Node $child -Context $context -ArrayAlias $null
+            }
+        }
+        foreach ($requirement in $scope.Requirements) {
+            foreach ($child in $requirement.Children) {
+                Resolve-BylawNodeAlias -Node $child -Context $context -ArrayAlias $null
+            }
         }
     }
 
-    foreach ($applicability in $scope.When) {
-        foreach ($child in $applicability.Children) {
-            Resolve-BylawNodeAlias -Node $child -Context $context -ArrayAlias $null
-        }
-    }
-    foreach ($requirement in $scope.Requirements) {
-        foreach ($child in $requirement.Children) {
-            Resolve-BylawNodeAlias -Node $child -Context $context -ArrayAlias $null
-        }
-    }
+    # The effect's fields that describe the resource itself, Modify and Append operations, resolve
+    # against every type of every block, with the same rule as several types in one (ADR-0055).
+    $types = @($Policy.ResourceTypes())
+    $context = Get-BylawResolutionContext -Policy $Policy -Snapshot $Snapshot -Types $types -AnyType:($types.Count -eq 0) -AllowUnknownAlias:$AllowUnknownAlias -Diagnostics $diagnostics
     # Modify operation fields resolve like top-level fields, and may have one [*], at the end or
     # before a property, as Learn documents (in preview) for add and addOrReplace. More [*] levels
     # are left to validation (ADR-0024).
@@ -121,21 +105,9 @@ function Invoke-BylawAliasResolution {
     # resource, so its fields resolve against -Type (ADR-0030).
     if ($Policy.Effect -is [BylawIfNotExists] -and $Policy.Effect.Type) {
         $effect = $Policy.Effect
-        $related = [pscustomobject]@{
-            Policy            = $Policy
-            Snapshot          = $Snapshot
-            Type              = $effect.Type
-            TypeKnown         = $false
-            AnyType           = $false
-            AllowUnknownAlias = $context.AllowUnknownAlias
-            Diagnostics       = $context.Diagnostics
-        }
-        if ($Snapshot.GetTypeName($effect.Type)) {
-            $effect.ResolvedType = $effect.Type
-            $related.TypeKnown = $true
-        }
-        else {
-            $effect.ResolvedType = $effect.Type
+        $related = Get-BylawResolutionContext -Policy $Policy -Snapshot $Snapshot -Types @($effect.Type) -AllowUnknownAlias:$AllowUnknownAlias -Diagnostics $diagnostics
+        $effect.ResolvedType = $effect.Type
+        if (-not $related.TypeKnown) {
             $severity = if ($context.AllowUnknownAlias) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
             $context.Diagnostics.Add([BylawDiagnostic]::new($severity, 'BYL2003', (
                         "Related resource type '$($effect.Type)' is not in the alias snapshot ($($Snapshot.Description)). " +
@@ -149,7 +121,37 @@ function Invoke-BylawAliasResolution {
         }
     }
 
-    $context.Diagnostics
+    foreach ($diagnostic in $diagnostics) {
+        $diagnostic
+    }
+}
+
+function Get-BylawResolutionContext {
+    # What fields resolve against: the types of a Resource block, every block's for the effect, or
+    # the related type of an existence condition. Type is the first, which suggestions and the
+    # one-type rule use; Types is every one, for the shared rule of several (ADR-0055).
+    param(
+        [Parameter(Mandatory)] [BylawPolicy] $Policy,
+        [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot,
+        [AllowEmptyCollection()] [string[]] $Types = @(),
+        [switch] $AnyType,
+        [switch] $AllowUnknownAlias,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[object]] $Diagnostics
+    )
+
+    # $null under Resource *, from the caller's if, is no types.
+    $Types = [string[]] @($Types | Where-Object { $_ })
+    $first = if ($Types.Count -gt 0) { $Types[0] } else { $null }
+    [pscustomobject]@{
+        Policy            = $Policy
+        Snapshot          = $Snapshot
+        Type              = $first
+        Types             = $Types
+        TypeKnown         = [bool] ($first -and $Snapshot.GetTypeName($first))
+        AnyType           = $AnyType.IsPresent
+        AllowUnknownAlias = $AllowUnknownAlias.IsPresent
+        Diagnostics       = $Diagnostics
+    }
 }
 
 function Resolve-BylawCountAlias {
@@ -323,6 +325,9 @@ function Get-BylawResolvedAlias {
         )
         return ''
     }
+    if (@($Context.Types).Count -gt 1) {
+        return Get-BylawSharedShortAlias -Field $Field -Context $Context
+    }
     if (-not $Context.TypeKnown) {
         # The unknown type was already reported once; only build names if unknown aliases are allowed.
         if ($Context.AllowUnknownAlias -or $Field.AllowUnknownAlias) {
@@ -357,6 +362,94 @@ function Get-BylawResolvedAlias {
         })
     $hint = Get-BylawReservedAliasHint -Name $name -Type $Context.Type -Aliases $aliases
     Resolve-BylawUnknownAlias -Field $Field -Context $Context -Candidate $exact -Suggestions $shortNames -Hint $hint -Description "Field '$name' of '$($Context.Type)'"
+}
+
+function Get-BylawShortAliasCandidate {
+    # Every alias of a type that a short name could be: the ones whose property path is the name,
+    # '<type>/<name>' and any other such as 'Microsoft.Compute/imagePublisher' under
+    # 'Microsoft.Compute/virtualMachines', as the snapshot spells them.
+    param(
+        [Parameter(Mandatory)] [string] $Name,
+        [Parameter(Mandatory)] [string] $Type,
+        [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot
+    )
+
+    $suffix = "/$Name"
+    @($Snapshot.GetAliases($Type).Values | Where-Object { $_.EndsWith($suffix, [System.StringComparison]::OrdinalIgnoreCase) } | Sort-Object)
+}
+
+function Get-BylawSharedShortAlias {
+    # A short name under several types (ADR-0055): the one alias, of those it could be, that every
+    # type has, ignoring case. A virtual machine has both Microsoft.Compute/virtualMachines/
+    # imagePublisher and Microsoft.Compute/imagePublisher, and a scale set only the second, so
+    # imagePublisher under both is the second. Spelled as the first type gives it. Otherwise
+    # BYL2021, saying what it could be on each type. A type not in the snapshot was already
+    # reported (BYL2003); with unknown aliases allowed, it and a type without the name don't count
+    # against the others.
+    param(
+        [Parameter(Mandatory)] [BylawFieldRef] $Field,
+        [Parameter(Mandatory)] [pscustomobject] $Context
+    )
+
+    $name = $Field.Name
+    $allowUnknown = $Context.AllowUnknownAlias -or $Field.AllowUnknownAlias
+    $known = [System.Collections.Generic.List[object]]::new()
+    foreach ($type in $Context.Types) {
+        if (-not $Context.Snapshot.GetTypeName($type)) {
+            if (-not $allowUnknown) {
+                return ''
+            }
+            continue
+        }
+        $known.Add([pscustomobject]@{ Type = $type; Candidates = @(Get-BylawShortAliasCandidate -Name $name -Type $type -Snapshot $Context.Snapshot) })
+    }
+    $having = @($known | Where-Object { $_.Candidates.Count -gt 0 })
+    if ($having.Count -eq 0) {
+        # No type has it: an unknown alias, as under one type.
+        return Resolve-BylawUnknownAlias -Field $Field -Context $Context -Candidate "$($Context.Type)/$name" -Description "Field '$name' of '$($Context.Types -join "', '")'"
+    }
+    $missing = @($known | Where-Object { $_.Candidates.Count -eq 0 } | ForEach-Object { $_.Type })
+    # With unknown aliases allowed, a type without the name is taken to have it in a newer snapshot.
+    $counted = if ($allowUnknown) { $having } else { @($known) }
+    $common = $null
+    foreach ($one in $counted) {
+        $set = [System.Collections.Generic.HashSet[string]]::new([string[]] $one.Candidates, [System.StringComparer]::OrdinalIgnoreCase)
+        if ($null -eq $common) {
+            $common = $set
+        }
+        else {
+            $common.IntersectWith($set)
+        }
+    }
+    $shared = @($having[0].Candidates | Where-Object { $common.Contains($_) })
+
+    if ($shared.Count -eq 1) {
+        if ($missing.Count -gt 0 -and -not $Field.AllowUnknownAlias) {
+            Add-BylawResolutionDiagnostic -Context $Context -Code 'BYL2006' -Severity Warning -Location $Field.Location -Message (
+                "Field '$name' is not an alias of '$($missing -join "', '")' in the alias snapshot; using '$($shared[0])' because -AllowUnknownAlias is set."
+            )
+        }
+        return ConvertTo-BylawAliasTypeCasing -Alias $shared[0] -Type $having[0].Type
+    }
+    if ($shared.Count -gt 1) {
+        Add-BylawResolutionDiagnostic -Context $Context -Code 'BYL2021' -Location $Field.Location -Message (
+            "Field '$name' matches more than one alias that every type in Resource has: $($shared -join ', '). Use the full alias."
+        )
+        return ''
+    }
+    $parts = foreach ($one in $known) {
+        if ($one.Candidates.Count -eq 0) {
+            "'$($one.Type)' has no such alias"
+        }
+        else {
+            "on '$($one.Type)' it is $(($one.Candidates | ForEach-Object { "'$_'" }) -join ' or ')"
+        }
+    }
+    Add-BylawResolutionDiagnostic -Context $Context -Code 'BYL2021' -Location $Field.Location -Message (
+        "Field '$name' isn't an alias that every type in Resource has: $(@($parts) -join '; '). " +
+        'Use the full alias of the type it is for, or a Resource block for each type.'
+    )
+    ''
 }
 
 function Get-BylawReservedAliasHint {

@@ -3,8 +3,8 @@
 
 function Test-BylawKubernetesPolicy {
     # Mode = 'Microsoft.Kubernetes.Data' and the Kubernetes keyword go together (BYL3160), and its
-    # Resource names one or both cluster types, with no block (BYL3162). Several types in Resource
-    # are for this mode only (ADR-0051).
+    # Resource names one or both cluster types, with no block, and is the only Resource (BYL3162,
+    # ADR-0051).
     param([Parameter(Mandatory)] [BylawPolicy] $Policy, [Parameter(Mandatory)] [scriptblock] $Add)
 
     $mode = if ($Policy.Properties) { $Policy.Properties.Mode } else { $null }
@@ -27,17 +27,15 @@ function Test-BylawKubernetesPolicy {
     }
 
     $scope = $Policy.Resource
-    if ($null -eq $scope) {
+    if ($null -eq $scope -or -not $kubernetesMode) {
+        # Several types, and several Resource blocks, are allowed outside this mode (ADR-0055).
         return
     }
-    # @( ): an if's output is unrolled, so one type would otherwise be a string, with no Count.
-    $types = @(if (@($scope.Types).Count -gt 0) { $scope.Types } else { $scope.Type })
-    if (-not $kubernetesMode) {
-        if ($types.Count -gt 1) {
-            & $Add 'BYL3161' "Resource takes several types only under Mode = '$script:BylawKubernetesMode', for the two cluster types. Write one type, or Resource * with When { Field type | Must -BeIn ... }." $scope.Location
-        }
-        return
+    $scopes = @($Policy.ResourceScopes())
+    if ($scopes.Count -gt 1) {
+        & $Add 'BYL3162' "A policy has one Resource under Mode = '$script:BylawKubernetesMode', naming one or both cluster types: Resource '$($script:BylawKubernetesClusterTypes -join "', '")'." $scopes[1].Location
     }
+    $types = @($scope.AllTypes())
     $others = @($types | Where-Object { $_ -notin $script:BylawKubernetesClusterTypes })
     if ($others.Count -gt 0) {
         $noun = if ($others.Count -eq 1) { "isn't a cluster type" } else { "aren't cluster types" }

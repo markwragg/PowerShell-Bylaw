@@ -87,29 +87,43 @@ function ConvertTo-BylawPolicySource {
         return $result
     }
 
-    # 4. A policy: the type, the When conditions and the violation, from the if.
-    $split = Split-BylawRuleCondition -If $if -Kubernetes $kubernetes
-    if ($split.Problem) {
-        return & $fail $split.Problem
-    }
-    $conjuncts = $split.Conjuncts
-    # Each conjunct in forms the language can write, after the split, so a rewrite that makes a
-    # group, such as not(anyOf[ ... ]) becoming allOf[ ... ], stays one conjunct, as in the input.
-    for ($i = 0; $i -lt $conjuncts.Count; $i++) {
-        $conjuncts[$i] = ConvertTo-BylawPositiveCondition -Condition $conjuncts[$i] -Snapshot $Snapshot -KeepArrays $KeepArrays
+    # 4. A policy: the type, the When conditions and the violation, from the if. An if that is an
+    # anyOf of branches, each with its own type, is a Resource block for each (ADR-0055).
+    $branches = if ($kubernetes) { $null } else { Get-BylawTypeBranch -If $if -Snapshot $Snapshot }
+    $splits = [System.Collections.Generic.List[object]]::new()
+    foreach ($branch in @(if ($branches) { $branches } else { , $if })) {
+        $split = Split-BylawRuleCondition -If $branch -Kubernetes $kubernetes -Snapshot $Snapshot
+        if ($split.Problem) {
+            return & $fail $split.Problem
+        }
+        # Each conjunct in forms the language can write, after the split, so a rewrite that makes
+        # a group, such as not(anyOf[ ... ]) becoming allOf[ ... ], stays one conjunct, as in the
+        # input.
+        for ($i = 0; $i -lt $split.Conjuncts.Count; $i++) {
+            $split.Conjuncts[$i] = ConvertTo-BylawPositiveCondition -Condition $split.Conjuncts[$i] -Snapshot $Snapshot -KeepArrays $KeepArrays
+        }
+        $splits.Add($split)
     }
     # On an array the rewrite would give more than Azure's 5 field counts, try again keeping its
     # [*] conditions as written.
     if ($KeepArrays.Count -eq 0) {
-        $over = @(Get-BylawOverCountedArray -Conjuncts $conjuncts -Rule $rule)
+        $all = [System.Collections.Generic.List[object]]::new()
+        foreach ($split in $splits) {
+            $all.AddRange($split.Conjuncts)
+        }
+        $over = @(Get-BylawOverCountedArray -Conjuncts $all -Rule $rule)
         if ($over.Count -gt 0) {
             return ConvertTo-BylawPolicySource -Definition $Definition -Snapshot $Snapshot -Format $Format -Source $Source -FallbackName $FallbackName -KeepArrays $over
         }
     }
-    if ($split.Type) {
-        # The type keeps the input's spelling, as the compiler keeps the author's (ADR-0008).
-        $context.Type = $split.Type
-        $context.TypeKnown = [bool] $Snapshot.GetTypeName($split.Type)
+    # The effect's fields resolve against every type of every block, as the compiler resolves them.
+    # The type keeps the input's spelling, as the compiler keeps the author's (ADR-0008).
+    $allTypes = @($splits | ForEach-Object { $_.Types } | Where-Object { $_ } | Select-Object -Unique)
+    $anyType = @($splits | Where-Object { -not $_.Type }).Count -gt 0
+    if (-not $anyType -and $allTypes.Count -gt 0) {
+        $context.Type = $allTypes[0]
+        $context.TypeKnown = [bool] $Snapshot.GetTypeName($allTypes[0])
+        $context.Types = $allTypes
     }
     # The file builds only with -AllowUnknownAlias when it uses a type or alias the snapshot
     # doesn't have, anywhere: the type, a related type, or a field, including one in Condition.
@@ -123,8 +137,24 @@ function ConvertTo-BylawPolicySource {
     }
     $result.Templates = $effect.Templates
 
-    # 6. The file.
-    $bodyLines = @(Get-BylawPolicyBodySource -Types $split.Types -Conjuncts $conjuncts -EffectLines $effect.Lines -Context $context)
+    # 6. The file: each block's statements resolve against its own types.
+    $bodyLines = [System.Collections.Generic.List[string]]::new()
+    foreach ($split in $splits) {
+        $blockContext = $context.PSObject.Copy()
+        $blockContext.Type = $split.Type
+        $blockContext.TypeKnown = [bool] ($split.Type -and $Snapshot.GetTypeName($split.Type))
+        $blockContext.Types = @($split.Types)
+        foreach ($line in @(Get-BylawPolicyBodySource -Types $split.Types -Conjuncts $split.Conjuncts -Context $blockContext)) {
+            $bodyLines.Add($line)
+        }
+        # The copy started from the count so far, so its count is the total.
+        $context.EscapeHatch = $blockContext.EscapeHatch
+    }
+    $bodyLines.Add('')
+    foreach ($line in $effect.Lines) {
+        $bodyLines.Add("    $line")
+    }
+    $bodyLines = $bodyLines.ToArray()
     $result.Script = Format-BylawDefinitionSource -Keyword 'Policy' -Name $name -Source $Source -Properties $properties -Parameters $parameters -Format $Format -Body $bodyLines
     # The body on its own, without the Policy block's indent or its first blank line.
     $result.Body = ((@($bodyLines | Select-Object -Skip 1) | ForEach-Object { $_ -replace '^    ', '' }) -join "`n") + "`n"
@@ -244,6 +274,8 @@ function Get-BylawDecompileContext {
         Snapshot     = $Snapshot
         Type         = $null
         TypeKnown    = $false
+        # Every type, when there are several, for the shared short-name rule (ADR-0055).
+        Types        = @()
         ParameterMap = $names
         EscapeHatch  = 0
     }
@@ -251,11 +283,12 @@ function Get-BylawDecompileContext {
 
 function Split-BylawRuleCondition {
     # The if condition as Bylaw writes it: allOf[ type condition, When conditions..., the violation ].
-    # Returns Type (the first type, or $null for Resource *), Types (every type, for a Kubernetes
-    # policy's type in [ ... ]), Conjuncts (the When conditions and, last, the violation) and Problem.
+    # Returns Type (the first type, or $null for Resource *), Types (every type, from type in
+    # [ ... ]), Conjuncts (the When conditions and, last, the violation) and Problem.
     param(
         [Parameter(Mandatory)] [object] $If,
-        [bool] $Kubernetes
+        [bool] $Kubernetes,
+        [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot
     )
 
     $result = [pscustomobject]@{ Type = $null; Types = @(); Conjuncts = $null; Problem = $null }
@@ -283,9 +316,9 @@ function Split-BylawRuleCondition {
             $type = [string] (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'equals')
             $null = $conjuncts.Remove($conjunct)
         }
-        elseif ($Kubernetes -and $null -eq $type -and $conjunct -is [System.Collections.IDictionary] -and @($conjunct.Keys).Count -eq 2 -and
+        elseif ($null -eq $type -and ($Kubernetes -or (Test-BylawTypeListCondition -Condition $conjunct -Snapshot $Snapshot)) -and $conjunct -is [System.Collections.IDictionary] -and @($conjunct.Keys).Count -eq 2 -and
             [string] (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'field') -eq 'type' -and (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'in') -is [System.Collections.IList]) {
-            # type in [ ... ]: written as Resource with each type; one type is type equals it.
+            # type in [ ... ]: written as Resource with each type (ADR-0051, ADR-0055).
             $types = @((Get-BylawDictionaryValue -Dictionary $conjunct -Key 'in') | ForEach-Object { [string] $_ })
             $type = $types[0]
             $null = $conjuncts.Remove($conjunct)
@@ -307,6 +340,54 @@ function Split-BylawRuleCondition {
     $result.Types = if ($types.Count -gt 0) { $types } elseif ($type) { @($type) } else { @() }
     $result.Conjuncts = $conjuncts
     $result
+}
+
+function Test-BylawTypeListCondition {
+    # True for type in [ ... ] of two or more literal types, each once ignoring case and each in the
+    # alias snapshot: what Resource with several types compiles to (ADR-0055). Any other list, such
+    # as one with a parameter, a repeated type, or a retired type such as
+    # Microsoft.ClassicCompute/virtualMachines, stays a When condition, as before.
+    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot)
+
+    if ($Condition -isnot [System.Collections.IDictionary] -or [string] (Get-BylawDictionaryValue -Dictionary $Condition -Key 'field') -ne 'type') {
+        return $false
+    }
+    $list = Get-BylawDictionaryValue -Dictionary $Condition -Key 'in'
+    if ($list -isnot [System.Collections.IList] -or $list.Count -lt 2) {
+        return $false
+    }
+    $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($item in $list) {
+        if ($item -isnot [string] -or $item -notmatch '^[A-Za-z0-9.]+/[A-Za-z0-9./]+$' -or -not $seen.Add($item) -or -not $Snapshot.GetTypeName($item)) {
+            return $false
+        }
+    }
+    $true
+}
+
+function Get-BylawTypeBranch {
+    # The branches of an if that is anyOf[ allOf[ type condition, ... ], ... ], each with a type of
+    # its own, as several Resource blocks compile (ADR-0055). $null for any other if, which
+    # converts as one Resource: an anyOf beside other conditions would need them copied into each
+    # block, which compiles to a different rule.
+    param([AllowNull()] [object] $If, [Parameter(Mandatory)] [BylawAliasSnapshot] $Snapshot)
+
+    $node = Get-BylawSingleChildCondition -Condition $If
+    if (-not (Test-BylawGroupCondition -Condition $node -Kind 'anyOf')) {
+        return $null
+    }
+    # The list itself: Get-BylawDictionaryValue returns it as one object.
+    $children = Get-BylawDictionaryValue -Dictionary $node -Key 'anyOf'
+    if ($children -isnot [System.Collections.IList] -or $children.Count -lt 2) {
+        return $null
+    }
+    foreach ($child in $children) {
+        $split = Split-BylawRuleCondition -If $child -Kubernetes $false -Snapshot $Snapshot
+        if ($split.Problem -or -not $split.Type) {
+            return $null
+        }
+    }
+    , $children
 }
 
 function Get-BylawSingleChildCondition {
@@ -348,12 +429,11 @@ function Get-BylawOverCountedArray {
 }
 
 function Get-BylawPolicyBodySource {
-    # A policy's Resource, with its When and Require blocks, then its effect, as lines indented for
-    # the Policy block. The last conjunct is the violation; each alternative of it is a Require.
+    # One Resource block, with its When and Require blocks, after a blank line, as lines indented
+    # for the Policy block. The last conjunct is the violation; each alternative of it is a Require.
     param(
         [string[]] $Types = @(),
         [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[object]] $Conjuncts,
-        [string[]] $EffectLines = @(),
         [Parameter(Mandatory)] [object] $Context
     )
 
@@ -409,10 +489,6 @@ function Get-BylawPolicyBodySource {
     }
     if ($when.Count -gt 0 -or $null -ne $violation) {
         '    }'
-    }
-    ''
-    foreach ($line in $EffectLines) {
-        "    $line"
     }
 }
 

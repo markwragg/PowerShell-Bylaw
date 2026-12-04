@@ -317,9 +317,8 @@ function ConvertTo-BylawFieldSource {
     }
     # Short when it resolves back to the same alias: Field tries <type>/<name> first, after the
     # reserved fields, so extensions/type stays in full.
-    if ($Context.TypeKnown -and $known.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase) -and
-        -not (Get-BylawReservedField -Name $known.Substring($Context.Type.Length + 1))) {
-        $short = $known.Substring($Context.Type.Length + 1)
+    $short = Get-BylawShortAliasSource -Alias $known -Context $Context
+    if ($short -and -not (Get-BylawReservedField -Name $short)) {
         return [pscustomobject]@{ Text = "Field $(ConvertTo-BylawSourceWord -Text $short)"; IsElement = $false }
     }
     # In full as the input spells it: the compiler keeps its type segments (ADR-0008).
@@ -469,10 +468,43 @@ function ConvertTo-BylawArrayPathSource {
     if ((-not $AllowNested -and $inner.Contains('[*]')) -or -not $Name.Contains('/') -or -not $Context.Snapshot.FindAlias($Name)) {
         return $null
     }
-    if ($Context.TypeKnown -and $Name.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) {
-        return ConvertTo-BylawSourceWord -Text $Name.Substring($Context.Type.Length + 1)
+    $short = Get-BylawShortAliasSource -Alias $Name -Context $Context
+    if ($short) {
+        return ConvertTo-BylawSourceWord -Text $short
     }
     ConvertTo-BylawSourceWord -Text $Name
+}
+
+function Get-BylawShortAliasSource {
+    # The short name Field resolves back to Alias, or '' when it must stay in full. Under one type,
+    # the part after '<type>/'. Under several (ADR-0055), the property path, when it is the one
+    # alias of that name every type has, as the compiler resolves it (Get-BylawSharedShortAlias).
+    param([Parameter(Mandatory)] [string] $Alias, [Parameter(Mandatory)] [pscustomobject] $Context)
+
+    # @( ): an if's output is unrolled, so one type would otherwise be a string, with no Count.
+    $types = @(if ($Context.PSObject.Properties['Types']) { $Context.Types })
+    if ($types.Count -le 1) {
+        if ($Context.TypeKnown -and $Alias.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) {
+            return $Alias.Substring($Context.Type.Length + 1)
+        }
+        return ''
+    }
+    $short = $Alias.Substring($Alias.LastIndexOf('/') + 1)
+    if (-not $short -or (Get-BylawReservedField -Name $short)) {
+        return ''
+    }
+    $common = $null
+    foreach ($type in $types) {
+        if (-not $Context.Snapshot.GetTypeName($type)) {
+            return ''
+        }
+        $set = [System.Collections.Generic.HashSet[string]]::new([string[]] @(Get-BylawShortAliasCandidate -Name $short -Type $type -Snapshot $Context.Snapshot), [System.StringComparer]::OrdinalIgnoreCase)
+        if ($null -eq $common) { $common = $set } else { $common.IntersectWith($set) }
+    }
+    if ($common.Count -eq 1 -and $common.Contains($Alias)) {
+        return $short
+    }
+    ''
 }
 
 function Get-BylawCountStatement {

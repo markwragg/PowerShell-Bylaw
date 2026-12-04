@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-03
 decision-makers: Bylaw maintainers
 ---
@@ -82,8 +82,10 @@ Resource 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineS
 }
 ```
 
-* **The type condition** is `{ "field": "type", "in": [ ... ] }`, types in the order written. A repeated type is an error.
-* **A short name** resolves against each type by ADR-0008's rule 3. It is allowed when it resolves to the same alias, ignoring case, on every type: `imagePublisher` is `Microsoft.Compute/imagePublisher` on both types above. Otherwise it is an error that lists what it resolves to on each type, and where it doesn't resolve. The fix is the full alias, or a `Resource` block for each type. Reserved fields and full aliases are unchanged. The same applies inside `Each`, to the array's alias, and to every other field resolved against the `Resource` type, such as `Modify` and `Append` operations.
+* **The type condition** is `{ "field": "type", "in": [ ... ] }`, types in the order written.
+* **A short name** resolves to the one alias of that name that every type has, ignoring case: `imagePublisher` is `Microsoft.Compute/imagePublisher` on both types above. Otherwise it is an error, BYL2021, that lists what it could be on each type. The fix is the full alias, or a `Resource` block for each type. Reserved fields and full aliases are unchanged. The same applies inside `Each`, to the array's alias, and to every other field resolved against the `Resource` type, such as `Modify` and `Append` operations.
+  Amended 2026-12-03, while building it: the draft said a short name resolves by ADR-0008's rule 3 on each type, and must give the same alias on all of them. That rejects the example above. A virtual machine has both `Microsoft.Compute/virtualMachines/imagePublisher` and `Microsoft.Compute/imagePublisher`, and rule 3 picks the first, the exact `<type>/<name>`, while a scale set has only the second. So under several types, the candidates on each type are every alias whose property path is the name, and the one they all share is the alias. Under one type, rule 3 is unchanged.
+* **A type named twice** in one `Resource` is an error, BYL1071.
 * **Casing** (ADR-0008): the type segments of a resolved alias are spelled as the first type in `Resource` whose segments they match.
 * **Checks that depend on the type** run for each type. A check that is an error for one type is an error, and names the type. Examples are the Indexed mode checks (BYL3044, extended from `When` to `Resource`), `identity.type` under `Modify` (BYL3065), and the checks that compare `AuditIfNotExists` and `DeployIfNotExists`'s `-Type` with the `Resource` type (BYL3090, BYL3092, and the `-Name` rule).
 * **Kubernetes** is unchanged: under `Microsoft.Kubernetes.Data`, `Resource` names one or both cluster types and has no block (ADR-0051, BYL3162).
@@ -109,8 +111,8 @@ Resource 'Microsoft.Compute/virtualMachineScaleSets' {
 * **Short names** in a block resolve against that block's type or types. Fields outside a block that resolve against the `Resource` type, such as `Modify` and `Append` operations, resolve against every type of every block, by the rule above.
 * **The effect and its details are shared** by every block, as Azure has one `then`. This needs no restriction by effect. The existence condition of `AuditIfNotExists` and `DeployIfNotExists` resolves against `-Type`, the related resource (ADR-0030), not the `Resource` type. 128 of the 181 policies counted above use one of them, often with one related type for every branch, such as `Microsoft.Insights/diagnosticSettings`.
 * **A block may name several types**, so the two forms combine.
-* **Two blocks may name the same type**, for example with different `When` blocks. Azure evaluates the branches independently, so this is only a warning when the two blocks are identical.
-* **`Resource *`** stays on its own: with another `Resource` block it is an error, since a type-less branch makes the others redundant.
+* **Two blocks may name the same type**, for example with different `When` blocks. Azure evaluates the branches independently, so this is only a warning, BYL3163, when the two blocks are identical: the same types, and the same block text, ignoring whitespace.
+* **`Resource *`** stays on its own: with another `Resource` block it is an error, BYL1070, since a type-less branch makes the others redundant.
 * **A block without `{ }`** works as it does now (ADR-0002): every resource of its type matches, with the same warning.
 * BYL1004 no longer applies to `Resource`. It still applies to `Properties` and `Deployment`.
 
@@ -120,6 +122,7 @@ Resource 'Microsoft.Compute/virtualMachineScaleSets' {
 
 * A top-level `type in [ ... ]` of literal types becomes `Resource` with those types. Each field is shortened where the short form resolves back to the same alias on every type, and kept in full otherwise. This changes about 116 converted policies, about 71 of them with every field shortened.
 * A rule whose whole `if` is an `anyOf`, each branch with a literal type condition at its top level, becomes one `Resource` block for each branch. Each branch then converts as a whole rule does now, its other conditions split into `When` and `Require`. This changes about 177 converted policies. An `anyOf` beside other top-level conditions stays as it is now: copying those conditions into each block would change the compiled shape, and the proof would fail.
+* Amended 2026-12-03, once built: a type list is written as `Resource` only when every type is in the alias snapshot. 25 built-ins list a retired classic type, such as `Microsoft.ClassicCompute/virtualMachines`, which Azure no longer publishes aliases for, and as `Resource` they would build only with `-AllowUnknownAlias`; they stay a `When` condition. The gallery rebuilt with this change converts exactly what it did before, and 232 converted policies read differently: 51 with several types in one `Resource`, and 181 with a block for each type, fewer than estimated above, mostly for the classic types.
 
 ### Consequences
 
@@ -134,7 +137,7 @@ Resource 'Microsoft.Compute/virtualMachineScaleSets' {
 
 * Unit tests for the shared-alias rule: a name that resolves the same on every type, one that resolves differently, one missing on one type, and casing.
 * Unit tests for each type-dependent check under several types.
-* Golden tests: `Audit-AzureHybridBenefit` as several types in one `Resource`, encryption at host as two blocks, and a `DeployIfNotExists` on diagnostic settings across several types as blocks.
+* Golden tests: `Audit-AzureHybridBenefit` as several types in one `Resource`, encryption at host as two blocks, and an `AuditIfNotExists` on diagnostic settings across two blocks.
 * Decompiler tests for both shapes, and the gallery rebuilt with its counts and pages compared before and after.
 * SPEC.md, the guide's Writing policies page, BYL1004's text, and BYL3161's retirement updated with the change.
 

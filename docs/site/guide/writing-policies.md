@@ -7,7 +7,7 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
 | `Policy 'name' { }` | One policy definition. The name becomes the definition's `name` and its file name, so renaming it creates a new definition. Any name Azure accepts that is also a safe file name works, such as `Deny-Storage-minTLS` (ADR-0010); lowercase with hyphens is the suggested style for new policies. Names are unique across a build, ignoring case. |
 | `Properties @{ }` | `DisplayName`, `Description`, `Category`, `Version`, `PolicyVersion`, `Mode`, `Preview`, `Deprecated`, `Metadata`. EPAC output needs `Category` and `Version`. `Version` is `metadata.version`; `PolicyVersion` is the top-level `version` of Azure's custom policy versioning, which is in preview, and only plain JSON output writes it. `Mode` is `All` (the default) or `Indexed`. Unknown keys fail the build. |
 | `Parameter Name` | A policy parameter, with `-Type`, `-AllowedValues`, `-Default`, `-DisplayName`, `-Description`, `-JsonName`, `-Metadata`, `-Schema`. The JSON name is the name with its first letter lower-cased, so `AllowedLocations` is emitted as `allowedLocations`; `-JsonName` sets it exactly. For a long declaration, give the options as a hashtable after the name, one per line: `Parameter AllowedLocations @{ Type = 'Array'; Default = 'uksouth' }`. See [Parameters](#parameters). |
-| `Resource 'type' { }` | The resource type the rule applies to, and the type short field names resolve against. `Resource *` applies to every type; use standard fields such as `location`, or full aliases. Every policy has one `Resource`, but the `{ }` after it is optional: `Resource 'type'` on its own, with no requirements, selects every resource of the type, as an `AuditIfNotExists` or `DeployIfNotExists` policy often does. |
+| `Resource 'type' { }` | The resource type the rule applies to, and the type short field names resolve against. `Resource *` applies to every type; use standard fields such as `location`, or full aliases. Every policy has a `Resource`, but the `{ }` after it is optional: `Resource 'type'` on its own, with no requirements, selects every resource of the type, as an `AuditIfNotExists` or `DeployIfNotExists` policy often does. For several types, see [Policies on several types](#policies-on-several-types). |
 | `When { }` | Conditions that decide whether the policy applies. Written and emitted as is. |
 | `Require 'description' { }` | A requirement a compliant resource meets. All `Require` blocks must hold, and so must all `Must` statements inside one. |
 | `Each path[*] { }` | A condition on every element of an array, or with `-Where { }` on the elements it chooses. Can be nested. A missing or empty array passes. See [Array properties](array-properties.md#every-element-each). |
@@ -58,6 +58,42 @@ Require 'Not open to every network' {
 For a requirement on some elements of an array, such as the inbound rules that allow traffic, use `Each -Where` rather than `AnyOf`. [Array properties](array-properties.md) covers `Each`, `Each -Where` and `Count` in full: nested arrays, arrays of plain values, and what happens when an array is missing or empty.
 
 Keywords other than `Policy` and `Initiative` exist only inside those blocks, so they don't clash with commands of the same name, and calling them elsewhere gives a clear error. `Must` was chosen over `Should` so Bylaw and Pester can be used in the same session.
+
+## Policies on several types
+
+When the same rule applies to several types, name them all in one `Resource`. A short field name then resolves to the alias that every type has. Here `licenseType`, `imagePublisher` and `imageOffer` are `Microsoft.Compute/licenseType` and so on, which virtual machines and scale sets both have:
+
+```powershell
+Resource 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineScaleSets' {
+    When {
+        Field imagePublisher | Must -Be 'MicrosoftWindowsServer'
+        Field imageOffer | Must -Be 'WindowsServer'
+    }
+    Require 'Azure Hybrid Benefit' {
+        Field licenseType | Must -Be 'Windows_Server'
+    }
+}
+```
+
+A name that isn't an alias of every type, or is a different alias on each, is an error, BYL2021, which says what it is on each type. Use the full alias, which then applies only to that type's resources, or a block for each type.
+
+When the types keep the property in different places, write a `Resource` block for each. A resource is non-compliant when it matches a block and fails that block's requirements, so each block reads as a policy of its own, sharing one effect:
+
+```powershell
+Resource 'Microsoft.Compute/virtualMachines' {
+    Require 'Encryption at host' {
+        Field securityProfile.encryptionAtHost | Must -Be $true
+    }
+}
+
+Resource 'Microsoft.Compute/virtualMachineScaleSets' {
+    Require 'Encryption at host' {
+        Field virtualMachineProfile.securityProfile.encryptionAtHost | Must -Be $true
+    }
+}
+```
+
+The blocks compile to an `anyOf` with a branch for each. `Resource *` can't be used with other blocks, since its branch already matches every resource. Fields in the effect itself, such as a `Modify` operation's, resolve against every type of every block, by the same rule as several types in one `Resource`.
 
 ## Parameters
 

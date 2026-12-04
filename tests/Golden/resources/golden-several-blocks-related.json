@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json",
+  "name": "golden-several-blocks-related",
+  "properties": {
+    "displayName": "Golden: premium key vaults and event hub namespaces send logs to a workspace",
+    "mode": "Indexed",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Monitoring"
+    },
+    "parameters": {
+      "workspaceId": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Workspace id",
+          "description": "The Log Analytics workspace resource ID."
+        }
+      },
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Enable or disable the execution of the policy"
+        },
+        "allowedValues": [
+          "AuditIfNotExists",
+          "Disabled"
+        ],
+        "defaultValue": "AuditIfNotExists"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "field": "type",
+                "equals": "Microsoft.KeyVault/vaults"
+              },
+              {
+                "field": "Microsoft.KeyVault/vaults/sku.name",
+                "equals": "premium"
+              }
+            ]
+          },
+          {
+            "field": "type",
+            "equals": "Microsoft.EventHub/namespaces"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.Insights/diagnosticSettings",
+          "existenceCondition": {
+            "field": "Microsoft.Insights/diagnosticSettings/workspaceId",
+            "equals": "[parameters('workspaceId')]"
+          }
+        }
+      }
+    }
+  }
+}
