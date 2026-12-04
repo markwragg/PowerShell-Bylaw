@@ -8,7 +8,7 @@ Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath
 ```
 
 - **Formats:** `PlainJson`, the default, writes `{ "name", "properties" }`, the layout Azure publishes built-in definitions in, for `New-AzPolicyDefinition`, the Azure CLI, Bicep, Terraform or the portal. It emits the policy as written: a literal effect stays literal, nothing is generated, and `Category` and `Version` are optional. `Epac` writes EPAC policy definition files with a `$schema`, and generates what EPAC requires: an `effect` parameter for a literal effect, and parameter display names. EPAC also needs `Category` and `Version` in `Properties`. The policy rule is the same in both, apart from the effect. `-Format` chooses for one build, and `format` in `bylaw.json` for every build.
-- **Output layout:** one file per policy or initiative, named after it, in a folder structure that mirrors the sources. Initiatives go to `-InitiativeOutputPath` when it is set. Files whose content hasn't changed aren't rewritten.
+- **Output layout:** one file per policy or initiative, named after it, in a folder structure that mirrors the sources. Initiatives go to `-InitiativeOutputPath` when it is set. Files whose content hasn't changed aren't rewritten. With `"fileSuffix": true` in `bylaw.json`, policies are named `<name>.policy.json` and initiatives `<name>.initiative.json`.
 - **All or nothing:** every file is compiled and every error reported. If anything fails, nothing is written.
 - **No deletion:** Bylaw never deletes output. It warns about JSON files in the output folders that the build didn't produce, so you can remove policies and initiatives you've deleted. Deployment template files are inputs, so they're never reported.
 - **Isolation:** each file is compiled in a fresh runspace, so variables and functions can't leak between files. Several files compile at once; `-ThrottleLimit` sets how many, and `-ThrottleLimit 1` compiles one at a time. Files that change environment variables or other process-wide state should be built with `-ThrottleLimit 1`.
@@ -71,11 +71,12 @@ An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at 
   "suppress": { "BYL3029": "Parameters are kept for assignments that set them." },
   "warningsAsErrors": true,
   "restricted": true,
-  "provenance": true
+  "provenance": true,
+  "fileSuffix": true
 }
 ```
 
-`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. `suppress` and `warningsAsErrors` are described in [Suppressing a diagnostic](#suppressing-a-diagnostic), and `restricted` in [Bylaw in a pipeline](#bylaw-in-a-pipeline). `provenance` writes `"generatedBy": "bylaw"` in the metadata of every definition, so definitions Bylaw built can be told apart in Azure. The value never changes, so it adds no noise to diffs, but turning it on changes every definition once, and EPAC, which compares metadata, redeploys them all. It is off by default. Command-line parameters take precedence over these settings, and unknown keys fail the build.
+`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. `suppress` and `warningsAsErrors` are described in [Suppressing a diagnostic](#suppressing-a-diagnostic), and `restricted` in [Bylaw in a pipeline](#bylaw-in-a-pipeline). `provenance` writes `"generatedBy": "bylaw"` in the metadata of every definition, so definitions Bylaw built can be told apart in Azure. The value never changes, so it adds no noise to diffs, but turning it on changes every definition once, and EPAC, which compares metadata, redeploys them all. It is off by default. `fileSuffix` names output files `<name>.policy.json` and `<name>.initiative.json` rather than `<name>.json`, so policies and initiatives can be told apart in a shared folder, and an editor can match each to its schema by name. Only files named that way are then reported as output the build didn't produce (BYL5030), so other JSON in the folder is left alone. It is off by default; when you turn it on, every output file is renamed, so delete the old `<name>.json` files, which aren't reported. Command-line parameters take precedence over these settings, and unknown keys fail the build.
 
 ## Suppressing a diagnostic
 

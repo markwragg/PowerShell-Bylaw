@@ -71,9 +71,9 @@
         @{
             Code        = 'BYL5008'
             Severity    = 'Error'
-            Title       = 'Invalid suppress, warningsAsErrors, restricted or provenance'
-            Explanation = 'suppress in bylaw.json is an object of Bylaw diagnostic codes, each with the reason the project accepts it, and warningsAsErrors, restricted and provenance are true or false (ADR-0054, ADR-0047, ADR-0019). A code that isn''t a Bylaw code, or one without a reason, is an error, so a suppression always says why.'
-            Fix         = 'Give each code its reason, and warningsAsErrors, restricted and provenance a boolean.'
+            Title       = 'Invalid suppress, warningsAsErrors, restricted, provenance or fileSuffix'
+            Explanation = 'suppress in bylaw.json is an object of Bylaw diagnostic codes, each with the reason the project accepts it, and warningsAsErrors, restricted, provenance and fileSuffix are true or false (ADR-0054, ADR-0047, ADR-0019). A code that isn''t a Bylaw code, or one without a reason, is an error, so a suppression always says why.'
+            Fix         = 'Give each code its reason, and warningsAsErrors, restricted, provenance and fileSuffix a boolean.'
             Example     = @'
 {
   "suppress": {
@@ -135,7 +135,7 @@ Effect (Param Effect)
             Code        = 'BYL5030'
             Severity    = 'Warning'
             Title       = 'Output file not produced by this build'
-            Explanation = 'The output folder has a .json file that this build didn''t write, usually from a policy that has since been renamed or removed. Bylaw never deletes output.'
+            Explanation = 'The output folder has a .json file that this build didn''t write, usually from a policy that has since been renamed or removed. Bylaw never deletes output. With "fileSuffix": true in bylaw.json, only .policy.json and .initiative.json files are checked, so other JSON in the folder is left alone.'
             Fix         = 'Delete the file if its policy or initiative is gone.'
             Adr         = '0011'
         }
