@@ -336,9 +336,7 @@ Done on 2026-12-03: the gallery now converts 97% of the built-ins (2,999), 19 of
 
 Before 1.0. Milestones 8 and 9 were the last ones marked "before 1.0", and the language now covers every effect, initiatives, and conversion of 97% of the built-ins. A 1.0 is a promise not to break what users depend on, so this milestone settles what that promise covers and fixes anything awkward first. It is released as 0.11.0-beta, which tells early users the surface is meant to hold, while a change is still cheap. Staged for release on 2026-12-04, with every item in the beta list below done. 1.0 follows when a beta has gone a while without a breaking change. The policy behaviour tests and caller identity milestones add to the language without breaking it, so they can come after 1.0.
 
-It has two parts: the beta, and adoption work done alongside it. Both depend on the naming review, which comes first: editor support and the Agent Skill write keyword, parameter and diagnostic names into grammars, snippets and instructions, so those names are settled before either is built. Planned on 2026-12-03.
-
-Suggested order: the naming review; accepting ADR-0047 and ADR-0019 together; restricted mode; then `Microsoft.Network.Data`, the file name suffix and the provenance marker, each a small change; then the 1.0 promise and the beta release. The adoption work runs alongside from the ADR reviews on, and doesn't hold the beta back.
+Done: released as 0.11.0-beta on 2026-12-04. The naming review came first, and names were frozen for the beta. Editor and AI support, which ran alongside the beta here, is now Milestone 11.
 
 #### The beta
 
@@ -364,12 +362,12 @@ Suggested order: the naming review; accepting ADR-0047 and ADR-0019 together; re
 - Done on 2026-12-04: what 1.0 promises and what it doesn't, in `docs/site/compatibility.md`, such as diagnostic messages, which can change, and new warnings, which a minor release can add. Linked from the README, the site's navigation and its landing page. Decided on 2026-12-04: a minor release may add an error only for what Azure rejects when a definition is created or assigned, measured first; may fix output that is wrong, listed under "Output changes" in the changelog, but not output that is only written differently; and raises the lowest PowerShell version, 7.2, only when Bylaw needs something it lacks or it can no longer be tested, a release ahead. CI now runs the tests on PowerShell 7.2, on Pester 5, which is the last that loads there.
 - Done on 2026-12-04: conversion gaps from the gallery, where they are cheap (#156). Of the 17, 9 convert, 4 are BYL6013 because the source breaks a check (BYL1060, BYL3023, BYL3094 joined the source checks), and 4 are BYL6002, named clearly. The gallery converts 3,003 built-ins and 529 Community Policy definitions. Left for a later language decision, not built: `DenyAction -CascadeBehavior (Param ...)`, whose Azure behaviour hasn't been measured, and a related resource type chosen by an expression, which the existence condition's fields can't resolve against.
 
-#### Adoption, alongside the beta
+### Milestone 11: editor and AI support
 
-Writing Bylaw should be easy in an editor and for an AI agent. None of this changes the language, so it can ship on its own schedule, but it is built against the frozen names.
+After the beta, before 1.0. Moved here on 2026-12-04 from Milestone 10, where it ran alongside the beta. Writing Bylaw should be easy in an editor and for an AI agent. None of this changes the language, so it can ship on its own schedule, but it is built against the frozen names.
 
 - Editor support. Bylaw files are `.bylaw.ps1`, so the PowerShell extension already highlights them; this adds what it can't:
-  - Argument completers for `Field` driven by the enclosing `Resource` type, and for other keyword parameters, in the module itself, so they work in any editor that uses PowerShell Editor Services.
+  - Argument completers, from native completers that read the syntax tree, so they work in any editor that uses PowerShell Editor Services (ADR-0057, accepted 2026-12-04): resource types, fields for the type in context, effects and keyword values, `Param` names, `Parameter -Type` and role names, and `Get-BylawAlias`'s and `Update-BylawAliasCache`'s types. Parameter names aren't completed, since that would need exported stubs, which ADR-0005 rejected. Measured: today an editor offers file names for keyword arguments.
   - A VS Code extension, in its own repository and released on its own: snippets for the keywords and common patterns, BYL diagnostics in the Problems panel from `Build-Bylaw`, and a preview of the compiled JSON beside the file. Compiling on save uses restricted mode, or VS Code's workspace trust.
   - A JSON schema matched by file name for `bylaw.json`, and for the output when the suffix is on.
 - AI support (#102), without an MCP server:
