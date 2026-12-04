@@ -135,16 +135,30 @@ function Test-BylawBuildPolicySet {
     }
 }
 
+function Get-BylawOutputExtension {
+    # An output file's extension: the format's, such as .json, or with "fileSuffix": true in
+    # bylaw.json, .policy.json or .initiative.json, so policies and initiatives can be told apart
+    # in a shared folder, and editors can match a schema by name.
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [string] $Kind, [Parameter(Mandatory)] [string] $Extension, [switch] $FileSuffix)
+
+    if ($FileSuffix) {
+        return ".$($Kind.ToLowerInvariant())$Extension"
+    }
+    $Extension
+}
 function Set-BylawBuildOutputFile {
     # Gives each entry its OutputFile, mirroring the source folders (ADR-0011): under the
     # initiatives' folder for an initiative (ADR-0035), the policies' one otherwise. $null when the
-    # build writes nothing.
+    # build writes nothing. With -FileSuffix, from "fileSuffix": true in bylaw.json, the name is
+    # <name>.policy.json or <name>.initiative.json.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Sets a property on in-memory objects only.')]
     param(
         [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled,
         [string] $OutputRoot,
         [string] $InitiativeRoot,
-        [Parameter(Mandatory)] [string] $Extension
+        [Parameter(Mandatory)] [string] $Extension,
+        [switch] $FileSuffix
     )
 
     foreach ($entry in $Compiled) {
@@ -152,7 +166,7 @@ function Set-BylawBuildOutputFile {
         $root = if ($entry.Kind -eq 'Initiative') { $InitiativeRoot } else { $OutputRoot }
         if ($OutputRoot -and $root) {
             $folder = [System.IO.Path]::GetDirectoryName($entry.Source.Relative)
-            $outputFile = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($root, $folder, $entry.Policy.Name + $Extension))
+            $outputFile = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($root, $folder, $entry.Policy.Name + (Get-BylawOutputExtension -Kind $entry.Kind -Extension $Extension -FileSuffix:$FileSuffix)))
         }
         $entry | Add-Member -NotePropertyName OutputFile -NotePropertyValue $outputFile
     }
@@ -170,7 +184,9 @@ function Write-BylawBuildOutput {
         [string] $InitiativeRoot,
         [Parameter(Mandatory)] [string] $Extension,
         # The settings file, which isn't stale output when the build writes into its folder.
-        [string] $SettingsPath
+        [string] $SettingsPath,
+        # With "fileSuffix": true, only files named as Bylaw names them can be stale output.
+        [switch] $FileSuffix
     )
 
     $produced = [System.Collections.Generic.HashSet[string]]::new([string[]] @($Compiled | ForEach-Object { $_.OutputFile }), [System.StringComparer]::OrdinalIgnoreCase)
@@ -188,8 +204,11 @@ function Write-BylawBuildOutput {
     $existing = [System.Collections.Generic.SortedSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($root in $roots) {
         if ([System.IO.Directory]::Exists($root)) {
-            foreach ($file in [System.IO.Directory]::GetFiles($root, '*' + $Extension, [System.IO.SearchOption]::AllDirectories)) {
-                $null = $existing.Add($file)
+            $patterns = if ($FileSuffix) { @('Policy', 'Initiative' | ForEach-Object { '*' + (Get-BylawOutputExtension -Kind $_ -Extension $Extension -FileSuffix) }) } else { @('*' + $Extension) }
+            foreach ($pattern in $patterns) {
+                foreach ($file in [System.IO.Directory]::GetFiles($root, $pattern, [System.IO.SearchOption]::AllDirectories)) {
+                    $null = $existing.Add($file)
+                }
             }
         }
     }

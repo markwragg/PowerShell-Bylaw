@@ -887,3 +887,54 @@ Policy 'broken' {
         }
     }
 }
+
+Describe 'Build-Bylaw with "fileSuffix": true' {
+    BeforeAll {
+        $script:SuffixInitiative = @"
+Initiative 'storage-baseline' {
+    Properties @{ DisplayName = 'Storage baseline'; Category = 'Storage'; Version = '1.0.0' }
+    PolicyDefinition 'test-policy'
+}
+"@
+        $script:SuffixSource = (Get-TestPolicyText) + "`n" + $SuffixInitiative
+    }
+
+    It 'names policies .policy.json and initiatives .initiative.json, in <Format>' -ForEach @(
+        @{ Format = 'PlainJson'; Settings = '{ "fileSuffix": true, "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso" }' }
+        @{ Format = 'Epac'; Settings = '{ "fileSuffix": true }' }
+    ) {
+        $project = New-TestProject @{ 'src/storage/a.bylaw.ps1' = $SuffixSource; 'bylaw.json' = $Settings }
+        $out = Join-Path $project 'out'
+        $results = @(Build-Bylaw -Path (Join-Path $project 'src') -OutputPath $out -Format $Format -PassThru)
+        ($results | Where-Object Kind -EQ 'Policy').OutputFile | Should -Be (Join-Path $out 'storage/test-policy.policy.json')
+        ($results | Where-Object Kind -EQ 'Initiative').OutputFile | Should -Be (Join-Path $out 'storage/storage-baseline.initiative.json')
+        @(Get-ChildItem -LiteralPath $out -Recurse -File | ForEach-Object Name | Sort-Object) | Should -Be @('storage-baseline.initiative.json', 'test-policy.policy.json')
+    }
+
+    It 'writes plain .json names without it' {
+        $project = New-TestProject @{ 'src/a.bylaw.ps1' = Get-TestPolicyText; 'bylaw.json' = '{ "fileSuffix": false }' }
+        $out = Join-Path $project 'out'
+        $null = Build-Bylaw -Path (Join-Path $project 'src') -OutputPath $out
+        @(Get-ChildItem -LiteralPath $out -File | ForEach-Object Name) | Should -Be @('test-policy.json')
+    }
+
+    It 'reports as stale output only files named as Bylaw names them' {
+        $project = New-TestProject @{
+            'src/a.bylaw.ps1'        = Get-TestPolicyText
+            'bylaw.json'             = '{ "fileSuffix": true }'
+            'out/old.policy.json'    = '{}'
+            'out/old.initiative.json' = '{}'
+            'out/settings.json'      = '{}'
+        }
+        $null = Build-Bylaw -Path (Join-Path $project 'src') -OutputPath (Join-Path $project 'out') -WarningVariable warnings -WarningAction SilentlyContinue
+        $text = $warnings -join "`n"
+        $text | Should -BeLike '*old.policy.json BYL5030*'
+        $text | Should -BeLike '*old.initiative.json BYL5030*'
+        $text | Should -Not -BeLike '*settings.json BYL5030*'
+    }
+
+    It 'reports a fileSuffix that isn''t true or false, with BYL5008' {
+        $project = New-TestProject @{ 'a.bylaw.ps1' = Get-TestPolicyText; 'bylaw.json' = '{ "fileSuffix": "policy" }' }
+        { Build-Bylaw -Path $project -PassThru } | Should -Throw '*BYL5008*fileSuffix must be true or false*'
+    }
+}

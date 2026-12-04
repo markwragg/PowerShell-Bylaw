@@ -291,10 +291,10 @@ function Build-Bylaw {
         }
 
         # 7. The output: a file for each policy and initiative, unless only -PassThru was asked for.
-        Set-BylawBuildOutputFile -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension
+        Set-BylawBuildOutputFile -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -FileSuffix:$settingsResult.Settings.FileSuffix
         $output = [pscustomobject]@{ Written = 0; Unchanged = 0; Stale = 0 }
         if ($outputRoot) {
-            $output = Write-BylawBuildOutput -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -SettingsPath $settingsResult.Settings.Path
+            $output = Write-BylawBuildOutput -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -SettingsPath $settingsResult.Settings.Path -FileSuffix:$settingsResult.Settings.FileSuffix
             $warningCount += $output.Stale
         }
         if ($PassThru) {
