@@ -453,6 +453,12 @@ function ConvertTo-BylawNormalForm {
         $operator = $script:BylawPositiveOperator[$operator]
         $negated = -not $negated
     }
+    # greaterOrEquals is not(less), and lessOrEquals not(greater), on a missing field as on a
+    # present one (measured, ADR-0004). A count's comparison is a range instead, below.
+    elseif ($null -eq $count -and $operator -in 'greaterorequals', 'lessorequals') {
+        $operator = if ($operator -eq 'greaterorequals') { 'less' } else { 'greater' }
+        $negated = -not $negated
+    }
 
     if ($null -ne $count) {
         return ConvertTo-BylawCountForm -Count $count -Operator $operator -Value $value -Negated $negated -Context $Context
@@ -726,8 +732,9 @@ function Test-BylawNormalFormEquivalence {
     $leftBits = Get-BylawTruthVector -Form $Left -Atoms $names -Words $words
     $rightBits = Get-BylawTruthVector -Form $Right -Atoms $names -Words $words
     $valid = if ($assignments -ge 64) { [uint64]::MaxValue } else { [uint64] (([uint64] 1 -shl [int] $assignments) - [uint64] 1) }
+    $possible = Get-BylawPossibleAssignment -Atoms $names -Words $words
     for ($word = 0; $word -lt $words; $word++) {
-        $different = ($leftBits[$word] -bxor $rightBits[$word]) -band $valid
+        $different = ($leftBits[$word] -bxor $rightBits[$word]) -band $valid -band $possible[$word]
         if ($different -ne 0) {
             $bit = 0
             while ((($different -shr $bit) -band 1) -eq 0) {
@@ -747,6 +754,38 @@ function Test-BylawNormalFormEquivalence {
         }
     }
     [pscustomobject]@{ Result = 'Equivalent'; Message = '' }
+}
+
+function Get-BylawPossibleAssignment {
+    # The assignments that can happen, 64 to a word as in Get-BylawTruthVector. The positive
+    # operators an atom has (the negated ones are not around their positive, and greaterOrEquals
+    # and lessOrEquals not around less and greater) are false on a missing field (ADR-0004), so no
+    # resource has such a condition true and the same field's exists false. Leaving those
+    # assignments out makes a guard the JSON doesn't need, such as allOf[ exists: true, less ],
+    # the same as the condition alone. A field with no exists atom is unconstrained: the other
+    # atoms on it can all be false, which is what a missing field gives.
+    param([Parameter(Mandatory)] [string[]] $Atoms, [Parameter(Mandatory)] [int] $Words)
+
+    $possible = [uint64[]] (@([uint64]::MaxValue) * $Words)
+    foreach ($atom in $Atoms) {
+        if ($atom -notmatch '^(field:[^|]+)\|(equals|in|like|match|matchinsensitively|contains|containskey|greater|less)\|') {
+            continue
+        }
+        $existsKey = "$($Matches[1])|exists"
+        if ([array]::IndexOf($Atoms, $existsKey) -lt 0) {
+            continue
+        }
+        # not(P) or exists: the assignments where P doesn't hold on a missing field.
+        $holds = New-BylawFormNode -Kind 'or' -Children @(
+            (New-BylawFormNode -Kind 'atom' -Key $atom -Negated $true),
+            (New-BylawFormNode -Kind 'atom' -Key $existsKey)
+        )
+        $vector = Get-BylawTruthVector -Form $holds -Atoms $Atoms -Words $Words
+        for ($word = 0; $word -lt $Words; $word++) {
+            $possible[$word] = $possible[$word] -band $vector[$word]
+        }
+    }
+    , $possible
 }
 
 function Format-BylawAtom {

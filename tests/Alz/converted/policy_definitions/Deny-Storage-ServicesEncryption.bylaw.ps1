@@ -19,23 +19,19 @@ Policy 'Deny-Storage-ServicesEncryption' {
 
     Resource 'Microsoft.Storage/storageAccounts' {
 
-        Require 'encryption.services.blob.enabled exists and is true' {
-            Field encryption.services.blob.enabled | Must -Exist
+        Require 'encryption.services.blob.enabled is true' {
             Field encryption.services.blob.enabled | Must -Be $true
         }
 
-        Require 'encryption.services.file.enabled exists and is true' {
-            Field encryption.services.file.enabled | Must -Exist
+        Require 'encryption.services.file.enabled is true' {
             Field encryption.services.file.enabled | Must -Be $true
         }
 
-        Require 'encryption.services.queue.keyType exists and is Account' {
-            Field encryption.services.queue.keyType | Must -Exist
+        Require 'encryption.services.queue.keyType is Account' {
             Field encryption.services.queue.keyType | Must -Be 'Account'
         }
 
-        Require 'encryption.services.table.keyType exists and is Account' {
-            Field encryption.services.table.keyType | Must -Exist
+        Require 'encryption.services.table.keyType is Account' {
             Field encryption.services.table.keyType | Must -Be 'Account'
         }
     }

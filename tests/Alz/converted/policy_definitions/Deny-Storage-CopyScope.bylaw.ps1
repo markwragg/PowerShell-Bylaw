@@ -25,10 +25,6 @@ Policy 'Deny-Storage-CopyScope' {
 
     Resource 'Microsoft.Storage/storageAccounts' {
 
-        Require 'allowedCopyScope exists' {
-            Field allowedCopyScope | Must -Exist
-        }
-
         Require 'allowedCopyScope is the AllowedCopyScope parameter' {
             Field allowedCopyScope | Must -Be (Param AllowedCopyScope)
         }

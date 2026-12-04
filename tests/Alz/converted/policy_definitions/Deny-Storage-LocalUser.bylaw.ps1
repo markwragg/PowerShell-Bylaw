@@ -19,10 +19,6 @@ Policy 'Deny-Storage-LocalUser' {
 
     Resource 'Microsoft.Storage/storageAccounts' {
 
-        Require 'isLocalUserEnabled exists' {
-            Field isLocalUserEnabled | Must -Exist
-        }
-
         Require 'isLocalUserEnabled is false' {
             Field isLocalUserEnabled | Must -Be $false
         }

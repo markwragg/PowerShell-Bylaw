@@ -26,10 +26,6 @@ Policy 'Deny-Storage-NetworkAclsBypass' {
 
     Resource 'Microsoft.Storage/storageAccounts' {
 
-        Require 'networkAcls.bypass exists' {
-            Field networkAcls.bypass | Must -Exist
-        }
-
         Require 'networkAcls.bypass is one of the AllowedBypassOptions parameter' {
             Field networkAcls.bypass | Must -BeIn (Param AllowedBypassOptions)
         }

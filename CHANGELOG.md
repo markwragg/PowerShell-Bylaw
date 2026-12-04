@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `ConvertTo-Bylaw` drops an `exists` guard that changes nothing, rather than writing it as a statement of its own. ALZ often writes `anyOf[ exists: false, notEquals ]`, where `notEquals` is already true on a missing field, and `allOf[ exists: true, less ]`, where `less` is already false. These were written as a `Require` with `Must -Exist` beside the real requirement, or as `AnyOf { Must -Not -Exist; Must -BeGreaterOrEqual ... -IfPresent }`. They are now the one `Must` statement they mean, such as `Field minTlsVersion | Must -BeGreaterOrEqual (Param MinTlsVersion) -IfPresent`. The proof knows that a field condition can't be true on a missing field (ADR-0041), so it shows each is the same as the original. 15 of the ALZ conversions are shorter.
+
 ## [0.11.0-beta] - 2026-12-04
 
 * **The first beta.** Bylaw's keywords, commands and `bylaw.json` settings are now settled for 1.0, and the new [Compatibility](https://bylaw.cloud/0.11/compatibility/) page says what 1.0 promises not to break. The betas are meant to hold to it too. This release adds restricted mode, several resource types in one policy, Virtual Network Manager policies, a provenance marker, an output file name suffix, and a guide to building in GitHub Actions and Azure DevOps.

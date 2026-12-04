@@ -142,6 +142,24 @@ Describe 'Compare-BylawDefinition' {
                 Right = '{ "field": "a", "equals": "1" }'
             }
             @{
+                # less is false on a missing field (ADR-0004), so the guard changes nothing.
+                Case  = 'a redundant exists: true guard'
+                Left  = '{ "allOf": [ { "field": "a", "exists": "true" }, { "field": "a", "less": "1.2" } ] }'
+                Right = '{ "field": "a", "less": "1.2" }'
+            }
+            @{
+                # notEquals is true on a missing field, so the guard changes nothing.
+                Case  = 'a redundant exists: false guard'
+                Left  = '{ "anyOf": [ { "field": "a", "exists": "false" }, { "field": "a", "notEquals": true } ] }'
+                Right = '{ "field": "a", "notEquals": true }'
+            }
+            @{
+                # greaterOrEquals is true on a missing field, as not(less) is.
+                Case  = 'greaterOrEquals and not less, with a redundant guard'
+                Left  = '{ "anyOf": [ { "field": "a", "exists": "false" }, { "field": "a", "greaterOrEquals": 2 } ] }'
+                Right = '{ "not": { "field": "a", "less": 2 } }'
+            }
+            @{
                 Case  = "count wheres written differently"
                 Left  = '{ "count": { "field": "a[*]", "where": { "not": { "anyOf": [ { "field": "a[*].x", "equals": "1" }, { "field": "a[*].y", "equals": "2" } ] } } }, "greater": 0 }'
                 Right = '{ "count": { "field": "a[*]", "where": { "allOf": [ { "field": "a[*].y", "notEquals": "2" }, { "field": "a[*].x", "notEquals": "1" } ] } }, "greater": 0 }'
@@ -157,6 +175,10 @@ Describe 'Compare-BylawDefinition' {
             @{ Case = 'another value'; Left = '{ "field": "a", "equals": "1" }'; Right = '{ "field": "a", "equals": "2" }' }
             @{ Case = 'match in another case'; Left = '{ "field": "a", "match": "AB##" }'; Right = '{ "field": "a", "match": "ab##" }' }
             @{ Case = 'an ARM expression in another case'; Left = '{ "field": "a", "equals": "[parameters(''x'')]" }'; Right = '{ "field": "a", "equals": "[PARAMETERS(''x'')]" }' }
+            # A guard that does change something: notEquals is true on a missing field.
+            @{ Case = 'a needed exists: true guard'; Left = '{ "allOf": [ { "field": "a", "exists": "true" }, { "field": "a", "notEquals": "1" } ] }'; Right = '{ "field": "a", "notEquals": "1" }' }
+            # The guard is on another field.
+            @{ Case = 'a guard on another field'; Left = '{ "allOf": [ { "field": "b", "exists": "true" }, { "field": "a", "less": "1" } ] }'; Right = '{ "field": "a", "less": "1" }' }
             @{ Case = 'a different count range'; Left = '{ "count": { "field": "a[*]" }, "greater": 0 }'; Right = '{ "count": { "field": "a[*]" }, "greater": 1 }' }
             # On an array, "no element is x" isn't "not every element is x" (ADR-0045).
             @{ Case = 'notEquals and not equals on a [*] field'; Left = '{ "field": "a[*]", "notEquals": "x" }'; Right = '{ "not": { "field": "a[*]", "equals": "x" } }' }

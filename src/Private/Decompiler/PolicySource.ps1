@@ -477,7 +477,8 @@ function Get-BylawPolicyBodySource {
         '        }'
     }
     if ($null -ne $violation) {
-        $alternatives = if (Test-BylawGroupCondition -Condition $violation -Kind 'anyOf') { (Get-BylawDictionaryValue -Dictionary $violation -Key 'anyOf') } else { @($violation) }
+        # A guard, anyOf[ exists: false, C ], is one statement, not an alternative for each part.
+        $alternatives = if ((Test-BylawGroupCondition -Condition $violation -Kind 'anyOf') -and $null -eq (Get-BylawGuardPattern -Condition $violation)) { (Get-BylawDictionaryValue -Dictionary $violation -Key 'anyOf') } else { @($violation) }
         $number = 0
         foreach ($alternative in $alternatives) {
             $number++
