@@ -17,34 +17,31 @@ Policy 'Deny-Storage-CorsRules' {
         Description   = 'Enable or disable the execution of the policy'
     }
 
-    Resource * {
+    Resource 'Microsoft.Storage/storageAccounts/blobServices' {
 
-        Require 'type and cors.corsRules are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/blobServices'
-                Count 'Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*]' | Must -Be 0
-            }
+        Require 'cors.corsRules is as required' {
+            Count 'cors.corsRules[*]' | Must -Be 0
         }
+    }
 
-        Require 'type and cors.corsRules are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/fileServices'
-                Count 'Microsoft.Storage/storageAccounts/fileServices/cors.corsRules[*]' | Must -Be 0
-            }
+    Resource 'Microsoft.Storage/storageAccounts/fileServices' {
+
+        Require 'cors.corsRules is as required' {
+            Count 'cors.corsRules[*]' | Must -Be 0
         }
+    }
 
-        Require 'type and cors.corsRules are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/tableServices'
-                Count 'Microsoft.Storage/storageAccounts/tableServices/cors.corsRules[*]' | Must -Be 0
-            }
+    Resource 'Microsoft.Storage/storageAccounts/tableServices' {
+
+        Require 'cors.corsRules is as required' {
+            Count 'cors.corsRules[*]' | Must -Be 0
         }
+    }
 
-        Require 'type and cors.corsRules are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Storage/storageAccounts/queueServices'
-                Count 'Microsoft.Storage/storageAccounts/queueServices/cors.corsRules[*]' | Must -Be 0
-            }
+    Resource 'Microsoft.Storage/storageAccounts/queueServices' {
+
+        Require 'cors.corsRules is as required' {
+            Count 'cors.corsRules[*]' | Must -Be 0
         }
     }
 

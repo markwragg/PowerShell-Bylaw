@@ -16,10 +16,11 @@ function Test-BylawModify {
 
     Resolve-BylawEffectRole -Effect $Modify -Add $Add
 
-    $scope = $Policy.Resource
-    $type = if ($scope.ResolvedType) { $scope.ResolvedType } else { $scope.Type }
+    # Every type of every Resource block; empty under Resource * (ADR-0055).
+    $types = @($Policy.ResourceTypes())
+    $onlyResourceGroups = $types.Count -gt 0 -and @($types | Where-Object { $_ -ne $script:BylawResourceGroupType }).Count -eq 0
     $mode = if ($Policy.Properties -and $Policy.Properties.Mode) { $Policy.Properties.Mode } else { 'All' }
-    $checked = Get-BylawRequirementFieldName -Scope $scope
+    $checked = Get-BylawRequirementFieldName -Scope $Policy.ResourceScopes()
     $seen = @{}
     $tagModeWarned = $false
     $aliasOperation = $null
@@ -63,14 +64,15 @@ function Test-BylawModify {
         }
 
         if ($isTag) {
-            if (-not $tagModeWarned -and $mode -ne 'Indexed' -and $type -ne $script:BylawResourceGroupType) {
+            if (-not $tagModeWarned -and $mode -ne 'Indexed' -and -not $onlyResourceGroups) {
                 & $Add 'BYL3069' "Modify changes the tag '$name' but Mode is $mode. Azure recommends Mode = 'Indexed' for Modify policies on tags, unless the resource type is a resource group." $location ([BylawSeverity]::Warning)
                 $tagModeWarned = $true
             }
         }
         elseif ($name -eq 'identity.type') {
-            if (-not $scope.IsAnyType() -and $type -notin $script:BylawIdentityTypeResourceTypes) {
-                & $Add 'BYL3065' "Modify can only change identity.type on virtual machines and virtual machine scale sets. Azure skips the operation for '$type', so the policy would do nothing." $location
+            $skipped = @($types | Where-Object { $_ -notin $script:BylawIdentityTypeResourceTypes })
+            if ($skipped.Count -gt 0) {
+                & $Add 'BYL3065' "Modify can only change identity.type on virtual machines and virtual machine scale sets. Azure skips the operation for '$($skipped -join "', '")', so the policy would do nothing there." $location
                 continue
             }
         }
@@ -161,13 +163,15 @@ function Test-BylawModifyParameter {
 function Get-BylawRequirementFieldName {
     # The resolved names of the fields that Require blocks check, ignoring case, including the
     # array paths of Each blocks and Count (such as 'x/ipRules[*]'), and the fields in a Count's
-    # -Where.
-    param([Parameter(Mandatory)] [BylawResourceScope] $Scope)
+    # -Where. Across every Resource block given (ADR-0055).
+    param([Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Scope)
 
     $names = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     $queue = [System.Collections.Generic.List[object]]::new()
-    foreach ($requirement in $Scope.Requirements) {
-        $queue.AddRange($requirement.Children)
+    foreach ($one in $Scope) {
+        foreach ($requirement in $one.Requirements) {
+            $queue.AddRange($requirement.Children)
+        }
     }
     $index = 0
     while ($index -lt $queue.Count) {

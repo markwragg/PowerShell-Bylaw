@@ -93,9 +93,9 @@ function Test-BylawResourceTrap {
         }
     }
 
-    if ($null -ne $Policy.Resource) {
-        $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-        foreach ($assertion in @(Get-BylawStrictRequirement -Scope $Policy.Resource)) {
+    $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($scope in $Policy.ResourceScopes()) {
+        foreach ($assertion in @(Get-BylawStrictRequirement -Scope $scope)) {
             $name = Get-BylawFieldName -Field $assertion.Field
             if ($name -notmatch $script:BylawSiteConfigPattern -or $assertion.DslOperator -eq 'Exist' -or $assertion.MissingMode -eq [BylawMissingMode]::IfPresent) {
                 continue
@@ -118,9 +118,9 @@ function Get-BylawPolicyResourceCheck {
     if ($null -eq $Policy.Rule) {
         return
     }
-    $type = if ($Policy.Resource) { if ($Policy.Resource.ResolvedType) { $Policy.Resource.ResolvedType } else { $Policy.Resource.Type } } else { '' }
     $checks = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-    if ($type -eq $script:BylawNsgRuleType) {
+    # Any type of any Resource block (ADR-0055).
+    if (@($Policy.ResourceTypes()) -contains $script:BylawNsgRuleType) {
         $null = $checks.Add('nsg|child')
     }
     foreach ($field in @(Get-BylawRuleField -Condition $Policy.Rule.If -Fallback $Policy.Location)) {

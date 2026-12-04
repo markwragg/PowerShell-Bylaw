@@ -7,7 +7,7 @@ function Test-BylawAppend {
         [Parameter(Mandatory)] [scriptblock] $Add
     )
 
-    $checked = Get-BylawRequirementFieldName -Scope $Policy.Resource
+    $checked = Get-BylawRequirementFieldName -Scope $Policy.ResourceScopes()
     $seen = @{}
 
     foreach ($operation in $Append.Operations) {

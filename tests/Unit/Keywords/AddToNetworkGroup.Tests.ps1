@@ -106,6 +106,11 @@ Describe 'AddToNetworkGroup' {
         @(Get-Message $result 'BYL3165')[0] | Should -BeLike '*say which virtual networks with When*'
     }
 
+    It 'reports BYL3165 for a Require block in a second Resource block (ADR-0055)' {
+        $result = Invoke-BylawTestCompile -Script (Format-NetworkPolicy -Resource "Resource 'Microsoft.Network/virtualNetworks' { When { Tag Environment | Must -Be 'Production' } }; Resource 'Microsoft.Network/virtualNetworks/subnets' { Require 'r' { Field name | Must -BeLike 'snet-*' } }")
+        @(Get-Message $result 'BYL3165')[0] | Should -BeLike '*say which virtual networks with When*'
+    }
+
     It 'warns with BYL3166 for a type a network group can''t hold, and not for subnets' {
         $nsg = Invoke-BylawTestCompile -Script (Format-NetworkPolicy -Resource "Resource 'Microsoft.Network/networkSecurityGroups' { When { Field name | Must -BeLike 'nsg-*' } }")
         @($nsg.Diagnostics | Where-Object Code -EQ 'BYL3166' | ForEach-Object { $_.Severity.ToString() }) | Should -Be @('Warning')

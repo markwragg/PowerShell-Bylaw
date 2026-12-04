@@ -293,7 +293,7 @@ Parameter VMSku @{ Type = 'String'; JsonName = 'VMSku' }
             Code        = 'BYL3041'
             Severity    = 'Warning'
             Title       = 'Policy has no Require block'
-            Explanation = 'Without a Require, every resource that matches the resource type and When is non-compliant. That is sometimes intended, for example to deny a resource type, but usually a Require is missing.'
+            Explanation = 'Without a Require, every resource that matches the resource type and When is non-compliant. That is sometimes intended, for example to deny a resource type, but usually a Require is missing. With several Resource blocks, each block is checked (ADR-0055).'
             Fix         = 'Add a Require describing a compliant resource, or, to deny the type outright, keep it as it is.'
         }
         @{
@@ -307,7 +307,7 @@ Parameter VMSku @{ Type = 'String'; JsonName = 'VMSku' }
             Code        = 'BYL3043'
             Severity    = 'Error'
             Title       = 'Mode Indexed on resource groups or subscriptions'
-            Explanation = 'Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything.'
+            Explanation = 'Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything. In a policy with several Resource blocks, the message is about the block that names only those types, which never applies.'
             Fix         = 'Use Mode = ''All'', which evaluates resource groups and subscriptions.'
             Adr         = '0016'
         }
@@ -315,7 +315,7 @@ Parameter VMSku @{ Type = 'String'; JsonName = 'VMSku' }
             Code        = 'BYL3044'
             Severity    = 'Warning'
             Title       = 'Mode Indexed with a When on resource groups or subscriptions'
-            Explanation = 'Mode Indexed leaves out resource groups and subscriptions. The policy is Resource * with a When that lists one of them as a type, so the policy never applies to that type, though it still applies to the others.'
+            Explanation = 'Mode Indexed leaves out resource groups and subscriptions. The policy names one of them among other types, in Resource or, with Resource *, in a When on type, so the policy never applies to that type, though it still applies to the others.'
             Fix         = 'Use Mode = ''All'', or move the resource group or subscription part into a policy with Mode All.'
             Adr         = '0016'
         }
@@ -514,6 +514,13 @@ Parameter Effect -AllowedValues AuditIfNotExists, Disabled -Default AuditIfNotEx
             Adr         = '0017'
         }
         @{
+            Code    = 'BYL3077'
+            Title   = 'Effect parameter allows AuditAction'
+            Retired = '2026-12-02'
+            Reason  = 'A DenyAction policy''s effect parameter that allowed AuditAction was a warning until a sandbox run showed that Azure checks AuditAction as it checks DenyAction, and that an assignment with it lets the action through and logs it as a policy audit event. DenyAction''s effect parameter may now allow it, so nothing is reported.'
+            Adr     = '0017'
+        }
+        @{
             Code        = 'BYL3080'
             Severity    = 'Error'
             Title       = 'Append on nested array elements'
@@ -680,6 +687,13 @@ PolicyDefinition 'tags-inherit-from-resource-group' -ReferenceId 'inherit-owner'
             Explanation = 'Azure allows an initiative at most 1000 members and 400 parameters.'
             Fix         = 'Split the initiative into several.'
             Adr         = '0033'
+        }
+        @{
+            Code    = 'BYL3116'
+            Title   = '-Version fixes the patch'
+            Retired = '2026-12-01'
+            Reason  = 'PolicyDefinition -Version with a fixed patch, such as 1.0.3, was a warning. A sandbox run showed Azure rejects one on an initiative member, so it is now part of BYL1053, an error. It was never released.'
+            Adr     = '0033'
         }
         @{
             Code        = 'BYL3120'
@@ -890,24 +904,18 @@ Count securityRules[*] | Must -BeLessOrEqual 10
             Adr         = '0051'
         }
         @{
-            Code        = 'BYL3161'
-            Severity    = 'Error'
-            Title       = 'Resource with several types'
-            Explanation = 'Resource takes several types only under Mode = ''Microsoft.Kubernetes.Data'', for the two cluster types, where they are emitted as type in [ ... ]. Elsewhere, a short field name could belong to either type, so a policy has one (ADR-0051).'
-            Fix         = 'Write one type. For a policy on several types, use Resource * with When { Field type | Must -BeIn ... }, and full alias names.'
-            Example     = @'
-Resource * {
-    When { Field type | Must -BeIn 'Microsoft.Storage/storageAccounts', 'Microsoft.KeyVault/vaults' }
-}
-'@
-            Adr         = '0051'
+            Code    = 'BYL3161'
+            Title   = 'Resource with several types'
+            Retired = '2026-12-03'
+            Reason  = 'Resource took several types only under Mode = ''Microsoft.Kubernetes.Data''. Since ADR-0055, any policy can name several types, so it is no longer an error.'
+            Adr     = '0055'
         }
         @{
             Code        = 'BYL3162'
             Severity    = 'Error'
             Title       = 'Invalid Resource for a Kubernetes policy'
-            Explanation = 'Under Mode = ''Microsoft.Kubernetes.Data'', Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).'
-            Fix         = 'Name one or both cluster types, and leave out the block.'
+            Explanation = 'Under Mode = ''Microsoft.Kubernetes.Data'', one Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).'
+            Fix         = 'Name one or both cluster types in one Resource, and leave out the block.'
             Example     = @'
 Resource 'Microsoft.ContainerService/managedClusters', 'Microsoft.Kubernetes/connectedClusters'
 '@
@@ -957,6 +965,14 @@ Resource 'Microsoft.Network/virtualNetworks' {
             Explanation = 'A Virtual Network Manager network group holds virtual networks or subnets. Azure accepts an AddToNetworkGroup policy on any type, but one on another type adds nothing (ADR-0056).'
             Fix         = 'Use Resource ''Microsoft.Network/virtualNetworks'', or ''Microsoft.Network/virtualNetworks/subnets'' for a group of subnets.'
             Adr         = '0056'
+        }
+        @{
+            Code        = 'BYL3167'
+            Severity    = 'Warning'
+            Title       = 'Resource block repeated'
+            Explanation = 'Two Resource blocks name the same types and have the same block, so the second is the same branch of the rule again and adds nothing. It is usually a copy that was meant to change (ADR-0055).'
+            Fix         = 'Remove the repeated block, or change its types or what it checks.'
+            Adr         = '0055'
         }
     )
 }

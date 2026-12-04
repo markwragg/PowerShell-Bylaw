@@ -23,24 +23,24 @@ Policy 'Deny-Subnet-Without-Nsg' {
         Description = 'Array of subnet names that are excluded from this policy'
     }
 
-    Resource * {
+    Resource 'Microsoft.Network/virtualNetworks' {
 
-        Require 'type, subnets, networkSecurityGroup.id and 1 more are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks'
-                Count 'Microsoft.Network/virtualNetworks/subnets[*]' -Where {
-                    Field networkSecurityGroup.id | Must -Not -Exist
-                    Field name | Must -Not -BeIn (Param ExcludedSubnets)
-                } | Must -Be 0
-            }
+        Require 'subnets, networkSecurityGroup.id and name are as required' {
+            Count 'subnets[*]' -Where {
+                Field networkSecurityGroup.id | Must -Not -Exist
+                Field name | Must -Not -BeIn (Param ExcludedSubnets)
+            } | Must -Be 0
+        }
+    }
+
+    Resource 'Microsoft.Network/virtualNetworks/subnets' {
+
+        When {
+            Field name | Must -Not -BeIn (Param ExcludedSubnets)
         }
 
-        Require 'type, name and networkSecurityGroup.id are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks/subnets'
-                Field name | Must -BeIn (Param ExcludedSubnets)
-                Field 'Microsoft.Network/virtualNetworks/subnets/networkSecurityGroup.id' | Must -Exist
-            }
+        Require 'networkSecurityGroup.id exists' {
+            Field networkSecurityGroup.id | Must -Exist
         }
     }
 

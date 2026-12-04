@@ -462,7 +462,8 @@ function ConvertTo-BylawOperationField {
     $isElementProperty = $AllowElementProperty -and $oneLevel -and $Name.Contains('[*].')
     if ($isArray -or $isElementProperty) {
         $known = $Context.Snapshot.FindAlias($Name)
-        $text = if ($known -and $Context.TypeKnown -and $known.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $known.Substring($Context.Type.Length + 1) } else { $Name }
+        $short = if ($known) { Get-BylawShortAliasSource -Alias $known -Context $Context } else { '' }
+        $text = if ($short) { $short } else { $Name }
         $allow = if ($known) { '' } else { ' -AllowUnknownAlias' }
         return "Field $(ConvertTo-BylawSourceString -Text $text)$allow"
     }

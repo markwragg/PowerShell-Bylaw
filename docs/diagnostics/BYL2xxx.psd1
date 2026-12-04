@@ -82,5 +82,21 @@ Each networkAcls.ipRules[*] {
             Fix         = 'Check the path, which is relative to bylaw.json, or regenerate the file with Update-BylawRoleCache. Leave the setting out to use the bundled role map.'
             Adr         = '0022'
         }
+        @{
+            Code        = 'BYL2021'
+            Severity    = 'Error'
+            Title       = 'Short name not shared by every type'
+            Explanation = 'Under a Resource with several types, a short field name resolves to the alias of that name that every type has. This one is an alias of some of the types but not all, or of different aliases on each, or of more than one alias they all have. The message says what it is on each type (ADR-0055).'
+            Fix         = 'Use the full alias of the type it is for, which then applies only to resources of that type, or write a Resource block for each type, with the name that type has.'
+            Example     = @'
+Resource 'Microsoft.Compute/virtualMachines' {
+    Require 'Encryption at host' { Field securityProfile.encryptionAtHost | Must -Be $true }
+}
+Resource 'Microsoft.Compute/virtualMachineScaleSets' {
+    Require 'Encryption at host' { Field virtualMachineProfile.securityProfile.encryptionAtHost | Must -Be $true }
+}
+'@
+            Adr         = '0055'
+        }
     )
 }

@@ -221,7 +221,6 @@ Policy 'bad-param' {
 
     It 'reports <Keyword> used twice' -ForEach @(
         @{ Keyword = 'Properties'; Script = "Policy 'p' { Properties @{ DisplayName = 'a' }; Properties @{ DisplayName = 'b' }; Resource * { Require 'r' { Field name | Must -Exist } }; Effect Deny }" }
-        @{ Keyword = 'Resource'; Script = "Policy 'p' { Resource * { Require 'r' { Field name | Must -Exist } }; Resource * { Require 'r' { Field name | Must -Exist } }; Effect Deny }" }
         @{ Keyword = 'Effect'; Script = "Policy 'p' { Resource * { Require 'r' { Field name | Must -Exist } }; Effect Deny; Effect Audit }" }
     ) {
         $result = Invoke-BylawTestScript -Script $Script

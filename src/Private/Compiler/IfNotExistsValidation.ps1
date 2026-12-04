@@ -101,17 +101,17 @@ function Test-BylawIfNotExistsEffect {
         Test-BylawDeployment -Deployment $Effect.Deployment -Policy $Policy -Add $Add
     }
 
-    $scope = $Policy.Resource
-    if ($scope.IsAnyType()) {
+    # Every type of every Resource block: the checks below compare -Type with each (ADR-0055).
+    $resourceTypes = @($Policy.ResourceTypes())
+    if ($resourceTypes.Count -eq 0) {
         return
     }
-    $resourceType = if ($scope.ResolvedType) { $scope.ResolvedType } else { $scope.Type }
     $relatedType = if ($Effect.ResolvedType) { $Effect.ResolvedType } else { $Effect.Type }
 
     # Learn: when the related type is the evaluated type, name is required and must be the
     # resource's own name. Azure accepts other names, and published policies such as the Azure
     # Landing Zones library use them, so this is a warning.
-    if ([string]::Equals($relatedType, $resourceType, [System.StringComparison]::OrdinalIgnoreCase)) {
+    if (@($resourceTypes | Where-Object { [string]::Equals($relatedType, $_, [System.StringComparison]::OrdinalIgnoreCase) }).Count -gt 0) {
         $name = $Effect.Name
         $isOwnName = $name -is [BylawExpr] -and @($script:BylawSameResourceNames | Where-Object { [string]::Equals($_, $name.Text.Trim(), [System.StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
         if (-not $isOwnName) {
@@ -124,7 +124,8 @@ function Test-BylawIfNotExistsEffect {
     }
 
     # Learn: resourceGroupName and existenceScope don't apply to a child of the evaluated resource.
-    if ($relatedType.StartsWith("$resourceType/", [System.StringComparison]::OrdinalIgnoreCase)) {
+    $resourceType = $resourceTypes | Where-Object { $relatedType.StartsWith("$_/", [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1
+    if ($resourceType) {
         foreach ($set in @(@('ResourceGroupName', ($null -ne $Effect.ResourceGroupName)), @('ExistenceScope', [bool] $Effect.ExistenceScope))) {
             if ($set[1]) {
                 & $Add 'BYL3092' "-$($set[0]) has no effect: '$relatedType' is a child of '$resourceType', and Azure only looks for child resources under the evaluated resource." $Effect.Location ([BylawSeverity]::Warning)

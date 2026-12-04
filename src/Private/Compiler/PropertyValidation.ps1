@@ -134,19 +134,30 @@ $script:BylawIndexedExcludedTypes = @(
 
 function Test-BylawIndexedModeType {
     # Mode Indexed on resource groups or subscriptions, which it never evaluates (ADR-0016).
-    # An error, BYL3043, when Resource names one of those types, since the policy can never apply;
-    # a warning, BYL3044, when Resource * and a When on type lists one, since only that part never
-    # applies.
+    # An error, BYL3043, when Resource names only those types, since the policy can never apply;
+    # a warning, BYL3044, when Resource names one among others, or Resource * and a When on type
+    # lists one, since only that part never applies (ADR-0055).
     param(
         [Parameter(Mandatory)] [BylawResourceScope] $Scope,
-        [Parameter(Mandatory)] [scriptblock] $Add
+        [Parameter(Mandatory)] [scriptblock] $Add,
+
+        # The scope is one of several Resource blocks, so only it never applies.
+        [switch] $OneOfSeveral
     )
 
     $fix = "Use Mode = 'All', which evaluates resource groups and subscriptions."
     if (-not $Scope.IsAnyType()) {
-        $type = $script:BylawIndexedExcludedTypes | Where-Object { $_ -eq $Scope.Type } | Select-Object -First 1
-        if ($type) {
-            & $Add 'BYL3043' "Mode is Indexed, which never evaluates $type, so this policy never applies. $fix" $Scope.Location
+        $types = @($Scope.AllTypes())
+        $excluded = @($types | Where-Object { $script:BylawIndexedExcludedTypes -contains $_ })
+        if ($excluded.Count -eq 0) {
+            return
+        }
+        if ($excluded.Count -eq $types.Count) {
+            $never = if ($excluded.Count -eq 1) { $excluded[0] } else { $excluded -join ' or ' }
+            & $Add 'BYL3043' "Mode is Indexed, which never evaluates $never, so this $(if ($OneOfSeveral) { 'Resource block' } else { 'policy' }) never applies. $fix" $Scope.Location
+        }
+        else {
+            & $Add 'BYL3044' "Mode is Indexed, which never evaluates $($excluded[0]), so the policy never applies to it. $fix" $Scope.Location ([BylawSeverity]::Warning)
         }
         return
     }

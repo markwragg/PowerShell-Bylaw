@@ -704,11 +704,14 @@ class BylawApplicability : BylawNode {
 class BylawResourceScope : BylawNode {
     # Resource type as written, or '*' for no type condition. With several types, the first.
     [string] $Type
-    # Every type, when more than one is written: only under Mode = 'Microsoft.Kubernetes.Data',
-    # for the two cluster types (ADR-0051). Empty otherwise.
+    # Every type, when more than one is written, emitted as type in [ ... ] (ADR-0051, ADR-0055).
+    # Empty otherwise: AllTypes() gives the list either way.
     [string[]] $Types = @()
     # Type in the alias snapshot's casing, set by the alias resolution pass.
     [string] $ResolvedType
+    # The { } block's text, with whitespace collapsed: two Resource blocks alike in it and in their
+    # types are the same branch twice (BYL3167, ADR-0055). '' with no block.
+    [string] $BodyText = ''
     [System.Collections.Generic.List[object]] $When = [System.Collections.Generic.List[object]]::new()
     [System.Collections.Generic.List[object]] $Requirements = [System.Collections.Generic.List[object]]::new()
 
@@ -720,6 +723,13 @@ class BylawResourceScope : BylawNode {
 
     [bool] IsAnyType() {
         return $this.Type -eq '*'
+    }
+
+    [string[]] AllTypes() {
+        if ($this.Types.Count -gt 0) {
+            return $this.Types
+        }
+        return [string[]] @($this.Type)
     }
 }
 
@@ -768,7 +778,9 @@ class BylawPolicy : BylawNode {
     [string] $Name
     [BylawProperties] $Properties
     [System.Collections.Generic.List[object]] $Parameters = [System.Collections.Generic.List[object]]::new()
+    # The first Resource block. Resources holds every block, this one included (ADR-0055).
     [BylawResourceScope] $Resource
+    [System.Collections.Generic.List[object]] $Resources = [System.Collections.Generic.List[object]]::new()
     [BylawEffect] $Effect
     # Policy-layer rule. Set by the compiler from Resource/Effect, or by the decompiler from JSON.
     [BylawPolicyRule] $Rule
@@ -777,6 +789,34 @@ class BylawPolicy : BylawNode {
 
     BylawPolicy([string] $name) {
         $this.Name = $name
+    }
+
+    [object[]] ResourceScopes() {
+        # Every Resource block. A policy built without the keyword, as a test may, has Resource only.
+        if ($this.Resources.Count -gt 0) {
+            return $this.Resources.ToArray()
+        }
+        if ($null -ne $this.Resource) {
+            return @($this.Resource)
+        }
+        return @()
+    }
+
+    [string[]] ResourceTypes() {
+        # Every type of every block, in order, each once ignoring case. Empty under Resource *.
+        $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $all = [System.Collections.Generic.List[string]]::new()
+        foreach ($scope in $this.ResourceScopes()) {
+            if ($scope.IsAnyType()) {
+                return [string[]] @()
+            }
+            foreach ($type in $scope.AllTypes()) {
+                if ($seen.Add($type)) {
+                    $all.Add($type)
+                }
+            }
+        }
+        return $all.ToArray()
     }
 
     [BylawParameter] FindParameter([string] $name) {

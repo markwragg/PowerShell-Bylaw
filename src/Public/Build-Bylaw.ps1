@@ -259,7 +259,7 @@ function Build-Bylaw {
         # A comment that suppressed nothing is reported only when every file compiled cleanly.
         $comments = @(foreach ($source in $sources) { Get-BylawSuppressionComment -File $source.File })
         $clean = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error)).Count -eq 0
-        $suppression = Invoke-BylawSuppression -Diagnostics $diagnostics.ToArray() -Comments $comments -Project $settingsResult.Settings.Suppress -Report:$clean
+        $suppression = Invoke-BylawSuppression -Diagnostics $diagnostics.ToArray() -Comments $comments -Project $settingsResult.Settings.Suppress -ProjectPath $settingsResult.Settings.Path -Report:$clean
         $suppressedSet = [System.Collections.Generic.HashSet[object]]::new([System.Collections.Generic.ReferenceEqualityComparer]::Instance)
         foreach ($item in $suppression.Suppressed) {
             $null = $suppressedSet.Add($item.Diagnostic)

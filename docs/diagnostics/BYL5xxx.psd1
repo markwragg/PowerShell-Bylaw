@@ -171,7 +171,7 @@ Resource 'Microsoft.Network/publicIPAddresses'
             Code        = 'BYL5051'
             Severity    = 'Information'
             Title       = 'bylaw-suppress comment that suppressed nothing'
-            Explanation = 'A # bylaw-suppress comment named a code that didn''t occur at the line it applies to, in a build where every file compiled. The diagnostic may have been fixed, or the comment may be on the wrong line. Information, so a stale comment is found without failing anything (ADR-0054).'
+            Explanation = 'A # bylaw-suppress comment named a code that didn''t occur at the line it applies to, in a build where every file compiled. The diagnostic may have been fixed, the comment may be on the wrong line, or the code may be retired, which the message says. Information, so a stale comment is found without failing anything (ADR-0054).'
             Fix         = 'Remove the comment, or move it to the line the diagnostic points to, or the line above it.'
             Adr         = '0054'
         }
@@ -181,6 +181,14 @@ Resource 'Microsoft.Network/publicIPAddresses'
             Title       = 'Error named in a suppression'
             Explanation = 'A # bylaw-suppress comment or bylaw.json''s suppress names an error that occurred. An error is something Azure rejects or Bylaw can''t compile, so it is always reported, and the build fails (ADR-0054).'
             Fix         = 'Fix the error, and remove its code from the suppression.'
+            Adr         = '0054'
+        }
+        @{
+            Code        = 'BYL5053'
+            Severity    = 'Information'
+            Title       = 'Retired code in suppress'
+            Explanation = 'bylaw.json''s suppress names a code that is retired: Bylaw no longer reports it, so the entry suppresses nothing. A retired code keeps its number, which is never given to another check, and its page says when and why it was retired. Information, so an upgrade that retires a code fails no build (ADR-0054).'
+            Fix         = 'Remove the code from suppress.'
             Adr         = '0054'
         }
     )

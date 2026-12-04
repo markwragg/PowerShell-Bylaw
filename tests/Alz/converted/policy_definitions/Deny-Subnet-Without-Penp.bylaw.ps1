@@ -29,24 +29,24 @@ Policy 'Deny-Subnet-Without-Penp' {
         Description   = 'The privateEndpointNetworkPolicies value required for evaluated subnets'
     }
 
-    Resource * {
+    Resource 'Microsoft.Network/virtualNetworks' {
 
-        Require 'type, subnets, privateEndpointNetworkPolicies and 1 more are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks'
-                Count 'Microsoft.Network/virtualNetworks/subnets[*]' -Where {
-                    Field privateEndpointNetworkPolicies | Must -Not -Be (Param PenpValue)
-                    Field name | Must -Not -BeIn (Param ExcludedSubnets)
-                } | Must -Be 0
-            }
+        Require 'subnets, privateEndpointNetworkPolicies and name are as required' {
+            Count 'subnets[*]' -Where {
+                Field privateEndpointNetworkPolicies | Must -Not -Be (Param PenpValue)
+                Field name | Must -Not -BeIn (Param ExcludedSubnets)
+            } | Must -Be 0
+        }
+    }
+
+    Resource 'Microsoft.Network/virtualNetworks/subnets' {
+
+        When {
+            Field name | Must -Not -BeIn (Param ExcludedSubnets)
         }
 
-        Require 'type, name and privateEndpointNetworkPolicies are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks/subnets'
-                Field name | Must -BeIn (Param ExcludedSubnets)
-                Field 'Microsoft.Network/virtualNetworks/subnets/privateEndpointNetworkPolicies' | Must -Be (Param PenpValue)
-            }
+        Require 'privateEndpointNetworkPolicies is the PenpValue parameter' {
+            Field privateEndpointNetworkPolicies | Must -Be (Param PenpValue)
         }
     }
 

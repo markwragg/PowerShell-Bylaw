@@ -23,27 +23,27 @@ Policy 'Deny-VNET-Peering-To-Non-Approved-VNETs' {
         Description   = 'Enable or disable the execution of the policy'
     }
 
-    Resource * {
+    Resource 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings' {
 
-        Require 'type and remoteVirtualNetwork.id are as required' {
+        Require 'remoteVirtualNetwork.id is one of the AllowedVnets parameter' {
+            Field remoteVirtualNetwork.id | Must -BeIn (Param AllowedVnets)
+        }
+    }
+
+    Resource 'Microsoft.Network/virtualNetworks' {
+
+        When {
             AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings'
-                Field 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings/remoteVirtualNetwork.id' | Must -BeIn (Param AllowedVnets)
+                Field virtualNetworkPeerings | Must -Not -Exist
+                Count 'virtualNetworkPeerings[*]' -Where {
+                    Field remoteVirtualNetwork.id | Must -Not -BeIn (Param AllowedVnets)
+                } | Must -BeGreaterThan 0
             }
         }
 
-        Require 'type, virtualNetworkPeerings and remoteVirtualNetwork.id are as required' {
-            AnyOf {
-                Field type | Must -Not -Be 'Microsoft.Network/virtualNetworks'
-                AllOf {
-                    Field 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings' | Must -Exist
-                    Each 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings[*]' {
-                        Field remoteVirtualNetwork.id | Must -BeIn (Param AllowedVnets) -Strict
-                    }
-                }
-                Each 'Microsoft.Network/virtualNetworks/virtualNetworkPeerings[*]' {
-                    Field remoteVirtualNetwork.id | Must -Not -Exist
-                }
+        Require 'virtualNetworkPeerings and remoteVirtualNetwork.id are as required' {
+            Each 'virtualNetworkPeerings[*]' {
+                Field remoteVirtualNetwork.id | Must -Not -Exist
             }
         }
     }
