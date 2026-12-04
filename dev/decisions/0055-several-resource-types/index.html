@@ -4414,7 +4414,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4439,7 +4439,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -5064,8 +5064,10 @@
 <span class="p">}</span>
 </code></pre></div>
 <ul>
-<li><strong>The type condition</strong> is <code>{ "field": "type", "in": [ ... ] }</code>, types in the order written. A repeated type is an error.</li>
-<li><strong>A short name</strong> resolves against each type by ADR-0008's rule 3. It is allowed when it resolves to the same alias, ignoring case, on every type: <code>imagePublisher</code> is <code>Microsoft.Compute/imagePublisher</code> on both types above. Otherwise it is an error that lists what it resolves to on each type, and where it doesn't resolve. The fix is the full alias, or a <code>Resource</code> block for each type. Reserved fields and full aliases are unchanged. The same applies inside <code>Each</code>, to the array's alias, and to every other field resolved against the <code>Resource</code> type, such as <code>Modify</code> and <code>Append</code> operations.</li>
+<li><strong>The type condition</strong> is <code>{ "field": "type", "in": [ ... ] }</code>, types in the order written.</li>
+<li><strong>A short name</strong> resolves to the one alias of that name that every type has, ignoring case: <code>imagePublisher</code> is <code>Microsoft.Compute/imagePublisher</code> on both types above. Otherwise it is an error, BYL2021, that lists what it could be on each type. The fix is the full alias, or a <code>Resource</code> block for each type. Reserved fields and full aliases are unchanged. The same applies inside <code>Each</code>, to the array's alias, and to every other field resolved against the <code>Resource</code> type, such as <code>Modify</code> and <code>Append</code> operations.
+  Amended 2026-12-03, while building it: the draft said a short name resolves by ADR-0008's rule 3 on each type, and must give the same alias on all of them. That rejects the example above. A virtual machine has both <code>Microsoft.Compute/virtualMachines/imagePublisher</code> and <code>Microsoft.Compute/imagePublisher</code>, and rule 3 picks the first, the exact <code>&lt;type&gt;/&lt;name&gt;</code>, while a scale set has only the second. So under several types, the candidates on each type are every alias whose property path is the name, and the one they all share is the alias. Under one type, rule 3 is unchanged.</li>
+<li><strong>A type named twice</strong> in one <code>Resource</code> is an error, BYL1072.</li>
 <li><strong>Casing</strong> (ADR-0008): the type segments of a resolved alias are spelled as the first type in <code>Resource</code> whose segments they match.</li>
 <li><strong>Checks that depend on the type</strong> run for each type. A check that is an error for one type is an error, and names the type. Examples are the Indexed mode checks (BYL3044, extended from <code>When</code> to <code>Resource</code>), <code>identity.type</code> under <code>Modify</code> (BYL3065), and the checks that compare <code>AuditIfNotExists</code> and <code>DeployIfNotExists</code>'s <code>-Type</code> with the <code>Resource</code> type (BYL3090, BYL3092, and the <code>-Name</code> rule).</li>
 <li><strong>Kubernetes</strong> is unchanged: under <code>Microsoft.Kubernetes.Data</code>, <code>Resource</code> names one or both cluster types and has no block (ADR-0051, BYL3162).</li>
@@ -5089,8 +5091,8 @@
 <li><strong>Short names</strong> in a block resolve against that block's type or types. Fields outside a block that resolve against the <code>Resource</code> type, such as <code>Modify</code> and <code>Append</code> operations, resolve against every type of every block, by the rule above.</li>
 <li><strong>The effect and its details are shared</strong> by every block, as Azure has one <code>then</code>. This needs no restriction by effect. The existence condition of <code>AuditIfNotExists</code> and <code>DeployIfNotExists</code> resolves against <code>-Type</code>, the related resource (ADR-0030), not the <code>Resource</code> type. 128 of the 181 policies counted above use one of them, often with one related type for every branch, such as <code>Microsoft.Insights/diagnosticSettings</code>.</li>
 <li><strong>A block may name several types</strong>, so the two forms combine.</li>
-<li><strong>Two blocks may name the same type</strong>, for example with different <code>When</code> blocks. Azure evaluates the branches independently, so this is only a warning when the two blocks are identical.</li>
-<li><strong><code>Resource *</code></strong> stays on its own: with another <code>Resource</code> block it is an error, since a type-less branch makes the others redundant.</li>
+<li><strong>Two blocks may name the same type</strong>, for example with different <code>When</code> blocks. Azure evaluates the branches independently, so this is only a warning, BYL3167, when the two blocks are identical: the same types, and the same block text, ignoring whitespace.</li>
+<li><strong><code>Resource *</code></strong> stays on its own: with another <code>Resource</code> block it is an error, BYL1071, since a type-less branch makes the others redundant.</li>
 <li><strong>A block without <code>{ }</code></strong> works as it does now (ADR-0002): every resource of its type matches, with the same warning.</li>
 <li>BYL1004 no longer applies to <code>Resource</code>. It still applies to <code>Properties</code> and <code>Deployment</code>.</li>
 </ul>
@@ -5099,6 +5101,7 @@
 <ul>
 <li>A top-level <code>type in [ ... ]</code> of literal types becomes <code>Resource</code> with those types. Each field is shortened where the short form resolves back to the same alias on every type, and kept in full otherwise. This changes about 116 converted policies, about 71 of them with every field shortened.</li>
 <li>A rule whose whole <code>if</code> is an <code>anyOf</code>, each branch with a literal type condition at its top level, becomes one <code>Resource</code> block for each branch. Each branch then converts as a whole rule does now, its other conditions split into <code>When</code> and <code>Require</code>. This changes about 177 converted policies. An <code>anyOf</code> beside other top-level conditions stays as it is now: copying those conditions into each block would change the compiled shape, and the proof would fail.</li>
+<li>Amended 2026-12-03, once built: a type list is written as <code>Resource</code> only when every type is in the alias snapshot. 25 built-ins list a retired classic type, such as <code>Microsoft.ClassicCompute/virtualMachines</code>, which Azure no longer publishes aliases for, and as <code>Resource</code> they would build only with <code>-AllowUnknownAlias</code>; they stay a <code>When</code> condition. The gallery rebuilt with this change converts exactly what it did before, and 232 converted policies read differently: 51 with several types in one <code>Resource</code>, and 181 with a block for each type, fewer than estimated above, mostly for the classic types.</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>
@@ -5113,7 +5116,7 @@
 <ul>
 <li>Unit tests for the shared-alias rule: a name that resolves the same on every type, one that resolves differently, one missing on one type, and casing.</li>
 <li>Unit tests for each type-dependent check under several types.</li>
-<li>Golden tests: <code>Audit-AzureHybridBenefit</code> as several types in one <code>Resource</code>, encryption at host as two blocks, and a <code>DeployIfNotExists</code> on diagnostic settings across several types as blocks.</li>
+<li>Golden tests: <code>Audit-AzureHybridBenefit</code> as several types in one <code>Resource</code>, encryption at host as two blocks, and an <code>AuditIfNotExists</code> on diagnostic settings across two blocks.</li>
 <li>Decompiler tests for both shapes, and the gallery rebuilt with its counts and pages compared before and after.</li>
 <li>SPEC.md, the guide's Writing policies page, BYL1004's text, and BYL3161's retirement updated with the change.</li>
 </ul>

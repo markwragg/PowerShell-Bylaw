@@ -2030,6 +2030,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 4
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 5
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4585,7 +4607,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4778,6 +4800,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 4
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 5
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4841,17 +4885,22 @@
 
 <h1 id="resource">Resource<a class="headerlink" href="#resource" title="Permanent link">&para;</a></h1>
 <h2 id="synopsis">SYNOPSIS<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
-<p>Scopes the policy to a resource type and sets the alias resolution context.
-Resource * means no type condition. Every policy has one; the { } block after it is optional.</p>
+<p>Scopes the policy to one or more resource types and sets the alias resolution context.
+Resource * means no type condition. Every policy has at least one; the { } block after it
+is optional.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>Resource [-Type] &lt;String[]&gt; [[-Body] &lt;ScriptBlock&gt;] [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>Resource emits a type condition, and short field names inside it are resolved against
-that type's aliases. With Resource *, the policy applies to every resource type, and fields
-are reserved fields such as location or tags, or full aliases. Without a block, every
-resource of the type is selected, as with AuditIfNotExists and DeployIfNotExists, whose
-conditions are in their own block.</p>
+that type's aliases. With several types, the condition is type in [ ... ], and a short name
+must resolve to the same alias on every type. With Resource *, the policy applies to every
+resource type, and fields are reserved fields such as location or tags, or full aliases.
+Without a block, every resource of the type is selected, as with AuditIfNotExists and
+DeployIfNotExists, whose conditions are in their own block.</p>
+<p>A policy can have several Resource blocks, each with its own When and Require, for types
+whose conditions differ. A resource is non-compliant when it violates any block that
+matches it. Resource * is used on its own (ADR-0055).</p>
 <h2 id="used-in">USED IN<a class="headerlink" href="#used-in" title="Permanent link">&para;</a></h2>
 <p>Policy</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
@@ -4874,10 +4923,31 @@ conditions are in their own block.</p>
 </code></pre></div>
 <p>Every key vault, with no { } block and so no requirements: for an AuditIfNotExists or
 DeployIfNotExists policy, whose conditions are in its own block.</p>
+<h3 id="example-4">Example 4<a class="headerlink" href="#example-4" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Compute/virtualMachines'</span><span class="p">,</span> <span class="s1">'Microsoft.Compute/virtualMachineScaleSets'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'Windows Server licence'</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">licenseType</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Windows_Server'</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Both types, with a short name that is the same alias on each.</p>
+<h3 id="example-5">Example 5<a class="headerlink" href="#example-5" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Compute/virtualMachines'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'Encryption at host'</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">securityProfile</span><span class="p">.</span><span class="n">encryptionAtHost</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="nv">$true</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="n">Resource</span> <span class="s1">'Microsoft.Compute/virtualMachineScaleSets'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'Encryption at host'</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">virtualMachineProfile</span><span class="p">.</span><span class="n">securityProfile</span><span class="p">.</span><span class="n">encryptionAtHost</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="nv">$true</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Two blocks, each with the property where its own type keeps it.</p>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-type">-Type<a class="headerlink" href="#-type" title="Permanent link">&para;</a></h3>
-<p>The resource type, e.g. Microsoft.Storage/storageAccounts, or * for every type. Under
-Mode = 'Microsoft.Kubernetes.Data', one or both cluster types (ADR-0051).</p>
+<p>The resource type, e.g. Microsoft.Storage/storageAccounts, several types, or * for every
+type. Under Mode = 'Microsoft.Kubernetes.Data', one or both cluster types (ADR-0051).</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String[]</span>
 <span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>

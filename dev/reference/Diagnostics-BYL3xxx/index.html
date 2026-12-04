@@ -3315,17 +3315,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#byl3161" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        BYL3161
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#byl3162" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3374,6 +3363,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         BYL3166
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3167" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3167
       </span>
     </span>
   </a>
@@ -5629,7 +5629,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -6845,17 +6845,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#byl3161" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        BYL3161
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#byl3162" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -6904,6 +6893,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         BYL3166
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3167" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3167
       </span>
     </span>
   </a>
@@ -7444,11 +7444,6 @@
 <td>Kubernetes without its mode, or its mode without Kubernetes</td>
 </tr>
 <tr>
-<td><a href="#byl3161">BYL3161</a></td>
-<td>Error</td>
-<td>Resource with several types</td>
-</tr>
-<tr>
 <td><a href="#byl3162">BYL3162</a></td>
 <td>Error</td>
 <td>Invalid Resource for a Kubernetes policy</td>
@@ -7472,6 +7467,11 @@
 <td><a href="#byl3166">BYL3166</a></td>
 <td>Warning</td>
 <td>A type a network group can't hold</td>
+</tr>
+<tr>
+<td><a href="#byl3167">BYL3167</a></td>
+<td>Warning</td>
+<td>Resource block repeated</td>
 </tr>
 </tbody>
 </table>
@@ -7661,7 +7661,7 @@
 <p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
 <h2 id="byl3041">BYL3041<a class="headerlink" href="#byl3041" title="Permanent link">&para;</a></h2>
 <p><strong>Policy has no Require block</strong> (warning)</p>
-<p>Without a Require, every resource that matches the resource type and When is non-compliant. That is sometimes intended, for example to deny a resource type, but usually a Require is missing.</p>
+<p>Without a Require, every resource that matches the resource type and When is non-compliant. That is sometimes intended, for example to deny a resource type, but usually a Require is missing. With several Resource blocks, each block is checked (ADR-0055).</p>
 <p><strong>To fix it:</strong> Add a Require describing a compliant resource, or, to deny the type outright, keep it as it is.</p>
 <h2 id="byl3042">BYL3042<a class="headerlink" href="#byl3042" title="Permanent link">&para;</a></h2>
 <p><strong>Policy with no conditions</strong> (error)</p>
@@ -7669,12 +7669,12 @@
 <p><strong>To fix it:</strong> Add a When or Require, or give the policy a resource type.</p>
 <h2 id="byl3043">BYL3043<a class="headerlink" href="#byl3043" title="Permanent link">&para;</a></h2>
 <p><strong>Mode Indexed on resource groups or subscriptions</strong> (error)</p>
-<p>Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything.</p>
+<p>Mode Indexed evaluates only resource types that support tags and location, and leaves out resource groups and subscriptions. A policy whose Resource is Microsoft.Resources/subscriptions/resourceGroups or Microsoft.Resources/subscriptions with Mode Indexed compiles and deploys, but never applies to anything. In a policy with several Resource blocks, the message is about the block that names only those types, which never applies.</p>
 <p><strong>To fix it:</strong> Use Mode = 'All', which evaluates resource groups and subscriptions.</p>
 <p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
 <h2 id="byl3044">BYL3044<a class="headerlink" href="#byl3044" title="Permanent link">&para;</a></h2>
 <p><strong>Mode Indexed with a When on resource groups or subscriptions</strong> (warning)</p>
-<p>Mode Indexed leaves out resource groups and subscriptions. The policy is Resource * with a When that lists one of them as a type, so the policy never applies to that type, though it still applies to the others.</p>
+<p>Mode Indexed leaves out resource groups and subscriptions. The policy names one of them among other types, in Resource or, with Resource *, in a When on type, so the policy never applies to that type, though it still applies to the others.</p>
 <p><strong>To fix it:</strong> Use Mode = 'All', or move the resource group or subscription part into a policy with Mode All.</p>
 <p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
 <h2 id="byl3050">BYL3050<a class="headerlink" href="#byl3050" title="Permanent link">&para;</a></h2>
@@ -8055,20 +8055,10 @@
 <p>Mode = 'Microsoft.Kubernetes.Data' and the Kubernetes keyword go together. The mode evaluates what runs in a cluster, which only a constraint template or mutation describes, and the keyword's details mean nothing in another mode (ADR-0051).</p>
 <p><strong>To fix it:</strong> With Kubernetes, set Mode = 'Microsoft.Kubernetes.Data' in Properties. With that mode, use Kubernetes in place of Effect.</p>
 <p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
-<h2 id="byl3161">BYL3161<a class="headerlink" href="#byl3161" title="Permanent link">&para;</a></h2>
-<p><strong>Resource with several types</strong> (error)</p>
-<p>Resource takes several types only under Mode = 'Microsoft.Kubernetes.Data', for the two cluster types, where they are emitted as type in [ ... ]. Elsewhere, a short field name could belong to either type, so a policy has one (ADR-0051).</p>
-<p><strong>To fix it:</strong> Write one type. For a policy on several types, use Resource * with When { Field type | Must -BeIn ... }, and full alias names.</p>
-<p>For example:</p>
-<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="p">*</span> <span class="p">{</span>
-    <span class="n">When</span> <span class="p">{</span> <span class="n">Field</span> <span class="nb">type </span><span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="s1">'Microsoft.Storage/storageAccounts'</span><span class="p">,</span> <span class="s1">'Microsoft.KeyVault/vaults'</span> <span class="p">}</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>See <a href="../../decisions/0051-resource-provider-modes/">ADR-0051</a>.</p>
 <h2 id="byl3162">BYL3162<a class="headerlink" href="#byl3162" title="Permanent link">&para;</a></h2>
 <p><strong>Invalid Resource for a Kubernetes policy</strong> (error)</p>
-<p>Under Mode = 'Microsoft.Kubernetes.Data', Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).</p>
-<p><strong>To fix it:</strong> Name one or both cluster types, and leave out the block.</p>
+<p>Under Mode = 'Microsoft.Kubernetes.Data', one Resource names the clusters the policy applies to, Microsoft.ContainerService/managedClusters, Microsoft.Kubernetes/connectedClusters or both, and has no block: the constraint template decides what complies, and Kubernetes -Kinds, -Namespaces and -LabelSelector what it applies to (ADR-0051).</p>
+<p><strong>To fix it:</strong> Name one or both cluster types in one Resource, and leave out the block.</p>
 <p>For example:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.ContainerService/managedClusters'</span><span class="p">,</span> <span class="s1">'Microsoft.Kubernetes/connectedClusters'</span>
 </code></pre></div>
@@ -8106,6 +8096,11 @@
 <p>A Virtual Network Manager network group holds virtual networks or subnets. Azure accepts an AddToNetworkGroup policy on any type, but one on another type adds nothing (ADR-0056).</p>
 <p><strong>To fix it:</strong> Use Resource 'Microsoft.Network/virtualNetworks', or 'Microsoft.Network/virtualNetworks/subnets' for a group of subnets.</p>
 <p>See <a href="../../decisions/0056-network-data-mode/">ADR-0056</a>.</p>
+<h2 id="byl3167">BYL3167<a class="headerlink" href="#byl3167" title="Permanent link">&para;</a></h2>
+<p><strong>Resource block repeated</strong> (warning)</p>
+<p>Two Resource blocks name the same types and have the same block, so the second is the same branch of the rule again and adds nothing. It is usually a copy that was meant to change (ADR-0055).</p>
+<p><strong>To fix it:</strong> Remove the repeated block, or change its types or what it checks.</p>
+<p>See <a href="../../decisions/0055-several-resource-types/">ADR-0055</a>.</p>
 
 
 

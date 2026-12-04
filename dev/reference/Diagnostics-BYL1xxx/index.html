@@ -2886,6 +2886,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl1071" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1071
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1072" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1072
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5189,7 +5211,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -6030,6 +6052,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl1071" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1071
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl1072" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL1072
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -6393,6 +6437,16 @@
 <td>Error</td>
 <td>Invalid AddToNetworkGroup -NetworkGroupId</td>
 </tr>
+<tr>
+<td><a href="#byl1071">BYL1071</a></td>
+<td>Error</td>
+<td>Resource * with another Resource block</td>
+</tr>
+<tr>
+<td><a href="#byl1072">BYL1072</a></td>
+<td>Error</td>
+<td>Resource names a type twice</td>
+</tr>
 </tbody>
 </table>
 <h2 id="byl1001">BYL1001<a class="headerlink" href="#byl1001" title="Permanent link">&para;</a></h2>
@@ -6421,8 +6475,8 @@
 <p><strong>To fix it:</strong> Move the inner Policy or Initiative out, after the closing brace of the outer one. A file can hold several of them.</p>
 <h2 id="byl1004">BYL1004<a class="headerlink" href="#byl1004" title="Permanent link">&para;</a></h2>
 <p><strong>Keyword used more than once</strong> (error)</p>
-<p>Properties and Resource can appear only once in a Policy, and Deployment only once in a DeployIfNotExists. The message gives the line of the first one.</p>
-<p><strong>To fix it:</strong> Merge the two into one: all the properties in one Properties hashtable, or all the requirements in one Resource. A policy has one resource type; for several, use one policy each, or Resource * with a type condition in When.</p>
+<p>Properties can appear only once in a Policy, and Deployment only once in a DeployIfNotExists. The message gives the line of the first one. Resource can appear more than once (ADR-0055).</p>
+<p><strong>To fix it:</strong> Merge the two into one: all the properties in one Properties hashtable, or one deployment.</p>
 <h2 id="byl1005">BYL1005<a class="headerlink" href="#byl1005" title="Permanent link">&para;</a></h2>
 <p><strong>Policy has no Resource block</strong> (error)</p>
 <p>A policy needs a Resource block: it sets the resource type the policy applies to, and holds the When and Require blocks.</p>
@@ -6863,6 +6917,27 @@
 <div class="highlight"><pre><span></span><code><span class="n">AddToNetworkGroup</span> <span class="n">-NetworkGroupId</span> <span class="s1">'/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkManagers/nm-hub/networkGroups/ng-production'</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0056-network-data-mode/">ADR-0056</a>.</p>
+<h2 id="byl1071">BYL1071<a class="headerlink" href="#byl1071" title="Permanent link">&para;</a></h2>
+<p><strong>Resource * with another Resource block</strong> (error)</p>
+<p>A policy can have several Resource blocks, compiled as an anyOf with a branch for each, but Resource * only on its own. Its branch has no type condition, so it already matches every resource the other blocks would (ADR-0055).</p>
+<p><strong>To fix it:</strong> Put the conditions in one Resource *, with a type condition in When where they differ by type, or name the types in each block.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Compute/virtualMachines'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'Encryption at host'</span> <span class="p">{</span> <span class="n">Field</span> <span class="n">securityProfile</span><span class="p">.</span><span class="n">encryptionAtHost</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="nv">$true</span> <span class="p">}</span>
+<span class="p">}</span>
+<span class="n">Resource</span> <span class="s1">'Microsoft.Compute/virtualMachineScaleSets'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'Encryption at host'</span> <span class="p">{</span> <span class="n">Field</span> <span class="n">virtualMachineProfile</span><span class="p">.</span><span class="n">securityProfile</span><span class="p">.</span><span class="n">encryptionAtHost</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="nv">$true</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0055-several-resource-types/">ADR-0055</a>.</p>
+<h2 id="byl1072">BYL1072<a class="headerlink" href="#byl1072" title="Permanent link">&para;</a></h2>
+<p><strong>Resource names a type twice</strong> (error)</p>
+<p>Resource names the same type more than once, ignoring case. Each type is emitted once in type in [ ... ] (ADR-0055).</p>
+<p><strong>To fix it:</strong> Name each type once.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Compute/virtualMachines'</span><span class="p">,</span> <span class="s1">'Microsoft.Compute/virtualMachineScaleSets'</span> <span class="p">{</span> <span class="p">...</span> <span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0055-several-resource-types/">ADR-0055</a>.</p>
 
 
 

@@ -4609,7 +4609,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4964,7 +4964,8 @@
 <li><strong>Full alias</strong> (the name contains <code>/</code>): checked against the snapshot, ignoring case.</li>
 <li><strong>Short name under <code>Resource '&lt;type&gt;'</code></strong>: an exact match on <code>&lt;type&gt;/&lt;name&gt;</code>, ignoring case. Otherwise, a unique match among that type's aliases whose name ends in <code>/&lt;name&gt;</code>. Not every alias is prefixed with its full type path, for example <code>Microsoft.Compute/imagePublisher</code> under <code>Microsoft.Compute/virtualMachines</code>, so this is a lookup, not string concatenation. More than one match is an error that lists the candidates.</li>
 <li><strong>Inside <code>Each &lt;array&gt;[*]</code></strong>: <code>Field x</code> resolves to <code>&lt;array alias&gt;[*].x</code>, and <code>Element</code> refers to the element itself (<code>&lt;array alias&gt;[*]</code>), for arrays of plain values.</li>
-<li><strong><code>Resource *</code></strong>: there is no type context, so only reserved fields and full aliases are allowed.</li>
+<li><strong><code>Resource *</code></strong>: there is no type context, so only reserved fields and full aliases are allowed.
+   Amended 2026-12-03 (ADR-0055): <strong>under several types</strong>, in one <code>Resource</code> or, for the effect's fields, across several <code>Resource</code> blocks, a short name is the one alias whose property path is the name that every type has, such as <code>Microsoft.Compute/imagePublisher</code> under virtual machines and scale sets. Otherwise it is an error, BYL2021.</li>
 <li><strong><code>[*]</code> outside <code>Each</code></strong> is a compile error. Azure evaluates a <code>[*]</code> field condition as "every element satisfies it", and as true for an empty array, so negating it by swapping the operator would be wrong. See ADR-0002.</li>
 </ol>
 <h3 id="casing">Casing<a class="headerlink" href="#casing" title="Permanent link">&para;</a></h3>
