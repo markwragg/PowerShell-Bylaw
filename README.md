@@ -46,7 +46,7 @@ Bylaw only compiles. Deploy the output with EPAC, or any other tool that takes p
 
 ## Status
 
-Bylaw is a preview: its keywords may still change before 1.0. It covers every Azure Policy effect, field and value counts, and initiatives.
+Bylaw is a preview, on its way to 1.0. Its keywords, commands and settings are now settled, and [Compatibility](https://bylaw.cloud/latest/compatibility/) says what 1.0 promises not to break. It covers every Azure Policy effect, field and value counts, and initiatives.
 
 ## Install
 

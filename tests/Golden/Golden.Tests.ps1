@@ -7,6 +7,9 @@
 # review the diff.
 
 BeforeDiscovery {
+    # An -ForEach that may be empty: Pester 6 needs -AllowNullOrEmptyForEach for it, which Pester 5,
+    # used on PowerShell 7.2, doesn't have and doesn't need.
+    $script:EmptyForEach = if ((Get-Module -Name Pester).Version.Major -ge 6) { @{ AllowNullOrEmptyForEach = $true } } else { @{} }
     $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).ProviderPath
     $roots = (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'GoldenRoots.psd1')).Roots
     $script:GoldenRoots = foreach ($golden in $roots) {
@@ -108,7 +111,7 @@ Describe 'Golden files in <Name> (<Format>)' -ForEach $GoldenRoots {
         $bytes | Should -Not -Contain ([byte] 13)
     }
 
-    It 'has a golden <Relative> that is valid against the EPAC schema' -ForEach @($Golden | Where-Object Format -EQ 'Epac') -AllowNullOrEmptyForEach {
+    It 'has a golden <Relative> that is valid against the EPAC schema' -ForEach @($Golden | Where-Object Format -EQ 'Epac') @EmptyForEach {
         $text = [System.IO.File]::ReadAllText($File)
         # Append details are an array, as Azure requires; the EPAC schema says object (BYL4010). Check
         # everything else against the schema.
@@ -127,7 +130,7 @@ Describe 'Golden files in <Name> (<Format>)' -ForEach $GoldenRoots {
         Test-Json -Json $text -SchemaFile $Schema -ErrorAction SilentlyContinue | Should -BeTrue
     }
 
-    It 'has a golden <Relative> with the plain definition structure' -ForEach @($Golden | Where-Object Format -EQ 'PlainJson') -AllowNullOrEmptyForEach {
+    It 'has a golden <Relative> with the plain definition structure' -ForEach @($Golden | Where-Object Format -EQ 'PlainJson') @EmptyForEach {
         $text = [System.IO.File]::ReadAllText($File)
         # Key order from System.Text.Json: -AsHashtable only keeps it from PowerShell 7.3.
         $parsed = [System.Text.Json.JsonDocument]::Parse($text)

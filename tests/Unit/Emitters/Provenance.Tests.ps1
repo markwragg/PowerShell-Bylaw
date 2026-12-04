@@ -34,8 +34,19 @@ Initiative 'storage-baseline' {
     }
 
     function script:Get-DefinitionMetadataTable([object] $Result) {
-        # A result's metadata, with its keys in order.
-        ($Result.Json | ConvertFrom-Json -AsHashtable)['properties']['metadata']
+        # A result's metadata, with its keys in order, on every PowerShell version:
+        # ConvertFrom-Json -AsHashtable keeps the order only from 7.3.
+        $document = [System.Text.Json.JsonDocument]::Parse($Result.Json)
+        try {
+            $table = [ordered]@{}
+            foreach ($property in $document.RootElement.GetProperty('properties').GetProperty('metadata').EnumerateObject()) {
+                $table[$property.Name] = $property.Value.ToString()
+            }
+            , $table
+        }
+        finally {
+            $document.Dispose()
+        }
     }
 }
 

@@ -88,6 +88,11 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $sourceRoot = Join-Path $repoRoot 'src'
 $outRoot = Join-Path $repoRoot 'out'
 $requirements = Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'requirements.psd1')
+# PowerShell 7.2, the oldest Bylaw supports, can't load Pester 6, so its tests run on the last
+# Pester 5. CI tests on 7.2 so the version the manifest promises is one the tests run on.
+if ($PSVersionTable.PSVersion -lt [version] '7.3') {
+    $requirements['Pester'] = '5.9.1'
+}
 $coveragePath = Join-Path $outRoot 'coverage.xml'
 . (Join-Path $PSScriptRoot 'Release.ps1')
 . (Join-Path $PSScriptRoot 'Docs.ps1')

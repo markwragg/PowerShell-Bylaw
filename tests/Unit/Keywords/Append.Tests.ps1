@@ -146,7 +146,12 @@ Describe 'Append (ADR-0029)' {
             $diagnostic.Severity.ToString() | Should -Be 'Information' -Because 'EPAC deploys it; only its schema expects an object (#144)'
             $result.Emitted.Text | Should -Not -BeNullOrEmpty
             $schema = Join-Path $PSScriptRoot '../../Schemas/epac-policy-definition-schema.json'
-            { Test-Json -Json $result.Emitted.Text -SchemaFile $schema -ErrorAction Stop } | Should -Throw '*/properties/policyRule/then/details*'
+            # Details are why: it fails the schema as emitted, and passes with details as an object.
+            # (PowerShell 7.2's Test-Json doesn't name the path in its error, so compare the two.)
+            Test-Json -Json $result.Emitted.Text -SchemaFile $schema -ErrorAction SilentlyContinue | Should -BeFalse
+            $node = [System.Text.Json.Nodes.JsonNode]::Parse($result.Emitted.Text)
+            $node['properties']['policyRule']['then']['details'] = [System.Text.Json.Nodes.JsonObject]::new()
+            Test-Json -Json $node.ToJsonString() -SchemaFile $schema -ErrorAction SilentlyContinue | Should -BeTrue
         }
 
         It 'does not warn about the EPAC schema in plain JSON' {

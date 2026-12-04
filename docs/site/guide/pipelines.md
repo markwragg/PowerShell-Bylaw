@@ -61,7 +61,7 @@ The build fails, and nothing is deployed, when:
 
 Add your [tests](testing.md) after the build, such as `Invoke-Pester ./tests -CI`, to fail it on those too.
 
-Pin the Bylaw version, as the examples below do. A new release may add warnings, which `-WarningsAsErrors` turns into failures, so upgrade on a branch of its own.
+Pin the Bylaw version, as the examples below do. A new release may add warnings, which `-WarningsAsErrors` turns into failures (see [Compatibility](../compatibility.md)), so upgrade on a branch of its own.
 
 ## Deploying the definitions
 
