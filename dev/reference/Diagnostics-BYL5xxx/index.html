@@ -5062,7 +5062,7 @@
 <tr>
 <td><a href="#byl5008">BYL5008</a></td>
 <td>Error</td>
-<td>Invalid suppress, warningsAsErrors, restricted or provenance</td>
+<td>Invalid suppress, warningsAsErrors, restricted, provenance or fileSuffix</td>
 </tr>
 <tr>
 <td><a href="#byl5010">BYL5010</a></td>
@@ -5169,9 +5169,9 @@
 </code></pre></div>
 <p>See <a href="../../decisions/0011-output-formats-and-layout/">ADR-0011</a>.</p>
 <h2 id="byl5008">BYL5008<a class="headerlink" href="#byl5008" title="Permanent link">&para;</a></h2>
-<p><strong>Invalid suppress, warningsAsErrors, restricted or provenance</strong> (error)</p>
-<p>suppress in bylaw.json is an object of Bylaw diagnostic codes, each with the reason the project accepts it, and warningsAsErrors, restricted and provenance are true or false (ADR-0054, ADR-0047, ADR-0019). A code that isn't a Bylaw code, or one without a reason, is an error, so a suppression always says why.</p>
-<p><strong>To fix it:</strong> Give each code its reason, and warningsAsErrors, restricted and provenance a boolean.</p>
+<p><strong>Invalid suppress, warningsAsErrors, restricted, provenance or fileSuffix</strong> (error)</p>
+<p>suppress in bylaw.json is an object of Bylaw diagnostic codes, each with the reason the project accepts it, and warningsAsErrors, restricted, provenance and fileSuffix are true or false (ADR-0054, ADR-0047, ADR-0019). A code that isn't a Bylaw code, or one without a reason, is an error, so a suppression always says why.</p>
+<p><strong>To fix it:</strong> Give each code its reason, and warningsAsErrors, restricted, provenance and fileSuffix a boolean.</p>
 <p>For example:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
   <span class="s2">"suppress"</span><span class="p">:</span> <span class="p">{</span>
@@ -5212,7 +5212,7 @@
 <p>See <a href="../../decisions/0013-discovery-by-convention/">ADR-0013</a>.</p>
 <h2 id="byl5030">BYL5030<a class="headerlink" href="#byl5030" title="Permanent link">&para;</a></h2>
 <p><strong>Output file not produced by this build</strong> (warning)</p>
-<p>The output folder has a .json file that this build didn't write, usually from a policy that has since been renamed or removed. Bylaw never deletes output.</p>
+<p>The output folder has a .json file that this build didn't write, usually from a policy that has since been renamed or removed. Bylaw never deletes output. With "fileSuffix": true in bylaw.json, only .policy.json and .initiative.json files are checked, so other JSON in the folder is left alone.</p>
 <p><strong>To fix it:</strong> Delete the file if its policy or initiative is gone.</p>
 <p>See <a href="../../decisions/0011-output-formats-and-layout/">ADR-0011</a>.</p>
 <h2 id="byl5040">BYL5040<a class="headerlink" href="#byl5040" title="Permanent link">&para;</a></h2>
