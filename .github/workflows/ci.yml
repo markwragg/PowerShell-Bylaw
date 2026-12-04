@@ -43,6 +43,27 @@ jobs:
           path: out/testResults.xml
           if-no-files-found: ignore
 
+  # The oldest PowerShell the manifest allows, so that promise is tested (docs/site/compatibility.md).
+  # The runners ship a current PowerShell, so 7.2 is downloaded. Pester 6 can't load on it, so
+  # build.ps1 runs the tests on the last Pester 5 there.
+  test-oldest:
+    name: Test (PowerShell 7.2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install PowerShell 7.2
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pwsh72"
+          curl -sSfL https://github.com/PowerShell/PowerShell/releases/download/v7.2.24/powershell-7.2.24-linux-x64.tar.gz | tar -xz -C "$RUNNER_TEMP/pwsh72"
+          chmod +x "$RUNNER_TEMP/pwsh72/pwsh"
+          "$RUNNER_TEMP/pwsh72/pwsh" -NoProfile -Command '$PSVersionTable'
+
+      - name: Bootstrap, package and test
+        shell: bash
+        run: '"$RUNNER_TEMP/pwsh72/pwsh" -NoProfile -Command "./build/build.ps1 -Task Bootstrap, Package, Test -CI -ExcludeTag Alz"'
+
   # The Azure Landing Zones Library baseline and converted files (ADR-0042), once, beside the
   # matrix. Conversion gives the same result on every OS, which the golden comparison checks.
   alz:
@@ -96,7 +117,7 @@ jobs:
   # the "## !Deploy" line its commit still has and try to publish a version that is out.
   release:
     name: Coverage and release
-    needs: [test, alz]
+    needs: [test, test-oldest, alz]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
