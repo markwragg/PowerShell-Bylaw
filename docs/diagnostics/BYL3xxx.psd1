@@ -514,6 +514,13 @@ Parameter Effect -AllowedValues AuditIfNotExists, Disabled -Default AuditIfNotEx
             Adr         = '0017'
         }
         @{
+            Code    = 'BYL3077'
+            Title   = 'Effect parameter allows AuditAction'
+            Retired = '2026-12-02'
+            Reason  = 'A DenyAction policy''s effect parameter that allowed AuditAction was a warning until a sandbox run showed that Azure checks AuditAction as it checks DenyAction, and that an assignment with it lets the action through and logs it as a policy audit event. DenyAction''s effect parameter may now allow it, so nothing is reported.'
+            Adr     = '0017'
+        }
+        @{
             Code        = 'BYL3080'
             Severity    = 'Error'
             Title       = 'Append on nested array elements'
@@ -680,6 +687,13 @@ PolicyDefinition 'tags-inherit-from-resource-group' -ReferenceId 'inherit-owner'
             Explanation = 'Azure allows an initiative at most 1000 members and 400 parameters.'
             Fix         = 'Split the initiative into several.'
             Adr         = '0033'
+        }
+        @{
+            Code    = 'BYL3116'
+            Title   = '-Version fixes the patch'
+            Retired = '2026-12-01'
+            Reason  = 'PolicyDefinition -Version with a fixed patch, such as 1.0.3, was a warning. A sandbox run showed Azure rejects one on an initiative member, so it is now part of BYL1053, an error. It was never released.'
+            Adr     = '0033'
         }
         @{
             Code        = 'BYL3120'
@@ -888,6 +902,13 @@ Count securityRules[*] | Must -BeLessOrEqual 10
             Explanation = 'Mode = ''Microsoft.Kubernetes.Data'' and the Kubernetes keyword go together. The mode evaluates what runs in a cluster, which only a constraint template or mutation describes, and the keyword''s details mean nothing in another mode (ADR-0051).'
             Fix         = 'With Kubernetes, set Mode = ''Microsoft.Kubernetes.Data'' in Properties. With that mode, use Kubernetes in place of Effect.'
             Adr         = '0051'
+        }
+        @{
+            Code    = 'BYL3161'
+            Title   = 'Resource with several types'
+            Retired = '2026-12-03'
+            Reason  = 'Resource took several types only under Mode = ''Microsoft.Kubernetes.Data''. Since ADR-0055, any policy can name several types, so it is no longer an error.'
+            Adr     = '0055'
         }
         @{
             Code        = 'BYL3162'

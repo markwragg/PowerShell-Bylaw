@@ -157,6 +157,19 @@ function ConvertTo-KeywordPage {
     (($lines -join "`n").TrimEnd() + "`n")
 }
 
+function Test-RetiredCodeList {
+    # Whether a string is in the module's list of retired codes, $script:BylawRetiredDiagnostics, which
+    # names codes so a suppression of one can say it's retired, not codes the module emits.
+    param([Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Node)
+
+    for ($parent = $Node.Parent; $parent; $parent = $parent.Parent) {
+        if ($parent -is [System.Management.Automation.Language.AssignmentStatementAst]) {
+            return $parent.Left.Extent.Text -eq '$script:BylawRetiredDiagnostics'
+        }
+    }
+    $false
+}
+
 function Get-SourceDiagnostic {
     # Every diagnostic code src emits, once per place: the code, and its severity where the call says
     # it ('' where it can't be read, as in a helper such as & $add 'BYL3111' ...).
@@ -165,6 +178,7 @@ function Get-SourceDiagnostic {
     foreach ($file in Get-ChildItem -Path $SourceRoot -Recurse -Filter '*.ps1' -File) {
         $ast = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref] $null, [ref] $null)
         $codes = $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.StringConstantExpressionAst] -and $node.Value -cmatch '^BYL\d{4}$' }, $true)
+        $codes = @($codes | Where-Object { -not (Test-RetiredCodeList -Node $_) })
         foreach ($code in $codes) {
             $command = $code.Parent
             while ($command -and $command -isnot [System.Management.Automation.Language.CommandAst] -and $command -isnot [System.Management.Automation.Language.InvokeMemberExpressionAst] -and $command -isnot [System.Management.Automation.Language.HashtableAst]) {
@@ -269,13 +283,16 @@ function Get-AdrLink {
 
 function ConvertTo-DiagnosticRangePage {
     # The wiki page for one range: a table of its codes, then a section per code, so a code can be
-    # linked as Diagnostics-BYL3xxx#byl3029.
+    # linked as Diagnostics-BYL3xxx#byl3029. Retired codes come last, each with a section of its own,
+    # so a link to one from an older release still finds it.
     param(
         [Parameter(Mandatory)] [System.Collections.IDictionary] $Range,
         [Parameter(Mandatory)] [string] $AdrPath,
         [Parameter(Mandatory)] [string] $RepositoryUrl
     )
 
+    $live = @($Range.Diagnostics | Where-Object { -not $_.ContainsKey('Retired') })
+    $retired = @($Range.Diagnostics | Where-Object { $_.ContainsKey('Retired') })
     $lines = [System.Collections.Generic.List[string]]::new()
     $lines.Add("# $($Range.Range): $($Range.Title)")
     $lines.Add('')
@@ -283,10 +300,10 @@ function ConvertTo-DiagnosticRangePage {
     $lines.Add('')
     $lines.Add('| Code | Severity | Meaning |')
     $lines.Add('|---|---|---|')
-    foreach ($entry in $Range.Diagnostics) {
+    foreach ($entry in $live) {
         $lines.Add("| [$($entry.Code)](#$($entry.Code.ToLowerInvariant())) | $($entry.Severity) | $($entry.Title) |")
     }
-    foreach ($entry in $Range.Diagnostics) {
+    foreach ($entry in $live) {
         $lines.Add('')
         $lines.Add("## $($entry.Code)")
         $lines.Add('')
@@ -311,6 +328,27 @@ function ConvertTo-DiagnosticRangePage {
             }
         }
     }
+    if ($retired.Count -gt 0) {
+        $lines.Add('')
+        $lines.Add('## Retired codes')
+        $lines.Add('')
+        $lines.Add('These codes are no longer reported. Each keeps its number, which is never given to another check.')
+        foreach ($entry in $retired) {
+            $lines.Add('')
+            $lines.Add("### $($entry.Code)")
+            $lines.Add('')
+            $lines.Add("**$($entry.Title)** (retired on $($entry.Retired))")
+            $lines.Add('')
+            $lines.Add($entry.Reason)
+            if ($entry.ContainsKey('Adr')) {
+                $link = Get-AdrLink -Number $entry.Adr -AdrPath $AdrPath -RepositoryUrl $RepositoryUrl
+                if ($link) {
+                    $lines.Add('')
+                    $lines.Add("See $link.")
+                }
+            }
+        }
+    }
     (($lines -join "`n") + "`n")
 }
 
@@ -327,7 +365,7 @@ function ConvertTo-DiagnosticIndexPage {
     $lines.Add('|---|---|---|')
     foreach ($range in $Ranges) {
         # A markdown link: the | in a [[label|page]] link would split the table cell.
-        $lines.Add("| [$($range.Range)](Diagnostics-$($range.Range)) | $($range.Title) | $(@($range.Diagnostics).Count) |")
+        $lines.Add("| [$($range.Range)](Diagnostics-$($range.Range)) | $($range.Title) | $(@($range.Diagnostics | Where-Object { -not $_.ContainsKey('Retired') }).Count) |")
     }
     (($lines -join "`n") + "`n")
 }

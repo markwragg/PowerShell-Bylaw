@@ -826,6 +826,23 @@ Policy 'nsg' {
         $stale[0].Tags | Should -Contain 'Information'
     }
 
+    It 'says a comment naming a retired code suppresses nothing because the code is retired' {
+        $project = New-TestProject @{ 'retired.bylaw.ps1' = (Get-TestPolicyText -Name 'retired' -Before '# bylaw-suppress BYL3161: several types, by design') }
+        $output = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -InformationAction Continue -WarningAction SilentlyContinue 6>&1)
+        $stale = @($output | Where-Object { "$($_.MessageData)" -match 'BYL5051' })
+        "$($stale[0].MessageData)" | Should -BeLike '*BYL3161 was retired on 2026-12-03, when any policy could name several resource types (ADR-0055), so it is never reported*'
+    }
+
+    It 'reports a retired code in bylaw.json''s suppress as Information (BYL5053), and builds' {
+        $project = New-TestProject @{ 'a.bylaw.ps1' = Get-TestPolicyText; 'bylaw.json' = '{ "suppress": { "BYL3077": "AuditAction is intended" } }' }
+        $output = @(Build-Bylaw -Path $project -OutputPath (Join-Path $project 'out') -InformationAction Continue -WarningAction SilentlyContinue -WarningsAsErrors 6>&1)
+        $retired = @($output | Where-Object { "$($_.MessageData)" -match 'BYL5053' })
+        $retired.Count | Should -Be 1
+        "$($retired[0].MessageData)" | Should -BeLike '*names BYL3077, which was retired on 2026-12-02*Remove it from suppress.*'
+        $retired[0].Tags | Should -Contain 'Information'
+        Test-Path -LiteralPath (Join-Path $project 'out/test-policy.json') | Should -BeTrue
+    }
+
     It 'never suppresses an error, and warns (BYL5052) that it can''t' {
         $policy = @'
 Policy 'broken' {
