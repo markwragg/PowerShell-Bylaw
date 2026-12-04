@@ -85,7 +85,7 @@ Resource 'Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineS
 * **The type condition** is `{ "field": "type", "in": [ ... ] }`, types in the order written.
 * **A short name** resolves to the one alias of that name that every type has, ignoring case: `imagePublisher` is `Microsoft.Compute/imagePublisher` on both types above. Otherwise it is an error, BYL2021, that lists what it could be on each type. The fix is the full alias, or a `Resource` block for each type. Reserved fields and full aliases are unchanged. The same applies inside `Each`, to the array's alias, and to every other field resolved against the `Resource` type, such as `Modify` and `Append` operations.
   Amended 2026-12-03, while building it: the draft said a short name resolves by ADR-0008's rule 3 on each type, and must give the same alias on all of them. That rejects the example above. A virtual machine has both `Microsoft.Compute/virtualMachines/imagePublisher` and `Microsoft.Compute/imagePublisher`, and rule 3 picks the first, the exact `<type>/<name>`, while a scale set has only the second. So under several types, the candidates on each type are every alias whose property path is the name, and the one they all share is the alias. Under one type, rule 3 is unchanged.
-* **A type named twice** in one `Resource` is an error, BYL1071.
+* **A type named twice** in one `Resource` is an error, BYL1072.
 * **Casing** (ADR-0008): the type segments of a resolved alias are spelled as the first type in `Resource` whose segments they match.
 * **Checks that depend on the type** run for each type. A check that is an error for one type is an error, and names the type. Examples are the Indexed mode checks (BYL3044, extended from `When` to `Resource`), `identity.type` under `Modify` (BYL3065), and the checks that compare `AuditIfNotExists` and `DeployIfNotExists`'s `-Type` with the `Resource` type (BYL3090, BYL3092, and the `-Name` rule).
 * **Kubernetes** is unchanged: under `Microsoft.Kubernetes.Data`, `Resource` names one or both cluster types and has no block (ADR-0051, BYL3162).
@@ -111,8 +111,8 @@ Resource 'Microsoft.Compute/virtualMachineScaleSets' {
 * **Short names** in a block resolve against that block's type or types. Fields outside a block that resolve against the `Resource` type, such as `Modify` and `Append` operations, resolve against every type of every block, by the rule above.
 * **The effect and its details are shared** by every block, as Azure has one `then`. This needs no restriction by effect. The existence condition of `AuditIfNotExists` and `DeployIfNotExists` resolves against `-Type`, the related resource (ADR-0030), not the `Resource` type. 128 of the 181 policies counted above use one of them, often with one related type for every branch, such as `Microsoft.Insights/diagnosticSettings`.
 * **A block may name several types**, so the two forms combine.
-* **Two blocks may name the same type**, for example with different `When` blocks. Azure evaluates the branches independently, so this is only a warning, BYL3163, when the two blocks are identical: the same types, and the same block text, ignoring whitespace.
-* **`Resource *`** stays on its own: with another `Resource` block it is an error, BYL1070, since a type-less branch makes the others redundant.
+* **Two blocks may name the same type**, for example with different `When` blocks. Azure evaluates the branches independently, so this is only a warning, BYL3167, when the two blocks are identical: the same types, and the same block text, ignoring whitespace.
+* **`Resource *`** stays on its own: with another `Resource` block it is an error, BYL1071, since a type-less branch makes the others redundant.
 * **A block without `{ }`** works as it does now (ADR-0002): every resource of its type matches, with the same warning.
 * BYL1004 no longer applies to `Resource`. It still applies to `Properties` and `Deployment`.
 

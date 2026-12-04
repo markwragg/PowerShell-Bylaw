@@ -31,6 +31,7 @@ function Invoke-BylawValidation {
     Test-BylawPolicyParameter -Policy $Policy -Add $add
     Test-BylawEffect -Policy $Policy -Add $add
     Test-BylawKubernetesPolicy -Policy $Policy -Add $add
+    Test-BylawNetworkDataPolicy -Policy $Policy -Add $add
 
     $scope = $Policy.Resource
     # Every Resource block's (ADR-0055).
@@ -71,7 +72,7 @@ function Invoke-BylawValidation {
         # DenyAction and Manual apply to every resource that matches the type and When: those are
         # the resources that can't be deleted, or whose compliance is attested (ADR-0017). For
         # AuditIfNotExists and DeployIfNotExists, the existence condition decides (ADR-0030).
-        $selectsOnly = $Policy.Effect -is [BylawDenyAction] -or $Policy.Effect -is [BylawManual] -or $Policy.Effect -is [BylawIfNotExists] -or $Policy.Effect -is [BylawKubernetes]
+        $selectsOnly = $Policy.Effect -is [BylawDenyAction] -or $Policy.Effect -is [BylawManual] -or $Policy.Effect -is [BylawIfNotExists] -or $Policy.Effect -is [BylawKubernetes] -or $Policy.Effect -is [BylawAddToNetworkGroup]
         foreach ($one in $scopes) {
             if ($one.Requirements.Count -eq 0 -and -not $selectsOnly -and -not ($one.IsAnyType() -and $one.When.Count -eq 0)) {
                 $message = if ($scopes.Count -gt 1) {
@@ -112,7 +113,7 @@ function Invoke-BylawValidation {
 
 function Test-BylawRepeatedResource {
     # Two Resource blocks with the same types and the same block are one branch twice: harmless,
-    # since Azure evaluates each, but likely a copy that was meant to change (BYL3163, ADR-0055).
+    # since Azure evaluates each, but likely a copy that was meant to change (BYL3167, ADR-0055).
     param([Parameter(Mandatory)] [BylawPolicy] $Policy, [Parameter(Mandatory)] [scriptblock] $Add)
 
     $seen = @{}
@@ -120,7 +121,7 @@ function Test-BylawRepeatedResource {
         $types = (@($scope.AllTypes() | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object) -join ',')
         $key = "$types|$($scope.BodyText)"
         if ($seen.ContainsKey($key)) {
-            & $Add 'BYL3163' "This Resource block is the same as the one at line $($seen[$key].Line), so it adds nothing to the rule. Remove it, or change what it checks." $scope.Location ([BylawSeverity]::Warning)
+            & $Add 'BYL3167' "This Resource block is the same as the one at line $($seen[$key].Line), so it adds nothing to the rule. Remove it, or change what it checks." $scope.Location ([BylawSeverity]::Warning)
             continue
         }
         $seen[$key] = $scope.Location

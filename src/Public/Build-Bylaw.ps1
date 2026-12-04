@@ -240,7 +240,7 @@ function Build-Bylaw {
         if ($isRestricted) {
             Write-Verbose 'Restricted mode: files may use only Bylaw''s keywords and literals'
         }
-        $compile = Invoke-BylawBuildCompile -Sources @($sources) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $AllowUnknownAlias.IsPresent -Format $emitter.Name -DefinitionScope $scope -ThrottleLimit $throttle -Restricted $isRestricted -SettingsPath $settingsResult.Settings.Path
+        $compile = Invoke-BylawBuildCompile -Sources @($sources) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $AllowUnknownAlias.IsPresent -Format $emitter.Name -DefinitionScope $scope -ThrottleLimit $throttle -Restricted $isRestricted -SettingsPath $settingsResult.Settings.Path -Provenance $settingsResult.Settings.Provenance
         $compiled = $compile.Compiled
         $diagnostics = $compile.Diagnostics
 

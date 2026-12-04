@@ -667,6 +667,17 @@ Policy 'allowed-locations' {
         @{
             Code        = 'BYL1070'
             Severity    = 'Error'
+            Title       = 'Invalid AddToNetworkGroup -NetworkGroupId'
+            Explanation = 'AddToNetworkGroup needs -NetworkGroupId, the network group''s full resource ID, written out. Azure checks it against the form /subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.Network/networkManagers/<manager>/networkGroups/<name>, so it can''t be a parameter or expression, measured in a sandbox. Azure also checks that the group exists and that you can join it, which Bylaw can''t (ADR-0056).'
+            Fix         = 'Give the network group''s resource ID, from the portal or Get-AzNetworkManagerGroup.'
+            Example     = @'
+AddToNetworkGroup -NetworkGroupId '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkManagers/nm-hub/networkGroups/ng-production'
+'@
+            Adr         = '0056'
+        }
+        @{
+            Code        = 'BYL1071'
+            Severity    = 'Error'
             Title       = 'Resource * with another Resource block'
             Explanation = 'A policy can have several Resource blocks, compiled as an anyOf with a branch for each, but Resource * only on its own. Its branch has no type condition, so it already matches every resource the other blocks would (ADR-0055).'
             Fix         = 'Put the conditions in one Resource *, with a type condition in When where they differ by type, or name the types in each block.'
@@ -681,7 +692,7 @@ Resource 'Microsoft.Compute/virtualMachineScaleSets' {
             Adr         = '0055'
         }
         @{
-            Code        = 'BYL1071'
+            Code        = 'BYL1072'
             Severity    = 'Error'
             Title       = 'Resource names a type twice'
             Explanation = 'Resource names the same type more than once, ignoring case. Each type is emitted once in type in [ ... ] (ADR-0055).'

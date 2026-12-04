@@ -144,7 +144,7 @@ function ConvertTo-BylawPolicySource {
         $blockContext.Type = $split.Type
         $blockContext.TypeKnown = [bool] ($split.Type -and $Snapshot.GetTypeName($split.Type))
         $blockContext.Types = @($split.Types)
-        foreach ($line in @(Get-BylawPolicyBodySource -Types $split.Types -Conjuncts $split.Conjuncts -Context $blockContext)) {
+        foreach ($line in @(Get-BylawPolicyBodySource -Types $split.Types -Conjuncts $split.Conjuncts -Context $blockContext -SelectOnly:($mode -eq $script:BylawNetworkDataMode))) {
             $bodyLines.Add($line)
         }
         # The copy started from the count so far, so its count is the total.
@@ -224,7 +224,7 @@ function Get-BylawDecompileFormProblem {
         return 'It has a top-level version, for Azure''s custom policy versioning, which EPAC''s schemas don''t have (ADR-0016). Convert it as plain JSON, where it is Properties PolicyVersion.'
     }
     $kubernetes = $Mode -eq $script:BylawKubernetesMode
-    if ($Mode -and $Mode -notin 'All', 'Indexed' -and -not $kubernetes) {
+    if ($Mode -and $Mode -notin 'All', 'Indexed', $script:BylawNetworkDataMode -and -not $kubernetes) {
         # ADR-0051: Azure rejects the data-plane modes in a custom definition, which is all Bylaw
         # builds.
         $builtInOnly = $script:BylawBuiltInOnlyModes | Where-Object { $_ -eq $Mode } | Select-Object -First 1
@@ -434,12 +434,15 @@ function Get-BylawPolicyBodySource {
     param(
         [string[]] $Types = @(),
         [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[object]] $Conjuncts,
-        [Parameter(Mandatory)] [object] $Context
+        [Parameter(Mandatory)] [object] $Context,
+        # Every conjunct is a When, with no violation: for AddToNetworkGroup, whose if selects what
+        # to add to the group (ADR-0056).
+        [switch] $SelectOnly
     )
 
     $when = [System.Collections.Generic.List[object]]::new($Conjuncts)
     $violation = $null
-    if ($when.Count -gt 0) {
+    if ($when.Count -gt 0 -and -not $SelectOnly) {
         $violation = $when[$when.Count - 1]
         $when.RemoveAt($when.Count - 1)
     }

@@ -74,9 +74,9 @@ Resource '$Vm', '$Vmss' {
         $result.Errors | Should -BeNullOrEmpty -Because ($result.Diagnostics -join '; ')
     }
 
-    It 'reports BYL1071 for a type named twice' {
+    It 'reports BYL1072 for a type named twice' {
         $result = Invoke-BylawTestScript -Script (Format-Policy -Body "Resource '$Vm', '$($Vm.ToLowerInvariant())' { Require 'r' { Field location | Must -Be 'uksouth' } }")
-        $result.Codes | Should -Be @('BYL1071')
+        $result.Codes | Should -Be @('BYL1072')
     }
 
     It 'reports BYL3044 for Mode Indexed on resource groups among other types, and BYL3043 for only them' {
@@ -119,17 +119,17 @@ Resource '$Vmss' {
         $branches[1]['allOf'][1]['field'] | Should -BeExactly "$Vmss/virtualMachineProfile.securityProfile.encryptionAtHost"
     }
 
-    It 'reports BYL1070 for Resource * with another block' {
+    It 'reports BYL1071 for Resource * with another block' {
         $result = Invoke-BylawTestScript -Script (Format-Policy -Body "Resource '$Vm' { Require 'r' { Field location | Must -Be 'uksouth' } }; Resource * { Require 'r' { Field location | Must -Be 'uksouth' } }")
-        $result.Codes | Should -Be @('BYL1070')
+        $result.Codes | Should -Be @('BYL1071')
         $result.Diagnostics[0].Message | Should -BeLike "Resource * can't be used with another Resource block (first at line *"
     }
 
-    It 'reports BYL3163 for a block repeated, ignoring whitespace, and not for the same type with another block' {
+    It 'reports BYL3167 for a block repeated, ignoring whitespace, and not for the same type with another block' {
         $same = Invoke-BylawTestCompile -Script (Format-Policy -Body "Resource '$Vm' { Require 'r' { Field location | Must -Be 'uksouth' } }`nResource '$Vm' {   Require 'r' {`n Field location | Must -Be 'uksouth' } }")
-        @(Get-Message $same 'BYL3163')[0] | Should -BeLike 'This Resource block is the same as the one at line *'
+        @(Get-Message $same 'BYL3167')[0] | Should -BeLike 'This Resource block is the same as the one at line *'
         $other = Invoke-BylawTestCompile -Script (Format-Policy -Body "Resource '$Vm' { Require 'r' { Field location | Must -Be 'uksouth' } }`nResource '$Vm' { Require 'r' { Field location | Must -Be 'ukwest' } }")
-        $other.Codes | Should -Not -Contain 'BYL3163'
+        $other.Codes | Should -Not -Contain 'BYL3167'
     }
 
     It 'reports BYL3041 for each block without a Require' {

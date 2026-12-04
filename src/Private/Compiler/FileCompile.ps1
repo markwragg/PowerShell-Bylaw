@@ -17,7 +17,7 @@
 # of its own, since a private command can be called from a script but not by the host directly.
 $script:BylawFileRunnerScript = @'
 & {
-param($ModuleManifest, $File, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope, $ProjectRoot)
+param($ModuleManifest, $File, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope, $ProjectRoot, $Provenance)
 Set-Location -LiteralPath ([System.IO.Path]::GetDirectoryName($File))
 $module = Get-Module -Name Bylaw
 if (-not $module) {
@@ -50,9 +50,9 @@ catch {
     $thrown = $_
 }
 & $module {
-    param($File, $Thrown, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope)
-    Invoke-BylawFileCompile -File $File -Thrown $Thrown -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope
-} $File $thrown $SnapshotData $RoleData $AllowUnknownAlias $Format $DefinitionScope
+    param($File, $Thrown, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope, $Provenance)
+    Invoke-BylawFileCompile -File $File -Thrown $Thrown -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -Provenance $Provenance
+} $File $thrown $SnapshotData $RoleData $AllowUnknownAlias $Format $DefinitionScope $Provenance
 } @args
 '@
 
@@ -95,7 +95,9 @@ function Invoke-BylawFileInRunspace {
         [string] $Noun = 'files',
         [switch] $ReuseRunspace,
         # In restricted mode, the project root of each file, in the order of -File.
-        [string[]] $ProjectRoot
+        [string[]] $ProjectRoot,
+        # Writes metadata.generatedBy in every definition (ADR-0019).
+        [bool] $Provenance
     )
 
     $restricted = $null -ne $ProjectRoot -and $ProjectRoot.Count -gt 0
@@ -120,7 +122,7 @@ function Invoke-BylawFileInRunspace {
             while ($running.Count -lt $ThrottleLimit -and $next -lt $File.Count) {
                 $reused = if ($idle.Count -gt 0) { $idle.Pop() } else { $null }
                 $root = if ($restricted) { $ProjectRoot[$next] } else { $null }
-                $running.Add((Start-BylawFileJob -Index $next -File $File[$next] -Manifest $manifest -ExecutionPolicy $executionPolicy -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -Runspace $reused -ProjectRoot $root))
+                $running.Add((Start-BylawFileJob -Index $next -File $File[$next] -Manifest $manifest -ExecutionPolicy $executionPolicy -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -Runspace $reused -ProjectRoot $root -Provenance $Provenance))
                 $next++
             }
             # Wait in short slices so Ctrl+C can stop the build.
@@ -213,7 +215,8 @@ function Start-BylawFileJob {
         # With -ReuseRunspace, an open runspace that compiled an earlier file; otherwise a new one.
         [AllowNull()] [System.Management.Automation.Runspaces.Runspace] $Runspace,
         # In restricted mode, the file's project root (ADR-0047).
-        [string] $ProjectRoot
+        [string] $ProjectRoot,
+        [bool] $Provenance
     )
 
     $runspace = $Runspace
@@ -232,7 +235,7 @@ function Start-BylawFileJob {
         $shell = [powershell]::Create()
         $shell.Runspace = $runspace
         $null = $shell.AddScript($script:BylawFileRunnerScript)
-        foreach ($argument in @($Manifest, $File, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope, $ProjectRoot)) {
+        foreach ($argument in @($Manifest, $File, $SnapshotData, $RoleData, $AllowUnknownAlias, $Format, $DefinitionScope, $ProjectRoot, $Provenance)) {
             $null = $shell.AddArgument($argument)
         }
         $async = $shell.BeginInvoke()
@@ -326,12 +329,15 @@ function Invoke-BylawFileCompile {
         [Parameter(Mandatory)] [hashtable] $RoleData,
         [bool] $AllowUnknownAlias,
         [string] $Format = 'Epac',
-        [string] $DefinitionScope
+        [string] $DefinitionScope,
+        [bool] $Provenance
     )
 
     # Read by the Modify checks (ADR-0022). One runspace compiles one file, so a module variable
     # is safe here.
     $script:BylawRoleData = $RoleData
+    # Read by the emitters, which then write metadata.generatedBy (ADR-0019).
+    $script:BylawProvenance = $Provenance
 
     $fileDiagnostics = [System.Collections.Generic.List[object]]::new()
     foreach ($diagnostic in Get-BylawFrontEndDiagnostic) {

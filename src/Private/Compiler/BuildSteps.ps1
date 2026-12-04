@@ -45,7 +45,9 @@ function Invoke-BylawBuildCompile {
         # Restricted mode (ADR-0047). Each file's project root is the folder holding bylaw.json,
         # or, without one, the folder it was found in.
         [bool] $Restricted,
-        [string] $SettingsPath
+        [string] $SettingsPath,
+        # metadata.generatedBy in every definition (ADR-0019).
+        [bool] $Provenance
     )
 
     Write-Verbose "Compiling $($Sources.Count) file(s), up to $ThrottleLimit at once"
@@ -55,7 +57,7 @@ function Invoke-BylawBuildCompile {
                 if ($SettingsPath) { [System.IO.Path]::GetDirectoryName($SettingsPath) } else { $source.Root }
             })
     }
-    $results = @(Invoke-BylawFileInRunspace -File @($Sources.File) -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -ThrottleLimit $ThrottleLimit @restriction)
+    $results = @(Invoke-BylawFileInRunspace -File @($Sources.File) -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -ThrottleLimit $ThrottleLimit -Provenance $Provenance @restriction)
     $diagnostics = [System.Collections.Generic.List[object]]::new()
     $compiled = [System.Collections.Generic.List[object]]::new()
     for ($index = 0; $index -lt $Sources.Count; $index++) {

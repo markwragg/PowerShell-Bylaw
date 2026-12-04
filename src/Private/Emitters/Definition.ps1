@@ -3,7 +3,7 @@
 # Format-specific rules, such as EPAC's effect parameter conventions, belong in the emitter.
 
 function Get-BylawCanonicalMode {
-    # 'All', 'Indexed' or 'Microsoft.Kubernetes.Data', from Properties.Mode (validated earlier,
+    # 'All', 'Indexed', 'Microsoft.Kubernetes.Data' or 'Microsoft.Network.Data', from Properties.Mode (validated earlier,
     # ignoring case). Defaults to All.
     param([AllowNull()] [BylawProperties] $Properties)
 
@@ -15,15 +15,27 @@ function Get-BylawCanonicalMode {
     if ($null -ne $Properties -and $Properties.Mode -and $Properties.Mode -eq $script:BylawKubernetesMode) {
         return $script:BylawKubernetesMode
     }
+    # Azure Virtual Network Manager's mode, for AddToNetworkGroup (ADR-0056).
+    if ($null -ne $Properties -and $Properties.Mode -and $Properties.Mode -eq $script:BylawNetworkDataMode) {
+        return $script:BylawNetworkDataMode
+    }
     'All'
 }
 
+# With "provenance": true in bylaw.json, set for each file's runspace by Invoke-BylawFileCompile.
+$script:BylawProvenance = $false
+
 function ConvertTo-BylawMetadataObject {
-    # metadata: version, category, preview, deprecated, then the author's Metadata keys (ADR-0016).
+    # metadata: version, category, preview, deprecated, then the author's Metadata keys (ADR-0016),
+    # then generatedBy, with provenance on (ADR-0019). Its value is static, so it never changes
+    # output by itself.
     param([AllowNull()] [BylawProperties] $Properties)
 
     $metadata = [ordered]@{}
     if ($null -eq $Properties) {
+        if ($script:BylawProvenance) {
+            $metadata['generatedBy'] = 'bylaw'
+        }
         return $metadata
     }
     if ($Properties.Version) {
@@ -40,6 +52,9 @@ function ConvertTo-BylawMetadataObject {
     }
     foreach ($key in (Get-BylawDictionaryKey -Dictionary $Properties.Metadata)) {
         $metadata[$key] = ConvertTo-BylawJsonCompatibleValue -Value $Properties.Metadata[$key]
+    }
+    if ($script:BylawProvenance) {
+        $metadata['generatedBy'] = 'bylaw'
     }
     $metadata
 }

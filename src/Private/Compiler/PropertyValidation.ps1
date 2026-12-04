@@ -67,13 +67,13 @@ function Test-BylawPolicyProperty {
     if ($properties.Description -and $properties.DisplayName -and [string]::Equals($properties.Description.Trim(), $properties.DisplayName.Trim(), [System.StringComparison]::OrdinalIgnoreCase)) {
         & $Add 'BYL3150' 'Description repeats DisplayName. The portal shows both, so say what the policy checks and why instead.' $location ([BylawSeverity]::Information)
     }
-    if ($properties.Mode -and $properties.Mode -notin 'All', 'Indexed', $script:BylawKubernetesMode) {
+    if ($properties.Mode -and $properties.Mode -notin 'All', 'Indexed', $script:BylawKubernetesMode, $script:BylawNetworkDataMode) {
         $builtInOnly = $script:BylawBuiltInOnlyModes | Where-Object { $_ -eq $properties.Mode } | Select-Object -First 1
         $message = if ($builtInOnly) {
             "Mode '$builtInOnly' is one Azure allows only in built-in definitions: it rejects a custom definition in it (InvalidPolicyDefinitionMode). Bylaw builds custom definitions, so it can't use it (ADR-0051)."
         }
         else {
-            "Mode '$($properties.Mode)' is not supported. Use 'All', 'Indexed', or 'Microsoft.Kubernetes.Data' with the Kubernetes keyword (ADR-0016, ADR-0051)."
+            "Mode '$($properties.Mode)' is not supported. Use 'All', 'Indexed', 'Microsoft.Kubernetes.Data' with the Kubernetes keyword, or 'Microsoft.Network.Data' with AddToNetworkGroup (ADR-0016, ADR-0051, ADR-0056)."
         }
         & $Add 'BYL3004' $message $location
     }
@@ -101,6 +101,10 @@ function Test-BylawPolicyProperty {
             }
             if ([string] $key -eq 'deployedBy') {
                 & $Add 'BYL3006' "Metadata key 'deployedBy' is set by EPAC at deploy time; don't set it in the definition (ADR-0011)." $location
+                continue
+            }
+            if ([string] $key -eq 'generatedBy') {
+                & $Add 'BYL3006' "Metadata key 'generatedBy' is written by Bylaw, with ""provenance"": true in bylaw.json; don't set it in the definition (ADR-0019)." $location
                 continue
             }
             $serialized = try { ConvertTo-BylawJson -InputObject $properties.Metadata[$key] } catch { $null }

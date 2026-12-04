@@ -9,6 +9,7 @@ $script:BylawLaterEffects = [ordered]@{
     DeployIfNotExists = "DeployIfNotExists has its own block, which takes the place of Effect: DeployIfNotExists '...' -Role 'Contributor' { Require ...; Deployment -TemplateFile ./template.json } (ADR-0030, ADR-0031)."
     DenyAction        = 'DenyAction has its own keyword, which takes the place of Effect: DenyAction Delete (ADR-0017).'
     Manual            = 'Manual has its own keyword, which takes the place of Effect: Manual -DefaultState Unknown (ADR-0017).'
+    AddToNetworkGroup = "AddToNetworkGroup has its own keyword, which takes the place of Effect, with Mode = 'Microsoft.Network.Data': AddToNetworkGroup -NetworkGroupId '/subscriptions/.../networkGroups/ng-production' (ADR-0056)."
 }
 
 function Test-BylawEffect {
@@ -92,8 +93,9 @@ function Test-BylawKeywordEffectName {
         return
     }
     $article = if ($Keyword -match '^[AEIOU]') { 'an' } else { 'a' }
-    # Kubernetes takes Audit and Deny itself, with a template, so any other value is an error.
-    $effect = if ($Keyword -ne 'Kubernetes') { Get-BylawCanonicalEffect -Effect $Name -Supported 'Audit', 'Deny' }
+    # Kubernetes takes Audit and Deny itself, with a template, and Mode = 'Microsoft.Network.Data'
+    # allows neither (ADR-0056), so for those any other value is an error.
+    $effect = if ($Keyword -notin 'Kubernetes', 'AddToNetworkGroup') { Get-BylawCanonicalEffect -Effect $Name -Supported 'Audit', 'Deny' }
     if ($effect) {
         $verb = if ($effect -eq 'Audit') { 'audits' } else { 'denies' }
         & $Add 'BYL3076' "Effect parameter '$($Parameter.Name)' of $article $Keyword policy allows '$effect', which ignores the $Keyword details: an assignment that chooses it $verb every resource that matches the policy rule's if. Remove '$effect' from -AllowedValues unless that is intended." $Parameter.Location ([BylawSeverity]::Warning)

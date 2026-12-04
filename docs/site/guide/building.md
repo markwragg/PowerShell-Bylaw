@@ -70,11 +70,12 @@ An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at 
   "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso",
   "suppress": { "BYL3029": "Parameters are kept for assignments that set them." },
   "warningsAsErrors": true,
-  "restricted": true
+  "restricted": true,
+  "provenance": true
 }
 ```
 
-`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. `suppress` and `warningsAsErrors` are described in [Suppressing a diagnostic](#suppressing-a-diagnostic), and `restricted` in [Bylaw in a pipeline](#bylaw-in-a-pipeline). Command-line parameters take precedence over these settings, and unknown keys fail the build.
+`languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. `suppress` and `warningsAsErrors` are described in [Suppressing a diagnostic](#suppressing-a-diagnostic), and `restricted` in [Bylaw in a pipeline](#bylaw-in-a-pipeline). `provenance` writes `"generatedBy": "bylaw"` in the metadata of every definition, so definitions Bylaw built can be told apart in Azure. The value never changes, so it adds no noise to diffs, but turning it on changes every definition once, and EPAC, which compares metadata, redeploys them all. It is off by default. Command-line parameters take precedence over these settings, and unknown keys fail the build.
 
 ## Suppressing a diagnostic
 

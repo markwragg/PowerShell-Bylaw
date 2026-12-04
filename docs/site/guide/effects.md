@@ -147,7 +147,32 @@ Policy 'kubernetes-block-host-namespace' {
 - **The effect:** `-Effect` is required, as `Audit`, `Deny` or `Disabled`, or a parameter. `Mutate` takes `-MutationUrl` or `-MutationFile` instead of a template, and `Mutate` or `Disabled`.
 - **What it applies to:** `-ApiGroups`, `-Kinds`, `-Namespaces`, `-ExcludedNamespaces` and `-LabelSelector`, with `-Source` and `-Warn`. `-Values` passes the constraint its parameters. Each takes a literal or a parameter.
 - **The clusters:** `Resource` names one or both cluster types, with no block: the template decides what complies. This is the one place `Resource` takes more than one type.
-- **Other resource provider modes:** Azure allows the others in the built-ins, such as `Microsoft.KeyVault.Data`, only in built-in definitions, so Bylaw doesn't build them (BYL3004). `ConvertTo-Bylaw` says so for those built-ins.
+- **Other resource provider modes:** apart from `Microsoft.Network.Data`, below, Azure allows the others in the built-ins, such as `Microsoft.KeyVault.Data`, only in built-in definitions, so Bylaw doesn't build them (BYL3004). `ConvertTo-Bylaw` says so for those built-ins.
+
+## Virtual Network Manager: AddToNetworkGroup
+
+[Azure Virtual Network Manager](https://learn.microsoft.com/azure/virtual-network-manager/concept-azure-policy-integration) adds virtual networks to a network group with a policy that has `Mode = 'Microsoft.Network.Data'` and `AddToNetworkGroup` in place of `Effect`. `When` selects the virtual networks to add:
+
+```powershell
+Policy 'network-avnm-production-group' {
+    Properties @{ DisplayName = 'Production virtual networks join the production network group'; Mode = 'Microsoft.Network.Data' }
+
+    Resource 'Microsoft.Network/virtualNetworks' {
+        When {
+            Tag Environment | Must -Be 'Production'
+            Field location | Must -Be 'uksouth'
+        }
+    }
+
+    AddToNetworkGroup -NetworkGroupId '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkManagers/nm-hub/networkGroups/ng-production'
+}
+```
+
+- **The network group:** `-NetworkGroupId` is the group's full resource ID, written out. Azure doesn't take a parameter there (BYL1070). When the definition is created, Azure checks that the group exists and that you can join virtual networks to it, which Bylaw can't.
+- **The effect:** `addToNetworkGroup`, or `-Effect (Param Effect)` with a parameter that allows `addToNetworkGroup` and `Disabled`. Azure allows no other effect in the mode, and `addToNetworkGroup` in no other mode (BYL3163).
+- **The fields:** the mode allows only `id`, `name`, `type`, `location` and `tags`, and no aliases (BYL3164). Value conditions, such as `resourceGroup().name`, work too.
+- **When, not Require:** the policy adds what it selects, so its conditions go in `When` (BYL3165). `ConvertTo-Bylaw` writes them that way.
+- **The type:** a network group holds virtual networks or subnets, so `Resource` is `Microsoft.Network/virtualNetworks` or `Microsoft.Network/virtualNetworks/subnets` (BYL3166).
 
 ## Related resources: AuditIfNotExists and DeployIfNotExists
 

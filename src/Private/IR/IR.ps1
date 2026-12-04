@@ -573,6 +573,17 @@ class BylawKubernetes : BylawEffect {
     BylawKubernetes([BylawValue] $value) : base($value) {}
 }
 
+class BylawAddToNetworkGroup : BylawEffect {
+    # AddToNetworkGroup, for Mode = 'Microsoft.Network.Data' (ADR-0056). Value is the literal
+    # 'AddToNetworkGroup', or the -Effect parameter or expression. Azure takes only a literal network
+    # group ID, which it checks when the definition is created.
+    [string] $NetworkGroupId
+
+    BylawAddToNetworkGroup() {}
+
+    BylawAddToNetworkGroup([BylawValue] $value) : base($value) {}
+}
+
 class BylawPolicyRule : BylawNode {
     [BylawCondition] $If
     [BylawEffect] $Then
@@ -699,7 +710,7 @@ class BylawResourceScope : BylawNode {
     # Type in the alias snapshot's casing, set by the alias resolution pass.
     [string] $ResolvedType
     # The { } block's text, with whitespace collapsed: two Resource blocks alike in it and in their
-    # types are the same branch twice (BYL3163, ADR-0055). '' with no block.
+    # types are the same branch twice (BYL3167, ADR-0055). '' with no block.
     [string] $BodyText = ''
     [System.Collections.Generic.List[object]] $When = [System.Collections.Generic.List[object]]::new()
     [System.Collections.Generic.List[object]] $Requirements = [System.Collections.Generic.List[object]]::new()

@@ -94,7 +94,7 @@ function Resource {
     $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($one in $types) {
         if (-not $seen.Add($one)) {
-            Add-BylawDiagnostic -Severity Error -Code 'BYL1071' -Location $location -Message (
+            Add-BylawDiagnostic -Severity Error -Code 'BYL1072' -Location $location -Message (
                 "Resource names '$one' more than once. Name each type once."
             )
             return
@@ -107,7 +107,7 @@ function Resource {
     $policy = $parent.Node
     $anyType = $types[0] -eq '*'
     if ($null -ne $policy.Resource -and ($anyType -or @($policy.Resources | Where-Object { $_.IsAnyType() }).Count -gt 0)) {
-        Add-BylawDiagnostic -Severity Error -Code 'BYL1070' -Location $location -Message (
+        Add-BylawDiagnostic -Severity Error -Code 'BYL1071' -Location $location -Message (
             "Resource * can't be used with another Resource block (first at line $($policy.Resource.Location.Line)). Resource * already applies to every type: " +
             'put the conditions in one Resource *, with a type condition in When, or name the types in each block.'
         )
