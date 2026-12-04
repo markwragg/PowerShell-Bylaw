@@ -127,6 +127,11 @@ function Get-BylawEffectSource {
                 return $result
             }
             $cascade = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $details -Key 'cascadeBehaviors') -Key 'resourceGroup'
+            # -CascadeBehavior takes Deny or Allow written out, not a parameter or expression.
+            if ($null -ne $cascade -and ([string] $cascade).ToLowerInvariant() -notin $script:BylawCascadeBehaviors) {
+                $result.Problem = "Its DenyAction's cascadeBehaviors.resourceGroup is '$cascade', not Deny or Allow; DenyAction -CascadeBehavior takes one of those written out, not a parameter or expression."
+                return $result
+            }
             $cascadeOption = if ($cascade) { " -CascadeBehavior $((Get-Culture).TextInfo.ToTitleCase(([string] $cascade).ToLowerInvariant()))" } else { '' }
             $result.Lines = @("DenyAction Delete$cascadeOption$effectOption")
         }
@@ -170,6 +175,12 @@ function Get-BylawEffectSource {
             # AuditIfNotExists and DeployIfNotExists: the related resource and its existence
             # condition, as compliant statements with the related type's aliases (ADR-0030).
             $type = [string] (Get-BylawDictionaryValue -Dictionary $details -Key 'type')
+            # The related type written out, which its existence condition's fields resolve
+            # against: an expression, such as one that picks a type with if(), can't be.
+            if ($type.StartsWith('[') -and -not $type.StartsWith('[[')) {
+                $result.Problem = "Its $keyword related resource type is an expression, $type; $keyword takes the type written out, which its existence condition's fields resolve against (ADR-0030)."
+                return $result
+            }
             $related = [pscustomobject]@{ Snapshot = $Context.Snapshot; Type = $type; TypeKnown = [bool] $Context.Snapshot.GetTypeName($type); ParameterMap = $Context.ParameterMap; EscapeHatch = 0 }
             # The related type is the first positional parameter, like Resource's (ADR-0030).
             $header = "$keyword $(ConvertTo-BylawSourceString -Text $related.Type)"
@@ -373,6 +384,12 @@ function Get-BylawDeploymentSource {
     }
     if ($mode -and $mode -ne 'incremental') {
         $result.Problem = "Its deployment mode is $mode; Bylaw always deploys incrementally."
+        return $result
+    }
+    # Deployment writes a mode, a template and its parameters, which is all Learn documents.
+    $others = @($properties.Keys | Where-Object { [string] $_ -notin 'mode', 'template', 'parameters' })
+    if ($others.Count -gt 0) {
+        $result.Problem = "Its deployment's properties have $(@($others | ForEach-Object { "'$_'" }) -join ', '), which Deployment doesn't write: it takes a mode, a template and its parameters."
         return $result
     }
     $path = "templates/$Name.json"

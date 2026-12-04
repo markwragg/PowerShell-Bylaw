@@ -17,7 +17,7 @@
             Code        = 'BYL6002'
             Severity    = 'Error'
             Title       = 'Definition can''t be converted'
-            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that Bylaw''s keywords can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don''t have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.'
+            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that Bylaw''s keywords can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, or whose cascade behavior is a parameter or expression, a related resource type that is an expression, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link, a mode other than incremental, or properties other than its mode, template and parameters, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don''t have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.'
             Fix         = 'Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more. For a definition with no name, give it one with -Name; for one with a name, leave -Name out.'
             Adr         = '0039'
         }
@@ -112,14 +112,17 @@ The checks, and the part of the JSON each one reads:
 | Check | What in the JSON breaks it |
 |---|---|
 | [BYL1015](Diagnostics-BYL1xxx#byl1015) | A parameter''s type that Azure doesn''t have, such as int, which is ARM template syntax: properties.parameters.<name>.type. The type meant is Integer. |
+| [BYL1060](Diagnostics-BYL1xxx#byl1060) | A condition in the policy rule without exactly one of allOf, anyOf, not, field, value or count, such as Community Policy''s {"source": "action", "like": ...}, which ConvertTo-Bylaw copies into Condition as it is. |
 | [BYL3002](Diagnostics-BYL3xxx#byl3002) | properties.displayName over 128 characters. |
 | [BYL3003](Diagnostics-BYL3xxx#byl3003) | properties.description over 512 characters. |
 | [BYL3007](Diagnostics-BYL3xxx#byl3007) | properties.metadata over Azure''s limit. |
+| [BYL3023](Diagnostics-BYL3xxx#byl3023) | A comparison with one value, such as equals, in the policy rule whose value is a parameter of type Array. |
 | [BYL3024](Diagnostics-BYL3xxx#byl3024) | An in or notIn in the policy rule whose list is a parameter that isn''t of type Array. |
 | [BYL3027](Diagnostics-BYL3xxx#byl3027) | A parameter''s defaultValue that isn''t of its type: properties.parameters.<name>.defaultValue. |
 | [BYL3062](Diagnostics-BYL3xxx#byl3062), [BYL3072](Diagnostics-BYL3xxx#byl3072) | An effect parameter''s allowedValues with an effect the policy can''t have. |
 | [BYL3064](Diagnostics-BYL3xxx#byl3064) | A Modify operation''s field that Azure doesn''t mark as modifiable: properties.policyRule.then.details.operations[n].field. |
 | [BYL3093](Diagnostics-BYL3xxx#byl3093) | A parameter a deployment passes that its template doesn''t declare: properties.policyRule.then.details.deployment.properties.parameters.<name>. |
+| [BYL3094](Diagnostics-BYL3xxx#byl3094) | A deployment template parameter with no defaultValue that the deployment doesn''t pass: properties.policyRule.then.details.deployment.properties.template.parameters.<name>. |
 
 Each check''s own page describes it as Bylaw writes it, such as a Parameter declaration; the table gives the JSON it comes from.'
             Fix         = 'Find the place the message names in the JSON, fix it as the check''s page says, and convert the definition again. Or write the policy in Bylaw by hand, using the JSON as a guide.'
