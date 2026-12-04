@@ -5054,7 +5054,7 @@
 <p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
 <h2 id="byl6002">BYL6002<a class="headerlink" href="#byl6002" title="Permanent link">&para;</a></h2>
 <p><strong>Definition can't be converted</strong> (error)</p>
-<p>The definition uses something this version of ConvertTo-Bylaw doesn't convert, or that Bylaw's keywords can't write: a resource provider mode, an effect parameter it doesn't declare, effect details of an unknown shape, a DenyAction other than delete, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link or a mode other than incremental, or in an initiative a member or group with properties Bylaw doesn't write, a group with a display name, category or description in EPAC (which its schema doesn't allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don't have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.</p>
+<p>The definition uses something this version of ConvertTo-Bylaw doesn't convert, or that Bylaw's keywords can't write: a resource provider mode, an effect parameter it doesn't declare, effect details of an unknown shape, a DenyAction other than delete, or whose cascade behavior is a parameter or expression, a related resource type that is an expression, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link, a mode other than incremental, or properties other than its mode, template and parameters, or in an initiative a member or group with properties Bylaw doesn't write, a group with a display name, category or description in EPAC (which its schema doesn't allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don't have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.</p>
 <p><strong>To fix it:</strong> Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more. For a definition with no name, give it one with -Name; for one with a name, leave -Name out.</p>
 <p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
 <h2 id="byl6003">BYL6003<a class="headerlink" href="#byl6003" title="Permanent link">&para;</a></h2>
@@ -5124,6 +5124,10 @@
 <td>A parameter's type that Azure doesn't have, such as int, which is ARM template syntax: properties.parameters.<name>.type. The type meant is Integer.</td>
 </tr>
 <tr>
+<td><a href="../Diagnostics-BYL1xxx/#byl1060">BYL1060</a></td>
+<td>A condition in the policy rule without exactly one of allOf, anyOf, not, field, value or count, such as Community Policy's {"source": "action", "like": ...}, which ConvertTo-Bylaw copies into Condition as it is.</td>
+</tr>
+<tr>
 <td><a href="../Diagnostics-BYL3xxx/#byl3002">BYL3002</a></td>
 <td>properties.displayName over 128 characters.</td>
 </tr>
@@ -5134,6 +5138,10 @@
 <tr>
 <td><a href="../Diagnostics-BYL3xxx/#byl3007">BYL3007</a></td>
 <td>properties.metadata over Azure's limit.</td>
+</tr>
+<tr>
+<td><a href="../Diagnostics-BYL3xxx/#byl3023">BYL3023</a></td>
+<td>A comparison with one value, such as equals, in the policy rule whose value is a parameter of type Array.</td>
 </tr>
 <tr>
 <td><a href="../Diagnostics-BYL3xxx/#byl3024">BYL3024</a></td>
@@ -5154,6 +5162,10 @@
 <tr>
 <td><a href="../Diagnostics-BYL3xxx/#byl3093">BYL3093</a></td>
 <td>A parameter a deployment passes that its template doesn't declare: properties.policyRule.then.details.deployment.properties.parameters.<name>.</td>
+</tr>
+<tr>
+<td><a href="../Diagnostics-BYL3xxx/#byl3094">BYL3094</a></td>
+<td>A deployment template parameter with no defaultValue that the deployment doesn't pass: properties.policyRule.then.details.deployment.properties.template.parameters.<name>.</td>
 </tr>
 </tbody>
 </table>
