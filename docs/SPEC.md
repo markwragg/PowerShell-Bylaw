@@ -313,7 +313,7 @@ Done on 2026-12-03: the gallery now converts 97% of the built-ins (2,999), 19 of
   - Done: confirm in a sandbox whether the display name, metadata and Modifiable limits apply only to custom definitions, and relax the checks for what Azure allows (#118). The display name and description limits apply to custom definitions. The metadata limit is on the whole property, 32,768 characters as JSON, not 1,024 per value. The Modifiable check was right, but the alias snapshot missed aliases Modifiable only on some API versions' paths.
   - Done: BYL6003 doesn't blame `ConvertTo-Bylaw` when the source itself breaks a Bylaw check (#119): it's BYL6013, with the check's code.
   - Done: a BYL6013 says where the source breaks the check, as a path in the JSON such as `properties.parameters.softDeleteValue.type`, with its line, and links the check's page (#129).
-- Done: a new check: `requestContext().clientIpAddress` (IP filtering, in preview) only with `Deny`, `DenyAction` or `AuditAction` (#121), BYL3054. Azure rejects the definition otherwise, measured in a sandbox. A typed `Caller IpAddress` is left for the caller identity milestone.
+- Done: a new check: `requestContext().clientIpAddress` (IP filtering, in preview) only with `Deny`, `DenyAction` or `AuditAction` (#121), BYL3054. Azure rejects the definition otherwise, measured in a sandbox. A typed `Caller IpAddress` is left for caller identity, in Milestone 11.
 - Conversion fidelity:
   - Done: a parameter's `minValue` and `maxValue` (#103). Azure rejects them on a policy parameter, so `ConvertTo-Bylaw` reports such a definition as BYL6014 rather than failing its proof.
   - Done: a count over a two-level `[*]` path, such as `privateLinkServiceConnections[*].groupIds[*]`: 39 built-ins (#89). `Count` takes a path across nested arrays (ADR-0032).
@@ -334,7 +334,7 @@ Done on 2026-12-03: the gallery now converts 97% of the built-ins (2,999), 19 of
 
 ### Milestone 10: 1.0 readiness, released as a beta
 
-Before 1.0. Milestones 8 and 9 were the last ones marked "before 1.0", and the language now covers every effect, initiatives, and conversion of 97% of the built-ins. A 1.0 is a promise not to break what users depend on, so this milestone settles what that promise covers and fixes anything awkward first. It is released as 0.11.0-beta, which tells early users the surface is meant to hold, while a change is still cheap. Staged for release on 2026-12-04, with every item in the beta list below done. 1.0 follows when a beta has gone a while without a breaking change. The policy behaviour tests and caller identity milestones add to the language without breaking it, so they can come after 1.0.
+Before 1.0. Milestones 8 and 9 were the last ones marked "before 1.0", and the language now covers every effect, initiatives, and conversion of 97% of the built-ins. A 1.0 is a promise not to break what users depend on, so this milestone settles what that promise covers and fixes anything awkward first. It is released as 0.11.0-beta, which tells early users the surface is meant to hold, while a change is still cheap. Staged for release on 2026-12-04, with every item in the beta list below done. 1.0 follows when a beta has gone a while without a breaking change. Policy behaviour tests, Milestone 12, add commands without changing the language, so they can come after 1.0. Caller identity adds to the language, so it moved into Milestone 11, to be shaped in a beta.
 
 Done: released as 0.11.0-beta on 2026-12-04. The naming review came first, and names were frozen for the beta. Editor and AI support, which ran alongside the beta here, is now Milestone 11.
 
@@ -362,9 +362,9 @@ Done: released as 0.11.0-beta on 2026-12-04. The naming review came first, and n
 - Done on 2026-12-04: what 1.0 promises and what it doesn't, in `docs/site/compatibility.md`, such as diagnostic messages, which can change, and new warnings, which a minor release can add. Linked from the README, the site's navigation and its landing page. Decided on 2026-12-04: a minor release may add an error only for what Azure rejects when a definition is created or assigned, measured first; may fix output that is wrong, listed under "Output changes" in the changelog, but not output that is only written differently; and raises the lowest PowerShell version, 7.2, only when Bylaw needs something it lacks or it can no longer be tested, a release ahead. CI now runs the tests on PowerShell 7.2, on Pester 5, which is the last that loads there.
 - Done on 2026-12-04: conversion gaps from the gallery, where they are cheap (#156). Of the 17, 9 convert, 4 are BYL6013 because the source breaks a check (BYL1060, BYL3023, BYL3094 joined the source checks), and 4 are BYL6002, named clearly. The gallery converts 3,003 built-ins and 529 Community Policy definitions. Left for a later language decision, not built: `DenyAction -CascadeBehavior (Param ...)`, whose Azure behaviour hasn't been measured, and a related resource type chosen by an expression, which the existence condition's fields can't resolve against.
 
-### Milestone 11: editor and AI support
+### Milestone 11: editor and AI support, and caller identity
 
-After the beta, before 1.0. Moved here on 2026-12-04 from Milestone 10, where it ran alongside the beta. Writing Bylaw should be easy in an editor and for an AI agent. None of this changes the language, so it can ship on its own schedule, but it is built against the frozen names.
+After the 0.11.0 beta, before 1.0, released as 0.12.0-beta. Writing Bylaw should be easy in an editor and for an AI agent; editor and AI support ran alongside the beta in Milestone 10, and moved here on 2026-12-04. Caller identity and the built-in policy snapshot joined it the same day, so new language and its completion are shaped in a beta, while a change is still cheap: once 1.0 is out, a name is frozen the day it ships. Editor and AI support don't change the language; caller identity adds to it.
 
 - Editor support. Bylaw files are `.bylaw.ps1`, so the PowerShell extension already highlights them; this adds what it can't:
   - Argument completers, from native completers that read the syntax tree, so they work in any editor that uses PowerShell Editor Services (ADR-0057, accepted 2026-12-04): resource types, fields for the type in context, effects and keyword values, `Param` names, `Parameter -Type` and role names, and `Get-BylawAlias`'s and `Update-BylawAliasCache`'s types. Parameter names aren't completed, since that would need exported stubs, which ADR-0005 rejected. Measured: today an editor offers file names for keyword arguments.
@@ -375,33 +375,38 @@ After the beta, before 1.0. Moved here on 2026-12-04 from Milestone 10, where it
   - An Agent Skill, in this repository at `skills/bylaw/SKILL.md`, versioned with the language it teaches. A `.claude-plugin/marketplace.json` at the repository root makes it installable with `/plugin marketplace add markwragg/PowerShell-Bylaw`; it follows the open Agent Skills format, so other agents can use it, and the site offers it as a download. It isn't shipped in the module, since each tool installs skills its own way, and a fix to the skill shouldn't wait for a module release. The `SKILL.md` is short: when to use Bylaw, and the required loop of writing the file, running `Build-Bylaw -Restricted`, and fixing every BYL error and warning before finishing. References it loads when needed: a keyword cheat sheet, common patterns, and starting from a similar built-in with `ConvertTo-Bylaw`.
   - An evaluation that measures the skill. Each built-in's description is a plain-English request; an agent with the skill writes a bylaw file from it, and the compiled result is compared with the built-in by the same check `ConvertTo-Bylaw`'s proof uses. A fixed sample of 30 to 50 built-ins, spread across effects, gives a figure such as "N of M built-ins written correctly from their descriptions", with and without the skill. Some misses are legitimate, such as an equally valid alias, so the figure is a trend, not a pass mark. It costs model calls, so it runs by hand or at release, not on every pull request. The policy behaviour tests (ADR-0038) can sharpen the comparison later.
   - A "Writing Bylaw with AI" page on the site: one real session from prompt to first draft, the BYL diagnostics it got, the fix, and the compiled JSON, with the evaluation's figure and how to install the skill.
+- Initiative members by `-Id` are checked against a snapshot of the built-in policies (#81), with a short ADR first, adding to ADR-0034. It holds each built-in's name, display name, version, mode, effect and parameters, no rules, and the data refresh keeps it current, from the same pinned source as the conversion gallery (ADR-0046, ADR-0050). Members by `-Id` then get the checks members in the build get: unknown and missing parameters, types and allowed values, `-Version`, and deprecated or preview members. Completion offers built-ins for `PolicyDefinition -Id` by display name. Moved here from policy behaviour tests on 2026-12-04, as it doesn't depend on them.
+- Caller identity. The design is proposed in ADR-0044, to be revisited and accepted before work starts. Moved here from a future milestone on 2026-12-04. Policies can already test the caller with `Arm "[tryGet(requestContext().identity, '...')]" | Must ...`; this milestone makes it readable and safe.
+  - `Caller Type`, `Caller AppId`, `Caller ObjectId`, `Caller AuthContext` and `Caller -Claim <name>`, as values in `Require` and `When`, and `Caller IpAddress` for `requestContext().clientIpAddress`, which BYL3054 already checks (#121)
+  - A decided, documented behaviour for a missing claim, confirmed in a sandbox
+  - Build-time checks: effects that don't enforce at request time, and the `NotApplicable` compliance state
+  - `ConvertTo-Bylaw` writes `Caller` for `tryGet(requestContext().identity, ...)`
+  - Golden tests, examples and README
 
-### Future milestone: policy behaviour tests (not yet numbered)
+### Milestone 12: policy behaviour tests
 
-To be scheduled. The design is proposed in ADR-0038, to be revisited and accepted before work starts.
+Drafted on 2026-12-04. `Build-Bylaw` checks that a policy is valid, not that it means what its author intended. This milestone lets a policy be tested against example resources, locally, with Pester, without Azure (ADR-0038, proposed: to be revisited and accepted before work starts). It adds commands and Pester assertions without changing the language, so it can come before or after 1.0: decide when Milestone 11 is done.
 
-- `Test-BylawPolicy`: evaluate a compiled policy, or any policy JSON, against example resources, with a trace of each condition, and an inconclusive result for anything the evaluator doesn't support
-- Pester assertions: `Should -BeCompliantWith`, `Should -ViolatePolicy` and `Should -NotApplyTo`
-- Alias paths in the alias snapshot (schema version 2), so fields can be read from a resource, with each alias's type and attributes (#78)
-- A snapshot of built-in policies, so initiative members by `-Id` can be checked (#81)
-- A conformance suite whose expected results come from a recorded sandbox run
-- README: behaviour tests in Testing policies
+Suggested order: accept ADR-0038; the alias snapshot's new format; the evaluator, then `Test-BylawPolicy` and the assertions; existence conditions; the conformance suite; the docs. A wrong "compliant" is worse than no answer, so the evaluator says "inconclusive" for anything it doesn't cover, and its agreement with Azure is measured in a sandbox before it is released.
 
-### Future milestone: caller identity (not yet numbered)
-
-To be scheduled. The design is proposed in ADR-0044, to be revisited and accepted before work starts. Policies can already test the caller with `Arm "[tryGet(requestContext().identity, '...')]" | Must ...`; this milestone makes it readable and safe.
-
-- `Caller Type`, `Caller AppId`, `Caller ObjectId`, `Caller AuthContext` and `Caller -Claim <name>`, as values in `Require` and `When`, and `Caller IpAddress` for `requestContext().clientIpAddress`, which BYL3054 already checks (#121)
-- A decided, documented behaviour for a missing claim, confirmed in a sandbox
-- Build-time checks: effects that don't enforce at request time, and the `NotApplicable` compliance state
-- `ConvertTo-Bylaw` writes `Caller` for `tryGet(requestContext().identity, ...)`
-- Golden tests, examples and README
+- Accept ADR-0038, after a review that settles:
+  - how the snapshot's growth is shipped: alias paths add about 11 MB uncompressed, 0.56 MB gzipped, measured from azure-policy-evaluator's data on 2026-11-30, against today's bundled snapshot;
+  - the ARM functions the evaluator covers first, and how an inconclusive result shows in a Pester test;
+  - what Modify, Append and the IfNotExists effects report: whether remediation would be triggered, not its result.
+- The alias snapshot's version 2 format, written by `Update-BylawAliasCache` and the data refresh (ADR-0046): each alias's default path, so fields can be read from a resource, with its type and attributes, read-only, required or conditional (#78). Bylaw keeps reading the version 1 format, since `aliasCache` in `bylaw.json` points at users' own snapshot files (see Compatibility).
+- The evaluator: a policy's `if`, from a Bylaw result or any policy JSON, against a resource in the shape Azure Resource Manager returns, as `Get-AzResource -ExpandProperties` and the portal's JSON view show it. Every condition and field operator, value conditions, `count` with `where` and `current()`, `[*]` fields, and the reserved fields, with the missing-field, case and type behaviour already measured (ADR-0004). ARM expressions it doesn't cover make the result inconclusive, never a guess.
+- `Test-BylawPolicy -Policy <result or JSON> -Resource <resource> [-Parameters @{...}]`: whether the policy applies, whether the resource complies, and a trace of each condition with the value it read, so a failing test shows why. `-ResourceGroup` and `-Subscription` for `resourceGroup()` and `subscription()`.
+- Pester assertions, registered with `Add-ShouldOperator` when Pester is loaded: `Should -BeCompliantWith`, `Should -ViolatePolicy` and `Should -NotApplyTo`, each showing the trace when it fails.
+- Existence conditions: `-Related` takes the related resources of an `AuditIfNotExists` or `DeployIfNotExists` policy, and the existence condition is evaluated against each.
+- A conformance suite whose expected results come from a recorded sandbox run, as the earlier verification scripts did (`build/verify-*`): each case's result from Azure's compliance scan, kept with the suite, so the evaluator is tested against what Azure did.
+- Diagnostics the version 2 snapshot makes possible, from azure-policy-linter's rules (#78): an ordering operator on a string or boolean field, `-Be` on a whole array or object, a `Deny` on a read-only property. They are warnings, which a minor release may add.
+- Docs: behaviour tests in the Testing policies guide, an example test beside the examples, and the commands' help.
 
 ### Later (do not build yet, but don't design them out)
 
 - Bicep emitter
 - YAML: output if a consumer needs it, and possibly reading YAML definitions in `ConvertTo-Bylaw`
-- An MCP server for AI agents writing bylaw files (#102), with tools such as alias lookup, compile, diagnose and convert, only if the Agent Skill (Milestone 10) falls short, for agents with no shell. It is built only on restricted mode, since compiling bylaw a user supplies runs arbitrary script.
+- An MCP server for AI agents writing bylaw files (#102), with tools such as alias lookup, compile, diagnose and convert, only if the Agent Skill (Milestone 11) falls short, for agents with no shell. It is built only on restricted mode, since compiling bylaw a user supplies runs arbitrary script.
 - After restricted mode (Milestone 10): `Build-Bylaw -Check`, which fails when a fresh build differs from the committed JSON, and a signed module, so WDAC can trust Bylaw on locked-down machines.
 
 ## Definition of done for Milestone 1
