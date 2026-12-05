@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network-security/">Network Security</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Private Endpoint DNS Records Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy Initiative creates required DNS records for private endpoints.</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-pe-dns-records-multiple-dns-zones-single-location&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-pedns.json &middot; 773 lines</span></div><pre><code>{
@@ -803,6 +801,439 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-pedns.bylaw.ps1 &middot; 433 lines</span></div><pre><code># Converted from polset-pedns.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-pedns&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Private Endpoint DNS Records Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy Initiative creates required DNS records for private endpoints.&#39;</span>
+        Category    = <span class="s">&#39;Network Security&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> PEDNS_001_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-001 Effect: Azure Backup&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_002_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-002 Effect: Storage Blob&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_003_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-003 Effect: Storage File&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_004_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-004 Effect: Storage Dfs&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_005_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-005 Effect: Key Vault&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-005_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_006_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-006 Effect: Web Site&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-006_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_007_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-007 Effect: Event Hub Namespace&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-007_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_008_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-008 Effect: Databricks Browser Auth&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-008_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_009_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-009 Effect: Databricks UI API&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-009_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_010_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-010 Effect: Azure Data Explorer&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-010_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_011_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-011 Effect: Azure Monitor Private Link Scope&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-011_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_012_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-012 Effect: Azure Container Registry&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-012_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_013_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-013 Effect: Health Data Services&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-013_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_014_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-014 Effect: Container App Managed Environment&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-014_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_015_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-015 Effect: App Services slots&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-015_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_016_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-016 Effect: Cognitive Service Accounts&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-016_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_017_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-017 Effect: Cosmos DB SQL&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-017_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_018_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-018 Effect: Azure AI Search&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-018_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_019_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-019 Effect: Azure Cosmos DB SQL&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-019_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> PEDNS_020_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;PEDNS-020 Effect: Foundry Tools (Cognitive Service)&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;PEDNS-020_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;AfterProvisioning&#39;</span>
+        DisplayName = <span class="s">&#39;Evaluation Delay&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+    }
+    <span class="k">Parameter</span> PrivateDnsZoneResourceGroup @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Private DNS Zone Resource Group&#39;</span>
+        Description = <span class="s">&#39;The resource group of the private DNS zone&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.3&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-multiple-dns-zones-single-location&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-001&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_001_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;AzureBackup&#39;</span>
+            resourceLocation               = <span class="s">&#39;australiaeast&#39;</span>
+            privateDnsZoneIds              = (<span class="k">Arm</span> <span class="s">&#39;[concat(array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.blob.core.windows.net&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.queue.core.windows.net&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.ae.backup.windowsazure.com&#39;&#39;)))]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.RecoveryServices/vaults&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-002&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_002_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;blob&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.blob.core.windows.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-003&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_003_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;file&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.file.core.windows.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-004&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_004_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;dfs&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.dfs.core.windows.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-005&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_005_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;vault&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.vaultcore.azure.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.KeyVault/vaults&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-006&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_006_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;sites&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.azurewebsites.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Web/sites&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-007&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_007_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;namespace&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.servicebus.windows.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.EventHub/namespaces&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-008&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_008_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;browser_authentication&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.azuredatabricks.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Databricks/workspaces&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-009&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_009_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;databricks_ui_api&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.azuredatabricks.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Databricks/workspaces&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-multiple-dns-zones-single-location&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-010&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_010_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;cluster&#39;</span>
+            resourceLocation               = <span class="s">&#39;australiaeast&#39;</span>
+            privateDnsZoneIds              = (<span class="k">Arm</span> <span class="s">&#39;[concat(array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.blob.core.windows.net&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.queue.core.windows.net&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.table.core.windows.net&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.australiaeast.kusto.windows.net&#39;&#39;)))]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Kusto/Clusters&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-multiple-dns-zones-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-011&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_011_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;azuremonitor&#39;</span>
+            privateDnsZoneIds              = (<span class="k">Arm</span> <span class="s">&#39;[concat(array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.monitor.azure.com&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.oms.opinsights.azure.com&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.ods.opinsights.azure.com&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.agentsvc.azure-automation.net&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.blob.core.windows.net&#39;&#39;)))]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Insights/privateLinkScopes&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-012&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            Effect                         = (<span class="k">Param</span> PEDNS_012_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;registry&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.azurecr.io&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.ContainerRegistry/registries&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-multiple-dns-zones-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-013&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_013_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;cluster&#39;</span>
+            privateDnsZoneIds              = (<span class="k">Arm</span> <span class="s">&#39;[concat(array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.workspace.azurehealthcareapis.com&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.fhir.azurehealthcareapis.com&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.dicom.azurehealthcareapis.com&#39;&#39;)))]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.HealthcareApis/workspaces&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-single-location&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-014&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_014_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;managedEnvironments&#39;</span>
+            resourceLocation               = <span class="s">&#39;australiaeast&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.australiaeast.azurecontainerapps.io&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.App/managedEnvironments&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-zone-all-regions-match-groupid&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-015&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            Effect                         = (<span class="k">Param</span> PEDNS_015_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;sites-*&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.azurewebsites.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Web/sites&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-multiple-dns-zones-single-location&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-016&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_016_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;account&#39;</span>
+            resourceLocation               = <span class="s">&#39;australiaeast&#39;</span>
+            privateDnsZoneIds              = (<span class="k">Arm</span> <span class="s">&#39;[concat(array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.cognitiveservices.azure.com&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.openai.azure.com&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.services.ai.azure.com&#39;&#39;)))]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.CognitiveServices/accounts&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-single-location&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-017&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_017_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;Sql&#39;</span>
+            resourceLocation               = <span class="s">&#39;australiaeast&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.documents.azure.com&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-018&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            Effect                         = (<span class="k">Param</span> PEDNS_018_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;searchService&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.search.windows.net&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.Search/searchServices&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-single-dns-zone-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-019&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            Effect                         = (<span class="k">Param</span> PEDNS_019_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;Sql&#39;</span>
+            privateDnsZoneId               = (<span class="k">Arm</span> <span class="s">&#39;[concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.documents.azure.com&#39;&#39;)]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.DocumentDB/databaseAccounts&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-pe-dns-records-multiple-dns-zones-all-locations&#39;</span> @{
+        ReferenceId = <span class="s">&#39;PEDNS-020&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> PEDNS_020_Effect)
+            evaluationDelay                = (<span class="k">Param</span> EvaluationDelay)
+            groupId                        = <span class="s">&#39;account&#39;</span>
+            privateDnsZoneIds              = (<span class="k">Arm</span> <span class="s">&#39;[concat(array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.cognitiveservices.azure.com&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.openai.azure.com&#39;&#39;)), array(concat(parameters(&#39;&#39;privateDnsZoneResourceGroup&#39;&#39;), &#39;&#39;/providers/Microsoft.Network/privateDnsZones/&#39;&#39;, &#39;&#39;privatelink.services.ai.azure.com&#39;&#39;)))]&#39;</span>)
+            privateLinkServiceResourceType = <span class="s">&#39;Microsoft.CognitiveServices/accounts&#39;</span>
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (20)</h2><ul class="members">

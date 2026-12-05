@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/tags/">Tags</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Resource Tags Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This initiative includes policies that implement the tagging requirements for CONTOSO&#39;s Azure environment</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-sub-should-have-required-tag&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-sub-should-have-required-tag-value&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-sub-should-have-required-tag&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-tags.json &middot; 642 lines</span></div><pre><code>{
@@ -672,6 +670,367 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-tags.bylaw.ps1 &middot; 361 lines</span></div><pre><code># Converted from polset-tags.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-tags&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Resource Tags Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This initiative includes policies that implement the tagging requirements for CONTOSO&#39;&#39;s Azure environment&#39;</span>
+        Category    = <span class="s">&#39;Tags&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Metadata    = [ordered]@{ deprecated = <span class="s">&#39;false&#39;</span>; hidden_vml_name = <span class="s">&#39;authorization/policy-set-definition&#39;</span>; hidden_vml_version = <span class="s">&#39;3.0.0&#39;</span>; preview = <span class="s">&#39;false&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> TAG_environment_allowedTagValues @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;Allowed Tag Values for the environment tag on subscription&#39;</span>
+        Description = <span class="s">&#39;Require environment tag value for the subscription.&#39;</span>
+        JsonName    = <span class="s">&#39;TAG-environment_allowedTagValues&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_dataclass_allowedTagValues @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;Allowed Tag Values for the dataclass tag on subscription&#39;</span>
+        Description = <span class="s">&#39;Require dataclass tag value for the subscription.&#39;</span>
+        JsonName    = <span class="s">&#39;TAG-dataclass_allowedTagValues&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_002_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-002 Effect: Subscription Should have dataclass tag with allowed value&#39;</span>
+        Description   = <span class="s">&#39;Require dataclass tag for the subscription.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_001_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-001 Effect: Subscription Should have appid tag&#39;</span>
+        Description   = <span class="s">&#39;Require appid tag for the subscription.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_003_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-003 Effect: Subscription Should have owner tag&#39;</span>
+        Description   = <span class="s">&#39;Require owner tag for the subscription.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_008_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-008 Effect: Resource Group inherit supportteam tag from Subscription&#39;</span>
+        Description   = <span class="s">&#39;Inherit supportteam tag for the resource group.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-008_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_019_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-019 Effect: Resource inherit environment tag from Resource Group&#39;</span>
+        Description   = <span class="s">&#39;Inherit environment tag for the resource.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-019_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_018_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-018 Effect: Resource Group inherit environment tag from Subscription&#39;</span>
+        Description   = <span class="s">&#39;Inherit environment tag for the resource group.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-018_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_017_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-017 Effect: Resource Should have environment tag with allowed value&#39;</span>
+        Description   = <span class="s">&#39;Require environment tag for resources.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-017_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_016_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-016 Effect: Resource Group Should have environment tag with allowed value&#39;</span>
+        Description   = <span class="s">&#39;Require environment tag for the resource group.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-016_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_015_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-015 Effect: Subscription Should have environment tag with allowed value&#39;</span>
+        Description   = <span class="s">&#39;Require environment tag for the subscription.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-015_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_014_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-014 Effect: Resource Should have dataclass tag with allowed value&#39;</span>
+        Description   = <span class="s">&#39;Require dataclass tag for resources.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-014_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_013_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-013 Effect: Resource Group Should have dataclass tag with allowed value&#39;</span>
+        Description   = <span class="s">&#39;Require dataclass tag for the resource group.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-013_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_012_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-012 Effect: Resource inherit supportteam tag from Resource Group&#39;</span>
+        Description   = <span class="s">&#39;Inherit supportteam tag for the resource.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-012_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_011_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-011 Effect: Resource inherit owner tag from Resource Group&#39;</span>
+        Description   = <span class="s">&#39;Inherit owner tag for the resource.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-011_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_010_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-010 Effect: Resource inherit dataclass tag from Resource Group&#39;</span>
+        Description   = <span class="s">&#39;Inherit dataclass tag for the resource.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-010_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_009_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-009 Effect: Resource inherit appid tag from Resource Group&#39;</span>
+        Description   = <span class="s">&#39;Inherit appid tag for the resource.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-009_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_007_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-007 Effect: Resource Group inherit owner tag from Subscription&#39;</span>
+        Description   = <span class="s">&#39;Inherit owner tag for the resource group.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-007_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_006_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-006 Effect: Resource Group inherit dataclass tag from Subscription&#39;</span>
+        Description   = <span class="s">&#39;Inherit dataclass tag for the resource group.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-006_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_005_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-005 Effect: Resource Group inherit appid tag from Subscription&#39;</span>
+        Description   = <span class="s">&#39;Inherit appid tag for the resource group.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-005_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> TAG_004_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;TAG-004 Effect: Subscription Should have supportteam tag&#39;</span>
+        Description   = <span class="s">&#39;Require supportteam tag for the subscription.&#39;</span>
+        JsonName      = <span class="s">&#39;TAG-004_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.8.2.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.8.2.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-037&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-sub-should-have-required-tag&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-001&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_001_Effect)
+            tagName = <span class="s">&#39;appid&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-sub-should-have-required-tag-value&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-002&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect           = (<span class="k">Param</span> TAG_002_Effect)
+            tagName          = <span class="s">&#39;dataclass&#39;</span>
+            allowedTagValues = (<span class="k">Param</span> TAG_dataclass_allowedTagValues)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-sub-should-have-required-tag&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-003&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_003_Effect)
+            tagName = <span class="s">&#39;owner&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-sub-should-have-required-tag&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-004&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_004_Effect)
+            tagName = <span class="s">&#39;supportteam&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-rg-inherit-tag-from-sub&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-005&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_005_Effect)
+            tagName = <span class="s">&#39;appid&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-rg-inherit-tag-from-sub&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-006&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_006_Effect)
+            tagName = <span class="s">&#39;dataclass&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-rg-inherit-tag-from-sub&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-007&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_007_Effect)
+            tagName = <span class="s">&#39;owner&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-rg-inherit-tag-from-sub&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-008&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_008_Effect)
+            tagName = <span class="s">&#39;supportteam&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-all-inherit-tag-from-rg&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-009&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_009_Effect)
+            tagName = <span class="s">&#39;appid&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-all-inherit-tag-from-rg&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-010&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_010_Effect)
+            tagName = <span class="s">&#39;dataclass&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-all-inherit-tag-from-rg&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-011&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_011_Effect)
+            tagName = <span class="s">&#39;owner&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-all-inherit-tag-from-rg&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-012&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_012_Effect)
+            tagName = <span class="s">&#39;supportteam&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-rg-should-have-required-tag-value&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-013&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect           = (<span class="k">Param</span> TAG_013_Effect)
+            tagName          = <span class="s">&#39;dataclass&#39;</span>
+            allowedTagValues = (<span class="k">Param</span> TAG_dataclass_allowedTagValues)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-all-should-have-required-tag-value&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-014&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect           = (<span class="k">Param</span> TAG_014_Effect)
+            tagName          = <span class="s">&#39;dataclass&#39;</span>
+            allowedTagValues = (<span class="k">Param</span> TAG_dataclass_allowedTagValues)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-sub-should-have-required-tag-value&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-015&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect           = (<span class="k">Param</span> TAG_015_Effect)
+            tagName          = <span class="s">&#39;environment&#39;</span>
+            allowedTagValues = (<span class="k">Param</span> TAG_environment_allowedTagValues)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-rg-should-have-required-tag-value&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-016&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect           = (<span class="k">Param</span> TAG_016_Effect)
+            tagName          = <span class="s">&#39;environment&#39;</span>
+            allowedTagValues = (<span class="k">Param</span> TAG_environment_allowedTagValues)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-all-should-have-required-tag-value&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-017&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect           = (<span class="k">Param</span> TAG_017_Effect)
+            tagName          = <span class="s">&#39;environment&#39;</span>
+            allowedTagValues = (<span class="k">Param</span> TAG_environment_allowedTagValues)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-rg-inherit-tag-from-sub&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-018&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_018_Effect)
+            tagName = <span class="s">&#39;environment&#39;</span>
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-all-inherit-tag-from-rg&#39;</span> @{
+        ReferenceId = <span class="s">&#39;TAG-019&#39;</span>
+        Version     = <span class="s">&#39;1.*.*&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.8.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.2&#39;</span>, <span class="s">&#39;CB-AZ-037&#39;</span>)
+        Parameters  = [ordered]@{
+            effect  = (<span class="k">Param</span> TAG_019_Effect)
+            tagName = <span class="s">&#39;environment&#39;</span>
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (19)</h2><ul class="members">

@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/event-hub/">Event Hub</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Event Hub Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy initiative defines the foundation security requirements for Azure Event Hub</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-deny-eh-local-auth&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-deny-eh-minimum-tls-version&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-deny-eh-public-network-access&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-eh.json &middot; 199 lines</span></div><pre><code>{
@@ -229,6 +227,128 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-eh.bylaw.ps1 &middot; 122 lines</span></div><pre><code># Converted from polset-eh.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-eh&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Event Hub Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the foundation security requirements for Azure Event Hub&#39;</span>
+        Category    = <span class="s">&#39;Event Hub&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> EH_001_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;EH-001 Effect: Restrict Event Hub Local Authentication&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;EH-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> EH_002_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;EH-002 Effect: Restrict Event Hub Minimum TLS version&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;EH-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> EH_002_MinimumTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;1.0&#39;</span>, <span class="s">&#39;1.1&#39;</span>, <span class="s">&#39;1.2&#39;</span>)
+        Default       = <span class="s">&#39;1.2&#39;</span>
+        DisplayName   = <span class="s">&#39;EH-002: Event Hub required minimum TLS version&#39;</span>
+        Description   = <span class="s">&#39;Minimum version of TLS required to access data in the Event Hub Namespace&#39;</span>
+        JsonName      = <span class="s">&#39;EH-002_MinimumTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> EH_003_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;EH-003 Effect: Event Hub Restrict Public Network Access&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;EH-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> EH_004_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;EH-004 Effect: Event Hub CMK Encryption&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;EH-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> EH_005_Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;EH-005 Effect: Event Hub Private Endpoint&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;EH-005_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.8.2.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.8.2.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.10.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.3.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.14.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.17.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.17.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.17.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.17.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-011&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-eh-local-auth&#39;</span> @{
+        ReferenceId = <span class="s">&#39;EH-001&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.2&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> EH_001_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-eh-minimum-tls-version&#39;</span> @{
+        ReferenceId = <span class="s">&#39;EH-002&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.14.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.3&#39;</span>)
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> EH_002_Effect)
+            minimumTlsVersion = (<span class="k">Param</span> EH_002_MinimumTlsVersion)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-eh-public-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;EH-003&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> EH_003_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-eh-namespaces-use-cmk-encryption&#39;</span> @{
+        ReferenceId = <span class="s">&#39;EH-004&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> EH_004_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-eh-namespaces-use-private-link&#39;</span> @{
+        ReferenceId = <span class="s">&#39;EH-005&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.2&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> EH_005_Effect)
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (5)</h2><ul class="members">

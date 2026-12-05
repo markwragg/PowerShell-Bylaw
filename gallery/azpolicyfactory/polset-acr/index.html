@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/container-registry/">Container Registry</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Container Registry Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy initiative defines the foundation security requirements for Azure Container Registries</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-acr-encrypt-with-cmk&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-acr-using-premium-sku&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-acr-disable-public-network-access&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-acr.json &middot; 126 lines</span></div><pre><code>{
@@ -156,6 +154,74 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-acr.bylaw.ps1 &middot; 68 lines</span></div><pre><code># Converted from polset-acr.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-acr&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Container Registry Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the foundation security requirements for Azure Container Registries&#39;</span>
+        Category    = <span class="s">&#39;Container Registry&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> ACR_001_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;ACR-001 Effect: Enforce ACR CMK Encryption&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;ACR-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ACR_002_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;ACR-002 Effect: Enforce ACR Premium SKU&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;ACR-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ACR_003_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;ACR-003 Effect: Enforce ACR Disable Public Network Access&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;ACR-003_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;A.10.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.10.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;AU_ISM_507&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-011&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;AU_ISM_520&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/AU_ISM_520&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;AU_ISM_1182&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/AU_ISM_1182&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-acr-encrypt-with-cmk&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ACR-001&#39;</span> <span class="p">-Group</span> <span class="s">&#39;A.10.1.1&#39;</span>, <span class="s">&#39;AU_ISM_507&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> ACR_001_Effect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-acr-using-premium-sku&#39;</span> @{
+        ReferenceId = <span class="s">&#39;ACR-002&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span>, <span class="s">&#39;AU_ISM_520&#39;</span>, <span class="s">&#39;AU_ISM_1182&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ACR_002_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-acr-disable-public-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;ACR-003&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>, <span class="s">&#39;AU_ISM_520&#39;</span>, <span class="s">&#39;AU_ISM_1182&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ACR_003_Effect)
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (3)</h2><ul class="members">

@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/cache-for-redis/">Cache for Redis</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Cache for Redis Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy initiative defines the foundation security requirements for Azure Cache for Redis</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-deny-redis-enable-only-secure-connections&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-redis-configure-private-endpoints&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-deny-redis-disable-public-network-access&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-redis.json &middot; 114 lines</span></div><pre><code>{
@@ -144,6 +142,79 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-redis.bylaw.ps1 &middot; 73 lines</span></div><pre><code># Converted from polset-redis.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-redis&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Cache for Redis Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the foundation security requirements for Azure Cache for Redis&#39;</span>
+        Category    = <span class="s">&#39;Cache for Redis&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> REDIS_001_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;REDIS-001 Effect: Only secure connections to your Azure Cache for Redis should be enabled&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;REDIS-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> REDIS_002_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;REDIS-002 Effect: Azure Cache for Redis should use private link&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;REDIS-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> REDIS_003_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;REDIS-003 Effect: Azure Cache for Redis should disable public network access&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;REDIS-003_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.10.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.14.2.5&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.2.5&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-011&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-redis-enable-only-secure-connections&#39;</span> @{
+        ReferenceId = <span class="s">&#39;REDIS-001&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.14.2.5&#39;</span>, <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> REDIS_001_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-redis-configure-private-endpoints&#39;</span> @{
+        ReferenceId = <span class="s">&#39;REDIS-002&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> REDIS_002_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-redis-disable-public-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;REDIS-003&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> REDIS_003_Effect)
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (3)</h2><ul class="members">

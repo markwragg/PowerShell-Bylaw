@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage-account/">Storage Account</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Storage Accounts Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy initiative defines the security requirements for Storage accounts</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-storage-account-cmk-encryption&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-storage-account-use-double-encryption&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-storage-account-blob-soft-delete&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-storage-account.json &middot; 446 lines</span></div><pre><code>{
@@ -476,6 +474,282 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-storage-account.bylaw.ps1 &middot; 276 lines</span></div><pre><code># Converted from polset-storage-account.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-storage-account&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Storage Accounts Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the security requirements for Storage accounts&#39;</span>
+        Category    = <span class="s">&#39;Storage Account&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> STG_001_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-001 Effect: Storage accounts should use customer-managed key for encryption&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_002_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-002 Effect: Storage account encryption scopes should use double encryption for data at rest&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_003_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-003 Effect: Deploy Storage Account Blob Service Soft Delete&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_003_EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;AfterProvisioning&#39;</span>
+        DisplayName = <span class="s">&#39;STG-003: Evaluation Delay&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+        JsonName    = <span class="s">&#39;STG-003_EvaluationDelay&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_003_MinimumRetentionInDays @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">7</span>
+        DisplayName = <span class="s">&#39;STG-003: Minimum Retention in days&#39;</span>
+        Description = <span class="s">&#39;The minimum retention in days for the soft deleted blob. Allowed Value: 1-30&#39;</span>
+        JsonName    = <span class="s">&#39;STG-003_MinimumRetentionInDays&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_003_AllowPermanentDelete @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;STG-003: Allow Permanent Delete&#39;</span>
+        Description = <span class="s">&#39;Allows deletion of the soft deleted blob versions and snapshots&#39;</span>
+        JsonName    = <span class="s">&#39;STG-003_AllowPermanentDelete&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_004_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-004 Effect: Storage accounts should restrict network access&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_005_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-005 Effect: Storage accounts should restrict network access using virtual network rules&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-005_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_006_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-006 Effect: Storage accounts should prevent cross tenant object replication&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-006_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_007_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-007 Effect: Storage accounts should prevent shared key access&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-007_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_008_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-008 Effect: Secure transfer to storage accounts should be enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-008_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_009_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-009 Effect: Restrict Storage Account with public network access&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-009_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_010_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-010 Effect: Storage accounts should have the specified minimum TLS version&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-010_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_010_MinTlsVersion @{
+        AllowedValues = @(<span class="s">&#39;TLS1_0&#39;</span>, <span class="s">&#39;TLS1_1&#39;</span>, <span class="s">&#39;TLS1_2&#39;</span>)
+        Default       = <span class="s">&#39;TLS1_2&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-010: Storage Account Minimum TLS Version&#39;</span>
+        Description   = <span class="s">&#39;Minimum version of TLS required to access data in the storage account&#39;</span>
+        JsonName      = <span class="s">&#39;STG-010_MinTlsVersion&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_011_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-011 Effect: Deploy Advanced Threat Protection on storage accounts&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-011_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_011_EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;AfterProvisioning&#39;</span>
+        DisplayName = <span class="s">&#39;STG-011: Evaluation Delay&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+        JsonName    = <span class="s">&#39;STG-011_EvaluationDelay&#39;</span>
+    }
+    <span class="k">Parameter</span> STG_012_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;STG-012 Effect: Storage accounts should prevent permitted copy scopes from any storage accounts&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;STG-012_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.8.2.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.8.2.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.10.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.2.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.3.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.6.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.14.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.17.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.17.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.17.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.17.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-011&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-015&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-016&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-storage-account-cmk-encryption&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-001&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.14.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.3&#39;</span>, <span class="s">&#39;CB-AZ-015&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> STG_001_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-storage-account-use-double-encryption&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-002&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;CB-AZ-015&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> STG_002_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-storage-account-blob-soft-delete&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-003&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.2&#39;</span>)
+        Parameters  = [ordered]@{
+            effect                 = (<span class="k">Param</span> STG_003_Effect)
+            evaluationDelay        = (<span class="k">Param</span> STG_003_EvaluationDelay)
+            minimumRetentionInDays = (<span class="k">Param</span> STG_003_MinimumRetentionInDays)
+            allowPermanentDelete   = (<span class="k">Param</span> STG_003_AllowPermanentDelete)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-storage-accounts-should-restrict-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-004&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.2&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> STG_004_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-storage-account-restrict-virtual-network-rules&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-005&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.2&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> STG_005_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-storage-account-prevent-cross-tenant-repl&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-006&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.2&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> STG_006_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-storage-account-should-prevent-shared-key-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-007&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.17.1.2&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> STG_007_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-storage-account-secure-transfer&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-008&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.14.1.2&#39;</span>, <span class="s">&#39;CB-AZ-016&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> STG_008_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-storage-account-public-endpoint&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-009&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.2&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> STG_009_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-storage-account-minimum-tls-version&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-010&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.14.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.8.2.3&#39;</span>)
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> STG_010_Effect)
+            minimumTlsVersion = (<span class="k">Param</span> STG_010_MinTlsVersion)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-storage-account-advanced-threat-protection&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-011&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>)
+        Parameters  = [ordered]@{
+            effect          = (<span class="k">Param</span> STG_011_Effect)
+            evaluationDelay = (<span class="k">Param</span> STG_011_EvaluationDelay)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-storage-account-restrict-allowed-copy-scopes&#39;</span> @{
+        ReferenceId = <span class="s">&#39;STG-012&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> STG_012_Effect)
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (12)</h2><ul class="members">

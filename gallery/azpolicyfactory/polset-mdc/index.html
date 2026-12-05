@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/defender-for-cloud/">Defender for Cloud</a> &rsaquo; AzPolicyFactory</p>
 <h1>Microsoft Defender for Cloud Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0</span></p>
 <div class="description"><p>This initiative includes policies that address the security controls for Microsoft Defender for Cloud.</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-cspm&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-server&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-container&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-mdc.json &middot; 1246 lines</span></div><pre><code>{
@@ -1276,6 +1274,696 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-mdc.bylaw.ps1 &middot; 690 lines</span></div><pre><code># Converted from polset-mdc.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-mdc&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Microsoft Defender for Cloud Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This initiative includes policies that address the security controls for Microsoft Defender for Cloud.&#39;</span>
+        Category    = <span class="s">&#39;Defender for Cloud&#39;</span>
+        Version     = <span class="s">&#39;1.1.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> MDC_001_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-001 Effect: Enable Defender CSPM plan&#39;</span>
+        Description   = <span class="s">&#39;MDC-001 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-001_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_001_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-001: Defender CSPM pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-001: Standard enables Defender CSPM, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-001_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_002_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-002 Effect: Enable Defender for Servers&#39;</span>
+        Description   = <span class="s">&#39;MDC-002 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-002_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_002_subPlan @{
+        AllowedValues = @(<span class="s">&#39;P1&#39;</span>, <span class="s">&#39;P2&#39;</span>)
+        Default       = <span class="s">&#39;P2&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-002: Defender for Servers plan&#39;</span>
+        Description   = <span class="s">&#39;MDC-002: Select a Defender for Servers plan&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-002_subPlan&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_002_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-002: Defender for Servers pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-002: Standard enables Defender for Servers, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-002_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_003_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-003 Effect: Enable Defender for Containers&#39;</span>
+        Description   = <span class="s">&#39;MDC-003 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-003_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_003_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-003: Defender for Containers pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-003: Standard enables Defender for Containers, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-003_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_004_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-004 Effect: Enable Defender for Key Vault&#39;</span>
+        Description   = <span class="s">&#39;MDC-004 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-004_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_004_subPlan @{
+        AllowedValues = @(<span class="s">&#39;PerTransaction&#39;</span>, <span class="s">&#39;PerKeyVault&#39;</span>)
+        Default       = <span class="s">&#39;PerKeyVault&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-004: Defender for Key Vault plan&#39;</span>
+        Description   = <span class="s">&#39;MDC-004: Select a Defender for Key Vault plan. PerTransaction plan is deprecated, use PerKeyVault instead.&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-004_subPlan&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_004_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-004: Defender for Key Vault pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-004: Standard enables Defender for Key Vault, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-004_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_005_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-005 Effect: Enable Defender for Azure Resource Manager&#39;</span>
+        Description   = <span class="s">&#39;MDC-005 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-005_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_005_subPlan @{
+        AllowedValues = @(<span class="s">&#39;PerApiCall&#39;</span>, <span class="s">&#39;PerSubscription&#39;</span>)
+        Default       = <span class="s">&#39;PerSubscription&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-005: Defender for Azure Resource Manager plan&#39;</span>
+        Description   = <span class="s">&#39;MDC-005: Select a Defender for Azure Resource Manager plan.  PerApiCall plan is deprecated, use PerSubscription instead.&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-005_subPlan&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_005_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-005: Defender for Azure Resource Manager pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-005: Standard enables Defender for Azure Resource Manager, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-005_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_006_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-006 Effect: Enable Defender for Storage&#39;</span>
+        Description   = <span class="s">&#39;MDC-006 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-006_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_006_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-006: Defender for Storage pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-006: Standard enables Defender for Storage, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-006_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_007_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-007 Effect: Enable Defender for Azure SQL Database&#39;</span>
+        Description   = <span class="s">&#39;MDC-007 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-007_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_007_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-007: Defender for Azure SQL Database pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-007: Standard enables Defender for Azure SQL Database, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-007_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_008_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-008 Effect: Enable Defender for SQL servers on machines&#39;</span>
+        Description   = <span class="s">&#39;MDC-008 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-008_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_008_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-008: Defender for SQL servers on machines pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-008: Standard enables Defender for SQL servers on machines, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-008_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_009_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-009 Effect: Enable Defender for Open Source relational database&#39;</span>
+        Description   = <span class="s">&#39;MDC-009 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-009_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_009_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-009: Defender for Open Source relational database pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-009: Standard enables Defender for Open Source relational database, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-009_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_010_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-010 Effect: Enable Defender for Azure Cosmos DB&#39;</span>
+        Description   = <span class="s">&#39;MDC-010 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-010_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_010_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-010: Defender for Azure Cosmos DB pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-010: Standard enables Defender for Azure Cosmos DB, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-010_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_011_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-011 Effect: Enable Defender for Azure App Service&#39;</span>
+        Description   = <span class="s">&#39;MDC-011 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-011_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_011_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-011: Defender for Azure App Service pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-011: Standard enables Defender for Azure App Service, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-011_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_012_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-012 Effect: Enable Defender for Azure AI Service&#39;</span>
+        Description   = <span class="s">&#39;MDC-012 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-012_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_012_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-012: Defender for Azure AI Service pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-012: Standard enables Defender for Azure AI Service, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-012_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_013_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-013 Effect: Enable Defender for APIs&#39;</span>
+        Description   = <span class="s">&#39;MDC-013 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-013_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_013_subPlan @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;P1&#39;</span>, <span class="s">&#39;P2&#39;</span>, <span class="s">&#39;P3&#39;</span>, <span class="s">&#39;P4&#39;</span>, <span class="s">&#39;P5&#39;</span>)
+        Default       = <span class="s">&#39;P1&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-013: Defender for API plans&#39;</span>
+        Description   = <span class="s">&#39;MDC-013: Select a Defender for API plan&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-013_subPlan&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_013_pricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-013: Defender for APIs pricing tier&#39;</span>
+        Description   = <span class="s">&#39;MDC-013: Standard enables Defender for APIs, Free disables it&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-013_pricingTier&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;MDC-014 Effect: Configure Continuous Export to Log Analytics for Microsoft Defender for Cloud&#39;</span>
+        Description   = <span class="s">&#39;MDC-014 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MDC-014_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_automationName @{
+        Default     = <span class="s">&#39;ExportToWorkspace&#39;</span>
+        DisplayName = <span class="s">&#39;MDC-014: Automation name&#39;</span>
+        Description = <span class="s">&#39;MDC-014: The name of the Defender for Cloud continuous export configuration.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_automationName&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_resourceGroupName @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;MDC-014: Resource group name&#39;</span>
+        Description = <span class="s">&#39;MDC-014: The resource group name where the export configuration will reside.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_resourceGroupName&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_location @{
+        Default     = <span class="s">&#39;australiaeast&#39;</span>
+        DisplayName = <span class="s">&#39;MDC-014: Location&#39;</span>
+        Description = <span class="s">&#39;MDC-014: The location where the resource group and the export configuration are created.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_location&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
+    }
+    <span class="k">Parameter</span> MDC_014_logAnalyticsWorkspaceId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;MDC-014: Log Analytics workspace&#39;</span>
+        Description = <span class="s">&#39;MDC-014: The Log Analytics workspace where Defender for Cloud data will be exported.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_logAnalyticsWorkspaceId&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;Microsoft.OperationalInsights/workspaces&#39;</span> }
+    }
+    <span class="k">Parameter</span> MDC_014_exportSecurityRecommendations @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;MDC-014: Export security recommendations&#39;</span>
+        Description = <span class="s">&#39;MDC-014: Export individual security recommendations with all categories and all severity levels.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_exportSecurityRecommendations&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_exportSecureScore @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;MDC-014: Export secure score&#39;</span>
+        Description = <span class="s">&#39;MDC-014: Export overall secure score and all secure score controls.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_exportSecureScore&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_exportSecurityAlerts @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;MDC-014: Export security alerts&#39;</span>
+        Description = <span class="s">&#39;MDC-014: Export all security alerts. Alerts are only exported as streaming updates.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_exportSecurityAlerts&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_exportRegulatoryCompliance @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;MDC-014: Export regulatory compliance&#39;</span>
+        Description = <span class="s">&#39;MDC-014: Export all regulatory compliance assessments.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_exportRegulatoryCompliance&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_exportSecurityAttackPaths @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;MDC-014: Export security attack paths&#39;</span>
+        Description = <span class="s">&#39;MDC-014: Export all security attack paths.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_exportSecurityAttackPaths&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_exportStreamingUpdates @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;MDC-014: Export frequency: streaming updates&#39;</span>
+        Description = <span class="s">&#39;MDC-014: Export updates in real-time.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_exportStreamingUpdates&#39;</span>
+    }
+    <span class="k">Parameter</span> MDC_014_exportSnapshots @{
+        Type        = <span class="s">&#39;Boolean&#39;</span>
+        Default     = $true
+        DisplayName = <span class="s">&#39;MDC-014: Export frequency: snapshots&#39;</span>
+        Description = <span class="s">&#39;MDC-014: Export a weekly snapshot of the selected data types. Not supported for security alerts.&#39;</span>
+        JsonName    = <span class="s">&#39;MDC-014_exportSnapshots&#39;</span>
+    }
+    <span class="k">Parameter</span> EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;AfterProvisioning&#39;</span>
+        DisplayName = <span class="s">&#39;Evaluation Delay&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+    }
+    <span class="k">Parameter</span> IsSensitiveDataDiscoveryEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Sensitive Data Discovery Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Sensitive Data Discovery add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsContainerRegistriesVulnerabilityAssessmentsEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Registries Vulnerability Assessments Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Container Registries Vulnerability Assessments add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsAgentlessDiscoveryForKubernetesEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Agentless Discovery for Kubernetes Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Agentless Discovery for Kubernetes add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsAgentlessVmScanningEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Agentless VM Scanning Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Agentless VM Scanning add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsEntraPermissionsManagementEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Permissions Management Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Permissions Management add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsApiPostureEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;API Security Posture Management Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the API Security Posture Management add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsAgentlessServerlessPostureEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Serverless Protection Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Serverless Protection add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsServerlessContainersEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Serverless Containers Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Serverless Containers add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsMdeDesignatedSubscriptionEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;MDE Designated Subscription Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the MDE Designated Subscription add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsFileIntegrityMonitoringEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;File Integrity Monitoring Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the File Integrity Monitoring add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> FileIntegrityMonitoringDefaultWorkspaceId @{
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;File Integrity Monitoring Default Workspace ID&#39;</span>
+        Description = <span class="s">&#39;Conditional: Default Workspace ID for the File Integrity Monitoring add-on feature. Required if File Integrity Monitoring is enabled and subPlan is P2.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> FileIntegrityMonitoringRules @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @([ordered]@{ RuleName = <span class="s">&#39;Sample Rule&#39;</span>; RuleDescription = <span class="s">&#39;This is a sample File Integrity Monitoring rule.&#39;</span>; ChangeType = <span class="s">&#39;CDMR&#39;</span>; IsEnabled = $true; MonitoredEntities = [ordered]@{ WindowsFiles = @([ordered]@{ Path = <span class="s">&#39;C:\Windows\System32\drivers\etc\hosts&#39;</span>; IncludeSubPaths = $false }); LinuxFiles = @([ordered]@{ Path = <span class="s">&#39;/etc/passwd&#39;</span>; IncludeSubPaths = $false }); Registries = @([ordered]@{ Path = <span class="s">&#39;hklm\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\&#39;</span> }) } })
+        DisplayName = <span class="s">&#39;File Integrity Monitoring Rules&#39;</span>
+        Description = <span class="s">&#39;Conditional: Rules for the File Integrity Monitoring add-on feature. Required if File Integrity Monitoring is enabled and subPlan is P2. Rules are provided as an array of rule objects. Serialised by string() into the single escaped JSON string the FIM &#39;&#39;Rules&#39;&#39; property stores. Each deployment fully REPLACES the rule set.&#39;</span>
+    }
+    <span class="k">Parameter</span> IsContainerSensorEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Sensor Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the container sensor extension&#39;</span>
+    }
+    <span class="k">Parameter</span> IsSecurityGatingEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Security Gating Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the container Security Gating&#39;</span>
+    }
+    <span class="k">Parameter</span> IsContainerIntegrityContributionEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Integrity Contribution (Security Findings) Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the containers integrity contribution extension&#39;</span>
+    }
+    <span class="k">Parameter</span> IsAIPromptEvidenceEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;AI Prompt Evidence Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the AI prompt evidence feature, which exposes the prompts passed between the user and the model for deeper analysis of AI-related alerts. The prompt snippets will include only segments of the user prompt or model response that were deemed suspicious and relevant for security classifications. While sensitive data or secrets are redacted, customer conversations may be deemed sensitive in nature. The evidence will be available through the Defender portal as part of each alert.&#39;</span>
+    }
+    <span class="k">Parameter</span> IsAIPromptSharingWithPurviewEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;AI Data Security Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the AI data security feature, allowing Microsoft Purview to access, process, and store prompts and responses, including metadata for security and compliance purposes such as sensitive information type (SIT) classification, reporting in Microsoft Purview Data Security Posture Management for AI, Audit, Insider Risk Management, Communication Compliance, and eDiscovery&#39;</span>
+    }
+    <span class="k">Parameter</span> IsAIModelScannerEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;AI Model Security Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the AI model scanner feature, gives you a clear, unified view of all your models registered in Azure Machine Learning Registries.&#39;</span>
+    }
+    <span class="k">Parameter</span> IsOnUploadMalwareScanningEnabled @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Malware Scanning Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Malware Scanning add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> CapGBPerMonthPerStorageAccount @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">-1</span>
+        DisplayName = <span class="s">&#39;Cap GB Per Month Per Storage Account&#39;</span>
+        Description = <span class="s">&#39;Limit the GB scanned per month for each storage account within the subscription.
+Value must be an integer, 10GB or higher
+Set to -1 for unlimited scanning&#39;</span>
+    }
+    <span class="k">Parameter</span> BlobScanResultsOptions @{
+        AllowedValues = @(<span class="s">&#39;None&#39;</span>, <span class="s">&#39;BlobIndexTags&#39;</span>)
+        Default       = <span class="s">&#39;None&#39;</span>
+        DisplayName   = <span class="s">&#39;Store scan results as blob index tags&#39;</span>
+        Description   = <span class="s">&#39;Store every scan result as blob index tags. Each blob scan adds two index tags to the blob; one for the scan result and one for the scan time. Additional charges apply.&#39;</span>
+    }
+    <span class="k">Parameter</span> AutomatedResponse @{
+        AllowedValues = @(<span class="s">&#39;None&#39;</span>, <span class="s">&#39;BlobSoftDelete&#39;</span>)
+        Default       = <span class="s">&#39;None&#39;</span>
+        DisplayName   = <span class="s">&#39;Soft delete malicious storage blobs&#39;</span>
+        Description   = <span class="s">&#39;When enabled, blobs detected as malicious will be soft deleted. Soft deleted blobs are recoverable. If soft delete isn&#39;&#39;t already enabled on the storage account, Defender for Storage will attempt to enable it automatically — but only during the initial activation of the automatic response feature.&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.2.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.4.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.5.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.5.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.6.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.14.2.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.2.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.14.2.4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.2.4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.16.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.16.1.4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.16.1.7&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.18.2.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.18.2.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.18.2.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.18.2.3&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-cspm&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-001&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.18.2.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.18.2.3&#39;</span>)
+        Parameters  = [ordered]@{
+            effect                                               = (<span class="k">Param</span> MDC_001_effect)
+            evaluationDelay                                      = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier                                          = (<span class="k">Param</span> MDC_001_pricingTier)
+            isSensitiveDataDiscoveryEnabled                      = (<span class="k">Param</span> IsSensitiveDataDiscoveryEnabled)
+            isContainerRegistriesVulnerabilityAssessmentsEnabled = (<span class="k">Param</span> IsContainerRegistriesVulnerabilityAssessmentsEnabled)
+            isAgentlessDiscoveryForKubernetesEnabled             = (<span class="k">Param</span> IsAgentlessDiscoveryForKubernetesEnabled)
+            isAgentlessVmScanningEnabled                         = (<span class="k">Param</span> IsAgentlessVmScanningEnabled)
+            isEntraPermissionsManagementEnabled                  = (<span class="k">Param</span> IsEntraPermissionsManagementEnabled)
+            isApiPostureEnabled                                  = (<span class="k">Param</span> IsApiPostureEnabled)
+            isAgentlessServerlessPostureEnabled                  = (<span class="k">Param</span> IsAgentlessServerlessPostureEnabled)
+            isServerlessContainersEnabled                        = (<span class="k">Param</span> IsServerlessContainersEnabled)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-server&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-002&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.5.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.14.2.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect                                    = (<span class="k">Param</span> MDC_002_effect)
+            evaluationDelay                           = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier                               = (<span class="k">Param</span> MDC_002_pricingTier)
+            subPlan                                   = (<span class="k">Param</span> MDC_002_subPlan)
+            isAgentlessVmScanningEnabled              = (<span class="k">Param</span> IsAgentlessVmScanningEnabled)
+            isMdeDesignatedSubscriptionEnabled        = (<span class="k">Param</span> IsMdeDesignatedSubscriptionEnabled)
+            isFileIntegrityMonitoringEnabled          = (<span class="k">Param</span> IsFileIntegrityMonitoringEnabled)
+            fileIntegrityMonitoringDefaultWorkspaceId = (<span class="k">Param</span> FileIntegrityMonitoringDefaultWorkspaceId)
+            fileIntegrityMonitoringRules              = (<span class="k">Param</span> FileIntegrityMonitoringRules)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-container&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-003&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.14.2.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.14.2.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect                                               = (<span class="k">Param</span> MDC_003_effect)
+            evaluationDelay                                      = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier                                          = (<span class="k">Param</span> MDC_003_pricingTier)
+            isContainerRegistriesVulnerabilityAssessmentsEnabled = (<span class="k">Param</span> IsContainerRegistriesVulnerabilityAssessmentsEnabled)
+            isAgentlessDiscoveryForKubernetesEnabled             = (<span class="k">Param</span> IsAgentlessDiscoveryForKubernetesEnabled)
+            isAgentlessVmScanningEnabled                         = (<span class="k">Param</span> IsAgentlessVmScanningEnabled)
+            isContainerSensorEnabled                             = (<span class="k">Param</span> IsContainerSensorEnabled)
+            isSecurityGatingEnabled                              = (<span class="k">Param</span> IsSecurityGatingEnabled)
+            isContainerIntegrityContributionEnabled              = (<span class="k">Param</span> IsContainerIntegrityContributionEnabled)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-keyvault&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-004&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>, <span class="s">&#39;ISO27001-2013_A.18.2.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.18.2.3&#39;</span>)
+        Parameters  = [ordered]@{
+            effect      = (<span class="k">Param</span> MDC_004_effect)
+            pricingTier = (<span class="k">Param</span> MDC_004_pricingTier)
+            subPlan     = (<span class="k">Param</span> MDC_004_subPlan)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-arm&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-005&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>, <span class="s">&#39;ISO27001-2013_A.18.2.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.18.2.3&#39;</span>)
+        Parameters  = [ordered]@{
+            effect          = (<span class="k">Param</span> MDC_005_effect)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier     = (<span class="k">Param</span> MDC_005_pricingTier)
+            subPlan         = (<span class="k">Param</span> MDC_005_subPlan)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-storage&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-006&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect                           = (<span class="k">Param</span> MDC_006_effect)
+            evaluationDelay                  = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier                      = (<span class="k">Param</span> MDC_006_pricingTier)
+            isOnUploadMalwareScanningEnabled = (<span class="k">Param</span> IsOnUploadMalwareScanningEnabled)
+            capGBPerMonthPerStorageAccount   = (<span class="k">Param</span> CapGBPerMonthPerStorageAccount)
+            automatedResponse                = (<span class="k">Param</span> AutomatedResponse)
+            blobScanResultsOptions           = (<span class="k">Param</span> BlobScanResultsOptions)
+            isSensitiveDataDiscoveryEnabled  = (<span class="k">Param</span> IsSensitiveDataDiscoveryEnabled)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-sql-db&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-007&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect          = (<span class="k">Param</span> MDC_007_effect)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier     = (<span class="k">Param</span> MDC_007_pricingTier)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-sql-vm&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-008&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect          = (<span class="k">Param</span> MDC_008_effect)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier     = (<span class="k">Param</span> MDC_008_pricingTier)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-oss-db&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-009&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect          = (<span class="k">Param</span> MDC_009_effect)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier     = (<span class="k">Param</span> MDC_009_pricingTier)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-cosmos-db&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-010&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect          = (<span class="k">Param</span> MDC_010_effect)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier     = (<span class="k">Param</span> MDC_010_pricingTier)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-app-service&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-011&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect          = (<span class="k">Param</span> MDC_011_effect)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier     = (<span class="k">Param</span> MDC_011_pricingTier)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-ai&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-012&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect                              = (<span class="k">Param</span> MDC_012_effect)
+            evaluationDelay                     = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier                         = (<span class="k">Param</span> MDC_012_pricingTier)
+            isAIPromptEvidenceEnabled           = (<span class="k">Param</span> IsAIPromptEvidenceEnabled)
+            isAIPromptSharingWithPurviewEnabled = (<span class="k">Param</span> IsAIPromptSharingWithPurviewEnabled)
+            isAIModelScannerEnabled             = (<span class="k">Param</span> IsAIModelScannerEnabled)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-api&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-013&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.4&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>)
+        Parameters  = [ordered]@{
+            effect          = (<span class="k">Param</span> MDC_013_effect)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            pricingTier     = (<span class="k">Param</span> MDC_013_pricingTier)
+            subPlan         = (<span class="k">Param</span> MDC_013_subPlan)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-defender-export-law&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MDC-014&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.2&#39;</span>, <span class="s">&#39;ISO27001-2013_A.16.1.7&#39;</span>, <span class="s">&#39;ISO27001-2013_A.18.2.3&#39;</span>)
+        Parameters  = [ordered]@{
+            effect                        = (<span class="k">Param</span> MDC_014_effect)
+            evaluationDelay               = (<span class="k">Param</span> EvaluationDelay)
+            automationName                = (<span class="k">Param</span> MDC_014_automationName)
+            resourceGroupName             = (<span class="k">Param</span> MDC_014_resourceGroupName)
+            location                      = (<span class="k">Param</span> MDC_014_location)
+            logAnalyticsWorkspaceId       = (<span class="k">Param</span> MDC_014_logAnalyticsWorkspaceId)
+            exportSecurityRecommendations = (<span class="k">Param</span> MDC_014_exportSecurityRecommendations)
+            exportSecureScore             = (<span class="k">Param</span> MDC_014_exportSecureScore)
+            exportSecurityAlerts          = (<span class="k">Param</span> MDC_014_exportSecurityAlerts)
+            exportRegulatoryCompliance    = (<span class="k">Param</span> MDC_014_exportRegulatoryCompliance)
+            exportSecurityAttackPaths     = (<span class="k">Param</span> MDC_014_exportSecurityAttackPaths)
+            exportStreamingUpdates        = (<span class="k">Param</span> MDC_014_exportStreamingUpdates)
+            exportSnapshots               = (<span class="k">Param</span> MDC_014_exportSnapshots)
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (14)</h2><ul class="members">

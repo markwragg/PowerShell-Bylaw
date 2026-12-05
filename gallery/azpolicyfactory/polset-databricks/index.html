@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/azure-databricks/">Azure Databricks</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Databricks Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span> <span class="badge flag">Deprecated</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span> <span class="badge flag">Deprecated</span></p>
 <div class="description"><p>This policy initiative defines the foundation security requirements for Azure Databricks.</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-adb-cluster-public-network-access&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-adb-workspace-public-network-access&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-adb-workspace-vnet&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-databricks.json &middot; 123 lines</span></div><pre><code>{
@@ -153,6 +151,75 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-databricks.bylaw.ps1 &middot; 69 lines</span></div><pre><code># Converted from polset-databricks.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-databricks&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Databricks Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the foundation security requirements for Azure Databricks.&#39;</span>
+        Category    = <span class="s">&#39;Azure Databricks&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $true
+    }
+
+    <span class="k">Parameter</span> ADB_001_Effect @{
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;ADB-001 Effect: Azure Databricks Clusters should disable public IP&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;ADB-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ADB_002_Effect @{
+        AllowedValues = @(<span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;ADB-002 Effect: Azure Databricks Workspaces should disable public network access&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;ADB-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ADB_003_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;ADB-003 Effect: Azure Databricks Workspaces should be in a virtual network&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;ADB-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ADB_004_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;ADB-004 Effect: Azure Databricks workspaces should be Premium SKU that supports features like private link&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;ADB-004_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.3&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-adb-cluster-public-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;ADB-001&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ADB_001_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-adb-workspace-public-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;ADB-002&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ADB_002_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-adb-workspace-vnet&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ADB-003&#39;</span> <span class="p">-Group</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> ADB_003_Effect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-adb-workspace-sku&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;ADB-004&#39;</span> <span class="p">-Group</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> ADB_004_Effect)
+    }
 }</code></pre></div>
 </div>
 <h2>Members (4)</h2><ul class="members">

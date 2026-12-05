@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/data-factory/">Data Factory</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Data Factory Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy initiative defines the foundation security requirements for Azure Data Factories</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-adf-private-endpoints&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-adf-use-git-for-source-control&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-adf-ir-limit-number-of-cores&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-adf.json &middot; 180 lines</span></div><pre><code>{
@@ -210,6 +208,119 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-adf.bylaw.ps1 &middot; 113 lines</span></div><pre><code># Converted from polset-adf.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-adf&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Data Factory Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the foundation security requirements for Azure Data Factories&#39;</span>
+        Category    = <span class="s">&#39;Data Factory&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> ADF_001_Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;ADF-001 Effect: Audit ADF Use Private Link&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;ADF-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ADF_002_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;ADF-002 Effect: Audit ADF Use Git For Source Control&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;ADF-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ADF_003_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;ADF-003 Effect: Deny ADF IR Limit Number Of Cores&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;ADF-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ADF_003_MaxCores @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">32</span>
+        DisplayName = <span class="s">&#39;ADF-003: Allowed max number of cores&#39;</span>
+        Description = <span class="s">&#39;The max number of cores allowed for dataflow.&#39;</span>
+        JsonName    = <span class="s">&#39;ADF-003_MaxCores&#39;</span>
+    }
+    <span class="k">Parameter</span> ADF_004_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;ADF-004 Effect: Restrict ADF Linked Services Should Use Key Vault&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;ADF-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> ADF_005_Effect @{
+        AllowedValues = @(<span class="s">&#39;Modify&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Modify&#39;</span>
+        DisplayName   = <span class="s">&#39;ADF-005 Effect: Modify ADF Disable Public Network Access&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;ADF-005_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.8.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.8.1.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.10.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.3.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.14.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.14.2.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.2.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-011&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-adf-private-endpoints&#39;</span> @{
+        ReferenceId = <span class="s">&#39;ADF-001&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.14.1.2&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ADF_001_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-adf-use-git-for-source-control&#39;</span> @{
+        ReferenceId = <span class="s">&#39;ADF-002&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.14.2.1&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ADF_002_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-adf-ir-limit-number-of-cores&#39;</span> @{
+        ReferenceId = <span class="s">&#39;ADF-003&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.8.1.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect   = (<span class="k">Param</span> ADF_003_Effect)
+            maxCores = (<span class="k">Param</span> ADF_003_MaxCores)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-adf-linked-services-should-use-key-vault&#39;</span> @{
+        ReferenceId = <span class="s">&#39;ADF-004&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.3.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ADF_004_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-modify-adf-disable-public-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;ADF-005&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.14.1.2&#39;</span>)
+        Parameters  = @{
+            effect = (<span class="k">Param</span> ADF_005_Effect)
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (5)</h2><ul class="members">

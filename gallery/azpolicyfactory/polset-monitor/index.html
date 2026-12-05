@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/azure-monitor/">Azure Monitor</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Monitor Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This initiative includes policies that address the security controls for Azure Monitor.</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-ag-deny-external-email-notification&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-ag-deny-unauthorized-sms-notification-country-code&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-ag-deny-unauthorized-azure-automation-actions&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-monitor.json &middot; 297 lines</span></div><pre><code>{
@@ -327,6 +325,199 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-monitor.bylaw.ps1 &middot; 193 lines</span></div><pre><code># Converted from polset-monitor.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-monitor&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Monitor Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This initiative includes policies that address the security controls for Azure Monitor.&#39;</span>
+        Category    = <span class="s">&#39;Azure Monitor&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> MON_001_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;MON-001 Effect: Restrict Azure Monitor Action Group Send Email Notification to External Email Addresses&#39;</span>
+        Description   = <span class="s">&#39;MON-001 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MON-001_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_001_allowedEmailDomains @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;MON-001: Allowed Email Domains&#39;</span>
+        Description = <span class="s">&#39;MON-001: List of allowed email domains for receiving email notifications.&#39;</span>
+        JsonName    = <span class="s">&#39;MON-001_allowedEmailDomains&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_002_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;MON-002 Effect: Restrict Azure Monitor Action Group Send SMS Notification to Unauthorized country codes&#39;</span>
+        Description   = <span class="s">&#39;MON-002 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MON-002_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_002_allowedCountryCodes @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;MON-002: Allowed Country Codes for SMS Notifications&#39;</span>
+        Description = <span class="s">&#39;MON-002: The list of allowed country codes for receiving SMS notifications.&#39;</span>
+        JsonName    = <span class="s">&#39;MON-002_allowedCountryCodes&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_003_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;MON-003 Effect: Restrict Azure Monitor Action Group Trigger Actions to Cross-Subscription Azure Automation or not on the Allowed List&#39;</span>
+        Description   = <span class="s">&#39;MON-003 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MON-003_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_003_allowedAutomationAccounts @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;MON-003: Allowed Automation Accounts&#39;</span>
+        Description = <span class="s">&#39;MON-003: List of resource IDs of allowed Automation Accounts.&#39;</span>
+        JsonName    = <span class="s">&#39;MON-003_allowedAutomationAccounts&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_004_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;MON-004 Effect: Restrict Azure Monitor Action Group Trigger Actions to Cross-Subscription Event Hubs or not on the Allowed List&#39;</span>
+        Description   = <span class="s">&#39;MON-004 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MON-004_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_004_allowedEventHubNamespaces @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;MON-004: Allowed Event Hub Namespaces&#39;</span>
+        Description = <span class="s">&#39;MON-004: List of resource IDs of allowed Event Hub Namespaces.&#39;</span>
+        JsonName    = <span class="s">&#39;MON-004_allowedEventHubNamespaces&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_005_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;MON-005 Effect: Restrict Azure Monitor Action Group Trigger Actions to Cross-Subscription Function Apps or not on the Allowed List&#39;</span>
+        Description   = <span class="s">&#39;MON-005 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MON-005_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_005_allowedFunctionApps @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;MON-005: Allowed Function Apps&#39;</span>
+        Description = <span class="s">&#39;MON-005: List of resource IDs of allowed Function Apps.&#39;</span>
+        JsonName    = <span class="s">&#39;MON-005_allowedFunctionApps&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_006_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;MON-006 Effect: Restrict Azure Monitor Action Group Trigger Actions to Cross-Subscription Logic Apps or not on the Allowed List&#39;</span>
+        Description   = <span class="s">&#39;MON-006 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MON-006_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_006_allowedLogicApps @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;MON-006: Allowed Logic Apps&#39;</span>
+        Description = <span class="s">&#39;MON-006: List of resource IDs of allowed Logic Apps.&#39;</span>
+        JsonName    = <span class="s">&#39;MON-006_allowedLogicApps&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_007_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;MON-007 Effect: Restrict Azure Monitor Action Group Trigger Actions to Webhooks that are not on the Allowed List&#39;</span>
+        Description   = <span class="s">&#39;MON-007 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MON-007_effect&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_007_allowedURIs @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;MON-006: Allowed URIs for Webhook Actions&#39;</span>
+        Description = <span class="s">&#39;MON-006: List of allowed URIs for Webhook Actions.&#39;</span>
+        JsonName    = <span class="s">&#39;MON-007_allowedURIs&#39;</span>
+    }
+    <span class="k">Parameter</span> MON_008_effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;MON-008 Effect: Restrict Azure Monitor Action Group Trigger Actions to Webhooks that are not using HTTPS&#39;</span>
+        Description   = <span class="s">&#39;MON-008 Effect: Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;MON-008_effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.2.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.10.1.1&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-ag-deny-external-email-notification&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MON-001&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect              = (<span class="k">Param</span> MON_001_effect)
+            allowedEmailDomains = (<span class="k">Param</span> MON_001_allowedEmailDomains)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-ag-deny-unauthorized-sms-notification-country-code&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MON-002&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect              = (<span class="k">Param</span> MON_002_effect)
+            allowedCountryCodes = (<span class="k">Param</span> MON_002_allowedCountryCodes)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-ag-deny-unauthorized-azure-automation-actions&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MON-003&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect                    = (<span class="k">Param</span> MON_003_effect)
+            allowedAutomationAccounts = (<span class="k">Param</span> MON_003_allowedAutomationAccounts)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-ag-deny-unauthorized-event-hub-actions&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MON-004&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect                    = (<span class="k">Param</span> MON_004_effect)
+            allowedEventHubNamespaces = (<span class="k">Param</span> MON_004_allowedEventHubNamespaces)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-ag-deny-unauthorized-function-app-actions&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MON-005&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect              = (<span class="k">Param</span> MON_005_effect)
+            allowedFunctionApps = (<span class="k">Param</span> MON_005_allowedFunctionApps)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-ag-deny-unauthorized-logic-app-actions&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MON-006&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect           = (<span class="k">Param</span> MON_006_effect)
+            allowedLogicApps = (<span class="k">Param</span> MON_006_allowedLogicApps)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-ag-deny-unauthorized-webhooks&#39;</span> @{
+        ReferenceId = <span class="s">&#39;MON-007&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.2.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect      = (<span class="k">Param</span> MON_007_effect)
+            allowedURIs = (<span class="k">Param</span> MON_007_allowedURIs)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-ag-deny-http-webhooks&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;MON-008&#39;</span> <span class="p">-Group</span> <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> MON_008_effect)
+    }
 }</code></pre></div>
 </div>
 <h2>Members (8)</h2><ul class="members">

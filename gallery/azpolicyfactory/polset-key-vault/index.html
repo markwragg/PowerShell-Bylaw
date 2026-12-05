@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/key-vault/">Key Vault</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Key Vaults Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy initiative defines the security requirements for Key Vaults</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-append-kv-soft-Delete-purge-protection&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-enforce-kv-purge-protection&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-enforce-kv-rbac-authorization&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-key-vault.json &middot; 215 lines</span></div><pre><code>{
@@ -245,6 +243,144 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-key-vault.bylaw.ps1 &middot; 138 lines</span></div><pre><code># Converted from polset-key-vault.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-key-vault&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Key Vaults Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the security requirements for Key Vaults&#39;</span>
+        Category    = <span class="s">&#39;Key Vault&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> KV_001_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Append&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Append&#39;</span>
+        DisplayName   = <span class="s">&#39;KV-001 Effect:Automatically enable Key vault Soft-Delete and Purge Protection&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Append&#39;&#39; is used to add additional fields to the requested resource during creation or update. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;KV-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> KV_002_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;KV-002 Effect: Key vaults should have purge protection enabled&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;KV-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> KV_003_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;KV-003 Effect: Azure Key Vault should use RBAC permission model&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;KV-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> KV_004_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;KV-004 Effect: Azure Key Vault should disable public network access&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;KV-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> KV_005_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;audit&#39;</span>, <span class="s">&#39;deny&#39;</span>, <span class="s">&#39;disabled&#39;</span>)
+        Default       = <span class="s">&#39;audit&#39;</span>
+        DisplayName   = <span class="s">&#39;KV-005 Effect: Certificates should have the specified maximum validity period&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;KV-005_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> KV_005_MaximumValidityInMonths @{
+        Type        = <span class="s">&#39;Integer&#39;</span>
+        Default     = <span class="l">12</span>
+        DisplayName = <span class="s">&#39;KV-005: The maximum validity in months&#39;</span>
+        Description = <span class="s">&#39;The limit to how long a certificate may be valid for. Certificates with lengthy validity periods aren&#39;&#39;t best practice.&#39;</span>
+        JsonName    = <span class="s">&#39;KV-005_MaximumValidityInMonths&#39;</span>
+    }
+    <span class="k">Parameter</span> KV_006_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;KV-006 Effect: Key Vault keys should have an expiration date&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;KV-006_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> KV_007_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;KV-007 Effect: Key Vault secrets should have an expiration date&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;KV-007_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.9.2.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.3&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-append-kv-soft-Delete-purge-protection&#39;</span> @{
+        ReferenceId = <span class="s">&#39;KV-001&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> KV_001_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-enforce-kv-purge-protection&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KV-002&#39;</span> <span class="p">-Group</span> <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> KV_002_Effect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-enforce-kv-rbac-authorization&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;KV-003&#39;</span> <span class="p">-Group</span> <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> KV_003_Effect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-kv-public-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;KV-004&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> KV_004_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;0a075868-4c26-42ef-914c-5bc007359560&#39;</span>
+        ReferenceId = <span class="s">&#39;KV-005&#39;</span>
+        Version     = <span class="s">&#39;2.2.*&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span>
+        Parameters  = [ordered]@{
+            effect                  = (<span class="k">Param</span> KV_005_Effect)
+            maximumValidityInMonths = (<span class="k">Param</span> KV_005_MaximumValidityInMonths)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;152b15f7-8e1f-4c1f-ab71-8c010ba5dbc0&#39;</span>
+        ReferenceId = <span class="s">&#39;KV-006&#39;</span>
+        Version     = <span class="s">&#39;1.0.*&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> KV_006_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> @{
+        Id          = <span class="s">&#39;98728c90-32c7-4049-8429-847dc0f4fe37&#39;</span>
+        ReferenceId = <span class="s">&#39;KV-007&#39;</span>
+        Version     = <span class="s">&#39;1.0.*&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> KV_007_Effect)
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (7)</h2><ul class="members">

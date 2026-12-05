@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/logging-and-monitoring/">Logging and monitoring</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Diagnostic Settings Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This initiative configures application Azure resources to forward diagnostic logs and metrics to an Azure Log Analytics workspace.</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-aa&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-aci&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-acr&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-diag-settings.json &middot; 2340 lines</span></div><pre><code>{
@@ -2370,6 +2368,1251 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-diag-settings.bylaw.ps1 &middot; 1245 lines</span></div><pre><code># Converted from polset-diag-settings.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-diag-settings&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Diagnostic Settings Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This initiative configures application Azure resources to forward diagnostic logs and metrics to an Azure Log Analytics workspace.&#39;</span>
+        Category    = <span class="s">&#39;Logging and monitoring&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> ProfileName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;setByPolicy&#39;</span>
+        DisplayName = <span class="s">&#39;Profile name&#39;</span>
+        Description = <span class="s">&#39;The diagnostic settings profile name.&#39;</span>
+    }
+    <span class="k">Parameter</span> EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;AfterProvisioning&#39;</span>
+        DisplayName = <span class="s">&#39;Evaluation Delay&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+    }
+    <span class="k">Parameter</span> LogAnalytics @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Log Analytics workspace&#39;</span>
+        Description = <span class="s">&#39;Select the Log Analytics workspace from dropdown list&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span> }
+    }
+    <span class="k">Parameter</span> DS_001_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-001 Effect: Configure Diagnostic Setting for Azure Automation Account&#39;</span>
+        Description   = <span class="s">&#39;DEnable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_002_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-002 Effect: Configure Diagnostic Setting for Azure Container Instances&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_003_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-003 Effect: Configure Diagnostic Setting for Azure Container Registries&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_004_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-004 Effect: Configure Diagnostic Setting for Azure Kubernetes Service&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_005_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-005 Effect: Configure Diagnostic Setting for Azure Analysis Services&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-005_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_006_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-006 Effect: Configure Diagnostic Setting for API Management services&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-006_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_007_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-007 Effect: Configure Diagnostic Setting for Application Gateways&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-007_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_008_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-008 Effect: Configure Diagnostic Setting for Azure AppInsights&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-008_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_008_LogsToEnable @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        Default     = @(<span class="s">&#39;AppSystemEvents&#39;</span>, <span class="s">&#39;OTelResources&#39;</span>)
+        DisplayName = <span class="s">&#39;DS-008 Logs to enable&#39;</span>
+        Description = <span class="s">&#39;Diagnostic logs to be enabled.&#39;</span>
+        JsonName    = <span class="s">&#39;DS-008_LogsToEnable&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_009_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-009 Effect: Configure Diagnostic Setting for App Service Environments&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-009_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_010_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-010 Effect: Configure Diagnostic Setting for Azure Batch accounts&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-010_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_011_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-011 Effect: Configure Diagnostic Setting for Azure CDN Endpoints&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-011_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_012_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-012 Effect: Configure Diagnostic Setting for Azure CDN Profiles&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-012_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_013_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-013 Effect: Configure Diagnostic Setting for Azure Cognitive Services&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-013_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_014_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-014 Effect: Configure Diagnostic Setting for Azure Cosmos DB&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-014_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_015_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-015 Effect: Configure Diagnostic Setting for Azure Databricks Premium&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-015_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_016_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-016 Effect: Configure Diagnostic Setting for Azure Data Factory V2&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-016_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_017_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-017 Effect: Configure Diagnostic Setting for Azure Data Lake Analytics&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-017_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_018_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-018 Effect: Configure Diagnostic Setting for Azure Data Lake Storage&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-018_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_019_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-019 Effect: Configure Diagnostic Setting for Event Grid Subscriptions&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-019_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_020_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-020 Effect: Configure Diagnostic Setting for Event Grid System Topics&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-020_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_021_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-021 Effect: Configure Diagnostic Setting for Event Grid Topics&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-021_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_022_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-022 Effect: Configure Diagnostic Setting for Event Hub Namespaces&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-022_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_023_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-023 Effect: Configure Diagnostic Setting for ExpressRoute Circuits&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-023_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_024_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-024 Effect: Configure Diagnostic Setting for Azure Firewalls&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-024_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_025_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-025 Effect: Configure Diagnostic Setting for Azure Front Door&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-025_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_026_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-026 Effect: Configure Diagnostic Setting for Azure Function Apps&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-026_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_027_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-027 Effect: Configure Diagnostic Setting for HDInsight Clusters&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-027_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_028_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-028 Effect: Configure Diagnostic Setting for IoT Hubs&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-028_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_029_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-029 Effect: Configure Diagnostic Setting for Azure Key Vaults&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-029_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_030_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-030 Effect: Configure Diagnostic Setting for Log Analytics Workspaces&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-030_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_031_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-031 Effect: Configure Diagnostic Setting for Azure Load Balancers&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-031_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_032_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-032 Effect: Configure Diagnostic Setting for Logic Apps Integration Accounts&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-032_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_033_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-033 Effect: Configure Diagnostic Setting for Logic Apps workflows&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-033_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_034_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-034 Effect: Configure Diagnostic Setting for Maria Databases&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-034_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_035_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-035 Effect: Configure Diagnostic Setting for Machine Learning Workspaces&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-035_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_036_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-036 Effect: Configure Diagnostic Setting for Azure Database for MySQL&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-036_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_037_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-037 Effect: Configure Diagnostic Setting for Network Interfaces&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-037_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_038_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-038 Effect: Configure Diagnostic Setting for Network Security Groups&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-038_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_039_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-039 Effect: Configure Diagnostic Setting for Public IPs&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-039_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_040_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-040 Effect: Configure Diagnostic Setting for Azure Database for PostgreSQL&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-040_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_041_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-041 Effect: Configure Diagnostic Setting for Power BI Embedded&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-041_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_042_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-042 Effect: Configure Diagnostic Setting for Azure Cache for Redis&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-042_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_043_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-043 Effect: Configure Diagnostic Setting for Azure Relay&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-043_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_044_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-044 Effect: Configure Diagnostic Setting for Recovery Services Vault&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-044_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_045_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-045 Effect: Configure Diagnostic Setting for Azure Search Services&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-045_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_046_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-046 Effect: Configure Diagnostic Setting for Azure Service Bus&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-046_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_047_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-047 Effect: Configure Diagnostic Setting for SignalR&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-047_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_048_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-048 Effect: Configure Diagnostic Setting for Azure SQL Databases&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-048_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_049_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-049 Effect: Configure Diagnostic Setting for Azure SQL Elastic Pools&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-049_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_050_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-050 Effect: Configure Diagnostic Setting for Azure SQL Managed Instances&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-050_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_051_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-051 Effect: Configure Diagnostic Setting for Azure SQL Managed Instance Databases&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-051_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_052_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-052 Effect: Configure Diagnostic Setting for Azure Storage Account&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-052_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_053_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-053 Effect: Configure Diagnostic Setting for Stream Analytics Jobs&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-053_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_054_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-054 Effect: Configure Diagnostic Setting for Azure Subscriptions&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-054_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_055_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-055 Effect: Configure Diagnostic Setting for Synapse Analytics&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-055_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_056_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-056 Effect: Configure Diagnostic Setting for Time Series Insights Environment&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-056_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_057_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-057 Effect: Configure Diagnostic Setting for Azure Traffic Manager Profiles&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-057_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_058_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-058 Effect: Configure Diagnostic Setting for Azure Virtual Networks&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-058_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_059_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-059 Effect: Configure Diagnostic Setting for Virtual Network Gateways&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-059_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_060_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-060 Effect: Configure Diagnostic Setting for VPN Gateways&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-060_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_061_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-061 Effect: Configure Diagnostic Setting for Azure App Service Plans&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-061_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_062_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-062 Effect: Configure Diagnostic Setting for Azure App Services&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-062_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> DS_063_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;DS-063 Effect: Configure Diagnostic Setting for Azure Cognitive Services Projects&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;DS-063_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.4.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO_IEC_27002_2022_8.16&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO_IEC_27002_2022_8.16&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;AU_ISM_580&#39;</span> <span class="p">-AdditionalMetadataId</span> <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/AU_ISM_580&#39;</span>
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-021&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-aa&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-001&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_001_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-aci&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-002&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_002_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-acr&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-003&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_003_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-aks&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-004&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_004_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-analysisService&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-005&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_005_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-apim&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-006&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_006_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-appGW&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-007&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_007_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-appInsights&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-008&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_008_Effect)
+            logsToEnable    = (<span class="k">Param</span> DS_008_LogsToEnable)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-ase&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-009&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_009_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-batch&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-010&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_010_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-cdnEndpoints&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-011&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_011_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-cdnProfiles&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-012&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_012_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-cognitive&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-013&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_013_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-cosmosDB&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-014&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_014_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-databricks&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-015&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_015_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-dataFactory&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-016&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_016_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-dlanalytics&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-017&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_017_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-dlstore&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-018&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_018_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-eventGridSub&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-019&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_019_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-eventGridSystemTopic&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-020&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_020_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-eventGridTopic&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-021&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_021_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-eventhub&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-022&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_022_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-expressRoutes&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-023&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_023_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-firewall&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-024&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_024_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-frontDoor&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-025&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_025_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-function&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-026&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_026_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-hdInsight&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-027&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_027_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-iothub&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-028&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_028_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-kv&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-029&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_029_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-la&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-030&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_030_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-lb&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-031&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_031_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-logicAppsIntegrationAccounts&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-032&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_032_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-logicAppsWorkflow&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-033&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_033_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-mariaDB&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-034&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_034_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-mlworkspace&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-035&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_035_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-mySql&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-036&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_036_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-nic&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-037&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_037_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-nsg&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-038&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_038_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-pip&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-039&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_039_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-postgreSQL&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-040&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_040_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-powerBIEmbedded&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-041&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_041_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-redisCache&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-042&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_042_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-relay&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-043&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_043_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-rsv&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-044&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_044_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-searchService&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-045&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_045_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-serviceBus&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-046&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_046_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-signalR&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-047&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_047_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-sqlDBs&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-048&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_048_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-sqlElasticPools&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-049&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_049_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-sqlMi&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-050&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_050_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-sqlMiDBs&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-051&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_051_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-storageAccount&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-052&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_052_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-streamAnalyticsJobs&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-053&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_053_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-sub&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-054&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_054_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-synapseAnalytics&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-055&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_055_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-timeSeriesInsights&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-056&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_056_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-trafficManager&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-057&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_057_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-vnet&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-058&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_058_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-vnetGW&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-059&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_059_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-vpnGW&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-060&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_060_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-webServerFarm&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-061&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_061_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-website&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-062&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_062_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-diag-cognitiveProjects&#39;</span> @{
+        ReferenceId = <span class="s">&#39;DS-063&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>, <span class="s">&#39;ISO27001-2022_A.8.15&#39;</span>, <span class="s">&#39;AU_ISM_580&#39;</span>, <span class="s">&#39;CB-AZ-021&#39;</span>)
+        Parameters  = [ordered]@{
+            profileName     = (<span class="k">Param</span> ProfileName)
+            evaluationDelay = (<span class="k">Param</span> EvaluationDelay)
+            effect          = (<span class="k">Param</span> DS_063_Effect)
+            logAnalytics    = (<span class="k">Param</span> LogAnalytics)
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (63)</h2><ul class="members">

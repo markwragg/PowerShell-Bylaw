@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network-security-group/">Network Security Group</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Network Security Groups Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span> <span class="badge flag">Deprecated</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span> <span class="badge flag">Deprecated</span></p>
 <div class="description"><p>This policy initiative defines the foundation security requirements for Network Security Groups</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-nsg-network-watcher-enabled&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-nsg-on-subnet&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-allowed-service-tags-in-nsg-rule&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-nsg.json &middot; 194 lines</span></div><pre><code>{
@@ -224,6 +222,124 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-nsg.bylaw.ps1 &middot; 118 lines</span></div><pre><code># Converted from polset-nsg.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-nsg&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Network Security Groups Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the foundation security requirements for Network Security Groups&#39;</span>
+        Category    = <span class="s">&#39;Network Security Group&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $true
+    }
+
+    <span class="k">Parameter</span> NSG_001_Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;NSG-001 Effect: Network Watcher should be enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;NSG-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> NSG_001_ResourceGroupName @{
+        Default     = <span class="s">&#39;NetworkWatcherRG&#39;</span>
+        DisplayName = <span class="s">&#39;NSG-001: Network Watcher resource group name&#39;</span>
+        Description = <span class="s">&#39;Name of the resource group of NetworkWatcher, such as NetworkWatcherRG. This is the resource group where the Network Watchers are located.&#39;</span>
+        JsonName    = <span class="s">&#39;NSG-001_ResourceGroupName&#39;</span>
+    }
+    <span class="k">Parameter</span> NSG_002_Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;NSG-002 Effect: Subnets should be associated with a Network Security Group&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;NSG-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> NSG_003_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;NSG-003 Effect: Allowed list of Service Tags in Network Security Group Inbound Security Rules&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;NSG-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> NSG_003_AllowedServiceTags @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;NSG-003: Allowed Inbound Service Tags&#39;</span>
+        Description = <span class="s">&#39;List of allowed service tags for inbound rules&#39;</span>
+        JsonName    = <span class="s">&#39;NSG-003_AllowedServiceTags&#39;</span>
+    }
+    <span class="k">Parameter</span> NSG_004_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;NSG-004 Effect: Allowed list of Service Tags in Network Security Group Outbound Security Rules&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;NSG-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> NSG_004_AllowedServiceTags @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        DisplayName = <span class="s">&#39;NSG-004: Allowed Outbound Service Tags&#39;</span>
+        Description = <span class="s">&#39;List of allowed service tags for outbound rules&#39;</span>
+        JsonName    = <span class="s">&#39;NSG-004_AllowedServiceTags&#39;</span>
+    }
+    <span class="k">Parameter</span> NSG_005_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;NSG-005 Effect: Restrict Manual NSG changes by Users&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;NSG-005_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.4.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.1&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-nsg-network-watcher-enabled&#39;</span> @{
+        ReferenceId = <span class="s">&#39;NSG-001&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.4.1&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> NSG_001_Effect)
+            resourceGroupName = (<span class="k">Param</span> NSG_001_ResourceGroupName)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-nsg-on-subnet&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;NSG-002&#39;</span> <span class="p">-Group</span> <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> NSG_002_Effect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-allowed-service-tags-in-nsg-rule&#39;</span> @{
+        ReferenceId = <span class="s">&#39;NSG-003&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span>
+        Parameters  = [ordered]@{
+            effect             = (<span class="k">Param</span> NSG_003_Effect)
+            direction          = <span class="s">&#39;Inbound&#39;</span>
+            allowedServiceTags = (<span class="k">Param</span> NSG_003_AllowedServiceTags)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-allowed-service-tags-in-nsg-rule&#39;</span> @{
+        ReferenceId = <span class="s">&#39;NSG-004&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span>
+        Parameters  = [ordered]@{
+            effect             = (<span class="k">Param</span> NSG_004_Effect)
+            direction          = <span class="s">&#39;Outbound&#39;</span>
+            allowedServiceTags = (<span class="k">Param</span> NSG_004_AllowedServiceTags)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-restrict-user-arm-api-requests&#39;</span> @{
+        ReferenceId = <span class="s">&#39;NSG-005&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.1.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect             = (<span class="k">Param</span> NSG_005_Effect)
+            resourceTypePrefix = <span class="s">&#39;Microsoft.Network/networkSecurityGroups&#39;</span>
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (5)</h2><ul class="members">

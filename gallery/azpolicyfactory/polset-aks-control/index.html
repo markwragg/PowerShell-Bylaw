@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/kubernetes/">Kubernetes</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Kubernetes Service Control Plane Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy initiative defines the CONTOSO security requirements for Azure Kubernetes Services Control Plane</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-aks-azure-policy-addon&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-aks-clusters-should-use-azure-cni-overlay&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-aks-private-cluster&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-aks-control.json &middot; 390 lines</span></div><pre><code>{
@@ -420,6 +418,247 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-aks-control.bylaw.ps1 &middot; 241 lines</span></div><pre><code># Converted from polset-aks-control.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-aks-control&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Kubernetes Service Control Plane Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the CONTOSO security requirements for Azure Kubernetes Services Control Plane&#39;</span>
+        Category    = <span class="s">&#39;Kubernetes&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> AKSC_001_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-001 Effect: Azure Policy Add-on for Kubernetes service (AKS) should be installed and enabled on your clusters&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the non-compliant resource creation or update. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_002_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-002 Effect: Azure Kubernetes Clusters should use Azure CNI Overlay&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the non-compliant resource creation or update. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_003_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-003 Effect: Azure Kubernetes Service Private Clusters should be enabled&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created or updated, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the non-compliant resource creation or update. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_004_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-004 Effect: Azure Kubernetes Service clusters should have Defender profile enabled&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the non-compliant resource creation or update. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_005_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-005 Effect: Temp disks and cache for agent node pools in Azure Kubernetes Service clusters should be encrypted at host&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Enable or disable the execution of the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-005_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_006_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-006 Effect: Azure Kubernetes Service Clusters should have local authentication methods disabled&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-006_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_007_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-007 Effect: Role-Based Access Control (RBAC) should be used on Kubernetes Services&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-007_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_008_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-008 Effect: Enable CSI&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-008_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_008_enableDiskCSI @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-008: Enable CSI Disk Monitoring&#39;</span>
+        Description   = <span class="s">&#39;Enable monitoring of disk CSI driver. &#39;&#39;false&#39;&#39; will skip monitoring&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-008_enableDiskCSI&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_008_enableFileCSI @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-008: Enable CSI File Monitoring&#39;</span>
+        Description   = <span class="s">&#39;Enable monitoring of file CSI driver. &#39;&#39;false&#39;&#39; will skip monitoring&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-008_enableFileCSI&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_008_enableSnapshotCSI @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-008: Enable CSI Snapshot Monitoring&#39;</span>
+        Description   = <span class="s">&#39;Enable monitoring of snapshot CSI driver. &#39;&#39;false&#39;&#39; will skip monitoring&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-008_enableSnapshotCSI&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_009_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-009 Effect: Azure Kubernetes Service Clusters should disable Command Invoke&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-009_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_010_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-010 Effect: Azure Kubernetes Service Clusters should enable Entra ID integration&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-010_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_011_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-011 Effect: Azure Kubernetes Service Clusters should use managed identities&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-011_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> AKSC_012_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;AKSC-012 Effect: Azure Kubernetes Service Clusters must not be created using a preview ARM API version&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disabled&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;AKSC-012_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.9.2.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.9.4.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.9.4.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.2.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.6.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.14.2.5&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.2.5&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.14.2.9&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.2.9&#39;</span>
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-aks-azure-policy-addon&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-001&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSC_001_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-aks-clusters-should-use-azure-cni-overlay&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-002&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSC_002_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-aks-private-cluster&#39;</span> <span class="p">-ReferenceId</span> <span class="s">&#39;AKSC-003&#39;</span> <span class="p">-Group</span> <span class="s">&#39;ISO27001-2013_A.9.4.1&#39;</span> <span class="p">-Parameters</span> @{
+        effect = (<span class="k">Param</span> AKSC_003_Effect)
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-aks-defender-profile-enabled&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-004&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSC_004_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-aks-disks-cache-encrypted-at-host&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-005&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.14.2.5&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSC_005_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-aks-should-have-local-auth-methods-disabled&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-006&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.9.4.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSC_006_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-aks-rbac-should-be-used&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-007&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSC_007_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-aks-enable-csi&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-008&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.14.2.5&#39;</span>
+        Parameters  = [ordered]@{
+            effect            = (<span class="k">Param</span> AKSC_008_Effect)
+            enableDiskCSI     = (<span class="k">Param</span> AKSC_008_enableDiskCSI)
+            enableFileCSI     = (<span class="k">Param</span> AKSC_008_enableFileCSI)
+            enableSnapshotCSI = (<span class="k">Param</span> AKSC_008_enableSnapshotCSI)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-aks-disable-command-invoke&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-009&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.14.2.5&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSC_009_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-enforce-aks-entra-integration&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-010&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.9.2.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSC_010_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-enforce-aks-use-managed-identities&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-011&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.9.4.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> AKSC_011_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-restrict-arm-preview-api-versions&#39;</span> @{
+        ReferenceId = <span class="s">&#39;AKSC-012&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.14.2.9&#39;</span>
+        Parameters  = [ordered]@{
+            effect       = (<span class="k">Param</span> AKSC_012_Effect)
+            resourceType = <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (12)</h2><ul class="members">

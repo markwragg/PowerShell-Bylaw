@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/app-services/">App Services</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure App Services and Function Apps Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This initiative includes policies that address the security controls for Azure App Services and Function Apps.</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-fa-app-slot-without-https&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-fa-app-without-https&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-disallowed-easy-auth-identity-providers&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-web.json &middot; 325 lines</span></div><pre><code>{
@@ -355,6 +353,206 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-web.bylaw.ps1 &middot; 200 lines</span></div><pre><code># Converted from polset-web.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-web&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure App Services and Function Apps Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This initiative includes policies that address the security controls for Azure App Services and Function Apps.&#39;</span>
+        Category    = <span class="s">&#39;App Services&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> WEB_001_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-001 Effect: App Service and function app slots should only be accessible over HTTPS&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_002_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-002 Effect: App Service and Function apps should only be accessible over HTTPS&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_003_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-003 Effect: Function apps should only use approved identity providers for authentication&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_004_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-004 Effect: Prevent cross-subscription Private Link for App Services and Function Apps&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_005_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-005 Effect: Function apps should route application traffic over the virtual network&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-005_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_006_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-006 Effect: App Service and Function apps should route configuration traffic over the virtual network&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-006_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_007_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-007 Effect: Function apps should route configuration traffic over the virtual network&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-007_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_008_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Deny&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-008 Effect: Function app slots should route configuration traffic over the virtual network&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-008_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_009_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-009 Effect: App Service apps should use a SKU that supports private link&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-009_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_010_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-010 Effect: Public network access should be disabled for App Services and Function Apps&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-010_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> WEB_011_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;WEB-010 Effect: Public network access should be disabled for App Service and Function App slots&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;WEB-011_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.9.2.4&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.9.2.4&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.10.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.2.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.2.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-011&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-fa-app-slot-without-https&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-001&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.13.2.1&#39;</span>)
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_001_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-fa-app-without-https&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-002&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.10.1.1&#39;</span>, <span class="s">&#39;ISO27001-2013_A.13.2.1&#39;</span>)
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_002_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-disallowed-easy-auth-identity-providers&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-003&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.9.2.4&#39;</span>
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_003_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-asp-func-restrict-cross-sub-pe-connection&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-004&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span>
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_004_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-app-traffic-via-public-network&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-005&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_005_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-fa-app-config-traffic-via-public-network&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-006&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_006_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-fa-slots-app-traffic-via-public-network&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-007&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_007_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-fa-slots-config-traffic-via-public-network&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-008&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_008_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-enforce-app-sku-support-private-link&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-009&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_009_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-fa-app-public-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-010&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_010_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-fa-app-slot-public-network-access&#39;</span> @{
+        ReferenceId = <span class="s">&#39;WEB-011&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span>, <span class="s">&#39;CB-AZ-011&#39;</span>)
+        Parameters  = @{
+            Effect = (<span class="k">Param</span> WEB_011_Effect)
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (11)</h2><ul class="members">

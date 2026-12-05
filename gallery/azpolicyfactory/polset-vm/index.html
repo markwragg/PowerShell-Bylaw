@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/compute/">Compute</a> &rsaquo; AzPolicyFactory</p>
 <h1>Azure Virtual Machines Policy Initiative</h1>
-<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
 <div class="description"><p>This policy initiative defines the security requirements for Virtual Machines</p></div>
 <section class="outcome">
-<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-deny-nic-with-ip-forwarding&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-deny-nic-with-public-ip&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-deny-vm-update-assessment&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this initiative, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-vm.json &middot; 576 lines</span></div><pre><code>{
@@ -606,6 +604,372 @@
       }
     ]
   }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>polset-vm.bylaw.ps1 &middot; 366 lines</span></div><pre><code># Converted from polset-vm.json by ConvertTo-Bylaw.
+<span class="k">Initiative</span> <span class="s">&#39;polset-vm&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Virtual Machines Policy Initiative&#39;</span>
+        Description = <span class="s">&#39;This policy initiative defines the security requirements for Virtual Machines&#39;</span>
+        Category    = <span class="s">&#39;Compute&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+    }
+
+    <span class="k">Parameter</span> VM_001_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-001 Effect: Network interfaces should disable IP forwarding&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;VM-001_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_002_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-002 Effect: Network interfaces should not have public IPs&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;VM-002_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_003_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-003 Effect: Machines should be configured to periodically check for missing system updates&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+        JsonName      = <span class="s">&#39;VM-003_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_004_Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-004 Effect: Adaptive application controls for defining safe applications should be enabled on your machines&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;VM-004_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_005_Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-005 Effect: Internet-facing virtual machines should be protected with network security groups&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;VM-005_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_006_Effect @{
+        AllowedValues = @(<span class="s">&#39;AuditIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;AuditIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-006 Effect: All network ports should be restricted on network security groups associated to your virtual machine&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;VM-006_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_007_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-007 Effect: Only approved VM extensions should be installed&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;VM-007_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_007_ApprovedExtensions @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Approved VM extensions&#39;</span>
+        Description = <span class="s">&#39;VM-007: The list of approved extension types that can be installed. Example: AzureDiskEncryption&#39;</span>
+        JsonName    = <span class="s">&#39;VM-007_ApprovedExtensions&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_008_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-008 Effect: RDP and SSH access from the Internet should be blocked&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;VM-008_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-009 Effect: Deploy default Microsoft IaaSAntimalware extension for Windows Server with custom configurations&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;VM-009_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;PT10M&#39;</span>
+        DisplayName = <span class="s">&#39;VM-009: Evaluation Delay for anti-malware Extension policy&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+        JsonName    = <span class="s">&#39;VM-009_EvaluationDelay&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_RealtimeProtectionEnabled @{
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;True&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-009: Antimalware VM Extension Enable Real-Time Protection&#39;</span>
+        Description   = <span class="s">&#39;Indicates whether or not real time protection is enabled (default is true)&#39;</span>
+        JsonName      = <span class="s">&#39;VM-009_RealtimeProtectionEnabled&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ExclusionsPaths @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;VM-009: Antimalware VM Extension Excluded files and locations&#39;</span>
+        Description = <span class="s">&#39;Semicolon delimited list of file paths or locations to exclude from scanning. We recommend avoiding the use of wildcard characters. For example: c:\excluded-path-1;c:\excluded-path-2&#39;</span>
+        JsonName    = <span class="s">&#39;VM-009_ExclusionsPaths&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ExclusionsExtensions @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;VM-009: Antimalware VM Extension Excluded files extensions&#39;</span>
+        Description = <span class="s">&#39;Semicolon delimited list of file extensions to exclude from scanning. We recommend avoiding the use of wildcard characters. For example: .ext1;.ext2&#39;</span>
+        JsonName    = <span class="s">&#39;VM-009_ExclusionsExtensions&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ExclusionsProcesses @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;VM-009: Antimalware VM Extension Excluded processes&#39;</span>
+        Description = <span class="s">&#39;Semicolon delimited list of process names to exclude from scanning. No wildcard characters are permitted. For example: excludedproc1.exe;excludedproc2.exe&#39;</span>
+        JsonName    = <span class="s">&#39;VM-009_ExclusionsProcesses&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ScheduledScanSettingsIsEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;True&#39;</span>, <span class="s">&#39;False&#39;</span>)
+        Default       = <span class="s">&#39;False&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-009: Antimalware VM Extension Run a scheduled scan&#39;</span>
+        Description   = <span class="s">&#39;Indicates whether or not custom scheduled scan settings are enabled (default is false)&#39;</span>
+        JsonName      = <span class="s">&#39;VM-009_ScheduledScanSettingsIsEnabled&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ScheduledScanSettingsScanType @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Quick&#39;</span>, <span class="s">&#39;Full&#39;</span>)
+        Default       = <span class="s">&#39;Quick&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-009: Antimalware VM Extension Scan type&#39;</span>
+        Description   = <span class="s">&#39;Indicates whether scheduled scan setting type is set to Quick or Full (default is Quick when scheduled scan is enabled)&#39;</span>
+        JsonName      = <span class="s">&#39;VM-009_ScheduledScanSettingsScanType&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ScheduledScanSettingsDay @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;1&#39;</span>, <span class="s">&#39;2&#39;</span>, <span class="s">&#39;3&#39;</span>, <span class="s">&#39;4&#39;</span>, <span class="s">&#39;5&#39;</span>, <span class="s">&#39;6&#39;</span>, <span class="s">&#39;7&#39;</span>)
+        Default       = <span class="s">&#39;7&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-009: Antimalware VM Extension Scan day&#39;</span>
+        Description   = <span class="s">&#39;Day of the week for scheduled scan (1-Sunday, 2-Monday, ..., 7-Saturday)&#39;</span>
+        JsonName      = <span class="s">&#39;VM-009_ScheduledScanSettingsDay&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ScheduledScanSettingsTime @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;120&#39;</span>
+        DisplayName = <span class="s">&#39;VM-009: Antimalware VM Extension Scan time&#39;</span>
+        Description = <span class="s">&#39;When to perform the scheduled scan, measured in minutes from midnight (0-1440). For example: 0 = 12AM, 60 = 1AM, 120 = 2AM.&#39;</span>
+        JsonName    = <span class="s">&#39;VM-009_ScheduledScanSettingsTime&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ListOfImageIdToInclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @()
+        DisplayName = <span class="s">&#39;VM-009: Antimalware VM ExtensionOptional: List of VM images that have supported Windows OS to add to scope for Antimalware VM Extension policy&#39;</span>
+        Description = <span class="s">&#39;Example values: &#39;&#39;/subscriptions/&lt;subscriptionId&gt;/resourceGroups/YourResourceGroup/providers/Microsoft.Compute/images/ContosoStdImage&#39;&#39;&#39;</span>
+        JsonName    = <span class="s">&#39;VM-009_ListOfImageIdToInclude&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ListOfImagePublisherToInclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;center-for-internet-security-inc&#39;</span>)
+        DisplayName = <span class="s">&#39;VM-009: Optional: List of VM Publishers that have supported Windows OS to add to scope for Antimalware VM Extension policy&#39;</span>
+        Description = <span class="s">&#39;Example values: &#39;&#39;center-for-internet-security-inc&#39;&#39;&#39;</span>
+        JsonName    = <span class="s">&#39;VM-009_ListOfImagePublisherToInclude&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ListOfImageOfferToInclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;cis-windows-server-2019-v1-0-0-l1&#39;</span>, <span class="s">&#39;cis-windows-server-2019-v1-0-0-l2&#39;</span>, <span class="s">&#39;cis-windows-server-2022-l1&#39;</span>, <span class="s">&#39;cis-windows-server-2022-l2&#39;</span>)
+        DisplayName = <span class="s">&#39;VM-009: Optional: List of VM Offers that have supported Windows OS to add to scope for Antimalware VM Extension policy&#39;</span>
+        Description = <span class="s">&#39;Example values: &#39;&#39;cis-windows-server-2019-v1-0-0-l1&#39;&#39;&#39;</span>
+        JsonName    = <span class="s">&#39;VM-009_ListOfImageOfferToInclude&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_009_ListOfImageSkuToInclude @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @(<span class="s">&#39;cis-ws2019-l1&#39;</span>, <span class="s">&#39;cis-ws2019-l2&#39;</span>, <span class="s">&#39;cis-windows-server-2022-l2&#39;</span>, <span class="s">&#39;cis-windows-server-2022-l2-gen2&#39;</span>)
+        DisplayName = <span class="s">&#39;VM-009: Optional: List of VM SKU that have supported Windows OS to add to scope for Antimalware VM Extension policy&#39;</span>
+        Description = <span class="s">&#39;Example values: &#39;&#39;cis-ws2019-l1&#39;&#39;&#39;</span>
+        JsonName    = <span class="s">&#39;VM-009_ListOfImageSkuToInclude&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_010_Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-010 Effect: Deploy Virtual Machine Auto Shutdown Schedule&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;VM-010_Effect&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_010_EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;PT10M&#39;</span>
+        DisplayName = <span class="s">&#39;VM-010: Evaluation Delay for VM Shutdown Schedule policy&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+        JsonName    = <span class="s">&#39;VM-010_EvaluationDelay&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_010_Time @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;1700&#39;</span>
+        DisplayName = <span class="s">&#39;VM-010: VM Shutdown Schedule time&#39;</span>
+        Description = <span class="s">&#39;Specifies the time for VM Shutdown schedule.&#39;</span>
+        JsonName    = <span class="s">&#39;VM-010_Time&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_010_TimezoneId @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;UTC&#39;</span>
+        DisplayName = <span class="s">&#39;VM-010: VM Shutdown Schedule time zone Id&#39;</span>
+        Description = <span class="s">&#39;Specifies the timezone Id for the VM Shutdown schedule policy.&#39;</span>
+        JsonName    = <span class="s">&#39;VM-010_TimezoneId&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_010_EnableNotification @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Disabled&#39;</span>, <span class="s">&#39;Enabled&#39;</span>)
+        Default       = <span class="s">&#39;Disabled&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-010: Send Notification before auto-shutdown for VM Shutdown schedule&#39;</span>
+        Description   = <span class="s">&#39;If notifications are enabled for this schedule (i.e. Enabled, Disabled).&#39;</span>
+        JsonName      = <span class="s">&#39;VM-010_EnableNotification&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_010_NotificationEmailRecipient @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;VM-010: Email Address for VM Shutdown schedule notification&#39;</span>
+        Description = <span class="s">&#39;Email address to be used for notification&#39;</span>
+        JsonName    = <span class="s">&#39;VM-010_NotificationEmailRecipient&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_010_NotificationWebhookUrl @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;VM-010: Webhook URL for VM Shutdown schedule notification&#39;</span>
+        Description = <span class="s">&#39;A notification will be posted to the specified webhook endpoint when the auto-shutdown is about to happen.&#39;</span>
+        JsonName    = <span class="s">&#39;VM-010_NotificationWebhookUrl&#39;</span>
+    }
+    <span class="k">Parameter</span> VM_011_Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;VM-011 Effect: Restrict Manual VM changes by Users&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        JsonName      = <span class="s">&#39;VM-011_Effect&#39;</span>
+    }
+
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.1.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.1.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.2.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.6.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.12.6.2&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.6.2&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.1&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span> @{
+        AdditionalMetadataId = <span class="s">&#39;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.3&#39;</span>
+    }
+    <span class="k">DefinitionGroup</span> <span class="s">&#39;CB-AZ-051&#39;</span>
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-nic-with-ip-forwarding&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-001&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> VM_001_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-nic-with-public-ip&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-002&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> VM_002_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-deny-vm-update-assessment&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-003&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> VM_003_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-vm-enable-adaptive-application-controls&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-004&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> VM_004_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-vm-internet-facing-vms-should-be-protected-with-nsg&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-005&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> VM_005_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-audit-vm-restrict-nsg-network-ports&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-006&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.1&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> VM_006_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-vm-install-approved-extensions&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-007&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.6.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect             = (<span class="k">Param</span> VM_007_Effect)
+            approvedExtensions = (<span class="k">Param</span> VM_007_ApprovedExtensions)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deny-vm-restrict-rdp-ssh-access-from-internet&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-008&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.13.1.3&#39;</span>
+        Parameters  = @{
+            effect = (<span class="k">Param</span> VM_008_Effect)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-vm-iaasantimalware-extension-for-windows-servers&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-009&#39;</span>
+        Group       = @(<span class="s">&#39;ISO27001-2013_A.12.2.1&#39;</span>, <span class="s">&#39;CB-AZ-051&#39;</span>)
+        Parameters  = [ordered]@{
+            effect                         = (<span class="k">Param</span> VM_009_Effect)
+            evaluationDelay                = (<span class="k">Param</span> VM_009_EvaluationDelay)
+            RealtimeProtectionEnabled      = (<span class="k">Param</span> VM_009_RealtimeProtectionEnabled)
+            ExclusionsPaths                = (<span class="k">Param</span> VM_009_ExclusionsPaths)
+            ExclusionsExtensions           = (<span class="k">Param</span> VM_009_ExclusionsExtensions)
+            ExclusionsProcesses            = (<span class="k">Param</span> VM_009_ExclusionsProcesses)
+            ScheduledScanSettingsIsEnabled = (<span class="k">Param</span> VM_009_ScheduledScanSettingsIsEnabled)
+            ScheduledScanSettingsScanType  = (<span class="k">Param</span> VM_009_ScheduledScanSettingsScanType)
+            ScheduledScanSettingsDay       = (<span class="k">Param</span> VM_009_ScheduledScanSettingsDay)
+            ScheduledScanSettingsTime      = (<span class="k">Param</span> VM_009_ScheduledScanSettingsTime)
+            listOfImageIdToInclude         = (<span class="k">Param</span> VM_009_ListOfImageIdToInclude)
+            listOfImagePublisherToInclude  = (<span class="k">Param</span> VM_009_ListOfImagePublisherToInclude)
+            listOfImageOfferToInclude      = (<span class="k">Param</span> VM_009_ListOfImageOfferToInclude)
+            listOfImageSkuToInclude        = (<span class="k">Param</span> VM_009_ListOfImageSkuToInclude)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-deploy-vm-shutdown-schedule&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-010&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.6.1&#39;</span>
+        Parameters  = [ordered]@{
+            effect                     = (<span class="k">Param</span> VM_010_Effect)
+            evaluationDelay            = (<span class="k">Param</span> VM_010_EvaluationDelay)
+            time                       = (<span class="k">Param</span> VM_010_Time)
+            timeZoneId                 = (<span class="k">Param</span> VM_010_TimezoneId)
+            enableNotification         = (<span class="k">Param</span> VM_010_EnableNotification)
+            notificationEmailRecipient = (<span class="k">Param</span> VM_010_NotificationEmailRecipient)
+            notificationWebhookUrl     = (<span class="k">Param</span> VM_010_NotificationWebhookUrl)
+        }
+    }
+
+    <span class="k">PolicyDefinition</span> <span class="s">&#39;pol-restrict-user-arm-api-requests&#39;</span> @{
+        ReferenceId = <span class="s">&#39;VM-011&#39;</span>
+        Group       = <span class="s">&#39;ISO27001-2013_A.12.1.2&#39;</span>
+        Parameters  = [ordered]@{
+            effect             = (<span class="k">Param</span> VM_011_Effect)
+            resourceTypePrefix = <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
+        }
+    }
 }</code></pre></div>
 </div>
 <h2>Members (11)</h2><ul class="members">
